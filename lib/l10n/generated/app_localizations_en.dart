@@ -8139,4 +8139,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String videoEpisodeLabel(String number) {
     return 'Episode $number';
   }
+
+  @override
+  String get replyNanoScoreAction => 'Nano comment score';
+
+  @override
+  String get replyNanoScoreTitle => 'Nano score (0–1)';
+
+  @override
+  String get replyNanoScoreFailed =>
+      'Couldn’t calculate the score. Please try again.';
 }

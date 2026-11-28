@@ -4268,5 +4268,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "replyNanoScoreAction": "Nano 评论评分",
+  "replyNanoScoreTitle": "Nano 分数（0–1）",
+  "replyNanoScoreFailed": "评分失败，请稍后重试。"
 }

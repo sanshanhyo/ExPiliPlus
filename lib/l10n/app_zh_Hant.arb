@@ -2868,5 +2868,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "replyNanoScoreAction": "Nano 留言評分",
+  "replyNanoScoreTitle": "Nano 分數（0–1）",
+  "replyNanoScoreFailed": "評分失敗，請稍後再試。"
 }

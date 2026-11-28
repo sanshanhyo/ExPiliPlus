@@ -7865,6 +7865,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String videoEpisodeLabel(String number) {
     return '第 $number 话';
   }
+
+  @override
+  String get replyNanoScoreAction => 'Nano 评论评分';
+
+  @override
+  String get replyNanoScoreTitle => 'Nano 分数（0–1）';
+
+  @override
+  String get replyNanoScoreFailed => '评分失败，请稍后重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -15729,4 +15738,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String videoEpisodeLabel(String number) {
     return '第 $number 話';
   }
+
+  @override
+  String get replyNanoScoreAction => 'Nano 留言評分';
+
+  @override
+  String get replyNanoScoreTitle => 'Nano 分數（0–1）';
+
+  @override
+  String get replyNanoScoreFailed => '評分失敗，請稍後再試。';
 }

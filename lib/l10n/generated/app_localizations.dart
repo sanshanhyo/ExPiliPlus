@@ -14206,6 +14206,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'第 {number} 话'**
   String videoEpisodeLabel(String number);
+
+  /// No description provided for @replyNanoScoreAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'Nano 评论评分'**
+  String get replyNanoScoreAction;
+
+  /// No description provided for @replyNanoScoreTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Nano 分数（0–1）'**
+  String get replyNanoScoreTitle;
+
+  /// No description provided for @replyNanoScoreFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'评分失败，请稍后重试。'**
+  String get replyNanoScoreFailed;
 }
 
 class _AppLocalizationsDelegate

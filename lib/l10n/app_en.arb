@@ -2868,5 +2868,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "replyNanoScoreAction": "Nano comment score",
+  "replyNanoScoreTitle": "Nano score (0–1)",
+  "replyNanoScoreFailed": "Couldn’t calculate the score. Please try again."
 }
