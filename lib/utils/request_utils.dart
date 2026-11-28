@@ -27,7 +27,6 @@ import 'package:ex_piliplus/pages/fav_detail/controller.dart'
 import 'package:ex_piliplus/pages/group_panel/view.dart';
 import 'package:ex_piliplus/pages/login/geetest/geetest_webview_dialog.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/context_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/size_ext.dart';
 import 'package:ex_piliplus/utils/extension/string_ext.dart';
@@ -207,12 +206,12 @@ abstract final class RequestUtils {
                     useSafeArea: true,
                     isScrollControlled: true,
                     constraints: BoxConstraints(
-                      maxWidth: min(640, context.mediaQueryShortestSide),
+                      maxWidth: min(640, MediaQuery.shortestSideOf(context)),
                     ),
                     builder: (BuildContext context) {
                       final maxChildSize =
                           PlatformUtils.isMobile &&
-                              !context.mediaQuerySize.isPortrait
+                              !MediaQuery.isPortraitOf(context)
                           ? 1.0
                           : 0.7;
                       return DraggableScrollableSheet(

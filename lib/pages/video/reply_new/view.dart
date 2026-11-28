@@ -14,7 +14,6 @@ import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/common/publish_panel_type.dart';
 import 'package:ex_piliplus/models/dynamics/result.dart' show FilePicModel;
 import 'package:ex_piliplus/pages/common/publish/common_rich_text_pub_page.dart';
 import 'package:ex_piliplus/pages/dynamics_mention/controller.dart';
@@ -23,7 +22,6 @@ import 'package:ex_piliplus/pages/emote/view.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
 import 'package:ex_piliplus/pages/video/reply_search_item/view.dart';
 import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/extension/context_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/grid.dart';
 import 'package:ex_piliplus/utils/path_utils.dart';
@@ -32,7 +30,6 @@ import 'package:ex_piliplus/utils/theme_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:material_ui/material_ui.dart' hide TextField;
 import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
-import 'package:ex_piliplus/utils/latex_to_unicode.dart';
 
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -150,31 +147,21 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
           left: 15,
           bottom: 10,
         ),
-        child: Listener(
-          onPointerUp: (event) {
-            if (readOnly.value) {
-              updatePanelType(PanelType.keyboard);
-            }
-          },
-          child: Obx(
-            () => RichTextField(
-              key: key,
-              controller: editController,
-              minLines: 4,
-              maxLines: 8,
-              autofocus: false,
-              readOnly: readOnly.value,
-              onChanged: onChanged,
-              onSubmitted: onSubmitted,
-              focusNode: focusNode,
-              decoration: InputDecoration(
-                hintText: widget.hint ?? context.l10n.replyInputHint,
-                border: InputBorder.none,
-                hintStyle: const TextStyle(fontSize: 14),
-              ),
-              style: themeData.textTheme.bodyLarge,
-            ),
+        child: RichTextField(
+          key: key,
+          controller: editController,
+          minLines: 4,
+          maxLines: 8,
+          autofocus: false,
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          focusNode: focusNode,
+          decoration: InputDecoration(
+            hintText: widget.hint ?? context.l10n.replyInputHint,
+            border: InputBorder.none,
+            hintStyle: const TextStyle(fontSize: 14),
           ),
+          style: themeData.textTheme.bodyLarge,
         ),
       ),
       Divider(
@@ -196,7 +183,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
                     ? const Icon(Icons.image, size: 22)
                     : const Icon(Icons.image_not_supported, size: 22),
                 onPressed: widget.canUploadPic
-                    ? onPickImage
+                    ? onPickImageThrottle
                     : () => SmartDialog.showToast(
                         context.l10n.replyImagesNotSupported,
                       ),
@@ -241,7 +228,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
 
   @override
   Widget buildMorePanel() {
-    double height = context.isTablet ? 300 : 170;
+    double height = MediaQuery.isTabletOf(context) ? 300 : 170;
     final keyboardHeight = controller.keyboardHeight;
     if (keyboardHeight != 0) {
       height = max(height, keyboardHeight);
@@ -328,7 +315,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
             //       }
             //     },
             //     icon: Icon(Icons.edit_note, size: 28, color: color),
-            //     title: '笔记',
+            //     title: context.l10n.commonNote,
             //   ),
             item(
               onTap: () {

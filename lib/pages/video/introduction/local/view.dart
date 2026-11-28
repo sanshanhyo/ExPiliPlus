@@ -3,8 +3,6 @@ import 'dart:io';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/models/common/badge_type.dart';
-import 'package:ex_piliplus/models/common/video/video_quality.dart';
 import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
 import 'package:ex_piliplus/pages/video/introduction/local/controller.dart';
 import 'package:ex_piliplus/utils/duration_utils.dart';
@@ -115,15 +113,9 @@ class _LocalIntroPanelState extends State<LocalIntroPanel>
                         ),
                         right: 6.0,
                         bottom: 6.0,
-                        type: PBadgeType.gray,
+                        type: .gray,
                       ),
-                      if (entry.videoQuality case final videoQuality?)
-                        PBadge(
-                          text: VideoQuality.fromCode(videoQuality).shortDesc,
-                          right: 6.0,
-                          top: 6.0,
-                          type: PBadgeType.gray,
-                        ),
+                      entry.qaBadge,
                     ],
                   ),
                   Expanded(

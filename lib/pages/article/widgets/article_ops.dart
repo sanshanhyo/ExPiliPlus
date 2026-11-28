@@ -2,21 +2,24 @@ import 'dart:math' as math;
 
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/models_new/article/article_view/ops.dart';
+import 'package:ex_piliplus/pages/article/view.dart';
+import 'package:ex_piliplus/common/widgets/sliver/sliver_reverse.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/vote.dart';
 import 'package:ex_piliplus/utils/app_scheme.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/image_utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 class ArticleOpus extends StatelessWidget {
   const ArticleOpus({
     super.key,
+    required this.reverse,
     required this._ops,
     required this.maxWidth,
   });
 
+  final bool reverse;
   final List<ArticleOps>? _ops;
   final double maxWidth;
 
@@ -26,7 +29,8 @@ class ArticleOpus extends StatelessWidget {
       return const SliverToBoxAdapter();
     }
 
-    return SliverList.separated(
+    return SliverListReverse.separated(
+      reverse: reverse,
       itemCount: _ops.length,
       itemBuilder: (context, index) {
         try {
@@ -49,12 +53,9 @@ class ArticleOpus extends StatelessWidget {
                       switch (item.attributes?.clazz) {
                         case 'article-card card':
                           if (card.id != null) {
-                            Get.toNamed(
-                              '/articlePage',
-                              parameters: {
-                                'id': card.id!.substring(2),
-                                'type': 'read',
-                              },
+                            ArticlePage.toArticlePage(
+                              id: card.id!.substring(2),
+                              type: .read,
                             );
                           }
                         case 'video-card card':

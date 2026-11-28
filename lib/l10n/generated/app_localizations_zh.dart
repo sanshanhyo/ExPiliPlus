@@ -7662,6 +7662,91 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncPlayVideoOpenFailed => '无法解析或打开共享视频；请确认它是可访问的普通投稿视频。';
+
+  @override
+  String get settingsDanmakuTitle => '弹幕设置';
+
+  @override
+  String get settingsDanmakuSummary => '弹幕显示与交互';
+
+  @override
+  String get settingsReplyTitle => '评论设置';
+
+  @override
+  String get settingsReplySummary => '评论展示与过滤';
+
+  @override
+  String get settingsDynamicsTitle => '动态设置';
+
+  @override
+  String get settingsDynamicsSummary => '动态展示与过滤';
+
+  @override
+  String get settingsReplyFoldDepth => '线程式评论折叠阈值';
+
+  @override
+  String settingsReplyFoldDepthDescription(String value) {
+    return '当前 $value，0 时不折叠';
+  }
+
+  @override
+  String get settingsReplyAtCount => '屏蔽评论 @ 数量';
+
+  @override
+  String settingsReplyAtCountDescription(String count) {
+    return '屏蔽含 $count 个及以上 @ 的评论';
+  }
+
+  @override
+  String get settingsBlockMentionOnlyReply => '屏蔽只包含 @ 的评论';
+
+  @override
+  String get settingsBlockCopiedIntroReply => '屏蔽复制简介评论';
+
+  @override
+  String get settingsNestedReplyDisplay => '楼中楼评论展示';
+
+  @override
+  String get settingsReplyAtCountDialog => '屏蔽 @ 的数量';
+
+  @override
+  String get settingsLineUnit => '行';
+
+  @override
+  String get settingsScrollVolume => '滚轮调节音量';
+
+  @override
+  String get settingsAutoWearMedal => '自动佩戴直播间粉丝牌';
+
+  @override
+  String get settingsHideSidebarLabels => '隐藏侧边栏文字';
+
+  @override
+  String get settingsHideSidebarLabelsDescription => '仅显示图标，减少侧边栏占用宽度';
+
+  @override
+  String get settingsShowRefreshButton => '首页显示刷新按钮';
+
+  @override
+  String get settingsMineCards => '我的页卡片';
+
+  @override
+  String get settingsCellularPreferredCodecs => '蜂窝网络首选解码格式';
+
+  @override
+  String get settingsLiveBufferSize => '直播缓冲大小';
+
+  @override
+  String get settingsLiveBufferDuration => '直播缓冲时长';
+
+  @override
+  String get sponsorBlockCategoryJumpscare => '惊吓片段';
+
+  @override
+  String get sponsorBlockCategoryJumpscareShort => '惊吓';
+
+  @override
+  String get sponsorBlockDescriptionJumpscare => '突发大音量、跳脸、恐怖音效及意外惊吓。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -15323,4 +15408,89 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get syncPlayVideoOpenFailed => '無法解析或開啟共享影片；請確認它是可存取的一般投稿影片。';
+
+  @override
+  String get settingsDanmakuTitle => '彈幕設定';
+
+  @override
+  String get settingsDanmakuSummary => '彈幕顯示與互動';
+
+  @override
+  String get settingsReplyTitle => '留言設定';
+
+  @override
+  String get settingsReplySummary => '留言顯示與篩選';
+
+  @override
+  String get settingsDynamicsTitle => '動態設定';
+
+  @override
+  String get settingsDynamicsSummary => '動態顯示與篩選';
+
+  @override
+  String get settingsReplyFoldDepth => '討論串留言摺疊門檻';
+
+  @override
+  String settingsReplyFoldDepthDescription(String value) {
+    return '目前 $value，0 時不摺疊';
+  }
+
+  @override
+  String get settingsReplyAtCount => '封鎖留言 @ 數量';
+
+  @override
+  String settingsReplyAtCountDescription(String count) {
+    return '封鎖含 $count 個以上 @ 的留言';
+  }
+
+  @override
+  String get settingsBlockMentionOnlyReply => '封鎖僅含 @ 的留言';
+
+  @override
+  String get settingsBlockCopiedIntroReply => '封鎖複製簡介的留言';
+
+  @override
+  String get settingsNestedReplyDisplay => '巢狀留言顯示';
+
+  @override
+  String get settingsReplyAtCountDialog => '封鎖 @ 的數量';
+
+  @override
+  String get settingsLineUnit => '行';
+
+  @override
+  String get settingsScrollVolume => '滾輪調整音量';
+
+  @override
+  String get settingsAutoWearMedal => '自動佩戴直播間粉絲牌';
+
+  @override
+  String get settingsHideSidebarLabels => '隱藏側邊欄文字';
+
+  @override
+  String get settingsHideSidebarLabelsDescription => '僅顯示圖示，減少側邊欄佔用寬度';
+
+  @override
+  String get settingsShowRefreshButton => '首頁顯示重新整理按鈕';
+
+  @override
+  String get settingsMineCards => '我的頁面卡片';
+
+  @override
+  String get settingsCellularPreferredCodecs => '行動網路偏好解碼格式';
+
+  @override
+  String get settingsLiveBufferSize => '直播緩衝大小';
+
+  @override
+  String get settingsLiveBufferDuration => '直播緩衝時間';
+
+  @override
+  String get sponsorBlockCategoryJumpscare => '驚嚇片段';
+
+  @override
+  String get sponsorBlockCategoryJumpscareShort => '驚嚇';
+
+  @override
+  String get sponsorBlockDescriptionJumpscare => '突發高音量、突現畫面、恐怖音效及意外驚嚇。';
 }

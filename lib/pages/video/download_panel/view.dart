@@ -1,12 +1,14 @@
+import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
+import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/stat/stat.dart';
 import 'package:ex_piliplus/models/common/badge_type.dart';
 import 'package:ex_piliplus/models/common/stat_type.dart';
-import 'package:ex_piliplus/models/common/video/video_quality.dart';
+import 'package:ex_piliplus/models/common/video/base_quality.dart';
 import 'package:ex_piliplus/models_new/pgc/pgc_info_model/episode.dart' as pgc;
 import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
@@ -16,7 +18,6 @@ import 'package:ex_piliplus/pages/video/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/page.dart';
 import 'package:ex_piliplus/services/download/download_service.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
 import 'package:ex_piliplus/utils/duration_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -69,6 +70,15 @@ class _DownloadPanelState extends State<DownloadPanel> {
 
   late final cidSet = widget.cidSet;
   VideoQuality _quality = VideoQuality.fromCode(Pref.defaultVideoQa);
+  AudioQuality _audioQuality = AudioQuality.fromCode(Pref.defaultAudioQa);
+
+  late ColorScheme colorScheme;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    colorScheme = .of(context);
+  }
 
   @override
   void initState() {
@@ -92,90 +102,146 @@ class _DownloadPanelState extends State<DownloadPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final dividerColor = theme.colorScheme.outline.withValues(alpha: 0.2);
+    final dividerColor = colorScheme.outline.withValues(alpha: 0.2);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        _buildHeader(theme),
-        _buildBody(theme),
+        _buildHeader(),
+        _buildBody(),
         Divider(height: 1, color: dividerColor),
-        _buildFooter(theme, dividerColor),
+        _buildFooter(dividerColor),
       ],
     );
   }
 
-  Widget _buildHeader(ThemeData theme) {
-    final textStyle = TextStyle(color: theme.colorScheme.onSurfaceVariant);
+  Widget _buildHeader() {
+    final textStyle = TextStyle(color: colorScheme.onSurfaceVariant);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 0, 12),
+      padding: const .symmetric(horizontal: 16, vertical: 12),
       child: Row(
-        spacing: 16,
         children: [
-          Text(
-            context.l10n.downloadHighestQuality,
-            style: textStyle,
+          Expanded(
+            child: Row(
+              spacing: 12,
+              children: [
+                Text(
+                  context.l10n.playerSuperResolutionQuality,
+                  style: textStyle,
+                ),
+                Builder(
+                  builder: (context) => PopupMenuButton<VideoQuality>(
+                    initialValue: _quality,
+                    onSelected: (value) {
+                      _quality = value;
+                      (context as Element).markNeedsBuild();
+                    },
+                    itemBuilder: (context) => VideoQuality.values
+                        .map(
+                          (e) => PopupMenuItem(
+                            value: e,
+                            child: Text(e.desc),
+                          ),
+                        )
+                        .toList(),
+                    child: _buildPopupMenuChild(_quality.desc),
+                  ),
+                ),
+                Text('音质', style: textStyle),
+                Builder(
+                  builder: (context) => PopupMenuButton<AudioQuality>(
+                    initialValue: _audioQuality,
+                    onSelected: (value) {
+                      _audioQuality = value;
+                      (context as Element).markNeedsBuild();
+                    },
+                    itemBuilder: (context) => AudioQuality.values
+                        .map(
+                          (e) => PopupMenuItem(
+                            value: e,
+                            child: Text(e.desc),
+                          ),
+                        )
+                        .toList(),
+                    child: _buildPopupMenuChild(_audioQuality.desc),
+                  ),
+                ),
+              ],
+            ),
           ),
           Builder(
-            builder: (context) => PopupMenuButton<VideoQuality>(
-              initialValue: _quality,
-              onSelected: (value) {
-                _quality = value;
+            builder: (context) => iconButton(
+              size: 34,
+              iconSize: 20,
+              tooltip: '缓存字幕/分段',
+              onPressed: () {
+                _downloadService.toggleCachePlayInfo();
                 (context as Element).markNeedsBuild();
               },
-              itemBuilder: (context) => VideoQuality.values
-                  .map(
-                    (e) => PopupMenuItem(
-                      value: e,
-                      child: Text(e.localizedLabel(context.l10n)),
-                    ),
-                  )
-                  .toList(),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _quality.localizedLabel(context.l10n),
-                      style: const TextStyle(height: 1),
-                      strutStyle: const StrutStyle(height: 1, leading: 0),
-                    ),
-                    Icon(
-                      size: 18,
-                      Icons.keyboard_arrow_down,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ],
-                ),
+              icon: Icon(
+                _downloadService.cachePlayInfo
+                    ? Icons.subtitles_outlined
+                    : Icons.subtitles_off_outlined,
+                color: _downloadService.cachePlayInfo
+                    ? colorScheme.onSurfaceVariant
+                    : colorScheme.outline,
               ),
             ),
           ),
-          if (PlatformUtils.isMobile) ...[
-            const Spacer(),
+          if (PlatformUtils.isMobile)
             StreamBuilder(
               stream: Connectivity().onConnectivityChanged,
               builder: (context, snapshot) {
                 if (snapshot.data case final data?) {
-                  final network = data.contains(ConnectivityResult.wifi)
-                      ? context.l10n.commonWifi
-                      : context.l10n.commonMobileData;
-                  return Text(
-                    context.l10n.downloadCurrentNetwork(network),
-                    style: textStyle,
+                  return Padding(
+                    padding: const .only(left: 6),
+                    child: Icon(
+                      data.contains(ConnectivityResult.wifi)
+                          ? Icons.wifi
+                          : Icons.signal_cellular_alt,
+                      size: 20,
+                      color: colorScheme.primary,
+                    ),
                   );
                 }
                 return const SizedBox.shrink();
               },
+            )
+          else if (kDebugMode)
+            Padding(
+              padding: const .only(left: 6),
+              child: Icon(
+                Icons.wifi,
+                size: 20,
+                color: colorScheme.primary,
+              ),
             ),
-            const SizedBox(width: 4),
-          ],
         ],
       ),
     );
   }
 
-  Widget _buildBody(ThemeData theme) {
+  Widget _buildPopupMenuChild(String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            text,
+            style: const TextStyle(height: 1),
+            strutStyle: const StrutStyle(height: 1, leading: 0),
+          ),
+          Icon(
+            size: 18,
+            Icons.keyboard_arrow_down,
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBody() {
     final episodes = widget.episodes;
     return Expanded(
       child: Material(
@@ -193,7 +259,6 @@ class _DownloadPanelState extends State<DownloadPanel> {
                   final hasParts =
                       episode is ugc.EpisodeItem && episode.pages!.length > 1;
                   Widget child = _buildItem(
-                    theme: theme,
                     index: index,
                     hasParts: hasParts,
                     episode: episode,
@@ -210,15 +275,14 @@ class _DownloadPanelState extends State<DownloadPanel> {
                             horizontal: 12,
                             vertical: 5,
                           ),
-                          child: PagesPanel(
-                            list: episode.pages,
+                          child: PagePanel(
+                            parts: episode.pages,
                             cover: episode.arc?.pic,
-                            heroTag: widget.heroTag,
                             ugcIntroController: widget.ugcIntroController!,
                             bvid: episode.bvid ?? IdUtils.av2bv(episode.aid!),
                             cidSet: cidSet,
-                            onDownload: (Part part) => _onDownload(
-                              index: index,
+                            onDownload: (part) => _onDownload(
+                              indexInSeason: index,
                               episode: part,
                               parent: episode,
                             ),
@@ -237,10 +301,11 @@ class _DownloadPanelState extends State<DownloadPanel> {
     );
   }
 
-  late final int? vipStatus = Pref.userInfoCache?.vipStatus;
   @pragma('vm:notify-debugger-on-exception')
+  late final int? vipStatus = Pref.userInfoCache?.vipStatus;
+
   bool _onDownload({
-    required int index,
+    required int indexInSeason,
     required ugc.BaseEpisodeItem episode,
     bool isFromList = false,
     bool isDownloadAll = false,
@@ -260,7 +325,9 @@ class _DownloadPanelState extends State<DownloadPanel> {
       return false;
     }
 
-    if (kReleaseMode && episode.badge == '会员' && Accounts.mainEqVideo) {
+    if (kReleaseMode &&
+        episode.badge == '会员' &&
+        (Accounts.main == Accounts.video)) {
       if (vipStatus != 1) {
         if (!isDownloadAll) {
           SmartDialog.showToast(context.l10n.accountPremiumRequired);
@@ -278,7 +345,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
         if (isDownloadAll) {
           for (int i = 0; i < pages.length; i++) {
             _onDownload(
-              index: i,
+              indexInSeason: indexInSeason,
               episode: pages[i],
               parent: episode,
             );
@@ -293,30 +360,31 @@ class _DownloadPanelState extends State<DownloadPanel> {
       switch (episode) {
         case Part part:
           _downloadService.downloadVideo(
-            index: index,
             page: part,
             videoDetail: parent == null ? widget.videoDetail : null,
             videoArc: parent,
             videoQuality: _quality,
-            seasonInfo: widget.videoDetail?.seasonInfo(index),
+            audioQuality: _audioQuality,
+            seasonInfo: widget.videoDetail?.seasonInfo(indexInSeason),
           );
           break;
         case ugc.EpisodeItem episode:
           _downloadService.downloadVideo(
-            index: index,
             page: episode.pages!.first,
             videoDetail: null,
             videoArc: episode,
             videoQuality: _quality,
-            seasonInfo: widget.videoDetail?.seasonInfo(index),
+            audioQuality: _audioQuality,
+            seasonInfo: widget.videoDetail?.seasonInfo(indexInSeason),
           );
           break;
         case pgc.EpisodeItem episode:
           _downloadService.downloadBangumi(
-            index: index,
+            index: indexInSeason,
             pgcItem: widget.pgcItem!,
             episode: episode,
             quality: _quality,
+            audioQuality: _audioQuality,
           );
           break;
       }
@@ -330,7 +398,6 @@ class _DownloadPanelState extends State<DownloadPanel> {
   }
 
   Widget _buildItem({
-    required ThemeData theme,
     required int index,
     required bool hasParts,
     required bool isCurrentIndex,
@@ -387,7 +454,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
         cacheWidth = item.dimension?.cacheWidth;
         break;
     }
-    late final primary = theme.colorScheme.primary;
+    late final primary = colorScheme.primary;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
@@ -400,7 +467,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
               child: InkWell(
                 onTap: () {
                   if (_onDownload(
-                    index: index,
+                    indexInSeason: index,
                     episode: episode,
                     isFromList: true,
                   )) {
@@ -444,11 +511,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                                 text: episode.badge,
                                 top: 6,
                                 right: 6,
-                                type: switch (episode.badge) {
-                                  '预告' => PBadgeType.gray,
-                                  '限免' => PBadgeType.free,
-                                  _ => PBadgeType.primary,
-                                },
+                                type: episode.badgeType,
                               ),
                           ],
                         )
@@ -473,8 +536,6 @@ class _DownloadPanelState extends State<DownloadPanel> {
                                     title,
                                     textAlign: TextAlign.start,
                                     style: TextStyle(
-                                      fontSize:
-                                          theme.textTheme.bodyMedium!.fontSize,
                                       height: 1.42,
                                       letterSpacing: 0.3,
                                       fontWeight: isCurrentIndex
@@ -493,7 +554,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                                     style: TextStyle(
                                       fontSize: 12,
                                       height: 1,
-                                      color: theme.colorScheme.outline,
+                                      color: colorScheme.outline,
                                       overflow: TextOverflow.clip,
                                     ),
                                   ),
@@ -521,7 +582,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                                 right: 0,
                                 child: Icon(
                                   size: 13,
-                                  color: theme.colorScheme.secondary.withValues(
+                                  color: colorScheme.secondary.withValues(
                                     alpha: 0.8,
                                   ),
                                   FontAwesomeIcons.circleDown,
@@ -541,9 +602,9 @@ class _DownloadPanelState extends State<DownloadPanel> {
     );
   }
 
-  Widget _buildFooter(ThemeData theme, Color dividerColor) {
-    return Container(
-      color: theme.hoverColor,
+  Widget _buildFooter(Color dividerColor) {
+    return Ink(
+      color: colorScheme.surfaceContainer,
       padding: EdgeInsets.only(
         bottom: MediaQuery.viewPaddingOf(context).bottom,
       ),
@@ -558,7 +619,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                 onConfirm: () {
                   for (int i = 0; i < widget.episodes.length; i++) {
                     _onDownload(
-                      index: i,
+                      indexInSeason: i,
                       episode: widget.episodes[i],
                       isDownloadAll: true,
                     );

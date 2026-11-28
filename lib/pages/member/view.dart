@@ -37,7 +37,6 @@ import 'package:ex_piliplus/pages/member_video_web/season_series/view.dart';
 import 'package:ex_piliplus/utils/android/android_helper.dart';
 import 'package:ex_piliplus/utils/cache_manager.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/context_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/string_ext.dart';
 import 'package:ex_piliplus/utils/num_utils.dart';
@@ -126,6 +125,7 @@ class _MemberPageState extends State<MemberPage> {
                             chargeCount: _userController.chargeCount,
                             guards: _userController.guards,
                             guardCount: _userController.guardCount,
+                            hasMedal: _userController.medal == 1,
                           ),
                         ),
                       ),
@@ -220,7 +220,7 @@ class _MemberPageState extends State<MemberPage> {
       useSafeArea: true,
       isScrollControlled: true,
       constraints: BoxConstraints(
-        maxWidth: math.min(640, context.mediaQueryShortestSide),
+        maxWidth: math.min(640, MediaQuery.shortestSideOf(context)),
       ),
       builder: (context) {
         final scheme = ColorScheme.of(context);

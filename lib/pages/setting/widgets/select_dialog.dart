@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:ex_piliplus/http/browser_ua.dart';
 import 'package:ex_piliplus/http/constants.dart';
 import 'package:ex_piliplus/http/video.dart';
+import 'package:ex_piliplus/models/common/video/base_quality.dart';
 import 'package:ex_piliplus/models/common/video/cdn_type.dart';
 import 'package:ex_piliplus/models/common/video/video_type.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/models/video/play/url.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/video_utils.dart';
-import 'package:ex_piliplus/models/common/video/video_quality.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
@@ -18,7 +18,8 @@ class SelectDialog<T> extends StatelessWidget {
   final T? value;
   final String title;
   final List<(T, String)> values;
-  final Widget Function(BuildContext, int)? subtitleBuilder;
+  final Widget? Function(BuildContext context, int index, T value)?
+  subtitleBuilder;
   final bool toggleable;
 
   const SelectDialog({
@@ -56,11 +57,8 @@ class SelectDialog<T> extends StatelessWidget {
                     toggleable: toggleable,
                     dense: true,
                     value: item.$1,
-                    title: Text(
-                      item.$2,
-                      style: titleMedium,
-                    ),
-                    subtitle: subtitleBuilder?.call(context, index),
+                    title: Text(item.$2, style: titleMedium),
+                    subtitle: subtitleBuilder?.call(context, index, item.$1),
                   );
                 },
               ),
@@ -254,7 +252,7 @@ class _CdnSelectDialogState extends State<CdnSelectDialog> {
           .toList(),
       value: VideoUtils.cdnService,
       subtitleBuilder: _cdnSpeedTest
-          ? (context, index) {
+          ? (context, index, type) {
               final item = _cdnResList[index];
               return ValueListenableBuilder(
                 valueListenable: item,

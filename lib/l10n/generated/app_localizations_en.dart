@@ -7925,4 +7925,94 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncPlayVideoOpenFailed =>
       'Could not resolve or open that shared video. It may not be an accessible ordinary UGC video.';
+
+  @override
+  String get settingsDanmakuTitle => 'Danmaku settings';
+
+  @override
+  String get settingsDanmakuSummary => 'Danmaku display and interaction';
+
+  @override
+  String get settingsReplyTitle => 'Comment settings';
+
+  @override
+  String get settingsReplySummary => 'Comment display and filtering';
+
+  @override
+  String get settingsDynamicsTitle => 'Feed settings';
+
+  @override
+  String get settingsDynamicsSummary => 'Feed display and filtering';
+
+  @override
+  String get settingsReplyFoldDepth => 'Threaded comment folding depth';
+
+  @override
+  String settingsReplyFoldDepthDescription(String value) {
+    return 'Current value $value. Set to 0 to expand all threads.';
+  }
+
+  @override
+  String get settingsReplyAtCount => 'Filter comments by mention count';
+
+  @override
+  String settingsReplyAtCountDescription(String count) {
+    return 'Filter comments with $count or more mentions';
+  }
+
+  @override
+  String get settingsBlockMentionOnlyReply =>
+      'Filter comments containing only mentions';
+
+  @override
+  String get settingsBlockCopiedIntroReply =>
+      'Filter comments copied from the video description';
+
+  @override
+  String get settingsNestedReplyDisplay => 'Nested comment display';
+
+  @override
+  String get settingsReplyAtCountDialog => 'Mention count threshold';
+
+  @override
+  String get settingsLineUnit => 'lines';
+
+  @override
+  String get settingsScrollVolume => 'Adjust volume with mouse wheel';
+
+  @override
+  String get settingsAutoWearMedal =>
+      'Automatically wear the live room fan medal';
+
+  @override
+  String get settingsHideSidebarLabels => 'Hide sidebar labels';
+
+  @override
+  String get settingsHideSidebarLabelsDescription =>
+      'Show icons to reduce the sidebar width';
+
+  @override
+  String get settingsShowRefreshButton => 'Show the home refresh button';
+
+  @override
+  String get settingsMineCards => 'My page cards';
+
+  @override
+  String get settingsCellularPreferredCodecs => 'Preferred codecs on cellular';
+
+  @override
+  String get settingsLiveBufferSize => 'Live buffer size';
+
+  @override
+  String get settingsLiveBufferDuration => 'Live buffer duration';
+
+  @override
+  String get sponsorBlockCategoryJumpscare => 'Jump scares';
+
+  @override
+  String get sponsorBlockCategoryJumpscareShort => 'Jump scare';
+
+  @override
+  String get sponsorBlockDescriptionJumpscare =>
+      'Sudden loud sounds, frightening images, horror sound effects, and unexpected scares.';
 }

@@ -1,6 +1,12 @@
+import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/common/widgets/badge.dart';
+import 'package:ex_piliplus/common/widgets/progress_bar/video_progress_indicator.dart';
 import 'package:ex_piliplus/models_new/history/history.dart';
 import 'package:ex_piliplus/pages/common/multi_select/base.dart';
+import 'package:ex_piliplus/utils/duration_utils.dart';
 import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
+import 'package:material_ui/material_ui.dart'
+    show ColorScheme, Widget, Positioned, Builder, SizedBox;
 
 class HistoryItemModel with MultiSelectData {
   String? title;
@@ -16,10 +22,56 @@ class HistoryItemModel with MultiSelectData {
   String? badge;
   String? showTitle;
   int? duration;
+  bool get hasDuration => duration != null && duration != 0;
   int? isFav;
   int? kid;
   String? tagName;
   int? liveStatus;
+
+  Widget get label => Builder(
+    builder: (context) => isFav == 1
+        ? PBadge(
+            text: context.l10n.commonFavorited,
+            top: 6.0,
+            right: 6.0,
+            type: .gray,
+          )
+        : badge?.isNotEmpty == true
+        ? PBadge(
+            text: badge,
+            top: 6.0,
+            right: 6.0,
+            type: history.business == 'live' && liveStatus != 1
+                ? .gray
+                : .primary,
+          )
+        : const SizedBox.shrink(),
+  );
+
+  Iterable<Widget> progressIndicator(ColorScheme colorScheme) sync* {
+    yield Builder(
+      builder: (context) => PBadge(
+        text: progress == -1
+            ? context.l10n.downloadWatched
+            : '${DurationUtils.formatDuration(progress)}/${DurationUtils.formatDuration(duration)}',
+        right: 6.0,
+        bottom: 8.0,
+        type: .gray,
+      ),
+    );
+    if (progress != null && progress != 0) {
+      yield Positioned(
+        left: 0,
+        right: 0,
+        bottom: 0,
+        child: VideoProgressIndicator(
+          color: colorScheme.primary,
+          backgroundColor: colorScheme.secondaryContainer,
+          progress: progress == -1 ? 1 : progress! / duration!,
+        ),
+      );
+    }
+  }
 
   /// The history API uses seconds as the progress unit
   /// while the player expects milliseconds.

@@ -5,6 +5,8 @@ import 'package:ex_piliplus/models/common/home_tab_type.dart';
 import 'package:ex_piliplus/models_new/fav/fav_pgc/list.dart';
 import 'package:ex_piliplus/models_new/pgc/pgc_index_result/list.dart';
 import 'package:ex_piliplus/models_new/pgc/pgc_timeline/result.dart';
+import 'package:ex_piliplus/pages/common/common_controller.dart'
+    show RefreshImplMixin;
 import 'package:ex_piliplus/pages/common/common_list_controller.dart';
 import 'package:ex_piliplus/services/account_service.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
@@ -14,7 +16,7 @@ import 'package:get/get.dart';
 
 class PgcController
     extends CommonListController<List<PgcIndexItem>?, PgcIndexItem>
-    with AccountMixin {
+    with AccountMixin, RefreshImplMixin {
   PgcController({required this.tabType})
     : indexType = tabType == HomeTabType.cinema ? 102 : null;
 

@@ -1,23 +1,31 @@
+import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+    show clampingScrollPhysics;
+
 import 'dart:math';
 
+import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/flutter/page/page_view.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
 import 'package:ex_piliplus/common/widgets/sliver/sliver_to_box_adapter.dart';
+import 'package:ex_piliplus/models/common/dynamic/article_type.dart';
 import 'package:ex_piliplus/models/common/image_preview_type.dart';
 import 'package:ex_piliplus/models/dynamics/article_content_model.dart'
     show Pic;
-import 'package:ex_piliplus/models/dynamics/result.dart' show DynamicStat;
+import 'package:ex_piliplus/models/dynamics/result.dart'
+    show DynamicStat, Tribee;
 import 'package:ex_piliplus/pages/article/controller.dart';
 import 'package:ex_piliplus/pages/article/widgets/article_ops.dart';
 import 'package:ex_piliplus/pages/article/widgets/html_render.dart';
 import 'package:ex_piliplus/pages/article/widgets/opus_content.dart';
+import 'package:ex_piliplus/common/widgets/sliver/sliver_reverse.dart';
+import 'package:ex_piliplus/pages/article/widgets/sliver_to_box_adapter.dart';
 import 'package:ex_piliplus/pages/common/dyn/common_dyn_page.dart';
 import 'package:ex_piliplus/pages/dynamics_repost/view.dart';
+import 'package:ex_piliplus/utils/app_scheme.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -26,15 +34,10 @@ import 'package:ex_piliplus/utils/grid.dart';
 import 'package:ex_piliplus/utils/image_utils.dart';
 import 'package:ex_piliplus/utils/num_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:ex_piliplus/utils/reply_scheme_helper.dart';
 import 'package:ex_piliplus/utils/share_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/mini_scaffold.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
-    show tabBarScrollPhysics;
-import 'package:ex_piliplus/models/dynamics/article_content_model.dart' show Pic;
-import 'package:ex_piliplus/pages/article/widgets/sliver_to_box_adapter.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
@@ -47,11 +50,34 @@ import 'package:html/parser.dart' as parser;
 class ArticlePage extends StatefulWidget {
   const ArticlePage({super.key});
 
+  static Future<void>? toArticlePage({
+    required String id,
+    required ArticleType type,
+    int? rootRpId,
+    int? secondRpId,
+    bool viewComment = false,
+    bool off = false,
+  }) {
+    return Get.offOrToNamed(
+      '/articlePage',
+      arguments: {
+        'id': id,
+        'type': type,
+        rootRpIdKey: ?rootRpId,
+        secondRpIdKey: ?secondRpId,
+        if (viewComment) 'viewComment': true,
+      },
+      off: off,
+      preventDuplicates: false,
+    );
+  }
+
   @override
   State<ArticlePage> createState() => _ArticlePageState();
 }
 
-class _ArticlePageState extends CommonDynPageState<ArticlePage> {
+class _ArticlePageState extends CommonDynPageState<ArticlePage>
+    with DynReplyLocateStateMixin {
   @override
   late final ArticleController controller;
   @override
@@ -61,15 +87,16 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage> {
   dynamic get arguments => {'id': controller.id};
 
   UniqueKey? _centerKey;
+  bool get reverse => _centerKey != null;
 
   @override
   void initState() {
-    final params = Get.parameters;
+    final args = Get.arguments;
     controller = Get.putOrFind(
       ArticleController.new,
-      tag: params['type']! + params['id']!,
+      tag: (args['type']! as ArticleType).name + args['id']!,
     );
-    if (params.containsKey('viewComment')) {
+    if (args.containsKey('viewComment') || controller.rootRpId != null) {
       _centerKey = UniqueKey();
     }
     super.initState();
@@ -101,6 +128,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage> {
         child: SelectionArea(
           child: CustomScrollView(
             primary: true,
+            key: _centerKey,
             center: _centerKey,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
@@ -193,23 +221,31 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage> {
       () {
         if (controller.isLoaded.value) {
           final Widget content;
+          late final modules = controller.opusData?.modules;
           if (controller.opus != null) {
             // if (kDebugMode) debugPrint('json page');
             content = OpusContent(
               opus: controller.opus!,
               images: controller.images,
               maxWidth: maxWidth,
+
+              opusId: controller.id,
+              reverse: reverse,
             );
-          } else if (controller.opusData?.modules.moduleBlocked
-              case final moduleBlocked?) {
+          } else if (modules?.moduleBlocked case final moduleBlocked?) {
             // if (kDebugMode) debugPrint('moduleBlocked');
             content = SliverToBoxAdapter(
-              child: moduleBlockedItem(context, theme, moduleBlocked),
+              child: moduleBlockedItem(
+                context,
+                theme.colorScheme,
+                moduleBlocked,
+              ),
             );
           } else if (controller.articleData?.content != null) {
             if (controller.articleData?.type == 3) {
               // json
               return ArticleOpus(
+                reverse: reverse,
                 ops: controller.articleData?.ops,
                 maxWidth: maxWidth,
               );
@@ -225,7 +261,8 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage> {
                 ),
               );
             } else {
-              content = SliverList.separated(
+              content = SliverListReverse.separated(
+                reverse: reverse,
                 itemCount: res.body!.children.length,
                 itemBuilder: (context, index) {
                   return htmlRender(
@@ -241,11 +278,13 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage> {
             content = const SliverToBoxAdapter(child: Text('NULL'));
           }
 
+          final isOpus = controller.type == .opus;
+
           return SliverMainAxisGroup(
             slivers: [
-              if (controller.type != 'read')
-                if (controller.opusData?.modules.moduleTop?.display?.album?.pics
-                    case final pics? when pics.isNotEmpty)
+              if (isOpus)
+                if (modules?.moduleTop?.display?.album?.pics case final pics?
+                    when pics.isNotEmpty)
                   SliverToBoxAdapter(child: _buildImageGallery(pics)),
               if (controller.summary.title != null)
                 SliverToBoxWithVisibilityAdapter(
@@ -256,13 +295,13 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage> {
                   ),
                 ),
               SliverToBoxAdapter(child: _buildAuthor()),
-              if (controller.type != 'read' &&
-                  controller.opusData?.modules.moduleCollection != null)
+              if (isOpus) ...?modules?.moduleTribee?.items?.map(_buildTribee),
+              if (isOpus && modules?.moduleCollection != null)
                 SliverToBoxAdapter(
                   child: SelectionContainer.disabled(
                     child: opusCollection(
-                      theme,
-                      controller.opusData!.modules.moduleCollection!,
+                      theme.colorScheme,
+                      modules!.moduleCollection!,
                     ),
                   ),
                 ),
@@ -275,6 +314,53 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage> {
       },
     ),
   );
+
+  Widget _buildTribee(Tribee tribee) {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const .only(bottom: 8),
+        child: Material(
+          borderRadius: Style.borderRadius6,
+          color: colorScheme.onInverseSurface,
+          child: InkWell(
+            borderRadius: Style.borderRadius6,
+            onTap: tribee.jumpUrl == null
+                ? null
+                : () => PiliScheme.routePushFromUrl(tribee.jumpUrl!),
+            child: Padding(
+              padding: const .symmetric(horizontal: 10, vertical: 8),
+              child: Row(
+                children: [
+                  NetworkImgLayer(
+                    src: tribee.faceUrl,
+                    width: 30,
+                    height: 30,
+                    borderRadius: Style.borderRadius6,
+                  ),
+                  const SizedBox(width: 10),
+                  Text('${tribee.name}${tribee.suffix ?? ''}'),
+                  SizedBox(
+                    height: 20,
+                    child: VerticalDivider(
+                      width: 20,
+                      color: colorScheme.outline.withValues(alpha: .4),
+                    ),
+                  ),
+                  Text(
+                    '${tribee.dynCountText ?? ''} · ${tribee.latestTimeText ?? ''}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   PreferredSizeWidget _buildAppBar() => AppBar(
     title: Obx(() {

@@ -1,14 +1,12 @@
 import 'dart:math';
 
 import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/search/search_type.dart';
 import 'package:ex_piliplus/models/common/search/video_search_type.dart';
 import 'package:ex_piliplus/models/search/result.dart';
 import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
 import 'package:ex_piliplus/pages/search_panel/controller.dart';
 import 'package:ex_piliplus/utils/app_scheme.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/context_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/id_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,7 +91,7 @@ class SearchVideoController
       useSafeArea: true,
       isScrollControlled: true,
       constraints: BoxConstraints(
-        maxWidth: min(640, context.mediaQueryShortestSide),
+        maxWidth: min(640, MediaQuery.shortestSideOf(context)),
       ),
       builder: (context) => StatefulBuilder(
         builder: (context, setState) {

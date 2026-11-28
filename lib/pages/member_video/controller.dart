@@ -50,6 +50,7 @@ class MemberVideoCtr
   bool? hasPrev;
 
   @override
+  @override
   Future<void> onRefresh() async {
     if (isLocating.value) {
       if (hasPrev == true) {

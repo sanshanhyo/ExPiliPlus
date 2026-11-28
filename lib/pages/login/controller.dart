@@ -8,6 +8,7 @@ import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/login.dart';
 import 'package:ex_piliplus/models/common/account_type.dart';
+import 'package:ex_piliplus/models/login/captcha_config.dart';
 import 'package:ex_piliplus/models/login/model.dart';
 import 'package:ex_piliplus/pages/login/geetest/geetest_webview_dialog.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
@@ -17,8 +18,8 @@ import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/theme_utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
@@ -49,6 +50,7 @@ class LoginPageController extends GetxController
   Timer? smsSendCooldownTimer;
 
   bool _isReq = false;
+  bool _isVerifyingCaptcha = false;
 
   @override
   void onInit() {
@@ -119,24 +121,78 @@ class LoginPageController extends GetxController
   }
 
   // 申请极验验证码
-  void getCaptcha(
+  Future<void> getCaptcha(
     String geeGt,
     String geeChallenge,
-    VoidCallback onSuccess,
-  ) {
-    GeetestWebviewDialog.geetest(geeGt, geeChallenge).then((res) {
-      if (res != null) {
-        captchaData
-          ..validate = res['geetest_validate']
-          ..seccode = res['geetest_seccode']
-          ..geetest = GeetestData(
-            challenge: res['geetest_challenge'],
-            gt: geeGt,
-          );
-        SmartDialog.showToast(Get.context!.l10n.loginVerificationSucceeded);
-        onSuccess();
+    VoidCallback onSuccess, {
+    bool canRefreshRegistration = false,
+  }) async {
+    if (_isVerifyingCaptcha || isClosed) return;
+    _isVerifyingCaptcha = true;
+    var succeeded = false;
+    try {
+      captchaData
+        ..validate = null
+        ..seccode = null
+        ..geetest = null;
+      LoginCaptcha session = (
+        gt: geeGt,
+        challenge: geeChallenge,
+        token: captchaData.token,
+      );
+      if (Platform.isIOS && canRefreshRegistration) {
+        // Only SMS verification supports a new registration from preCapture.
+        final resolved = await resolveLoginCaptcha(
+          session,
+          isUnavailable: LoginHttp.isGeetestConfigUnavailable,
+          refresh: () async {
+            if (isClosed) return null;
+            final res = await LoginHttp.preCapture();
+            return res['status'] == true
+                ? parseLoginCaptcha(res['data'])
+                : null;
+          },
+        );
+        if (isClosed) return;
+        if (resolved == null) {
+          SmartDialog.showToast('验证码服务暂时不可用，请稍后重试或使用扫码登录');
+          return;
+        }
+        session = resolved;
       }
-    });
+
+      final res = await GeetestWebviewDialog.geetest(
+        session.gt,
+        session.challenge,
+      );
+      if (res == null || isClosed) return;
+      final validate = res['geetest_validate'];
+      final seccode = res['geetest_seccode'];
+      final challenge = res['geetest_challenge'];
+      if (validate is! String ||
+          validate.isEmpty ||
+          seccode is! String ||
+          seccode.isEmpty ||
+          challenge is! String ||
+          challenge.isEmpty) {
+        SmartDialog.showToast('验证结果不完整，请重试');
+        return;
+      }
+      captchaData
+        ..token = session.token
+        ..validate = validate
+        ..seccode = seccode
+        ..geetest = GeetestData(challenge: challenge, gt: session.gt);
+      succeeded = true;
+      SmartDialog.showToast(Get.context!.l10n.loginVerificationSucceeded);
+    } catch (_) {
+      if (!isClosed) {
+        SmartDialog.showToast('加载验证码失败，请稍后重试或使用扫码登录');
+      }
+    } finally {
+      _isVerifyingCaptcha = false;
+    }
+    if (succeeded && !isClosed) onSuccess();
   }
 
   static String validateCookie(String cookie) {
@@ -265,20 +321,12 @@ class LoginPageController extends GetxController
         showDialog(
           context: Get.context!,
           builder: (context) => AlertDialog(
-            titlePadding: const EdgeInsets.only(
-              left: 16,
-              top: 18,
-              right: 16,
-              bottom: 12,
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-            actionsPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 12,
-            ),
+            titlePadding: const .only(left: 16, top: 18, right: 16, bottom: 12),
+            contentPadding: const .symmetric(horizontal: 16),
+            actionsPadding: const .symmetric(horizontal: 16, vertical: 12),
             title: Text(
-              l10n.loginPhoneVerificationRequired,
-              textAlign: TextAlign.center,
+              Get.context!.l10n.loginPhoneVerificationRequired,
+              textAlign: .center,
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -343,7 +391,7 @@ class LoginPageController extends GetxController
                       final safeCenterSendSmsCodeRes =
                           await LoginHttp.safeCenterSmsCode(
                             tmpCode: currentUri.queryParameters['tmp_token']!,
-                            geeChallenge: geeChallenge,
+                            geeChallenge: captchaData.geetest?.challenge,
                             geeSeccode: captchaData.seccode,
                             geeValidate: captchaData.validate,
                             recaptchaToken: captchaData.token,
@@ -364,6 +412,7 @@ class LoginPageController extends GetxController
                       captchaKey =
                           safeCenterSendSmsCodeRes['data']['captcha_key'];
                     },
+                    canRefreshRegistration: true,
                   );
                 },
               ),
@@ -427,14 +476,14 @@ class LoginPageController extends GetxController
                     );
                     return;
                   }
+                  Get.back();
                   SmartDialog.showToast(l10n.loginSavingIdentity);
+                  TextInput.finishAutofillContext();
                   await setAccount(
                     data['token_info'],
                     data['cookie_info']['cookies'],
                   );
-                  Get
-                    ..back()
-                    ..back();
+                  Get.back();
                 },
                 child: Text(l10n.commonConfirm),
               ),
@@ -451,6 +500,7 @@ class LoginPageController extends GetxController
         return;
       }
       SmartDialog.showToast(l10n.loginSavingIdentity);
+      TextInput.finishAutofillContext();
       await setAccount(data['token_info'], data['cookie_info']['cookies']);
       Get.back();
     } else {
@@ -566,7 +616,7 @@ class LoginPageController extends GetxController
     //       "(${safeCenterSendSmsCodeRes['code']}) ${safeCenterSendSmsCodeRes['msg']}");
     //   return;
     // }
-    // SmartDialog.showToast("短信验证码已发送，请查收");
+    // SmartDialog.showToast(Get.context!.l10n.loginVerificationCodeSent);
     // captchaKey = safeCenterSendSmsCodeRes['data']['captcha_key'];
 
     final res = await LoginHttp.sendSmsCode(
@@ -634,7 +684,12 @@ class LoginPageController extends GetxController
             return;
           }
 
-          getCaptcha(geeGt!, geeChallenge!, sendSmsCode);
+          getCaptcha(
+            geeGt!,
+            geeChallenge!,
+            sendSmsCode,
+            canRefreshRegistration: true,
+          );
           break;
         default:
           SmartDialog.showToast(res['msg']);
@@ -669,13 +724,12 @@ class LoginPageController extends GetxController
     }
   }
 
-  static Future<void>? switchAccountDialog(BuildContext context) {
-    final l10n = context.l10n;
-    if (Accounts.account.isEmpty) {
-      SmartDialog.showToast(l10n.accountSignInFirst);
-      return Get.toNamed('/loginPage');
-    }
-    final colorScheme = ColorScheme.of(context);
+  static Future<void>? switchAccountDialog(BuildContext parentContext) {
+    final l10n = parentContext.l10n;
+    // if (Accounts.account.isEmpty) {
+    //   SmartDialog.showToast(Get.context!.l10n.accountSignInFirst);
+    //   return Get.toNamed('/loginPage');
+    // }
     final selectAccount = List.of(Accounts.accountMode);
     final options = {
       AnonymousAccount(): '0',
@@ -685,121 +739,144 @@ class LoginPageController extends GetxController
     };
     bool quickSelect = selectAccount.every((e) => e == selectAccount.first);
     return showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          crossAxisAlignment: .start,
-          mainAxisAlignment: .spaceBetween,
-          children: [
-            Text.rich(
-              style: const TextStyle(height: 1.5),
-              TextSpan(
-                children: [
-                  TextSpan(text: l10n.settingsSwitchAccount),
-                  TextSpan(
-                    text: '\n${l10n.accountSwitchAnonymousHint}',
-                    style: TextStyle(fontSize: 14, color: colorScheme.outline),
-                  ),
-                ],
+      context: parentContext,
+      builder: (context) {
+        final colorScheme = ColorScheme.of(context);
+        return AlertDialog(
+          title: Row(
+            crossAxisAlignment: .start,
+            children: [
+              Text.rich(
+                style: const TextStyle(height: 1.5),
+                TextSpan(
+                  children: [
+                    TextSpan(text: l10n.settingsSwitchAccount),
+                    TextSpan(
+                      text: '\n${l10n.accountSwitchAnonymousHint}',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: colorScheme.outline,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              TextButton(
+                style: TextButton.styleFrom(
+                  visualDensity: .compact,
+                  tapTargetSize: .shrinkWrap,
+                ),
+                onPressed: () {
+                  quickSelect = !quickSelect;
+                  (context as Element).markNeedsBuild();
+                },
+                child: Text(
+                  quickSelect
+                      ? Get.context!.l10n.accountSwitchDetailed
+                      : Get.context!.l10n.accountSwitchQuick,
+                ),
+              ),
+              IconButton(
+                visualDensity: .compact,
+                tooltip: '登录',
+                onPressed: () async {
+                  Get.back();
+                  await Get.toNamed('/loginPage');
+                  if (parentContext.mounted) {
+                    switchAccountDialog(parentContext);
+                  }
+                },
+                iconSize: 18,
+                icon: Icon(Icons.login_outlined, color: colorScheme.secondary),
+              ),
+            ],
+          ),
+          titlePadding: const .only(left: 22, top: 16, right: 22, bottom: 3),
+          contentPadding: const .symmetric(vertical: 5),
+          actionsPadding: const .only(left: 16, right: 16, bottom: 10),
+          content: SingleChildScrollView(
+            child: AnimatedSize(
+              curve: Curves.easeIn,
+              alignment: .topCenter,
+              duration: const Duration(milliseconds: 200),
+              child: quickSelect
+                  ? Builder(
+                      builder: (context) => RadioGroup<Account>(
+                        groupValue: selectAccount[0],
+                        onChanged: (v) {
+                          selectAccount.fillRange(0, selectAccount.length, v);
+                          (context as Element).markNeedsBuild();
+                        },
+                        child: Column(
+                          crossAxisAlignment: .start,
+                          children: options.entries
+                              .map(
+                                (entry) => RadioWidget<Account>(
+                                  value: entry.key,
+                                  title: entry.value,
+                                  mainAxisSize: .max,
+                                  padding: PlatformUtils.isDesktop
+                                      ? const .only(left: 12)
+                                      : const .only(
+                                          left: 12,
+                                          top: 2,
+                                          bottom: 2,
+                                        ),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ),
+                    )
+                  : Column(
+                      crossAxisAlignment: .start,
+                      children: AccountType.values
+                          .map(
+                            (e) => Builder(
+                              builder: (context) => RadioGroup<Account>(
+                                groupValue: selectAccount[e.index],
+                                onChanged: (v) {
+                                  selectAccount[e.index] = v!;
+                                  (context as Element).markNeedsBuild();
+                                },
+                                child: WrapRadioOptionsGroup<Account>(
+                                  groupTitle: e.localizedTitle(l10n),
+                                  options: options,
+                                ),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: Get.back,
+              child: Text(
+                Get.context!.l10n.commonCancel,
+                style: TextStyle(color: colorScheme.outline),
               ),
             ),
             TextButton(
-              style: TextButton.styleFrom(
-                visualDensity: .compact,
-                tapTargetSize: .shrinkWrap,
-              ),
               onPressed: () {
-                quickSelect = !quickSelect;
-                (context as Element).markNeedsBuild();
+                Get.back();
+                for (final type in AccountType.values) {
+                  final index = type.index;
+                  final account = quickSelect
+                      ? selectAccount.first
+                      : selectAccount[index];
+                  if (account != Accounts.accountMode[index]) {
+                    Accounts.set(type, account);
+                  }
+                }
               },
-              child: Text(
-                quickSelect
-                    ? l10n.accountSwitchDetailed
-                    : l10n.accountSwitchQuick,
-              ),
+              child: Text(l10n.commonConfirm),
             ),
           ],
-        ),
-        titlePadding: const .only(left: 22, top: 16, right: 22, bottom: 3),
-        contentPadding: const .symmetric(vertical: 5),
-        actionsPadding: const .only(left: 16, right: 16, bottom: 10),
-        content: SingleChildScrollView(
-          child: AnimatedSize(
-            curve: Curves.easeIn,
-            alignment: .topCenter,
-            duration: const Duration(milliseconds: 200),
-            child: quickSelect
-                ? Builder(
-                    builder: (context) => RadioGroup<Account>(
-                      groupValue: selectAccount[0],
-                      onChanged: (v) {
-                        selectAccount.fillRange(0, selectAccount.length, v);
-                        (context as Element).markNeedsBuild();
-                      },
-                      child: Column(
-                        crossAxisAlignment: .start,
-                        children: options.entries
-                            .map(
-                              (entry) => RadioWidget<Account>(
-                                value: entry.key,
-                                title: entry.value,
-                                mainAxisSize: .max,
-                                padding: PlatformUtils.isDesktop
-                                    ? const .only(left: 12)
-                                    : const .only(left: 12, top: 2, bottom: 2),
-                              ),
-                            )
-                            .toList(),
-                      ),
-                    ),
-                  )
-                : Column(
-                    crossAxisAlignment: .start,
-                    children: AccountType.values
-                        .map(
-                          (e) => Builder(
-                            builder: (context) => RadioGroup<Account>(
-                              groupValue: selectAccount[e.index],
-                              onChanged: (v) {
-                                selectAccount[e.index] = v!;
-                                (context as Element).markNeedsBuild();
-                              },
-                              child: WrapRadioOptionsGroup<Account>(
-                                groupTitle: e.localizedTitle(l10n),
-                                options: options,
-                              ),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: Get.back,
-            child: Text(
-              l10n.commonCancel,
-              style: TextStyle(color: colorScheme.outline),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              Get.back();
-              for (final type in AccountType.values) {
-                final index = type.index;
-                final account = quickSelect
-                    ? selectAccount.first
-                    : selectAccount[index];
-                if (account != Accounts.accountMode[index]) {
-                  Accounts.set(type, account);
-                }
-              }
-            },
-            child: Text(l10n.commonConfirm),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

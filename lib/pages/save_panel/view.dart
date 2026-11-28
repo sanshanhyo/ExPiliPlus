@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/style.dart';
@@ -14,8 +15,6 @@ import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/context_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/image_utils.dart';
@@ -23,11 +22,11 @@ import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/share_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -87,143 +86,150 @@ class _SavePanelState extends State<SavePanel> {
   @override
   void initState() {
     super.initState();
-    if (_item case final ReplyInfo reply) {
-      itemType = _ShareItemType.comment;
-      final currentRoute = Get.currentRoute;
-      late final hasRoot = reply.hasRoot();
+    if (_item case final ReplyInfo i) {
+      _parseReply(i);
+    } else if (_item case final DynamicItemModel i) {
+      uri = _parseDyn(i);
+      if (kDebugMode) debugPrint(uri);
+    } else if (_item case final Iterable<ReplyInfo> i) {
+      _parseReply(i.first);
+    }
+  }
 
-      if (currentRoute == '/videoV') {
-        final rootId = hasRoot ? reply.root : reply.id;
+  static String _reply2Uri(
+    ReplyInfo reply,
+    bool hasRoot, [
+    String? enterUri,
+  ]) {
+    var uri =
+        'bilibili://comment/detail/${reply.type}/${reply.oid}/${hasRoot ? reply.root : reply.id}/';
+    final parameters = [
+      if (hasRoot) 'anchor=${reply.id}',
+      if (enterUri != null) 'enterUri=$enterUri',
+    ];
+    if (parameters.isNotEmpty) uri += '?${parameters.join("&")}';
+    return uri;
+  }
 
+  void _parseReply(ReplyInfo reply) {
+    itemType = _ShareItemType.comment;
+    final currentRoute = Get.currentRoute;
+    late final hasRoot = reply.hasRoot();
+
+    if (currentRoute == '/videoV') {
+      final rootId = hasRoot ? reply.root : reply.id;
+
+      uri =
+          'https://www.bilibili.com/video/av${reply.oid}?comment_on=1&comment_root_id=$rootId${hasRoot ? '&comment_secondary_id=${reply.id}' : ''}';
+      try {
+        final heroTag = Get.arguments['heroTag'];
+        final videoType = Get.arguments['videoType'];
+        if (videoType == VideoType.pgc || videoType == VideoType.pugv) {
+          final ctr = Get.find<PgcIntroController>(tag: heroTag);
+          final pgcItem = ctr.pgcItem;
+          final cid = ctr.cid.value;
+          final episode = ctr.findEpisode(cid);
+          cover = episode.cover;
+          title =
+              episode.shareCopy ??
+              '${pgcItem.title} ${episode.showTitle ?? episode.longTitle ?? ''}';
+          pubdate = episode.pubTime;
+          uname = pgcItem.upInfo?.uname;
+
+          uri = _reply2Uri(
+            reply,
+            hasRoot,
+            'bilibili://pgc/season/ep/${ctr.epId}',
+          );
+        } else {
+          final ctr = Get.find<UgcIntroController>(tag: heroTag);
+          final videoDetail = ctr.videoDetail.value;
+          cover = videoDetail.pic;
+          title = videoDetail.title;
+          pubdate = videoDetail.pubdate;
+          uname = videoDetail.owner?.name;
+
+          final cid = ctr.cid.value;
+          final part =
+              ctr.videoDetail.value.pages?.indexWhere((i) => i.cid == cid) ??
+              -1;
+          if (part > 0) uri += '&p=${part + 1}';
+        }
+      } catch (_) {}
+    } else if (currentRoute.startsWith('/dynamicDetail')) {
+      DynamicItemModel? dynItem;
+      try {
+        dynItem = Get.arguments['item'] as DynamicItemModel;
+        uname = dynItem.modules.moduleAuthor?.name;
+      } catch (_) {}
+      final type = reply.type;
+      if (type == .ONE) {
         uri =
-            'https://www.bilibili.com/video/av${reply.oid}?comment_on=1&comment_root_id=$rootId${hasRoot ? '&comment_secondary_id=${reply.id}' : ''}';
-        try {
-          final heroTag = Get.arguments['heroTag'];
-          final videoType = Get.arguments['videoType'];
-          if (videoType == VideoType.pgc || videoType == VideoType.pugv) {
-            final ctr = Get.find<PgcIntroController>(tag: heroTag);
-            final pgcItem = ctr.pgcItem;
-            final cid = ctr.cid.value;
-            final episode = pgcItem.episodes!.firstWhere(
-              (e) => e.cid == cid,
-            );
-            cover = episode.cover;
-            title =
-                episode.shareCopy ??
-                '${pgcItem.title} ${episode.showTitle ?? episode.longTitle ?? ''}';
-            pubdate = episode.pubTime;
-            uname = pgcItem.upInfo?.uname;
-
-            final oid = reply.oid;
-            final type = reply.type.toInt();
-            final anchor = hasRoot ? 'anchor=${reply.id}&' : '';
-            uri =
-                'bilibili://comment/detail/$type/$oid/$rootId/?${anchor}enterUri=bilibili://pgc/season/ep/${ctr.epId}';
-          } else {
-            final ctr = Get.find<UgcIntroController>(tag: heroTag);
-            final videoDetail = ctr.videoDetail.value;
-            cover = videoDetail.pic;
-            title = videoDetail.title;
-            pubdate = videoDetail.pubdate;
-            uname = videoDetail.owner?.name;
-
-            final cid = ctr.cid.value;
-            final part =
-                ctr.videoDetail.value.pages?.indexWhere((i) => i.cid == cid) ??
-                -1;
-            if (part > 0) uri += '&p=${part + 1}';
-          }
-        } catch (_) {}
-      } else if (currentRoute.startsWith('/dynamicDetail')) {
-        DynamicItemModel? dynItem;
-        try {
-          dynItem = Get.arguments['item'] as DynamicItemModel;
-          uname = dynItem.modules.moduleAuthor?.name;
-        } catch (_) {}
+            'https://www.bilibili.com/video/av${reply.oid}?comment_on=1&comment_root_id=${hasRoot ? reply.root : reply.id}${hasRoot ? '&comment_secondary_id=${reply.id}' : ''}';
+      } else {
+        uri = _reply2Uri(
+          reply,
+          hasRoot,
+          dynItem == null ? null : _parseDyn(dynItem),
+        );
+      }
+    } else if (currentRoute.startsWith('/Scaffold')) {
+      try {
         final type = reply.type.toInt();
-        final oid = reply.oid;
+        final oid = Get.arguments['oid'] ?? reply.oid;
         final rootId = hasRoot ? reply.root : reply.id;
-
         if (type == 1) {
           uri =
               'https://www.bilibili.com/video/av$oid?comment_on=1&comment_root_id=$rootId${hasRoot ? '&comment_secondary_id=${reply.id}' : ''}';
         } else {
-          final enterUri = dynItem == null
-              ? ''
-              : 'enterUri=${parseDyn(dynItem)}';
+          String enterUri = Get.arguments['enterUri'] ?? '';
+          if (enterUri.isNotEmpty) {
+            enterUri = 'enterUri=${Uri.encodeComponent(enterUri)}';
+          } else if (const [11, 12, 17].contains(type)) {
+            enterUri = 'enterUri=bilibili://following/detail/$oid';
+          }
           uri =
               'bilibili://comment/detail/$type/$oid/$rootId/?${hasRoot ? 'anchor=${reply.id}&' : ''}$enterUri';
         }
-      } else if (currentRoute.startsWith('/Scaffold')) {
-        try {
-          final type = reply.type.toInt();
-          final oid = Get.arguments['oid'] ?? reply.oid;
-          final rootId = hasRoot ? reply.root : reply.id;
-          if (type == 1) {
-            uri =
-                'https://www.bilibili.com/video/av$oid?comment_on=1&comment_root_id=$rootId${hasRoot ? '&comment_secondary_id=${reply.id}' : ''}';
-          } else {
-            String enterUri = Get.arguments['enterUri'] ?? '';
-            if (enterUri.isNotEmpty) {
-              enterUri = 'enterUri=${Uri.encodeComponent(enterUri)}';
-            } else if (const [11, 12, 17].contains(type)) {
-              enterUri = 'enterUri=bilibili://following/detail/$oid';
-            }
-            uri =
-                'bilibili://comment/detail/$type/$oid/$rootId/?${hasRoot ? 'anchor=${reply.id}&' : ''}$enterUri';
-          }
-        } catch (_) {}
-      } else if (currentRoute.startsWith('/articlePage')) {
-        try {
-          final type = reply.type.toInt();
-          final oid = reply.oid;
-          final rootId = hasRoot ? reply.root : reply.id;
-          final anchor = hasRoot ? 'anchor=${reply.id}&' : '';
-          final enterUri =
-              'bilibili://following/detail/${Get.parameters['id'] ?? Get.arguments?['id']}';
-          uri =
-              'bilibili://comment/detail/$type/$oid/$rootId/?${anchor}enterUri=$enterUri';
-        } catch (_) {}
-      } else if (currentRoute.startsWith('/musicDetail')) {
-        final type = reply.type.toInt();
-        final oid = reply.oid;
-        final rootId = hasRoot ? reply.root : reply.id;
-        final anchor = hasRoot ? 'anchor=${reply.id}&' : '';
-        String enterUri = '';
-        try {
-          final ctr = Get.find<MusicDetailController>(
-            tag: Get.parameters['musicId'],
-          );
-          enterUri =
-              'enterUri=${Uri.encodeComponent(ctr.shareUrl)}'; // official client cannot parse it
-          final data = ctr.infoState.value.dataOrNull;
-          if (data != null) {
-            coverType = _CoverType.square;
-            cover = data.mvCover;
-            title = data.musicTitle;
-            if (data.musicPublish != null) {
-              final time = DateTime.tryParse(
-                data.musicPublish!,
-              )?.millisecondsSinceEpoch;
-              if (time != null) {
-                pubdate = time ~/ 1000;
-                dateFormat = DateFormatUtils.longFormat;
-              }
+      } catch (_) {}
+    } else if (currentRoute.startsWith('/articlePage')) {
+      try {
+        final enterUri =
+            'bilibili://following/detail/${Get.parameters['id'] ?? Get.arguments?['id']}';
+        uri = _reply2Uri(reply, hasRoot, enterUri);
+      } catch (_) {}
+    } else if (currentRoute.startsWith('/musicDetail')) {
+      String enterUri = '';
+      try {
+        final ctr = Get.find<MusicDetailController>(
+          tag: Get.parameters['musicId'],
+        );
+        enterUri = 'enterUri=${Uri.encodeComponent(ctr.shareUrl)}'; // official client cannot parse it
+        final data = ctr.infoState.value.dataOrNull;
+        if (data != null) {
+          coverType = _CoverType.square;
+          cover = data.mvCover;
+          title = data.musicTitle;
+          if (data.musicPublish != null) {
+            final time = DateTime.tryParse(
+              data.musicPublish!,
+            )?.millisecondsSinceEpoch;
+            if (time != null) {
+              pubdate = time ~/ 1000;
+              dateFormat = DateFormatUtils.longFormat;
             }
           }
-        } catch (_) {}
-        uri = 'bilibili://comment/detail/$type/$oid/$rootId/?$anchor$enterUri';
-      }
-
-      if (kDebugMode) debugPrint(uri);
-    } else if (_item case final DynamicItemModel i) {
-      uri = parseDyn(i);
-
-      if (kDebugMode) debugPrint(uri);
+        }
+      } catch (_) {}
+      uri = _reply2Uri(reply, hasRoot, enterUri);
+    } else {
+      uri = _reply2Uri(reply, hasRoot);
     }
+
+    if (kDebugMode) debugPrint(uri);
   }
 
-  String parseDyn(DynamicItemModel item) {
+  String _parseDyn(DynamicItemModel item) {
     String uri = '';
     try {
       switch (item.type) {
@@ -300,7 +306,7 @@ class _SavePanelState extends State<SavePanel> {
       image.dispose();
       final pngBytes = byteData!.buffer.asUint8List();
       final picName =
-          "${Constants.appName}_${itemType}_${DateFormatUtils.only0_9.format(DateTime.now())}";
+          "${Constants.appName}_${_localizedItemType}_${DateFormatUtils.only0_9.format(DateTime.now())}";
       if (isShare) {
         Get.back();
         SmartDialog.dismiss();
@@ -333,12 +339,53 @@ class _SavePanelState extends State<SavePanel> {
     }
   }
 
+  ReplyItemGrpc _handleReply(ReplyInfo i, [divider = true]) => ReplyItemGrpc(
+    replyItem: i,
+    replyLevel: 0,
+    upMid: widget.upMid,
+    needDivider: divider,
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final padding = MediaQuery.viewPaddingOf(context);
-    final maxWidth = context.mediaQueryShortestSide;
+    final maxWidth = MediaQuery.sizeOf(context).shortestSide;
     late final coverSize = MediaQuery.textScalerOf(context).scale(65);
+
+    final Widget child;
+
+    switch (_item) {
+      case ReplyInfo reply:
+        child = _handleReply(reply, false);
+      case DynamicItemModel dyn:
+        child = DynamicPanel(
+          item: dyn,
+          isDetail: true,
+          isSave: true,
+        );
+      case Iterable<ReplyInfo> chain:
+        final first = chain.first;
+        final List<Widget> children;
+        if (first.parent == .ZERO) {
+          children = [
+            _handleReply(first, false),
+            Divider(
+              height: 20,
+              color: theme.dividerColor.withValues(alpha: 0.1),
+              thickness: 3.5,
+            ),
+            ...chain.skip(1).map(_handleReply),
+          ];
+        } else {
+          children = chain.map(_handleReply).toList();
+        }
+        child = Column(children: children);
+      default:
+        throw UnsupportedError(_item.toString());
+    }
+
     return Stack(
       clipBehavior: .none,
       alignment: .center,
@@ -354,10 +401,9 @@ class _SavePanelState extends State<SavePanel> {
             padding: const .symmetric(horizontal: 12),
             child: RepaintBoundary(
               key: boundaryKey,
-              child: Container(
-                clipBehavior: .hardEdge,
+              child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surface,
+                  color: colorScheme.surface,
                   borderRadius: const .all(.circular(12)),
                 ),
                 child: AnimatedSize(
@@ -368,33 +414,15 @@ class _SavePanelState extends State<SavePanel> {
                     mainAxisSize: .min,
                     crossAxisAlignment: .start,
                     children: [
-                      switch (_item) {
-                        ReplyInfo reply => IgnorePointer(
-                          child: ReplyItemGrpc(
-                            replyItem: reply,
-                            replyLevel: 0,
-                            needDivider: false,
-                            upMid: widget.upMid,
-                          ),
-                        ),
-                        DynamicItemModel dyn => IgnorePointer(
-                          child: DynamicPanel(
-                            item: dyn,
-                            isDetail: true,
-                            isSave: true,
-                          ),
-                        ),
-                        _ => throw UnsupportedError(_item.toString()),
-                      },
+                      IgnorePointer(child: child),
                       if (cover?.isNotEmpty == true &&
                           title?.isNotEmpty == true)
                         Container(
                           height: 81,
-                          clipBehavior: Clip.hardEdge,
                           margin: const .symmetric(horizontal: 12),
                           padding: const .all(8),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.onInverseSurface,
+                            color: colorScheme.onInverseSurface,
                             borderRadius: const .all(.circular(8)),
                           ),
                           child: Row(
@@ -422,12 +450,13 @@ class _SavePanelState extends State<SavePanel> {
                                     ),
                                     if (pubdate != null)
                                       Text(
+                                        softWrap: false,
                                         DateFormatUtils.format(
                                           pubdate,
                                           format: dateFormat,
                                         ),
                                         style: TextStyle(
-                                          color: theme.colorScheme.outline,
+                                          color: colorScheme.outline,
                                         ),
                                       ),
                                   ],
@@ -457,9 +486,7 @@ class _SavePanelState extends State<SavePanel> {
                                                   maxLines: 1,
                                                   overflow: .ellipsis,
                                                   style: TextStyle(
-                                                    color: theme
-                                                        .colorScheme
-                                                        .primary,
+                                                    color: colorScheme.primary,
                                                   ),
                                                 ),
                                               Text(
@@ -469,8 +496,7 @@ class _SavePanelState extends State<SavePanel> {
                                                 ),
                                                 textAlign: .end,
                                                 style: TextStyle(
-                                                  color: theme
-                                                      .colorScheme
+                                                  color: colorScheme
                                                       .onSurfaceVariant,
                                                 ),
                                               ),
@@ -480,8 +506,7 @@ class _SavePanelState extends State<SavePanel> {
                                                 textAlign: .end,
                                                 style: TextStyle(
                                                   fontSize: 13,
-                                                  color:
-                                                      theme.colorScheme.outline,
+                                                  color: colorScheme.outline,
                                                 ),
                                               ),
                                             ],
@@ -494,9 +519,9 @@ class _SavePanelState extends State<SavePanel> {
                                             height: 88,
                                             margin: const .all(12),
                                             padding: const .all(3),
-                                            color: theme.isDark
+                                            color: colorScheme.isDark
                                                 ? Colors.white
-                                                : theme.colorScheme.surface,
+                                                : colorScheme.surface,
                                             child: PrettyQrView.data(
                                               data: uri,
                                               decoration:
@@ -516,7 +541,7 @@ class _SavePanelState extends State<SavePanel> {
                                     Assets.logo2,
                                     width: 100,
                                     cacheWidth: 100.cacheSize(context),
-                                    color: theme.colorScheme.onSurfaceVariant,
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -559,8 +584,8 @@ class _SavePanelState extends State<SavePanel> {
                     tooltip: context.l10n.commonClose,
                     icon: const Icon(Icons.clear),
                     onPressed: Get.back,
-                    bgColor: theme.colorScheme.onInverseSurface,
-                    iconColor: theme.colorScheme.onSurfaceVariant,
+                    bgColor: colorScheme.onInverseSurface,
+                    iconColor: colorScheme.onSurfaceVariant,
                   ),
                   iconButton(
                     size: 42,

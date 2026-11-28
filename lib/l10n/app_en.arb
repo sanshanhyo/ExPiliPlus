@@ -2744,5 +2744,46 @@
   "syncPlayOpenSharedVideo": "Open shared video",
   "syncPlayLeaveRoom": "Leave room",
   "syncPlayPrivacyNote": "Only the public Bilibili video ID, title, and playback state are sent to the room server. Bilibili cookies, access keys, and media stream URLs are never sent. Room tokens stay in memory; rejoin after leaving or restarting the app.",
-  "syncPlayVideoOpenFailed": "Could not resolve or open that shared video. It may not be an accessible ordinary UGC video."
+  "syncPlayVideoOpenFailed": "Could not resolve or open that shared video. It may not be an accessible ordinary UGC video.",
+  "settingsDanmakuTitle": "Danmaku settings",
+  "settingsDanmakuSummary": "Danmaku display and interaction",
+  "settingsReplyTitle": "Comment settings",
+  "settingsReplySummary": "Comment display and filtering",
+  "settingsDynamicsTitle": "Feed settings",
+  "settingsDynamicsSummary": "Feed display and filtering",
+  "settingsReplyFoldDepth": "Threaded comment folding depth",
+  "settingsReplyFoldDepthDescription": "Current value {value}. Set to 0 to expand all threads.",
+  "@settingsReplyFoldDepthDescription": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReplyAtCount": "Filter comments by mention count",
+  "settingsReplyAtCountDescription": "Filter comments with {count} or more mentions",
+  "@settingsReplyAtCountDescription": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBlockMentionOnlyReply": "Filter comments containing only mentions",
+  "settingsBlockCopiedIntroReply": "Filter comments copied from the video description",
+  "settingsNestedReplyDisplay": "Nested comment display",
+  "settingsReplyAtCountDialog": "Mention count threshold",
+  "settingsLineUnit": "lines",
+  "settingsScrollVolume": "Adjust volume with mouse wheel",
+  "settingsAutoWearMedal": "Automatically wear the live room fan medal",
+  "settingsHideSidebarLabels": "Hide sidebar labels",
+  "settingsHideSidebarLabelsDescription": "Show icons to reduce the sidebar width",
+  "settingsShowRefreshButton": "Show the home refresh button",
+  "settingsMineCards": "My page cards",
+  "settingsCellularPreferredCodecs": "Preferred codecs on cellular",
+  "settingsLiveBufferSize": "Live buffer size",
+  "settingsLiveBufferDuration": "Live buffer duration",
+  "sponsorBlockCategoryJumpscare": "Jump scares",
+  "sponsorBlockCategoryJumpscareShort": "Jump scare",
+  "sponsorBlockDescriptionJumpscare": "Sudden loud sounds, frightening images, horror sound effects, and unexpected scares."
 }

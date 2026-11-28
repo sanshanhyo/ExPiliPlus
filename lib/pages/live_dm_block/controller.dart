@@ -1,17 +1,22 @@
 import 'package:ex_piliplus/http/live.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/live/live_dm_silent_type.dart';
-import 'package:ex_piliplus/models_new/live/live_dm_block/shield_user_list.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:ex_piliplus/models_new/live/live_info_by_user/shield_user_list.dart';
+import 'package:ex_piliplus/pages/live_room/controller.dart';
 import 'package:get/get.dart';
+import 'package:ex_piliplus/models/common/live/live_dm_silent_type.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LiveDmBlockController extends GetxController
     with GetSingleTickerProviderStateMixin {
   final roomId = Get.parameters['roomId']!;
+  LiveRoomController? _controller;
+  bool _isLoaded = false;
 
   @override
   void onInit() {
     super.onInit();
+    final args = Get.arguments;
+    if (args is LiveRoomController) _controller = args;
     tabController = TabController(length: 2, vsync: this);
     queryData();
   }
@@ -34,17 +39,19 @@ class LiveDmBlockController extends GetxController
   Future<void> queryData() async {
     final res = await LiveHttp.getLiveInfoByUser(roomId);
     if (res case Success(:final response)) {
-      final shieldRules = response?.shieldRules;
+      _isLoaded = true;
+      final shieldInfo = response.shieldInfo;
+      final shieldRules = shieldInfo?.shieldRules;
       level.value = shieldRules?.level ?? 0;
       rank.value = shieldRules?.rank ?? 0;
       verify.value = shieldRules?.verify ?? 0;
       updateValue();
-
-      if (response?.keywordList case final keywordList?) {
-        this.keywordList.addAll(keywordList);
+      if (shieldInfo == null) return;
+      if (shieldInfo.keywordList case final list? when list.isNotEmpty) {
+        keywordList.addAll(list);
       }
-      if (response?.shieldUserList case final shieldUserList?) {
-        this.shieldUserList.addAll(shieldUserList);
+      if (shieldInfo.shieldUserList case final list? when list.isNotEmpty) {
+        shieldUserList.addAll(list);
       }
     } else {
       res.toast();
@@ -99,6 +106,15 @@ class LiveDmBlockController extends GetxController
     }
   }
 
+  void _updateLiveRoomRules() {
+    if (_isLoaded && _controller != null) {
+      _controller!.updateBlockRules(
+        keywordList.rawValue,
+        shieldUserList.map((e) => e.uid),
+      );
+    }
+  }
+
   Future<void> addShieldKeyword(bool isKeyword, String value) async {
     if (isKeyword) {
       final res = await LiveHttp.addShieldKeyword(keyword: value);
@@ -125,7 +141,7 @@ class LiveDmBlockController extends GetxController
     assert(item is ShieldUserList || item is String);
     if (item is ShieldUserList) {
       final res = await LiveHttp.liveShieldUser(
-        uid: item.uid!,
+        uid: item.uid,
         roomid: roomId,
         type: 0,
       );
@@ -146,6 +162,7 @@ class LiveDmBlockController extends GetxController
 
   @override
   void onClose() {
+    _updateLiveRoomRules();
     tabController.dispose();
     super.onClose();
   }

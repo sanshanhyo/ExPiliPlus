@@ -1,12 +1,13 @@
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/keep_alive_wrapper.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
+import 'package:ex_piliplus/common/widgets/scroll_physics.dart' show tabBarView;
+import 'package:ex_piliplus/models_new/live/live_info_by_user/shield_user_list.dart';
 import 'package:ex_piliplus/common/widgets/scroll_behavior.dart'
     show NoOverscrollIndicator;
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
 import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
 import 'package:ex_piliplus/models/common/live/live_dm_silent_type.dart';
-import 'package:ex_piliplus/models_new/live/live_dm_block/shield_user_list.dart';
 import 'package:ex_piliplus/pages/live_dm_block/controller.dart';
 import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
 import 'package:ex_piliplus/utils/extension/size_ext.dart';
@@ -176,7 +177,7 @@ class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
         children: list.mapIndexed(
           (i, e) {
             return SearchText(
-              text: e is ShieldUserList ? e.uname! : e as String,
+              text: e is ShieldUserList ? e.uname : e as String,
               onTap: (value) => showConfirmDialog(
                 context: context,
                 title: Text(context.l10n.danmakuDeleteRuleConfirm),

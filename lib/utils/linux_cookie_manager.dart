@@ -7,6 +7,7 @@ import 'package:desktop_webview_window/desktop_webview_window.dart' as dww;
 import 'package:ex_piliplus/plugin/linux_webview.dart';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:webview_all_linux/webview_all_linux.dart';
 
 abstract final class LinuxCookieManager {
   static bool isBiliDomain(String url) {
@@ -24,11 +25,24 @@ abstract final class LinuxCookieManager {
   static Future<void> deleteAllCookies() async {
     if (!Platform.isLinux) return;
     try {
-      await LinuxWebviewPlugin.clearAllCookies();
+      await LinuxWebViewCookieManager(
+        const LinuxWebViewCookieManagerCreationParams(),
+      ).clearCookies();
     } catch (e) {
       if (kDebugMode) {
         debugPrint('LinuxCookieManager: deleteAllCookies failed: $e');
       }
+    }
+  }
+
+  /// Matches the original Linux cache action, which cleared all website data.
+  static Future<void> clearAllWebsiteData() async {
+    final result = await LinuxWebViewDataManager(
+      const LinuxWebViewDataManagerCreationParams(),
+    ).clearAllWebsiteData();
+    if (!result.isComplete) {
+      final errors = result.failures.values.toSet().join('; ');
+      throw StateError(errors.isEmpty ? '未能清理全部网站数据' : errors);
     }
   }
 

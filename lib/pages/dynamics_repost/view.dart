@@ -5,7 +5,6 @@ import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
     show platformClampingPhysics;
 import 'package:ex_piliplus/http/dynamics.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/publish_panel_type.dart';
 import 'package:ex_piliplus/models/dynamics/result.dart';
 import 'package:ex_piliplus/pages/common/publish/common_rich_text_pub_page.dart';
 import 'package:ex_piliplus/pages/dynamics_mention/controller.dart';
@@ -15,9 +14,9 @@ import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/request_utils.dart';
 import 'package:material_ui/material_ui.dart' hide TextField;
+
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/animated_height.dart';
 import 'package:ex_piliplus/http/video.dart';
 import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
 
@@ -247,33 +246,24 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel> {
     ),
   );
 
-  Widget _buildEditWidget(ThemeData theme) => Listener(
-    onPointerUp: (event) {
-      if (readOnly.value) {
-        updatePanelType(PanelType.keyboard);
-      }
-    },
-    child: Obx(
-      () => RichTextField(
-        key: key,
-        controller: editController,
-        minLines: 4,
-        maxLines: null,
-        focusNode: focusNode,
-        onSubmitted: onSubmitted,
-        readOnly: readOnly.value,
-        decoration: InputDecoration(
-          hintText: context.l10n.feedSaySomething,
-          hintStyle: TextStyle(color: theme.colorScheme.outline),
-          border: const OutlineInputBorder(
-            borderSide: BorderSide.none,
-            gapPadding: 0,
-          ),
-          contentPadding: EdgeInsets.zero,
-        ),
+  Widget _buildEditWidget(ThemeData theme) => RichTextField(
+    key: key,
+    controller: editController,
+    minLines: 4,
+    maxLines: null,
+    autofocus: false,
+    focusNode: focusNode,
+    onSubmitted: onSubmitted,
+    decoration: InputDecoration(
+      hintText: context.l10n.feedSaySomething,
+      hintStyle: TextStyle(color: theme.colorScheme.outline),
+      border: const OutlineInputBorder(
+        borderSide: BorderSide.none,
+        gapPadding: 0,
       ),
-      // inputFormatters: [LengthLimitingTextInputFormatter(1000)],
+      contentPadding: EdgeInsets.zero,
     ),
+    // inputFormatters: [LengthLimitingTextInputFormatter(1000)],
   );
 
   Widget _buildAppBar(ThemeData theme) => !_isMax

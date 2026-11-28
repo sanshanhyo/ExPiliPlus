@@ -1,7 +1,5 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/floating_navigation_bar.dart';
 import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
@@ -11,29 +9,20 @@ import 'package:ex_piliplus/common/widgets/route_aware_mixin.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/pages/home/view.dart';
 import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
-import 'package:ex_piliplus/utils/android/android_helper.dart';
+import 'package:ex_piliplus/utils/android/bindings.g.dart';
 import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/extension/context_ext.dart';
+import 'package:ex_piliplus/utils/desktop/tray_controller.dart';
+import 'package:ex_piliplus/utils/desktop/window_controller.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/size_ext.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/mobile_observer.dart';
 import 'package:ex_piliplus/services/network_type_service.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:ex_piliplus/common/widgets/main_layout.dart';
-import 'package:ex_piliplus/utils/android/bindings.g.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tray_manager/tray_manager.dart' as tray_manager show Image;
-
-import 'package:tray_manager/tray_manager.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:nativeapi/nativeapi.dart' as nativeapi;
 
 class MainApp extends StatefulWidget {
   const MainApp({super.key});
@@ -47,9 +36,8 @@ class _RefreshRecommendationsIntent extends Intent {
 }
 
 class _MainAppState extends PopScopeState<MainApp>
-    with RouteAware, RouteAwareMixin, WidgetsBindingObserver, WindowListener {
+    with RouteAware, RouteAwareMixin, WidgetsBindingObserver {
   final _mainController = Get.put(MainController());
-  late final _setting = GStorage.setting;
   late EdgeInsets _padding;
   late ThemeData theme;
   Brightness? _brightness;
@@ -70,9 +58,8 @@ class _MainAppState extends PopScopeState<MainApp>
     }
     addObserverMobile(this);
     if (PlatformUtils.isDesktop) {
-      windowManager
-        ..addListener(this)
-        ..setPreventClose(true);
+      WindowController.instance.init();
+      TrayController.instance.init();
     }
     if (!Platform.isMacOS) {
       PiliScheme.init();
@@ -88,14 +75,15 @@ class _MainAppState extends PopScopeState<MainApp>
     NetworkImgLayer.reduce =
         NetworkImgLayer.reduceLuxColor != null && brightness.isDark;
     if (PlatformUtils.isDesktop) {
-      if (_mainController.showTrayIcon && _trayIcon == null) _initTrayIcon();
       if (_brightness != brightness) {
         _brightness = brightness;
-        windowManager.setBrightness(brightness);
+        nativeapi.Application.instance.setBrightness(
+          brightness == .dark ? .dark : .light,
+        );
       }
     }
     if (!_mainController.useSideBar) {
-      _mainController.useBottomNav = MediaQuery.sizeOf(context).isPortrait;
+      _mainController.useBottomNav = MediaQuery.isPortraitOf(context);
     }
   }
 
@@ -132,8 +120,8 @@ class _MainAppState extends PopScopeState<MainApp>
       HardwareKeyboard.instance.removeHandler(_handleKeyEvent);
     }
     if (PlatformUtils.isDesktop) {
-      _destroyTrayIcon();
-      windowManager.removeListener(this);
+      WindowController.instance.dispose();
+      TrayController.instance.dispose();
     }
     removeObserverMobile(this);
     PiliScheme.listener?.cancel();
@@ -146,204 +134,6 @@ class _MainAppState extends PopScopeState<MainApp>
         event.logicalKey == LogicalKeyboardKey.keyR &&
         HardwareKeyboard.instance.isMetaPressed &&
         _mainController.refreshRecommendations();
-  }
-
-  @override
-  void onWindowMaximize() {
-    _setting.put(SettingBoxKey.isWindowMaximized, true);
-  }
-
-  @override
-  void onWindowUnmaximize() {
-    _setting.put(SettingBoxKey.isWindowMaximized, false);
-  }
-
-  @override
-  Future<void> onWindowMoved() async {
-    if (PlPlayerController.instance?.updatePipBounds() ?? false) {
-      return;
-    }
-    final Offset offset = await windowManager.getPosition();
-    _setting.put(SettingBoxKey.windowPosition, [offset.dx, offset.dy]);
-  }
-
-  @override
-  Future<void> onWindowResized() async {
-    if (PlPlayerController.instance?.updatePipBounds() ?? false) {
-      return;
-    }
-    final Rect bounds = await windowManager.getBounds();
-    _setting.putAll({
-      SettingBoxKey.windowSize: [bounds.width, bounds.height],
-      SettingBoxKey.windowPosition: [bounds.left, bounds.top],
-    });
-  }
-
-  @override
-  void onWindowClose() {
-    if (_mainController.showTrayIcon && _mainController.minimizeOnExit) {
-      windowManager.hide();
-      _onHideWindow();
-    } else {
-      _onClose();
-    }
-  }
-
-  Future<void> _onClose() async {
-    await GStorage.compact();
-    await GStorage.close();
-    _destroyTrayIcon();
-    DeviceUtils.exitApp();
-  }
-
-  @override
-  void onWindowMinimize() {
-    _onHideWindow();
-  }
-
-  @override
-  void onWindowRestore() {
-    _onShowWindow();
-  }
-
-  void _onHideWindow() {
-    if (_mainController.pauseOnMinimize) {
-      if (PlPlayerController.instance case final player?) {
-        if (_mainController.isPlaying = player.playerStatus.isPlaying) {
-          player.pause();
-        }
-      } else {
-        _mainController.isPlaying = false;
-      }
-    }
-  }
-
-  void _onShowWindow() {
-    if (_mainController.pauseOnMinimize && _mainController.isPlaying) {
-      PlPlayerController.instance?.play();
-    }
-  }
-
-  double? _opacity;
-
-  Future<void>? _setOpacity(double opacity) {
-    if (Platform.isWindows && _opacity != opacity) {
-      _opacity = opacity;
-      return windowManager.setOpacity(opacity);
-    }
-    return null;
-  }
-
-  @override
-  Future<void>? onWindowFocus() {
-    return _setOpacity(1.0);
-  }
-
-  /// https://github.com/leanflutter/window_manager/issues/571
-  Future<void> _hide() async {
-    await _setOpacity(0.0);
-    await windowManager.hide();
-  }
-
-  Future<void> _show() {
-    return windowManager.show();
-  }
-
-  TrayIcon? _trayIcon;
-  tray_manager.Image? _icon;
-  int? _trayListenerId;
-  Menu? _trayMenu;
-  int? _showMenuId;
-  MenuItem? _showMenuItem;
-  int? _exitMenuId;
-  MenuItem? _exitMenuItem;
-
-  void _destroyTrayIcon() {
-    if (!_mainController.showTrayIcon) return;
-
-    _showMenuItem
-      ?..removeListener(_showMenuId!)
-      ..dispose();
-    _showMenuId = null;
-    _showMenuItem = null;
-
-    _exitMenuItem
-      ?..removeListener(_exitMenuId!)
-      ..dispose();
-    _exitMenuId = null;
-    _exitMenuItem = null;
-
-    _trayMenu?.dispose();
-    _trayMenu = null;
-
-    _icon?.dispose();
-    _icon = null;
-
-    _trayIcon
-      ?..removeListener(_trayListenerId!)
-      ..dispose();
-    _trayIcon = null;
-  }
-
-  void _showMenuListener(MenuEvent event) {
-    if (event is MenuItemClickedEvent) {
-      _show();
-    }
-  }
-
-  void _exitMenuListener(MenuEvent event) {
-    if (event is MenuItemClickedEvent) {
-      _onClose();
-    }
-  }
-
-  Future<void> _trayListener(TrayIconEvent event) async {
-    switch (event) {
-      case TrayIconClickedEvent():
-        if (await windowManager.isVisible()) {
-          await _hide();
-        } else {
-          await _show();
-        }
-      case TrayIconRightClickedEvent():
-        _trayIcon!.openContextMenu();
-      case TrayIconDoubleClickedEvent():
-    }
-  }
-
-  void _initTrayIcon() {
-    assert(_trayIcon == null);
-    final trayIcon = TrayIcon.create();
-    if (trayIcon == null) return;
-
-    _trayIcon = trayIcon;
-    _trayListenerId = trayIcon.addListener(_trayListener);
-    _icon = ImageAsset.fromAsset(
-      Platform.isWindows ? Assets.logoIco : Assets.logoLarge,
-    );
-    trayIcon
-      ..icon = _icon
-      ..setTooltip(Constants.appName);
-
-    final l10n = context.l10n;
-    _showMenuItem = MenuItem.createWithLabelAndType(
-      l10n.desktopShowWindow,
-      .normal,
-    )!;
-    _showMenuId = _showMenuItem!.addListener(_showMenuListener);
-    _exitMenuItem = MenuItem.createWithLabelAndType(
-      l10n.desktopExitApp(Constants.appName),
-      .normal,
-    );
-    _exitMenuId = _exitMenuItem!.addListener(_exitMenuListener);
-    _trayMenu = Menu.create()!
-      ..addItem(_showMenuItem)
-      ..addSeparator()
-      ..addItem(_exitMenuItem);
-
-    trayIcon
-      ..setContextMenu(_trayMenu)
-      ..setVisible(true);
   }
 
   @pragma('vm:prefer-inline')
@@ -456,73 +246,87 @@ class _MainAppState extends PopScopeState<MainApp>
     return bottomNav;
   }
 
-  Widget _sideBar(ThemeData theme) {
-    return _mainController.navigationBars.length > 1
-        ? context.isTablet && _mainController.optTabletNav
-              ? Column(
-                  children: [
-                    const SizedBox(height: 25),
-                    userAndSearchVertical(theme),
-                    const Spacer(flex: 2),
-                    Expanded(
-                      flex: 5,
-                      child: SizedBox(
-                        width: 130,
-                        child: Obx(
-                          () => NavigationDrawer(
-                            backgroundColor: Colors.transparent,
-                            tilePadding: const .symmetric(
-                              vertical: 5,
-                              horizontal: 12,
-                            ),
-                            indicatorShape: const RoundedRectangleBorder(
-                              borderRadius: .all(.circular(16)),
-                            ),
-                            onDestinationSelected: _mainController.setIndex,
-                            selectedIndex: _mainController.selectedIndex.value,
-                            children: _mainController.navigationBars
-                                .map(
-                                  (e) => NavigationDrawerDestination(
-                                    label: Text(
-                                      e.localizedLabel(context.l10n),
-                                    ),
-                                    icon: _buildIcon(type: e),
-                                    selectedIcon: _buildIcon(
-                                      type: e,
-                                      selected: true,
-                                    ),
-                                  ),
+  Widget _sideBar() {
+    if (_mainController.navigationBars.length > 1) {
+      if (MediaQuery.isTabletOf(context) && _mainController.optTabletNav) {
+        return Padding(
+          padding: const .only(top: 25),
+          child: MediaQuery.removePadding(
+            context: context,
+            removeRight: true,
+            child: Obx(
+              () => DrawerTheme(
+                data: DrawerThemeData(
+                  width:
+                      (_mainController.hideSideBarLabel ? 80 : 130) +
+                      _padding.left,
+                ),
+                child: NavigationDrawer(
+                  /// apply `lib/scripts/navigation_drawer.patch`
+                  flex: 5,
+                  backgroundColor: Colors.transparent,
+                  onDestinationSelected: _mainController.setIndex,
+                  selectedIndex: _mainController.selectedIndex.value,
+                  header: Expanded(
+                    flex: 4,
+                    child: userAndSearchVertical(theme),
+                  ),
+                  tilePadding: const .symmetric(vertical: 5, horizontal: 12),
+                  indicatorShape: _mainController.hideSideBarLabel
+                      ? const RoundedRectangleBorder(
+                          borderRadius: .all(.circular(12)),
+                        )
+                      : const RoundedRectangleBorder(
+                          borderRadius: .all(.circular(16)),
+                        ),
+                  children: _mainController.navigationBars
+                      .map(
+                        (e) => NavigationDrawerDestination(
+                          label: _mainController.hideSideBarLabel
+                              ? Semantics(
+                                  label: e.localizedLabel(context.l10n),
+                                  child: const SizedBox.shrink(),
                                 )
-                                .toList(),
+                              : Text(e.localizedLabel(context.l10n)),
+                          icon: _buildIcon(type: e),
+                          selectedIcon: _buildIcon(
+                            type: e,
+                            selected: true,
                           ),
                         ),
-                      ),
-                    ),
-                  ],
-                )
-              : Obx(
-                  () => NavigationRail(
-                    groupAlignment: 0.5,
-                    selectedIndex: _mainController.selectedIndex.value,
-                    onDestinationSelected: _mainController.setIndex,
-                    labelType: .selected,
-                    leading: userAndSearchVertical(theme),
-                    destinations: _mainController.navigationBars
-                        .map(
-                          (e) => NavigationRailDestination(
-                            label: Text(e.localizedLabel(context.l10n)),
-                            icon: _buildIcon(type: e),
-                            selectedIcon: _buildIcon(type: e, selected: true),
-                          ),
-                        )
-                        .toList(),
-                  ),
-                )
-        : Container(
-            width: 80,
-            padding: const .only(top: 10),
-            child: userAndSearchVertical(theme),
-          );
+                      )
+                      .toList(),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+      return Obx(
+        () => NavigationRail(
+          groupAlignment: 0.5,
+          labelType: _mainController.hideSideBarLabel ? .none : .selected,
+          leading: userAndSearchVertical(theme),
+          backgroundColor: Colors.transparent,
+          onDestinationSelected: _mainController.setIndex,
+          selectedIndex: _mainController.selectedIndex.value,
+          destinations: _mainController.navigationBars
+              .map(
+                (e) => NavigationRailDestination(
+                  label: Text(e.localizedLabel(context.l10n)),
+                  icon: _buildIcon(type: e),
+                  selectedIcon: _buildIcon(type: e, selected: true),
+                ),
+              )
+              .toList(),
+        ),
+      );
+    }
+    return Container(
+      width: 80,
+      margin: .only(top: 12 + _padding.top, left: _padding.left),
+      child: userAndSearchVertical(theme),
+    );
   }
 
   @override
@@ -550,7 +354,7 @@ class _MainAppState extends PopScopeState<MainApp>
     } else {
       child = Row(
         children: [
-          _sideBar(theme),
+          _sideBar(),
           VerticalDivider(
             width: 1,
             endIndent: _padding.bottom,

@@ -108,13 +108,11 @@ class _HistoryStatisticsPageState extends State<HistoryStatisticsPage> {
         await StorageUtils.saveBytes2File(
           name: 'history-statistics-$stamp.json',
           bytes: HistoryStatisticsExport.jsonBytes(state.response),
-          allowedExtensions: ['json'],
         );
       case _StatisticsExportAction.csv:
         await StorageUtils.saveBytes2File(
           name: 'history-statistics-$stamp.csv',
           bytes: HistoryStatisticsExport.csvBytes(state.response),
-          allowedExtensions: ['csv'],
         );
       case _StatisticsExportAction.screenshot:
         await _saveScreenshot(stamp);
@@ -139,7 +137,6 @@ class _HistoryStatisticsPageState extends State<HistoryStatisticsPage> {
             byteData.lengthInBytes,
           ),
         ),
-        allowedExtensions: ['png'],
       );
     } finally {
       image.dispose();

@@ -7,6 +7,7 @@ import 'package:ex_piliplus/http/video.dart';
 import 'package:ex_piliplus/models/common/video/source_type.dart';
 import 'package:ex_piliplus/models_new/fav/fav_folder/data.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
+import 'package:ex_piliplus/models_new/video/video_detail/episode.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/stat_detail.dart';
 import 'package:ex_piliplus/models_new/video/video_tag/data.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
@@ -14,7 +15,6 @@ import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/triple_mixin.da
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
@@ -30,7 +30,11 @@ abstract class CommonIntroController extends GetxController
   static final Set<String> _autoLikedBvids = <String>{};
 
   late final String heroTag;
-  late String bvid;
+
+  int get aid => videoDetailCtr.aid;
+  String get bvid => videoDetailCtr.bvid;
+  RxInt get cid => videoDetailCtr.cid;
+  late final videoDetailCtr = Get.find<VideoDetailController>(tag: heroTag);
 
   // 是否稍后再看
   late final RxBool hasLater;
@@ -94,22 +98,18 @@ abstract class CommonIntroController extends GetxController
     return false;
   }
 
+  void onChangeEpisode(BaseEpisodeItem episode);
+
   // 同时观看
   final bool isShowOnlineTotal = Pref.enableOnlineTotal;
   late final RxString total = '1'.obs;
   Timer? timer;
-
-  late final RxInt cid;
-
-  late final videoDetailCtr = Get.find<VideoDetailController>(tag: heroTag);
 
   @override
   void onInit() {
     super.onInit();
     final args = Get.arguments;
     heroTag = args['heroTag'];
-    bvid = args['bvid'];
-    cid = RxInt(args['cid']);
     hasLater = RxBool(
       args['viewLater'] ?? args['sourceType'] == SourceType.watchLater,
     );
@@ -138,7 +138,7 @@ abstract class CommonIntroController extends GetxController
       return;
     }
     final result = await VideoHttp.onlineTotal(
-      aid: IdUtils.bv2av(bvid),
+      aid: aid,
       bvid: bvid,
       cid: cid.value,
     );
@@ -185,7 +185,7 @@ abstract class CommonIntroController extends GetxController
 
   Future<void> viewLater() async {
     final res = await (hasLater.value
-        ? UserHttp.toViewDel(aids: IdUtils.bv2av(bvid).toString())
+        ? UserHttp.toViewDel(aids: aid)
         : UserHttp.toViewLater(bvid: bvid));
     if (res.isSuccess) hasLater.toggle();
   }
@@ -281,7 +281,7 @@ mixin FavMixin on TripleMixin {
                   : l10n.videoAddedToFavorites,
             );
           } else {
-            res.toast();
+            result.toast();
           }
         } else {
           SmartDialog.dismiss();

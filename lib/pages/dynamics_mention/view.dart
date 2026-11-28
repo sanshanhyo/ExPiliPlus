@@ -12,14 +12,10 @@ import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/pages/dynamics_mention/widgets/item.dart';
 import 'package:ex_piliplus/pages/search/controller.dart'
     show DebounceStreamState;
-import 'package:ex_piliplus/utils/extension/context_ext.dart';
 import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:ex_piliplus/common/widgets/view_insets_safe_area.dart';
 import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
-import 'package:ex_piliplus/pages/search/controller.dart' show DebounceStreamState;
 
 import 'package:get/get.dart';
 
@@ -46,7 +42,7 @@ class DynMentionPanel extends StatefulWidget {
       useSafeArea: true,
       isScrollControlled: true,
       constraints: BoxConstraints(
-        maxWidth: min(600, context.mediaQueryShortestSide),
+        maxWidth: min(600, MediaQuery.shortestSideOf(context)),
       ),
       builder: (context) => TopicDraggableScrollableSheet(
         expand: false,

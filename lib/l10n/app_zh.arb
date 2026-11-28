@@ -4144,5 +4144,46 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsDanmakuTitle": "弹幕设置",
+  "settingsDanmakuSummary": "弹幕显示与交互",
+  "settingsReplyTitle": "评论设置",
+  "settingsReplySummary": "评论展示与过滤",
+  "settingsDynamicsTitle": "动态设置",
+  "settingsDynamicsSummary": "动态展示与过滤",
+  "settingsReplyFoldDepth": "线程式评论折叠阈值",
+  "settingsReplyFoldDepthDescription": "当前 {value}，0 时不折叠",
+  "@settingsReplyFoldDepthDescription": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReplyAtCount": "屏蔽评论 @ 数量",
+  "settingsReplyAtCountDescription": "屏蔽含 {count} 个及以上 @ 的评论",
+  "@settingsReplyAtCountDescription": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBlockMentionOnlyReply": "屏蔽只包含 @ 的评论",
+  "settingsBlockCopiedIntroReply": "屏蔽复制简介评论",
+  "settingsNestedReplyDisplay": "楼中楼评论展示",
+  "settingsReplyAtCountDialog": "屏蔽 @ 的数量",
+  "settingsLineUnit": "行",
+  "settingsScrollVolume": "滚轮调节音量",
+  "settingsAutoWearMedal": "自动佩戴直播间粉丝牌",
+  "settingsHideSidebarLabels": "隐藏侧边栏文字",
+  "settingsHideSidebarLabelsDescription": "仅显示图标，减少侧边栏占用宽度",
+  "settingsShowRefreshButton": "首页显示刷新按钮",
+  "settingsMineCards": "我的页卡片",
+  "settingsCellularPreferredCodecs": "蜂窝网络首选解码格式",
+  "settingsLiveBufferSize": "直播缓冲大小",
+  "settingsLiveBufferDuration": "直播缓冲时长",
+  "sponsorBlockCategoryJumpscare": "惊吓片段",
+  "sponsorBlockCategoryJumpscareShort": "惊吓",
+  "sponsorBlockDescriptionJumpscare": "突发大音量、跳脸、恐怖音效及意外惊吓。"
 }

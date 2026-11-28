@@ -9,6 +9,7 @@ import 'package:ex_piliplus/models_new/fav/fav_folder/list.dart';
 import 'package:ex_piliplus/pages/common/common_list_controller.dart';
 import 'package:ex_piliplus/pages/common/multi_select/base.dart';
 import 'package:ex_piliplus/pages/common/multi_select/multi_select_controller.dart';
+import 'package:ex_piliplus/pages/common/page_order/page_order_mixin.dart';
 import 'package:ex_piliplus/pages/fav_sort/view.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -17,7 +18,7 @@ import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/pages/common/page_order_mixin.dart';
+
 import 'dart:async';
 
 import 'package:flutter/widgets.dart' show Text, ValueChanged;
@@ -120,7 +121,7 @@ class FavDetailController
   }
 
   @override
-  bool? get hasFooter => true;
+  bool get hasFooter => true;
 
   @override
   List<FavDetailItemModel>? getDataList(FavDetailData response) {
@@ -130,9 +131,6 @@ class FavDetailController
       }
     } else if (response.hasMore == false) {
       isEnd = true;
-    }
-    if (pageDesc) {
-      return response.medias?.reversed.toList();
     }
     return response.medias;
   }
@@ -167,6 +165,7 @@ class FavDetailController
         ps: _ps,
         mediaId: mediaId,
         order: order.value,
+        pageDesc: pageDesc,
       );
 
   void toViewPlayAll() {

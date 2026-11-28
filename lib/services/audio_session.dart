@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
 import 'package:ex_piliplus/services/audio_focus_policy.dart';
+import 'package:ex_piliplus/services/service_locator.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:audio_session/audio_session.dart';
 
@@ -15,6 +16,11 @@ class AudioSessionHandler {
 
   final AudioSession session;
   final AudioFocusPolicy _policy;
+  bool _handlingInterruption = false;
+
+  bool get _isPlaying =>
+      videoPlayerServiceHandler?.isPlaying?.call() ??
+      (PlPlayerController.getPlayerStatusIfExists() == PlayerStatus.playing);
 
   static Future<AudioSessionHandler> create() async {
     final session = await AudioSession.instance;
@@ -25,7 +31,9 @@ class AudioSessionHandler {
 
   Future<bool> setActive(bool active) async {
     if (!active) {
-      await _applyActions(_policy.deactivateManually());
+      if (!_handlingInterruption) {
+        await _applyActions(_policy.deactivateManually());
+      }
       return session.setActive(false);
     }
     if (!_policy.shouldRequestFocus) return true;
@@ -36,8 +44,7 @@ class AudioSessionHandler {
     if (!Platform.isAndroid) return;
     final transition = _policy.updateMixWithOthers(
       value,
-      isPlaying:
-          PlPlayerController.getPlayerStatusIfExists() == PlayerStatus.playing,
+      isPlaying: _isPlaying,
     );
     if (transition.releaseFocus) {
       await session.setActive(false);
@@ -66,8 +73,7 @@ class AudioSessionHandler {
         AudioInterruptionType.pause => AudioFocusInterruptionKind.pause,
         AudioInterruptionType.unknown => AudioFocusInterruptionKind.unknown,
       },
-      isPlaying:
-          PlPlayerController.getPlayerStatusIfExists() == PlayerStatus.playing,
+      isPlaying: _isPlaying,
     );
     return _applyActions(actions);
   }
@@ -82,13 +88,21 @@ class AudioSessionHandler {
           await PlPlayerController.setAudioFocusVolumeMultiplierIfExists(1.0);
           break;
         case AudioFocusAction.pause:
-          await PlPlayerController.pauseIfExists(isInterrupt: true);
+          _handlingInterruption = true;
+          try {
+            await (videoPlayerServiceHandler?.onPause?.call() ??
+                PlPlayerController.pauseIfExists(isInterrupt: true));
+          } finally {
+            _handlingInterruption = false;
+          }
           break;
         case AudioFocusAction.pauseAndDeactivate:
-          await PlPlayerController.pauseIfExists();
+          await (videoPlayerServiceHandler?.onPause?.call() ??
+              PlPlayerController.pauseIfExists());
           break;
         case AudioFocusAction.resume:
-          await PlPlayerController.playIfExists();
+          await (videoPlayerServiceHandler?.onPlay?.call() ??
+              PlPlayerController.playIfExists());
           break;
       }
     }

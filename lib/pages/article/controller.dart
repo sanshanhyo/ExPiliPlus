@@ -2,6 +2,7 @@ import 'package:ex_piliplus/http/dynamics.dart';
 import 'package:ex_piliplus/http/fav.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/video.dart';
+import 'package:ex_piliplus/models/common/dynamic/article_type.dart';
 import 'package:ex_piliplus/models/common/image_preview_type.dart';
 import 'package:ex_piliplus/models/dynamics/article_content_model.dart'
     show ArticleContentModel;
@@ -9,11 +10,11 @@ import 'package:ex_piliplus/models/dynamics/result.dart';
 import 'package:ex_piliplus/models/model_avatar.dart';
 import 'package:ex_piliplus/models_new/article/article_view/data.dart';
 import 'package:ex_piliplus/pages/common/dyn/common_dyn_controller.dart';
+import 'package:ex_piliplus/pages/common/reply/reply_controller.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/app_scheme.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/url_utils.dart';
 import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
@@ -21,9 +22,14 @@ import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
-class ArticleController extends CommonDynController {
+class ArticleController extends CommonDynController
+    with
+        GetSingleTickerProviderStateMixin,
+        ReplyLocateMixin,
+        MainReplyLocateMixin,
+        DynReplyLocateMixin {
   late String id;
-  late String type;
+  late ArticleType type;
 
   late String url;
   late int commentId;
@@ -58,12 +64,11 @@ class ArticleController extends CommonDynController {
   @override
   void onInit() {
     super.onInit();
-    final params = Get.parameters;
-    id = params['id']!;
-    type = params['type']!;
+    id = args['id']!;
+    type = args['type']!;
 
     // to opus
-    if (type == 'read') {
+    if (type == .read) {
       UrlUtils.parseRedirectUrl('https://www.bilibili.com/read/cv$id/').then((
         url,
       ) {
@@ -71,9 +76,9 @@ class ArticleController extends CommonDynController {
           final opusId = PiliScheme.uriDigitRegExp.firstMatch(url)?.group(1);
           if (opusId != null) {
             id = opusId;
-            type = 'opus';
+            type = .opus;
           }
-          Get.putOrFind(() => this, tag: type + id);
+          Get.putOrFind(() => this, tag: type.name + id);
         }
         init();
       });
@@ -83,10 +88,10 @@ class ArticleController extends CommonDynController {
   }
 
   void init() {
-    url = type == 'read'
+    url = type == .read
         ? 'https://www.bilibili.com/read/cv$id'
         : 'https://www.bilibili.com/opus/$id';
-    commentType = type == 'picture' ? 11 : 12;
+    commentType = type.replyType;
 
     _queryContent();
   }
@@ -97,7 +102,7 @@ class ArticleController extends CommonDynController {
       //fallback
       if (response.fallback?.id != null) {
         id = response.fallback!.id!;
-        type = 'read';
+        type = .read;
         init();
         return false;
       }
@@ -170,11 +175,10 @@ class ArticleController extends CommonDynController {
 
   // 请求动态内容
   Future<void> _queryContent() async {
-    if (type != 'read') {
+    if (type != .read) {
       isLoaded.value = await queryOpus(id);
     } else {
       commentId = int.parse(id);
-      commentType = 12;
       isLoaded.value = await queryRead(commentId);
     }
     if (isLoaded.value) {
@@ -189,7 +193,7 @@ class ArticleController extends CommonDynController {
     final favorite = stats.value?.favorite;
     if (favorite == null) return;
     final isFav = favorite.status ?? false;
-    final res = type == 'read'
+    final res = type == .read
         ? isFav
               ? await FavHttp.delFavArticle(id: commentId)
               : await FavHttp.addFavArticle(id: commentId)

@@ -5,11 +5,11 @@ import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/sliver/sliver_floating_header.dart';
 import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
-    show ReplyInfo;
+    show ReplyInfo, MainListReply;
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/pages/common/fab_mixin.dart';
+import 'package:ex_piliplus/pages/common/reply/reply_footer_mixin.dart';
 import 'package:ex_piliplus/pages/main_reply/controller.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:ex_piliplus/pages/video/reply_reply/view.dart';
@@ -42,29 +42,34 @@ class MainReplyPage extends StatefulWidget {
 }
 
 class _MainReplyPageState extends State<MainReplyPage>
-    with SingleTickerProviderStateMixin, BaseFabMixin, FabMixin {
-  final _controller = Get.put(
+    with
+        SingleTickerProviderStateMixin,
+        BaseFabMixin,
+        FabMixin,
+        ReplyFooterMixin<MainReplyPage, MainListReply> {
+  @override
+  final MainReplyController controller = Get.put(
     MainReplyController(),
     tag: Utils.generateRandomString(8),
   );
 
-  late EdgeInsets padding;
+  @override
+  late ColorScheme colorScheme;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    padding = MediaQuery.viewPaddingOf(context);
+    colorScheme = ColorScheme.of(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(title: Text(context.l10n.replyViewComments)),
       body: fabAnimWrapper(
         child: refreshIndicator(
-          onRefresh: _controller.onRefresh,
+          onRefresh: controller.onRefresh,
           child: Padding(
             padding: EdgeInsets.only(
               left: padding.left,
@@ -73,10 +78,8 @@ class _MainReplyPageState extends State<MainReplyPage>
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                buildReplyHeader(colorScheme),
-                Obx(
-                  () => _buildBody(colorScheme, _controller.loadingState.value),
-                ),
+                buildReplyHeader(),
+                Obx(() => _buildBody(controller.loadingState.value)),
               ],
             ),
           ),
@@ -92,10 +95,10 @@ class _MainReplyPageState extends State<MainReplyPage>
             onPressed: () {
               try {
                 feedBack();
-                _controller.onReply(
+                controller.onReply(
                   null,
-                  oid: _controller.oid,
-                  replyType: _controller.replyType,
+                  oid: controller.oid,
+                  replyType: controller.replyType,
                 );
               } catch (_) {}
             },
@@ -107,10 +110,7 @@ class _MainReplyPageState extends State<MainReplyPage>
     );
   }
 
-  Widget _buildBody(
-    ColorScheme colorScheme,
-    LoadingState<List<ReplyInfo>?> loadingState,
-  ) {
+  Widget _buildBody(LoadingState<List<ReplyInfo>?> loadingState) {
     return switch (loadingState) {
       Loading() => const SliverPrototypeExtentList(
         prototypeItem: VideoReplySkeleton(),
@@ -125,54 +125,36 @@ class _MainReplyPageState extends State<MainReplyPage>
                 itemCount: response.length + 1,
                 itemBuilder: (context, index) {
                   if (index == response.length) {
-                    _controller.onLoadMore();
-                    return Container(
-                      alignment: Alignment.center,
-                      margin: EdgeInsets.only(bottom: padding.bottom),
-                      height: 125,
-                      child: Text(
-                        _controller.isEnd
-                            ? context.l10n.commonNoMore
-                            : context.l10n.commonLoading,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colorScheme.outline,
-                        ),
-                      ),
-                    );
-                  } else {
-                    return ReplyItemGrpc(
-                      replyItem: response[index],
-                      replyLevel: 1,
-                      replyReply: (replyItem, id) =>
-                          replyReply(context, replyItem, id, colorScheme),
-                      onReply: _controller.onReply,
-                      onDelete: (item, subIndex) =>
-                          _controller.onRemove(index, item, subIndex),
-                      upMid: _controller.upMid,
-                      onCheckReply: _controller.onCheckReply,
-                      onToggleTop: (item) => _controller.onToggleTop(
-                        item,
-                        index,
-                        _controller.oid,
-                        _controller.replyType,
-                      ),
-                    );
+                    return buildFooter();
                   }
+
+                  return ReplyItemGrpc(
+                    replyItem: response[index],
+                    replyLevel: 1,
+                    replyReply: throttleReplyReply,
+                    onReply: controller.onReply,
+                    onDelete: (item, subIndex) =>
+                        controller.onRemove(index, item, subIndex),
+                    upMid: controller.upMid,
+                    onCheckReply: controller.onCheckReply,
+                    onToggleTop: (item) => controller.onToggleTop(
+                      item,
+                      index,
+                      controller.oid,
+                      controller.replyType,
+                    ),
+                  );
                 },
               )
-            : HttpError(
-                errMsg: context.l10n.replyNoCommentsYet,
-                onReload: _controller.onReload,
-              ),
+            : emptyWidget(),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
-        onReload: _controller.onReload,
+        onReload: controller.onReload,
       ),
     };
   }
 
-  Widget buildReplyHeader(ColorScheme colorScheme) {
+  Widget buildReplyHeader() {
     final secondary = colorScheme.secondary;
     return SliverFloatingHeaderWidget(
       backgroundColor: colorScheme.surface,
@@ -183,7 +165,7 @@ class _MainReplyPageState extends State<MainReplyPage>
           children: [
             Obx(
               () {
-                final count = _controller.count.value;
+                final count = controller.count.value;
                 return Text(
                   context.l10n.replyCount(
                     count == -1 ? 0 : count,
@@ -193,11 +175,11 @@ class _MainReplyPageState extends State<MainReplyPage>
             ),
             TextButton.icon(
               style: Style.buttonStyle,
-              onPressed: _controller.queryBySort,
+              onPressed: controller.queryBySort,
               icon: Icon(Icons.sort, size: 16, color: secondary),
               label: Obx(
                 () => Text(
-                  _controller.sortType.value.localizedLabel(context.l10n),
+                  controller.sortType.value.localizedLabel(context.l10n),
                   style: TextStyle(fontSize: 13, color: secondary),
                 ),
               ),
@@ -208,41 +190,40 @@ class _MainReplyPageState extends State<MainReplyPage>
     );
   }
 
-  void replyReply(
-    BuildContext context,
-    ReplyInfo replyItem,
-    int? id,
-    ColorScheme colorScheme,
-  ) {
-    EasyThrottle.throttle('replyReply', const Duration(milliseconds: 500), () {
-      int oid = replyItem.oid.toInt();
-      int rpid = replyItem.id.toInt();
-      Get.to(
-        Scaffold(
-          resizeToAvoidBottomInset: false,
-          appBar: AppBar(
-            title: Text(context.l10n.replyDetails),
-            shape: Border(
-              bottom: BorderSide(
-                color: colorScheme.outline.withValues(alpha: 0.1),
-              ),
+  void throttleReplyReply(ReplyInfo replyItem, int? id) {
+    EasyThrottle.throttle(
+      'replyReply',
+      const Duration(milliseconds: 500),
+      () => replyReply(replyItem, id),
+    );
+  }
+
+  void replyReply(ReplyInfo replyItem, int? id) {
+    Get.to(
+      Scaffold(
+        resizeToAvoidBottomInset: false,
+        appBar: AppBar(
+          title: Text(context.l10n.replyDetails),
+          shape: Border(
+            bottom: BorderSide(
+              color: colorScheme.outline.withValues(alpha: 0.1),
             ),
           ),
-          body: ViewSafeArea(
-            child: VideoReplyReplyPanel(
-              enableSlide: false,
-              id: id,
-              oid: oid,
-              rpid: rpid,
-              isVideoDetail: false,
-              replyType: _controller.replyType,
-              firstFloor: replyItem,
-              upMid: _controller.upMid,
-            ),
-          ).constraintWidth(),
         ),
-        routeName: 'dynamicDetail-Copy',
-      );
-    });
+        body: ViewSafeArea(
+          child: VideoReplyReplyPanel(
+            enableSlide: false,
+            id: id,
+            oid: replyItem.oid.toInt(),
+            rpid: replyItem.id.toInt(),
+            isVideoDetail: false,
+            replyType: controller.replyType,
+            firstFloor: replyItem,
+            upMid: controller.upMid,
+          ),
+        ).constraintWidth(),
+      ),
+      routeName: 'dynamicDetail-Copy',
+    );
   }
 }

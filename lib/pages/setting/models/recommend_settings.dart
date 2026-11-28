@@ -1,21 +1,24 @@
 import 'package:ex_piliplus/http/video.dart';
+import 'package:ex_piliplus/models/common/rcmd_source.dart';
 import 'package:ex_piliplus/pages/rcmd/controller.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
+import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
 import 'package:ex_piliplus/utils/recommend_filter.dart';
+import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 
 List<SettingsModel> recommendSettings(BuildContext context) => [
-  SwitchModel(
-    title: context.l10n.settingsUseAppRecommendations,
-    subtitle: context.l10n.settingsUseAppRecommendationsDescription,
-    leading: const Icon(Icons.model_training_outlined),
-    setKey: SettingBoxKey.appRcmd,
-    defaultVal: true,
-    needReboot: true,
+  NormalModel(
+    title: '首页推荐来源',
+    getSubtitle: () => Pref.rcmdSource.label,
+    leading: const Icon(Icons.swap_horiz_outlined),
+    onTap: _showRcmdSourceDialog,
   ),
   SwitchModel(
     title: context.l10n.settingsKeepPreviousRecommendations,
@@ -107,3 +110,48 @@ List<SettingsModel> recommendSettings(BuildContext context) => [
     onChanged: (value) => RecommendFilter.applyFilterToRelatedVideos = value,
   ),
 ];
+
+Future<void> _showRcmdSourceDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final res = await showDialog<RcmdSource>(
+    context: context,
+    builder: (context) => SelectDialog<RcmdSource>(
+      title: '首页推荐来源',
+      value: Pref.rcmdSource,
+      values: RcmdSource.values.map((e) => (e, e.label)).toList(),
+      subtitleBuilder: (context, index, type) {
+        if (type == .desktop) {
+          return const Text(
+            '沿用公开的网页推荐接口，按哔哩哔哩官方 Windows 客户端'
+            '首页实际发送的参数组合请求，不涉及私有接口与设备指纹',
+          );
+        }
+        return null;
+      },
+    ),
+  );
+  if (res != null) {
+    _switchRcmdSource(res, setState);
+  }
+}
+
+void _switchRcmdSource(RcmdSource value, VoidCallback setState) {
+  // 同步旧键（旧版本只有 app / web 二选一），保证降级后语义一致
+  GStorage.setting
+      .put(SettingBoxKey.appRcmd, value == RcmdSource.app)
+      .whenComplete(setState);
+  GStorage.setting.put(SettingBoxKey.rcmdSource, value.index);
+  try {
+    Get.find<RcmdController>()
+      ..rcmdSource = value
+      ..lastRefreshAt = null
+      // 用 onReload 而不是 onRefresh：切换来源后不应把旧来源的列表
+      // 拼到新来源的数据前面（"保留上次内容"只在同一来源内生效）
+      ..onReload();
+  } catch (e) {
+    if (kDebugMode) debugPrint('$e');
+  }
+  SmartDialog.showToast('已切换为${value.label}');
+}

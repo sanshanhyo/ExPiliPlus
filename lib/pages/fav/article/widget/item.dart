@@ -4,8 +4,8 @@ import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/stat/stat.dart';
 import 'package:ex_piliplus/models/common/stat_type.dart';
 import 'package:ex_piliplus/models_new/fav/fav_article/item.dart';
+import 'package:ex_piliplus/pages/article/view.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 class FavArticleItem extends StatelessWidget {
   const FavArticleItem({
@@ -26,12 +26,9 @@ class FavArticleItem extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           InkWell(
-            onTap: () => Get.toNamed(
-              '/articlePage',
-              parameters: {
-                'id': item.opusId!.toString(),
-                'type': 'opus',
-              },
+            onTap: () => ArticlePage.toArticlePage(
+              id: item.opusId!.toString(),
+              type: .opus,
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(

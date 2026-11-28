@@ -2,12 +2,15 @@ import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/view_sliver_safe_area.dart';
 import 'package:ex_piliplus/pages/search/controller.dart'
     show DebounceStreamState;
+import 'package:ex_piliplus/pages/setting/models/dm_settings.dart';
+import 'package:ex_piliplus/pages/setting/models/dyn_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/extra_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/ex_features_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/setting/models/play_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/privacy_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/recommend_settings.dart';
+import 'package:ex_piliplus/pages/setting/models/reply_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/style_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/video_settings.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -30,6 +33,9 @@ class _SettingsSearchPageState
   final RxList<SettingsModel> _list = <SettingsModel>[].obs;
   List<SettingsModel> get _settings => [
     ...extraSettings(context),
+    ...dmSettings(context),
+    ...replySettings(context),
+    ...dynSettings(context),
     ...privacySettings(context),
     ...recommendSettings(context),
     ...videoSettings(context),

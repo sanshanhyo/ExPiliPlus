@@ -6,7 +6,6 @@ import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/image_type.dart';
 import 'package:ex_piliplus/models_new/match/match_info/contest.dart';
-import 'package:ex_piliplus/models_new/match/match_info/team.dart';
 import 'package:ex_piliplus/pages/common/dyn/common_dyn_page.dart';
 import 'package:ex_piliplus/pages/common/fab_mixin.dart'
     show NoBottomPaddingFabLocation;
@@ -18,15 +17,9 @@ import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/widget_ext.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:ex_piliplus/pages/match_info/widgets/match_info_item.dart';
-
-import 'package:easy_debounce/easy_throttle.dart';
-
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-
 
 class MatchInfoPage extends StatefulWidget {
   const MatchInfoPage({super.key});
@@ -182,33 +175,29 @@ class _MatchInfoPageState extends CommonDynPageState<MatchInfoPage> {
 
   @override
   void replyReply(BuildContext context, ReplyInfo replyItem, int? id) {
-    EasyThrottle.throttle('replyReply', const Duration(milliseconds: 500), () {
-      int oid = replyItem.oid.toInt();
-      int rpid = replyItem.id.toInt();
-      Get.to(
-        Scaffold(
-          resizeToAvoidBottomInset: false,
-          appBar: AppBar(
-            title: Text(context.l10n.replyDetails),
-            shape: Border(
-              bottom: BorderSide(
-                color: theme.colorScheme.outline.withValues(alpha: 0.1),
-              ),
+    Get.to(
+      Scaffold(
+        resizeToAvoidBottomInset: false,
+        appBar: AppBar(
+          title: Text(context.l10n.replyDetails),
+          shape: Border(
+            bottom: BorderSide(
+              color: theme.colorScheme.outline.withValues(alpha: 0.1),
             ),
           ),
-          body: ViewSafeArea(
-            child: VideoReplyReplyPanel(
-              enableSlide: false,
-              id: id,
-              oid: oid,
-              rpid: rpid,
-              isVideoDetail: false,
-              replyType: controller.replyType,
-              firstFloor: replyItem,
-            ),
-          ).constraintWidth(),
         ),
-      );
-    });
+        body: ViewSafeArea(
+          child: VideoReplyReplyPanel(
+            enableSlide: false,
+            id: id,
+            oid: replyItem.oid.toInt(),
+            rpid: replyItem.id.toInt(),
+            isVideoDetail: false,
+            replyType: controller.replyType,
+            firstFloor: replyItem,
+          ),
+        ).constraintWidth(),
+      ),
+    );
   }
 }

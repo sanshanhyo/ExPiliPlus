@@ -106,6 +106,13 @@ enum SegmentType {
     Color(0xFFff9900),
     [ActionType.skip],
   ),
+  jumpscare(
+    '惊吓片段',
+    '惊吓',
+    '突发大音量、跳脸、恐怖音效及意外惊吓。',
+    Color(0xFFe53935),
+    [ActionType.mute],
+  ),
   ;
 
   /// from https://github.com/hanydd/BilibiliSponsorBlock/blob/master/public/_locales/zh_CN/messages.json
@@ -135,6 +142,7 @@ enum SegmentType {
     .padding => l10n.sponsorBlockCategoryPadding,
     .filler => l10n.sponsorBlockCategoryFiller,
     .music_offtopic => l10n.sponsorBlockCategoryMusicOfftopic,
+    .jumpscare => l10n.sponsorBlockCategoryJumpscare,
   };
 
   String localizedShortTitle(AppLocalizations l10n) => switch (this) {
@@ -149,6 +157,7 @@ enum SegmentType {
     .padding => l10n.sponsorBlockCategoryPaddingShort,
     .filler => l10n.sponsorBlockCategoryFillerShort,
     .music_offtopic => l10n.sponsorBlockCategoryMusicOfftopicShort,
+    .jumpscare => l10n.sponsorBlockCategoryJumpscareShort,
   };
 
   String localizedDescription(AppLocalizations l10n) => switch (this) {
@@ -163,6 +172,7 @@ enum SegmentType {
     .padding => l10n.sponsorBlockDescriptionPadding,
     .filler => l10n.sponsorBlockDescriptionFiller,
     .music_offtopic => l10n.sponsorBlockDescriptionMusicOfftopic,
+    .jumpscare => l10n.sponsorBlockDescriptionJumpscare,
   };
 }
 

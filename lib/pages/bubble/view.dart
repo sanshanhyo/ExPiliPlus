@@ -6,6 +6,7 @@ import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models_new/bubble/dyn_list.dart';
+import 'package:ex_piliplus/pages/article/view.dart';
 import 'package:ex_piliplus/pages/bubble/controller.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
@@ -204,13 +205,8 @@ class _BubblePageState extends State<BubblePage>
                   safeArea: false,
                   visualDensity: .standard,
                   // PageUtils.pushDynFromId(id: item.dynId);
-                  onTap: () => Get.toNamed(
-                    '/articlePage',
-                    parameters: {
-                      'id': item.dynId!,
-                      'type': 'opus',
-                    },
-                  ),
+                  onTap: () =>
+                      ArticlePage.toArticlePage(id: item.dynId!, type: .opus),
                   title: Text(
                     item.title!,
                     maxLines: 1,

@@ -132,6 +132,16 @@ class DynamicsController
   }
 
   @override
+  Future<void> showRefresh() {
+    final controller = this.controller;
+    if (controller != null) {
+      singleRefresh();
+      return controller.showRefresh();
+    }
+    return singleRefresh();
+  }
+
+  @override
   void animateToTop() {
     controller?.animateToTop();
     scrollController.animToTop();
@@ -149,7 +159,7 @@ class DynamicsController
         EasyThrottle.throttle(
           'topOrRefresh',
           const Duration(milliseconds: 500),
-          onRefresh,
+          showRefresh,
         );
       } else {
         animateToTop();

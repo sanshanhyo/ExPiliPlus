@@ -5,17 +5,24 @@ import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/reply.dart';
 import 'package:ex_piliplus/models/dynamics/result.dart';
 import 'package:ex_piliplus/pages/common/dyn/common_dyn_controller.dart';
+import 'package:ex_piliplus/pages/common/reply/reply_controller.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/id_utils.dart';
+
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart' show ReloadMixin;
 import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
 
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
-class DynamicDetailController extends CommonDynController with ReloadMixin {
+class DynamicDetailController extends CommonDynController
+    with
+        ReloadMixin,
+        GetSingleTickerProviderStateMixin,
+        ReplyLocateMixin,
+        MainReplyLocateMixin,
+        DynReplyLocateMixin {
   DynamicDetailController({super.count});
 
   @override
@@ -32,7 +39,7 @@ class DynamicDetailController extends CommonDynController with ReloadMixin {
   @override
   void onInit() {
     super.onInit();
-    dynItem = Get.arguments['item'];
+    dynItem = args['item'];
     final commentType = dynItem.basic?.commentType;
     final commentIdStr = dynItem.basic?.commentIdStr;
     if (commentType != null &&

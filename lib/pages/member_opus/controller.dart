@@ -1,16 +1,17 @@
+import 'package:ex_piliplus/grpc/bilibili/app/dynamic/v2.pb.dart'
+    show OpusSpaceFlowResp, OpusFlowItem, SectionOpusCollection;
+import 'package:ex_piliplus/grpc/space.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/member.dart';
 import 'package:ex_piliplus/models_new/space/space/tab2.dart';
-import 'package:ex_piliplus/models_new/space/space_opus/data.dart';
-import 'package:ex_piliplus/models_new/space/space_opus/item.dart';
 import 'package:ex_piliplus/pages/common/common_list_controller.dart';
 import 'package:ex_piliplus/pages/member/controller.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:get/get.dart';
 
 class MemberOpusController
-    extends CommonListController<SpaceOpusData, SpaceOpusItemModel> {
+    extends CommonListController<OpusSpaceFlowResp, OpusFlowItem> {
   MemberOpusController({
     required this.heroTag,
     required this.mid,
@@ -19,9 +20,10 @@ class MemberOpusController
   final String? heroTag;
   final int mid;
 
-  String offset = '';
+  String? next;
   late Rx<SpaceTabFilter> type;
   List<SpaceTabFilter>? filter;
+  SectionOpusCollection? collection;
 
   @override
   void onInit() {
@@ -41,24 +43,50 @@ class MemberOpusController
 
   @override
   Future<void> onRefresh() {
-    offset = '';
+    next = null;
+    collection = null;
     return super.onRefresh();
   }
 
   @override
-  List<SpaceOpusItemModel>? getDataList(SpaceOpusData response) {
-    offset = response.offset ?? '';
-    if (response.hasMore == false) {
+  List<OpusFlowItem>? getDataList(OpusSpaceFlowResp response) {
+    final next = response.nextPage.next;
+    if (next.isNotEmpty) {
+      this.next = next;
+    } else {
       isEnd = true;
     }
-    return response.items;
+    return response.itemList;
   }
 
   @override
-  Future<LoadingState<SpaceOpusData>> customGetData() => MemberHttp.spaceOpus(
-    hostMid: mid,
-    page: page,
-    offset: offset,
-    type: type.value.meta,
-  );
+  bool customHandleResponse(
+    bool isRefresh,
+    Success<OpusSpaceFlowResp> response,
+  ) {
+    if (isRefresh && response.response.hasHostUpOpusCollection()) {
+      collection = response.response.hostUpOpusCollection;
+    }
+    return super.customHandleResponse(isRefresh, response);
+  }
+
+  @override
+  Future<LoadingState<OpusSpaceFlowResp>> customGetData() =>
+      SpaceGrpc.opusSpaceFlow(
+        hostMid: mid,
+        next: next,
+        filterType: type.value.meta,
+      );
+
+  void onCollapseCollection() {
+    try {
+      final outerController = Get.find<MemberController>(tag: heroTag)
+          .scrollKey
+          .currentState!
+          .outerController;
+      outerController.jumpTo(outerController.offset);
+    } catch (_) {
+      if (kDebugMode) rethrow;
+    }
+  }
 }

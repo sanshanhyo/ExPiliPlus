@@ -1,9 +1,15 @@
+import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/common/widgets/badge.dart';
+import 'package:ex_piliplus/common/widgets/progress_bar/video_progress_indicator.dart';
 import 'package:ex_piliplus/models/model_owner.dart';
 import 'package:ex_piliplus/models_new/later/bangumi.dart';
 import 'package:ex_piliplus/models_new/later/rights.dart';
 import 'package:ex_piliplus/models_new/later/stat.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/dimension.dart';
 import 'package:ex_piliplus/pages/common/multi_select/base.dart';
+import 'package:ex_piliplus/utils/duration_utils.dart';
+import 'package:material_ui/material_ui.dart'
+    show ColorScheme, Widget, Positioned, Builder, SizedBox;
 
 class LaterItemModel with MultiSelectData {
   int? aid;
@@ -25,6 +31,69 @@ class LaterItemModel with MultiSelectData {
   bool? isPugv;
   bool? isCharging;
   Dimension? dimension;
+
+  Widget get label => Builder(
+    builder: (context) => isCharging == true
+        ? PBadge(
+            text: context.l10n.videoChargingOnly,
+            top: 6.0,
+            right: 6.0,
+            type: .error,
+          )
+        : rights?.isCooperation == 1
+        ? PBadge(
+            text: context.l10n.videoCooperation,
+            top: 6.0,
+            right: 6.0,
+          )
+        : pgcLabel != null
+        ? PBadge(
+            text: pgcLabel,
+            top: 6.0,
+            right: 6.0,
+          )
+        : isPugv == true
+        ? PBadge(
+            text: context.l10n.favoriteTabCourses,
+            top: 6.0,
+            right: 6.0,
+          )
+        : const SizedBox.shrink(),
+  );
+
+  Iterable<Widget> progressIndicator(ColorScheme colorScheme) sync* {
+    if (progress != null && progress != 0) {
+      yield Builder(
+        builder: (context) => PBadge(
+          text: progress == -1
+              ? context.l10n.downloadWatched
+              : '${DurationUtils.formatDuration(progress)}/${DurationUtils.formatDuration(duration)}',
+          right: 6,
+          bottom: 8,
+          type: .gray,
+        ),
+      );
+      yield Positioned(
+        left: 0,
+        bottom: 0,
+        right: 0,
+        child: VideoProgressIndicator(
+          color: colorScheme.primary,
+          backgroundColor: colorScheme.secondaryContainer,
+          progress: progress == -1 ? 1 : progress! / duration!,
+        ),
+      );
+    } else if (duration! > 0) {
+      yield Builder(
+        builder: (context) => PBadge(
+          text: DurationUtils.formatDuration(duration),
+          right: 6.0,
+          bottom: 6.0,
+          type: .gray,
+        ),
+      );
+    }
+  }
 
   LaterItemModel({
     this.aid,

@@ -9,7 +9,6 @@ import 'package:ex_piliplus/pages/main/controller.dart';
 import 'package:ex_piliplus/pages/mine/controller.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/size_ext.dart';
 import 'package:ex_piliplus/utils/feed_back.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
@@ -75,8 +74,7 @@ class _HomePageState extends CommonPageState<HomePage>
     }
     return Column(
       children: [
-        if (!_mainController.useSideBar &&
-            MediaQuery.sizeOf(context).isPortrait)
+        if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
           customAppBar(theme),
         tabBar,
         Expanded(

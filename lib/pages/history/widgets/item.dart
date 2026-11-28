@@ -1,15 +1,17 @@
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:ex_piliplus/http/search.dart';
 import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/progress_bar/video_progress_indicator.dart';
 import 'package:ex_piliplus/common/widgets/select_mask.dart';
 import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/models/common/badge_type.dart';
 import 'package:ex_piliplus/models_new/history/list.dart';
+import 'package:ex_piliplus/models_new/video/video_detail/dimension.dart';
+import 'package:ex_piliplus/pages/article/view.dart';
 import 'package:ex_piliplus/pages/common/multi_select/base.dart';
 import 'package:ex_piliplus/pages/history/open_item.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
+import 'package:ex_piliplus/utils/id_utils.dart';
+import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/localized_server_text.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
@@ -32,7 +34,7 @@ class HistoryItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final hasDuration = item.duration != null && item.duration != 0;
+    final hasDuration = item.hasDuration;
     final business = item.history.business;
     final enableMultiSelect = ctr.enableMultiSelect.value;
 
@@ -77,47 +79,9 @@ class HistoryItem extends StatelessWidget {
                               width: maxWidth,
                               height: maxHeight,
                             ),
+                            item.label,
                             if (hasDuration)
-                              PBadge(
-                                text: item.progress == -1
-                                    ? context.l10n.videoStatusWatched
-                                    : '${DurationUtils.formatDuration(item.progress)}/${DurationUtils.formatDuration(item.duration)}',
-                                right: 6.0,
-                                bottom: 8.0,
-                                type: PBadgeType.gray,
-                              ),
-                            if (item.isFav == 1)
-                              PBadge(
-                                text: context.l10n.commonFavorited,
-                                top: 6.0,
-                                right: 6.0,
-                                type: PBadgeType.gray,
-                              )
-                            else if (item.badge?.isNotEmpty == true)
-                              PBadge(
-                                text: item.badge,
-                                top: 6.0,
-                                right: 6.0,
-                                type: business == 'live' && item.liveStatus != 1
-                                    ? PBadgeType.gray
-                                    : PBadgeType.primary,
-                              ),
-                            if (hasDuration &&
-                                item.progress != null &&
-                                item.progress != 0)
-                              Positioned(
-                                left: 0,
-                                right: 0,
-                                bottom: 0,
-                                child: VideoProgressIndicator(
-                                  color: theme.colorScheme.primary,
-                                  backgroundColor:
-                                      theme.colorScheme.secondaryContainer,
-                                  progress: item.progress == -1
-                                      ? 1
-                                      : item.progress! / item.duration!,
-                                ),
-                              ),
+                              ...item.progressIndicator(theme.colorScheme),
                             Positioned.fill(
                               child: selectMask(
                                 theme.colorScheme,
@@ -259,5 +223,64 @@ class HistoryItem extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+Future<void> onPushHistory(HistoryItemModel item) async {
+  final business = item.history.business;
+  if (business?.contains('article') == true) {
+    ArticlePage.toArticlePage(
+      id: (business == 'article-list' ? item.history.cid : item.history.oid)
+          .toString(),
+      type: .read,
+    );
+  } else if (business == 'live') {
+    if (item.liveStatus == 1) {
+      PageUtils.toLiveRoom(item.history.oid);
+    } else {
+      SmartDialog.showToast(Get.context!.l10n.liveNotStarted);
+    }
+  } else if (business == 'pgc') {
+    PageUtils.viewPgc(
+      epId: item.history.epid,
+      progress: item.playbackProgress,
+    );
+  } else if (business == 'cheese') {
+    if (item.uri?.isNotEmpty == true) {
+      PageUtils.viewPgcFromUri(
+        item.uri!,
+        isPgc: false,
+        aid: item.history.oid,
+        progress: item.playbackProgress,
+      );
+    }
+  } else {
+    final aid = item.history.oid!;
+    final bvid = item.history.bvid ?? IdUtils.av2bv(aid);
+    int? cid = item.history.cid;
+    Dimension? dimension;
+    if (cid == null) {
+      if (await SearchHttp.ab2cWithDimension(
+            aid: aid,
+            bvid: bvid,
+            part: item.history.page,
+          )
+          case final res?) {
+        cid = res.cid;
+        dimension = res.dimension;
+      }
+    }
+    if (cid != null) {
+      // TODO: dimension
+      PageUtils.toVideoPage(
+        aid: aid,
+        bvid: bvid,
+        cid: cid,
+        cover: item.cover,
+        title: item.title,
+        dimension: dimension,
+        progress: item.playbackProgress,
+      );
+    }
   }
 }

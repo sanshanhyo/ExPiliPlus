@@ -10,12 +10,10 @@ import 'package:ex_piliplus/common/widgets/progress_bar/video_progress_indicator
 import 'package:ex_piliplus/common/widgets/select_mask.dart';
 import 'package:ex_piliplus/models/common/badge_type.dart';
 import 'package:ex_piliplus/models/common/video/source_type.dart';
-import 'package:ex_piliplus/models/common/video/video_quality.dart';
 import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
 import 'package:ex_piliplus/pages/common/multi_select/base.dart';
 import 'package:ex_piliplus/pages/download/downloading/view.dart';
 import 'package:ex_piliplus/services/download/download_service.dart';
-import 'package:ex_piliplus/utils/cache_manager.dart';
 import 'package:ex_piliplus/utils/duration_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/localized_server_text.dart';
@@ -78,10 +76,19 @@ class DetailItem extends StatelessWidget {
     ),
   );
 
+  Future<void> _onUpdate(Future<bool> Function() onUpdate) async {
+    Get.back();
+    final res = await onUpdate();
+    if (res) {
+      SmartDialog.showToast(Get.context!.l10n.commonUpdateSucceeded);
+    } else {
+      SmartDialog.showToast(Get.context!.l10n.commonUpdateFailed);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = context.l10n;
     final outline = theme.colorScheme.outline;
     final cid = entry.source?.cid ?? entry.pageData?.cid;
     final canDel = onDelete != null;
@@ -102,28 +109,16 @@ class DetailItem extends StatelessWidget {
                       onConfirm: onDelete,
                     );
                   },
-                  child: Text(
-                    context.l10n.commonDelete,
-                    style: const TextStyle(fontSize: 14),
-                  ),
+                  child: Text(context.l10n.commonDelete),
                 ),
                 DialogOption(
-                  onPressed: () async {
-                    Get.back();
-                    final res = await downloadService.downloadDanmaku(
+                  onPressed: () => _onUpdate(
+                    () => downloadService.downloadDanmaku(
                       entry: entry,
                       isUpdate: true,
-                    );
-                    if (res) {
-                      SmartDialog.showToast(l10n.commonUpdateSucceeded);
-                    } else {
-                      SmartDialog.showToast(l10n.commonUpdateFailed);
-                    }
-                  },
-                  child: Text(
-                    context.l10n.downloadUpdateDanmaku,
-                    style: const TextStyle(fontSize: 14),
+                    ),
                   ),
+                  child: Text(context.l10n.downloadUpdateDanmaku),
                 ),
                 if (entry.segments != null)
                   DialogOption(
@@ -133,19 +128,43 @@ class DetailItem extends StatelessWidget {
                     },
                     child: const Text('空降片段'),
                   ),
-                if (entry.isCompleted)
+                if (entry.isCompleted) ...[
+                  if (entry.ep != null)
+                    DialogOption(
+                      onPressed: () => _onUpdate(
+                        () => downloadService.updatePgcSegmentsAndVolume(entry),
+                      ),
+                      child: const Text('更新空降、音量均衡'),
+                    )
+                  else ...[
+                    DialogOption(
+                      onPressed: () => _onUpdate(
+                        () => downloadService.updateUgcSeasonInfo(
+                          entry,
+                          refresh: true,
+                        ),
+                      ),
+                      child: const Text('更新合集信息'),
+                    ),
+                    DialogOption(
+                      onPressed: () => _onUpdate(
+                        () => downloadService.updateUgcSegments(entry),
+                      ),
+                      child: const Text('更新空降片段'),
+                    ),
+                    DialogOption(
+                      onPressed: () => _onUpdate(
+                        () => downloadService.updateUgcVolume(entry),
+                      ),
+                      child: const Text('更新音量均衡'),
+                    ),
+                  ],
                   DialogOption(
-                    onPressed: () async {
-                      Get.back();
-                      final res = await downloadService.updateSegments(entry);
-                      if (res) {
-                        SmartDialog.showToast('更新成功');
-                      } else {
-                        SmartDialog.showToast('更新失败');
-                      }
-                    },
-                    child: const Text('更新空降片段'),
+                    onPressed: () =>
+                        _onUpdate(() => downloadService.updatePlayInfo(entry)),
+                    child: const Text('更新字幕、分段信息'),
                   ),
+                ],
               ],
             ),
           )
@@ -194,7 +213,7 @@ class DetailItem extends StatelessWidget {
                 downloadNext: false,
               );
             } else {
-              downloadService.startDownload(entry);
+              downloadService.queueDownload(entry);
             }
           }
         },
@@ -253,13 +272,7 @@ class DetailItem extends StatelessWidget {
                       },
                     ),
                   ),
-                  if (entry.videoQuality case final videoQuality?)
-                    PBadge(
-                      text: VideoQuality.fromCode(videoQuality).shortDesc,
-                      right: 6.0,
-                      top: 6.0,
-                      type: PBadgeType.gray,
-                    ),
+                  entry.qaBadge,
                   if (progress != null)
                     ListenableBuilder(
                       listenable: progress!,

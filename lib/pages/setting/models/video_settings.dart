@@ -1,10 +1,8 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/models/common/video/audio_quality.dart';
+import 'package:ex_piliplus/models/common/video/base_quality.dart';
 import 'package:ex_piliplus/models/common/video/cdn_type.dart';
-import 'package:ex_piliplus/models/common/video/live_quality.dart';
 import 'package:ex_piliplus/models/common/video/video_decode_type.dart';
-import 'package:ex_piliplus/models/common/video/video_quality.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/setting/widgets/ordered_multi_select_dialog.dart';
 import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
@@ -193,6 +191,33 @@ List<SettingsModel> videoSettings(BuildContext context) {
         Pref.hardwareDecoding,
       ),
       onTap: _showHwDecDialog,
+    ),
+
+    NormalModel(
+      title: l10n.settingsCellularPreferredCodecs,
+      leading: const Icon(Icons.movie_creation_outlined),
+      getSubtitle: () => l10n.settingsPreferredCodecsDescription(
+        Pref.preferCodecsCellular.map((item) => item.name).join(', '),
+      ),
+      onTap: _showCellularCodecsDialog,
+    ),
+    NormalModel(
+      title: l10n.settingsLiveBufferSize,
+      leading: const Icon(Icons.storage_outlined),
+      getSubtitle: () => l10n.settingsCurrentValue(
+        Pref.liveBufferSize > 0
+            ? '${Pref.liveBufferSize} MB'
+            : '${(Pref.bufferSize * 2).toStringAsFixed(0)} MB',
+      ),
+      onTap: _showLiveBufferSizeDialog,
+    ),
+    NormalModel(
+      title: l10n.settingsLiveBufferDuration,
+      leading: const Icon(Icons.av_timer),
+      getSubtitle: () => l10n.settingsCurrentValue(
+        Pref.liveBufferSec > 0 ? '${Pref.liveBufferSec} s' : l10n.commonDefault,
+      ),
+      onTap: _showLiveBufferSecDialog,
     ),
   ];
 }
@@ -386,7 +411,7 @@ Future<void> _showCodecsDialog(
   final res = await showDialog<List<VideoDecodeFormatType>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<VideoDecodeFormatType>(
-      title: context.l10n.settingsPreferredCodecs,
+      title: Text(context.l10n.settingsPreferredCodecs),
       initValues: Pref.preferCodecs,
       values: {for (final e in VideoDecodeFormatType.values) e: e.name},
     ),
@@ -400,6 +425,27 @@ Future<void> _showCodecsDialog(
   }
 }
 
+Future<void> _showCellularCodecsDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final res = await showDialog<List<VideoDecodeFormatType>>(
+    context: context,
+    builder: (context) => OrderedMultiSelectDialog<VideoDecodeFormatType>(
+      title: Text(context.l10n.settingsCellularPreferredCodecs),
+      initValues: Pref.preferCodecsCellular,
+      values: {for (final e in VideoDecodeFormatType.values) e: e.name},
+    ),
+  );
+  if (res != null && res.isNotEmpty) {
+    await GStorage.setting.put(
+      SettingBoxKey.preferCodecsCellular,
+      res.map((i) => i.name).toList(),
+    );
+    setState();
+  }
+}
+
 Future<void> _showAudioOutputDialog(
   BuildContext context,
   VoidCallback setState,
@@ -407,7 +453,7 @@ Future<void> _showAudioOutputDialog(
   final res = await showDialog<List<String>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<String>(
-      title: context.l10n.settingsAudioOutput,
+      title: Text(context.l10n.settingsAudioOutput),
       initValues: Pref.audioOutput.split(','),
       values: {
         for (final e in AudioOutput.values) e.name: e.label,
@@ -458,7 +504,7 @@ Future<void> _showHwDecDialog(
   final res = await showDialog<List<String>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<String>(
-      title: context.l10n.settingsHardwareDecodingMode,
+      title: Text(context.l10n.settingsHardwareDecodingMode),
       initValues: Pref.hardwareDecoding.split(','),
       values: {
         for (final e in HwDecType.values)
@@ -579,5 +625,25 @@ void _showBufferSecDialog(BuildContext context, VoidCallback setState) =>
       key: SettingBoxKey.bufferSec,
       defVal: Pref.bufferSec,
       title: context.l10n.settingsBufferDuration,
+      suffix: 's',
+    );
+
+void _showLiveBufferSizeDialog(BuildContext context, VoidCallback setState) =>
+    _showDecimalDialog(
+      context,
+      setState,
+      key: SettingBoxKey.liveBufferSize,
+      defVal: Pref.liveBufferSize,
+      title: context.l10n.settingsLiveBufferSize,
+      suffix: 'MB',
+    );
+
+void _showLiveBufferSecDialog(BuildContext context, VoidCallback setState) =>
+    _showDecimalDialog(
+      context,
+      setState,
+      key: SettingBoxKey.liveBufferSec,
+      defVal: Pref.liveBufferSec,
+      title: context.l10n.settingsLiveBufferDuration,
       suffix: 's',
     );

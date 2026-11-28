@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/pages/setting/widgets/ordered_multi_select_dialog.dart';
+import 'package:ex_piliplus/models/common/mine_tab_type.dart';
+
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -397,6 +400,29 @@ List<SettingsModel> styleSettings(BuildContext context) {
         title: l10n.settingsScreenRefreshRate,
         leading: const Icon(Icons.autofps_select_outlined),
       ),
+
+    SwitchModel(
+      title: context.l10n.settingsHideSidebarLabels,
+      subtitle: context.l10n.settingsHideSidebarLabelsDescription,
+      leading: const Icon(Icons.label_off_outlined),
+      setKey: SettingBoxKey.hideSideBarLabel,
+      defaultVal: false,
+      needReboot: true,
+    ),
+    if (PlatformUtils.isDesktop)
+      SwitchModel(
+        title: context.l10n.settingsShowRefreshButton,
+        leading: const Icon(Icons.refresh),
+        setKey: SettingBoxKey.showRefreshFAB,
+        defaultVal: true,
+        needReboot: true,
+      ),
+    NormalModel(
+      title: context.l10n.settingsMineCards,
+      leading: const Icon(Icons.person_outline),
+      getSubtitle: () => Pref.mineTabs.map((item) => item.label).join(', '),
+      onTap: _showMineTabsDialog,
+    ),
   ];
 }
 
@@ -777,7 +803,7 @@ Future<void> _showMsgBadgeDialog(
     if (mainController.msgBadgeMode != DynamicBadgeMode.hidden) {
       mainController.queryUnreadMsg(true);
     } else {
-      mainController.msgUnReadCount.value = '';
+      mainController.clearUnreadMsg();
     }
     await GStorage.setting.put(SettingBoxKey.msgBadgeMode, res.index);
     SmartDialog.showToast(context.l10n.settingsSucceeded);
@@ -976,4 +1002,26 @@ NormalModel _useSSDModel(BuildContext context) {
       ),
     ),
   );
+}
+
+Future<void> _showMineTabsDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final res = await showDialog<List<MineTabType>>(
+    context: context,
+    builder: (context) => OrderedMultiSelectDialog<MineTabType>(
+      title: Text(context.l10n.settingsMineCards),
+      initValues: Pref.mineTabs,
+      values: {for (final i in MineTabType.values) i: i.label},
+    ),
+  );
+  if (res != null) {
+    await GStorage.setting.put(
+      SettingBoxKey.mineTabs,
+      res.map((item) => item.index).toList(),
+    );
+    SmartDialog.showToast(context.l10n.settingsRestartRequired);
+    setState();
+  }
 }

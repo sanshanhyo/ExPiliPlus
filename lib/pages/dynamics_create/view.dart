@@ -13,7 +13,6 @@ import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
 import 'package:ex_piliplus/common/widgets/time_picker.dart';
 import 'package:ex_piliplus/http/dynamics.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/publish_panel_type.dart';
 import 'package:ex_piliplus/models/common/reply/reply_option_type.dart';
 import 'package:ex_piliplus/models/dynamics/result.dart' show PicModel;
 import 'package:ex_piliplus/models/dynamics/vote_model.dart';
@@ -29,7 +28,6 @@ import 'package:ex_piliplus/pages/emote/controller.dart';
 import 'package:ex_piliplus/pages/emote/view.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/context_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/grid.dart';
 import 'package:ex_piliplus/utils/request_utils.dart';
@@ -302,7 +300,7 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
                 borderRadius: Style.mdRadius,
                 child: InkWell(
                   borderRadius: Style.mdRadius,
-                  onTap: () => onPickImage(() {
+                  onTap: () => onPickImageThrottle(() {
                     if (imageList.isNotEmpty && !enablePublish.value) {
                       enablePublish.value = true;
                     }
@@ -605,7 +603,7 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
 
   @override
   Widget buildMorePanel() {
-    double height = context.isTablet ? 300 : 170;
+    double height = MediaQuery.isTabletOf(context) ? 300 : 170;
     final keyboardHeight = controller.keyboardHeight;
     if (keyboardHeight != 0) {
       height = max(height, keyboardHeight);
@@ -720,35 +718,25 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
     selected: false,
   );
 
-  Widget _buildEditWidget(ThemeData theme) => Listener(
-    onPointerUp: (event) {
-      if (readOnly.value) {
-        updatePanelType(PanelType.keyboard);
-      }
-    },
-    child: Obx(
-      () => RichTextField(
-        key: key,
-        controller: editController,
-        minLines: 4,
-        maxLines: null,
-        focusNode: focusNode,
-        readOnly: readOnly.value,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
-        decoration: InputDecoration(
-          hintText: context.l10n.feedSaySomething,
-          visualDensity: .standard,
-          hintStyle: TextStyle(color: theme.colorScheme.outline),
-          border: const OutlineInputBorder(
-            borderSide: BorderSide.none,
-            gapPadding: 0,
-          ),
-          contentPadding: EdgeInsets.zero,
-        ),
+  Widget _buildEditWidget(ThemeData theme) => RichTextField(
+    key: key,
+    controller: editController,
+    minLines: 4,
+    maxLines: null,
+    focusNode: focusNode,
+    onChanged: onChanged,
+    onSubmitted: onSubmitted,
+    decoration: InputDecoration(
+      hintText: context.l10n.feedSaySomething,
+      visualDensity: .standard,
+      hintStyle: TextStyle(color: theme.colorScheme.outline),
+      border: const OutlineInputBorder(
+        borderSide: BorderSide.none,
+        gapPadding: 0,
       ),
-      // inputFormatters: [LengthLimitingTextInputFormatter(1000)],
+      contentPadding: EdgeInsets.zero,
     ),
+    // inputFormatters: [LengthLimitingTextInputFormatter(1000)],
   );
 
   @override

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/view_insets_safe_area.dart';
 import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/dial_prefix.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -6,7 +7,6 @@ import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/pages/login/controller.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/size_ext.dart';
 import 'package:ex_piliplus/utils/extension/widget_ext.dart';
 import 'package:ex_piliplus/utils/image_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
@@ -34,14 +34,22 @@ class _LoginPageState extends State<LoginPage> {
   // 二维码生成时间
   bool showPassword = false;
   GlobalKey globalKey = GlobalKey();
+  late bool isPortrait;
+  late ThemeData theme;
+  late EdgeInsets padding;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _loginPageCtr.didChangeDependencies(context);
+    theme = Theme.of(context);
+    isPortrait = MediaQuery.isPortraitOf(context);
+    padding =
+        MediaQuery.viewPaddingOf(context).copyWith(top: 0) +
+        const EdgeInsets.only(bottom: 25);
   }
 
-  Widget loginByQRCode(ThemeData theme) {
+  Widget loginByQRCode() {
     return Column(
       children: [
         const SizedBox(height: 20),
@@ -170,7 +178,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget loginByCookie(ThemeData theme) {
+  Widget loginByCookie() {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -214,45 +222,57 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget loginByPassword(ThemeData theme) {
+  Widget loginByPassword() {
     return Column(
       children: [
         const SizedBox(height: 20),
         Text(context.l10n.loginWithPassword),
-        const SizedBox(height: 10),
+        const SizedBox(height: 20),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: TextField(
-            controller: _loginPageCtr.usernameTextController,
-            inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r"\s"))],
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.account_box),
-              border: const UnderlineInputBorder(),
-              labelText: context.l10n.loginAccount,
-              hintText: context.l10n.loginEmailOrPhone,
-              suffixIcon: IconButton(
-                onPressed: _loginPageCtr.usernameTextController.clear,
-                icon: const Icon(Icons.clear),
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: TextField(
-            obscureText: !showPassword,
-            keyboardType: TextInputType.visiblePassword,
-            inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r"\s"))],
-            controller: _loginPageCtr.passwordTextController,
-            autofillHints: const [AutofillHints.password],
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.password),
-              border: const UnderlineInputBorder(),
-              labelText: context.l10n.loginPassword,
-              suffixIcon: IconButton(
-                onPressed: _loginPageCtr.passwordTextController.clear,
-                icon: const Icon(Icons.clear),
-              ),
+          padding: const .symmetric(horizontal: 20),
+          child: AutofillGroup(
+            child: Column(
+              spacing: 10,
+              children: [
+                TextField(
+                  controller: _loginPageCtr.usernameTextController,
+                  autofillHints: const [
+                    AutofillHints.telephoneNumber,
+                    AutofillHints.email,
+                  ],
+                  inputFormatters: [
+                    FilteringTextInputFormatter.deny(RegExp(r"\s")),
+                  ],
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.account_box),
+                    border: const UnderlineInputBorder(),
+                    labelText: context.l10n.loginAccount,
+                    hintText: context.l10n.loginEmailOrPhone,
+                    suffixIcon: IconButton(
+                      onPressed: _loginPageCtr.usernameTextController.clear,
+                      icon: const Icon(Icons.clear),
+                    ),
+                  ),
+                ),
+                TextField(
+                  obscureText: !showPassword,
+                  keyboardType: TextInputType.visiblePassword,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.deny(RegExp(r"\s")),
+                  ],
+                  controller: _loginPageCtr.passwordTextController,
+                  autofillHints: const [AutofillHints.password],
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.password),
+                    border: const UnderlineInputBorder(),
+                    labelText: context.l10n.loginPassword,
+                    suffixIcon: IconButton(
+                      onPressed: _loginPageCtr.passwordTextController.clear,
+                      icon: const Icon(Icons.clear),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -274,15 +294,10 @@ class _LoginPageState extends State<LoginPage> {
                   builder: (context) => SimpleDialog(
                     clipBehavior: Clip.hardEdge,
                     title: Text(context.l10n.loginForgotPasswordQuestion),
-                    contentPadding: const EdgeInsets.fromLTRB(
-                      0.0,
-                      2.0,
-                      0.0,
-                      16.0,
-                    ),
+                    contentPadding: const .only(top: 2, bottom: 16),
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(25, 0, 25, 10),
+                        padding: const .fromLTRB(25, 0, 25, 10),
                         child: Text(context.l10n.loginForgotPasswordHint),
                       ),
                       ListTile(
@@ -299,8 +314,7 @@ class _LoginPageState extends State<LoginPage> {
                           ..toNamed(
                             '/webview',
                             parameters: {
-                              'url':
-                                  'https://passport.bilibili.com/h5-app/passport/login/findPassword',
+                              'url': 'https://passport.bilibili.com/h5-app/passport/login/findPassword',
                               'type': 'url',
                               'pageTitle':
                                   context.l10n.loginForgotPasswordQuestion,
@@ -308,9 +322,7 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                       ),
                       ListTile(
-                        title: Text(
-                          context.l10n.loginRecoverPasswordDesktop,
-                        ),
+                        title: Text(context.l10n.loginRecoverPasswordDesktop),
                         leading: const Icon(Icons.desktop_windows_outlined),
                         subtitle: const Text(
                           'https://passport.bilibili.com/pc/passport/findPassword',
@@ -321,8 +333,7 @@ class _LoginPageState extends State<LoginPage> {
                           ..toNamed(
                             '/webview',
                             parameters: {
-                              'url':
-                                  'https://passport.bilibili.com/pc/passport/findPassword',
+                              'url': 'https://passport.bilibili.com/pc/passport/findPassword',
                               'type': 'url',
                               'pageTitle':
                                   context.l10n.loginForgotPasswordQuestion,
@@ -359,7 +370,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget loginBySmS(ThemeData theme) {
+  Widget loginBySmS() {
     return Column(
       children: [
         const SizedBox(height: 20),
@@ -518,15 +529,8 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  late EdgeInsets padding;
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    padding =
-        MediaQuery.viewPaddingOf(context).copyWith(top: 0) +
-        const EdgeInsets.only(bottom: 25);
-    final isLandscape = !MediaQuery.sizeOf(context).isPortrait;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -537,7 +541,7 @@ class _LoginPageState extends State<LoginPage> {
         title: Row(
           children: [
             Text(context.l10n.loginTitle),
-            if (isLandscape)
+            if (!isPortrait)
               Expanded(
                 child: Align(
                   alignment: Alignment.centerRight,
@@ -588,43 +592,47 @@ class _LoginPageState extends State<LoginPage> {
               ),
           ],
         ),
-        bottom: !isLandscape
-            ? TabBar(
-                tabs: [
-                  Tab(
-                    icon: const Icon(Icons.password),
-                    text: context.l10n.loginPasswordTab,
-                  ),
-                  Tab(
-                    icon: const Icon(Icons.sms_outlined),
-                    text: context.l10n.loginSmsTab,
-                  ),
-                  Tab(
-                    icon: const Icon(Icons.qr_code),
-                    text: context.l10n.loginQrTab,
-                  ),
-                  const Tab(icon: Icon(Icons.cookie_outlined), text: 'Cookie'),
-                ],
-                controller: _loginPageCtr.tabController,
-              )
-            : null,
       ),
-      body: NotificationListener<ScrollStartNotification>(
-        onNotification: (notification) {
-          if (notification.metrics.axis == Axis.horizontal) {
-            FocusScope.of(context).unfocus();
-          }
-          return false;
-        },
-        child: tabBarView(
-          controller: _loginPageCtr.tabController,
-          children: [
-            tabViewOuter(loginByPassword(theme)),
-            tabViewOuter(loginBySmS(theme)),
-            tabViewOuter(loginByQRCode(theme)),
-            tabViewOuter(loginByCookie(theme)),
-          ],
-        ),
+      body: Column(
+        children: [
+          if (isPortrait)
+            TabBar(
+              tabs: [
+                Tab(
+                  icon: Icon(Icons.password),
+                  text: context.l10n.loginPassword,
+                ),
+                Tab(
+                  icon: Icon(Icons.sms_outlined),
+                  text: context.l10n.loginSmsTab,
+                ),
+                Tab(icon: Icon(Icons.qr_code), text: context.l10n.loginQrTab),
+                Tab(icon: Icon(Icons.cookie_outlined), text: 'Cookie'),
+              ],
+              controller: _loginPageCtr.tabController,
+            ),
+          Expanded(
+            child: NotificationListener<ScrollStartNotification>(
+              onNotification: (notification) {
+                if (notification.metrics.axis == Axis.horizontal) {
+                  FocusScope.of(context).unfocus();
+                }
+                return false;
+              },
+              child: ViewInsetsSafeArea(
+                child: tabBarView(
+                  controller: _loginPageCtr.tabController,
+                  children: [
+                    tabViewOuter(loginByPassword()),
+                    tabViewOuter(loginBySmS()),
+                    tabViewOuter(loginByQRCode()),
+                    tabViewOuter(loginByCookie()),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

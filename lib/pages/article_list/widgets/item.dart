@@ -3,8 +3,8 @@ import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/stat/stat.dart';
 import 'package:ex_piliplus/models/common/stat_type.dart';
 import 'package:ex_piliplus/models_new/article/article_list/article.dart';
+import 'package:ex_piliplus/pages/article/view.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 class ArticleListItem extends StatelessWidget {
   const ArticleListItem({
@@ -22,12 +22,9 @@ class ArticleListItem extends StatelessWidget {
       child: InkWell(
         onTap: () {
           final dynIdStr = item.dynIdStr;
-          Get.toNamed(
-            '/articlePage',
-            parameters: {
-              'id': dynIdStr ?? item.id!.toString(),
-              'type': dynIdStr != null ? 'opus' : 'read',
-            },
+          ArticlePage.toArticlePage(
+            id: dynIdStr ?? item.id!.toString(),
+            type: dynIdStr != null ? .opus : .read,
           );
         },
         child: Padding(

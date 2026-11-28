@@ -2,7 +2,7 @@ import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_request.dart';
-import 'package:ex_piliplus/pages/common/reply_controller.dart';
+import 'package:ex_piliplus/pages/common/reply/reply_controller.dart';
 import 'package:ex_piliplus/services/comment_plus_one_service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';

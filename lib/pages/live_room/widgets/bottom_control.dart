@@ -1,4 +1,6 @@
+import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
+import 'package:ex_piliplus/models/common/video/base_quality.dart';
 import 'package:ex_piliplus/pages/live_room/controller.dart';
 import 'package:ex_piliplus/pages/video/widgets/header_mixin.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
@@ -6,13 +8,12 @@ import 'package:ex_piliplus/plugin/pl_player/models/video_fit_type.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/common_btn.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/play_pause_btn.dart';
 import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/theme_utils.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BottomControl extends StatefulWidget {
   const BottomControl({
@@ -45,185 +46,192 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
   @override
   Widget build(BuildContext context) {
     final isFullScreen = plPlayerController.isFullScreen.value;
-    return AppBar(
-      backgroundColor: Colors.transparent,
-      foregroundColor: Colors.white,
-      primary: false,
-      automaticallyImplyLeading: false,
-      titleSpacing: 14,
-      title: Row(
-        children: [
-          PlayOrPauseButton(plPlayerController: plPlayerController),
-          ComBtn(
-            height: 30,
-            tooltip: context.l10n.commonRefresh,
-            icon: const Icon(
-              Icons.refresh,
-              size: 18,
-              color: Colors.white,
+    return Padding(
+      padding: const .symmetric(horizontal: 14, vertical: 13),
+      child: Material(
+        type: .transparency,
+        child: Row(
+          children: [
+            PlayOrPauseButton(plPlayerController: plPlayerController),
+            ComBtn(
+              height: 30,
+              tooltip: context.l10n.commonRefresh,
+              icon: const Icon(
+                Icons.refresh,
+                size: 18,
+                color: Colors.white,
+              ),
+              onTap: widget.onRefresh,
             ),
-            onTap: widget.onRefresh,
-          ),
-          const Spacer(),
-          ComBtn(
-            height: 30,
-            tooltip: context.l10n.commonBlock,
-            icon: const Icon(
-              size: 18,
-              Icons.block,
-              color: Colors.white,
+            const Spacer(),
+            ComBtn(
+              height: 30,
+              tooltip: context.l10n.commonBlock,
+              icon: const Icon(
+                size: 18,
+                Icons.block,
+                color: Colors.white,
+              ),
+              onTap: () {
+                if (kDebugMode || liveRoomCtr.isMainLogin) {
+                  Get.toNamed(
+                    '/liveDmBlockPage',
+                    parameters: {
+                      'roomId': liveRoomCtr.roomId.toString(),
+                    },
+                    arguments: liveRoomCtr,
+                  );
+                } else {
+                  SmartDialog.showToast(context.l10n.accountPleaseSignIn);
+                }
+              },
             ),
-            onTap: () {
-              if (liveRoomCtr.isLogin) {
-                Get.toNamed(
-                  '/liveDmBlockPage',
-                  parameters: {
-                    'roomId': liveRoomCtr.roomId.toString(),
+            const SizedBox(width: 3),
+            Obx(
+              () {
+                final enableShowLiveDanmaku =
+                    plPlayerController.enableShowLiveDanmaku.value;
+                return ComBtn(
+                  height: 30,
+                  tooltip: enableShowLiveDanmaku
+                      ? context.l10n.playerTurnOffDanmaku
+                      : context.l10n.playerTurnOnDanmaku,
+                  icon: enableShowLiveDanmaku
+                      ? const Icon(
+                          size: 18,
+                          CustomIcons.dm_on,
+                          color: Colors.white,
+                        )
+                      : const Icon(
+                          size: 18,
+                          CustomIcons.dm_off,
+                          color: Colors.white,
+                        ),
+                  onTap: () {
+                    final newVal = !enableShowLiveDanmaku;
+                    plPlayerController.enableShowLiveDanmaku.value = newVal;
+                    if (!plPlayerController.tempPlayerConf) {
+                      GStorage.setting.put(
+                        SettingBoxKey.enableShowLiveDanmaku,
+                        newVal,
+                      );
+                    }
                   },
                 );
-              } else {
-                SmartDialog.showToast(context.l10n.accountPleaseSignIn);
-              }
-            },
-          ),
-          const SizedBox(width: 3),
-          Obx(
-            () {
-              final enableShowLiveDanmaku =
-                  plPlayerController.enableShowLiveDanmaku.value;
-              return ComBtn(
+              },
+            ),
+            ComBtn(
+              height: 30,
+              tooltip: context.l10n.playerDanmakuSettings,
+              icon: const Icon(
+                size: 18,
+                CustomIcons.dm_settings,
+                color: Colors.white,
+              ),
+              onTap: () => showSetDanmaku(isLive: true),
+            ),
+            Obx(
+              () => PopupMenuButton<VideoFitType>(
+                tooltip: context.l10n.playerAspectRatio,
+                initialValue: plPlayerController.videoFit.value,
+                color: Colors.black.withValues(alpha: 0.8),
+                itemBuilder: (context) {
+                  return VideoFitType.values
+                      .map(
+                        (boxFit) => PopupMenuItem<VideoFitType>(
+                          height: 35,
+                          padding: const EdgeInsets.only(left: 30),
+                          value: boxFit,
+                          onTap: () =>
+                              plPlayerController.toggleVideoFit(boxFit),
+                          child: Text(
+                            boxFit.desc,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(
+                    plPlayerController.videoFit.value.localizedLabel(
+                      context.l10n,
+                    ),
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                  ),
+                ),
+              ),
+            ),
+            Obx(
+              () {
+                final quality = liveRoomCtr.currentQn.value;
+                if (quality == null) {
+                  return const SizedBox.shrink();
+                }
+                return PopupMenuButton<LiveQuality>(
+                  tooltip: context.l10n.playerVideoQuality,
+                  padding: .zero,
+                  initialValue: quality,
+                  onSelected: liveRoomCtr.changeQn,
+                  color: Colors.black.withValues(alpha: 0.8),
+                  itemBuilder: (context) {
+                    return liveRoomCtr.acceptQnList
+                        .map(
+                          (e) => PopupMenuItem<LiveQuality>(
+                            height: 35,
+                            padding: const EdgeInsets.only(left: 30),
+                            value: e,
+                            child: Text(
+                              e.localizedLabel(context.l10n),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        )
+                        .toList();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(
+                      quality.localizedLabel(context.l10n),
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                    ),
+                  ),
+                );
+              },
+            ),
+            if (!plPlayerController.isDesktopPip)
+              ComBtn(
                 height: 30,
-                tooltip: enableShowLiveDanmaku
-                    ? context.l10n.playerTurnOffDanmaku
-                    : context.l10n.playerTurnOnDanmaku,
-                icon: enableShowLiveDanmaku
+                tooltip: isFullScreen
+                    ? context.l10n.playerExitFullscreen
+                    : context.l10n.playerFullScreen,
+                icon: isFullScreen
                     ? const Icon(
-                        size: 18,
-                        CustomIcons.dm_on,
+                        Icons.fullscreen_exit,
+                        size: 24,
                         color: Colors.white,
                       )
                     : const Icon(
-                        size: 18,
-                        CustomIcons.dm_off,
+                        Icons.fullscreen,
+                        size: 24,
                         color: Colors.white,
                       ),
-                onTap: () {
-                  final newVal = !enableShowLiveDanmaku;
-                  plPlayerController.enableShowLiveDanmaku.value = newVal;
-                  if (!plPlayerController.tempPlayerConf) {
-                    GStorage.setting.put(
-                      SettingBoxKey.enableShowLiveDanmaku,
-                      newVal,
-                    );
-                  }
-                },
-              );
-            },
-          ),
-          ComBtn(
-            height: 30,
-            tooltip: context.l10n.playerDanmakuSettings,
-            icon: const Icon(
-              size: 18,
-              CustomIcons.dm_settings,
-              color: Colors.white,
-            ),
-            onTap: () => showSetDanmaku(isLive: true),
-          ),
-          Obx(
-            () => PopupMenuButton<VideoFitType>(
-              tooltip: context.l10n.playerAspectRatio,
-              initialValue: plPlayerController.videoFit.value,
-              color: Colors.black.withValues(alpha: 0.8),
-              itemBuilder: (context) {
-                return VideoFitType.values
-                    .map(
-                      (boxFit) => PopupMenuItem<VideoFitType>(
-                        height: 35,
-                        padding: const EdgeInsets.only(left: 30),
-                        value: boxFit,
-                        onTap: () => plPlayerController.toggleVideoFit(boxFit),
-                        child: Text(
-                          boxFit.localizedLabel(context.l10n),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList();
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  plPlayerController.videoFit.value.localizedLabel(
-                    context.l10n,
-                  ),
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                onTap: () =>
+                    plPlayerController.triggerFullScreen(status: !isFullScreen),
+                onSecondaryTap: () => plPlayerController.triggerFullScreen(
+                  status: !isFullScreen,
+                  inAppFullScreen: true,
                 ),
               ),
-            ),
-          ),
-          Obx(
-            () => PopupMenuButton<int>(
-              tooltip: context.l10n.playerVideoQuality,
-              padding: EdgeInsets.zero,
-              initialValue: liveRoomCtr.currentQn,
-              color: Colors.black.withValues(alpha: 0.8),
-              itemBuilder: (context) {
-                return liveRoomCtr.acceptQnList
-                    .map(
-                      (e) => PopupMenuItem<int>(
-                        height: 35,
-                        padding: const EdgeInsets.only(left: 30),
-                        value: e.code,
-                        onTap: () => liveRoomCtr.changeQn(e.code),
-                        child: Text(
-                          e.desc,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList();
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  liveRoomCtr.currentQnDesc.value,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
-                ),
-              ),
-            ),
-          ),
-          if (!plPlayerController.isDesktopPip)
-            ComBtn(
-              height: 30,
-              tooltip: isFullScreen
-                  ? context.l10n.playerExitFullscreen
-                  : context.l10n.playerEnterFullscreen,
-              icon: isFullScreen
-                  ? const Icon(
-                      Icons.fullscreen_exit,
-                      size: 24,
-                      color: Colors.white,
-                    )
-                  : const Icon(
-                      Icons.fullscreen,
-                      size: 24,
-                      color: Colors.white,
-                    ),
-              onTap: () =>
-                  plPlayerController.triggerFullScreen(status: !isFullScreen),
-              onSecondaryTap: () => plPlayerController.triggerFullScreen(
-                status: !isFullScreen,
-                inAppFullScreen: true,
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -6,15 +6,15 @@ import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
 import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
 import 'package:ex_piliplus/common/widgets/scaffold/mini_scaffold.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
-    show ReplyInfo;
+    show ReplyInfo, MainListReply;
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/models/common/enum_with_label.dart';
 import 'package:ex_piliplus/pages/common/dyn/common_dyn_controller.dart';
 import 'package:ex_piliplus/pages/common/fab_mixin.dart';
-import 'package:ex_piliplus/pages/video/reply/vote/reply_vote_item.dart';
+import 'package:ex_piliplus/pages/common/reply/reply_footer_mixin.dart';
+import 'package:ex_piliplus/pages/common/reply/vote/reply_vote_item.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:ex_piliplus/pages/video/reply_reply/view.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
@@ -24,7 +24,6 @@ import 'package:ex_piliplus/utils/feed_back.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/pages/article/widgets/sliver_list.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
 
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,11 +45,44 @@ enum DynType implements EnumWithLabel {
   };
 }
 
+mixin DynReplyLocateStateMixin<T extends StatefulWidget>
+    on CommonDynPageMixin<T> {
+  DynReplyLocateMixin get dynReplyLocateCtr =>
+      controller as DynReplyLocateMixin;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    dynReplyLocateCtr.didChangeDependencies(context);
+  }
+
+  @override
+  Widget buildReply(BuildContext context, int index, ReplyInfo item) {
+    final child = super.buildReply(context, index, item);
+    final controller = dynReplyLocateCtr;
+    if (item.id == controller.targetRootRpId) {
+      final targetSecondRpId = controller.targetSecondRpId;
+      if (targetSecondRpId == null) {
+        return controller.colorAnimWrapper(theme.colorScheme, child);
+      } else {
+        controller
+          ..targetRootRpId = null
+          ..targetSecondRpId = null;
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => replyReply(context, item, targetSecondRpId),
+        );
+      }
+    }
+    return child;
+  }
+}
+
 abstract class CommonDynPageState<T extends StatefulWidget> extends State<T>
     with
         SingleTickerProviderStateMixin<T>,
         BaseFabMixin,
         FabMixin,
+        ReplyFooterMixin<T, MainListReply>,
         CommonDynPageMixin<T> {}
 
 abstract class CommonDynPageMultiState<T extends StatefulWidget>
@@ -59,6 +91,7 @@ abstract class CommonDynPageMultiState<T extends StatefulWidget>
         TickerProviderStateMixin<T>,
         BaseFabMixin,
         FabMixin,
+        ReplyFooterMixin<T, MainListReply>,
         CommonDynPageMixin<T> {
   late final TabController tabController;
 
@@ -80,7 +113,13 @@ abstract class CommonDynPageMultiState<T extends StatefulWidget>
 }
 
 mixin CommonDynPageMixin<T extends StatefulWidget>
-    on State<T>, TickerProvider, BaseFabMixin<T>, FabMixin<T> {
+    on
+        State<T>,
+        TickerProvider,
+        BaseFabMixin<T>,
+        FabMixin<T>,
+        ReplyFooterMixin<T, MainListReply> {
+  @override
   CommonDynController get controller;
   bool get isArticle => false;
 
@@ -89,7 +128,8 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
   dynamic get arguments;
 
   late ThemeData theme;
-  late EdgeInsets padding;
+  @override
+  ColorScheme get colorScheme => theme.colorScheme;
   late bool isPortrait;
   late double maxWidth;
   late double maxHeight;
@@ -102,7 +142,6 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
     maxWidth = size.width;
     maxHeight = size.height;
     isPortrait = size.isPortrait;
-    padding = MediaQuery.viewPaddingOf(context);
   }
 
   @override
@@ -177,39 +216,9 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
                 }
               }
               if (index == response.length) {
-                controller.onLoadMore();
-                return Container(
-                  alignment: Alignment.center,
-                  margin: EdgeInsets.only(bottom: padding.bottom),
-                  height: 125,
-                  child: Text(
-                    controller.isEnd
-                        ? context.l10n.commonNoMore
-                        : context.l10n.commonLoading,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: theme.colorScheme.outline,
-                    ),
-                  ),
-                );
+                return buildFooter();
               } else {
-                return ReplyItemGrpc(
-                  replyItem: response[index],
-                  replyLevel: 1,
-                  replyReply: (item, id) => replyReply(context, item, id),
-                  onReply: controller.onReply,
-                  onDelete: (item, subIndex) =>
-                      controller.onRemove(index, item, subIndex),
-                  upMid: controller.upMid,
-                  onViewImage: hideFab,
-                  onCheckReply: controller.onCheckReply,
-                  onToggleTop: (item) => controller.onToggleTop(
-                    item,
-                    index,
-                    controller.oid,
-                    controller.replyType,
-                  ),
-                );
+                return buildReply(context, index, response[index]);
               }
             },
           );
@@ -238,6 +247,25 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
     }
   }
 
+  Widget buildReply(BuildContext context, int index, ReplyInfo item) {
+    return ReplyItemGrpc(
+      replyItem: item,
+      replyLevel: 1,
+      replyReply: (item, id) => throttleReplyReply(context, item, id),
+      onReply: controller.onReply,
+      onDelete: (item, subIndex) => controller.onRemove(index, item, subIndex),
+      upMid: controller.upMid,
+      onViewImage: hideFab,
+      onCheckReply: controller.onCheckReply,
+      onToggleTop: (item) => controller.onToggleTop(
+        item,
+        index,
+        controller.oid,
+        controller.replyType,
+      ),
+    );
+  }
+
   Widget httpError({String? errMsg, VoidCallback? onReload}) {
     return HttpError(
       errMsg: errMsg,
@@ -245,65 +273,64 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
     );
   }
 
+  void throttleReplyReply(BuildContext context, ReplyInfo replyItem, int? id) {
+    EasyThrottle.throttle(
+      'replyReply',
+      const Duration(milliseconds: 500),
+      () => replyReply(context, replyItem, id),
+    );
+  }
+
   void replyReply(BuildContext context, ReplyInfo replyItem, int? id) {
-    EasyThrottle.throttle('replyReply', const Duration(milliseconds: 500), () {
-      int oid = replyItem.oid.toInt();
-      int rpid = replyItem.id.toInt();
-      Widget replyReplyPage({bool showBackBtn = true}) {
-        final child = ViewSafeArea(
-          left: showBackBtn,
-          right: showBackBtn,
-          child: VideoReplyReplyPanel(
-            enableSlide: false,
-            id: id,
-            oid: oid,
-            rpid: rpid,
-            isVideoDetail: !showBackBtn,
-            replyType: controller.replyType,
-            firstFloor: replyItem,
-            upMid: controller.upMid,
-          ),
-        );
-        if (showBackBtn) {
-          return Scaffold(
-            resizeToAvoidBottomInset: false,
-            appBar: AppBar(
-              title: Text(context.l10n.replyDetails),
-              shape: Border(
-                bottom: BorderSide(
-                  color: theme.colorScheme.outline.withValues(alpha: 0.1),
-                ),
+    Widget replyReplyPage({bool showBackBtn = true}) {
+      final child = ViewSafeArea(
+        left: showBackBtn,
+        right: showBackBtn,
+        child: VideoReplyReplyPanel(
+          enableSlide: false,
+          id: id,
+          oid: replyItem.oid.toInt(),
+          rpid: replyItem.id.toInt(),
+          isVideoDetail: !showBackBtn,
+          replyType: controller.replyType,
+          firstFloor: replyItem,
+          upMid: controller.upMid,
+        ),
+      );
+      if (showBackBtn) {
+        return Scaffold(
+          resizeToAvoidBottomInset: false,
+          appBar: AppBar(
+            title: Text(context.l10n.replyDetails),
+            shape: Border(
+              bottom: BorderSide(
+                color: theme.colorScheme.outline.withValues(alpha: 0.1),
               ),
             ),
-            body: child,
-          );
-        }
-        return child;
-      }
-
-      if (isPortrait) {
-        Get.to(
-          replyReplyPage,
-          routeName: 'dynamicDetail-Copy',
-          arguments: arguments,
+          ),
+          body: child,
         );
-      } else {
-        final scaffoldState = Scaffold.maybeOf(context);
-        if (scaffoldState != null) {
-          hideFab();
-          scaffoldState.showBottomSheet(
-            backgroundColor: Colors.transparent,
-            (context) => replyReplyPage(showBackBtn: false),
-          );
-        } else {
-          Get.to(
-            replyReplyPage,
-            routeName: 'dynamicDetail-Copy',
-            arguments: arguments,
-          );
-        }
       }
-    });
+      return child;
+    }
+
+    if (!isPortrait) {
+      final scaffoldState = MiniScaffold.maybeOf(context);
+      if (scaffoldState != null) {
+        hideFab();
+        scaffoldState.showBottomSheet(
+          constraints: const BoxConstraints(),
+          (context) => replyReplyPage(showBackBtn: false),
+        );
+        return;
+      }
+    }
+
+    Get.to(
+      replyReplyPage,
+      routeName: 'dynamicDetail-Copy',
+      arguments: arguments,
+    );
   }
 
   Widget ratioWidget(double maxWidth) => IconButton(

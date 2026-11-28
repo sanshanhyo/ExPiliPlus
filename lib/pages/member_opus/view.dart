@@ -2,21 +2,19 @@ import 'package:ex_piliplus/common/skeleton/space_opus.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
+import 'package:ex_piliplus/grpc/bilibili/app/dynamic/v2.pb.dart'
+    show OpusFlowItem;
 import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/space/space_opus/item.dart';
 import 'package:ex_piliplus/pages/common/fab_mixin.dart';
 import 'package:ex_piliplus/pages/member_opus/controller.dart';
-import 'package:ex_piliplus/pages/member_opus/widgets/space_opus_item.dart';
+import 'package:ex_piliplus/pages/member_opus/widgets/collection_item.dart';
+import 'package:ex_piliplus/pages/member_opus/widgets/space_opus_item_grpc.dart';
 import 'package:ex_piliplus/utils/grid.dart';
 import 'package:ex_piliplus/utils/waterfall.dart';
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:get/get.dart';
-import 'package:waterfall_flow/waterfall_flow.dart'
-    hide SliverWaterfallFlowDelegateWithMaxCrossAxisExtent;
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
-
 
 class MemberOpus extends StatefulWidget {
   const MemberOpus({
@@ -41,6 +39,7 @@ class _MemberOpusState extends State<MemberOpus>
         BaseFabMixin,
         LazyFabMixin {
   late final MemberOpusController _controller;
+  late ColorScheme colorScheme;
 
   @override
   void initState() {
@@ -52,6 +51,12 @@ class _MemberOpusState extends State<MemberOpus>
       ),
       tag: widget.heroTag,
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    colorScheme = .of(context);
   }
 
   @override
@@ -140,39 +145,66 @@ class _MemberOpusState extends State<MemberOpus>
     maxCrossAxisExtent: Grid.smallCardWidth,
   );
 
-  Widget _buildBody(LoadingState<List<SpaceOpusItemModel>?> loadingState) {
-    return switch (loadingState) {
-      Loading() => SliverMasonryGrid(
-        mainAxisSpacing: Style.safeSpace,
-        crossAxisSpacing: Style.safeSpace,
-        gridDelegate: gridDelegate,
-        delegate: const SliverSingleChildDelegate(
-          count: 10,
-          child: SpaceOpusSkeleton(),
-        ),
-      ),
-      Success(:final response) =>
-        response != null && response.isNotEmpty
-            ? SliverMasonryGrid(
-                mainAxisSpacing: Style.safeSpace,
-                crossAxisSpacing: Style.safeSpace,
-                gridDelegate: gridDelegate,
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    if (index == response.length - 1) {
-                      _controller.onLoadMore();
-                    }
-                    return SpaceOpusItem(item: response[index]);
-                  },
-                  childCount: response.length,
+  Widget _buildBody(LoadingState<List<OpusFlowItem>?> loadingState) {
+    switch (loadingState) {
+      case Loading():
+        return SliverMasonryGrid(
+          mainAxisSpacing: Style.safeSpace,
+          crossAxisSpacing: Style.safeSpace,
+          gridDelegate: gridDelegate,
+          delegate: const SliverSingleChildDelegate(
+            count: 10,
+            child: SpaceOpusSkeleton(),
+          ),
+        );
+      case Success(:final response):
+        if (response != null && response.isNotEmpty) {
+          final child = SliverMasonryGrid(
+            mainAxisSpacing: Style.safeSpace,
+            crossAxisSpacing: Style.safeSpace,
+            gridDelegate: gridDelegate,
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                if (index == response.length - 1) {
+                  _controller.onLoadMore();
+                }
+                return SpaceOpusItemGrpc(item: response[index]);
+              },
+              childCount: response.length,
+            ),
+          );
+          if (_controller.collection case final collection?
+              when collection.allCollections.isNotEmpty) {
+            return SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const .only(bottom: 10),
+                    child: Text(
+                      collection.title,
+                      style: TextStyle(color: colorScheme.outline),
+                    ),
+                  ),
                 ),
-              )
-            : HttpError(onReload: _controller.onReload),
-      Error(:final errMsg) => HttpError(
-        errMsg: errMsg,
-        onReload: _controller.onReload,
-      ),
-    };
+                SliverToBoxAdapter(
+                  child: CollectionSection(
+                    collection: collection,
+                    onCollapse: _controller.onCollapseCollection,
+                  ),
+                ),
+                child,
+              ],
+            );
+          }
+          return child;
+        }
+        return HttpError(onReload: _controller.onReload);
+      case Error(:final errMsg):
+        return HttpError(
+          errMsg: errMsg,
+          onReload: _controller.onReload,
+        );
+    }
   }
 
   @override

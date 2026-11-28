@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/stat/stat.dart';
 import 'package:ex_piliplus/models/common/image_type.dart';
@@ -38,6 +39,9 @@ class SpaceOpusItem extends StatelessWidget {
                       src: item.cover!.url,
                       type: ImageType.emote,
                       quality: 60,
+                      alignment: item.cover!.ratio >= Style.imgMaxRatio
+                          ? .topCenter
+                          : .center,
                     ),
                   ),
                   Positioned(

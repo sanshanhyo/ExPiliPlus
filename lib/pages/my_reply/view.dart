@@ -1,11 +1,16 @@
+import 'dart:typed_data';
+
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/dialog/export_import.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/view_sliver_safe_area.dart';
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
+import 'package:ex_piliplus/pages/article/view.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
+import 'package:ex_piliplus/pages/video/reply_reply/view.dart';
 import 'package:ex_piliplus/utils/app_scheme.dart';
+import 'package:ex_piliplus/utils/bili_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/id_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
@@ -17,16 +22,20 @@ import 'package:ex_piliplus/utils/waterfall.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'package:get/get.dart';
-import 'package:waterfall_flow/waterfall_flow.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
-
 
 class MyReply extends StatefulWidget {
   const MyReply({super.key});
 
   @override
   State<MyReply> createState() => _MyReplyState();
+
+  static Map<String, Uint8List> json2ReplyProto(List<dynamic> list) => {
+    for (var e in list)
+      e['id'].toString(): (ReplyInfo.create()..mergeFromProto3Json(e))
+          .writeToBuffer(),
+  };
 }
 
 class _MyReplyState extends State<MyReply> with DynMixin {
@@ -51,7 +60,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
       appBar: AppBar(
         title: Text(context.l10n.myCommentsTitle),
         actions: [
-          if (kDebugMode)
+          if (kDebugMode) ...[
             IconButton(
               tooltip: 'Clear',
               onPressed: () => showConfirmDialog(
@@ -65,6 +74,12 @@ class _MyReplyState extends State<MyReply> with DynMixin {
               ),
               icon: const Icon(Icons.clear_all),
             ),
+            IconButton(
+              tooltip: 'Refresh',
+              onPressed: () => setState(_initReply),
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
           IconButton(
             tooltip: context.l10n.commonExport,
             onPressed: _showExportDialog,
@@ -106,25 +121,47 @@ class _MyReplyState extends State<MyReply> with DynMixin {
   }
 
   void _replyReply(ReplyInfo replyInfo, int? rpid) {
-    switch (replyInfo.type.toInt()) {
+    int? rootRpId, secondRpId;
+    final id = replyInfo.id.toInt();
+    if (replyInfo.hasRoot()) {
+      rootRpId = replyInfo.root.toInt();
+      secondRpId = id;
+    } else {
+      rootRpId = id;
+    }
+    final type = replyInfo.type.toInt();
+    switch (type) {
       case 1:
         PiliScheme.videoPush(
           replyInfo.oid.toInt(),
           null,
+          rootRpId: rootRpId,
+          secondRpId: secondRpId,
         );
       case 12:
-        PageUtils.toDupNamed(
-          '/articlePage',
-          parameters: {
-            'id': replyInfo.oid.toString(),
-            'type': 'read',
-          },
+        ArticlePage.toArticlePage(
+          id: replyInfo.oid.toString(),
+          type: .read,
+          rootRpId: rootRpId,
+          secondRpId: secondRpId,
         );
       case _:
-        PageUtils.pushDynFromId(
-          rid: replyInfo.oid.toString(),
-          type: replyInfo.type,
-        );
+        if (BiliUtils.isDynOrArticle(type)) {
+          PageUtils.pushDynFromId(
+            rid: replyInfo.oid.toString(),
+            type: type,
+            rootRpId: rootRpId,
+            secondRpId: secondRpId,
+          );
+        } else {
+          // TODO:
+          VideoReplyReplyPanel.toReply(
+            oid: replyInfo.oid.toInt(),
+            rootId: rootRpId,
+            rpId: secondRpId,
+            type: type,
+          );
+        }
     }
   }
 
@@ -185,11 +222,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
   }
 
   Future<void> _onImport(List<dynamic> list) async {
-    await GStorage.reply!.putAll({
-      for (var e in list)
-        e['id'].toString(): (ReplyInfo.create()..mergeFromProto3Json(e))
-            .writeToBuffer(),
-    });
+    await GStorage.reply!.putAll(MyReply.json2ReplyProto(list));
     if (mounted) {
       _initReply();
       setState(() {});

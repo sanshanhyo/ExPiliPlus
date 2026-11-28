@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/scaffold/mini_scaffold.dart';
 /*
  * This file is part of PiliPlus
  *
@@ -23,10 +24,10 @@ import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/image_grid/image_grid_builder.dart';
 import 'package:ex_piliplus/models/common/image_preview_type.dart';
-import 'package:ex_piliplus/utils/extension/context_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/extension/size_ext.dart';
+import 'package:ex_piliplus/utils/global_data.dart';
 import 'package:ex_piliplus/utils/image_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
@@ -94,8 +95,8 @@ class ImageGridView extends StatelessWidget {
     if (horizontalPreview &&
         !fullScreen &&
         Get.currentRoute.startsWith(_regex) &&
-        !context.mediaQuerySize.isPortrait) {
-      final scaffoldState = Scaffold.maybeOf(context);
+        !MediaQuery.isPortraitOf(context)) {
+      final scaffoldState = MiniScaffold.maybeOf(context);
       if (scaffoldState != null) {
         onViewImage?.call();
         PageUtils.onHorizontalPreviewState(

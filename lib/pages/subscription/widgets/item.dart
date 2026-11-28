@@ -21,6 +21,8 @@ class SubItem extends StatelessWidget {
     required this.cancelSub,
   });
 
+  void onLongPress() => imageSaveDialog(title: item.title, cover: item.cover);
+
   @override
   Widget build(BuildContext context) {
     String heroTag = Utils.makeHeroTag(item.id);
@@ -36,27 +38,7 @@ class SubItem extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
-        onTap: () {
-          if (item.state == 1) {
-            SmartDialog.showToast(context.l10n.subscriptionUnavailable(type));
-            return;
-          }
-          if (item.type == 11) {
-            Get.toNamed(
-              '/favDetail',
-              parameters: {
-                'mediaId': item.id!.toString(),
-                'heroTag': heroTag,
-              },
-            );
-          } else {
-            SubDetailPage.toSubDetailPage(
-              item.id!,
-              heroTag: heroTag,
-              subInfo: item,
-            );
-          }
-        },
+        onTap: () => onPushSub(type, heroTag, item),
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
         child: Padding(
@@ -157,6 +139,28 @@ class SubItem extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+Future<void>? onPushSub(String label, String heroTag, SubItemModel item) {
+  if (item.state == 1) {
+    SmartDialog.showToast(Get.context!.l10n.subscriptionUnavailable(label));
+    return null;
+  }
+  if (item.type == 11) {
+    return Get.toNamed(
+      '/favDetail',
+      parameters: {
+        'mediaId': item.id!.toString(),
+        'heroTag': heroTag,
+      },
+    );
+  } else {
+    return SubDetailPage.toSubDetailPage(
+      item.id!,
+      heroTag: heroTag,
+      subInfo: item,
     );
   }
 }

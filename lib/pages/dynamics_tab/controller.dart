@@ -3,6 +3,7 @@ import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/msg.dart';
 import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
 import 'package:ex_piliplus/models/dynamics/result.dart';
+import 'package:ex_piliplus/pages/common/common_controller.dart';
 import 'package:ex_piliplus/pages/common/common_list_controller.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
 import 'package:ex_piliplus/pages/main/controller.dart';
@@ -14,7 +15,7 @@ import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 
 class DynamicsTabController
     extends CommonListController<DynamicsDataModel, DynamicItemModel>
-    with AccountMixin {
+    with AccountMixin, RefreshImplMixin {
   DynamicsTabController({required this.dynamicsType});
   final DynamicsTabType dynamicsType;
 

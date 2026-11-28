@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
 import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
 import 'package:ex_piliplus/http/login.dart';
@@ -11,7 +12,6 @@ import 'package:ex_piliplus/pages/webdav/view.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/size_ext.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -35,7 +35,7 @@ class SettingPage extends StatefulWidget {
 }
 
 class _SettingPageState extends State<SettingPage> {
-  late SettingType _type = SettingType.privacySetting;
+  late SettingType _type = .privacySetting;
   final RxBool _noAccount = Accounts.account.isEmpty.obs;
   late bool _isPortrait;
   late ThemeData theme;
@@ -58,6 +58,18 @@ class _SettingPageState extends State<SettingPage> {
       icon: Icon(Icons.touch_app_outlined),
     ),
     _SettingsModel(
+      type: SettingType.dmSetting,
+      icon: Icon(CustomIcons.dm_settings),
+    ),
+    _SettingsModel(
+      type: SettingType.replySetting,
+      icon: Icon(Icons.comment_outlined),
+    ),
+    _SettingsModel(
+      type: SettingType.dynSetting,
+      icon: Icon(CustomIcons.motion_photos_on_outlined),
+    ),
+    _SettingsModel(
       type: SettingType.styleSetting,
       icon: Icon(Icons.style_outlined),
     ),
@@ -74,7 +86,7 @@ class _SettingPageState extends State<SettingPage> {
       icon: Icon(MdiIcons.databaseCogOutline),
     ),
     _SettingsModel(
-      type: SettingType.about,
+      type: .about,
       icon: Icon(Icons.info_outline),
     ),
   ];
@@ -82,9 +94,8 @@ class _SettingPageState extends State<SettingPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-
     theme = Theme.of(context);
-    _isPortrait = MediaQuery.sizeOf(context).isPortrait;
+    _isPortrait = MediaQuery.isPortraitOf(context);
   }
 
   @override
@@ -128,6 +139,9 @@ class _SettingPageState extends State<SettingPage> {
                         .recommendSetting ||
                         .videoSetting ||
                         .playSetting ||
+                        .dmSetting ||
+                        .replySetting ||
+                        .dynSetting ||
                         .styleSetting ||
                         .extraSetting ||
                         .exPiliPlusSetting => CommonSetting(
@@ -161,11 +175,15 @@ class _SettingPageState extends State<SettingPage> {
           .recommendSetting ||
           .videoSetting ||
           .playSetting ||
+          .dmSetting ||
+          .replySetting ||
+          .dynSetting ||
           .styleSetting ||
           .extraSetting ||
           .exPiliPlusSetting => CommonSetting(settingType: type),
           .webdavSetting => const WebDavSettingPage(),
           .about => const AboutPage(),
+          _ => CommonSetting(settingType: type),
         },
       );
     } else {

@@ -12,6 +12,7 @@ import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/image_type.dart';
 import 'package:ex_piliplus/models/common/pgc_review_type.dart';
 import 'package:ex_piliplus/models_new/pgc/pgc_review/list.dart';
+import 'package:ex_piliplus/pages/article/view.dart';
 import 'package:ex_piliplus/pages/pgc_review/child/controller.dart';
 import 'package:ex_piliplus/pages/pgc_review/post/view.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
@@ -21,7 +22,6 @@ import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/num_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 
@@ -190,12 +190,9 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
       type: MaterialType.transparency,
       child: InkWell(
         onTap: isLongReview
-            ? () => Get.toNamed(
-                '/articlePage',
-                parameters: {
-                  'id': item.articleId!.toString(),
-                  'type': 'read',
-                },
+            ? () => ArticlePage.toArticlePage(
+                id: item.articleId!.toString(),
+                type: .read,
               )
             : null,
         onLongPress: !isLongReview ? showMore : null,

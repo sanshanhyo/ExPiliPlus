@@ -1,5 +1,13 @@
+import 'package:ex_piliplus/models/common/badge_type.dart';
+import 'package:ex_piliplus/models/common/episode_panel_type.dart';
+import 'package:ex_piliplus/models/common/pgc_episode_type.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/arc.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/page.dart';
+
+typedef ShowEpisodes = void Function({
+  required EpisodeType? type,
+  PgcEpisodeType? episodeType,
+});
 
 class BaseEpisodeItem {
   int? id;
@@ -10,6 +18,12 @@ class BaseEpisodeItem {
   String? badge;
   String? title;
   String? cover;
+
+  PBadgeType get badgeType => switch (badge) {
+    '预告' => .gray,
+    '限免' => .free,
+    _ => .primary,
+  };
 
   BaseEpisodeItem({
     this.id,

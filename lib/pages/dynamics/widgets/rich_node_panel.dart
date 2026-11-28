@@ -10,8 +10,10 @@ import 'package:ex_piliplus/common/widgets/emote_tooltip.dart';
 import 'package:ex_piliplus/models/common/image_preview_type.dart'
     show SourceModel;
 import 'package:ex_piliplus/models/dynamics/result.dart';
+import 'package:ex_piliplus/pages/article/view.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/vote.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:ex_piliplus/utils/parse_string.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
@@ -34,13 +36,14 @@ TextSpan? richNode(
     final List<InlineSpan> spanChildren = [];
 
     final moduleDynamic = item.modules.moduleDynamic;
+    final opus = moduleDynamic?.major?.opus;
     List<RichTextNodeItem>? richTextNodes;
     if (moduleDynamic?.desc case final desc?) {
       richTextNodes = desc.richTextNodes;
       if (richTextNodes == null || richTextNodes.isEmpty) {
         return TextSpan(text: desc.text);
       }
-    } else if (moduleDynamic?.major?.opus case DynamicOpusModel(
+    } else if (opus case DynamicOpusModel(
       :final title,
       :final summary,
     )) {
@@ -182,13 +185,11 @@ TextSpan? richNode(
                   text: context.l10n.feedVoteWithTitle(i.text ?? ''),
                   style: style,
                   recognizer: NoDeadlineTapGestureRecognizer()
-                    ..onTap = () {
-                      final dynIdStr = item.basic?.commentIdStr;
-                      final dynId = dynIdStr != null
-                          ? int.tryParse(dynIdStr)
-                          : null;
-                      showVoteDialog(context, int.parse(i.rid!), dynId);
-                    },
+                    ..onTap = () => showVoteDialog(
+                      context,
+                      int.parse(i.rid!),
+                      dynamicId: parseIntOrNull(item.basic?.commentIdStr),
+                    ),
                 ),
               );
             break;
@@ -273,8 +274,8 @@ TextSpan? richNode(
                             bvid: i.rid,
                             cid: cid,
                             dimension: res!.dimension,
-                            // title: res.title,
 
+                            // title: res.title,
                           );
                         }
                       } catch (err) {
@@ -383,6 +384,17 @@ TextSpan? richNode(
             );
             break;
         }
+      }
+      if (opus?.redirect ?? false) {
+        spanChildren.add(
+          TextSpan(
+            text: '\n${DynamicOpusModel.redirectText}',
+            style: style,
+            recognizer: (NoDeadlineTapGestureRecognizer()
+              ..onTap = () =>
+                  ArticlePage.toArticlePage(id: item.idStr, type: .opus)),
+          ),
+        );
       }
       return TextSpan(
         children: spanChildren,

@@ -1,12 +1,13 @@
+import 'package:ex_piliplus/utils/desktop/window_controller.dart';
+
 import 'dart:async' show unawaited;
 import 'dart:io' show Platform;
 
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/models/common/super_chat_type.dart';
 import 'package:ex_piliplus/models/common/video/subtitle_pref_type.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/pages/setting/pages/fullscreen_sc_size.dart';
+import 'package:ex_piliplus/pages/setting/pages/fullscreen_sc.dart';
 import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
 import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/bottom_progress_behavior.dart';
@@ -21,8 +22,6 @@ import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/utils/android/android_helper.dart';
-import 'package:ex_piliplus/utils/ios/pip_helper.dart';
 
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -31,21 +30,6 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 List<SettingsModel> playSettings(BuildContext context) {
   final l10n = context.l10n;
   return [
-    SwitchModel(
-      title: l10n.settingsDanmakuEnabled,
-      subtitle: l10n.settingsDanmakuEnabledDescription,
-      leading: const Icon(CustomIcons.dm_settings),
-      setKey: SettingBoxKey.enableShowDanmaku,
-      defaultVal: true,
-    ),
-    if (PlatformUtils.isMobile)
-      SwitchModel(
-        title: l10n.settingsTapDanmaku,
-        subtitle: l10n.settingsTapDanmakuDescription,
-        leading: const Icon(Icons.touch_app_outlined),
-        setKey: SettingBoxKey.enableTapDm,
-        defaultVal: true,
-      ),
     NormalModel(
       onTap: (context, setState) => Get.toNamed('/playSpeedSet'),
       leading: const Icon(Icons.speed_outlined),
@@ -180,7 +164,7 @@ List<SettingsModel> playSettings(BuildContext context) {
         defaultVal: false,
         onChanged: (value) {
           try {
-            Get.find<MainController>().pauseOnMinimize = value;
+            WindowController.instance.pauseOnMinimize = value;
           } catch (_) {}
         },
       ),
@@ -202,7 +186,7 @@ List<SettingsModel> playSettings(BuildContext context) {
       title: l10n.settingsFullscreenSuperChatSize,
       subtitle: l10n.settingsFullscreenSuperChatSizeDescription,
       leading: const Icon(Icons.open_in_full),
-      onTap: (_, _) => Get.to(const FullScreenScSize()),
+      onTap: (_, _) => Get.to(const FullScreenSc()),
     ),
     SwitchModel(
       title: l10n.settingsExpandPortraitVideo,
@@ -335,6 +319,19 @@ List<SettingsModel> playSettings(BuildContext context) {
       subtitle: l10n.settingsTemporaryPlayerSettingsDescription,
       leading: const Icon(Icons.video_settings_outlined),
       setKey: SettingBoxKey.tempPlayerConf,
+      defaultVal: false,
+    ),
+
+    SwitchModel(
+      title: l10n.settingsScrollVolume,
+      leading: const Icon(Icons.mouse_outlined),
+      setKey: SettingBoxKey.enableScrollVolume,
+      defaultVal: true,
+    ),
+    SwitchModel(
+      title: l10n.settingsAutoWearMedal,
+      leading: const Icon(MdiIcons.medalOutline),
+      setKey: SettingBoxKey.autoWearMedal,
       defaultVal: false,
     ),
   ];

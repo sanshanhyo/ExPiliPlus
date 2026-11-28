@@ -13840,6 +13840,168 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'无法解析或打开共享视频；请确认它是可访问的普通投稿视频。'**
   String get syncPlayVideoOpenFailed;
+
+  /// No description provided for @settingsDanmakuTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'弹幕设置'**
+  String get settingsDanmakuTitle;
+
+  /// No description provided for @settingsDanmakuSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'弹幕显示与交互'**
+  String get settingsDanmakuSummary;
+
+  /// No description provided for @settingsReplyTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'评论设置'**
+  String get settingsReplyTitle;
+
+  /// No description provided for @settingsReplySummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'评论展示与过滤'**
+  String get settingsReplySummary;
+
+  /// No description provided for @settingsDynamicsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'动态设置'**
+  String get settingsDynamicsTitle;
+
+  /// No description provided for @settingsDynamicsSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'动态展示与过滤'**
+  String get settingsDynamicsSummary;
+
+  /// No description provided for @settingsReplyFoldDepth.
+  ///
+  /// In zh, this message translates to:
+  /// **'线程式评论折叠阈值'**
+  String get settingsReplyFoldDepth;
+
+  /// No description provided for @settingsReplyFoldDepthDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前 {value}，0 时不折叠'**
+  String settingsReplyFoldDepthDescription(String value);
+
+  /// No description provided for @settingsReplyAtCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'屏蔽评论 @ 数量'**
+  String get settingsReplyAtCount;
+
+  /// No description provided for @settingsReplyAtCountDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'屏蔽含 {count} 个及以上 @ 的评论'**
+  String settingsReplyAtCountDescription(String count);
+
+  /// No description provided for @settingsBlockMentionOnlyReply.
+  ///
+  /// In zh, this message translates to:
+  /// **'屏蔽只包含 @ 的评论'**
+  String get settingsBlockMentionOnlyReply;
+
+  /// No description provided for @settingsBlockCopiedIntroReply.
+  ///
+  /// In zh, this message translates to:
+  /// **'屏蔽复制简介评论'**
+  String get settingsBlockCopiedIntroReply;
+
+  /// No description provided for @settingsNestedReplyDisplay.
+  ///
+  /// In zh, this message translates to:
+  /// **'楼中楼评论展示'**
+  String get settingsNestedReplyDisplay;
+
+  /// No description provided for @settingsReplyAtCountDialog.
+  ///
+  /// In zh, this message translates to:
+  /// **'屏蔽 @ 的数量'**
+  String get settingsReplyAtCountDialog;
+
+  /// No description provided for @settingsLineUnit.
+  ///
+  /// In zh, this message translates to:
+  /// **'行'**
+  String get settingsLineUnit;
+
+  /// No description provided for @settingsScrollVolume.
+  ///
+  /// In zh, this message translates to:
+  /// **'滚轮调节音量'**
+  String get settingsScrollVolume;
+
+  /// No description provided for @settingsAutoWearMedal.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动佩戴直播间粉丝牌'**
+  String get settingsAutoWearMedal;
+
+  /// No description provided for @settingsHideSidebarLabels.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏侧边栏文字'**
+  String get settingsHideSidebarLabels;
+
+  /// No description provided for @settingsHideSidebarLabelsDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅显示图标，减少侧边栏占用宽度'**
+  String get settingsHideSidebarLabelsDescription;
+
+  /// No description provided for @settingsShowRefreshButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'首页显示刷新按钮'**
+  String get settingsShowRefreshButton;
+
+  /// No description provided for @settingsMineCards.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的页卡片'**
+  String get settingsMineCards;
+
+  /// No description provided for @settingsCellularPreferredCodecs.
+  ///
+  /// In zh, this message translates to:
+  /// **'蜂窝网络首选解码格式'**
+  String get settingsCellularPreferredCodecs;
+
+  /// No description provided for @settingsLiveBufferSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'直播缓冲大小'**
+  String get settingsLiveBufferSize;
+
+  /// No description provided for @settingsLiveBufferDuration.
+  ///
+  /// In zh, this message translates to:
+  /// **'直播缓冲时长'**
+  String get settingsLiveBufferDuration;
+
+  /// No description provided for @sponsorBlockCategoryJumpscare.
+  ///
+  /// In zh, this message translates to:
+  /// **'惊吓片段'**
+  String get sponsorBlockCategoryJumpscare;
+
+  /// No description provided for @sponsorBlockCategoryJumpscareShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'惊吓'**
+  String get sponsorBlockCategoryJumpscareShort;
+
+  /// No description provided for @sponsorBlockDescriptionJumpscare.
+  ///
+  /// In zh, this message translates to:
+  /// **'突发大音量、跳脸、恐怖音效及意外惊吓。'**
+  String get sponsorBlockDescriptionJumpscare;
 }
 
 class _AppLocalizationsDelegate

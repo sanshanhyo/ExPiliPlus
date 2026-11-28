@@ -357,7 +357,7 @@ class LiveRoomChatPanel extends StatelessWidget {
             style: const TextStyle(fontSize: 13),
           ),
         ),
-        if (liveRoomController.isLogin) ...[
+        if (liveRoomController.isMainLogin) ...[
           PopupMenuItem(
             height: 38,
             onTap: () => liveRoomController.onAtUser(item),
@@ -366,7 +366,7 @@ class LiveRoomChatPanel extends StatelessWidget {
           PopupMenuItem(
             height: 38,
             onTap: () async {
-              if (!liveRoomController.isLogin) return;
+              if (!liveRoomController.isMainLogin) return;
               final blockedMessage = context.l10n.liveBlocked;
               final res = await LiveHttp.liveShieldUser(
                 uid: item.extra.mid,

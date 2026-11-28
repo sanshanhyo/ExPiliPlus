@@ -2744,5 +2744,46 @@
   "syncPlayOpenSharedVideo": "開啟共享影片",
   "syncPlayLeaveRoom": "離開房間",
   "syncPlayPrivacyNote": "只向房間伺服器傳送公開 B 站影片識別碼、標題和播放狀態；不會傳送 B 站 Cookie、accessKey 或影片串流網址。房間權杖僅保存在目前記憶體中，離開或重新啟動後需要重新加入。",
-  "syncPlayVideoOpenFailed": "無法解析或開啟共享影片；請確認它是可存取的一般投稿影片。"
+  "syncPlayVideoOpenFailed": "無法解析或開啟共享影片；請確認它是可存取的一般投稿影片。",
+  "settingsDanmakuTitle": "彈幕設定",
+  "settingsDanmakuSummary": "彈幕顯示與互動",
+  "settingsReplyTitle": "留言設定",
+  "settingsReplySummary": "留言顯示與篩選",
+  "settingsDynamicsTitle": "動態設定",
+  "settingsDynamicsSummary": "動態顯示與篩選",
+  "settingsReplyFoldDepth": "討論串留言摺疊門檻",
+  "settingsReplyFoldDepthDescription": "目前 {value}，0 時不摺疊",
+  "@settingsReplyFoldDepthDescription": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReplyAtCount": "封鎖留言 @ 數量",
+  "settingsReplyAtCountDescription": "封鎖含 {count} 個以上 @ 的留言",
+  "@settingsReplyAtCountDescription": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBlockMentionOnlyReply": "封鎖僅含 @ 的留言",
+  "settingsBlockCopiedIntroReply": "封鎖複製簡介的留言",
+  "settingsNestedReplyDisplay": "巢狀留言顯示",
+  "settingsReplyAtCountDialog": "封鎖 @ 的數量",
+  "settingsLineUnit": "行",
+  "settingsScrollVolume": "滾輪調整音量",
+  "settingsAutoWearMedal": "自動佩戴直播間粉絲牌",
+  "settingsHideSidebarLabels": "隱藏側邊欄文字",
+  "settingsHideSidebarLabelsDescription": "僅顯示圖示，減少側邊欄佔用寬度",
+  "settingsShowRefreshButton": "首頁顯示重新整理按鈕",
+  "settingsMineCards": "我的頁面卡片",
+  "settingsCellularPreferredCodecs": "行動網路偏好解碼格式",
+  "settingsLiveBufferSize": "直播緩衝大小",
+  "settingsLiveBufferDuration": "直播緩衝時間",
+  "sponsorBlockCategoryJumpscare": "驚嚇片段",
+  "sponsorBlockCategoryJumpscareShort": "驚嚇",
+  "sponsorBlockDescriptionJumpscare": "突發高音量、突現畫面、恐怖音效及意外驚嚇。"
 }

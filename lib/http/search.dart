@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ex_piliplus/http/api.dart';
+import 'package:ex_piliplus/http/browser_ua.dart';
 import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
@@ -13,7 +14,6 @@ import 'package:ex_piliplus/models_new/search/search_rcmd/data.dart';
 import 'package:ex_piliplus/models_new/search/search_trending/data.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/dimension.dart';
 import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/request_utils.dart';
 import 'package:ex_piliplus/utils/wbi_sign.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
@@ -92,6 +92,7 @@ abstract final class SearchHttp {
           'origin': 'https://search.bilibili.com',
           'referer':
               'https://search.bilibili.com/${searchType.name}?keyword=${Uri.encodeFull(keyword)}',
+          'user-agent': BrowserUa.pc,
         },
       ),
     );
@@ -101,7 +102,7 @@ abstract final class SearchHttp {
         final Map<String, dynamic> dataData = resData['data'];
         final vVoucher = dataData['v_voucher'];
         if (vVoucher != null) {
-          RequestUtils.validate(vVoucher, onSuccess);
+          // The verification flow is disabled upstream. Preserve the localized error.
           return Error(
             AppLocalizations.of(Get.context!).searchSecurityCheckTriggered,
           );

@@ -20,9 +20,11 @@ import 'package:ex_piliplus/services/download/download_service.dart';
 import 'package:ex_piliplus/services/logger.dart';
 import 'package:ex_piliplus/services/service_locator.dart';
 import 'package:ex_piliplus/utils/cache_manager.dart';
-import 'package:ex_piliplus/utils/calc_window_position.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
 import 'package:ex_piliplus/utils/desktop_window_size.dart';
+import 'package:nativeapi/nativeapi.dart' as nativeapi show Size;
+import 'package:ex_piliplus/utils/desktop/calc_window_position.dart';
+import 'package:ex_piliplus/utils/device_utils.dart';
 import 'package:ex_piliplus/utils/extension/core_palettes_ext.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/json_file_handler.dart';
@@ -35,7 +37,6 @@ import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/theme_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
 import 'package:ex_piliplus/utils/ios/pip_helper.dart';
 
 import 'package:catcher_2/catcher_2.dart';
@@ -52,7 +53,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
-import 'package:window_manager/window_manager.dart' hide calcWindowPosition;
+import 'package:window_manager/window_manager.dart';
 
 WebViewEnvironment? webViewEnvironment;
 
@@ -97,8 +98,7 @@ Future<void> _initAppPath() async {
 }
 
 KeyEventResult _onKeyEvent(KeyEvent event) {
-  if (event is KeyDownEvent &&
-      event.logicalKey == LogicalKeyboardKey.escape) {
+  if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
     MyApp._onBack();
     return KeyEventResult.handled;
   }
@@ -155,7 +155,7 @@ Future<void> startApp({bool useScaledBinding = true}) async {
         ),
       );
     }
-  } else if (Platform.isMacOS) {
+  } else if (Platform.isMacOS || Platform.isLinux) {
     await setupServiceLocator();
   }
 
@@ -193,31 +193,6 @@ Future<void> startApp({bool useScaledBinding = true}) async {
     } else {
       ScreenBrightnessPlatform.instance.setAutoReset(false);
     }
-  } else if (PlatformUtils.isDesktop) {
-    await windowManager.ensureInitialized();
-
-    final windowOptions = WindowOptions(
-      minimumSize: DesktopWindowSize.minimumSize,
-      skipTaskbar: false,
-      titleBarStyle: Pref.showWindowTitleBar ? .normal : .hidden,
-      title: Constants.appName,
-    );
-    windowManager.waitUntilReadyToShow(windowOptions, () async {
-      final savedWindowSize = Pref.windowSize;
-      final windowSize = DesktopWindowSize.restore(savedWindowSize);
-      if (windowSize != savedWindowSize) {
-        await GStorage.setting.put(SettingBoxKey.windowSize, [
-          windowSize.width,
-          windowSize.height,
-        ]);
-      }
-      await windowManager.setBounds(
-        await calcWindowPosition(windowSize) & windowSize,
-      );
-      if (Pref.isWindowMaximized) await windowManager.maximize();
-      await windowManager.show();
-      await windowManager.focus();
-    });
   }
 
   if (Pref.dynamicColor) {
@@ -248,6 +223,38 @@ Future<void> startApp({bool useScaledBinding = true}) async {
     );
   } else {
     runApp(const MyApp());
+  }
+
+  if (PlatformUtils.isDesktop) {
+    final window = WindowManager.instance.getCurrent();
+    if (window != null) {
+      final showTitleBar = Pref.showWindowTitleBar;
+      // macOS 隐藏标题栏时改用 contentUnderTitleBar，保持窗口可拖动
+      final useContentUnderTitleBar = Platform.isMacOS && !showTitleBar;
+      window
+        ..titleBarStyle = useContentUnderTitleBar || showTitleBar
+            ? .normal
+            : .hidden
+        ..isWindowControlButtonsVisible = true
+        ..bounds = calcWindowBounds()
+        ..minimumSize = nativeapi.Size(
+          width: DesktopWindowSize.minimumSize.width,
+          height: DesktopWindowSize.minimumSize.height,
+        )
+        ..isVisibleInTaskbar = true
+        ..title = Constants.appName;
+      if (useContentUnderTitleBar) window.setContentUnderTitleBar(true);
+      if (Pref.isWindowMaximized) window.maximize();
+      void show([_]) => window
+        ..focus()
+        ..show();
+      switch (WidgetsBinding.instance.schedulerPhase) {
+        case .idle || .postFrameCallbacks:
+          WidgetsBinding.instance.scheduleFrameCallback(show);
+        case .transientCallbacks || .midFrameMicrotasks || .persistentCallbacks:
+          WidgetsBinding.instance.addPostFrameCallback(show);
+      }
+    }
   }
 }
 

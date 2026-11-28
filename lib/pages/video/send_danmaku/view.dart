@@ -12,7 +12,7 @@ import 'package:ex_piliplus/pages/danmaku/danmaku_model.dart';
 import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:canvas_danmaku/models/danmaku_content_item.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
@@ -75,7 +75,7 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
     _mode = (widget.dmConfig?.mode ?? 1).obs;
     _fontSize = (widget.dmConfig?.fontSize ?? 25).obs;
     _color = (widget.dmConfig?.color ?? Colors.white).obs;
-    if (Pref.userInfoCache?.vipStatus == 1) {
+    if (Accounts.isMainVip) {
       _colorList.add(Colors.transparent);
     }
   }
@@ -366,35 +366,25 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Listener(
-              onPointerUp: (event) {
-                if (readOnly.value) {
-                  updatePanelType(PanelType.keyboard);
-                }
-              },
-              child: Obx(
-                () => TextField(
-                  controller: editController,
-                  autofocus: false,
-                  readOnly: readOnly.value,
-                  inputFormatters: [
-                    LengthLimitingTextInputFormatter(100),
-                  ],
-                  onChanged: onChanged,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: onSubmitted,
-                  focusNode: focusNode,
-                  decoration: InputDecoration(
-                    hintText: context.l10n.playerDanmakuInputHint,
-                    border: InputBorder.none,
-                    hintStyle: TextStyle(
-                      fontSize: 15,
-                      color: themeData.colorScheme.outline,
-                    ),
-                  ),
-                  style: themeData.textTheme.bodyLarge,
+            child: TextField(
+              controller: editController,
+              autofocus: false,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(100),
+              ],
+              onChanged: onChanged,
+              textInputAction: TextInputAction.send,
+              onSubmitted: onSubmitted,
+              focusNode: focusNode,
+              decoration: InputDecoration(
+                hintText: context.l10n.playerDanmakuInputHint,
+                border: InputBorder.none,
+                hintStyle: TextStyle(
+                  fontSize: 15,
+                  color: themeData.colorScheme.outline,
                 ),
               ),
+              style: themeData.textTheme.bodyLarge,
             ),
           ),
           Obx(

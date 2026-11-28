@@ -1,12 +1,17 @@
+import 'package:ex_piliplus/common/widgets/custom_icon.dart';
+import 'package:ex_piliplus/common/widgets/stateful_builder.dart';
 import 'package:ex_piliplus/models/common/account_type.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/accounts/api_type.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
 import 'package:get/get.dart';
+import 'package:ex_piliplus/utils/accounts/account.dart';
+import 'package:ex_piliplus/utils/login_utils.dart';
+import 'package:flutter/services.dart';
 
 List<SettingsModel> privacySettings(BuildContext context) => [
   NormalModel(
@@ -20,6 +25,11 @@ List<SettingsModel> privacySettings(BuildContext context) => [
     title: context.l10n.settingsBlockedUsersManagement,
     subtitle: context.l10n.settingsBlockedUsersDescription,
     leading: const Icon(Icons.block),
+  ),
+  const NormalModel(
+    title: 'buvid设置',
+    leading: Icon(CustomIcons.identifier_circle),
+    onTap: _showBuvidDialog,
   ),
   NormalModel(
     onTap: (context, setState) {
@@ -68,5 +78,85 @@ Widget _getAccountDetail(BuildContext context) {
       spacing: 8,
       children: children,
     ),
+  );
+}
+
+void _showBuvidDialog(BuildContext context, VoidCallback setState) {
+  final filter = [
+    FilteringTextInputFormatter.allow(
+      RegExp(r"[a-z\d\-_]+", caseSensitive: false),
+    ),
+  ];
+  final controllers = [
+    (
+      AnonymousAccount(),
+      TextEditingController(text: AnonymousAccount().buvid),
+    ),
+    ...Accounts.account.values.map(
+      (i) => (i, TextEditingController(text: i.buvid)),
+    ),
+  ];
+  showDialog<bool>(
+    context: context,
+    builder: (context) {
+      final theme = Theme.of(context);
+      return StatefulBuilder(
+        onDispose: () {
+          for (var (_, ctr) in controllers) {
+            ctr.dispose();
+          }
+          controllers.clear();
+        },
+        builder: (context, _) => AlertDialog(
+          title: const Text('buvid'),
+          content: SingleChildScrollView(
+            child: Column(
+              spacing: 8,
+              mainAxisSize: .min,
+              children: controllers
+                  .map(
+                    (i) => TextField(
+                      controller: i.$2,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        labelText: 'mid: ${i.$1.mid}',
+                        labelStyle: theme.textTheme.titleMedium,
+                        suffixIcon: IconButton(
+                          onPressed: () =>
+                              i.$2.text = LoginUtils.generateBuvid(),
+                          iconSize: 24,
+                          tooltip: '随机',
+                          icon: const Icon(Icons.casino_outlined),
+                        ),
+                      ),
+                      inputFormatters: filter,
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: Get.back,
+              child: Text(
+                '取消',
+                style: TextStyle(color: theme.colorScheme.outline),
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                Get.back();
+                for (var (account, ctr) in controllers) {
+                  if (ctr.text case final text when text.isNotEmpty) {
+                    account.buvid = text;
+                  }
+                }
+              },
+              child: const Text('确定'),
+            ),
+          ],
+        ),
+      );
+    },
   );
 }
