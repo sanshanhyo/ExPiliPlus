@@ -296,16 +296,10 @@ class RichTextItem {
         '',
       );
       range = TextRange(start: range.start, end: range.start + text.length);
-      controller.newSelection = TextSelection.collapsed(
-        offset: deletedRange.start,
-      );
       return null;
     }
 
     if (range.start >= deletedRange.start && range.end <= deletedRange.end) {
-      if (range.start == deletedRange.start) {
-        controller.newSelection = TextSelection.collapsed(offset: range.start);
-      }
       return (remove: true, cal: false);
     }
 
@@ -323,16 +317,13 @@ class RichTextItem {
         start: range.start,
         end: deletedRange.start,
       );
-      controller.newSelection = TextSelection.collapsed(
-        offset: deletedRange.start,
-      );
       return null;
     }
 
     if (range.start >= deletedRange.start && range.end > deletedRange.end) {
       final start = min(deletedRange.start, range.start);
-      controller.newSelection = TextSelection.collapsed(offset: start);
       if (isRich) {
+        controller.newSelection = TextSelection.collapsed(offset: start);
         return (remove: true, cal: true);
       }
       text = text.substring(deletedRange.end - range.start);
@@ -559,6 +550,66 @@ class RichTextEditingController extends TextEditingController {
 
   final List<RichTextItem> items = <RichTextItem>[];
 
+  @override
+  set value(TextEditingValue newValue) {
+    final oldText = plainText;
+    if (oldText != newValue.text) {
+      // Full editing-state updates (including autofill) can arrive between
+      // delta updates. Keep the rich items in sync without replacing unchanged
+      // mentions or emoji around the edited range.
+      final oldCharacters = oldText.characters.toList();
+      final newCharacters = newValue.text.characters.toList();
+      var prefix = 0;
+      var start = 0;
+      while (prefix < min(oldCharacters.length, newCharacters.length) &&
+          oldCharacters[prefix] == newCharacters[prefix]) {
+        start += oldCharacters[prefix].length;
+        prefix++;
+      }
+      var oldSuffix = oldCharacters.length;
+      var newSuffix = newCharacters.length;
+      var oldEnd = oldText.length;
+      var newEnd = newValue.text.length;
+      while (oldSuffix > prefix &&
+          newSuffix > prefix &&
+          oldCharacters[oldSuffix - 1] == newCharacters[newSuffix - 1]) {
+        oldEnd -= oldCharacters[--oldSuffix].length;
+        newEnd -= newCharacters[--newSuffix].length;
+      }
+      for (final item in items) {
+        if (item.isRich &&
+            item.range.start < oldEnd &&
+            item.range.end > start) {
+          // A full update can edit inside a rich token. Its remaining text
+          // becomes editable plain text, while untouched tokens keep metadata.
+          item
+            ..type = RichTextType.text
+            .._rawText = null
+            ..emote = null
+            ..id = null;
+        }
+      }
+      syncRichText(
+        TextEditingDelta.fromJSON({
+          'oldText': oldText,
+          'deltaStart': start,
+          'deltaEnd': oldEnd,
+          'deltaText': newValue.text.substring(start, newEnd),
+          'selectionBase': newValue.selection.baseOffset,
+          'selectionExtent': newValue.selection.extentOffset,
+          'selectionAffinity': newValue.selection.affinity.toString(),
+          'selectionIsDirectional': newValue.selection.isDirectional,
+          'composingBase': newValue.composing.start,
+          'composingExtent': newValue.composing.end,
+        }),
+      );
+    }
+    if (_isSelectionValid(newValue.selection, newValue.text.length)) {
+      newSelection = newValue.selection;
+    }
+    super.value = newValue;
+  }
+
   String get plainText {
     if (items.isEmpty) {
       return '';
@@ -621,6 +672,7 @@ class RichTextEditingController extends TextEditingController {
         }
 
       case TextEditingDeltaDeletion e:
+        newSelection = delta.selection;
         for (int index = 0; index < items.length; index++) {
           final item = items[index];
           ({bool remove, bool cal})? res = item.onDelete(e, this, delLength);
@@ -693,7 +745,9 @@ class RichTextEditingController extends TextEditingController {
   }
 
   static bool _isSelectionValid(TextSelection selection, int length) {
-    return selection.start <= length && selection.end <= length;
+    return selection.isValid &&
+        selection.start <= length &&
+        selection.end <= length;
   }
 
   TextStyle? composingStyle;
