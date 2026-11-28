@@ -108,7 +108,7 @@
   "onboardingWelcomeAppearance": "Set up your appearance preferences",
   "onboardingWelcomeAccount": "Sign in or import a local account backup",
   "onboardingImportTitle": "Import",
-  "onboardingImportSubtitle": "Move settings from a local PiliPlus / ExPiliPlus file or WebDAV backup, or start fresh.",
+  "onboardingImportSubtitle": "Move from a PiliPlus / ExPiliPlus archive, settings JSON, or WebDAV backup, or start fresh.",
   "onboardingImportLocal": "Import from a local file",
   "onboardingImportLocalDescription": "Choose an exported settings JSON file",
   "onboardingImportHelp": "How to export",
@@ -116,7 +116,7 @@
   "onboardingImportHelpIntro": "In PiliPlus, open the entry for the data you want to move:",
   "onboardingImportHelpSettingsPath": "Me > Settings > About > Import / export settings",
   "onboardingImportHelpLoginPath": "Me > Settings > About > Import / export sign-in data",
-  "onboardingImportHelpExportHint": "Choose “Export to a local file”, then return to ExPiliPlus and select the exported JSON file.",
+  "onboardingImportHelpExportHint": "An archive moves settings and accounts together and contains sign-in credentials. Keep it safe. Separate settings and sign-in JSON files can still be imported from their matching entries.",
   "onboardingImportWebDav": "Import from WebDAV",
   "onboardingImportWebDavDescription": "Use the settings file in a WebDAV backup",
   "onboardingStartFresh": "Start fresh",
@@ -2798,7 +2798,7 @@
   },
   "exportToArchive": "Export to archive",
   "importAllDataConfirm": "Import all data?",
-  "importAllDataWarning": "The archive will replace current settings, account information, saved comments, search history, blocklist, and custom font. This cannot be undone.",
+  "importAllDataWarning": "Settings, search history, and the blocklist included in the archive will replace current values. Accounts and saved comments will be merged, and custom fonts will be restored. Continue only if you trust the backup source.",
   "importArchivePartialSuccess": "Import completed with the following issues\n{details}",
   "@importArchivePartialSuccess": {
     "placeholders": {
@@ -2868,5 +2868,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "onboardingImportArchive": "Import a backup archive",
+  "onboardingImportArchiveDescription": "Restore settings, ExPiliPlus features, and accounts from a PiliPlus / ExPiliPlus ZIP file",
+  "onboardingImportHelpArchivePath": "Me > Settings > About > Import or export all data > Export to archive",
+  "onboardingArchiveSettingsImported": "Settings restored from the archive",
+  "onboardingArchiveAccountsImported": "Accounts from the archive merged",
+  "archiveAccountPrivacy": "The backup contains account sign-in credentials. Keep the archive safe.",
+  "archiveImportFailed": "Could not import the archive. Check that the file is valid and try again.",
+  "archiveAppearanceRefreshFailed": "Settings were restored, but some appearance changes need an app restart."
 }

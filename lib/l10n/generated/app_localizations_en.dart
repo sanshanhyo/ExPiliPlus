@@ -376,7 +376,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingImportSubtitle =>
-      'Move settings from a local PiliPlus / ExPiliPlus file or WebDAV backup, or start fresh.';
+      'Move from a PiliPlus / ExPiliPlus archive, settings JSON, or WebDAV backup, or start fresh.';
 
   @override
   String get onboardingImportLocal => 'Import from a local file';
@@ -405,7 +405,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingImportHelpExportHint =>
-      'Choose “Export to a local file”, then return to ExPiliPlus and select the exported JSON file.';
+      'An archive moves settings and accounts together and contains sign-in credentials. Keep it safe. Separate settings and sign-in JSON files can still be imported from their matching entries.';
 
   @override
   String get onboardingImportWebDav => 'Import from WebDAV';
@@ -8035,7 +8035,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importAllDataWarning =>
-      'The archive will replace current settings, account information, saved comments, search history, blocklist, and custom font. This cannot be undone.';
+      'Settings, search history, and the blocklist included in the archive will replace current values. Accounts and saved comments will be merged, and custom fonts will be restored. Continue only if you trust the backup source.';
 
   @override
   String importArchivePartialSuccess(String details) {
@@ -8139,4 +8139,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String videoEpisodeLabel(String number) {
     return 'Episode $number';
   }
+
+  @override
+  String get onboardingImportArchive => 'Import a backup archive';
+
+  @override
+  String get onboardingImportArchiveDescription =>
+      'Restore settings, ExPiliPlus features, and accounts from a PiliPlus / ExPiliPlus ZIP file';
+
+  @override
+  String get onboardingImportHelpArchivePath =>
+      'Me > Settings > About > Import or export all data > Export to archive';
+
+  @override
+  String get onboardingArchiveSettingsImported =>
+      'Settings restored from the archive';
+
+  @override
+  String get onboardingArchiveAccountsImported =>
+      'Accounts from the archive merged';
+
+  @override
+  String get archiveAccountPrivacy =>
+      'The backup contains account sign-in credentials. Keep the archive safe.';
+
+  @override
+  String get archiveImportFailed =>
+      'Could not import the archive. Check that the file is valid and try again.';
+
+  @override
+  String get archiveAppearanceRefreshFailed =>
+      'Settings were restored, but some appearance changes need an app restart.';
 }

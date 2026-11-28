@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/services/app_font_archive_extractor.dart';
 import 'package:ex_piliplus/utils/path_utils.dart';
+import 'package:ex_piliplus/utils/font_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -75,6 +76,74 @@ abstract final class AppFontManager {
         : File(path.join(_fontDirectory.path, fileName));
   }
 
+  /// Only the selected font is part of settings; other downloads remain cache.
+  static Map<String, File> settingsArchiveFiles() {
+    final selected = Pref.appFontFamily;
+    if (selected.isSystem || !isDownloaded(selected)) return const {};
+    final file = _fontFile(selected);
+    if (sha256.convert(file.readAsBytesSync()).toString() != selected.sha256) {
+      throw const AppFontDownloadException(.checksumMismatch);
+    }
+    final license = _fontLicenseFile(selected);
+    if (license != null && !license.existsSync()) {
+      throw const AppFontDownloadException(.licenseExtractionFailed);
+    }
+    return {
+      'fonts/${selected.fileName}': file,
+      if (license != null && license.existsSync())
+        'fonts/${selected.downloadArchive!.licenseFileName}': license,
+    };
+  }
+
+  static Set<String> get settingsArchiveFileNames => {
+    for (final font in AppFontFamily.values)
+      if (!font.isSystem) ...[
+        'fonts/${font.fileName}',
+        if (font.downloadArchive?.licenseFileName case final name?)
+          'fonts/$name',
+      ],
+  };
+
+  static void validateSettingsArchiveFiles(Map<String, Uint8List> files) {
+    for (final font in AppFontFamily.values) {
+      if (font.isSystem) continue;
+      final bytes = files['fonts/${font.fileName}'];
+      if (bytes != null &&
+          (bytes.length != font.downloadSize ||
+              sha256.convert(bytes).toString() != font.sha256)) {
+        throw const FormatException('Invalid archived application font');
+      }
+      final licenseName = font.downloadArchive?.licenseFileName;
+      final license = licenseName == null ? null : files['fonts/$licenseName'];
+      if (license != null && (license.length > 64 * 1024 || bytes == null)) {
+        throw const FormatException('Invalid archived font license');
+      }
+      if (bytes != null && licenseName != null && license == null) {
+        throw const FormatException('Missing archived font license');
+      }
+    }
+  }
+
+  static Future<void> restoreSettingsArchiveFiles(
+    Map<String, Uint8List> files,
+  ) async {
+    validateSettingsArchiveFiles(files);
+    await _fontDirectory.create(recursive: true);
+    for (final entry in files.entries) {
+      if (!settingsArchiveFileNames.contains(entry.key)) continue;
+      final target = File(
+        path.join(_fontDirectory.path, path.basename(entry.key)),
+      );
+      final temporary = File('${target.path}.archive.part');
+      try {
+        await temporary.writeAsBytes(entry.value, flush: true);
+        await temporary.rename(target.path);
+      } finally {
+        if (temporary.existsSync()) await temporary.delete();
+      }
+    }
+  }
+
   static ValueListenable<AppFontDownloadProgress?> downloadProgressOf(
     AppFontFamily font,
   ) => _progress[font]!;
@@ -89,8 +158,20 @@ abstract final class AppFontManager {
     }
   }
 
-  static String? fontFamilyFor(AppFontFamily font) =>
-      _loadedFonts.contains(font) ? font.fontFamily : null;
+  static String? fontFamilyFor(AppFontFamily font) {
+    if (_loadedFonts.contains(font)) return font.fontFamily;
+    final legacyFamily = GStorage.setting.get(SettingBoxKey.appFont);
+    if (font.isSystem &&
+        !GStorage.setting.containsKey(SettingBoxKey.appFontFamily) &&
+        legacyFamily is String &&
+        legacyFamily.contains('/') &&
+        FontUtils.fontFile.existsSync() &&
+        FontUtils.isCustom &&
+        FontUtils.fontFamily == legacyFamily) {
+      return legacyFamily;
+    }
+    return null;
+  }
 
   static Future<void> init() async {
     if (_initialized) return;
@@ -110,7 +191,12 @@ abstract final class AppFontManager {
         }
       }
 
-      if (selected.isSystem) return;
+      if (selected.isSystem) {
+        if (!GStorage.setting.containsKey(SettingBoxKey.appFontFamily)) {
+          await FontUtils.init();
+        }
+        return;
+      }
       if (!isDownloaded(selected)) {
         await GStorage.setting.delete(SettingBoxKey.appFontFamily);
         return;

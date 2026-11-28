@@ -5,6 +5,15 @@ import 'dart:typed_data' show Uint8List;
 
 import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/scale_app.dart';
+import 'package:ex_piliplus/plugin/pl_player/controller.dart';
+import 'package:ex_piliplus/services/app_font_manager.dart';
+import 'package:ex_piliplus/services/app_locale_controller.dart';
+import 'package:ex_piliplus/utils/extension/get_ext.dart';
+import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:ex_piliplus/utils/theme_utils.dart';
 import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/config_archive.dart';
@@ -223,7 +232,7 @@ void importFromInput<T>(
 Future<void> _exportAllDataToArchive(BuildContext context) async {
   final l10n = context.l10n;
   final name =
-      'piliplus_data_'
+      'ExPiliPlus_data_'
       '${DateFormatUtils.only0_9.format(DateTime.now())}.zip';
   if (PlatformUtils.isDesktop) {
     final path = await FilePicker.saveFile(
@@ -263,75 +272,94 @@ Future<void> _exportAllDataToArchive(BuildContext context) async {
   }
 }
 
-Future<void> _importAllDataFromArchive(BuildContext context) async {
+/// Picks and imports the shared PiliPlus / ExPiliPlus archive format.
+Future<ImportResult?> importAllDataFromArchive(BuildContext context) async {
   final l10n = context.l10n;
-  final result = await FilePicker.pickFile(
-    type: .custom,
-    allowedExtensions: const ['zip'],
-  );
-  if (result == null) return;
-
-  final Uint8List bytes;
   try {
-    bytes = await result.readAsBytes();
-  } catch (e) {
-    SmartDialog.showToast(l10n.importFailed(e.toString()));
-    return;
-  }
-
-  if (!context.mounted) return;
-
-  final actions = [
-    TextButton(
-      onPressed: Get.back,
-      child: Text(
-        l10n.commonCancel,
-        style: TextStyle(color: ColorScheme.of(context).outline),
-      ),
-    ),
-    TextButton(
-      onPressed: () => Get.back(result: true),
-      child: Text(l10n.commonContinue),
-    ),
-  ];
-
-  final res = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l10n.importAllDataConfirm),
-      content: Text(l10n.importAllDataWarning),
-      actions: actions,
-    ),
-  );
-
-  if (res != true) return;
-
-  try {
-    final res = await ConfigArchive.import(
-      bytes,
-      onWarning: (warning) async {
-        if (!context.mounted) return false;
-        return await showDialog<bool>(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: Text(l10n.importArchiveWarning),
-                content: Text(warning),
-                actions: actions,
-              ),
-            ) ??
-            false;
-      },
+    final file = await FilePicker.pickFile(
+      type: .custom,
+      allowedExtensions: const ['zip'],
     );
-    if (res != null) {
-      SmartDialog.showToast(
-        res.isEmpty
-            ? l10n.importSucceeded
-            : l10n.importArchivePartialSuccess(res),
-      );
+    if (file == null) return null;
+    final bytes = await file.readAsBytes();
+    if (!context.mounted) return null;
+
+    Future<bool> confirm(String title, String message) async {
+      if (!context.mounted) return false;
+      return await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: Text(title),
+              content: Text(message),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(l10n.commonCancel),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  child: Text(l10n.commonContinue),
+                ),
+              ],
+            ),
+          ) ??
+          false;
     }
-  } catch (e) {
-    SmartDialog.showToast(l10n.importFailed(e.toString()));
+
+    if (!await confirm(l10n.importAllDataConfirm, l10n.importAllDataWarning)) {
+      return null;
+    }
+    final result = await ConfigArchive.import(
+      bytes,
+      onWarning: (warning) => confirm(l10n.importArchiveWarning, warning),
+    );
+    if (result == null) return null;
+
+    var message = result.message;
+    if (result.settingsApplied || result.fontsApplied) {
+      try {
+        await refreshImportedSettings();
+      } catch (_) {
+        message = [
+          if (message != null && message.isNotEmpty) message,
+          l10n.archiveAppearanceRefreshFailed,
+        ].join('\n');
+      }
+    }
+    final appliedResult = ImportResult(
+      appliedFiles: result.appliedFiles,
+      message: message,
+    );
+    SmartDialog.showToast(
+      !appliedResult.hasAppliedData
+          ? l10n.archiveImportFailed
+          : message == null || message.isEmpty
+          ? l10n.importSucceeded
+          : l10n.importArchivePartialSuccess(message),
+    );
+    return appliedResult;
+  } catch (_) {
+    SmartDialog.showToast(l10n.archiveImportFailed);
+    return null;
   }
+}
+
+/// Applies restored appearance preferences to the running app.
+Future<void> refreshImportedSettings() async {
+  PlPlayerController.instance?.filters = Pref.danmakuFilterRule;
+  final font = Pref.appFontFamily;
+  if (!font.isSystem) {
+    if (AppFontManager.isDownloaded(font)) {
+      await AppFontManager.load(font);
+    } else {
+      await GStorage.setting.delete(SettingBoxKey.appFontFamily);
+    }
+  }
+  ScaledWidgetsFlutterBinding.instance.scaleFactor = Pref.uiScale;
+  Get.changeThemeMode(ThemeUtils.themeMode = Pref.themeMode);
+  // ignore: cascade_invocations
+  Get.updateMyAppTheme();
+  AppLocaleController.syncFromStorage();
 }
 
 Future<void> showDataImportExportDialog(BuildContext context) {
@@ -344,6 +372,10 @@ Future<void> showDataImportExportDialog(BuildContext context) {
         clipBehavior: .hardEdge,
         title: Text(context.l10n.importExportAllData),
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+            child: Text(context.l10n.archiveAccountPrivacy),
+          ),
           DialogOption(
             child: Text(context.l10n.exportToArchive, style: style),
             onPressed: () {
@@ -355,7 +387,7 @@ Future<void> showDataImportExportDialog(BuildContext context) {
             child: Text(context.l10n.importFromArchive, style: style),
             onPressed: () {
               Get.back();
-              _importAllDataFromArchive(pageContext);
+              importAllDataFromArchive(pageContext);
             },
           ),
         ],

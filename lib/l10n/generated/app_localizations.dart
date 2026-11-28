@@ -750,7 +750,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingImportSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'从 PiliPlus / ExPiliPlus 的本地文件或 WebDAV 备份迁移设置，也可以全新开始。'**
+  /// **'从 PiliPlus / ExPiliPlus 的压缩包、设置 JSON 或 WebDAV 备份迁移，也可以全新开始。'**
   String get onboardingImportSubtitle;
 
   /// No description provided for @onboardingImportLocal.
@@ -798,7 +798,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingImportHelpExportHint.
   ///
   /// In zh, this message translates to:
-  /// **'进入对应页面后，选择“导出文件至本地”。导出完成后返回 ExPiliPlus，选择生成的 JSON 文件。'**
+  /// **'压缩包可同时迁移设置和账号，包含登录凭据，请妥善保管。单独导出的设置或登录信息 JSON 仍可从对应入口导入。'**
   String get onboardingImportHelpExportHint;
 
   /// No description provided for @onboardingImportWebDav.
@@ -14036,7 +14036,7 @@ abstract class AppLocalizations {
   /// No description provided for @importAllDataWarning.
   ///
   /// In zh, this message translates to:
-  /// **'将用压缩包内的设置、账号信息、历史评论、搜索记录、黑名单、自定义字体覆盖当前数据，此操作不可撤销。'**
+  /// **'压缩包中包含的设置、搜索记录和黑名单将覆盖当前内容，账号和历史评论将合并，自定义字体也会恢复。请确认备份来源可信后继续。'**
   String get importAllDataWarning;
 
   /// No description provided for @importArchivePartialSuccess.
@@ -14206,6 +14206,54 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'第 {number} 话'**
   String videoEpisodeLabel(String number);
+
+  /// No description provided for @onboardingImportArchive.
+  ///
+  /// In zh, this message translates to:
+  /// **'从备份压缩包导入'**
+  String get onboardingImportArchive;
+
+  /// No description provided for @onboardingImportArchiveDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'一次恢复设置、特色功能和账号，支持 PiliPlus / ExPiliPlus 导出的 ZIP 文件'**
+  String get onboardingImportArchiveDescription;
+
+  /// No description provided for @onboardingImportHelpArchivePath.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的 > 设置 > 关于 > 导入/导出全部数据 > 导出为压缩包'**
+  String get onboardingImportHelpArchivePath;
+
+  /// No description provided for @onboardingArchiveSettingsImported.
+  ///
+  /// In zh, this message translates to:
+  /// **'已从压缩包恢复设置'**
+  String get onboardingArchiveSettingsImported;
+
+  /// No description provided for @onboardingArchiveAccountsImported.
+  ///
+  /// In zh, this message translates to:
+  /// **'已合并压缩包中的账号'**
+  String get onboardingArchiveAccountsImported;
+
+  /// No description provided for @archiveAccountPrivacy.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份包含账号登录凭据，请妥善保管压缩包。'**
+  String get archiveAccountPrivacy;
+
+  /// No description provided for @archiveImportFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'压缩包导入失败，请确认文件有效后重试。'**
+  String get archiveImportFailed;
+
+  /// No description provided for @archiveAppearanceRefreshFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'设置已恢复，部分外观未能立即应用，请重启应用。'**
+  String get archiveAppearanceRefreshFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -2,7 +2,7 @@ import 'dart:convert' show jsonDecode;
 
 import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/scale_app.dart';
+import 'package:ex_piliplus/common/widgets/dialog/export_import.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/models/common/theme/theme_type.dart';
@@ -11,9 +11,9 @@ import 'package:ex_piliplus/pages/mine/controller.dart';
 import 'package:ex_piliplus/pages/setting/widgets/app_font_family_dialog.dart';
 import 'package:ex_piliplus/pages/webdav/webdav.dart';
 import 'package:ex_piliplus/services/app_font_manager.dart';
-import 'package:ex_piliplus/services/app_locale_controller.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
+import 'package:ex_piliplus/utils/config_archive.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/login_utils.dart';
@@ -28,9 +28,14 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 class OnboardingPage extends StatefulWidget {
-  const OnboardingPage({super.key, this.onFinished});
+  const OnboardingPage({
+    super.key,
+    this.onFinished,
+    this.archiveImporter = importAllDataFromArchive,
+  });
 
   final VoidCallback? onFinished;
+  final Future<ImportResult?> Function(BuildContext context) archiveImporter;
 
   @override
   State<OnboardingPage> createState() => _OnboardingPageState();
@@ -90,7 +95,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     return PopScope(
       canPop: _step == 0 || _finishing,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _step > 0) _previous();
+        if (!didPop && _step > 0 && !_busy) _previous();
       },
       child: Scaffold(
         body: SafeArea(
@@ -207,6 +212,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
       subtitle: l10n.onboardingImportSubtitle,
       children: [
         if (_settingsStatus != null) _StatusLine(text: _settingsStatus!),
+        _ActionTile(
+          icon: Icons.folder_zip_outlined,
+          title: l10n.onboardingImportArchive,
+          subtitle: l10n.onboardingImportArchiveDescription,
+          onTap: _busy ? null : _importFromArchive,
+        ),
         Row(
           children: [
             Expanded(
@@ -562,25 +573,24 @@ class _OnboardingPageState extends State<OnboardingPage> {
       if (draft.localCache.isNotEmpty)
         GStorage.localCache.putAll(draft.localCache),
     ]);
-    await _refreshRuntimeSettings();
+    await refreshImportedSettings();
     _syncAppearanceFromPref();
   }
 
-  Future<void> _refreshRuntimeSettings() async {
-    final font = Pref.appFontFamily;
-    if (!font.isSystem) {
-      if (AppFontManager.isDownloaded(font)) {
-        await AppFontManager.load(font);
-      } else {
-        await GStorage.setting.delete(SettingBoxKey.appFontFamily);
+  Future<void> _importFromArchive() => _runBusy(() async {
+    final result = await widget.archiveImporter(context);
+    if (!mounted || result == null || !result.hasAppliedData) return;
+    setState(() {
+      if (result.settingsApplied) {
+        _syncAppearanceFromPref();
+        _settingsStatus = context.l10n.onboardingArchiveSettingsImported;
       }
-    }
-    ScaledWidgetsFlutterBinding.instance.scaleFactor = Pref.uiScale;
-    Get.changeThemeMode(ThemeUtils.themeMode = Pref.themeMode);
-    // ignore: cascade_invocations
-    Get.updateMyAppTheme();
-    AppLocaleController.syncFromStorage();
-  }
+      if (result.accountsApplied) {
+        _accountStatus = context.l10n.onboardingArchiveAccountsImported;
+      }
+    });
+    _next();
+  });
 
   Future<void> _importAccountFromLocal() async {
     final l10n = context.l10n;
@@ -854,6 +864,12 @@ class _ImportHelpDialog extends StatelessWidget {
           children: [
             Text(l10n.onboardingImportHelpIntro),
             const SizedBox(height: 20),
+            _ImportHelpItem(
+              icon: Icons.folder_zip_outlined,
+              title: l10n.importExportAllData,
+              path: l10n.onboardingImportHelpArchivePath,
+            ),
+            const SizedBox(height: 16),
             _ImportHelpItem(
               icon: Icons.settings_outlined,
               title: l10n.aboutSettingsData,

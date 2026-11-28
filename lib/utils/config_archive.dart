@@ -4,6 +4,9 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:ex_piliplus/build_config.dart';
+import 'package:ex_piliplus/services/app_font_manager.dart';
+import 'package:ex_piliplus/utils/accounts/account.dart';
+import 'package:ex_piliplus/utils/settings_backup.dart';
 import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
@@ -21,13 +24,20 @@ import 'package:archive/archive.dart';
 import 'package:get/get.dart';
 
 class ImportResult {
-  const ImportResult({required this.applied, this.message});
+  const ImportResult({required this.appliedFiles, this.message});
 
-  /// 是否已执行（false 表示取消）
-  final bool applied;
-
-  /// 附加提示，无则为 null
+  final Set<String> appliedFiles;
   final String? message;
+
+  bool get settingsApplied =>
+      appliedFiles.contains(ConfigArchive.settingFileName);
+  bool get accountsApplied =>
+      appliedFiles.contains(ConfigArchive.accountFileName);
+  bool get fontsApplied => appliedFiles.any(
+    (name) => name == ConfigArchive.fontFileName || name.startsWith('fonts/'),
+  );
+  bool get hasAppliedData => appliedFiles.isNotEmpty;
+  bool get applied => hasAppliedData;
 }
 
 abstract final class ConfigArchive {
@@ -43,7 +53,7 @@ abstract final class ConfigArchive {
 
   /// 归档格式版本
   static const int _majorVersion = 0x0001;
-  static const int _minorVersion = 0x0000;
+  static const int _minorVersion = 0x0001;
 
   /// 搜索历史的存储 key
   static const String _searchCacheKey = 'cacheList';
@@ -52,18 +62,29 @@ abstract final class ConfigArchive {
   static const int _maxTotalBytes = 64 * 1024 * 1024;
 
   static void export(OutputStream stream) {
-    final zip = ZipEncoder()
-      ..startEncode(stream)
-      ..add(ArchiveFile.string(settingFileName, GStorage.exportAllSettings()))
-      ..add(ArchiveFile.string(accountFileName, _exportAccount()))
-      ..add(ArchiveFile.string(blacklistFileName, _exportBlacklist()));
-
+    final fontFiles = AppFontManager.settingsArchiveFiles();
     final reply = _exportReply();
-    if (reply != null) {
-      zip.add(ArchiveFile.string(replyFileName, reply));
+    final jsonFiles = [
+      ArchiveFile.string(settingFileName, GStorage.exportAllSettings()),
+      ArchiveFile.string(accountFileName, _exportAccount()),
+      ArchiveFile.string(blacklistFileName, _exportBlacklist()),
+      if (reply != null) ArchiveFile.string(replyFileName, reply),
+      ArchiveFile.string(searchFileName, _exportSearch()),
+      ArchiveFile.string(metaFileName, _buildMeta(fontFiles.keys)),
+    ];
+    final hasLegacyFont = FontUtils.fontFile.existsSync();
+    final totalBytes =
+        jsonFiles.fold<int>(0, (sum, file) => sum + file.size) +
+        fontFiles.values.fold<int>(0, (sum, file) => sum + file.lengthSync()) +
+        (hasLegacyFont ? FontUtils.fontFile.lengthSync() : 0);
+    if (totalBytes > _maxTotalBytes) {
+      throw const FormatException('Archive exceeds the size limit');
     }
-
-    if (FontUtils.fontFile.existsSync()) {
+    final zip = ZipEncoder()..startEncode(stream);
+    for (final file in jsonFiles) {
+      zip.add(file);
+    }
+    if (hasLegacyFont) {
       zip.add(
         ArchiveFile.stream(
           fontFileName,
@@ -71,96 +92,196 @@ abstract final class ConfigArchive {
         ),
       );
     }
-
-    zip
-      ..add(ArchiveFile.string(searchFileName, _exportSearch()))
-      ..add(ArchiveFile.string(metaFileName, _buildMeta()))
-      ..endEncode();
+    for (final entry in fontFiles.entries) {
+      zip.add(ArchiveFile.stream(entry.key, InputFileStream(entry.value.path)));
+    }
+    zip.endEncode();
     return;
   }
 
-  static Future<String?> import(
+  static Future<ImportResult?> import(
     Uint8List bytes, {
     required Future<bool> Function(String warning) onWarning,
   }) async {
     if (bytes.length > _maxTotalBytes) {
-      throw UnsupportedError('数据包过大');
+      throw const FormatException('Archive exceeds the size limit');
     }
-
-    final archive = ZipDecoder().decodeBytes(bytes);
-
-    // 校验 meta
-    final metaFile = archive.find(metaFileName);
-    if (metaFile == null) {
-      throw UnsupportedError('不是有效的数据包（缺少 $metaFileName）');
-    }
-    final meta = jsonDecode(utf8.decode(metaFile.content));
-    if (meta is! Map || meta['type'] != _type) {
-      throw UnsupportedError('不是有效的数据包');
-    }
-
-    // 校验 formatVersion
-    final format = _parseFormat(meta['formatVersion']);
-    if (format == null) {
-      throw UnsupportedError('不是有效的数据包（缺少合法的 formatVersion）');
-    }
-    if (format.major > _majorVersion) {
-      throw UnsupportedError('数据包格式过新（${format.toVersionString()}），请升级应用后再导入');
-    }
-
-    final warning = _warningOf(meta);
-    if (warning != null && !await onWarning(warning)) {
-      return null;
-    }
-
-    final sb = StringBuffer();
+    // Check the central directory before ZipDecoder can decompress links or
+    // individual files. Unknown optional members remain forward compatible.
+    final directory = ZipDirectory();
     var totalBytes = 0;
-
-    Future<void> apply<T>(
-      String name,
-      FutureOr<void> Function(T) action,
-    ) async {
-      if (archive.find(name) case final file?) {
-        totalBytes += file.size;
-        if (totalBytes > _maxTotalBytes) throw UnsupportedError('数据包过大');
-
-        try {
-          await action(jsonDecode(utf8.decode(file.content)) as T);
-        } catch (e) {
-          sb.writeln('$name：$e');
-        } finally {
-          file.closeSync();
-        }
+    final names = <String>{};
+    for (final header in directory.headers(
+      InputMemoryStream(bytes),
+      verify: true,
+      files: false,
+    )) {
+      final name = header.filename;
+      if (!names.add(name) ||
+          name.startsWith('/') ||
+          name.contains('\\') ||
+          name.split('/').contains('..') ||
+          header.uncompressedSize < 0 ||
+          ((header.externalFileAttributes >> 16) & 0xf000) == 0xa000) {
+        throw const FormatException('Invalid archive entry');
+      }
+      totalBytes += header.uncompressedSize;
+      if (totalBytes > _maxTotalBytes) {
+        throw const FormatException('Archive exceeds the size limit');
       }
     }
+    final archive = ZipDecoder().decodeBytes(bytes, verify: true);
+    try {
+      final metaFile = archive.find(metaFileName);
+      if (metaFile == null || metaFile.size > 64 * 1024) {
+        throw const FormatException('Invalid archive metadata');
+      }
+      final meta = jsonDecode(utf8.decode(metaFile.content));
+      if (meta is! Map || meta['type'] != _type) {
+        throw const FormatException('Invalid data archive');
+      }
+      final format = _parseFormat(meta['formatVersion']);
+      if (format == null || format.major > _majorVersion) {
+        throw const FormatException('Unsupported archive format');
+      }
 
-    await apply(settingFileName, _importSettings);
-    await apply(accountFileName, Accounts.importJsonAccount);
-    await apply(blacklistFileName, _importBlacklist);
-    await apply(replyFileName, _importReply);
-    await apply(searchFileName, _importSearch);
+      final data = <String, dynamic>{};
+      for (final name in [
+        settingFileName,
+        accountFileName,
+        blacklistFileName,
+        replyFileName,
+        searchFileName,
+      ]) {
+        if (archive.find(name) case final file?) {
+          try {
+            data[name] = jsonDecode(utf8.decode(file.content));
+          } catch (_) {
+            throw FormatException('Invalid archive section: $name');
+          }
+        }
+      }
+      _validateData(data);
+      final fonts = <String, Uint8List>{
+        for (final name in AppFontManager.settingsArchiveFileNames)
+          if (archive.find(name) case final file?) name: file.content,
+      };
+      AppFontManager.validateSettingsArchiveFiles(fonts);
+      final legacyFont = archive.find(fontFileName)?.content;
+      final warning = _warningOf(meta);
+      if (warning != null && !await onWarning(warning)) return null;
 
-    if (archive.find(fontFileName) case final file?) {
-      totalBytes += file.size;
-      if (totalBytes > _maxTotalBytes) throw UnsupportedError('数据包过大');
-      final family = GStorage.setting.get(SettingBoxKey.appFont);
-      if (family is String && family.contains('/')) {
+      final applied = <String>{};
+      final failures = <String>[];
+      Future<void> apply(String name, FutureOr<void> Function() action) async {
         try {
-          final bytes = file.content;
-          await ui.loadFontFromList(bytes, fontFamily: family);
-          await FontUtils.fontFile.writeAsBytes(bytes);
+          await action();
+          applied.add(name);
+        } catch (_) {
+          // Do not include exception payloads, which can contain account data.
+          failures.add(name);
+        }
+      }
+
+      // Fonts must be on disk before imported font preferences are reloaded.
+      if (fonts.isNotEmpty) {
+        await apply(
+          'fonts/',
+          () => AppFontManager.restoreSettingsArchiveFiles(fonts),
+        );
+      }
+      if (data.containsKey(settingFileName)) {
+        await apply(
+          settingFileName,
+          () => _importSettings(data[settingFileName]),
+        );
+      }
+      final accounts = data[accountFileName] as Map<String, dynamic>?;
+      if (accounts != null && accounts.isNotEmpty) {
+        await apply(
+          accountFileName,
+          () => Accounts.importJsonAccount(accounts),
+        );
+      }
+      if (data.containsKey(blacklistFileName)) {
+        await apply(
+          blacklistFileName,
+          () => _importBlacklist(data[blacklistFileName]),
+        );
+      }
+      if (data.containsKey(replyFileName) && GStorage.reply != null) {
+        await apply(replyFileName, () => _importReply(data[replyFileName]));
+      }
+      if (data.containsKey(searchFileName)) {
+        await apply(searchFileName, () => _importSearch(data[searchFileName]));
+      }
+      if (legacyFont != null) {
+        await apply(fontFileName, () async {
+          final family = GStorage.setting.get(SettingBoxKey.appFont);
+          if (family is! String || !family.contains('/')) {
+            throw const FormatException('Missing legacy font family');
+          }
+          await ui.loadFontFromList(legacyFont, fontFamily: family);
+          await FontUtils.fontFile.writeAsBytes(legacyFont);
           FontUtils.appFont = (fontFamily: family, isCustom: true);
-        } catch (e) {
-          sb.writeln('$fontFileName：$e');
-        } finally {
-          file.closeSync();
-        }
-      } else {
-        sb.writeln('$fontFileName：无法获取字体名');
+        });
+      }
+      return ImportResult(
+        appliedFiles: Set.unmodifiable(applied),
+        message: failures.isEmpty ? null : failures.join(', '),
+      );
+    } finally {
+      for (final file in archive) {
+        file.closeSync();
       }
     }
+  }
 
-    return sb.toString();
+  static void _validateData(Map<String, dynamic> data) {
+    try {
+      if (data.values.any((value) => value == null)) {
+        throw const FormatException();
+      }
+      if (data[settingFileName] case final setting?) {
+        if (setting is! Map<String, dynamic> ||
+            setting[GStorage.setting.name] is! Map ||
+            setting[GStorage.video.name] is! Map) {
+          throw const FormatException();
+        }
+        final extra = setting[SettingsBackup.exPiliPlusSection];
+        SettingsBackup.prepareForImport(
+          setting[GStorage.setting.name] as Map,
+          exPiliPlus: extra is Map ? extra : null,
+        );
+        if (extra != null) {
+          if (extra is! Map) throw const FormatException();
+          SettingsBackup.prepareExPiliPlusLocalCacheForImport(extra);
+        }
+      }
+      if (data[accountFileName] case final accounts?) {
+        if (accounts is! Map<String, dynamic>) throw const FormatException();
+        for (final value in accounts.values) {
+          if (value is! Map) throw const FormatException();
+          // Parse all accounts before any persistence; keep upstream merge and
+          // role activation semantics in Accounts.importJsonAccount.
+          final account = LoginAccount.fromJson(value);
+          if (account.mid <= 0 || account.csrf.isEmpty) {
+            throw const FormatException();
+          }
+        }
+      }
+      if (data[blacklistFileName] case final value?) {
+        List<int>.from(value as List);
+      }
+      if (data[searchFileName] case final value?) {
+        List<String>.from(value as List);
+      }
+      if (data[replyFileName] case final value?) {
+        MyReply.json2ReplyProto(value as List);
+      }
+    } catch (_) {
+      throw const FormatException('Invalid archive data');
+    }
   }
 
   /// 生成合并警告
@@ -216,7 +337,7 @@ abstract final class ConfigArchive {
     return jsonEncode(list ?? const <String>[]);
   }
 
-  static String _buildMeta() => jsonEncode({
+  static String _buildMeta(Iterable<String> fontFiles) => jsonEncode({
     'type': _type,
     'formatVersion': const VersionCode.fromMajorMinor(
       _majorVersion,
@@ -236,6 +357,7 @@ abstract final class ConfigArchive {
       if (GStorage.reply != null) replyFileName,
       searchFileName,
       if (FontUtils.fontFile.existsSync()) fontFileName,
+      ...fontFiles,
     ],
   });
 
@@ -248,23 +370,23 @@ abstract final class ConfigArchive {
     await GStorage.importAllJsonSettings(data);
   }
 
-  static void _importBlacklist(List<dynamic> list) {
+  static Future<void> _importBlacklist(List<dynamic> list) async {
     // 就地覆盖，保持已有引用
     final set = GlobalData().blackMids
       ..clear()
       ..addAll(Set<int>.from(list));
-    Pref.blackMids = set;
+    await GStorage.localCache.put(LocalCacheKey.blackMids, set);
   }
 
-  static void _importReply(List<dynamic> list) {
+  static Future<void> _importReply(List<dynamic> list) async {
     final box = GStorage.reply;
     if (box == null) return;
-    box.putAll(MyReply.json2ReplyProto(list));
+    await box.putAll(MyReply.json2ReplyProto(list));
   }
 
-  static void _importSearch(List<dynamic> list) {
+  static Future<void> _importSearch(List<dynamic> list) async {
     final history = List<String>.from(list);
-    GStorage.historyWord.put(_searchCacheKey, history);
+    await GStorage.historyWord.put(_searchCacheKey, history);
     // 同步刷新内存单例，避免被旧列表覆盖
     if (Get.isRegistered<BaseSearchController>()) {
       Get.find<BaseSearchController>().historyList.assignAll(history);
