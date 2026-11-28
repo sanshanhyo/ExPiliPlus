@@ -1,0 +1,44 @@
+{
+  "project": "OjinjinNet-Nano",
+  "version": "1.4.0",
+  "source_commit": "2e636b8443a46b8d73b2e70e7151802a2ce8be1b",
+  "source_url": "https://github.com/LiJiaHua1024/OjinjinNet/tree/v1.4.0",
+  "release_url": "https://github.com/LiJiaHua1024/OjinjinNet/releases/tag/v1.4.0",
+  "release_asset": "ojinjinnet-nano-int8-v1.4.0.zip",
+  "release_sha256": "59a714d1cbca8c4bcc4c7c8c9334c2c2c9bef40e288da83e73e28f613be0f93b",
+  "files": {
+    "LICENSE": {
+      "bytes": 10042,
+      "sha256": "ca5f5463d3ff447065a1612b54d6f36494bc84ccda2886b586b10046faf231d9"
+    },
+    "NOTICE": {
+      "bytes": 933,
+      "sha256": "e65b5d32ac2e1edeb377a7b5835cd8b85a5018f87239c0d81a2e4e91269d58ef"
+    },
+    "THIRD_PARTY_LICENSES.txt": {
+      "bytes": 1181,
+      "sha256": "8642c135ef9e9714833a88ded4cb4c472b223669908e1e9ddb2506588b60e909"
+    },
+    "model_int8.onnx": {
+      "bytes": 1279654,
+      "sha256": "7a40d136af558352492f955b992f34e7618c1e003b259c6b96253d1cda4bd12a"
+    },
+    "vocab.txt": {
+      "bytes": 21380,
+      "sha256": "2d6f7e7955612ccba88cbc13b5a20186591c3613cc85667a2cd28be7d4e046ef"
+    }
+  },
+  "input": {
+    "names": [
+      "input_ids",
+      "attention_mask"
+    ],
+    "type": "int64",
+    "max_length": 192,
+    "head_length": 140,
+    "tail_length": 50
+  },
+  "output": "sigmoid of pure-text logit; metadata fusion and cascade omitted",
+  "tokenizer": "Swift port of src/ojinjinnet/infer.py WordPieceTokenizer; source modified for Swift Foundation",
+  "license": "Apache-2.0 with upstream NOTICE and applicable third-party license text bundled"
+}

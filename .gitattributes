@@ -1,1 +1,4 @@
 *.patch text eol=lf
+
+# Preserve the official tokenizer vocabulary bytes and provenance hash.
+ios/Runner/OjinjinNanoAssets/vocab.txt -text whitespace=cr-at-eol

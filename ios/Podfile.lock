@@ -1,4 +1,5 @@
 PODS:
+  - ExPiliPlusOnnxRuntime (1.19.2)
   - Flutter (1.0.0)
   - flutter_inappwebview_ios (0.0.1):
     - Flutter
@@ -18,6 +19,7 @@ PODS:
   - OrderedSet (6.0.3)
 
 DEPENDENCIES:
+  - ExPiliPlusOnnxRuntime (from `ExPiliPlusOnnxRuntime.podspec`)
   - Flutter (from `Flutter`)
   - flutter_inappwebview_ios (from `.symlinks/plugins/flutter_inappwebview_ios/ios`)
   - live_photo_maker (from `.symlinks/plugins/live_photo_maker/ios`)
@@ -30,6 +32,8 @@ SPEC REPOS:
     - OrderedSet
 
 EXTERNAL SOURCES:
+  ExPiliPlusOnnxRuntime:
+    :podspec: ExPiliPlusOnnxRuntime.podspec
   Flutter:
     :path: Flutter
   flutter_inappwebview_ios:
@@ -44,6 +48,7 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/media_kit_video/ios"
 
 SPEC CHECKSUMS:
+  ExPiliPlusOnnxRuntime: 8c8007a928bd3baac2aed1483e818db3cea13bf1
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   flutter_inappwebview_ios: b89ba3482b96fb25e00c967aae065701b66e9b99
   live_photo_maker: 29280ca88323bd5a33aafd00d98624d5cf522176
@@ -52,6 +57,6 @@ SPEC CHECKSUMS:
   media_kit_video: 1746e198cb697d1ffb734b1d05ec429d1fcd1474
   OrderedSet: e539b66b644ff081c73a262d24ad552a69be3a94
 
-PODFILE CHECKSUM: d0de7a364099636aaf17ca871431ed270eac7cc4
+PODFILE CHECKSUM: 43547f54cc2eed9313ca5c0d21c740d2c988dcc2
 
 COCOAPODS: 1.17.0
