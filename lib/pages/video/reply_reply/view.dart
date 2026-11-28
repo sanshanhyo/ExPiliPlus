@@ -281,7 +281,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                 if (controller.isEnd && controller.foldCard == null) {
                   controller.buildTree();
                 } else if (controller.inFetchReply) {
-                  SmartDialog.showToast('正在拉取评论，请稍后');
+                  SmartDialog.showToast(context.l10n.replyFetching);
                 } else {
                   if (controller.foldCard != null) {
                     controller.nextReplyRound();
@@ -298,8 +298,8 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                   }
                   showConfirmDialog(
                     context: context,
-                    title: const Text('是否加载全部评论以显示线程化评论？'),
-                    content: const Text('这将消耗一定流量\n且可能导致IP或账号风控'),
+                    title: Text(context.l10n.replyLoadThreadedConfirm),
+                    content: Text(context.l10n.replyLoadThreadedWarning),
                     onConfirm: controller.nextReplyRound,
                   );
                 }
@@ -309,7 +309,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                 size: 22,
               ),
               color: colorScheme.outline,
-              tooltip: '线程化展示',
+              tooltip: context.l10n.replyThreadedDisplay,
             ),
             Expanded(
               child: Obx(

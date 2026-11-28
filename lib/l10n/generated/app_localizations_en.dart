@@ -8015,4 +8015,128 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sponsorBlockDescriptionJumpscare =>
       'Sudden loud sounds, frightening images, horror sound effects, and unexpected scares.';
+
+  @override
+  String get commonLogin => 'Sign in';
+
+  @override
+  String get downloadCachePlayInfo => 'Download subtitles and chapters';
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed $error';
+  }
+
+  @override
+  String get exportToArchive => 'Export to archive';
+
+  @override
+  String get importAllDataConfirm => 'Import all data?';
+
+  @override
+  String get importAllDataWarning =>
+      'The archive will replace current settings, account information, saved comments, search history, blocklist, and custom font. This cannot be undone.';
+
+  @override
+  String importArchivePartialSuccess(String details) {
+    return 'Import completed with the following issues\n$details';
+  }
+
+  @override
+  String get importArchiveWarning => 'Notice';
+
+  @override
+  String get importExportAllData => 'Import or export all data';
+
+  @override
+  String get importFromArchive => 'Import from archive';
+
+  @override
+  String get loginCaptchaIncomplete =>
+      'The verification result is incomplete. Try again.';
+
+  @override
+  String get loginCaptchaLoadFailed =>
+      'Could not load verification. Try again later or sign in with a QR code.';
+
+  @override
+  String get loginCaptchaUnavailable =>
+      'The verification service is temporarily unavailable. Try again later or sign in with a QR code.';
+
+  @override
+  String get playerAudioQualityLabel => 'Audio quality';
+
+  @override
+  String get playerRotateLeft => 'Rotate left';
+
+  @override
+  String get playerRotateRight => 'Rotate right';
+
+  @override
+  String get replyBlocked => 'Blocked';
+
+  @override
+  String get replyCollapse => 'Collapse';
+
+  @override
+  String replyExpandCount(int count) {
+    return 'Expand $count comments';
+  }
+
+  @override
+  String get replyFetching => 'Loading comments. Please wait.';
+
+  @override
+  String get replyLoadThreadedConfirm =>
+      'Load all comments to show threaded replies?';
+
+  @override
+  String get replyLoadThreadedWarning =>
+      'This uses additional data and may trigger IP or account rate limits.';
+
+  @override
+  String replyThreadDepth(int depth) {
+    return 'Thread level $depth';
+  }
+
+  @override
+  String get replyThreadedDisplay => 'Show threaded replies';
+
+  @override
+  String get settingsBuvid => 'buvid settings';
+
+  @override
+  String get settingsDesktopRecommendationSourceDescription =>
+      'Uses the public web recommendation endpoint with the request parameters used by the official Bilibili Windows client home page.';
+
+  @override
+  String get settingsFullscreenSuperChatTitle =>
+      'Fullscreen SuperChat settings';
+
+  @override
+  String get settingsHomeRecommendationSource => 'Home recommendation source';
+
+  @override
+  String get settingsRecommendationSourceApp => 'App';
+
+  @override
+  String settingsRecommendationSourceChanged(String source) {
+    return 'Switched to $source';
+  }
+
+  @override
+  String get settingsRecommendationSourceDesktop => 'Desktop / PC';
+
+  @override
+  String get settingsRecommendationSourceWeb => 'Web';
+
+  @override
+  String settingsScaleValue(String value) {
+    return 'Scale $value';
+  }
+
+  @override
+  String videoEpisodeLabel(String number) {
+    return 'Episode $number';
+  }
 }

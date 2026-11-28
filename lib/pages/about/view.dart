@@ -283,7 +283,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
             ),
           ),
           ListTile(
-            title: const Text('导入/导出所有数据'),
+            title: Text(context.l10n.importExportAllData),
             dense: false,
             leading: const Icon(Icons.archive_outlined),
             onTap: () => showDataImportExportDialog(context),

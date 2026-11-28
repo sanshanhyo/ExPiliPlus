@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -28,6 +30,7 @@ class ReplyThreadedIndentBox extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) =>
       RenderReplyThreadedIndentBox(
         indentDepth: depth,
+        semanticsLabel: context.l10n.replyThreadDepth(depth + 1),
         colors: colors,
         divColor: divColor,
         onTapLine: onTapLine,
@@ -42,6 +45,7 @@ class ReplyThreadedIndentBox extends SingleChildRenderObjectWidget {
   ) {
     renderObject
       ..indentDepth = depth
+      ..semanticsLabel = context.l10n.replyThreadDepth(depth + 1)
       ..colors = colors
       ..divColor = divColor
       ..onTapLine = onTapLine
@@ -64,6 +68,7 @@ class RenderReplyThreadedIndentBox extends RenderBox
 
   RenderReplyThreadedIndentBox({
     required this._indentDepth,
+    required this._semanticsLabel,
     required this._colors,
     required this._divColor,
     this.onTapLine,
@@ -80,10 +85,20 @@ class RenderReplyThreadedIndentBox extends RenderBox
     }
   }
 
+  String _semanticsLabel;
+  set semanticsLabel(String value) {
+    if (_semanticsLabel == value) return;
+    _semanticsLabel = value;
+    markNeedsSemanticsUpdate();
+  }
+
   List<Color> _colors;
   set colors(List<Color> value) {
     if (_colors != value) {
-      assert(!listEquals(_colors, value), '引用不等但值等，colors不应在build中创建');
+      assert(
+        !listEquals(_colors, value),
+        'Equal colors must reuse the same list instance across builds',
+      );
       _colors = value;
       markNeedsPaint();
     }
@@ -297,7 +312,7 @@ class RenderReplyThreadedIndentBox extends RenderBox
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
-    config.label = '第${depth + 1}层';
+    config.label = _semanticsLabel;
     if (_onScrollLeft != null) {
       config.onScrollLeft = _onScrollLeft;
     }

@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+
 import 'dart:async' show StreamSubscription;
 
 import 'package:ex_piliplus/common/style.dart';
@@ -237,7 +239,7 @@ class _SectionPanelState extends State<SectionPanel> {
           return;
         }
         if (item.badge == '会员' && !_isVip) {
-          SmartDialog.showToast('需要大会员');
+          SmartDialog.showToast(context.l10n.videoPremiumRequired);
         }
         widget.onChangeEpisode(item, episodeType: .section);
       },

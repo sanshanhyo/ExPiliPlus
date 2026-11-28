@@ -106,7 +106,7 @@ class _FullScreenScState extends State<FullScreenSc> {
       appBar: AppBar(
         title: Row(
           children: [
-            const Text('全屏 SuperChat 设置'),
+            Text(context.l10n.settingsFullscreenSuperChatTitle),
             Transform.scale(
               scale: 0.8,
               alignment: .centerRight,
@@ -162,7 +162,9 @@ class _FullScreenScState extends State<FullScreenSc> {
                             Expanded(
                               flex: 3,
                               child: Text(
-                                '不透明度: ${_opacity.toStringAsFixed(2)}',
+                                context.l10n.playerOpacity(
+                                  _opacity.toStringAsFixed(2),
+                                ),
                               ),
                             ),
                             Expanded(
@@ -182,7 +184,11 @@ class _FullScreenScState extends State<FullScreenSc> {
                           children: [
                             Expanded(
                               flex: 3,
-                              child: Text('缩放: ${_scale.toStringAsFixed(2)}'),
+                              child: Text(
+                                context.l10n.settingsScaleValue(
+                                  _scale.toStringAsFixed(2),
+                                ),
+                              ),
                             ),
                             Expanded(
                               flex: 7,

@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+
 import 'dart:async' show StreamSubscription;
 
 import 'package:ex_piliplus/common/assets.dart';
@@ -122,7 +124,9 @@ class _EpisodePanelState extends State<EpisodePanel> {
   Widget _currEpisodeTitle() {
     final currEpisode = _episodes[_index];
     return Text(
-      ' 正在播放：${currEpisode.longTitle ?? currEpisode.title}',
+      context.l10n.playerNowPlayingTitle(
+        currEpisode.longTitle ?? currEpisode.title ?? '',
+      ),
       overflow: .ellipsis,
       style: TextStyle(fontSize: 12, color: colorScheme.outline),
     );
@@ -137,7 +141,7 @@ class _EpisodePanelState extends State<EpisodePanel> {
           child: Row(
             mainAxisAlignment: .spaceBetween,
             children: [
-              const Text('合集 '),
+              Text(context.l10n.videoCollectionLabel),
               if (_isEpisode && _index != -1)
                 Expanded(child: _currEpisodeTitle()),
               const SizedBox(width: 10),
@@ -151,8 +155,12 @@ class _EpisodePanelState extends State<EpisodePanel> {
                       widget.showEpisodes(type: .pgc, episodeType: .episode),
                   child: Text(
                     _newEp?.desc?.contains('连载') == true
-                        ? '连载中，更新至${Utils.isStringNumeric(_newEp!.title!) ? '第${_newEp!.title}话' : '${_newEp!.title}'}'
-                        : _newEp?.desc ?? '查看全部',
+                        ? context.l10n.videoOngoingUpdatedTo(
+                            Utils.isStringNumeric(_newEp!.title!)
+                                ? context.l10n.videoEpisodeLabel(_newEp!.title!)
+                                : _newEp!.title!,
+                          )
+                        : _newEp?.desc ?? context.l10n.commonViewAll,
                     style: const TextStyle(fontSize: 13),
                   ),
                 ),
@@ -193,7 +201,7 @@ class _EpisodePanelState extends State<EpisodePanel> {
           onTap: () {
             if (isCurr) return;
             if (item.badge == '会员' && !_isVip) {
-              SmartDialog.showToast('需要大会员');
+              SmartDialog.showToast(context.l10n.videoPremiumRequired);
             }
             widget.onChangeEpisode(item, episodeType: .episode);
           },
@@ -220,12 +228,15 @@ class _EpisodePanelState extends State<EpisodePanel> {
                                     color: colorScheme.primary,
                                     height: 12,
                                     cacheHeight: 12.cacheSize(context),
-                                    semanticLabel: "正在播放：",
+                                    semanticLabel:
+                                        context.l10n.playerNowPlaying,
                                   ),
                                 ),
                               ),
                             TextSpan(
-                              text: item.title ?? '第${index + 1}话',
+                              text:
+                                  item.title ??
+                                  context.l10n.videoEpisodeNumber(index + 1),
                               style: TextStyle(
                                 fontSize: 13,
                                 color: color,
@@ -241,7 +252,7 @@ class _EpisodePanelState extends State<EpisodePanel> {
                         SvgPicture.asset(
                           Assets.vipIcon,
                           height: 16,
-                          semanticsLabel: "大会员",
+                          semanticsLabel: context.l10n.accountPremium,
                         )
                       else
                         Text(

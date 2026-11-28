@@ -155,7 +155,7 @@ class LoginPageController extends GetxController
         );
         if (isClosed) return;
         if (resolved == null) {
-          SmartDialog.showToast('验证码服务暂时不可用，请稍后重试或使用扫码登录');
+          SmartDialog.showToast(Get.context!.l10n.loginCaptchaUnavailable);
           return;
         }
         session = resolved;
@@ -175,7 +175,7 @@ class LoginPageController extends GetxController
           seccode.isEmpty ||
           challenge is! String ||
           challenge.isEmpty) {
-        SmartDialog.showToast('验证结果不完整，请重试');
+        SmartDialog.showToast(Get.context!.l10n.loginCaptchaIncomplete);
         return;
       }
       captchaData
@@ -187,7 +187,7 @@ class LoginPageController extends GetxController
       SmartDialog.showToast(Get.context!.l10n.loginVerificationSucceeded);
     } catch (_) {
       if (!isClosed) {
-        SmartDialog.showToast('加载验证码失败，请稍后重试或使用扫码登录');
+        SmartDialog.showToast(Get.context!.l10n.loginCaptchaLoadFailed);
       }
     } finally {
       _isVerifyingCaptcha = false;
@@ -779,7 +779,7 @@ class LoginPageController extends GetxController
               ),
               IconButton(
                 visualDensity: .compact,
-                tooltip: '登录',
+                tooltip: context.l10n.commonLogin,
                 onPressed: () async {
                   Get.back();
                   await Get.toNamed('/loginPage');

@@ -4185,5 +4185,88 @@
   "settingsLiveBufferDuration": "直播缓冲时长",
   "sponsorBlockCategoryJumpscare": "惊吓片段",
   "sponsorBlockCategoryJumpscareShort": "惊吓",
-  "sponsorBlockDescriptionJumpscare": "突发大音量、跳脸、恐怖音效及意外惊吓。"
+  "sponsorBlockDescriptionJumpscare": "突发大音量、跳脸、恐怖音效及意外惊吓。",
+  "commonLogin": "登录",
+  "downloadCachePlayInfo": "缓存字幕和分段",
+  "exportFailed": "导出失败 {error}",
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exportToArchive": "导出到压缩包",
+  "importAllDataConfirm": "导入所有数据？",
+  "importAllDataWarning": "将用压缩包内的设置、账号信息、历史评论、搜索记录、黑名单、自定义字体覆盖当前数据，此操作不可撤销。",
+  "importArchivePartialSuccess": "导入成功，但有以下问题\n{details}",
+  "@importArchivePartialSuccess": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "importArchiveWarning": "注意",
+  "importExportAllData": "导入／导出所有数据",
+  "importFromArchive": "从压缩包导入",
+  "loginCaptchaIncomplete": "验证结果不完整，请重试",
+  "loginCaptchaLoadFailed": "加载验证码失败，请稍后重试或使用扫码登录",
+  "loginCaptchaUnavailable": "验证码服务暂时不可用，请稍后重试或使用扫码登录",
+  "playerAudioQualityLabel": "音质",
+  "playerRotateLeft": "向左旋转",
+  "playerRotateRight": "向右旋转",
+  "replyBlocked": "已屏蔽",
+  "replyCollapse": "折叠",
+  "replyExpandCount": "展开 {count} 条评论",
+  "@replyExpandCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "replyFetching": "正在拉取评论，请稍后",
+  "replyLoadThreadedConfirm": "是否加载全部评论以显示线程化评论？",
+  "replyLoadThreadedWarning": "这将消耗一定流量，且可能触发 IP 或账号风控。",
+  "replyThreadDepth": "第 {depth} 层",
+  "@replyThreadDepth": {
+    "placeholders": {
+      "depth": {
+        "type": "int"
+      }
+    }
+  },
+  "replyThreadedDisplay": "线程化展示",
+  "settingsBuvid": "buvid 设置",
+  "settingsDesktopRecommendationSourceDescription": "沿用公开网页推荐接口，使用哔哩哔哩官方 Windows 客户端首页的请求参数组合。",
+  "settingsFullscreenSuperChatTitle": "全屏 SuperChat 设置",
+  "settingsHomeRecommendationSource": "首页推荐来源",
+  "settingsRecommendationSourceApp": "App 端",
+  "settingsRecommendationSourceChanged": "已切换为 {source}",
+  "@settingsRecommendationSourceChanged": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRecommendationSourceDesktop": "桌面端／PC",
+  "settingsRecommendationSourceWeb": "Web 端",
+  "settingsScaleValue": "缩放 {value}",
+  "@settingsScaleValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "videoEpisodeLabel": "第 {number} 话",
+  "@videoEpisodeLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }

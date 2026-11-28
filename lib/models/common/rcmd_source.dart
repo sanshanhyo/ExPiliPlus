@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/models/common/enum_with_label.dart';
 
 /// 首页推荐来源
@@ -13,6 +14,12 @@ enum RcmdSource implements EnumWithLabel {
   web('Web 端'),
   desktop('桌面端 / PC'),
   ;
+
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    .app => l10n.settingsRecommendationSourceApp,
+    .web => l10n.settingsRecommendationSourceWeb,
+    .desktop => l10n.settingsRecommendationSourceDesktop,
+  };
 
   @override
   final String label;

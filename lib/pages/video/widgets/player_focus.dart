@@ -81,7 +81,9 @@ class PlayerFocus extends StatelessWidget {
     if (newSpeed != null) {
       plPlayerController.setPlaybackSpeed(newSpeed);
     }
-    SmartDialog.showToast('${newSpeed ?? speed}x播放');
+    SmartDialog.showToast(
+      Get.context!.l10n.playerSpeedActive('${newSpeed ?? speed}'),
+    );
   }
 
   void _updateVolume(KeyEvent event, {required bool isIncrease}) {

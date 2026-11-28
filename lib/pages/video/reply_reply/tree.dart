@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+
 import 'dart:collection';
 
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
@@ -6,12 +8,14 @@ import 'package:fixnum/fixnum.dart';
 
 /// 无法显示父评论的原因分类
 enum ReasonType {
-  deleted('已删除'),
-  blocked('已屏蔽'),
+  deleted,
+  blocked,
   ;
 
-  final String desc;
-  const ReasonType(this.desc);
+  String localizedDescription(AppLocalizations l10n) => switch (this) {
+    .deleted => l10n.commonDeleted,
+    .blocked => l10n.replyBlocked,
+  };
 }
 
 /// DFS 序里的一行（含合成占位）。
@@ -95,9 +99,9 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
   }) {
     assert(
       root == null || root.reply.id == rootId,
-      'rootId: $rootId 与 reply: ${root.reply.id} 不等',
+      'rootId $rootId does not match reply ${root.reply.id}',
     );
-    assert(data.length == seen.length, 'data未去重');
+    assert(data.length == seen.length, 'data must contain unique replies');
 
     if (foldDepth == 0) foldDepth = -1;
 
@@ -105,7 +109,10 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
     final suppressed = HashMap<Int64, ReasonType>();
 
     void addNode(ReplyInfo r) {
-      assert(r.id != rootId, 'rootId $rootId 出现在子评论内');
+      assert(
+        r.id != rootId,
+        'rootId $rootId must not appear among child replies',
+      );
       (children[r.parent] ??= []).add(r);
       seen.add(r.id);
     }
@@ -121,7 +128,10 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
       final d = r.dialog;
       if (r.id != d && !seen.contains(d) && !toSynthDialogs.contains(d)) {
         if (removed[d] case final dialog?) {
-          assert(dialog.parent == rootId, 'dialog 应当是 rootId 的直接子节点');
+          assert(
+            dialog.parent == rootId,
+            'dialog must be an immediate child of rootId',
+          );
           addNode(dialog);
           suppressed[d] = ReasonType.blocked;
         } else {
@@ -131,7 +141,7 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
 
       // parent：沿 removed 上溯保留被屏蔽祖先，否则登记待合成
       for (var p = r.parent, i = 0; p != rootId && i < 512; i++) {
-        assert(i < 511, 'removed里可能出现环');
+        assert(i < 511, 'removed may contain a cycle');
         if (seen.contains(p)) break;
         final anc = removed[p];
         if (anc == null) {
@@ -153,7 +163,7 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
       List<ReplyInfo> kids, [
       bool needAnchor = false,
     ]) {
-      assert(kids.isNotEmpty, '节点 $p kids isEmpty');
+      assert(kids.isNotEmpty, 'node $p must have children');
       var mKidCtime = Int64.MAX_VALUE;
 
       Member? mention;
@@ -195,7 +205,10 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
     for (final p in toSynthDialogs) {
       toSynthParents.remove(p); // 交叉 id：已按 dialog 语义处理，2b 不再合成
       if (seen.contains(p)) {
-        assert(false, '节点 $p 既是某节点的 dialog，又是另一条链的被屏蔽祖先');
+        assert(
+          false,
+          'node $p is both a dialog and a suppressed ancestor on another chain',
+        );
         continue;
       }
 
@@ -217,7 +230,7 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
         addNode(synthReply(p, kids, true));
         suppressed[p] = ReasonType.deleted;
       } else {
-        assert(false, '幽灵节点：$p');
+        assert(false, 'unresolved node $p');
       }
     }
     toSynthParents.clear();
@@ -228,7 +241,7 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
         addNode(synthReply(p, kids));
         suppressed[p] = ReasonType.deleted;
       } else {
-        assert(false, '幽灵节点：$p');
+        assert(false, 'unresolved node $p');
       }
     }
     deferred.clear();
@@ -239,7 +252,7 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
 
     int walk(ReplyInfo r, int depth, ReplyTreeNode? parent, bool visible) {
       if (!visited.add(r.id)) {
-        assert(false, '评论出现环：${r.id}');
+        assert(false, 'reply cycle at ${r.id}');
         return -1;
       }
 
@@ -260,7 +273,7 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
         final childVisible = visible && !autoFold;
         for (final k in kids) {
           if (identical(k, r)) {
-            assert(false, '评论自引用：${r.id}');
+            assert(false, 'self-referencing reply ${r.id}');
             continue;
           }
           count += walk(k, depth + 1, node, childVisible) + 1;
@@ -277,10 +290,10 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
         walk(i, 0, root, true);
       }
     } else {
-      assert(false, 'root下为空桶');
+      assert(false, 'root must have children');
     }
 
-    assert(seen.length == visited.length, '存在孤儿节点');
+    assert(seen.length == visited.length, 'orphan nodes remain');
 
     return ReplyTree._(rows);
   }
@@ -290,7 +303,7 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
   /// 或许可以考虑多峰有平台的二分，但更复杂。
   int _visibleSubtreeEnd(int index) {
     final a = _vis[index];
-    assert(a.collapsed == 0, '折叠的节点无可见子树');
+    assert(a.collapsed == 0, 'collapsed nodes must have no visible subtree');
     final d = a.depth;
     var end = index + (a._children?.length ?? 0) + 1;
     while (end < _vis.length && _vis[end].depth > d) {
@@ -342,9 +355,9 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
     final parent = _vis[index];
     assert(
       parent.isLeaf || replyCompare(parent._children!.last.reply, c) < 0,
-      '回复：${c.id} 必须是 parent 所有子节点里 ctime 最大的',
+      'reply ${c.id} must have the latest ctime among its siblings',
     );
-    assert(parent._debugAncestorsExpanded(), '祖先未处于展开态');
+    assert(parent._debugAncestorsExpanded(), 'ancestors must be expanded');
 
     final node = ReplyTreeNode(
       reply: c,
@@ -375,7 +388,7 @@ extension type ReplyTree._(List<ReplyTreeNode> _vis)
   /// [ReplyInfo.==] 是 [DeepCollectionEquality]，不应使用 [List.remove]。
   ReplyTreeNode remove(int index) {
     final node = _vis[index];
-    assert(node._debugAncestorsExpanded(), '祖先未处于展开态');
+    assert(node._debugAncestorsExpanded(), 'ancestors must be expanded');
 
     if (node.hasChildren) {
       node.reason = ReasonType.deleted;
@@ -457,7 +470,10 @@ extension ReplyTreeNodeUi on ReplyTreeNode {
   }
 
   ReplyTreeNode? lookupAncestorForDepth(int depth) {
-    assert(0 <= depth && depth < this.depth, '祖先深度应小于当前深度且非负');
+    assert(
+      0 <= depth && depth < this.depth,
+      'ancestor depth must be nonnegative and less than this depth',
+    );
     var p = parent;
     while (p != null && p.depth > depth) {
       p = p.parent;

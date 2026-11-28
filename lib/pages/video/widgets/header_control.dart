@@ -1260,13 +1260,13 @@ class HeaderControlState extends State<HeaderControl>
                     children: [
                       if (PlatformUtils.isDesktop) ...[
                         ActionIconItem(
-                          tooltip: '向左旋转',
+                          tooltip: context.l10n.playerRotateLeft,
                           onTap: () => videoDetailCtr.rotate = videoDetailCtr
                               .calcRotate(-90),
                           iconData: Icons.rotate_left,
                         ),
                         ActionIconItem(
-                          tooltip: '向右旋转',
+                          tooltip: context.l10n.playerRotateRight,
                           onTap: () => videoDetailCtr.rotate = videoDetailCtr
                               .calcRotate(90),
                           iconData: Icons.rotate_right,
@@ -2938,8 +2938,8 @@ class HeaderControlState extends State<HeaderControl>
                     expand: false,
                     icon: const Icon(CustomIcons.download, color: Colors.white),
                     onTap: () => videoDetailCtr.onDownload(context),
-                    text: '缓存',
-                    semanticsLabel: '缓存',
+                    text: context.l10n.videoDownload,
+                    semanticsLabel: context.l10n.videoDownload,
                   ),
                 ),
                 SizedBox(

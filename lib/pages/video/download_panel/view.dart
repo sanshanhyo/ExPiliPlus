@@ -139,14 +139,16 @@ class _DownloadPanelState extends State<DownloadPanel> {
                         .map(
                           (e) => PopupMenuItem(
                             value: e,
-                            child: Text(e.desc),
+                            child: Text(e.localizedLabel(context.l10n)),
                           ),
                         )
                         .toList(),
-                    child: _buildPopupMenuChild(_quality.desc),
+                    child: _buildPopupMenuChild(
+                      _quality.localizedLabel(context.l10n),
+                    ),
                   ),
                 ),
-                Text('音质', style: textStyle),
+                Text(context.l10n.playerAudioQualityLabel, style: textStyle),
                 Builder(
                   builder: (context) => PopupMenuButton<AudioQuality>(
                     initialValue: _audioQuality,
@@ -158,11 +160,13 @@ class _DownloadPanelState extends State<DownloadPanel> {
                         .map(
                           (e) => PopupMenuItem(
                             value: e,
-                            child: Text(e.desc),
+                            child: Text(e.localizedLabel(context.l10n)),
                           ),
                         )
                         .toList(),
-                    child: _buildPopupMenuChild(_audioQuality.desc),
+                    child: _buildPopupMenuChild(
+                      _audioQuality.localizedLabel(context.l10n),
+                    ),
                   ),
                 ),
               ],
@@ -172,7 +176,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
             builder: (context) => iconButton(
               size: 34,
               iconSize: 20,
-              tooltip: '缓存字幕/分段',
+              tooltip: context.l10n.downloadCachePlayInfo,
               onPressed: () {
                 _downloadService.toggleCachePlayInfo();
                 (context as Element).markNeedsBuild();

@@ -7747,6 +7747,124 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sponsorBlockDescriptionJumpscare => '突发大音量、跳脸、恐怖音效及意外惊吓。';
+
+  @override
+  String get commonLogin => '登录';
+
+  @override
+  String get downloadCachePlayInfo => '缓存字幕和分段';
+
+  @override
+  String exportFailed(String error) {
+    return '导出失败 $error';
+  }
+
+  @override
+  String get exportToArchive => '导出到压缩包';
+
+  @override
+  String get importAllDataConfirm => '导入所有数据？';
+
+  @override
+  String get importAllDataWarning =>
+      '将用压缩包内的设置、账号信息、历史评论、搜索记录、黑名单、自定义字体覆盖当前数据，此操作不可撤销。';
+
+  @override
+  String importArchivePartialSuccess(String details) {
+    return '导入成功，但有以下问题\n$details';
+  }
+
+  @override
+  String get importArchiveWarning => '注意';
+
+  @override
+  String get importExportAllData => '导入／导出所有数据';
+
+  @override
+  String get importFromArchive => '从压缩包导入';
+
+  @override
+  String get loginCaptchaIncomplete => '验证结果不完整，请重试';
+
+  @override
+  String get loginCaptchaLoadFailed => '加载验证码失败，请稍后重试或使用扫码登录';
+
+  @override
+  String get loginCaptchaUnavailable => '验证码服务暂时不可用，请稍后重试或使用扫码登录';
+
+  @override
+  String get playerAudioQualityLabel => '音质';
+
+  @override
+  String get playerRotateLeft => '向左旋转';
+
+  @override
+  String get playerRotateRight => '向右旋转';
+
+  @override
+  String get replyBlocked => '已屏蔽';
+
+  @override
+  String get replyCollapse => '折叠';
+
+  @override
+  String replyExpandCount(int count) {
+    return '展开 $count 条评论';
+  }
+
+  @override
+  String get replyFetching => '正在拉取评论，请稍后';
+
+  @override
+  String get replyLoadThreadedConfirm => '是否加载全部评论以显示线程化评论？';
+
+  @override
+  String get replyLoadThreadedWarning => '这将消耗一定流量，且可能触发 IP 或账号风控。';
+
+  @override
+  String replyThreadDepth(int depth) {
+    return '第 $depth 层';
+  }
+
+  @override
+  String get replyThreadedDisplay => '线程化展示';
+
+  @override
+  String get settingsBuvid => 'buvid 设置';
+
+  @override
+  String get settingsDesktopRecommendationSourceDescription =>
+      '沿用公开网页推荐接口，使用哔哩哔哩官方 Windows 客户端首页的请求参数组合。';
+
+  @override
+  String get settingsFullscreenSuperChatTitle => '全屏 SuperChat 设置';
+
+  @override
+  String get settingsHomeRecommendationSource => '首页推荐来源';
+
+  @override
+  String get settingsRecommendationSourceApp => 'App 端';
+
+  @override
+  String settingsRecommendationSourceChanged(String source) {
+    return '已切换为 $source';
+  }
+
+  @override
+  String get settingsRecommendationSourceDesktop => '桌面端／PC';
+
+  @override
+  String get settingsRecommendationSourceWeb => 'Web 端';
+
+  @override
+  String settingsScaleValue(String value) {
+    return '缩放 $value';
+  }
+
+  @override
+  String videoEpisodeLabel(String number) {
+    return '第 $number 话';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -15493,4 +15611,122 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sponsorBlockDescriptionJumpscare => '突發高音量、突現畫面、恐怖音效及意外驚嚇。';
+
+  @override
+  String get commonLogin => '登入';
+
+  @override
+  String get downloadCachePlayInfo => '快取字幕與分段';
+
+  @override
+  String exportFailed(String error) {
+    return '匯出失敗 $error';
+  }
+
+  @override
+  String get exportToArchive => '匯出至壓縮檔';
+
+  @override
+  String get importAllDataConfirm => '匯入所有資料？';
+
+  @override
+  String get importAllDataWarning =>
+      '將以壓縮檔內的設定、帳號資訊、歷史留言、搜尋記錄、黑名單及自訂字型覆蓋目前資料，此操作無法復原。';
+
+  @override
+  String importArchivePartialSuccess(String details) {
+    return '匯入成功，但有以下問題\n$details';
+  }
+
+  @override
+  String get importArchiveWarning => '注意';
+
+  @override
+  String get importExportAllData => '匯入／匯出所有資料';
+
+  @override
+  String get importFromArchive => '從壓縮檔匯入';
+
+  @override
+  String get loginCaptchaIncomplete => '驗證結果不完整，請重試';
+
+  @override
+  String get loginCaptchaLoadFailed => '載入驗證碼失敗，請稍後重試或使用掃碼登入';
+
+  @override
+  String get loginCaptchaUnavailable => '驗證碼服務暫時無法使用，請稍後重試或使用掃碼登入';
+
+  @override
+  String get playerAudioQualityLabel => '音質';
+
+  @override
+  String get playerRotateLeft => '向左旋轉';
+
+  @override
+  String get playerRotateRight => '向右旋轉';
+
+  @override
+  String get replyBlocked => '已封鎖';
+
+  @override
+  String get replyCollapse => '摺疊';
+
+  @override
+  String replyExpandCount(int count) {
+    return '展開 $count 則留言';
+  }
+
+  @override
+  String get replyFetching => '正在取得留言，請稍候';
+
+  @override
+  String get replyLoadThreadedConfirm => '是否載入所有留言以顯示討論串？';
+
+  @override
+  String get replyLoadThreadedWarning => '這會消耗流量，並可能觸發 IP 或帳號風控。';
+
+  @override
+  String replyThreadDepth(int depth) {
+    return '第 $depth 層';
+  }
+
+  @override
+  String get replyThreadedDisplay => '討論串顯示';
+
+  @override
+  String get settingsBuvid => 'buvid 設定';
+
+  @override
+  String get settingsDesktopRecommendationSourceDescription =>
+      '沿用公開網頁推薦介面，使用嗶哩嗶哩官方 Windows 用戶端首頁的請求參數組合。';
+
+  @override
+  String get settingsFullscreenSuperChatTitle => '全螢幕 SuperChat 設定';
+
+  @override
+  String get settingsHomeRecommendationSource => '首頁推薦來源';
+
+  @override
+  String get settingsRecommendationSourceApp => 'App 端';
+
+  @override
+  String settingsRecommendationSourceChanged(String source) {
+    return '已切換為 $source';
+  }
+
+  @override
+  String get settingsRecommendationSourceDesktop => '桌面端／PC';
+
+  @override
+  String get settingsRecommendationSourceWeb => 'Web 端';
+
+  @override
+  String settingsScaleValue(String value) {
+    return '縮放 $value';
+  }
+
+  @override
+  String videoEpisodeLabel(String number) {
+    return '第 $number 話';
+  }
 }

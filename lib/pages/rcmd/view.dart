@@ -62,7 +62,7 @@ class _RcmdPageState extends State<RcmdPage>
             bottom: 80 + kFloatingActionButtonMargin,
           ),
           child: FloatingActionButton(
-            tooltip: '刷新',
+            tooltip: context.l10n.commonRefresh,
             onPressed: controller.toTopAndRefresh,
             backgroundColor: colorScheme.secondaryContainer,
             foregroundColor: colorScheme.onSecondaryContainer,

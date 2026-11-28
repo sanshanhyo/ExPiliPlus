@@ -14002,6 +14002,210 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'突发大音量、跳脸、恐怖音效及意外惊吓。'**
   String get sponsorBlockDescriptionJumpscare;
+
+  /// No description provided for @commonLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'登录'**
+  String get commonLogin;
+
+  /// No description provided for @downloadCachePlayInfo.
+  ///
+  /// In zh, this message translates to:
+  /// **'缓存字幕和分段'**
+  String get downloadCachePlayInfo;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出失败 {error}'**
+  String exportFailed(String error);
+
+  /// No description provided for @exportToArchive.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出到压缩包'**
+  String get exportToArchive;
+
+  /// No description provided for @importAllDataConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入所有数据？'**
+  String get importAllDataConfirm;
+
+  /// No description provided for @importAllDataWarning.
+  ///
+  /// In zh, this message translates to:
+  /// **'将用压缩包内的设置、账号信息、历史评论、搜索记录、黑名单、自定义字体覆盖当前数据，此操作不可撤销。'**
+  String get importAllDataWarning;
+
+  /// No description provided for @importArchivePartialSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入成功，但有以下问题\n{details}'**
+  String importArchivePartialSuccess(String details);
+
+  /// No description provided for @importArchiveWarning.
+  ///
+  /// In zh, this message translates to:
+  /// **'注意'**
+  String get importArchiveWarning;
+
+  /// No description provided for @importExportAllData.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入／导出所有数据'**
+  String get importExportAllData;
+
+  /// No description provided for @importFromArchive.
+  ///
+  /// In zh, this message translates to:
+  /// **'从压缩包导入'**
+  String get importFromArchive;
+
+  /// No description provided for @loginCaptchaIncomplete.
+  ///
+  /// In zh, this message translates to:
+  /// **'验证结果不完整，请重试'**
+  String get loginCaptchaIncomplete;
+
+  /// No description provided for @loginCaptchaLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载验证码失败，请稍后重试或使用扫码登录'**
+  String get loginCaptchaLoadFailed;
+
+  /// No description provided for @loginCaptchaUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'验证码服务暂时不可用，请稍后重试或使用扫码登录'**
+  String get loginCaptchaUnavailable;
+
+  /// No description provided for @playerAudioQualityLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'音质'**
+  String get playerAudioQualityLabel;
+
+  /// No description provided for @playerRotateLeft.
+  ///
+  /// In zh, this message translates to:
+  /// **'向左旋转'**
+  String get playerRotateLeft;
+
+  /// No description provided for @playerRotateRight.
+  ///
+  /// In zh, this message translates to:
+  /// **'向右旋转'**
+  String get playerRotateRight;
+
+  /// No description provided for @replyBlocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'已屏蔽'**
+  String get replyBlocked;
+
+  /// No description provided for @replyCollapse.
+  ///
+  /// In zh, this message translates to:
+  /// **'折叠'**
+  String get replyCollapse;
+
+  /// No description provided for @replyExpandCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'展开 {count} 条评论'**
+  String replyExpandCount(int count);
+
+  /// No description provided for @replyFetching.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在拉取评论，请稍后'**
+  String get replyFetching;
+
+  /// No description provided for @replyLoadThreadedConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'是否加载全部评论以显示线程化评论？'**
+  String get replyLoadThreadedConfirm;
+
+  /// No description provided for @replyLoadThreadedWarning.
+  ///
+  /// In zh, this message translates to:
+  /// **'这将消耗一定流量，且可能触发 IP 或账号风控。'**
+  String get replyLoadThreadedWarning;
+
+  /// No description provided for @replyThreadDepth.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {depth} 层'**
+  String replyThreadDepth(int depth);
+
+  /// No description provided for @replyThreadedDisplay.
+  ///
+  /// In zh, this message translates to:
+  /// **'线程化展示'**
+  String get replyThreadedDisplay;
+
+  /// No description provided for @settingsBuvid.
+  ///
+  /// In zh, this message translates to:
+  /// **'buvid 设置'**
+  String get settingsBuvid;
+
+  /// No description provided for @settingsDesktopRecommendationSourceDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'沿用公开网页推荐接口，使用哔哩哔哩官方 Windows 客户端首页的请求参数组合。'**
+  String get settingsDesktopRecommendationSourceDescription;
+
+  /// No description provided for @settingsFullscreenSuperChatTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'全屏 SuperChat 设置'**
+  String get settingsFullscreenSuperChatTitle;
+
+  /// No description provided for @settingsHomeRecommendationSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'首页推荐来源'**
+  String get settingsHomeRecommendationSource;
+
+  /// No description provided for @settingsRecommendationSourceApp.
+  ///
+  /// In zh, this message translates to:
+  /// **'App 端'**
+  String get settingsRecommendationSourceApp;
+
+  /// No description provided for @settingsRecommendationSourceChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'已切换为 {source}'**
+  String settingsRecommendationSourceChanged(String source);
+
+  /// No description provided for @settingsRecommendationSourceDesktop.
+  ///
+  /// In zh, this message translates to:
+  /// **'桌面端／PC'**
+  String get settingsRecommendationSourceDesktop;
+
+  /// No description provided for @settingsRecommendationSourceWeb.
+  ///
+  /// In zh, this message translates to:
+  /// **'Web 端'**
+  String get settingsRecommendationSourceWeb;
+
+  /// No description provided for @settingsScaleValue.
+  ///
+  /// In zh, this message translates to:
+  /// **'缩放 {value}'**
+  String settingsScaleValue(String value);
+
+  /// No description provided for @videoEpisodeLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {number} 话'**
+  String videoEpisodeLabel(String number);
 }
 
 class _AppLocalizationsDelegate

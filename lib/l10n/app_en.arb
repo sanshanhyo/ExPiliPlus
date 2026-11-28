@@ -2785,5 +2785,88 @@
   "settingsLiveBufferDuration": "Live buffer duration",
   "sponsorBlockCategoryJumpscare": "Jump scares",
   "sponsorBlockCategoryJumpscareShort": "Jump scare",
-  "sponsorBlockDescriptionJumpscare": "Sudden loud sounds, frightening images, horror sound effects, and unexpected scares."
+  "sponsorBlockDescriptionJumpscare": "Sudden loud sounds, frightening images, horror sound effects, and unexpected scares.",
+  "commonLogin": "Sign in",
+  "downloadCachePlayInfo": "Download subtitles and chapters",
+  "exportFailed": "Export failed {error}",
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exportToArchive": "Export to archive",
+  "importAllDataConfirm": "Import all data?",
+  "importAllDataWarning": "The archive will replace current settings, account information, saved comments, search history, blocklist, and custom font. This cannot be undone.",
+  "importArchivePartialSuccess": "Import completed with the following issues\n{details}",
+  "@importArchivePartialSuccess": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "importArchiveWarning": "Notice",
+  "importExportAllData": "Import or export all data",
+  "importFromArchive": "Import from archive",
+  "loginCaptchaIncomplete": "The verification result is incomplete. Try again.",
+  "loginCaptchaLoadFailed": "Could not load verification. Try again later or sign in with a QR code.",
+  "loginCaptchaUnavailable": "The verification service is temporarily unavailable. Try again later or sign in with a QR code.",
+  "playerAudioQualityLabel": "Audio quality",
+  "playerRotateLeft": "Rotate left",
+  "playerRotateRight": "Rotate right",
+  "replyBlocked": "Blocked",
+  "replyCollapse": "Collapse",
+  "replyExpandCount": "Expand {count} comments",
+  "@replyExpandCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "replyFetching": "Loading comments. Please wait.",
+  "replyLoadThreadedConfirm": "Load all comments to show threaded replies?",
+  "replyLoadThreadedWarning": "This uses additional data and may trigger IP or account rate limits.",
+  "replyThreadDepth": "Thread level {depth}",
+  "@replyThreadDepth": {
+    "placeholders": {
+      "depth": {
+        "type": "int"
+      }
+    }
+  },
+  "replyThreadedDisplay": "Show threaded replies",
+  "settingsBuvid": "buvid settings",
+  "settingsDesktopRecommendationSourceDescription": "Uses the public web recommendation endpoint with the request parameters used by the official Bilibili Windows client home page.",
+  "settingsFullscreenSuperChatTitle": "Fullscreen SuperChat settings",
+  "settingsHomeRecommendationSource": "Home recommendation source",
+  "settingsRecommendationSourceApp": "App",
+  "settingsRecommendationSourceChanged": "Switched to {source}",
+  "@settingsRecommendationSourceChanged": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRecommendationSourceDesktop": "Desktop / PC",
+  "settingsRecommendationSourceWeb": "Web",
+  "settingsScaleValue": "Scale {value}",
+  "@settingsScaleValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "videoEpisodeLabel": "Episode {number}",
+  "@videoEpisodeLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }

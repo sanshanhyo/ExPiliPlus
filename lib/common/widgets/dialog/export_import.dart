@@ -220,7 +220,8 @@ void importFromInput<T>(
   );
 }
 
-Future<void> _exportAllDataToArchive() async {
+Future<void> _exportAllDataToArchive(BuildContext context) async {
+  final l10n = context.l10n;
   final name =
       'piliplus_data_'
       '${DateFormatUtils.only0_9.format(DateTime.now())}.zip';
@@ -230,7 +231,7 @@ Future<void> _exportAllDataToArchive() async {
       bytes: Uint8List(0),
     );
     if (path == null) {
-      SmartDialog.showToast("取消保存");
+      SmartDialog.showToast(l10n.commonSaveCanceled);
       return;
     }
     try {
@@ -238,7 +239,7 @@ Future<void> _exportAllDataToArchive() async {
       ConfigArchive.export(out);
       await out.close();
     } catch (e) {
-      SmartDialog.showToast('导出失败：$e');
+      SmartDialog.showToast(l10n.exportFailed(e.toString()));
       File.fromUri(path).tryDel();
       return;
     }
@@ -248,7 +249,7 @@ Future<void> _exportAllDataToArchive() async {
       ConfigArchive.export(out);
     } catch (e) {
       out.closeSync();
-      SmartDialog.showToast('导出失败：$e');
+      SmartDialog.showToast(l10n.exportFailed(e.toString()));
       return;
     }
     final path = await FilePicker.saveFile(
@@ -257,12 +258,13 @@ Future<void> _exportAllDataToArchive() async {
     );
     out.closeSync();
     if (path == null) {
-      SmartDialog.showToast("取消保存");
+      SmartDialog.showToast(l10n.commonSaveCanceled);
     }
   }
 }
 
 Future<void> _importAllDataFromArchive(BuildContext context) async {
+  final l10n = context.l10n;
   final result = await FilePicker.pickFile(
     type: .custom,
     allowedExtensions: const ['zip'],
@@ -273,7 +275,7 @@ Future<void> _importAllDataFromArchive(BuildContext context) async {
   try {
     bytes = await result.readAsBytes();
   } catch (e) {
-    SmartDialog.showToast('导入失败：$e');
+    SmartDialog.showToast(l10n.importFailed(e.toString()));
     return;
   }
 
@@ -283,21 +285,21 @@ Future<void> _importAllDataFromArchive(BuildContext context) async {
     TextButton(
       onPressed: Get.back,
       child: Text(
-        '取消',
+        l10n.commonCancel,
         style: TextStyle(color: ColorScheme.of(context).outline),
       ),
     ),
     TextButton(
       onPressed: () => Get.back(result: true),
-      child: const Text('继续'),
+      child: Text(l10n.commonContinue),
     ),
   ];
 
   final res = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('导入所有数据？'),
-      content: const Text('将用压缩包内的设置、账号信息、历史评论、搜索记录、黑名单、自定义字体覆盖当前数据，此操作不可撤销。'),
+      title: Text(l10n.importAllDataConfirm),
+      content: Text(l10n.importAllDataWarning),
       actions: actions,
     ),
   );
@@ -312,7 +314,7 @@ Future<void> _importAllDataFromArchive(BuildContext context) async {
         return await showDialog<bool>(
               context: context,
               builder: (context) => AlertDialog(
-                title: const Text('注意'),
+                title: Text(l10n.importArchiveWarning),
                 content: Text(warning),
                 actions: actions,
               ),
@@ -321,10 +323,14 @@ Future<void> _importAllDataFromArchive(BuildContext context) async {
       },
     );
     if (res != null) {
-      SmartDialog.showToast(res.isEmpty ? '导入成功' : '导入成功，但$res');
+      SmartDialog.showToast(
+        res.isEmpty
+            ? l10n.importSucceeded
+            : l10n.importArchivePartialSuccess(res),
+      );
     }
   } catch (e) {
-    SmartDialog.showToast('导入失败：$e');
+    SmartDialog.showToast(l10n.importFailed(e.toString()));
   }
 }
 
@@ -336,17 +342,17 @@ Future<void> showDataImportExportDialog(BuildContext context) {
       const style = TextStyle(fontSize: 15);
       return SimpleDialog(
         clipBehavior: .hardEdge,
-        title: const Text('导入/导出所有数据'),
+        title: Text(context.l10n.importExportAllData),
         children: [
           DialogOption(
-            child: const Text('导出到压缩包', style: style),
+            child: Text(context.l10n.exportToArchive, style: style),
             onPressed: () {
               Get.back();
-              _exportAllDataToArchive();
+              _exportAllDataToArchive(pageContext);
             },
           ),
           DialogOption(
-            child: const Text('从压缩包导入', style: style),
+            child: Text(context.l10n.importFromArchive, style: style),
             onPressed: () {
               Get.back();
               _importAllDataFromArchive(pageContext);

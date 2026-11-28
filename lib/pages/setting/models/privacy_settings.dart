@@ -26,8 +26,8 @@ List<SettingsModel> privacySettings(BuildContext context) => [
     subtitle: context.l10n.settingsBlockedUsersDescription,
     leading: const Icon(Icons.block),
   ),
-  const NormalModel(
-    title: 'buvid设置',
+  NormalModel(
+    title: context.l10n.settingsBuvid,
     leading: Icon(CustomIcons.identifier_circle),
     onTap: _showBuvidDialog,
   ),
@@ -125,7 +125,7 @@ void _showBuvidDialog(BuildContext context, VoidCallback setState) {
                           onPressed: () =>
                               i.$2.text = LoginUtils.generateBuvid(),
                           iconSize: 24,
-                          tooltip: '随机',
+                          tooltip: context.l10n.sponsorBlockRandom,
                           icon: const Icon(Icons.casino_outlined),
                         ),
                       ),
@@ -139,7 +139,7 @@ void _showBuvidDialog(BuildContext context, VoidCallback setState) {
             TextButton(
               onPressed: Get.back,
               child: Text(
-                '取消',
+                context.l10n.commonCancel,
                 style: TextStyle(color: theme.colorScheme.outline),
               ),
             ),
@@ -152,7 +152,7 @@ void _showBuvidDialog(BuildContext context, VoidCallback setState) {
                   }
                 }
               },
-              child: const Text('确定'),
+              child: Text(context.l10n.commonConfirm),
             ),
           ],
         ),

@@ -94,8 +94,8 @@ class ZanButtonGrpc extends StatelessWidget {
     }
   }
 
-  static void _toastNotLogin() {
-    SmartDialog.showToast('账号未登录');
+  static void _toastNotLogin(BuildContext context) {
+    SmartDialog.showToast(context.l10n.accountSignInFirst);
   }
 
   @override
@@ -143,7 +143,7 @@ class ZanButtonGrpc extends StatelessWidget {
             ),
             onPressed: isLogin
                 ? () => wrapProcessing(onHateReply)
-                : _toastNotLogin,
+                : () => _toastNotLogin(context),
             child: Icon(
               isDislike
                   ? FontAwesomeIcons.solidThumbsDown
@@ -162,7 +162,7 @@ class ZanButtonGrpc extends StatelessWidget {
             style: style,
             onPressed: isLogin
                 ? () => wrapProcessing(onLikeReply)
-                : _toastNotLogin,
+                : () => _toastNotLogin(context),
             child: Row(
               spacing: 4,
               children: [

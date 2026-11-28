@@ -240,7 +240,7 @@ Future<void> _showReplyAtBlockDialog(
               SmartDialog.showToast(e.toString());
             }
           },
-          child: Text('确认'),
+          child: Text(context.l10n.commonConfirm),
         ),
       ],
     ),

@@ -494,7 +494,7 @@ class ReplyItemGrpc extends StatelessWidget {
         noPad: true,
         header: _buildHeader(context, colorScheme),
         message: TextMore(
-          reason!.desc,
+          reason!.localizedDescription(context.l10n),
           primary: colorScheme.primary,
           style: TextStyle(
             height: 1.75,
@@ -506,7 +506,9 @@ class ReplyItemGrpc extends StatelessWidget {
           noPad: true,
           leftButtons: [
             _replyTextButton(
-              label: collapsed == 0 ? '折叠' : '展开 $collapsed 条评论',
+              label: collapsed == 0
+                  ? context.l10n.replyCollapse
+                  : context.l10n.replyExpandCount(collapsed),
               textStyle: _getActionStyle(colorScheme),
               onPressed: toggleCollapse,
             ),
@@ -820,7 +822,9 @@ class ReplyItemGrpc extends StatelessWidget {
       );
     } else if (toggleCollapse != null) {
       dialogBtn = _replyTextButton(
-        label: collapsed == 0 ? '折叠' : '展开 $collapsed 条评论',
+        label: collapsed == 0
+            ? context.l10n.replyCollapse
+            : context.l10n.replyExpandCount(collapsed),
         textStyle: textStyle,
         onPressed: toggleCollapse,
       );
