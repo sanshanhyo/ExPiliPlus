@@ -101,6 +101,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   Player? _videoPlayerController;
   VideoController? _videoController;
+  final RxInt _videoSourceGeneration = 0.obs;
+  bool get isInitialVideoSource => _videoSourceGeneration.value == 1;
   double _audioFocusVolumeMultiplier = 1.0;
 
   static PlPlayerController? _instance;
@@ -875,6 +877,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   Future<Player> _initPlayer() async {
     assert(_videoPlayerController == null);
+    _videoSourceGeneration.value = 0;
     final opt = {
       'video-sync': Pref.videoSync,
       if (Platform.isAndroid) 'ao': Pref.audioOutput,
@@ -984,6 +987,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     assert(!isLive || seekTo == null);
+    _videoSourceGeneration.value += 1;
     await player.open(
       Media(
         video,
@@ -1001,6 +1005,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (_videoPlayerController case final ctr? when (ctr.current.isNotEmpty)) {
       var media = ctr.current.last;
       if (!isLive) media = media.copyWith(start: ctr.state.position);
+      _videoSourceGeneration.value += 1;
       return ctr.open(media, play: true);
     }
     return null;

@@ -42,6 +42,7 @@ import 'package:ex_piliplus/plugin/pl_player/models/double_tap_type.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/fullscreen_mode.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/gesture_type.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/video_fit_type.dart';
+import 'package:ex_piliplus/plugin/pl_player/view/ios_video_texture.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/app_bar_ani.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/backward_seek.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/bottom_control.dart';
@@ -2123,11 +2124,19 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   child: FittedBox(
                     fit: videoFit.boxFit,
                     alignment: widget.alignment,
-                    child: SimpleVideo(
-                      controller: plPlayerController.videoController!,
-                      fill: widget.fill,
-                      aspectRatio: videoFit.aspectRatio,
-                    ),
+                    child: Platform.isIOS
+                        ? IosVideoTexture(
+                            controller: plPlayerController.videoController!,
+                            isInitialSource:
+                                plPlayerController.isInitialVideoSource,
+                            audioOnly: plPlayerController.onlyPlayAudio.value,
+                            aspectRatio: videoFit.aspectRatio,
+                          )
+                        : SimpleVideo(
+                            controller: plPlayerController.videoController!,
+                            fill: widget.fill,
+                            aspectRatio: videoFit.aspectRatio,
+                          ),
                   ),
                 );
               },
