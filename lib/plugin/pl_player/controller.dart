@@ -28,6 +28,7 @@ import 'package:ex_piliplus/plugin/pl_player/models/play_repeat.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/video_fit_type.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/fullscreen.dart';
+import 'package:ex_piliplus/plugin/pl_player/utils/source_load_queue.dart';
 import 'package:ex_piliplus/services/service_locator.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/android/android_helper.dart';
@@ -726,8 +727,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       .._playerCount += 1;
   }
 
-  bool _processing = false;
-  bool get processing => _processing;
+  final _sourceLoads = SourceLoadQueue();
+  bool get processing => _sourceLoads.processing;
 
   // offline
   bool get isFileSource => dataSource is FileSource;
@@ -758,9 +759,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     Volume? volume,
     bool autoFullScreenFlag = false,
     int? rotate,
-  }) async {
+  }) => _sourceLoads.run(() async {
     try {
-      _processing = true;
       this.isLive = isLive;
       _videoType = videoType ?? VideoType.ugc;
       this.width = width;
@@ -818,10 +818,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         debugPrint(stackTrace.toString());
         debugPrint('plPlayer err:  $err');
       }
-    } finally {
-      _processing = false;
     }
-  }
+  });
 
   String? shadersDirPath;
   Future<String> get copyShadersToExternalDirectory async {
@@ -1730,6 +1728,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     _playerCount = 0;
+    _sourceLoads.close();
     if (removeSafeArea) {
       showSystemBar();
     }
