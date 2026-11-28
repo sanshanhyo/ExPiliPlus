@@ -1,6 +1,7 @@
 #import "OjinjinNanoSession.h"
 
 #include <onnxruntime/onnxruntime_cxx_api.h>
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <memory>
@@ -39,17 +40,37 @@
 }
 
 - (nullable NSNumber *)logitWithTokenIDs:(NSArray<NSNumber *> *)tokenIDs error:(NSError **)error {
+  return [self logitsWithTokenRows:@[tokenIDs] padID:0 error:error].firstObject;
+}
+
+- (nullable NSArray<NSNumber *> *)logitsWithTokenRows:(NSArray<NSArray<NSNumber *> *> *)tokenRows
+                                             padID:(int64_t)padID
+                                             error:(NSError **)error {
   try {
-    if (tokenIDs.count < 2 || tokenIDs.count > 192) {
-      throw std::invalid_argument("Invalid token count");
+    if (tokenRows.count == 0 || tokenRows.count > 32) {
+      throw std::invalid_argument("Invalid batch size");
     }
-    std::vector<int64_t> ids;
-    ids.reserve(tokenIDs.count);
-    for (NSNumber *token in tokenIDs) {
-      ids.push_back(token.longLongValue);
+    size_t maxLength = 0;
+    for (NSArray<NSNumber *> *tokens in tokenRows) {
+      if (tokens.count < 2 || tokens.count > 192) {
+        throw std::invalid_argument("Invalid token count");
+      }
+      maxLength = std::max(maxLength, static_cast<size_t>(tokens.count));
     }
-    std::vector<int64_t> mask(tokenIDs.count, 1);
-    std::array<int64_t, 2> shape = {1, static_cast<int64_t>(tokenIDs.count)};
+    const size_t batchSize = tokenRows.count;
+    std::vector<int64_t> ids(batchSize * maxLength, padID);
+    std::vector<int64_t> mask(batchSize * maxLength, 0);
+    for (size_t row = 0; row < batchSize; ++row) {
+      NSArray<NSNumber *> *tokens = tokenRows[row];
+      for (size_t column = 0; column < tokens.count; ++column) {
+        const size_t offset = row * maxLength + column;
+        ids[offset] = tokens[column].longLongValue;
+        mask[offset] = 1;
+      }
+    }
+    std::array<int64_t, 2> shape = {
+      static_cast<int64_t>(batchSize), static_cast<int64_t>(maxLength)
+    };
     Ort::MemoryInfo memory = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
     std::array<Ort::Value, 2> inputs = {
       Ort::Value::CreateTensor<int64_t>(memory, ids.data(), ids.size(), shape.data(), shape.size()),
@@ -61,14 +82,18 @@
                                  &outputName, 1);
     auto outputInfo = outputs.front().GetTensorTypeAndShapeInfo();
     if (outputInfo.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT ||
-        outputInfo.GetElementCount() != 1) {
+        outputInfo.GetElementCount() != batchSize) {
       throw std::runtime_error("Invalid model output");
     }
-    float logit = outputs.front().GetTensorData<float>()[0];
-    if (!std::isfinite(logit)) {
-      throw std::runtime_error("Non-finite model output");
+    const float *logits = outputs.front().GetTensorData<float>();
+    NSMutableArray<NSNumber *> *result = [NSMutableArray arrayWithCapacity:batchSize];
+    for (size_t index = 0; index < batchSize; ++index) {
+      if (!std::isfinite(logits[index])) {
+        throw std::runtime_error("Non-finite model output");
+      }
+      [result addObject:@(logits[index])];
     }
-    return @(logit);
+    return result;
   } catch (const std::exception &) {
     if (error) {
       *error = [NSError errorWithDomain:@"OjinjinNano" code:2

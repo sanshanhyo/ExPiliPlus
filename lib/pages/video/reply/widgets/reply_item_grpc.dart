@@ -3,6 +3,8 @@ import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/context_ext.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/comment_plus_one_button.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/ojinjinnet_score_dialog.dart';
+import 'package:ex_piliplus/services/ojinjinnet_nano_model.dart';
+import 'package:ex_piliplus/services/ai_comment_filter_settings.dart';
 import 'package:ex_piliplus/models/common/image_type.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_request.dart';
 import 'package:ex_piliplus/common/widgets/selection_text.dart';
@@ -1336,7 +1338,10 @@ class ReplyItemGrpc extends StatelessWidget {
     return _morePanelLayout(
       context: context,
       items: [
-        if (Platform.isIOS && message.trim().isNotEmpty)
+        if (Platform.isIOS &&
+            OjinjinNanoModel.instance.isAvailable &&
+            AiCommentFilterSettings.enabled &&
+            message.trim().isNotEmpty)
           ListTile(
             onTap: () {
               final navigator = Navigator.of(context, rootNavigator: true);

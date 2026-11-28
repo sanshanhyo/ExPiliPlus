@@ -9,6 +9,7 @@ final class OjinjinNanoTokenizer {
     private let unknownID: Int64
     private let classID: Int64
     private let separatorID: Int64
+    let padID: Int64
 
     init(vocabURL: URL) throws {
         let contents = try String(contentsOf: vocabURL, encoding: .utf8)
@@ -25,6 +26,7 @@ final class OjinjinNanoTokenizer {
         unknownID = vocabulary["[UNK]"] ?? 100
         classID = vocabulary["[CLS]"] ?? 101
         separatorID = vocabulary["[SEP]"] ?? 102
+        padID = vocabulary["[PAD]"] ?? 0
     }
 
     func encode(_ text: String) -> [Int64] {

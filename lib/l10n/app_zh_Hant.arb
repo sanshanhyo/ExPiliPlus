@@ -2871,5 +2871,27 @@
   },
   "replyNanoScoreAction": "Nano 留言評分",
   "replyNanoScoreTitle": "Nano 分數（0–1）",
-  "replyNanoScoreFailed": "評分失敗，請稍後再試。"
+  "replyNanoScoreFailed": "評分失敗，請稍後再試。",
+  "aiCommentFilterTitle": "封鎖 AI 評論",
+  "aiCommentFilterDownload": "下載模型",
+  "aiCommentFilterModelReady": "Nano 模型已下載",
+  "aiCommentFilterModelMissing": "下載後可啟用，約 2.1 MB",
+  "aiCommentFilterDownloading": "正在下載模型",
+  "aiCommentFilterDownloadError": "下載失敗，點選重試",
+  "aiCommentFilterUnsupported": "目前僅支援 iOS",
+  "aiCommentFilterEnabled": "啟用模型",
+  "aiCommentFilterThreshold": "隱藏分數門檻",
+  "aiCommentFilterThresholdDescription": "Nano 分數高於此值時隱藏評論",
+  "aiCommentFilterScanReplies": "掃描樓中樓內容",
+  "aiCommentFilterStatistics": "統計",
+  "aiCommentFilterHiddenCount": "已隱藏 {count} 則評論",
+  "@aiCommentFilterHiddenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiCommentFilterLoadNext": "載入下一頁評論",
+  "aiCommentFilterPageHidden": "本頁評論已被封鎖"
 }

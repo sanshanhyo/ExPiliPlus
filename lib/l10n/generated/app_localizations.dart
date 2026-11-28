@@ -14224,6 +14224,96 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'评分失败，请稍后重试。'**
   String get replyNanoScoreFailed;
+
+  /// No description provided for @aiCommentFilterTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'屏蔽 AI 评论'**
+  String get aiCommentFilterTitle;
+
+  /// No description provided for @aiCommentFilterDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载模型'**
+  String get aiCommentFilterDownload;
+
+  /// No description provided for @aiCommentFilterModelReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'Nano 模型已下载'**
+  String get aiCommentFilterModelReady;
+
+  /// No description provided for @aiCommentFilterModelMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载后可启用，约 2.1 MB'**
+  String get aiCommentFilterModelMissing;
+
+  /// No description provided for @aiCommentFilterDownloading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载模型'**
+  String get aiCommentFilterDownloading;
+
+  /// No description provided for @aiCommentFilterDownloadError.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载失败，点击重试'**
+  String get aiCommentFilterDownloadError;
+
+  /// No description provided for @aiCommentFilterUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前仅支持 iOS'**
+  String get aiCommentFilterUnsupported;
+
+  /// No description provided for @aiCommentFilterEnabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'启用模型'**
+  String get aiCommentFilterEnabled;
+
+  /// No description provided for @aiCommentFilterThreshold.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏分数阈值'**
+  String get aiCommentFilterThreshold;
+
+  /// No description provided for @aiCommentFilterThresholdDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'Nano 分数高于此值时隐藏评论'**
+  String get aiCommentFilterThresholdDescription;
+
+  /// No description provided for @aiCommentFilterScanReplies.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫描楼中楼内容'**
+  String get aiCommentFilterScanReplies;
+
+  /// No description provided for @aiCommentFilterStatistics.
+  ///
+  /// In zh, this message translates to:
+  /// **'统计'**
+  String get aiCommentFilterStatistics;
+
+  /// No description provided for @aiCommentFilterHiddenCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已隐藏 {count} 条评论'**
+  String aiCommentFilterHiddenCount(int count);
+
+  /// No description provided for @aiCommentFilterLoadNext.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载下一页评论'**
+  String get aiCommentFilterLoadNext;
+
+  /// No description provided for @aiCommentFilterPageHidden.
+  ///
+  /// In zh, this message translates to:
+  /// **'本页评论已被屏蔽'**
+  String get aiCommentFilterPageHidden;
 }
 
 class _AppLocalizationsDelegate

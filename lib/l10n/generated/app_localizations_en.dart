@@ -8149,4 +8149,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get replyNanoScoreFailed =>
       'Couldn’t calculate the score. Please try again.';
+
+  @override
+  String get aiCommentFilterTitle => 'Block AI comments';
+
+  @override
+  String get aiCommentFilterDownload => 'Download model';
+
+  @override
+  String get aiCommentFilterModelReady => 'Nano model downloaded';
+
+  @override
+  String get aiCommentFilterModelMissing => 'Download to enable, about 2.1 MB';
+
+  @override
+  String get aiCommentFilterDownloading => 'Downloading model';
+
+  @override
+  String get aiCommentFilterDownloadError => 'Download failed. Tap to retry';
+
+  @override
+  String get aiCommentFilterUnsupported => 'Currently available on iOS';
+
+  @override
+  String get aiCommentFilterEnabled => 'Enable model';
+
+  @override
+  String get aiCommentFilterThreshold => 'Score threshold';
+
+  @override
+  String get aiCommentFilterThresholdDescription =>
+      'Hide comments with a Nano score above this value';
+
+  @override
+  String get aiCommentFilterScanReplies => 'Scan nested replies';
+
+  @override
+  String get aiCommentFilterStatistics => 'Statistics';
+
+  @override
+  String aiCommentFilterHiddenCount(int count) {
+    return '$count comments hidden';
+  }
+
+  @override
+  String get aiCommentFilterLoadNext => 'Load next comments page';
+
+  @override
+  String get aiCommentFilterPageHidden => 'Comments on this page were hidden';
 }

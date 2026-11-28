@@ -7874,6 +7874,53 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get replyNanoScoreFailed => '评分失败，请稍后重试。';
+
+  @override
+  String get aiCommentFilterTitle => '屏蔽 AI 评论';
+
+  @override
+  String get aiCommentFilterDownload => '下载模型';
+
+  @override
+  String get aiCommentFilterModelReady => 'Nano 模型已下载';
+
+  @override
+  String get aiCommentFilterModelMissing => '下载后可启用，约 2.1 MB';
+
+  @override
+  String get aiCommentFilterDownloading => '正在下载模型';
+
+  @override
+  String get aiCommentFilterDownloadError => '下载失败，点击重试';
+
+  @override
+  String get aiCommentFilterUnsupported => '当前仅支持 iOS';
+
+  @override
+  String get aiCommentFilterEnabled => '启用模型';
+
+  @override
+  String get aiCommentFilterThreshold => '隐藏分数阈值';
+
+  @override
+  String get aiCommentFilterThresholdDescription => 'Nano 分数高于此值时隐藏评论';
+
+  @override
+  String get aiCommentFilterScanReplies => '扫描楼中楼内容';
+
+  @override
+  String get aiCommentFilterStatistics => '统计';
+
+  @override
+  String aiCommentFilterHiddenCount(int count) {
+    return '已隐藏 $count 条评论';
+  }
+
+  @override
+  String get aiCommentFilterLoadNext => '加载下一页评论';
+
+  @override
+  String get aiCommentFilterPageHidden => '本页评论已被屏蔽';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -15747,4 +15794,51 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get replyNanoScoreFailed => '評分失敗，請稍後再試。';
+
+  @override
+  String get aiCommentFilterTitle => '封鎖 AI 評論';
+
+  @override
+  String get aiCommentFilterDownload => '下載模型';
+
+  @override
+  String get aiCommentFilterModelReady => 'Nano 模型已下載';
+
+  @override
+  String get aiCommentFilterModelMissing => '下載後可啟用，約 2.1 MB';
+
+  @override
+  String get aiCommentFilterDownloading => '正在下載模型';
+
+  @override
+  String get aiCommentFilterDownloadError => '下載失敗，點選重試';
+
+  @override
+  String get aiCommentFilterUnsupported => '目前僅支援 iOS';
+
+  @override
+  String get aiCommentFilterEnabled => '啟用模型';
+
+  @override
+  String get aiCommentFilterThreshold => '隱藏分數門檻';
+
+  @override
+  String get aiCommentFilterThresholdDescription => 'Nano 分數高於此值時隱藏評論';
+
+  @override
+  String get aiCommentFilterScanReplies => '掃描樓中樓內容';
+
+  @override
+  String get aiCommentFilterStatistics => '統計';
+
+  @override
+  String aiCommentFilterHiddenCount(int count) {
+    return '已隱藏 $count 則評論';
+  }
+
+  @override
+  String get aiCommentFilterLoadNext => '載入下一頁評論';
+
+  @override
+  String get aiCommentFilterPageHidden => '本頁評論已被封鎖';
 }

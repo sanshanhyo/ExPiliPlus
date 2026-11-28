@@ -40,5 +40,6 @@
   },
   "output": "sigmoid of pure-text logit; metadata fusion and cascade omitted",
   "tokenizer": "Swift port of src/ojinjinnet/infer.py WordPieceTokenizer; source modified for Swift Foundation",
-  "license": "Apache-2.0 with upstream NOTICE and applicable third-party license text bundled"
+  "license": "Apache-2.0 with upstream NOTICE and applicable third-party license text bundled",
+  "delivery": "Model and vocabulary are downloaded and hash-verified in Application Support; only notices and provenance are bundled."
 }
