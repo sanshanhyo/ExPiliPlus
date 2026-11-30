@@ -8,10 +8,20 @@ on:
         required: false
         default: ""
         type: string
+      max_ipa_bytes:
+        description: "Optional maximum IPA size in decimal bytes"
+        required: false
+        default: ""
+        type: string
   workflow_dispatch:
     inputs:
       tag:
         description: "Release tag, e.g. v1.0.0 or v1.0.0-dev.1"
+        required: false
+        default: ""
+        type: string
+      max_ipa_bytes:
+        description: "Optional maximum IPA size in decimal bytes"
         required: false
         default: ""
         type: string
@@ -24,6 +34,7 @@ jobs:
       contents: write
     env:
       EXPILIPLUS_ORT_IOS_SLICES: device
+      IOS_IPA_MAX_BYTES: ${{ inputs.max_ipa_bytes }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -87,14 +98,14 @@ jobs:
             --build-name="${{ env.native_version }}" \
             --build-number="${{ env.version_code }}" \
             --dart-define-from-file=pili_release.json
-          rm -rf Payload
-          mkdir -p Payload
-          ditto build/ios/iphoneos/Runner.app Payload/Runner.app
-          # Keep the unsigned payload structurally valid for downstream IPA resigning tools.
-          find Payload/Runner.app/Frameworks -type d -name "*.framework" -exec codesign --force --sign - --timestamp=none --preserve-metadata=identifier,entitlements {} \;
-          codesign --force --sign - --timestamp=none --preserve-metadata=identifier,entitlements Payload/Runner.app
-          codesign --verify --deep --strict --verbose=2 Payload/Runner.app
-          ditto -c -k --sequesterRsrc --keepParent Payload ExPiliplus_ios_${{ env.version }}.ipa
+
+      - name: Package and check iOS IPA
+        run: |
+          python3 tool/package_ios.py \
+            --app build/ios/iphoneos/Runner.app \
+            --output "ExPiliplus_ios_${{ env.version }}.ipa" \
+            --max-bytes "$IOS_IPA_MAX_BYTES" \
+            --report build/ios/ipa-packaging.json
 
       - name: Release
         if: ${{ inputs.tag != '' }}
