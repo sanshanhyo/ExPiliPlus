@@ -19,6 +19,19 @@ final logger = Logger(
 abstract final class LoggerUtils {
   static File? _logFile;
 
+  /// Recovery must still complete if the log printer cannot parse a stack.
+  static void reportWarning(
+    String message, {
+    required Object error,
+    required StackTrace stackTrace,
+  }) {
+    try {
+      logger.w(message, error: error, stackTrace: stackTrace);
+    } catch (_) {
+      debugPrint('$message\n$error\n$stackTrace');
+    }
+  }
+
   static Future<File> getLogsPath() async {
     if (_logFile != null) return _logFile!;
 

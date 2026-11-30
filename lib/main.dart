@@ -142,9 +142,9 @@ Future<void> startApp({bool useScaledBinding = true}) async {
 
   if (PlatformUtils.isMobile) {
     if (Platform.isAndroid) MaxScreenSize.init();
+    setupServiceLocator();
     await Future.wait([
       if (Pref.horizontalScreen) ?fullMode() else ?portraitUpMode(),
-      setupServiceLocator(),
       if (Platform.isIOS) IOSPipHelper.init(),
     ]);
   } else if (Platform.isWindows) {
@@ -156,7 +156,7 @@ Future<void> startApp({bool useScaledBinding = true}) async {
       );
     }
   } else if (Platform.isMacOS || Platform.isLinux) {
-    await setupServiceLocator();
+    setupServiceLocator();
   }
 
   Request();
