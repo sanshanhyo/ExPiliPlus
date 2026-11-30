@@ -2876,5 +2876,20 @@
   "onboardingArchiveAccountsImported": "Accounts from the archive merged",
   "archiveAccountPrivacy": "The backup contains account sign-in credentials. Keep the archive safe.",
   "archiveImportFailed": "Could not import the archive. Check that the file is valid and try again.",
-  "archiveAppearanceRefreshFailed": "Settings were restored, but some appearance changes need an app restart."
+  "archiveAppearanceRefreshFailed": "Settings were restored, but some appearance changes need an app restart.",
+  "settingsReplyUsernameFilter": "Block comments by username",
+  "settingsReplyUsernameFilterDescription": "Hide comments when the username contains a blocked term",
+  "settingsReplyUsernameFilterList": "Blocked username terms",
+  "settingsReplyUsernameFilterHelp": "Separate terms with |. Matching ignores case. For example 123|test",
+  "settingsReplyUidLengthLimit": "Block comments by UID length",
+  "settingsReplyUidLengthLimitEnabled": "Hide comments from users with UIDs longer than {length} digits",
+  "settingsReplyUidLengthLimitHelp": "Hide comments from users whose UID has more digits than this limit. Set to 0 to disable.",
+  "settingsReplyUidLengthLimitInvalid": "Enter a nonnegative integer",
+  "@settingsReplyUidLengthLimitEnabled": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  }
 }

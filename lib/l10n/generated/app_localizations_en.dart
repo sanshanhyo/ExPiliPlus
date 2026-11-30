@@ -8170,4 +8170,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get archiveAppearanceRefreshFailed =>
       'Settings were restored, but some appearance changes need an app restart.';
+
+  @override
+  String get settingsReplyUsernameFilter => 'Block comments by username';
+
+  @override
+  String get settingsReplyUsernameFilterDescription =>
+      'Hide comments when the username contains a blocked term';
+
+  @override
+  String get settingsReplyUsernameFilterList => 'Blocked username terms';
+
+  @override
+  String get settingsReplyUsernameFilterHelp =>
+      'Separate terms with |. Matching ignores case. For example 123|test';
+
+  @override
+  String get settingsReplyUidLengthLimit => 'Block comments by UID length';
+
+  @override
+  String settingsReplyUidLengthLimitEnabled(int length) {
+    return 'Hide comments from users with UIDs longer than $length digits';
+  }
+
+  @override
+  String get settingsReplyUidLengthLimitHelp =>
+      'Hide comments from users whose UID has more digits than this limit. Set to 0 to disable.';
+
+  @override
+  String get settingsReplyUidLengthLimitInvalid =>
+      'Enter a nonnegative integer';
 }

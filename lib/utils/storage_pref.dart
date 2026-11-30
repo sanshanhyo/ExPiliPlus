@@ -383,6 +383,15 @@ abstract final class Pref {
   static String get banWordForReply =>
       _setting.get(SettingBoxKey.banWordForReply, defaultValue: '');
 
+  static bool get replyUsernameFilter =>
+      _setting.get(SettingBoxKey.replyUsernameFilter, defaultValue: false);
+
+  static String get replyUsernameFilterList =>
+      _setting.get(SettingBoxKey.replyUsernameFilterList, defaultValue: '');
+
+  static int get replyUidLengthLimit =>
+      _setting.get(SettingBoxKey.replyUidLengthLimit, defaultValue: 0);
+
   static String get banWordForZone =>
       _setting.get(SettingBoxKey.banWordForZone, defaultValue: '');
 

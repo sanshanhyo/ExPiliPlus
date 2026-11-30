@@ -15,6 +15,9 @@ abstract final class SettingsBackup {
     SettingBoxKey.autoLikeOpenedVideo,
     SettingBoxKey.showFsGifBtn,
     SettingBoxKey.commentPlusOneMode,
+    SettingBoxKey.replyUsernameFilter,
+    SettingBoxKey.replyUsernameFilterList,
+    SettingBoxKey.replyUidLengthLimit,
   };
 
   /// Keeps the custom theme color field in every new backup.
@@ -31,6 +34,9 @@ abstract final class SettingsBackup {
       ..putIfAbsent(SettingBoxKey.showRandomVideoButton, () => false)
       ..putIfAbsent(SettingBoxKey.autoLikeOpenedVideo, () => false)
       ..putIfAbsent(SettingBoxKey.showFsGifBtn, () => true)
+      ..putIfAbsent(SettingBoxKey.replyUsernameFilter, () => false)
+      ..putIfAbsent(SettingBoxKey.replyUsernameFilterList, () => '')
+      ..putIfAbsent(SettingBoxKey.replyUidLengthLimit, () => 0)
       ..putIfAbsent(
         SettingBoxKey.commentPlusOneMode,
         () => CommentPlusOneMode.disabled.index,

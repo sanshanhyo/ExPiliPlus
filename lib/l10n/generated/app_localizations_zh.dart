@@ -7891,6 +7891,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get archiveAppearanceRefreshFailed => '设置已恢复，部分外观未能立即应用，请重启应用。';
+
+  @override
+  String get settingsReplyUsernameFilter => '按用户名屏蔽评论';
+
+  @override
+  String get settingsReplyUsernameFilterDescription => '用户名包含任一屏蔽词时隐藏其评论';
+
+  @override
+  String get settingsReplyUsernameFilterList => '用户名屏蔽词';
+
+  @override
+  String get settingsReplyUsernameFilterHelp => '使用 | 分隔多个屏蔽词，忽略大小写。例如 123|测试';
+
+  @override
+  String get settingsReplyUidLengthLimit => '按 UID 长度屏蔽评论';
+
+  @override
+  String settingsReplyUidLengthLimitEnabled(int length) {
+    return '隐藏 UID 长度大于 $length 位的用户评论';
+  }
+
+  @override
+  String get settingsReplyUidLengthLimitHelp => '隐藏 UID 位数大于设定值的用户评论，设为 0 时关闭';
+
+  @override
+  String get settingsReplyUidLengthLimitInvalid => '请输入非负整数';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -15781,4 +15807,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get archiveAppearanceRefreshFailed => '設定已還原，部分外觀需要重新啟動應用程式才能套用。';
+
+  @override
+  String get settingsReplyUsernameFilter => '依使用者名稱封鎖評論';
+
+  @override
+  String get settingsReplyUsernameFilterDescription => '使用者名稱包含任一封鎖詞時隱藏其評論';
+
+  @override
+  String get settingsReplyUsernameFilterList => '使用者名稱封鎖詞';
+
+  @override
+  String get settingsReplyUsernameFilterHelp => '使用 | 分隔多個封鎖詞，忽略大小寫。例如 123|測試';
+
+  @override
+  String get settingsReplyUidLengthLimit => '依 UID 長度封鎖評論';
+
+  @override
+  String settingsReplyUidLengthLimitEnabled(int length) {
+    return '隱藏 UID 長度大於 $length 位的使用者評論';
+  }
+
+  @override
+  String get settingsReplyUidLengthLimitHelp => '隱藏 UID 位數大於設定值的使用者評論，設為 0 時關閉';
+
+  @override
+  String get settingsReplyUidLengthLimitInvalid => '請輸入非負整數';
 }

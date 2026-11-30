@@ -4,6 +4,7 @@ import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/pages/setting/view.dart';
 import 'package:ex_piliplus/pages/setting/common_setting.dart';
+import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/models/common/setting_type.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -32,6 +33,70 @@ void main() {
   tearDownAll(() async {
     await Hive.close();
     await tempDirectory.delete(recursive: true);
+  });
+
+  testWidgets('both setting sections share author comment filters', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => GStorage.setting.putAll({
+        SettingBoxKey.replyUsernameFilter: true,
+        SettingBoxKey.replyUsernameFilterList: '4|test.user',
+        SettingBoxKey.replyUidLengthLimit: 8,
+      }),
+    );
+    late List<List<SettingsModel>> sections;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) {
+            sections = [
+              SettingType.replySetting.settings(context),
+              SettingType.exPiliPlusSetting.settings(context),
+            ];
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(Pref.replyUsernameFilter, isTrue);
+    expect(Pref.replyUsernameFilterList, '4|test.user');
+    expect(Pref.replyUidLengthLimit, 8);
+    for (final settings in sections) {
+      final usernameSwitch = settings.whereType<SwitchModel>().singleWhere(
+        (setting) => setting.setKey == SettingBoxKey.replyUsernameFilter,
+      );
+      expect(usernameSwitch.defaultVal, isFalse);
+      expect(usernameSwitch.onChanged, isNotNull);
+      expect(
+        settings
+            .singleWhere(
+              (setting) => setting.effectiveTitle == '用户名屏蔽词',
+            )
+            .effectiveSubtitle,
+        '4|test.user',
+      );
+      expect(
+        settings
+            .singleWhere(
+              (setting) => setting.effectiveTitle == '按 UID 长度屏蔽评论',
+            )
+            .effectiveSubtitle,
+        '隐藏 UID 长度大于 8 位的用户评论',
+      );
+    }
+    await tester.runAsync(
+      () => GStorage.setting.deleteAll([
+        SettingBoxKey.replyUsernameFilter,
+        SettingBoxKey.replyUsernameFilterList,
+        SettingBoxKey.replyUidLengthLimit,
+      ]),
+    );
   });
 
   for (final value in <dynamic>[-1, 0, 4, 8, true, false, 'bad', 99]) {

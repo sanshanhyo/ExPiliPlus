@@ -14254,6 +14254,54 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'设置已恢复，部分外观未能立即应用，请重启应用。'**
   String get archiveAppearanceRefreshFailed;
+
+  /// No description provided for @settingsReplyUsernameFilter.
+  ///
+  /// In zh, this message translates to:
+  /// **'按用户名屏蔽评论'**
+  String get settingsReplyUsernameFilter;
+
+  /// No description provided for @settingsReplyUsernameFilterDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户名包含任一屏蔽词时隐藏其评论'**
+  String get settingsReplyUsernameFilterDescription;
+
+  /// No description provided for @settingsReplyUsernameFilterList.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户名屏蔽词'**
+  String get settingsReplyUsernameFilterList;
+
+  /// No description provided for @settingsReplyUsernameFilterHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用 | 分隔多个屏蔽词，忽略大小写。例如 123|测试'**
+  String get settingsReplyUsernameFilterHelp;
+
+  /// No description provided for @settingsReplyUidLengthLimit.
+  ///
+  /// In zh, this message translates to:
+  /// **'按 UID 长度屏蔽评论'**
+  String get settingsReplyUidLengthLimit;
+
+  /// No description provided for @settingsReplyUidLengthLimitEnabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏 UID 长度大于 {length} 位的用户评论'**
+  String settingsReplyUidLengthLimitEnabled(int length);
+
+  /// No description provided for @settingsReplyUidLengthLimitHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏 UID 位数大于设定值的用户评论，设为 0 时关闭'**
+  String get settingsReplyUidLengthLimitHelp;
+
+  /// No description provided for @settingsReplyUidLengthLimitInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入非负整数'**
+  String get settingsReplyUidLengthLimitInvalid;
 }
 
 class _AppLocalizationsDelegate

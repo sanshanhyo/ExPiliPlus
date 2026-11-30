@@ -5,6 +5,7 @@ import 'dart:io' show Platform;
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/grpc/reply.dart';
 import 'package:ex_piliplus/models/common/reply/reply_sort_type.dart';
+import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
@@ -101,6 +102,7 @@ List<SettingsModel> replySettings(BuildContext context) => [
       ReplyGrpc.enableFilter = value.pattern.isNotEmpty;
     },
   ),
+  ...commentAuthorFilterSettings(context),
   NormalModel(
     title: context.l10n.settingsReplyFoldDepth,
     getSubtitle: () => context.l10n.settingsReplyFoldDepthDescription(

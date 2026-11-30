@@ -475,14 +475,21 @@ class ReplyItemGrpc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hideAuthor = ReplyGrpc.needRemoveAuthorGrpc(replyItem);
+    if (hideAuthor && reason == null) return const SizedBox.shrink();
+
     final colorScheme = ColorScheme.of(context);
 
     return reason != null
-        ? _buildPlaceholder(context, colorScheme)
+        ? _buildPlaceholder(context, colorScheme, hideAuthor: hideAuthor)
         : _buildCommon(context, colorScheme);
   }
 
-  Widget _buildPlaceholder(BuildContext context, ColorScheme colorScheme) {
+  Widget _buildPlaceholder(
+    BuildContext context,
+    ColorScheme colorScheme, {
+    required bool hideAuthor,
+  }) {
     return _replyItemLayout(
       context: context,
       depth: depth,
@@ -492,7 +499,9 @@ class ReplyItemGrpc extends StatelessWidget {
       onScrollLeft: onScrollLeft,
       content: _replyContentLayout(
         noPad: true,
-        header: _buildHeader(context, colorScheme),
+        header: hideAuthor
+            ? const SizedBox.shrink()
+            : _buildHeader(context, colorScheme),
         message: TextMore(
           reason!.localizedDescription(context.l10n),
           primary: colorScheme.primary,
