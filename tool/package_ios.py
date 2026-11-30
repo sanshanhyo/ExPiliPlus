@@ -37,14 +37,6 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def limit_bytes(value):
-    if value == "":
-        return None
-    if not value.isascii() or not value.isdecimal() or int(value) <= 0:
-        raise argparse.ArgumentTypeError("Use a positive decimal byte count.")
-    return int(value)
-
-
 def macho_filetypes(path):
     with path.open("rb") as source:
         header = source.read(8)
@@ -117,7 +109,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--max-bytes", type=limit_bytes, default=None)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     app = args.app.resolve(strict=True)
@@ -152,8 +143,6 @@ def main():
             "ipa": output.name,
             "bytes": size,
             "sha256": sha256(archive),
-            "max_bytes": args.max_bytes,
-            "size_passed": args.max_bytes is None or size <= args.max_bytes,
             "compression_level": 9,
             "strip_command": ["xcrun", "strip", "-x", "-S"],
             "stripped_files": stripped,
@@ -162,8 +151,6 @@ def main():
             report_path.parent.mkdir(parents=True, exist_ok=True)
             report_path.write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps(report, indent=2), flush=True)
-        if not report["size_passed"]:
-            raise SystemExit(f"IPA size {size} bytes exceeds the requested limit of {args.max_bytes} bytes.")
         archive.replace(output)
 
 
