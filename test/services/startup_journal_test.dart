@@ -31,6 +31,32 @@ void main() {
   };
 
   test(
+    'native manual recovery request is durable and cannot repeat itself',
+    () async {
+      final (first, decision) = await launch();
+      await first.markHealthy(
+        attemptId: decision.attemptId,
+        startupConfig: goodConfig,
+      );
+      final safe = StartupJournal(file);
+      final recovering = await safe.begin(
+        buildId: 'build-1',
+        recoveryRequestId: 'manual-1',
+      );
+      expect(recovering.mode, StartupMode.recover);
+      expect(recovering.lastKnownGood, goodConfig);
+      // Simulate process death before the native request file could be removed.
+      final repeated = await StartupJournal(file)
+          .begin(buildId: 'build-1', recoveryRequestId: 'manual-1');
+      expect(repeated.mode, StartupMode.blocked);
+      final explicitRetry = await StartupJournal(file)
+          .begin(buildId: 'build-1', recoveryRequestId: 'manual-2');
+      expect(explicitRetry.mode, StartupMode.recover);
+      expect(explicitRetry.lastKnownGood, goodConfig);
+    },
+  );
+
+  test(
     'first install records a pending launch without inventing a snapshot',
     () async {
       final (journal, decision) = await launch();

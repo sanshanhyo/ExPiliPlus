@@ -46,10 +46,15 @@ class StartupJournal {
   /// A new build gets a fresh normal attempt while retaining the good snapshot.
   Future<StartupDecision> begin({
     required String buildId,
+    String? recoveryRequestId,
   }) => _serialize(() async {
     if (_begun) return decision;
     if (buildId.isEmpty || buildId.length > 256) {
       throw ArgumentError.value(buildId, 'buildId');
+    }
+    if (recoveryRequestId != null &&
+        (recoveryRequestId.isEmpty || recoveryRequestId.length > 128)) {
+      throw const FormatException('Invalid native recovery request');
     }
     final loaded = await _load();
     final previous = loaded.state;
@@ -77,6 +82,11 @@ class StartupJournal {
           status = _StartupStatus.blocked;
       }
     }
+    if (recoveryRequestId != null &&
+        recoveryRequestId != previous?.recoveryRequestId) {
+      status = _StartupStatus.recovering;
+      incomplete = 0;
+    }
     final next = _JournalState(
       buildId: buildId,
       attemptId: (previous?.attemptId ?? 0) + 1,
@@ -85,6 +95,7 @@ class StartupJournal {
       incomplete: incomplete > 2 ? 2 : incomplete,
       stage: _initialStage(status),
       lastKnownGood: previous?.lastKnownGood,
+      recoveryRequestId: recoveryRequestId ?? previous?.recoveryRequestId,
     );
     // Preserve the loaded good state in the backup before its replacement.
     _state = previous;
@@ -261,6 +272,7 @@ class _JournalState {
     required this.incomplete,
     required this.stage,
     required this.lastKnownGood,
+    this.recoveryRequestId,
   });
 
   factory _JournalState.fromJson(Object? value) {
@@ -285,6 +297,11 @@ class _JournalState {
     if (status.isEmpty) {
       throw const FormatException('Invalid startup journal state');
     }
+    final requestId = value['recoveryRequestId'];
+    if (requestId != null &&
+        (requestId is! String || requestId.isEmpty || requestId.length > 128)) {
+      throw const FormatException('Invalid native recovery request');
+    }
     final snapshot = value['lastKnownGood'];
     if (snapshot != null && snapshot is! Map<String, Object?>) {
       throw const FormatException('Invalid startup settings snapshot');
@@ -297,6 +314,7 @@ class _JournalState {
       incomplete: value['incomplete'],
       stage: value['stage'],
       lastKnownGood: snapshot == null ? null : _copySnapshot(snapshot),
+      recoveryRequestId: requestId,
     );
   }
 
@@ -307,6 +325,7 @@ class _JournalState {
   final int incomplete;
   final String stage;
   final Map<String, Object?>? lastKnownGood;
+  final String? recoveryRequestId;
 
   bool get active =>
       status == _StartupStatus.normal || status == _StartupStatus.recovering;
@@ -339,6 +358,7 @@ class _JournalState {
     incomplete: incomplete ?? this.incomplete,
     stage: stage ?? this.stage,
     lastKnownGood: lastKnownGood ?? this.lastKnownGood,
+    recoveryRequestId: recoveryRequestId,
   );
 
   Map<String, Object?> toJson() => {
@@ -350,6 +370,7 @@ class _JournalState {
     'incomplete': incomplete,
     'stage': stage,
     'lastKnownGood': lastKnownGood,
+    if (recoveryRequestId != null) 'recoveryRequestId': recoveryRequestId,
   };
 }
 

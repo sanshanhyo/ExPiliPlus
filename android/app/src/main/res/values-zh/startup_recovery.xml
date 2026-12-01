@@ -1,0 +1,12 @@
+<resources>
+    <string name="startup_timeout_title">应用启动时间较长</string>
+    <string name="startup_timeout_message">可以继续等待，或使用上次可用的启动设置重新打开。恢复会保留账号、下载和历史。</string>
+    <string name="startup_recovery_title">正在安全启动…</string>
+    <string name="startup_recovery_message">正在使用已保存的恢复设置重新打开应用。</string>
+    <string name="startup_retry_safely">重试安全启动</string>
+    <string name="startup_open_again">重新打开应用</string>
+    <string name="startup_keep_waiting">继续等待</string>
+    <string name="startup_close">关闭应用</string>
+    <string name="startup_restart_failed">暂时无法重新打开应用，可以重试或关闭。</string>
+    <string name="startup_save_failed">恢复暂时无法准备完成，请检查可用存储空间后重试。</string>
+</resources>

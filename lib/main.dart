@@ -20,6 +20,7 @@ import 'package:ex_piliplus/services/download/download_service.dart';
 import 'package:ex_piliplus/services/logger.dart';
 import 'package:ex_piliplus/services/service_locator.dart';
 import 'package:ex_piliplus/services/startup_journal.dart';
+import 'package:ex_piliplus/services/native_startup.dart';
 import 'package:ex_piliplus/services/startup_recovery.dart';
 import 'package:ex_piliplus/pages/root/startup_recovery_page.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
@@ -119,6 +120,7 @@ Future<void> main() => startApp();
 /// the same app startup path.
 Future<void> startApp({bool useScaledBinding = true}) async {
   if (useScaledBinding) ScaledWidgetsFlutterBinding.ensureInitialized();
+  final nativeStartup = Platform.isAndroid ? (NativeStartup()..start()) : null;
   await _initAppPath();
   StartupRecoveryController? startup;
   var settingsReady = false;
@@ -144,6 +146,7 @@ Future<void> startApp({bool useScaledBinding = true}) async {
     }
 
     startup = StartupRecoveryController(
+      onReady: nativeStartup?.ready,
       journal: StartupJournal(
         File(path.join(appSupportDirPath, 'startup_recovery.json')),
       ),
@@ -168,7 +171,37 @@ Future<void> startApp({bool useScaledBinding = true}) async {
         runApp(StartupRecoveryPage(controller: startup));
       }
     });
-    await startup.begin(BuildConfig.commitHash);
+    final requestFile = File(
+      path.join(appSupportDirPath, 'startup_recovery_request.json'),
+    );
+    String? recoveryRequestId;
+    try {
+      recoveryRequestId = await readNativeRecoveryRequest(requestFile);
+    } catch (error, stack) {
+      LoggerUtils.reportWarning(
+        'Could not read native recovery request',
+        error: error,
+        stackTrace: stack,
+      );
+    }
+    await startup.begin(
+      BuildConfig.commitHash,
+      recoveryRequestId: recoveryRequestId,
+    );
+    // Delete only after durable acknowledgement. A repeated ID remains bounded.
+    if (recoveryRequestId != null) {
+      try {
+        if (startup.journal.decision.stage.isNotEmpty) {
+          await requestFile.delete();
+        }
+      } catch (error, stack) {
+        LoggerUtils.reportWarning(
+          'Could not acknowledge native recovery request',
+          error: error,
+          stackTrace: stack,
+        );
+      }
+    }
     if (startup.status.value == StartupRecoveryStatus.blocked) return;
   }
   try {

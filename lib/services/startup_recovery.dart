@@ -27,6 +27,7 @@ class StartupRecoveryController with WidgetsBindingObserver {
     required this.journal,
     required this.restartApp,
     this.closeApp,
+    this.onReady,
     Future<void>? firstFrameRasterized,
     this.stabilityWindow = const Duration(seconds: 2),
   }) {
@@ -48,6 +49,7 @@ class StartupRecoveryController with WidgetsBindingObserver {
   final StartupJournal journal;
   final Future<void> Function() restartApp;
   final Future<void> Function()? closeApp;
+  final void Function(String kind)? onReady;
   final Duration stabilityWindow;
   final status = ValueNotifier(StartupRecoveryStatus.starting);
   StartupDecision? _decision;
@@ -57,6 +59,7 @@ class StartupRecoveryController with WidgetsBindingObserver {
   ErrorWidgetBuilder? _previousErrorBuilder;
   ErrorWidgetBuilder? _errorBuilder;
   bool _rootPainted = false;
+  bool _recoveryReadyReported = false;
   bool _rasterized = false;
   bool _foreground = true;
   bool _knownBackground = false;
@@ -71,9 +74,12 @@ class StartupRecoveryController with WidgetsBindingObserver {
       !_handlingFailure &&
       status.value == StartupRecoveryStatus.starting;
 
-  Future<void> begin(String buildId) async {
+  Future<void> begin(String buildId, {String? recoveryRequestId}) async {
     try {
-      _decision = await journal.begin(buildId: buildId);
+      _decision = await journal.begin(
+        buildId: buildId,
+        recoveryRequestId: recoveryRequestId,
+      );
     } catch (error, stack) {
       _disableTracking(error, stack);
       return;
@@ -159,6 +165,18 @@ class StartupRecoveryController with WidgetsBindingObserver {
     _scheduleHealthy();
   }
 
+  void recoveryPainted() {
+    if (!_disposed &&
+        (status.value == StartupRecoveryStatus.blocked ||
+            status.value == StartupRecoveryStatus.reopen ||
+            status.value == StartupRecoveryStatus.unavailable)) {
+      if (!_recoveryReadyReported) {
+        _recoveryReadyReported = true;
+        onReady?.call('recovery');
+      }
+    }
+  }
+
   void attachStartupRoute(Route<dynamic>? route) {
     _startupRoute ??= route;
   }
@@ -168,7 +186,7 @@ class StartupRecoveryController with WidgetsBindingObserver {
         !_rootPainted ||
         !_rasterized ||
         !_foreground ||
-        _candidate == null ||
+        (!_disabled && _candidate == null) ||
         _healthyTimer != null) {
       return;
     }
@@ -176,12 +194,15 @@ class StartupRecoveryController with WidgetsBindingObserver {
       _healthyTimer = null;
       if (!active || !_foreground) return;
       try {
-        await journal.markHealthy(
-          attemptId: _decision!.attemptId,
-          startupConfig: _candidate!,
-        );
+        if (!_disabled) {
+          await journal.markHealthy(
+            attemptId: _decision!.attemptId,
+            startupConfig: _candidate!,
+          );
+        }
         if (!active) return;
         status.value = StartupRecoveryStatus.healthy;
+        onReady?.call('healthy');
         _removeHooks();
       } catch (error, stack) {
         _disableTracking(error, stack);
@@ -216,6 +237,7 @@ class StartupRecoveryController with WidgetsBindingObserver {
         // A healthy record can commit before this callback. Restore only after
         // the journal has committed a scheduled recovery intent.
         status.value = StartupRecoveryStatus.healthy;
+        onReady?.call('healthy');
         _removeHooks();
         return;
       }
@@ -341,8 +363,9 @@ class StartupRecoveryController with WidgetsBindingObserver {
     );
     _disabled = true;
     _healthyTimer?.cancel();
-    status.value = StartupRecoveryStatus.healthy;
-    _removeHooks();
+    _healthyTimer = null;
+    if (_errorBuilder == null) _installErrorProbe();
+    _scheduleHealthy();
     final decision = _decision;
     if (decision != null) {
       unawaited(
@@ -370,14 +393,16 @@ class StartupReady extends SingleChildRenderObjectWidget {
   const StartupReady({
     required this.controller,
     required super.child,
+    this.recovery = false,
     super.key,
   });
   final StartupRecoveryController controller;
+  final bool recovery;
 
   @override
   RenderObject createRenderObject(BuildContext context) {
-    controller.attachStartupRoute(ModalRoute.of(context));
-    return _StartupReadyRender(controller);
+    if (!recovery) controller.attachStartupRoute(ModalRoute.of(context));
+    return _StartupReadyRender(controller, recovery);
   }
 
   @override
@@ -385,20 +410,24 @@ class StartupReady extends SingleChildRenderObjectWidget {
     BuildContext context,
     RenderObject renderObject,
   ) {
-    (renderObject as _StartupReadyRender).controller = controller;
+    (renderObject as _StartupReadyRender)
+      ..controller = controller
+      ..recovery = recovery;
   }
 }
 
 class _StartupReadyRender extends RenderProxyBox {
-  _StartupReadyRender(this.controller);
+  _StartupReadyRender(this.controller, this.recovery);
   StartupRecoveryController controller;
+  bool recovery;
 
   @override
   void paint(PaintingContext context, Offset offset) {
     super.paint(context, offset);
-    if (controller.active) {
+    if (recovery || controller.active) {
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => controller.rootPainted(),
+        (_) =>
+            recovery ? controller.recoveryPainted() : controller.rootPainted(),
       );
     }
   }

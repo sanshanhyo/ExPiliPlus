@@ -28,8 +28,10 @@ class _Journal extends StartupJournal {
   int failures = 0;
   int healthy = 0;
   @override
-  Future<StartupDecision> begin({required String buildId}) async =>
-      const _Decision(StartupMode.normal, 1);
+  Future<StartupDecision> begin({
+    required String buildId,
+    String? recoveryRequestId,
+  }) async => const _Decision(StartupMode.normal, 1);
   @override
   Future<void> setForeground(bool foreground, {required int attemptId}) async {}
   @override
@@ -46,6 +48,16 @@ class _Journal extends StartupJournal {
     required Map<String, Object?> startupConfig,
   }) async {
     healthy++;
+  }
+}
+
+class _UnavailableJournal extends _Journal {
+  @override
+  Future<StartupDecision> begin({
+    required String buildId,
+    String? recoveryRequestId,
+  }) async {
+    throw const FileSystemException('journal unavailable');
   }
 }
 
@@ -223,5 +235,36 @@ void main() {
       expect(restarts, 0);
       expect(journal.healthy, 1);
     }),
+  );
+  testWidgets(
+    'native ready still waits for painted UI when journal is unavailable',
+    (tester) async {
+      final signals = <String>[];
+      final local = StartupRecoveryController(
+        journal: _UnavailableJournal(),
+        restartApp: () async {},
+        onReady: signals.add,
+        firstFrameRasterized: Future<void>.value(),
+        stabilityWindow: const Duration(seconds: 1),
+      );
+      try {
+        await local.begin('test');
+        expect(signals, isEmpty);
+        expect(local.status.value, StartupRecoveryStatus.starting);
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: StartupReady(
+              controller: local,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 2));
+        expect(signals, ['healthy']);
+      } finally {
+        local.dispose();
+      }
+    },
   );
 }
