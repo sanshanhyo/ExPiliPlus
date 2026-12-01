@@ -100,22 +100,24 @@ void main() {
         startupConfig: goodConfig,
       );
       expect(journal.decision.lastKnownGood, isNull);
-      final safe = await journal.beginRecovery(attemptId: scheduled.attemptId);
+      final (safeJournal, safe) = await launch();
       expect(safe.recoveryStarted, isTrue);
       expect(
-        (await journal.beginRecovery(attemptId: safe.attemptId)).attemptId,
+        (await safeJournal.begin(buildId: 'build-1')).attemptId,
         safe.attemptId,
       );
 
-      final blocked = await journal.recordFailure(attemptId: safe.attemptId);
-      await journal.markHealthy(
+      final blocked = await safeJournal.recordFailure(
+        attemptId: safe.attemptId,
+      );
+      await safeJournal.markHealthy(
         attemptId: safe.attemptId,
         startupConfig: goodConfig,
       );
-      expect(journal.decision.mode, StartupMode.blocked);
-      expect(journal.decision.lastKnownGood, isNull);
+      expect(safeJournal.decision.mode, StartupMode.blocked);
+      expect(safeJournal.decision.lastKnownGood, isNull);
       expect(
-        (await journal.recordFailure(attemptId: safe.attemptId)).attemptId,
+        (await safeJournal.recordFailure(attemptId: safe.attemptId)).attemptId,
         blocked.attemptId,
       );
     },
@@ -125,11 +127,11 @@ void main() {
     'a failed safe boot stays blocked until an explicit manual retry',
     () async {
       final (journal, normal) = await launch();
-      final scheduled = await journal.recordFailure(
+      await journal.recordFailure(
         attemptId: normal.attemptId,
       );
-      final safe = await journal.beginRecovery(attemptId: scheduled.attemptId);
-      await journal.recordFailure(attemptId: safe.attemptId);
+      final (safeJournal, safe) = await launch();
+      await safeJournal.recordFailure(attemptId: safe.attemptId);
 
       final (next, blocked) = await launch();
       expect(blocked.mode, StartupMode.blocked);
@@ -248,11 +250,11 @@ void main() {
     'known background interruption does not spend a safe startup attempt',
     () async {
       final (journal, normal) = await launch();
-      final scheduled = await journal.recordFailure(
+      await journal.recordFailure(
         attemptId: normal.attemptId,
       );
-      final safe = await journal.beginRecovery(attemptId: scheduled.attemptId);
-      await journal.setForeground(false, attemptId: safe.attemptId);
+      final (safeJournal, safe) = await launch();
+      await safeJournal.setForeground(false, attemptId: safe.attemptId);
       final (_, retry) = await launch();
       expect(retry.mode, StartupMode.recover);
       expect(retry.recoveryStarted, isTrue);
@@ -266,11 +268,11 @@ void main() {
       startupConfig: goodConfig,
     );
     final (next, nextAttempt) = await launch();
-    final scheduled = await next.recordFailure(
+    await next.recordFailure(
       attemptId: nextAttempt.attemptId,
     );
-    final safe = await next.beginRecovery(attemptId: scheduled.attemptId);
-    await next.recordFailure(attemptId: safe.attemptId);
+    final (safeJournal, safe) = await launch();
+    await safeJournal.recordFailure(attemptId: safe.attemptId);
     final (_, upgraded) = await launch('build-2');
     expect(upgraded.mode, StartupMode.normal);
     expect(upgraded.lastKnownGood, goodConfig);
@@ -298,10 +300,10 @@ void main() {
     'corrupt primary retains explicit recovery intent from a valid backup',
     () async {
       final (journal, normal) = await launch();
-      final scheduled = await journal.recordFailure(
+      await journal.recordFailure(
         attemptId: normal.attemptId,
       );
-      await journal.beginRecovery(attemptId: scheduled.attemptId);
+      await launch();
       // Its backup holds the explicit scheduled intent, which is trustworthy.
       await file.writeAsString('bad json');
       expect((await launch()).$2.mode, StartupMode.recover);

@@ -115,23 +115,6 @@ class StartupJournal {
         return decision;
       });
 
-  /// Commits a same-process safe attempt before any settings are restored.
-  Future<StartupDecision> beginRecovery({required int attemptId}) =>
-      _serialize(() async {
-        final state = _requireState();
-        if (state.attemptId != attemptId ||
-            state.status != _StartupStatus.recoveryScheduled) {
-          return decision;
-        }
-        await _store(
-          state.copyWith(
-            status: _StartupStatus.recovering,
-            stage: 'restoring',
-          ),
-        );
-        return decision;
-      });
-
   /// Manual retry is the only way to leave a failed safe attempt on this build.
   Future<StartupDecision> retryRecovery() => _serialize(() async {
     final state = _requireState();
