@@ -778,6 +778,11 @@ abstract final class Pref {
   static int get minPlayForRcmd =>
       _setting.get(SettingBoxKey.minPlayForRcmd, defaultValue: 0);
 
+  static int get minUpFollowerCountForRecommend {
+    final value = _setting.get(SettingBoxKey.minUpFollowerCountForRecommend);
+    return value is int && value >= 0 ? value : 0;
+  }
+
   static int get minLikeRatioForRecommend =>
       _setting.get(SettingBoxKey.minLikeRatioForRecommend, defaultValue: 0);
 

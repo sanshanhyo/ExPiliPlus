@@ -319,10 +319,14 @@ abstract final class MemberHttp {
     }
   }
 
-  static Future<LoadingState<Map>> memberStat({int? mid}) async {
+  static Future<LoadingState<Map>> memberStat({
+    int? mid,
+    CancelToken? cancelToken,
+  }) async {
     final res = await Request().get(
       Api.userStat,
       queryParameters: {'vmid': mid},
+      cancelToken: cancelToken,
     );
     if (res.data['code'] == 0) {
       return Success(res.data['data']);

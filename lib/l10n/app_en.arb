@@ -2916,5 +2916,18 @@
     }
   },
   "aiCommentFilterLoadNext": "Load next comments page",
-  "aiCommentFilterPageHidden": "Comments on this page were hidden"
+  "aiCommentFilterPageHidden": "Comments on this page were hidden",
+  "settingsMinUpFollowers": "Minimum creator followers",
+  "settingsMinUpFollowersEnabled": "Hide videos from creators with fewer than {count} followers",
+  "@settingsMinUpFollowersEnabled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMinUpFollowersHelp": "Applies to home recommendations. Hide videos below this follower count. Set 0 to disable. Videos with unavailable follower counts are kept. Saving refreshes recommendations.",
+  "settingsMinUpFollowersInvalid": "Enter a non-negative integer",
+  "recommendFollowerFilterEmpty": "No videos in this batch meet the follower requirement",
+  "recommendFollowerFilterLoadNext": "Load more recommendations"
 }

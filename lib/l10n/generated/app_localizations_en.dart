@@ -8258,4 +8258,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiCommentFilterPageHidden => 'Comments on this page were hidden';
+
+  @override
+  String get settingsMinUpFollowers => 'Minimum creator followers';
+
+  @override
+  String settingsMinUpFollowersEnabled(int count) {
+    return 'Hide videos from creators with fewer than $count followers';
+  }
+
+  @override
+  String get settingsMinUpFollowersHelp =>
+      'Applies to home recommendations. Hide videos below this follower count. Set 0 to disable. Videos with unavailable follower counts are kept. Saving refreshes recommendations.';
+
+  @override
+  String get settingsMinUpFollowersInvalid => 'Enter a non-negative integer';
+
+  @override
+  String get recommendFollowerFilterEmpty =>
+      'No videos in this batch meet the follower requirement';
+
+  @override
+  String get recommendFollowerFilterLoadNext => 'Load more recommendations';
 }

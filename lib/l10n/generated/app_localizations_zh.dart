@@ -7973,6 +7973,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiCommentFilterPageHidden => '本页评论已被屏蔽';
+
+  @override
+  String get settingsMinUpFollowers => '最低 UP 主粉丝数';
+
+  @override
+  String settingsMinUpFollowersEnabled(int count) {
+    return '隐藏粉丝数低于 $count 的 UP 主视频';
+  }
+
+  @override
+  String get settingsMinUpFollowersHelp =>
+      '仅筛选首页推荐，低于此粉丝数的视频将隐藏。0 为关闭。粉丝数暂时查不到时保留视频。保存后刷新推荐。';
+
+  @override
+  String get settingsMinUpFollowersInvalid => '请输入非负整数';
+
+  @override
+  String get recommendFollowerFilterEmpty => '本批推荐没有符合粉丝数条件的视频';
+
+  @override
+  String get recommendFollowerFilterLoadNext => '加载下一批推荐';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -15945,4 +15966,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get aiCommentFilterPageHidden => '本頁評論已被封鎖';
+
+  @override
+  String get settingsMinUpFollowers => '最低 UP 主粉絲數';
+
+  @override
+  String settingsMinUpFollowersEnabled(int count) {
+    return '隱藏粉絲數低於 $count 的 UP 主影片';
+  }
+
+  @override
+  String get settingsMinUpFollowersHelp =>
+      '僅篩選首頁推薦，低於此粉絲數的影片將隱藏。0 為關閉。暫時查不到粉絲數時保留影片。儲存後重新整理推薦。';
+
+  @override
+  String get settingsMinUpFollowersInvalid => '請輸入非負整數';
+
+  @override
+  String get recommendFollowerFilterEmpty => '這批推薦沒有符合粉絲數條件的影片';
+
+  @override
+  String get recommendFollowerFilterLoadNext => '載入下一批推薦';
 }
