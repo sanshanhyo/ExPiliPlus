@@ -7,9 +7,11 @@ import json
 import os
 from pathlib import Path
 import plistlib
+import shutil
 import stat
 import struct
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -23,6 +25,7 @@ FAT_MAGICS = {
     b"\xca\xfe\xba\xbf": ">", b"\xbf\xba\xfe\xca": "<",
 }
 CODE_CONTAINERS = {".framework", ".app", ".appex", ".xpc", ".bundle"}
+UNSUPPORTED_LINKEDIT = "link edit information does not fill the __LINKEDIT segment"
 
 
 def run(arguments):
@@ -60,11 +63,36 @@ def macho_filetypes(path):
     return filetypes
 
 
+def strip_binary(path, *, allow_layout_fallback):
+    # strip can modify its input before reporting an error. Work on a copy so
+    # an unsupported vendored layout leaves the original staged binary intact.
+    mode = stat.S_IMODE(path.stat().st_mode)
+    with tempfile.TemporaryDirectory(prefix="ios-strip-", dir=path.parent) as temporary:
+        candidate = Path(temporary) / path.name
+        shutil.copy2(path, candidate)
+        candidate.chmod(mode | stat.S_IWUSR)
+        command = ["xcrun", "strip", "-x", "-S", str(candidate)]
+        result = subprocess.run(command, capture_output=True, text=True)
+        if result.returncode:
+            if (allow_layout_fallback and result.returncode == 1
+                    and UNSUPPORTED_LINKEDIT in result.stderr):
+                return result.stderr.strip()
+            if result.stderr:
+                print(result.stderr, file=sys.stderr, end="")
+            raise subprocess.CalledProcessError(
+                result.returncode, command, output=result.stdout, stderr=result.stderr,
+            )
+        candidate.chmod(mode)
+        candidate.replace(path)
+    return None
+
+
 def strip_code(app):
     with (app / "Info.plist").open("rb") as source:
         executable = app / plistlib.load(source)["CFBundleExecutable"]
     code_objects = {app}
     stripped = []
+    preserved_frameworks = []
     for directory, subdirectories, filenames in os.walk(app, followlinks=False):
         parent = Path(directory)
         subdirectories[:] = [name for name in subdirectories if not (parent / name).is_symlink()]
@@ -76,21 +104,33 @@ def strip_code(app):
             filetypes = macho_filetypes(path)
             if not filetypes or not filetypes.issubset({"EXECUTE", "DYLIB"}):
                 continue
-            before = {"bytes": path.stat().st_size, "sha256": sha256(path)}
-            run(["xcrun", "strip", "-x", "-S", path])
-            path.chmod(stat.S_IMODE(mode))
-            stripped.append({
-                "path": str(path.relative_to(app.parent)),
-                "filetypes": sorted(filetypes),
-                "before": before,
-                "after_strip": {"bytes": path.stat().st_size, "sha256": sha256(path)},
-            })
             containers = []
             for ancestor in path.parents:
                 if ancestor.suffix in CODE_CONTAINERS:
                     containers.append(ancestor)
                 if ancestor == app:
                     break
+            framework = next((value for value in containers if value.suffix == ".framework"), None)
+            allow_layout_fallback = (
+                filetypes == {"DYLIB"} and framework is not None
+                and framework.name not in {"App.framework", "Flutter.framework"}
+                and framework.is_relative_to(app / "Frameworks")
+            )
+            before = {"bytes": path.stat().st_size, "sha256": sha256(path)}
+            diagnostic = strip_binary(path, allow_layout_fallback=allow_layout_fallback)
+            entry = {
+                "path": str(path.relative_to(app.parent)),
+                "filetypes": sorted(filetypes),
+                "before": before,
+                "after_strip": {"bytes": path.stat().st_size, "sha256": sha256(path)},
+            }
+            if diagnostic is None:
+                stripped.append(entry)
+            else:
+                entry["reason"] = "unsupported_linkedit_layout"
+                entry["strip_diagnostic"] = diagnostic
+                preserved_frameworks.append(entry)
+                print(f"Keeping original framework binary after optional strip rejection: {entry['path']}", flush=True)
             code_objects.update(containers)
             if path != executable and not any(container.suffix == ".framework" for container in containers):
                 code_objects.add(path)
@@ -102,7 +142,7 @@ def strip_code(app):
             "--preserve-metadata=identifier,entitlements", path,
         ])
     run(["codesign", "--verify", "--deep", "--strict", "--verbose=2", app])
-    return stripped
+    return stripped, preserved_frameworks
 
 
 def main():
@@ -127,7 +167,7 @@ def main():
         payload.mkdir()
         staged_app = payload / app.name
         run(["ditto", app, staged_app])
-        stripped = strip_code(staged_app)
+        stripped, preserved_frameworks = strip_code(staged_app)
         archive = working / "package.ipa"
         run([
             "ditto", "-c", "-k", "--sequesterRsrc", "--keepParent",
@@ -146,6 +186,7 @@ def main():
             "compression_level": 9,
             "strip_command": ["xcrun", "strip", "-x", "-S"],
             "stripped_files": stripped,
+            "preserved_frameworks": preserved_frameworks,
         }
         if report_path:
             report_path.parent.mkdir(parents=True, exist_ok=True)
