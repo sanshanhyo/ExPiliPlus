@@ -19,6 +19,11 @@ import 'package:ex_piliplus/services/app_font_manager.dart';
 import 'package:ex_piliplus/services/download/download_service.dart';
 import 'package:ex_piliplus/services/logger.dart';
 import 'package:ex_piliplus/services/service_locator.dart';
+import 'package:ex_piliplus/services/startup_journal.dart';
+import 'package:ex_piliplus/services/native_startup.dart';
+import 'package:ex_piliplus/services/startup_recovery.dart';
+import 'package:ex_piliplus/pages/root/startup_recovery_page.dart';
+import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/cache_manager.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
 import 'package:ex_piliplus/utils/desktop_window_size.dart';
@@ -49,6 +54,7 @@ import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
@@ -114,8 +120,114 @@ Future<void> main() => startApp();
 /// the same app startup path.
 Future<void> startApp({bool useScaledBinding = true}) async {
   if (useScaledBinding) ScaledWidgetsFlutterBinding.ensureInitialized();
-  MediaKit.ensureInitialized();
+  final nativeStartup = Platform.isAndroid ? (NativeStartup()..start()) : null;
   await _initAppPath();
+  StartupRecoveryController? startup;
+  var settingsReady = false;
+  var appMounted = false;
+  if (Platform.isAndroid) {
+    Future<void> flushUserData() async {
+      if (!settingsReady) {
+        // A failed open can leave only some boxes available. Close those via
+        // Hive's registry without touching uninitialized late-final fields.
+        await Hive.close();
+        return;
+      }
+      await Future.wait([
+        if (GStorage.setting.isOpen) GStorage.setting.flush(),
+        if (GStorage.userInfo.isOpen) GStorage.userInfo.flush(),
+        if (GStorage.historyWord.isOpen) GStorage.historyWord.flush(),
+        if (GStorage.localCache.isOpen) GStorage.localCache.flush(),
+        if (GStorage.video.isOpen) GStorage.video.flush(),
+        if (GStorage.watchProgress.isOpen) GStorage.watchProgress.flush(),
+        if (Accounts.account.isOpen) Accounts.account.flush(),
+        if (GStorage.reply case final reply? when reply.isOpen) reply.flush(),
+      ]);
+    }
+
+    startup = StartupRecoveryController(
+      onReady: nativeStartup?.ready,
+      journal: StartupJournal(
+        File(path.join(appSupportDirPath, 'startup_recovery.json')),
+      ),
+      restartApp: () async {
+        await flushUserData();
+        await const MethodChannel(
+          'io.github.sanshanhyo.expiliplus/startup_recovery',
+        ).invokeMethod<void>('restart');
+      },
+      closeApp: () async {
+        await flushUserData();
+        exit(0);
+      },
+    );
+    startupRecoveryController = startup;
+    startup.status.addListener(() {
+      final status = startup!.status.value;
+      if (!appMounted &&
+          (status == StartupRecoveryStatus.reopen ||
+              status == StartupRecoveryStatus.blocked ||
+              status == StartupRecoveryStatus.unavailable)) {
+        runApp(StartupRecoveryPage(controller: startup));
+      }
+    });
+    final requestFile = File(
+      path.join(appSupportDirPath, 'startup_recovery_request.json'),
+    );
+    String? recoveryRequestId;
+    try {
+      recoveryRequestId = await readNativeRecoveryRequest(requestFile);
+    } catch (error, stack) {
+      LoggerUtils.reportWarning(
+        'Could not read native recovery request',
+        error: error,
+        stackTrace: stack,
+      );
+    }
+    await startup.begin(
+      BuildConfig.commitHash,
+      recoveryRequestId: recoveryRequestId,
+    );
+    // Delete only after durable acknowledgement. A repeated ID remains bounded.
+    if (recoveryRequestId != null) {
+      try {
+        if (startup.journal.decision.stage.isNotEmpty) {
+          await requestFile.delete();
+        }
+      } catch (error, stack) {
+        LoggerUtils.reportWarning(
+          'Could not acknowledge native recovery request',
+          error: error,
+          stackTrace: stack,
+        );
+      }
+    }
+    if (startup.status.value == StartupRecoveryStatus.blocked) return;
+  }
+  try {
+    await _initializeApp(
+      useScaledBinding: useScaledBinding,
+      startup: startup,
+      onSettingsReady: () => settingsReady = true,
+      onAppMounted: () => appMounted = true,
+    );
+  } on StartupInterrupted {
+    // A detected root failure has already persisted recovery and owns the UI.
+  } catch (error, stack) {
+    if (startup == null) rethrow;
+    await startup.fail(error, stack);
+  }
+}
+
+Future<void> _initializeApp({
+  required bool useScaledBinding,
+  required StartupRecoveryController? startup,
+  required VoidCallback onSettingsReady,
+  required VoidCallback onAppMounted,
+}) async {
+  await startup?.stage('media');
+  MediaKit.ensureInitialized();
+  await startup?.stage('storage');
   try {
     await GStorage.init();
   } catch (e, stackTrace) {
@@ -123,13 +235,18 @@ Future<void> startApp({bool useScaledBinding = true}) async {
       debugPrint('GStorage init error: $e');
       debugPrintStack(stackTrace: stackTrace);
     }
+    if (startup != null) rethrow;
     await Utils.copyText(e.toString(), needToast: false);
     exit(0);
   }
+  onSettingsReady();
+  await startup?.settingsReady(GStorage.setting);
+  await startup?.stage('font');
   await AppFontManager.init();
   if (useScaledBinding) {
     ScaledWidgetsFlutterBinding.instance.scaleFactor = Pref.uiScale;
   }
+  await startup?.stage('cache');
   await Future.wait([
     _initDownPath(),
     _initTmpPath(),
@@ -140,11 +257,12 @@ Future<void> startApp({bool useScaledBinding = true}) async {
     ..lazyPut(DownloadService.new);
   HttpOverrides.global = _CustomHttpOverrides();
 
+  await startup?.stage('platform');
   if (PlatformUtils.isMobile) {
     if (Platform.isAndroid) MaxScreenSize.init();
+    setupServiceLocator();
     await Future.wait([
       if (Pref.horizontalScreen) ?fullMode() else ?portraitUpMode(),
-      setupServiceLocator(),
       if (Platform.isIOS) IOSPipHelper.init(),
     ]);
   } else if (Platform.isWindows) {
@@ -156,7 +274,7 @@ Future<void> startApp({bool useScaledBinding = true}) async {
       );
     }
   } else if (Platform.isMacOS || Platform.isLinux) {
-    await setupServiceLocator();
+    setupServiceLocator();
   }
 
   Request();
@@ -195,9 +313,19 @@ Future<void> startApp({bool useScaledBinding = true}) async {
     }
   }
 
+  await startup?.stage('theme');
   if (Pref.dynamicColor) {
     await MyApp.initPlatformState();
   }
+
+  await startup?.stage('interface');
+  startup?.captureLaunchConfiguration();
+  final app = startup == null
+      ? const MyApp()
+      : StartupRecoveryHost(
+          controller: startup,
+          child: const MyApp(),
+        );
 
   if (Pref.enableLog) {
     // 异常捕获 logo记录
@@ -217,13 +345,14 @@ Future<void> startApp({bool useScaledBinding = true}) async {
 
     Catcher2(
       [?fileHandler, const ConsoleHandler()],
-      const MyApp(),
+      app,
       logger: logger,
       customParameters: customParameters,
     );
   } else {
-    runApp(const MyApp());
+    runApp(app);
   }
+  onAppMounted();
 
   if (PlatformUtils.isDesktop) {
     final window = WindowManager.instance.getCurrent();

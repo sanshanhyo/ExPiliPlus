@@ -47,6 +47,14 @@
             android:name="io.flutter.embedding.android.EnableImpeller"
             android:value="false" />
         <activity
+            android:name=".StartupRecoveryActivity"
+            android:exported="false"
+            android:process=":startup_recovery"
+            android:taskAffinity="${applicationId}.startupRecovery"
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|uiMode"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity
             android:name=".MainActivity"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:exported="true"

@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
 import 'package:ex_piliplus/services/audio_focus_policy.dart';
+import 'package:ex_piliplus/services/logger.dart';
 import 'package:ex_piliplus/services/service_locator.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:audio_session/audio_session.dart';
@@ -17,27 +18,48 @@ class AudioSessionHandler {
   final AudioSession session;
   final AudioFocusPolicy _policy;
   bool _handlingInterruption = false;
+  Future<bool> _focusUpdate = Future.value(true);
 
   bool get _isPlaying =>
       videoPlayerServiceHandler?.isPlaying?.call() ??
       (PlPlayerController.getPlayerStatusIfExists() == PlayerStatus.playing);
 
-  static Future<AudioSessionHandler> create() async {
-    final session = await AudioSession.instance;
+  static Future<AudioSessionHandler> create({AudioSession? session}) async {
+    session ??= await AudioSession.instance;
     await session.configure(const AudioSessionConfiguration.music());
     final handler = AudioSessionHandler._(session).._listen();
     return handler;
   }
 
-  Future<bool> setActive(bool active) async {
-    if (!active) {
-      if (!_handlingInterruption) {
-        await _applyActions(_policy.deactivateManually());
+  /// Playback may have started while platform session initialization was slow.
+  Future<void> synchronizePlayback() async {
+    if (_isPlaying) await setActive(true);
+  }
+
+  Future<bool> setActive(bool active) {
+    // The iOS plugin dispatches setActive to concurrent background threads.
+    // Keep a late activation from completing after a subsequent pause.
+    return _focusUpdate = _focusUpdate.then((_) => _setActive(active));
+  }
+
+  Future<bool> _setActive(bool active) async {
+    try {
+      if (!active) {
+        if (!_handlingInterruption) {
+          await _applyActions(_policy.deactivateManually());
+        }
+      } else if (!_policy.shouldRequestFocus) {
+        return true;
       }
-      return session.setActive(false);
+      return await session.setActive(active);
+    } catch (error, stackTrace) {
+      LoggerUtils.reportWarning(
+        'Could not change audio session focus',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
     }
-    if (!_policy.shouldRequestFocus) return true;
-    return session.setActive(active);
   }
 
   Future<void> updateMixWithOthers(bool value) async {
@@ -47,9 +69,9 @@ class AudioSessionHandler {
       isPlaying: _isPlaying,
     );
     if (transition.releaseFocus) {
-      await session.setActive(false);
+      await setActive(false);
     } else if (transition.requestFocus) {
-      await session.setActive(true);
+      await setActive(true);
     }
     await _applyActions(transition.actions);
   }

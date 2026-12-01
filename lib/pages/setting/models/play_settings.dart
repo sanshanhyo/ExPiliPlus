@@ -232,7 +232,9 @@ List<SettingsModel> playSettings(BuildContext context) {
         setKey: SettingBoxKey.autoPiP,
         defaultVal: false,
         onChanged: (val) {
-          if (val && !videoPlayerServiceHandler!.enableBackgroundPlay) {
+          if (val &&
+              !(videoPlayerServiceHandler?.enableBackgroundPlay ??
+                  Pref.enableBackgroundPlay)) {
             SmartDialog.showToast(l10n.settingsEnableBackgroundAudioSuggestion);
           }
         },
@@ -288,8 +290,9 @@ List<SettingsModel> playSettings(BuildContext context) {
         leading: const Icon(Icons.volume_up_outlined),
         setKey: SettingBoxKey.enableBackgroundPlay,
         defaultVal: true,
-        onChanged: (value) =>
-            videoPlayerServiceHandler!.enableBackgroundPlay = value,
+        onChanged: (value) {
+          videoPlayerServiceHandler?.enableBackgroundPlay = value;
+        },
       ),
     if (Platform.isAndroid)
       SwitchModel(

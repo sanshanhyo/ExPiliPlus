@@ -5,6 +5,8 @@ import 'package:ex_piliplus/models/common/home_tab_type.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -29,7 +31,12 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
     final Map<String, dynamic> args = Get.arguments;
     key = args['key'];
     title = args['title'];
-    final List? cache = GStorage.setting.get(key);
+    final stored = GStorage.setting.get(key);
+    final List? cache = key == SettingBoxKey.navBarSort
+        ? Pref.navigationBars.map((bar) => bar.index).toList()
+        : stored is List
+        ? stored
+        : null;
     list = (args['defaultBars'] as List<EnumWithLabel>)
         .map((e) => Pair(first: e, second: cache?.contains(e.index) ?? true))
         .toList();
@@ -50,11 +57,19 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
     padding = .only(top: 10, right: viewPad.right + 34, bottom: viewPad.bottom);
   }
 
-  void saveEdit() {
-    GStorage.setting.put(
-      key,
-      list.where((e) => e.second).map((e) => e.first.index).toList(),
-    );
+  Future<void> saveEdit() async {
+    final selected = list
+        .where((e) => e.second)
+        .map((e) => e.first.index)
+        .toList();
+    final settings = <String, dynamic>{key: selected};
+    if (key == SettingBoxKey.navBarSort &&
+        selected.isNotEmpty &&
+        !selected.contains(Pref.defaultHomePageIndex)) {
+      settings[SettingBoxKey.defaultHomePage] = selected.first;
+    }
+    await GStorage.setting.putAll(settings);
+    if (!mounted) return;
     SmartDialog.showToast(context.l10n.settingsSavedNextLaunch);
   }
 

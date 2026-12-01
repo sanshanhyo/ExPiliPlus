@@ -1,0 +1,12 @@
+<resources>
+    <string name="startup_timeout_title">應用程式啟動時間較長</string>
+    <string name="startup_timeout_message">可以繼續等待，或使用上次可用的啟動設定重新開啟。恢復會保留帳號、下載和歷史。</string>
+    <string name="startup_recovery_title">正在安全啟動…</string>
+    <string name="startup_recovery_message">正在使用已儲存的恢復設定重新開啟應用程式。</string>
+    <string name="startup_retry_safely">重試安全啟動</string>
+    <string name="startup_open_again">重新開啟應用程式</string>
+    <string name="startup_keep_waiting">繼續等待</string>
+    <string name="startup_close">關閉應用程式</string>
+    <string name="startup_restart_failed">暫時無法重新開啟應用程式，可以重試或關閉。</string>
+    <string name="startup_save_failed">恢復暫時無法準備完成，請檢查可用儲存空間後重試。</string>
+</resources>

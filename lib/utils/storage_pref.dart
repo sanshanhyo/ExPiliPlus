@@ -268,13 +268,30 @@ abstract final class Pref {
           .toSet() ??
       MsgUnReadType.values.toSet();
 
-  static NavigationBarType get defaultHomePage =>
-      NavigationBarType.values[defaultHomePageIndex];
+  static NavigationBarType get defaultHomePage {
+    final savedPage = NavigationBarType.values[defaultHomePageIndex];
+    final bars = navigationBars;
+    return bars.contains(savedPage) ? savedPage : bars.first;
+  }
 
-  static int get defaultHomePageIndex => _setting.get(
-    SettingBoxKey.defaultHomePage,
-    defaultValue: NavigationBarType.home.index,
-  );
+  static int get defaultHomePageIndex {
+    final value = _setting.get(SettingBoxKey.defaultHomePage);
+    return value is int && value >= 0 && value < NavigationBarType.values.length
+        ? value
+        : NavigationBarType.home.index;
+  }
+
+  static List<NavigationBarType> get navigationBars {
+    final value = _setting.get(SettingBoxKey.navBarSort);
+    if (value is! List) return NavigationBarType.values;
+    final bars = value
+        .whereType<int>()
+        .where((index) => index >= 0 && index < NavigationBarType.values.length)
+        .map((index) => NavigationBarType.values[index])
+        .toSet()
+        .toList();
+    return bars.isEmpty ? NavigationBarType.values : bars;
+  }
 
   static int get previewQ =>
       _setting.get(SettingBoxKey.previewQuality, defaultValue: 100);

@@ -942,12 +942,13 @@ Future<void> _showDefHomeDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
+  final navigationBars = Pref.navigationBars;
   final res = await showDialog<NavigationBarType>(
     context: context,
     builder: (context) => SelectDialog<NavigationBarType>(
       title: context.l10n.settingsDefaultStartPage,
       value: Pref.defaultHomePage,
-      values: NavigationBarType.values
+      values: navigationBars
           .map((e) => (e, e.localizedLabel(context.l10n)))
           .toList(),
     ),
