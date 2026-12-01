@@ -1002,6 +1002,8 @@
   "settingsOptimizeTabletNavigation": "最佳化平板導覽列",
   "settingsMaterialYouBottomBar": "MD3 樣式底欄",
   "settingsMaterialYouBottomBarDescription": "Material You 設計規範底欄，關閉後可變窄",
+  "settingsHomeSearchButton": "首頁新增搜尋按鈕",
+  "settingsHomeSearchButtonDescription": "在首頁導覽列最左側顯示搜尋按鈕，點擊開啟搜尋頁面",
   "settingsFloatingBottomBar": "懸浮底欄",
   "settingsListWidthLimit": "清單寬度（dp）限制",
   "settingsListWidthDescription": "目前：首頁 {home} dp，其他 {other} dp，螢幕寬度 {screen} dp。寬度越小，欄數越多。",

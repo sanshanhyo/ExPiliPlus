@@ -2141,6 +2141,8 @@
   "settingsOptimizeTabletNavigation": "优化平板导航栏",
   "settingsMaterialYouBottomBar": "MD3 样式底栏",
   "settingsMaterialYouBottomBarDescription": "Material You 设计规范底栏，关闭后可变窄",
+  "settingsHomeSearchButton": "主页添加搜索按钮",
+  "settingsHomeSearchButtonDescription": "在主页导航栏最左侧显示搜索按钮，点击打开搜索页面",
   "settingsFloatingBottomBar": "悬浮底栏",
   "settingsListWidthLimit": "列表宽度（dp）限制",
   "settingsListWidthDescription": "当前：主页 {home} dp，其他 {other} dp，屏幕宽度 {screen} dp。宽度越小，列数越多。",

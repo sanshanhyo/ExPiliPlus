@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
@@ -24,7 +25,10 @@ void main() {
       'expiliplus-setting-view-test-',
     );
     Hive.init(tempDirectory.path);
-    GStorage.setting = await Hive.openBox<dynamic>('setting');
+    GStorage.setting = await Hive.openBox<dynamic>(
+      'setting',
+      bytes: Uint8List(0),
+    );
     GStorage.video = await Hive.openBox<dynamic>('video');
     GStorage.localCache = await Hive.openBox<dynamic>('localCache');
     Accounts.account = await Hive.openBox<LoginAccount>('account');
@@ -33,6 +37,84 @@ void main() {
   tearDownAll(() async {
     await Hive.close();
     await tempDirectory.delete(recursive: true);
+  });
+
+  testWidgets('home search switches share persisted state across sections', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => GStorage.setting.delete(SettingBoxKey.showHomeSearchButton),
+    );
+    expect(Pref.showHomeSearchButton, isFalse);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) {
+            final switches =
+                [
+                  SettingType.styleSetting,
+                  SettingType.exPiliPlusSetting,
+                ].map(
+                  (type) => type
+                      .settings(context)
+                      .whereType<SwitchModel>()
+                      .singleWhere(
+                        (setting) =>
+                            setting.setKey ==
+                            SettingBoxKey.showHomeSearchButton,
+                      ),
+                );
+            return Scaffold(
+              body: Column(
+                children: switches.map((setting) {
+                  expect(setting.effectiveTitle, '主页添加搜索按钮');
+                  expect(setting.defaultVal, isFalse);
+                  expect(setting.needReboot, isFalse);
+                  return setting.widget;
+                }).toList(),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    void expectSwitches(bool value) {
+      expect(find.byType(Switch), findsNWidgets(2));
+      expect(
+        tester
+            .widgetList<Switch>(find.byType(Switch))
+            .map((item) => item.value),
+        everyElement(value),
+      );
+    }
+
+    expectSwitches(false);
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(Pref.showHomeSearchButton, isTrue);
+    expectSwitches(true);
+
+    await tester.tap(find.byType(Switch).last);
+    await tester.pumpAndSettle();
+    expect(Pref.showHomeSearchButton, isFalse);
+    expectSwitches(false);
+
+    await tester.runAsync(
+      () => GStorage.setting.put(SettingBoxKey.showHomeSearchButton, true),
+    );
+    await tester.pumpAndSettle();
+    expectSwitches(true);
+    await tester.runAsync(
+      () => GStorage.setting.delete(SettingBoxKey.showHomeSearchButton),
+    );
+    await tester.pumpAndSettle();
+    expectSwitches(false);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('both setting sections share author comment filters', (
@@ -103,7 +185,6 @@ void main() {
     testWidgets('ExPiliPlus settings render with saved font weight $value', (
       tester,
     ) async {
-      // Hive persists to disk, so keep its I/O outside the fake-async zone.
       await tester.runAsync(
         () => GStorage.setting.put(SettingBoxKey.appFontWeight, value),
       );

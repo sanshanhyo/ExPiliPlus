@@ -3315,6 +3315,12 @@ class AppLocalizationsZh extends AppLocalizations {
       'Material You 设计规范底栏，关闭后可变窄';
 
   @override
+  String get settingsHomeSearchButton => '主页添加搜索按钮';
+
+  @override
+  String get settingsHomeSearchButtonDescription => '在主页导航栏最左侧显示搜索按钮，点击打开搜索页面';
+
+  @override
   String get settingsFloatingBottomBar => '悬浮底栏';
 
   @override
@@ -11284,6 +11290,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsMaterialYouBottomBarDescription =>
       'Material You 設計規範底欄，關閉後可變窄';
+
+  @override
+  String get settingsHomeSearchButton => '首頁新增搜尋按鈕';
+
+  @override
+  String get settingsHomeSearchButtonDescription => '在首頁導覽列最左側顯示搜尋按鈕，點擊開啟搜尋頁面';
 
   @override
   String get settingsFloatingBottomBar => '懸浮底欄';

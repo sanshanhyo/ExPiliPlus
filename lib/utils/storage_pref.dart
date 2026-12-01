@@ -1109,6 +1109,9 @@ abstract final class Pref {
   static bool get showMemberShop =>
       _setting.get(SettingBoxKey.showMemberShop, defaultValue: false);
 
+  static bool get showHomeSearchButton =>
+      _setting.get(SettingBoxKey.showHomeSearchButton, defaultValue: false);
+
   static bool get showRandomVideoButton =>
       _setting.get(SettingBoxKey.showRandomVideoButton, defaultValue: false);
 

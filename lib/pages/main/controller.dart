@@ -37,6 +37,8 @@ class MainController extends GetxController
   bool useBottomNav = true;
   late dynamic controller;
   final RxInt selectedIndex = 0.obs;
+  final showHomeSearchButton = Pref.showHomeSearchButton.obs;
+  StreamSubscription? _homeSearchButtonSubscription;
 
   final RxInt dynCount = 0.obs;
   late DynamicBadgeMode dynamicBadgeMode;
@@ -75,6 +77,11 @@ class MainController extends GetxController
     }
 
     setNavBarConfig();
+    _homeSearchButtonSubscription = GStorage.setting
+        .watch(key: SettingBoxKey.showHomeSearchButton)
+        .listen((_) {
+          showHomeSearchButton.value = Pref.showHomeSearchButton;
+        });
 
     controller = mainTabBarView
         ? TabController(
@@ -84,8 +91,7 @@ class MainController extends GetxController
           )
         : PageController(initialPage: selectedIndex.value);
 
-    hideBottomBar =
-        !useSideBar && navigationBars.length > 1 && Pref.hideBottomBar;
+    hideBottomBar = !useSideBar && Pref.hideBottomBar;
     if (hideBottomBar) {
       switch (barHideType) {
         case .instant:
@@ -276,6 +282,20 @@ class MainController extends GetxController
     }
   }
 
+  int get bottomNavigationIndex =>
+      selectedIndex.value + (showHomeSearchButton.value ? 1 : 0);
+
+  void onBottomNavigationSelected(int value) {
+    if (showHomeSearchButton.value) {
+      if (value == 0) {
+        Get.toNamed('/search');
+        return;
+      }
+      value--;
+    }
+    setIndex(value);
+  }
+
   void setIndex(int value) {
     feedBack();
 
@@ -334,6 +354,7 @@ class MainController extends GetxController
 
   @override
   void onClose() {
+    _homeSearchButtonSubscription?.cancel();
     barOffset?.close();
     controller.dispose();
     super.onClose();

@@ -1002,6 +1002,8 @@
   "settingsOptimizeTabletNavigation": "Optimize tablet navigation",
   "settingsMaterialYouBottomBar": "Material 3 bottom bar",
   "settingsMaterialYouBottomBarDescription": "Use the Material You bottom bar; turn off for a narrower bar",
+  "settingsHomeSearchButton": "Add search button to home",
+  "settingsHomeSearchButtonDescription": "Show a search button at the far left of the home navigation bar to open search",
   "settingsFloatingBottomBar": "Floating bottom bar",
   "settingsListWidthLimit": "List width limit (dp)",
   "settingsListWidthDescription": "Current: Home {home} dp, other pages {other} dp, screen {screen} dp. Smaller widths create more columns.",
