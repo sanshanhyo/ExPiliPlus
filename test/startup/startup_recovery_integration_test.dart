@@ -55,6 +55,13 @@ void main() {
           return controller;
         }
 
+        Future<void> finishProcess(StartupRecoveryController controller) async {
+          controller.dispose();
+          // Real recovery waits for the old process to exit. Drain its queued
+          // journal writes before this test starts another simulated process.
+          await controller.journal.begin(buildId: 'integration-build');
+        }
+
         Future<void> settleUntil(bool Function() predicate) async {
           for (var i = 0; i < 50 && !predicate(); i++) {
             await tester.pump();
@@ -79,7 +86,7 @@ void main() {
           await settleUntil(
             () => healthy.status.value == StartupRecoveryStatus.healthy,
           );
-          healthy.dispose();
+          await finishProcess(healthy);
           await tester.pumpWidget(const SizedBox.shrink());
           await settings.put(SettingBoxKey.uiScale, 1.7);
           final failed = await start();
@@ -101,7 +108,7 @@ void main() {
           await tester.pump();
           expect(find.text('Safe startup'), findsOneWidget);
           await tester.pumpWidget(const SizedBox.shrink());
-          failed.dispose();
+          await finishProcess(failed);
           await settings.close();
           settings = await Hive.openBox<dynamic>('setting');
           final recovered = await start();
@@ -133,7 +140,7 @@ void main() {
         } finally {
           await tester.pumpWidget(const SizedBox.shrink());
           for (final controller in controllers) {
-            controller.dispose();
+            await finishProcess(controller);
           }
           await Hive.close();
           await directory.delete(recursive: true);
