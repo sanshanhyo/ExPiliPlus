@@ -368,7 +368,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingImportSubtitle =>
-      '从 PiliPlus / ExPiliPlus 的本地文件或 WebDAV 备份迁移设置，也可以全新开始。';
+      '从 PiliPlus / ExPiliPlus 的压缩包、设置 JSON 或 WebDAV 备份迁移，也可以全新开始。';
 
   @override
   String get onboardingImportLocal => '从本地文件导入';
@@ -393,7 +393,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingImportHelpExportHint =>
-      '进入对应页面后，选择“导出文件至本地”。导出完成后返回 ExPiliPlus，选择生成的 JSON 文件。';
+      '压缩包可同时迁移设置和账号，包含登录凭据，请妥善保管。单独导出的设置或登录信息 JSON 仍可从对应入口导入。';
 
   @override
   String get onboardingImportWebDav => '从 WebDAV 导入';
@@ -7767,7 +7767,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get importAllDataWarning =>
-      '将用压缩包内的设置、账号信息、历史评论、搜索记录、黑名单、自定义字体覆盖当前数据，此操作不可撤销。';
+      '压缩包中包含的设置、搜索记录和黑名单将覆盖当前内容，账号和历史评论将合并，自定义字体也会恢复。请确认备份来源可信后继续。';
 
   @override
   String importArchivePartialSuccess(String details) {
@@ -7865,6 +7865,58 @@ class AppLocalizationsZh extends AppLocalizations {
   String videoEpisodeLabel(String number) {
     return '第 $number 话';
   }
+
+  @override
+  String get onboardingImportArchive => '从备份压缩包导入';
+
+  @override
+  String get onboardingImportArchiveDescription =>
+      '一次恢复设置、特色功能和账号，支持 PiliPlus / ExPiliPlus 导出的 ZIP 文件';
+
+  @override
+  String get onboardingImportHelpArchivePath =>
+      '我的 > 设置 > 关于 > 导入/导出全部数据 > 导出为压缩包';
+
+  @override
+  String get onboardingArchiveSettingsImported => '已从压缩包恢复设置';
+
+  @override
+  String get onboardingArchiveAccountsImported => '已合并压缩包中的账号';
+
+  @override
+  String get archiveAccountPrivacy => '备份包含账号登录凭据，请妥善保管压缩包。';
+
+  @override
+  String get archiveImportFailed => '压缩包导入失败，请确认文件有效后重试。';
+
+  @override
+  String get archiveAppearanceRefreshFailed => '设置已恢复，部分外观未能立即应用，请重启应用。';
+
+  @override
+  String get settingsReplyUsernameFilter => '按用户名屏蔽评论';
+
+  @override
+  String get settingsReplyUsernameFilterDescription => '用户名包含任一屏蔽词时隐藏其评论';
+
+  @override
+  String get settingsReplyUsernameFilterList => '用户名屏蔽词';
+
+  @override
+  String get settingsReplyUsernameFilterHelp => '使用 | 分隔多个屏蔽词，忽略大小写。例如 123|测试';
+
+  @override
+  String get settingsReplyUidLengthLimit => '按 UID 长度屏蔽评论';
+
+  @override
+  String settingsReplyUidLengthLimitEnabled(int length) {
+    return '隐藏 UID 长度大于 $length 位的用户评论';
+  }
+
+  @override
+  String get settingsReplyUidLengthLimitHelp => '隐藏 UID 位数大于设定值的用户评论，设为 0 时关闭';
+
+  @override
+  String get settingsReplyUidLengthLimitInvalid => '请输入非负整数';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -8230,7 +8282,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get onboardingImportSubtitle =>
-      '從 PiliPlus / ExPiliPlus 的本機檔案或 WebDAV 備份移轉設定，也可以全新開始。';
+      '從 PiliPlus / ExPiliPlus 的壓縮檔、設定 JSON 或 WebDAV 備份移轉，也可以全新開始。';
 
   @override
   String get onboardingImportLocal => '從本機檔案匯入';
@@ -8255,7 +8307,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get onboardingImportHelpExportHint =>
-      '進入對應頁面後，選擇「匯出檔案至本機」。匯出完成後返回 ExPiliPlus，選擇產生的 JSON 檔案。';
+      '壓縮檔可同時移轉設定與帳號，包含登入憑證，請妥善保管。單獨匯出的設定或登入資訊 JSON 仍可從對應入口匯入。';
 
   @override
   String get onboardingImportWebDav => '從 WebDAV 匯入';
@@ -15631,7 +15683,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get importAllDataWarning =>
-      '將以壓縮檔內的設定、帳號資訊、歷史留言、搜尋記錄、黑名單及自訂字型覆蓋目前資料，此操作無法復原。';
+      '壓縮檔包含的設定、搜尋記錄和黑名單將覆蓋目前內容，帳號和歷史留言將合併，自訂字型也會還原。請確認備份來源可信後繼續。';
 
   @override
   String importArchivePartialSuccess(String details) {
@@ -15729,4 +15781,56 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String videoEpisodeLabel(String number) {
     return '第 $number 話';
   }
+
+  @override
+  String get onboardingImportArchive => '從備份壓縮檔匯入';
+
+  @override
+  String get onboardingImportArchiveDescription =>
+      '一次還原設定、特色功能和帳號，支援 PiliPlus / ExPiliPlus 匯出的 ZIP 檔案';
+
+  @override
+  String get onboardingImportHelpArchivePath =>
+      '我的 > 設定 > 關於 > 匯入/匯出全部資料 > 匯出為壓縮檔';
+
+  @override
+  String get onboardingArchiveSettingsImported => '已從壓縮檔還原設定';
+
+  @override
+  String get onboardingArchiveAccountsImported => '已合併壓縮檔中的帳號';
+
+  @override
+  String get archiveAccountPrivacy => '備份包含帳號登入憑證，請妥善保管壓縮檔。';
+
+  @override
+  String get archiveImportFailed => '壓縮檔匯入失敗，請確認檔案有效後再試。';
+
+  @override
+  String get archiveAppearanceRefreshFailed => '設定已還原，部分外觀需要重新啟動應用程式才能套用。';
+
+  @override
+  String get settingsReplyUsernameFilter => '依使用者名稱封鎖評論';
+
+  @override
+  String get settingsReplyUsernameFilterDescription => '使用者名稱包含任一封鎖詞時隱藏其評論';
+
+  @override
+  String get settingsReplyUsernameFilterList => '使用者名稱封鎖詞';
+
+  @override
+  String get settingsReplyUsernameFilterHelp => '使用 | 分隔多個封鎖詞，忽略大小寫。例如 123|測試';
+
+  @override
+  String get settingsReplyUidLengthLimit => '依 UID 長度封鎖評論';
+
+  @override
+  String settingsReplyUidLengthLimitEnabled(int length) {
+    return '隱藏 UID 長度大於 $length 位的使用者評論';
+  }
+
+  @override
+  String get settingsReplyUidLengthLimitHelp => '隱藏 UID 位數大於設定值的使用者評論，設為 0 時關閉';
+
+  @override
+  String get settingsReplyUidLengthLimitInvalid => '請輸入非負整數';
 }

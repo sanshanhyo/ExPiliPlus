@@ -4,6 +4,7 @@ import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
 import 'package:ex_piliplus/models/common/theme/theme_color_type.dart';
 import 'package:ex_piliplus/pages/dynamic_banned_up_list/view.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
+import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/setting/pages/comment_plus_one_uploader_list.dart';
 import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
@@ -55,10 +56,8 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       getTitle: () => l10n.settingsCommentPlusOneMode,
       getSubtitle: () => l10n.settingsCurrentValue(
         switch (Pref.commentPlusOneMode) {
-          CommentPlusOneMode.disabled =>
-            l10n.settingsCommentPlusOneModeOff,
-          CommentPlusOneMode.allVideos =>
-            l10n.settingsCommentPlusOneModeAll,
+          CommentPlusOneMode.disabled => l10n.settingsCommentPlusOneModeOff,
+          CommentPlusOneMode.allVideos => l10n.settingsCommentPlusOneModeAll,
           CommentPlusOneMode.selectedUploaders =>
             l10n.settingsCommentPlusOneModeSelectedUploaders,
         },
@@ -104,6 +103,7 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
         )?.whenComplete(setState);
       },
     ),
+    ...commentAuthorFilterSettings(context),
     SwitchModel(
       getTitle: () => l10n.settingsEnableGifRecord,
       leading: const Icon(Icons.gif_box_outlined),

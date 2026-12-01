@@ -1,5 +1,6 @@
 import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
+import 'package:ex_piliplus/models/user/danmaku_rule.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 
 abstract final class SettingsBackup {
@@ -14,6 +15,9 @@ abstract final class SettingsBackup {
     SettingBoxKey.autoLikeOpenedVideo,
     SettingBoxKey.showFsGifBtn,
     SettingBoxKey.commentPlusOneMode,
+    SettingBoxKey.replyUsernameFilter,
+    SettingBoxKey.replyUsernameFilterList,
+    SettingBoxKey.replyUidLengthLimit,
   };
 
   /// Keeps the custom theme color field in every new backup.
@@ -30,6 +34,9 @@ abstract final class SettingsBackup {
       ..putIfAbsent(SettingBoxKey.showRandomVideoButton, () => false)
       ..putIfAbsent(SettingBoxKey.autoLikeOpenedVideo, () => false)
       ..putIfAbsent(SettingBoxKey.showFsGifBtn, () => true)
+      ..putIfAbsent(SettingBoxKey.replyUsernameFilter, () => false)
+      ..putIfAbsent(SettingBoxKey.replyUsernameFilterList, () => '')
+      ..putIfAbsent(SettingBoxKey.replyUidLengthLimit, () => 0)
       ..putIfAbsent(
         SettingBoxKey.commentPlusOneMode,
         () => CommentPlusOneMode.disabled.index,
@@ -54,6 +61,13 @@ abstract final class SettingsBackup {
       LocalCacheKey.commentPlusOneUpMids: _intList(
         localCache[LocalCacheKey.commentPlusOneUpMids],
       ),
+      if (localCache[LocalCacheKey.danmakuFilterRules]
+          case final RuleFilter rule)
+        LocalCacheKey.danmakuFilterRules: {
+          'text': rule.dmFilterString,
+          'regex': rule.dmRegExp.map((item) => item.pattern).toList(),
+          'uid': rule.dmUid.toList()..sort(),
+        },
     };
   }
 
@@ -75,10 +89,9 @@ abstract final class SettingsBackup {
       }
     }
     if (result.containsKey(SettingBoxKey.commentPlusOneMode)) {
-      result[SettingBoxKey.commentPlusOneMode] =
-          CommentPlusOneMode.fromStorage(
-            result[SettingBoxKey.commentPlusOneMode],
-          ).index;
+      result[SettingBoxKey.commentPlusOneMode] = CommentPlusOneMode.fromStorage(
+        result[SettingBoxKey.commentPlusOneMode],
+      ).index;
     }
     result[SettingBoxKey.appLanguage] = AppLanguage.fromStorage(
       result[SettingBoxKey.appLanguage],
@@ -111,6 +124,10 @@ abstract final class SettingsBackup {
   ) {
     final exPiliPlus = _stringKeyed(source);
     return {
+      if (exPiliPlus.containsKey(LocalCacheKey.danmakuFilterRules))
+        LocalCacheKey.danmakuFilterRules: _ruleFilter(
+          exPiliPlus[LocalCacheKey.danmakuFilterRules],
+        ),
       LocalCacheKey.dynamicBannedMids: _intList(
         exPiliPlus[LocalCacheKey.dynamicBannedMids],
       ).toSet(),
@@ -121,6 +138,20 @@ abstract final class SettingsBackup {
         exPiliPlus[LocalCacheKey.commentPlusOneUpMids],
       ).toSet(),
     };
+  }
+
+  static RuleFilter _ruleFilter(Object? source) {
+    if (source is! Map) {
+      throw const FormatException('Invalid danmaku filter rules');
+    }
+    final text = List<String>.from(source['text'] as List);
+    final regex = List<String>.from(source['regex'] as List);
+    final uid = List<String>.from(source['uid'] as List);
+    return RuleFilter(
+      text,
+      regex.map((pattern) => RegExp(pattern, caseSensitive: false)).toList(),
+      uid.toSet(),
+    );
   }
 
   static List<int> _intList(Object? source) {

@@ -167,7 +167,7 @@
   "onboardingWelcomeAppearance": "整理外观偏好",
   "onboardingWelcomeAccount": "登录或导入本地账号备份",
   "onboardingImportTitle": "导入",
-  "onboardingImportSubtitle": "从 PiliPlus / ExPiliPlus 的本地文件或 WebDAV 备份迁移设置，也可以全新开始。",
+  "onboardingImportSubtitle": "从 PiliPlus / ExPiliPlus 的压缩包、设置 JSON 或 WebDAV 备份迁移，也可以全新开始。",
   "onboardingImportLocal": "从本地文件导入",
   "onboardingImportLocalDescription": "选择导出的设置 JSON 文件",
   "onboardingImportHelp": "查看导出方法",
@@ -175,7 +175,7 @@
   "onboardingImportHelpIntro": "在 PiliPlus 中，按要迁移的内容打开对应入口：",
   "onboardingImportHelpSettingsPath": "我的 > 设置 > 关于 > 导入/导出设置",
   "onboardingImportHelpLoginPath": "我的 > 设置 > 关于 > 导入/导出登录信息",
-  "onboardingImportHelpExportHint": "进入对应页面后，选择“导出文件至本地”。导出完成后返回 ExPiliPlus，选择生成的 JSON 文件。",
+  "onboardingImportHelpExportHint": "压缩包可同时迁移设置和账号，包含登录凭据，请妥善保管。单独导出的设置或登录信息 JSON 仍可从对应入口导入。",
   "onboardingImportWebDav": "从 WebDAV 导入",
   "onboardingImportWebDavDescription": "使用 WebDAV 备份中的设置文件",
   "onboardingStartFresh": "全新开始",
@@ -4198,7 +4198,7 @@
   },
   "exportToArchive": "导出到压缩包",
   "importAllDataConfirm": "导入所有数据？",
-  "importAllDataWarning": "将用压缩包内的设置、账号信息、历史评论、搜索记录、黑名单、自定义字体覆盖当前数据，此操作不可撤销。",
+  "importAllDataWarning": "压缩包中包含的设置、搜索记录和黑名单将覆盖当前内容，账号和历史评论将合并，自定义字体也会恢复。请确认备份来源可信后继续。",
   "importArchivePartialSuccess": "导入成功，但有以下问题\n{details}",
   "@importArchivePartialSuccess": {
     "placeholders": {
@@ -4266,6 +4266,29 @@
     "placeholders": {
       "number": {
         "type": "String"
+      }
+    }
+  },
+  "onboardingImportArchive": "从备份压缩包导入",
+  "onboardingImportArchiveDescription": "一次恢复设置、特色功能和账号，支持 PiliPlus / ExPiliPlus 导出的 ZIP 文件",
+  "onboardingImportHelpArchivePath": "我的 > 设置 > 关于 > 导入/导出全部数据 > 导出为压缩包",
+  "onboardingArchiveSettingsImported": "已从压缩包恢复设置",
+  "onboardingArchiveAccountsImported": "已合并压缩包中的账号",
+  "archiveAccountPrivacy": "备份包含账号登录凭据，请妥善保管压缩包。",
+  "archiveImportFailed": "压缩包导入失败，请确认文件有效后重试。",
+  "archiveAppearanceRefreshFailed": "设置已恢复，部分外观未能立即应用，请重启应用。",
+  "settingsReplyUsernameFilter": "按用户名屏蔽评论",
+  "settingsReplyUsernameFilterDescription": "用户名包含任一屏蔽词时隐藏其评论",
+  "settingsReplyUsernameFilterList": "用户名屏蔽词",
+  "settingsReplyUsernameFilterHelp": "使用 | 分隔多个屏蔽词，忽略大小写。例如 123|测试",
+  "settingsReplyUidLengthLimit": "按 UID 长度屏蔽评论",
+  "settingsReplyUidLengthLimitEnabled": "隐藏 UID 长度大于 {length} 位的用户评论",
+  "settingsReplyUidLengthLimitHelp": "隐藏 UID 位数大于设定值的用户评论，设为 0 时关闭",
+  "settingsReplyUidLengthLimitInvalid": "请输入非负整数",
+  "@settingsReplyUidLengthLimitEnabled": {
+    "placeholders": {
+      "length": {
+        "type": "int"
       }
     }
   }

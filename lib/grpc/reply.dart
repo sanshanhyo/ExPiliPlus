@@ -18,6 +18,42 @@ abstract final class ReplyGrpc {
     caseSensitive: false,
   );
   static bool enableFilter = replyRegExp.pattern.isNotEmpty;
+  static bool replyUsernameFilter = Pref.replyUsernameFilter;
+  static String _replyUsernameFilterList = Pref.replyUsernameFilterList;
+  static List<String> _replyUsernameFilterTerms = _usernameTerms(
+    _replyUsernameFilterList,
+  );
+  static int replyUidLengthLimit = Pref.replyUidLengthLimit;
+
+  static String get replyUsernameFilterList => _replyUsernameFilterList;
+
+  static set replyUsernameFilterList(String value) {
+    _replyUsernameFilterList = value;
+    _replyUsernameFilterTerms = _usernameTerms(value);
+  }
+
+  static List<String> _usernameTerms(String value) => value
+      .split('|')
+      .map((term) => term.trim().toLowerCase())
+      .where((term) => term.isNotEmpty)
+      .toList(growable: false);
+
+  static bool needRemoveAuthorGrpc(ReplyInfo reply) {
+    if (replyUsernameFilter && _replyUsernameFilterTerms.isNotEmpty) {
+      final name = reply.member.name.isNotEmpty
+          ? reply.member.name
+          : reply.memberV2.basic.name;
+      if (_replyUsernameFilterTerms.any(name.toLowerCase().contains)) {
+        return true;
+      }
+    }
+
+    if (replyUidLengthLimit <= 0) return false;
+    var mid = reply.mid;
+    if (mid <= Int64.ZERO) mid = reply.member.mid;
+    if (mid <= Int64.ZERO) mid = reply.memberV2.basic.mid;
+    return mid > Int64.ZERO && mid.toString().length > replyUidLengthLimit;
+  }
 
   // static Future replyInfo({required int rpid}) {
   //   return _request(
@@ -99,6 +135,7 @@ abstract final class ReplyGrpc {
 
   static bool needRemoveGrpc(ReplyInfo reply) {
     return GlobalData().blackMids.contains(reply.mid.toInt()) ||
+        needRemoveAuthorGrpc(reply) ||
         _blockReplyAtCount(reply) ||
         _blockAtOnlyReply(reply) ||
         (antiGoodsReply && _needRemoveGoodGrpc(reply)) ||

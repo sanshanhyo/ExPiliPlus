@@ -13,48 +13,104 @@ import 'package:hive_ce/hive.dart';
 
 void main() {
   group('SettingsBackup', () {
-    test('comment +1 mode and uploader allow-list round-trip independently', () {
-      final exported = SettingsBackup.prepareExPiliPlusForExport(
-        {
-          SettingBoxKey.commentPlusOneMode:
-              CommentPlusOneMode.selectedUploaders.index,
-        },
-        {
-          LocalCacheKey.blackMids: <int>{999},
-          LocalCacheKey.dynamicBannedMids: <int>{888},
-          LocalCacheKey.commentPlusOneUpMids: <int>{1002, 1001, 1002},
-        },
-      );
+    test(
+      'comment author filters round-trip through the ExPiliplus section',
+      () {
+        const usernameKeywords = '4|test.user|测试';
+        final exported = SettingsBackup.prepareExPiliPlusForExport(
+          {
+            SettingBoxKey.replyUsernameFilter: true,
+            SettingBoxKey.replyUsernameFilterList: usernameKeywords,
+            SettingBoxKey.replyUidLengthLimit: 12,
+          },
+          const {},
+        );
 
-      expect(
-        exported[SettingBoxKey.commentPlusOneMode],
-        CommentPlusOneMode.selectedUploaders.index,
-      );
-      expect(exported[LocalCacheKey.commentPlusOneUpMids], [1001, 1002]);
-      expect(exported[LocalCacheKey.dynamicBannedMids], [888]);
-      expect(exported.containsKey(LocalCacheKey.blackMids), isFalse);
+        expect(exported[SettingBoxKey.replyUsernameFilter], isTrue);
+        expect(
+          exported[SettingBoxKey.replyUsernameFilterList],
+          usernameKeywords,
+        );
+        expect(exported[SettingBoxKey.replyUidLengthLimit], 12);
+        expect(() => jsonEncode(exported), returnsNormally);
 
-      final importedSetting = SettingsBackup.prepareForImport(
+        final imported = SettingsBackup.prepareForImport(
+          {
+            SettingBoxKey.replyUsernameFilter: false,
+            SettingBoxKey.replyUsernameFilterList: 'older filter',
+            SettingBoxKey.replyUidLengthLimit: 0,
+          },
+          exPiliPlus: exported,
+        );
+        expect(imported[SettingBoxKey.replyUsernameFilter], isTrue);
+        expect(
+          imported[SettingBoxKey.replyUsernameFilterList],
+          usernameKeywords,
+        );
+        expect(imported[SettingBoxKey.replyUidLengthLimit], 12);
+      },
+    );
+
+    test('exports disabled defaults for unused comment author filters', () {
+      final setting = SettingsBackup.prepareForExport(const {});
+      final exPiliPlus = SettingsBackup.prepareExPiliPlusForExport(
         const {},
-        exPiliPlus: exported,
+        const {},
       );
-      final importedCache = SettingsBackup.prepareExPiliPlusLocalCacheForImport(
-        exported,
-      );
-      expect(
-        CommentPlusOneMode.fromStorage(
-          importedSetting[SettingBoxKey.commentPlusOneMode],
-        ),
-        CommentPlusOneMode.selectedUploaders,
-      );
-      expect(importedCache[LocalCacheKey.commentPlusOneUpMids], {1001, 1002});
-      expect(
-        SettingsBackup.prepareExPiliPlusLocalCacheForImport(const {})[
-          LocalCacheKey.commentPlusOneUpMids
-        ],
-        isEmpty,
-      );
+
+      for (final exported in [setting, exPiliPlus]) {
+        expect(exported[SettingBoxKey.replyUsernameFilter], isFalse);
+        expect(exported[SettingBoxKey.replyUsernameFilterList], isEmpty);
+        expect(exported[SettingBoxKey.replyUidLengthLimit], 0);
+      }
     });
+
+    test(
+      'comment +1 mode and uploader allow-list round-trip independently',
+      () {
+        final exported = SettingsBackup.prepareExPiliPlusForExport(
+          {
+            SettingBoxKey.commentPlusOneMode:
+                CommentPlusOneMode.selectedUploaders.index,
+          },
+          {
+            LocalCacheKey.blackMids: <int>{999},
+            LocalCacheKey.dynamicBannedMids: <int>{888},
+            LocalCacheKey.commentPlusOneUpMids: <int>{1002, 1001, 1002},
+          },
+        );
+
+        expect(
+          exported[SettingBoxKey.commentPlusOneMode],
+          CommentPlusOneMode.selectedUploaders.index,
+        );
+        expect(exported[LocalCacheKey.commentPlusOneUpMids], [1001, 1002]);
+        expect(exported[LocalCacheKey.dynamicBannedMids], [888]);
+        expect(exported.containsKey(LocalCacheKey.blackMids), isFalse);
+
+        final importedSetting = SettingsBackup.prepareForImport(
+          const {},
+          exPiliPlus: exported,
+        );
+        final importedCache =
+            SettingsBackup.prepareExPiliPlusLocalCacheForImport(
+              exported,
+            );
+        expect(
+          CommentPlusOneMode.fromStorage(
+            importedSetting[SettingBoxKey.commentPlusOneMode],
+          ),
+          CommentPlusOneMode.selectedUploaders,
+        );
+        expect(importedCache[LocalCacheKey.commentPlusOneUpMids], {1001, 1002});
+        expect(
+          SettingsBackup.prepareExPiliPlusLocalCacheForImport(
+            const {},
+          )[LocalCacheKey.commentPlusOneUpMids],
+          isEmpty,
+        );
+      },
+    );
 
     test('exports all ExPiliplus settings and dynamic block data', () {
       final result = SettingsBackup.prepareExPiliPlusForExport(
@@ -223,68 +279,71 @@ void main() {
     );
   });
 
-  test('separate uploader allow-lists survive reopening local storage', () async {
-    final tempDir = Directory.systemTemp.createTempSync(
-      'dynamic-author-filter-test-',
-    );
-    Hive.init(tempDir.path);
-    if (!Hive.isAdapterRegistered(11)) {
-      Hive.registerAdapter(SetIntAdapter());
-    }
-    var localCache = await Hive.openBox<dynamic>('localCache');
-    final setting = await Hive.openBox<dynamic>('setting');
-    GStorage.localCache = localCache;
-    GStorage.setting = setting;
+  test(
+    'separate uploader allow-lists survive reopening local storage',
+    () async {
+      final tempDir = Directory.systemTemp.createTempSync(
+        'dynamic-author-filter-test-',
+      );
+      Hive.init(tempDir.path);
+      if (!Hive.isAdapterRegistered(11)) {
+        Hive.registerAdapter(SetIntAdapter());
+      }
+      var localCache = await Hive.openBox<dynamic>('localCache');
+      final setting = await Hive.openBox<dynamic>('setting');
+      GStorage.localCache = localCache;
+      GStorage.setting = setting;
 
-    try {
-      expect(Pref.enablePermanentDynamicBlock, isFalse);
-      expect(Pref.commentPlusOneMode, CommentPlusOneMode.disabled);
-      await localCache.put(LocalCacheKey.blackMids, <int>{9999});
-      await Pref.setCommentPlusOneMode(CommentPlusOneMode.selectedUploaders);
-      await Pref.setCommentPlusOneUpMids({3003});
+      try {
+        expect(Pref.enablePermanentDynamicBlock, isFalse);
+        expect(Pref.commentPlusOneMode, CommentPlusOneMode.disabled);
+        await localCache.put(LocalCacheKey.blackMids, <int>{9999});
+        await Pref.setCommentPlusOneMode(CommentPlusOneMode.selectedUploaders);
+        await Pref.setCommentPlusOneUpMids({3003});
 
-      await Pref.setDynamicAuthorPermanentlyBlocked(
-        1001,
-        true,
-        name: 'First uploader',
-      );
-      await Pref.setDynamicAuthorPermanentlyBlocked(
-        1002,
-        true,
-        name: 'Second uploader',
-        face: 'https://example.com/avatar.jpg',
-      );
-      await Pref.setDynamicAuthorPermanentlyBlocked(1001, false);
+        await Pref.setDynamicAuthorPermanentlyBlocked(
+          1001,
+          true,
+          name: 'First uploader',
+        );
+        await Pref.setDynamicAuthorPermanentlyBlocked(
+          1002,
+          true,
+          name: 'Second uploader',
+          face: 'https://example.com/avatar.jpg',
+        );
+        await Pref.setDynamicAuthorPermanentlyBlocked(1001, false);
 
-      expect(Pref.dynamicBannedMids, {1002});
-      expect(Pref.dynamicBannedUps.single.name, 'Second uploader');
-      expect(
-        Pref.dynamicBannedUps.single.face,
-        'https://example.com/avatar.jpg',
-      );
+        expect(Pref.dynamicBannedMids, {1002});
+        expect(Pref.dynamicBannedUps.single.name, 'Second uploader');
+        expect(
+          Pref.dynamicBannedUps.single.face,
+          'https://example.com/avatar.jpg',
+        );
 
-      await localCache.close();
-      localCache = await Hive.openBox<dynamic>('localCache');
+        await localCache.close();
+        localCache = await Hive.openBox<dynamic>('localCache');
 
-      expect(
-        Set<int>.from(localCache.get(LocalCacheKey.dynamicBannedMids) as Set),
-        {1002},
-      );
-      expect(
-        (localCache.get(LocalCacheKey.dynamicBannedUpList) as List).single,
-        containsPair('name', 'Second uploader'),
-      );
-      expect(localCache.get(LocalCacheKey.commentPlusOneUpMids), {3003});
-      expect(localCache.get(LocalCacheKey.dynamicBannedMids), {1002});
-      expect(localCache.get(LocalCacheKey.blackMids), {9999});
-      expect(
-        setting.get(SettingBoxKey.commentPlusOneMode),
-        CommentPlusOneMode.selectedUploaders.index,
-      );
-    } finally {
-      await localCache.close();
-      await setting.close();
-      await tempDir.delete(recursive: true);
-    }
-  });
+        expect(
+          Set<int>.from(localCache.get(LocalCacheKey.dynamicBannedMids) as Set),
+          {1002},
+        );
+        expect(
+          (localCache.get(LocalCacheKey.dynamicBannedUpList) as List).single,
+          containsPair('name', 'Second uploader'),
+        );
+        expect(localCache.get(LocalCacheKey.commentPlusOneUpMids), {3003});
+        expect(localCache.get(LocalCacheKey.dynamicBannedMids), {1002});
+        expect(localCache.get(LocalCacheKey.blackMids), {9999});
+        expect(
+          setting.get(SettingBoxKey.commentPlusOneMode),
+          CommentPlusOneMode.selectedUploaders.index,
+        );
+      } finally {
+        await localCache.close();
+        await setting.close();
+        await tempDir.delete(recursive: true);
+      }
+    },
+  );
 }
