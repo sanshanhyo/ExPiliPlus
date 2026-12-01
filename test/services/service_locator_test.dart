@@ -2,6 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
+// Exercise the mobile method-channel backend on Linux test hosts too.
+// ignore: depend_on_referenced_packages
+import 'package:audio_service_platform_interface/audio_service_platform_interface.dart';
+// ignore: depend_on_referenced_packages
+import 'package:audio_service_platform_interface/method_channel_audio_service.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:ex_piliplus/services/service_locator.dart';
 import 'package:ex_piliplus/utils/storage.dart';
@@ -46,25 +51,45 @@ void main() {
     );
     const sessionChannel = MethodChannel('com.ryanheise.audio_session');
     final mediaConnection = Completer<void>();
+    final configureRequested = Completer<void>();
+    final sessionConfigured = Completer<void>();
+    final mediaItemReplayed = Completer<void>();
+    final playbackStateReplayed = Completer<void>();
     final messages = <MethodCall>[];
     var configureCalls = 0;
+    final previousPlatform = AudioServicePlatform.instance;
+    AudioServicePlatform.instance = MethodChannelAudioService();
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(clientChannel, (call) async {
       if (call.method == 'configure') {
         configureCalls++;
+        if (!configureRequested.isCompleted) configureRequested.complete();
         await mediaConnection.future;
       }
       return null;
     });
     messenger.setMockMethodCallHandler(handlerChannel, (call) async {
       messages.add(call);
+      if (call.method == 'setMediaItem' && !mediaItemReplayed.isCompleted) {
+        mediaItemReplayed.complete();
+      }
+      if (call.method == 'setState' && !playbackStateReplayed.isCompleted) {
+        playbackStateReplayed.complete();
+      }
       return null;
     });
-    messenger.setMockMethodCallHandler(sessionChannel, (_) async => null);
+    messenger.setMockMethodCallHandler(sessionChannel, (call) async {
+      if (call.method == 'setConfiguration' && !sessionConfigured.isCompleted) {
+        sessionConfigured.complete();
+      }
+      return null;
+    });
     addTearDown(() {
+      if (!mediaConnection.isCompleted) mediaConnection.complete();
       messenger.setMockMethodCallHandler(clientChannel, null);
       messenger.setMockMethodCallHandler(handlerChannel, null);
       messenger.setMockMethodCallHandler(sessionChannel, null);
+      AudioServicePlatform.instance = previousPlatform;
     });
 
     setupServiceLocator();
@@ -91,6 +116,13 @@ void main() {
       ),
     );
     await tester.pump();
+    await tester.runAsync(
+      () => Future.wait([
+        configureRequested.future,
+        sessionConfigured.future,
+      ]).timeout(const Duration(seconds: 5)),
+    );
+    await tester.pump();
 
     expect(find.text('App is usable'), findsOneWidget);
     expect(mediaConnection.isCompleted, isFalse);
@@ -101,7 +133,12 @@ void main() {
 
     mediaConnection.complete();
     await tester.pump();
-    await tester.pump();
+    await tester.runAsync(
+      () => Future.wait([
+        mediaItemReplayed.future,
+        playbackStateReplayed.future,
+      ]).timeout(const Duration(seconds: 5)),
+    );
 
     expect(configureCalls, 1);
     expect(
