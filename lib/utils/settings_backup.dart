@@ -6,6 +6,7 @@ import 'package:ex_piliplus/utils/storage_key.dart';
 abstract final class SettingsBackup {
   static const int defaultThemeColorIndex = 0;
   static const String exPiliPlusSection = 'ExPiliplus';
+  static const _legacyReplyUsernameFilterKey = 'replyUsernameFilter';
 
   static const _exPiliPlusSettingKeys = {
     SettingBoxKey.appLanguage,
@@ -15,7 +16,6 @@ abstract final class SettingsBackup {
     SettingBoxKey.autoLikeOpenedVideo,
     SettingBoxKey.showFsGifBtn,
     SettingBoxKey.commentPlusOneMode,
-    SettingBoxKey.replyUsernameFilter,
     SettingBoxKey.replyUsernameFilterList,
     SettingBoxKey.replyUidLengthLimit,
   };
@@ -25,6 +25,7 @@ abstract final class SettingsBackup {
   /// `null` means that the user is using dynamic color or a PiliPlus preset.
   static Map<String, dynamic> prepareForExport(Map<dynamic, dynamic> source) {
     final result = _stringKeyed(source)
+      ..remove(_legacyReplyUsernameFilterKey)
       ..putIfAbsent(
         SettingBoxKey.appLanguage,
         () => AppLanguage.simplifiedChinese.storageValue,
@@ -34,7 +35,6 @@ abstract final class SettingsBackup {
       ..putIfAbsent(SettingBoxKey.showRandomVideoButton, () => false)
       ..putIfAbsent(SettingBoxKey.autoLikeOpenedVideo, () => false)
       ..putIfAbsent(SettingBoxKey.showFsGifBtn, () => true)
-      ..putIfAbsent(SettingBoxKey.replyUsernameFilter, () => false)
       ..putIfAbsent(SettingBoxKey.replyUsernameFilterList, () => '')
       ..putIfAbsent(SettingBoxKey.replyUidLengthLimit, () => 0)
       ..putIfAbsent(
@@ -79,7 +79,7 @@ abstract final class SettingsBackup {
     Map<dynamic, dynamic> source, {
     Map<dynamic, dynamic>? exPiliPlus,
   }) {
-    final result = _stringKeyed(source);
+    final result = _stringKeyed(source)..remove(_legacyReplyUsernameFilterKey);
     if (exPiliPlus != null) {
       final exPiliPlusSetting = _stringKeyed(exPiliPlus);
       for (final key in _exPiliPlusSettingKeys) {

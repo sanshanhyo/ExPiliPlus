@@ -8172,18 +8172,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Settings were restored, but some appearance changes need an app restart.';
 
   @override
-  String get settingsReplyUsernameFilter => 'Block comments by username';
-
-  @override
-  String get settingsReplyUsernameFilterDescription =>
-      'Hide comments when the username contains a blocked term';
-
-  @override
   String get settingsReplyUsernameFilterList => 'Blocked username terms';
 
   @override
   String get settingsReplyUsernameFilterHelp =>
-      'Separate terms with |. Matching ignores case. For example 123|test';
+      'Separate terms with |. Matching ignores case. Saving automatically hides comments when the username contains any term. Clear all terms to disable.';
 
   @override
   String get settingsReplyUidLengthLimit => 'Block comments by UID length';

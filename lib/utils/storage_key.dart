@@ -95,7 +95,6 @@ abstract final class SettingBoxKey {
       cdnSpeedTest = 'cdnSpeedTest',
       horizontalPreview = 'horizontalPreview',
       banWordForReply = 'banWordForReply',
-      replyUsernameFilter = 'replyUsernameFilter',
       replyUsernameFilterList = 'replyUsernameFilterList',
       replyUidLengthLimit = 'replyUidLengthLimit',
       banWordForZone = 'banWordForZone',

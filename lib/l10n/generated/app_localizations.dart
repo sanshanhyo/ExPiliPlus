@@ -14255,18 +14255,6 @@ abstract class AppLocalizations {
   /// **'设置已恢复，部分外观未能立即应用，请重启应用。'**
   String get archiveAppearanceRefreshFailed;
 
-  /// No description provided for @settingsReplyUsernameFilter.
-  ///
-  /// In zh, this message translates to:
-  /// **'按用户名屏蔽评论'**
-  String get settingsReplyUsernameFilter;
-
-  /// No description provided for @settingsReplyUsernameFilterDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'用户名包含任一屏蔽词时隐藏其评论'**
-  String get settingsReplyUsernameFilterDescription;
-
   /// No description provided for @settingsReplyUsernameFilterList.
   ///
   /// In zh, this message translates to:
@@ -14276,7 +14264,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsReplyUsernameFilterHelp.
   ///
   /// In zh, this message translates to:
-  /// **'使用 | 分隔多个屏蔽词，忽略大小写。例如 123|测试'**
+  /// **'使用 | 分隔多个屏蔽词，忽略大小写。保存后自动隐藏用户名含任一屏蔽词的评论，清空后关闭。'**
   String get settingsReplyUsernameFilterHelp;
 
   /// No description provided for @settingsReplyUidLengthLimit.

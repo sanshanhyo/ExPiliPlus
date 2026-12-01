@@ -7893,16 +7893,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archiveAppearanceRefreshFailed => '设置已恢复，部分外观未能立即应用，请重启应用。';
 
   @override
-  String get settingsReplyUsernameFilter => '按用户名屏蔽评论';
-
-  @override
-  String get settingsReplyUsernameFilterDescription => '用户名包含任一屏蔽词时隐藏其评论';
-
-  @override
   String get settingsReplyUsernameFilterList => '用户名屏蔽词';
 
   @override
-  String get settingsReplyUsernameFilterHelp => '使用 | 分隔多个屏蔽词，忽略大小写。例如 123|测试';
+  String get settingsReplyUsernameFilterHelp =>
+      '使用 | 分隔多个屏蔽词，忽略大小写。保存后自动隐藏用户名含任一屏蔽词的评论，清空后关闭。';
 
   @override
   String get settingsReplyUidLengthLimit => '按 UID 长度屏蔽评论';
@@ -15809,16 +15804,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get archiveAppearanceRefreshFailed => '設定已還原，部分外觀需要重新啟動應用程式才能套用。';
 
   @override
-  String get settingsReplyUsernameFilter => '依使用者名稱封鎖評論';
-
-  @override
-  String get settingsReplyUsernameFilterDescription => '使用者名稱包含任一封鎖詞時隱藏其評論';
-
-  @override
   String get settingsReplyUsernameFilterList => '使用者名稱封鎖詞';
 
   @override
-  String get settingsReplyUsernameFilterHelp => '使用 | 分隔多個封鎖詞，忽略大小寫。例如 123|測試';
+  String get settingsReplyUsernameFilterHelp =>
+      '使用 | 分隔多個封鎖詞，忽略大小寫。儲存後自動隱藏使用者名稱含任一封鎖詞的評論，清空後關閉。';
 
   @override
   String get settingsReplyUidLengthLimit => '依 UID 長度封鎖評論';

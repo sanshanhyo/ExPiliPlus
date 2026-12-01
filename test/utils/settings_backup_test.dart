@@ -19,14 +19,12 @@ void main() {
         const usernameKeywords = '4|test.user|测试';
         final exported = SettingsBackup.prepareExPiliPlusForExport(
           {
-            SettingBoxKey.replyUsernameFilter: true,
             SettingBoxKey.replyUsernameFilterList: usernameKeywords,
             SettingBoxKey.replyUidLengthLimit: 12,
           },
           const {},
         );
 
-        expect(exported[SettingBoxKey.replyUsernameFilter], isTrue);
         expect(
           exported[SettingBoxKey.replyUsernameFilterList],
           usernameKeywords,
@@ -36,13 +34,11 @@ void main() {
 
         final imported = SettingsBackup.prepareForImport(
           {
-            SettingBoxKey.replyUsernameFilter: false,
             SettingBoxKey.replyUsernameFilterList: 'older filter',
             SettingBoxKey.replyUidLengthLimit: 0,
           },
           exPiliPlus: exported,
         );
-        expect(imported[SettingBoxKey.replyUsernameFilter], isTrue);
         expect(
           imported[SettingBoxKey.replyUsernameFilterList],
           usernameKeywords,
@@ -59,9 +55,53 @@ void main() {
       );
 
       for (final exported in [setting, exPiliPlus]) {
-        expect(exported[SettingBoxKey.replyUsernameFilter], isFalse);
+        expect(exported, isNot(contains('replyUsernameFilter')));
         expect(exported[SettingBoxKey.replyUsernameFilterList], isEmpty);
         expect(exported[SettingBoxKey.replyUidLengthLimit], 0);
+      }
+    });
+
+    test('omits the retired username switch from new archives', () {
+      for (final enabled in [true, false]) {
+        final source = {
+          'replyUsernameFilter': enabled,
+          SettingBoxKey.replyUsernameFilterList: '4|测试',
+          SettingBoxKey.replyUidLengthLimit: 12,
+        };
+        final setting = SettingsBackup.prepareForExport(source);
+        final exPiliPlus = SettingsBackup.prepareExPiliPlusForExport(
+          source,
+          const {},
+        );
+
+        for (final exported in [setting, exPiliPlus]) {
+          expect(exported, isNot(contains('replyUsernameFilter')));
+          expect(exported[SettingBoxKey.replyUsernameFilterList], '4|测试');
+          expect(exported[SettingBoxKey.replyUidLengthLimit], 12);
+        }
+        expect(source['replyUsernameFilter'], enabled);
+      }
+    });
+
+    test('imports older author filters while ignoring the retired switch', () {
+      for (final enabled in [true, false]) {
+        final legacy = {
+          'replyUsernameFilter': enabled,
+          SettingBoxKey.replyUsernameFilterList: '4|测试',
+          SettingBoxKey.replyUidLengthLimit: 12,
+        };
+        final setting = SettingsBackup.prepareForImport(legacy);
+        final exPiliPlus = SettingsBackup.prepareForImport(
+          const {'replyUsernameFilter': true},
+          exPiliPlus: legacy,
+        );
+
+        for (final imported in [setting, exPiliPlus]) {
+          expect(imported, isNot(contains('replyUsernameFilter')));
+          expect(imported[SettingBoxKey.replyUsernameFilterList], '4|测试');
+          expect(imported[SettingBoxKey.replyUidLengthLimit], 12);
+        }
+        expect(legacy['replyUsernameFilter'], enabled);
       }
     });
 

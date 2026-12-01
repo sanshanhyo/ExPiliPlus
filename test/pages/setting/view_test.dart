@@ -4,6 +4,7 @@ import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/pages/setting/view.dart';
 import 'package:ex_piliplus/pages/setting/common_setting.dart';
+import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/models/common/setting_type.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
@@ -40,12 +41,12 @@ void main() {
   ) async {
     await tester.runAsync(
       () => GStorage.setting.putAll({
-        SettingBoxKey.replyUsernameFilter: true,
         SettingBoxKey.replyUsernameFilterList: '4|test.user',
         SettingBoxKey.replyUidLengthLimit: 8,
       }),
     );
     late List<List<SettingsModel>> sections;
+    late List<SettingsModel> authorFilters;
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('zh'),
@@ -53,6 +54,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) {
+            authorFilters = commentAuthorFilterSettings(context);
             sections = [
               SettingType.replySetting.settings(context),
               SettingType.exPiliPlusSetting.settings(context),
@@ -64,15 +66,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(Pref.replyUsernameFilter, isTrue);
     expect(Pref.replyUsernameFilterList, '4|test.user');
     expect(Pref.replyUidLengthLimit, 8);
+    expect(authorFilters, hasLength(2));
+    expect(authorFilters, everyElement(isA<NormalModel>()));
     for (final settings in sections) {
-      final usernameSwitch = settings.whereType<SwitchModel>().singleWhere(
-        (setting) => setting.setKey == SettingBoxKey.replyUsernameFilter,
-      );
-      expect(usernameSwitch.defaultVal, isFalse);
-      expect(usernameSwitch.onChanged, isNotNull);
       expect(
         settings
             .singleWhere(
@@ -92,7 +90,6 @@ void main() {
     }
     await tester.runAsync(
       () => GStorage.setting.deleteAll([
-        SettingBoxKey.replyUsernameFilter,
         SettingBoxKey.replyUsernameFilterList,
         SettingBoxKey.replyUidLengthLimit,
       ]),

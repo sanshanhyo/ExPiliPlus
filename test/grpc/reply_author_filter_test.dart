@@ -10,6 +10,8 @@ import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:ex_piliplus/pages/video/reply_reply/tree.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
 import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,7 +47,6 @@ void main() {
   });
 
   setUp(() {
-    ReplyGrpc.replyUsernameFilter = false;
     ReplyGrpc.replyUsernameFilterList = '';
     ReplyGrpc.replyUidLengthLimit = 0;
     ReplyGrpc.enableFilter = false;
@@ -60,7 +61,6 @@ void main() {
   });
 
   test('username terms match literal substrings of the author name', () {
-    ReplyGrpc.replyUsernameFilter = true;
     ReplyGrpc.replyUsernameFilterList = ' | 4 |other|';
 
     expect(ReplyGrpc.needRemoveGrpc(_reply(name: '12345')), true);
@@ -71,7 +71,6 @@ void main() {
   });
 
   test('username punctuation has no regular expression behavior', () {
-    ReplyGrpc.replyUsernameFilter = true;
     ReplyGrpc.replyUsernameFilterList = 'a.b|[';
 
     expect(ReplyGrpc.needRemoveGrpc(_reply(name: 'user-a.b')), true);
@@ -80,20 +79,42 @@ void main() {
   });
 
   test(
-    'editing and disabling the username filter takes effect immediately',
+    'editing and clearing username terms takes effect immediately',
     () {
-      ReplyGrpc.replyUsernameFilter = true;
       ReplyGrpc.replyUsernameFilterList = '4';
       final reply = _reply(name: '12345');
       expect(ReplyGrpc.needRemoveGrpc(reply), true);
 
       ReplyGrpc.replyUsernameFilterList = '6';
       expect(ReplyGrpc.needRemoveGrpc(reply), false);
-      ReplyGrpc.replyUsernameFilterList = '4';
-      ReplyGrpc.replyUsernameFilter = false;
+      ReplyGrpc.replyUsernameFilterList = '';
+      expect(ReplyGrpc.needRemoveGrpc(reply), false);
+      ReplyGrpc.replyUsernameFilterList = ' | \n | ';
       expect(ReplyGrpc.needRemoveGrpc(reply), false);
     },
   );
+
+  test(
+    'saved terms apply even with the historical switch set to false',
+    () async {
+      await GStorage.setting.put('replyUsernameFilter', false);
+      await GStorage.setting.put(SettingBoxKey.replyUsernameFilterList, '4');
+      ReplyGrpc.replyUsernameFilterList = Pref.replyUsernameFilterList;
+
+      expect(ReplyGrpc.needRemoveGrpc(_reply(name: '12345')), true);
+      expect(Pref.replyUsernameFilterList, '4');
+    },
+  );
+
+  test('clearing username terms keeps UID filtering active', () {
+    ReplyGrpc.replyUsernameFilterList = '4';
+    ReplyGrpc.replyUidLengthLimit = 5;
+    expect(ReplyGrpc.needRemoveGrpc(_reply(name: '12345', mid: 12345)), true);
+
+    ReplyGrpc.replyUsernameFilterList = ' | \n | ';
+    expect(ReplyGrpc.needRemoveGrpc(_reply(name: '12345', mid: 12345)), false);
+    expect(ReplyGrpc.needRemoveGrpc(_reply(name: '12345', mid: 123456)), true);
+  });
 
   test('UID filtering removes only IDs strictly longer than the limit', () {
     ReplyGrpc.replyUidLengthLimit = 5;
@@ -117,7 +138,6 @@ void main() {
   });
 
   test('author fields fall back to member and memberV2 when needed', () {
-    ReplyGrpc.replyUsernameFilter = true;
     ReplyGrpc.replyUsernameFilterList = '4';
     expect(
       ReplyGrpc.needRemoveGrpc(
@@ -128,7 +148,7 @@ void main() {
       true,
     );
 
-    ReplyGrpc.replyUsernameFilter = false;
+    ReplyGrpc.replyUsernameFilterList = '';
     ReplyGrpc.replyUidLengthLimit = 4;
     expect(
       ReplyGrpc.needRemoveGrpc(ReplyInfo(member: Member(mid: Int64(12345)))),
@@ -166,7 +186,6 @@ void main() {
   testWidgets('directly rendered blocked root hides its entire comment', (
     tester,
   ) async {
-    ReplyGrpc.replyUsernameFilter = true;
     ReplyGrpc.replyUsernameFilterList = '4';
     await tester.pumpWidget(
       ReplyItemGrpc(
@@ -183,7 +202,6 @@ void main() {
   testWidgets('tree keeps descendants with an anonymous blocked placeholder', (
     tester,
   ) async {
-    ReplyGrpc.replyUsernameFilter = true;
     ReplyGrpc.replyUsernameFilterList = '4';
     final blocked = _reply(name: '12345', message: 'blocked parent body')
       ..id = Int64(2)
