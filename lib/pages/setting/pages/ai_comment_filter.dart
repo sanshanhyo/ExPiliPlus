@@ -1,0 +1,166 @@
+import 'dart:async';
+
+import 'package:ex_piliplus/pages/setting/models/model.dart';
+import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
+import 'package:ex_piliplus/services/ai_comment_filter_settings.dart';
+import 'package:ex_piliplus/services/ai_comment_scanner.dart';
+import 'package:ex_piliplus/services/ojinjinnet_nano_model.dart';
+import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
+
+NormalModel aiCommentFilterSetting(BuildContext context) => NormalModel(
+  title: context.l10n.aiCommentFilterTitle,
+  leading: const Icon(Icons.filter_alt_outlined),
+  getTrailing: (_) => const Icon(Icons.chevron_right),
+  onTap: (_, _) => Get.to<void>(() => const AiCommentFilterPage()),
+);
+
+class AiCommentFilterPage extends StatefulWidget {
+  const AiCommentFilterPage({super.key, this.model, this.hiddenCount});
+
+  final OjinjinNanoModel? model;
+  final ValueListenable<int>? hiddenCount;
+
+  @override
+  State<AiCommentFilterPage> createState() => _AiCommentFilterPageState();
+}
+
+class _AiCommentFilterPageState extends State<AiCommentFilterPage> {
+  late final OjinjinNanoModel _model =
+      widget.model ?? OjinjinNanoModel.instance;
+  late final ValueListenable<int> _hiddenCount =
+      widget.hiddenCount ?? AiCommentScanner.instance.hiddenCount;
+  late final Listenable _changes = Listenable.merge([
+    _model,
+    AiCommentFilterSettings.revision,
+    _hiddenCount,
+  ]);
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_model.refresh());
+  }
+
+  Future<void> _selectThreshold() async {
+    final selected = await showDialog<double>(
+      context: context,
+      builder: (context) => SliderDialog(
+        title: Text(context.l10n.aiCommentFilterThreshold),
+        value: AiCommentFilterSettings.threshold,
+        min: 0,
+        max: 1,
+        divisions: 100,
+        precise: 2,
+      ),
+    );
+    if (selected != null) {
+      await AiCommentFilterSettings.setThreshold(selected);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(context.l10n.aiCommentFilterTitle)),
+    body: AnimatedBuilder(
+      animation: _changes,
+      builder: (context, _) {
+        final l10n = context.l10n;
+        final canEnable = _model.isSupported && _model.isAvailable;
+        return ListView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewPaddingOf(context).bottom + 24,
+          ),
+          children: [
+            ListTile(
+              key: const ValueKey('ai-comment-model-download'),
+              leading: const Icon(Icons.download_outlined),
+              title: Text(l10n.aiCommentFilterDownload),
+              subtitle: Text(
+                !_model.isSupported
+                    ? l10n.aiCommentFilterUnsupported
+                    : _model.isAvailable
+                    ? l10n.aiCommentFilterModelReady
+                    : _model.isDownloading
+                    ? l10n.aiCommentFilterDownloading
+                    : _model.error != null &&
+                          _model.error != OjinjinNanoModelError.cancelled
+                    ? l10n.aiCommentFilterDownloadError
+                    : l10n.aiCommentFilterModelMissing,
+              ),
+              trailing: _model.isDownloading
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox.square(
+                          dimension: 24,
+                          child: CircularProgressIndicator(
+                            value: _model.progress,
+                            strokeWidth: 2,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: l10n.commonCancel,
+                          onPressed: _model.cancelDownload,
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    )
+                  : Icon(
+                      _model.isAvailable
+                          ? Icons.check_circle_outline
+                          : Icons.download_outlined,
+                    ),
+              onTap:
+                  _model.isSupported &&
+                      !_model.isAvailable &&
+                      !_model.isDownloading
+                  ? _model.download
+                  : null,
+            ),
+            SwitchListTile(
+              key: const ValueKey('ai-comment-enable'),
+              secondary: const Icon(Icons.smart_toy_outlined),
+              title: Text(l10n.aiCommentFilterEnabled),
+              value: canEnable && AiCommentFilterSettings.enabled,
+              onChanged: canEnable
+                  ? (value) => AiCommentFilterSettings.setEnabled(
+                      value,
+                      model: _model,
+                    )
+                  : null,
+            ),
+            ListTile(
+              key: const ValueKey('ai-comment-threshold'),
+              leading: const Icon(Icons.tune),
+              title: Text(l10n.aiCommentFilterThreshold),
+              subtitle: Text(l10n.aiCommentFilterThresholdDescription),
+              trailing: Text(
+                AiCommentFilterSettings.threshold.toStringAsFixed(2),
+              ),
+              onTap: _selectThreshold,
+            ),
+            SwitchListTile(
+              key: const ValueKey('ai-comment-scan-replies'),
+              secondary: const Icon(Icons.forum_outlined),
+              title: Text(l10n.aiCommentFilterScanReplies),
+              value: AiCommentFilterSettings.scanReplies,
+              onChanged: AiCommentFilterSettings.setScanReplies,
+            ),
+            ValueListenableBuilder<int>(
+              valueListenable: _hiddenCount,
+              builder: (context, count, _) => ListTile(
+                key: const ValueKey('ai-comment-hidden-count'),
+                leading: const Icon(Icons.bar_chart),
+                title: Text(l10n.aiCommentFilterStatistics),
+                subtitle: Text(l10n.aiCommentFilterHiddenCount(count)),
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}

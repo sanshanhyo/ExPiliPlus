@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
@@ -7,6 +9,7 @@ import 'package:ex_piliplus/pages/dynamics/controller.dart';
 import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/setting/pages/comment_plus_one_uploader_list.dart';
+import 'package:ex_piliplus/pages/setting/pages/ai_comment_filter.dart';
 import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
 import 'package:ex_piliplus/pages/setting/widgets/app_font_family_dialog.dart';
 import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
@@ -25,6 +28,7 @@ import 'package:get/get.dart';
 List<SettingsModel> exFeatureSettings(BuildContext context) {
   final l10n = context.l10n;
   return [
+    if (Platform.isIOS) aiCommentFilterSetting(context),
     NormalModel(
       getTitle: () => l10n.settingsAppLanguage,
       getSubtitle: () => l10n.settingsCurrentLanguage(

@@ -2891,5 +2891,30 @@
         "type": "int"
       }
     }
-  }
+  },
+  "replyNanoScoreAction": "Nano comment score",
+  "replyNanoScoreTitle": "Nano score (0–1)",
+  "replyNanoScoreFailed": "Couldn’t calculate the score. Please try again.",
+  "aiCommentFilterTitle": "Block AI comments",
+  "aiCommentFilterDownload": "Download model",
+  "aiCommentFilterModelReady": "Nano model downloaded",
+  "aiCommentFilterModelMissing": "Download to enable, about 2.1 MB",
+  "aiCommentFilterDownloading": "Downloading model",
+  "aiCommentFilterDownloadError": "Download failed. Tap to retry",
+  "aiCommentFilterUnsupported": "Currently available on iOS",
+  "aiCommentFilterEnabled": "Enable model",
+  "aiCommentFilterThreshold": "Score threshold",
+  "aiCommentFilterThresholdDescription": "Hide comments with a Nano score above this value",
+  "aiCommentFilterScanReplies": "Scan nested replies",
+  "aiCommentFilterStatistics": "Statistics",
+  "aiCommentFilterHiddenCount": "{count} comments hidden",
+  "@aiCommentFilterHiddenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiCommentFilterLoadNext": "Load next comments page",
+  "aiCommentFilterPageHidden": "Comments on this page were hidden"
 }

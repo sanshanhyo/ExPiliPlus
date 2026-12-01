@@ -23,6 +23,8 @@ mixin BaseReplyFoldMixin<R> on ReplyController<R> {
       final res = await ReplyGrpc.foldList(
         oid: oid,
         type: replyType,
+        scanAi: scanAiComments,
+        nested: aiRepliesAreNested,
         pagination: foldCard!.foldPagination,
       );
       if (isClosed) return;

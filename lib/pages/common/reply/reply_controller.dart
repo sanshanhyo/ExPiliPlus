@@ -103,6 +103,9 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
   int get oid;
   int get replyType;
 
+  bool get scanAiComments => false;
+  bool get aiRepliesAreNested => false;
+
   Int64? rootRpId;
   late final RxInt count;
 

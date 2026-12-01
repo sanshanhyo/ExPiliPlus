@@ -22,11 +22,50 @@ jobs:
     runs-on: macos-26
     permissions:
       contents: write
+    env:
+      EXPILIPLUS_ORT_IOS_SLICES: device
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      - name: Identify ONNX Runtime toolchain
+        id: ort-toolchain
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import subprocess
+
+          commands = [
+              ["xcodebuild", "-version"],
+              ["xcrun", "--sdk", "iphoneos", "--show-sdk-version"],
+              ["xcrun", "--sdk", "iphoneos", "clang", "--version"],
+              ["uname", "-m"],
+          ]
+          toolchain = "\n".join(
+              subprocess.check_output(command, text=True).strip()
+              for command in commands
+          )
+          fingerprint = hashlib.sha256(toolchain.encode()).hexdigest()
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"fingerprint={fingerprint}\n")
+          print(toolchain)
+          PY
+
+      - name: Cache reduced ONNX Runtime
+        uses: actions/cache@v6.1.0
+        with:
+          path: ios/.generated/onnxruntime
+          key: ort-ios-device-v1-${{ runner.arch }}-${{ steps.ort-toolchain.outputs.fingerprint }}-${{ hashFiles('ios/ort-reduced/**') }}
+
+      - name: Build reduced ONNX Runtime
+        run: |
+          bash ios/ort-reduced/build.sh \
+            --platform ios \
+            --slices "$EXPILIPLUS_ORT_IOS_SLICES" \
+            --output-dir "$GITHUB_WORKSPACE/ios/.generated/onnxruntime"
 
       - name: Setup flutter
         uses: subosito/flutter-action@v2
@@ -48,14 +87,13 @@ jobs:
             --build-name="${{ env.native_version }}" \
             --build-number="${{ env.version_code }}" \
             --dart-define-from-file=pili_release.json
-          rm -rf Payload
-          mkdir -p Payload
-          ditto build/ios/iphoneos/Runner.app Payload/Runner.app
-          # Keep the unsigned payload structurally valid for downstream IPA resigning tools.
-          find Payload/Runner.app/Frameworks -type d -name "*.framework" -exec codesign --force --sign - --timestamp=none --preserve-metadata=identifier,entitlements {} \;
-          codesign --force --sign - --timestamp=none --preserve-metadata=identifier,entitlements Payload/Runner.app
-          codesign --verify --deep --strict --verbose=2 Payload/Runner.app
-          ditto -c -k --sequesterRsrc --keepParent Payload ExPiliplus_ios_${{ env.version }}.ipa
+
+      - name: Package iOS IPA
+        run: |
+          python3 tool/package_ios.py \
+            --app build/ios/iphoneos/Runner.app \
+            --output "ExPiliplus_ios_${{ env.version }}.ipa" \
+            --report build/ios/ipa-packaging.json
 
       - name: Release
         if: ${{ inputs.tag != '' }}

@@ -1,0 +1,17 @@
+{
+  "version": "1.19.2",
+  "commit": "ffceed9d44f2f3efb9dd69fa75fea51163c91d91",
+  "upstream_repository": "https://github.com/microsoft/onnxruntime",
+  "source_mirror": "https://github.com/ROCm/onnxruntime.git",
+  "source_provenance": "https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.19.2",
+  "source_policy": "Fetch and verify the exact Microsoft release commit. The retained fork is transport only.",
+  "model_sha256": "7a40d136af558352492f955b992f34e7618c1e003b259c6b96253d1cda4bd12a",
+  "onnx_format": true,
+  "operator_policy": "Union of original Nano opset-17 nodes and ARM CPU optimized graph fusions; no type reduction or ORT-format conversion.",
+  "dependency_policy": "Eigen is pinned to the original dependency Git commit. Other third-party versions, download URLs and hashes remain pinned by the verified source cmake/deps.txt.",
+  "eigen": {
+    "repository": "https://gitlab.com/libeigen/eigen.git",
+    "commit": "e7248b26a1ed53fa030c5c459f7ea095dfd276ac",
+    "provenance": "Exact Git commit referenced by the unmodified ONNX Runtime 1.19.2 cmake/deps.txt. Its current GitLab ZIP checksum changed, so use the immutable Git object through --use_preinstalled_eigen."
+  }
+}

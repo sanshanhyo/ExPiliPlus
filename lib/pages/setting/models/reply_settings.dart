@@ -7,6 +7,7 @@ import 'package:ex_piliplus/grpc/reply.dart';
 import 'package:ex_piliplus/models/common/reply/reply_sort_type.dart';
 import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
+import 'package:ex_piliplus/pages/setting/pages/ai_comment_filter.dart';
 import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:ex_piliplus/utils/storage.dart';
@@ -20,6 +21,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
 
 List<SettingsModel> replySettings(BuildContext context) => [
+  if (Platform.isIOS) aiCommentFilterSetting(context),
   SwitchModel(
     title: context.l10n.settingsVideoComments,
     leading: Icon(MdiIcons.commentTextOutline),

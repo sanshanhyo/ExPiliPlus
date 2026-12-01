@@ -48,8 +48,15 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
   @override
   int replyType;
 
+  @override
+  bool get scanAiComments => replyType == 1 || replyType == 33;
+
+  @override
+  bool get aiRepliesAreNested => true;
+
   bool hasRoot = false;
   final firstFloor = Rxn<ReplyInfo>();
+  final aiRootHidden = false.obs;
 
   final index = RxnInt();
 
@@ -182,6 +189,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
           root: rpid,
           dialog: dialog!,
           offset: nextOffset,
+          scanAi: scanAiComments,
         )
       : await ReplyGrpc.detailList(
           type: replyType,
@@ -190,7 +198,11 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
           rpid: id ?? 0,
           mode: mode,
           offset: nextOffset,
+          scanAi: scanAiComments,
           removed: removedReply,
+          onAiRootHidden: (hidden) {
+            if (!isClosed) aiRootHidden.value = hidden;
+          },
         );
 
   @override

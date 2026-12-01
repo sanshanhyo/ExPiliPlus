@@ -2,11 +2,15 @@ import 'package:ex_piliplus/utils/extension/localized_server_text.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/context_ext.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/comment_plus_one_button.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/ojinjinnet_score_dialog.dart';
+import 'package:ex_piliplus/services/ojinjinnet_nano_model.dart';
+import 'package:ex_piliplus/services/ai_comment_filter_settings.dart';
 import 'package:ex_piliplus/models/common/image_type.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_request.dart';
 import 'package:ex_piliplus/common/widgets/selection_text.dart';
 import 'package:ex_piliplus/common/widgets/emote_span.dart';
 
+import 'dart:io';
 import 'dart:math';
 
 import 'package:ex_piliplus/common/assets.dart';
@@ -1343,6 +1347,23 @@ class ReplyItemGrpc extends StatelessWidget {
     return _morePanelLayout(
       context: context,
       items: [
+        if (Platform.isIOS &&
+            OjinjinNanoModel.instance.isAvailable &&
+            AiCommentFilterSettings.enabled &&
+            message.trim().isNotEmpty)
+          ListTile(
+            onTap: () {
+              final navigator = Navigator.of(context, rootNavigator: true);
+              Navigator.of(context).pop();
+              showDialog<void>(
+                context: navigator.context,
+                builder: (_) => OjinjinScoreDialog(text: message),
+              );
+            },
+            minLeadingWidth: 0,
+            leading: const Icon(Icons.analytics_outlined, size: 19),
+            title: Text(context.l10n.replyNanoScoreAction, style: style),
+          ),
         if (kDebugMode && GStorage.reply != null) ...[
           ListTile(
             onTap: () {

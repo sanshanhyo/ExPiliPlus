@@ -4291,5 +4291,30 @@
         "type": "int"
       }
     }
-  }
+  },
+  "replyNanoScoreAction": "Nano 评论评分",
+  "replyNanoScoreTitle": "Nano 分数（0–1）",
+  "replyNanoScoreFailed": "评分失败，请稍后重试。",
+  "aiCommentFilterTitle": "屏蔽 AI 评论",
+  "aiCommentFilterDownload": "下载模型",
+  "aiCommentFilterModelReady": "Nano 模型已下载",
+  "aiCommentFilterModelMissing": "下载后可启用，约 2.1 MB",
+  "aiCommentFilterDownloading": "正在下载模型",
+  "aiCommentFilterDownloadError": "下载失败，点击重试",
+  "aiCommentFilterUnsupported": "当前仅支持 iOS",
+  "aiCommentFilterEnabled": "启用模型",
+  "aiCommentFilterThreshold": "隐藏分数阈值",
+  "aiCommentFilterThresholdDescription": "Nano 分数高于此值时隐藏评论",
+  "aiCommentFilterScanReplies": "扫描楼中楼内容",
+  "aiCommentFilterStatistics": "统计",
+  "aiCommentFilterHiddenCount": "已隐藏 {count} 条评论",
+  "@aiCommentFilterHiddenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiCommentFilterLoadNext": "加载下一页评论",
+  "aiCommentFilterPageHidden": "本页评论已被屏蔽"
 }

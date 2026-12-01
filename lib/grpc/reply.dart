@@ -4,6 +4,7 @@ import 'package:ex_piliplus/grpc/bilibili/pagination.pb.dart';
 import 'package:ex_piliplus/grpc/grpc_req.dart';
 import 'package:ex_piliplus/grpc/url.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
+import 'package:ex_piliplus/services/ai_comment_scanner.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
 
@@ -148,6 +149,7 @@ abstract final class ReplyGrpc {
     Int64? rpid,
     required Mode mode,
     required String? offset,
+    bool scanAi = false,
     // Int64? cursorNext,
   }) async {
     final res = await GrpcReq.request(
@@ -195,9 +197,11 @@ abstract final class ReplyGrpc {
             rpid: rpid,
             mode: mode,
             offset: offset,
+            scanAi: scanAi,
           );
         }
       }
+      if (scanAi) await AiCommentScanner.instance.filterMain(response);
     }
     return res;
   }
@@ -210,6 +214,8 @@ abstract final class ReplyGrpc {
     required Mode mode,
     required String? offset,
     Map<Int64, ReplyInfo>? removed,
+    bool scanAi = false,
+    void Function(bool)? onAiRootHidden,
   }) async {
     final res = await GrpcReq.request(
       GrpcUrl.detailList,
@@ -224,22 +230,31 @@ abstract final class ReplyGrpc {
       ),
       DetailListReply.fromBuffer,
     );
-    return res
-      ..dataOrNull?.root.replies.removeWhere(
-        removed == null
-            ? needRemoveGrpc
-            : (i) {
-                final flag = needRemoveGrpc(i);
-                if (flag) removed[i.id] = i;
-                return flag;
-              },
+    res.dataOrNull?.root.replies.removeWhere(
+      removed == null
+          ? needRemoveGrpc
+          : (i) {
+              final flag = needRemoveGrpc(i);
+              if (flag) removed[i.id] = i;
+              return flag;
+            },
+    );
+    if (res.dataOrNull case final response? when scanAi) {
+      final hidden = await AiCommentScanner.instance.filterDetail(
+        response.root,
+        removed: removed,
       );
+      onAiRootHidden?.call(hidden);
+    }
+    return res;
   }
 
   static Future<LoadingState<FoldListResp>> foldList({
     required int type,
     required int oid,
     required FeedPagination pagination,
+    bool scanAi = false,
+    bool nested = false,
   }) async {
     final res = await GrpcReq.request(
       GrpcUrl.foldList,
@@ -250,7 +265,14 @@ abstract final class ReplyGrpc {
       ),
       FoldListResp.fromBuffer,
     );
-    return res..dataOrNull?.replies.removeWhere(needRemoveGrpc);
+    res.dataOrNull?.replies.removeWhere(needRemoveGrpc);
+    if (res.dataOrNull case final response? when scanAi) {
+      await AiCommentScanner.instance.filterReplies(
+        response.replies,
+        nested: nested,
+      );
+    }
+    return res;
   }
 
   static Future<LoadingState<DialogListReply>> dialogList({
@@ -259,6 +281,7 @@ abstract final class ReplyGrpc {
     required int root,
     required int dialog,
     required String? offset,
+    bool scanAi = false,
   }) async {
     final res = await GrpcReq.request(
       GrpcUrl.dialogList,
@@ -271,7 +294,14 @@ abstract final class ReplyGrpc {
       ),
       DialogListReply.fromBuffer,
     );
-    return res..dataOrNull?.replies.removeWhere(needRemoveGrpc);
+    res.dataOrNull?.replies.removeWhere(needRemoveGrpc);
+    if (res.dataOrNull case final response? when scanAi) {
+      await AiCommentScanner.instance.filterReplies(
+        response.replies,
+        nested: true,
+      );
+    }
+    return res;
   }
 
   static Future<LoadingState<SearchItemReply>> searchItem({

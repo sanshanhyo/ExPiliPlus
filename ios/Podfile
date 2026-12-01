@@ -27,9 +27,19 @@ require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelpe
 
 flutter_ios_podfile_setup
 
+runtime_builder = File.join(__dir__, 'ort-reduced', 'build.sh')
+runtime_output = File.join(__dir__, '.generated', 'onnxruntime')
+runtime_slices = ENV.fetch('EXPILIPLUS_ORT_IOS_SLICES', 'all')
+unless system('bash', runtime_builder, '--platform', 'ios', '--slices', runtime_slices,
+              '--output-dir', runtime_output)
+  raise 'The reduced ONNX Runtime build failed. See the build output above.'
+end
+
 target 'Runner' do
   use_frameworks!
   use_modular_headers!
+
+  pod 'ExPiliPlusOnnxRuntime', :path => '.'
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
 end
