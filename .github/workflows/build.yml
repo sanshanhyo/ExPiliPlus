@@ -52,6 +52,7 @@ jobs:
         if: ${{ github.event_name == 'pull_request' || github.event.inputs.build_android == 'true' }}
         name: Release Android
         runs-on: ubuntu-latest
+        timeout-minutes: 60
         permissions:
             contents: write
 
@@ -70,6 +71,26 @@ jobs:
                   cache-dependency-path: |
                       android/*.gradle*
                       android/**/gradle-wrapper.properties
+
+            - name: Setup Android SDK command-line tools
+              uses: android-actions/setup-android@v3
+              with:
+                  cmdline-tools-version: '14742923'
+                  packages: 'platform-tools build-tools;36.0.0'
+                  log-accepted-android-sdk-licenses: false
+
+            - name: Check startup acceptance tools and acceleration
+              run: |
+                  command -v sdkmanager
+                  test -x "$ANDROID_HOME/build-tools/36.0.0/aapt"
+                  test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+                  test -c /dev/kvm
+                  sudo chmod a+rw /dev/kvm
+                  ls -l /dev/kvm
+                  if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+                    echo "::error::The runner cannot access the KVM device"
+                    exit 1
+                  fi
 
             - name: 安装Flutter
               uses: subosito/flutter-action@v2
@@ -126,6 +147,39 @@ jobs:
               run: |
                   flutter build apk --release --split-per-abi --android-project-arg dev=1 --dart-define-from-file=pili_release.json --pub
 
+            # Use a current Google APIs image for ARM64 native translation.
+            # The legacy API 30 bridge cannot execute this Flutter engine's
+            # ARM64 instructions even though it advertises the ABI.
+            # The script requires ARM64 in the guest ABI list and the installed
+            # package ABI, then runs the SAME arm64-only APK that Release uploads.
+            - name: Accept the release ARM64 APK startup and recovery
+              uses: reactivecircus/android-emulator-runner@v2
+              env:
+                  STARTUP_RELEASE_TAG: ${{ github.event.inputs.tag }}
+              with:
+                  api-level: 35
+                  target: google_apis
+                  arch: x86_64
+                  profile: pixel_2
+                  emulator-boot-timeout: 600
+                  emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none -memory 4096
+                  disable-animations: true
+                  script: >-
+                      python3 .github/scripts/android_startup_acceptance.py
+                      --apk build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+                      --commit "${{ github.sha }}"
+                      --aapt "$ANDROID_HOME/build-tools/36.0.0/aapt"
+                      --apksigner "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+
+            - name: Save Android startup acceptance evidence
+              if: always()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: android-arm64-startup-${{ github.run_id }}-${{ github.run_attempt }}
+                  path: build/startup-acceptance/
+                  if-no-files-found: warn
+                  retention-days: 14
+
             - name: Rename
               run: |
                   for file in build/app/outputs/flutter-apk/app-*-release.apk; do
@@ -133,6 +187,13 @@ jobs:
                     mv "$file" "ExPiliplus_android_${{ env.version }}_${abi}.apk"
                   done
               shell: bash
+
+            - name: Verify the accepted APK before publication
+              run: >-
+                  python3 .github/scripts/android_startup_acceptance.py
+                  --apk "ExPiliplus_android_${{ env.version }}_arm64-v8a.apk"
+                  --commit "${{ github.sha }}"
+                  --verify-report build/startup-acceptance/acceptance.json
 
             - name: Release
               if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '' }}
