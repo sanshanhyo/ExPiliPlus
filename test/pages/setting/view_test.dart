@@ -7,6 +7,7 @@ import 'package:ex_piliplus/pages/setting/view.dart';
 import 'package:ex_piliplus/pages/setting/common_setting.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/models/common/setting_type.dart';
+import 'package:ex_piliplus/utils/path_utils.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
@@ -24,6 +25,7 @@ void main() {
     tempDirectory = await Directory.systemTemp.createTemp(
       'expiliplus-setting-view-test-',
     );
+    appSupportDirPath = tempDirectory.path;
     Hive.init(tempDirectory.path);
     GStorage.setting = await Hive.openBox<dynamic>(
       'setting',
