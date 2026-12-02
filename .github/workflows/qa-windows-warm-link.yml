@@ -1,0 +1,73 @@
+name: QA Windows warm link for 584f012c
+on:
+  push:
+    branches: [codex/verify-windows-warm-link]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  warm-link:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: qa
+      - uses: actions/checkout@v7
+        with:
+          ref: 584f012c6c4b92912da47a0a98022dfddbaf0047
+          path: app
+      - name: Verify production source
+        shell: pwsh
+        run: |
+          $actual = git -C app rev-parse HEAD
+          if ($actual -ne '584f012c6c4b92912da47a0a98022dfddbaf0047') { throw 'Wrong app commit' }
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: app/pubspec.yaml
+          cache: true
+      - name: Apply existing production patches
+        working-directory: app
+        shell: pwsh
+        run: lib/scripts/patch.ps1 windows
+      - name: Download exact production portable build
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $runId = '46828569615'
+          $deadline = (Get-Date).AddMinutes(25)
+          do {
+            $run = gh api repos/sanshanhyo/ExPiliPlus/actions/runs/$runId | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot query package run' }
+            if ($run.head_sha -ne '584f012c6c4b92912da47a0a98022dfddbaf0047') { throw 'Wrong package source' }
+            if ($run.status -eq 'completed') { break }
+            Start-Sleep -Seconds 20
+          } while ((Get-Date) -lt $deadline)
+          if ($run.conclusion -ne 'success') { throw "Package not successful: $($run.status) $($run.conclusion)" }
+          gh run download $runId --repo sanshanhyo/ExPiliPlus --pattern 'ExPiliplus_Windows_file_x64_release' --dir portable-download
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot download portable package' }
+          $archive = @(Get-ChildItem portable-download -Recurse -Filter '*.zip')
+          if ($archive.Count -ne 1) { throw 'Expected one portable zip' }
+          Expand-Archive -LiteralPath $archive[0].FullName -DestinationPath portable
+          $exe = @(Get-ChildItem portable -Recurse -Filter expiliplus.exe)
+          if ($exe.Count -ne 1) { throw 'Expected one production executable' }
+          "WARM_LINK_EXE=$($exe[0].FullName.Replace('\','/'))" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Get-FileHash -Algorithm SHA256 $archive[0].FullName
+          Get-FileHash -Algorithm SHA256 $exe[0].FullName
+      - name: Inject QA-only test and run production runner and routing
+        working-directory: app
+        shell: pwsh
+        run: |
+          Copy-Item ../qa/.github/qa/windows_warm_link_test.dart integration_test/qa_windows_warm_link_test.dart
+          flutter test integration_test/qa_windows_warm_link_test.dart -d windows --no-pub "--dart-define=WARM_LINK_EXE=$env:WARM_LINK_EXE" 2>&1 | Tee-Object ../warm-link.log
+          if ($LASTEXITCODE -ne 0) { throw 'Warm link integration test failed' }
+          if (-not (Select-String -Path ../warm-link.log -SimpleMatch 'WARM_LINK_PASS' -Quiet)) { throw 'Missing explicit route evidence' }
+      - name: Upload QA evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-warm-link-evidence-584f012c
+          path: warm-link.log
+          if-no-files-found: ignore
