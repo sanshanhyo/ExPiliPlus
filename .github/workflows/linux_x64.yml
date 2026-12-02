@@ -197,7 +197,28 @@ jobs:
           rpmbuild --define "_topdir $RPM_BUILD_ROOT" -bb "$RPM_BUILD_ROOT/SPECS/expiliplus.spec"
 
           printf "移动生成的 RPM...\n"
-          find "$RPM_BUILD_ROOT/RPMS" -name "*.rpm" -exec mv {} "ExPiliplus_linux_${{ env.version }}_amd64.rpm" \;
+          RPM_PACKAGES=()
+          while IFS= read -r -d '' package; do
+            RPM_PACKAGES+=("$package")
+          done < <(find "$RPM_BUILD_ROOT/RPMS" -type f \
+            -name "expiliplus-${RPM_VERSION}-${RPM_RELEASE}*.x86_64.rpm" -print0)
+          if [[ "${#RPM_PACKAGES[@]}" -ne 1 ]]; then
+            printf "Expected one application RPM, found %s\n" "${#RPM_PACKAGES[@]}" >&2
+            exit 1
+          fi
+          RPM_PACKAGE="${RPM_PACKAGES[0]}"
+          if [[ "$(rpm -qp --queryformat '%{NAME} %{ARCH}' "$RPM_PACKAGE")" != "expiliplus x86_64" ]]; then
+            printf "Unexpected application RPM name or architecture\n" >&2
+            exit 1
+          fi
+          RPM_PAYLOAD="$(rpm -qpl "$RPM_PACKAGE")"
+          for required in /opt/ExPiliplus/expiliplus /opt/ExPiliplus/lib/libonnxruntime.so; do
+            if ! grep -Fqx -- "$required" <<< "$RPM_PAYLOAD"; then
+              printf "Application RPM is missing %s\n" "$required" >&2
+              exit 1
+            fi
+          done
+          mv -- "$RPM_PACKAGE" "ExPiliplus_linux_${{ env.version }}_amd64.rpm"
 
           printf "完成: ExPiliplus_linux_%s_amd64.rpm\n" "${{ env.version }}"
         shell: bash
