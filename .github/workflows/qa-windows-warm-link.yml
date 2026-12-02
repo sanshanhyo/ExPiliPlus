@@ -48,7 +48,7 @@ jobs:
             Start-Sleep -Seconds 20
           } while ((Get-Date) -lt $deadline)
           if ($run.conclusion -ne 'success') { throw "Package not successful: $($run.status) $($run.conclusion)" }
-          gh run download $runId --repo sanshanhyo/ExPiliPlus --pattern 'ExPiliplus_Windows_file_x64_release' --dir portable-download
+          gh run download $runId --repo sanshanhyo/ExPiliPlus --pattern 'ExPiliplus_windows_*_x64_portable.zip' --dir portable-download
           if ($LASTEXITCODE -ne 0) { throw 'Cannot download portable package' }
           $archive = @(Get-ChildItem portable-download -Recurse -Filter '*.zip')
           if ($archive.Count -eq 1) {
