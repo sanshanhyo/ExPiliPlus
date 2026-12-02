@@ -84,19 +84,19 @@ public final class AndroidHelper {
         return getContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY_RADIO_ACCESS);
     }
 
-    public static void startCellularNetworkListener() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !hasTelephony()) return;
+    public static synchronized void startCellularNetworkListener() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !hasTelephony() || cellularCallback != null) return;
         try {
             TelephonyManager manager = (TelephonyManager) getContext().getSystemService(Context.TELEPHONY_SERVICE);
             final CellularCallback callback = new CellularCallback();
-            cellularCallback = callback;
             manager.registerTelephonyCallback(getContext().getMainExecutor(), callback);
-        } catch (SecurityException ignored) {
+            cellularCallback = callback;
+        } catch (SecurityException | IllegalStateException ignored) {
             cellularCallback = null;
         }
     }
 
-    public static void stopCellularNetworkListener() {
+    public static synchronized void stopCellularNetworkListener() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || cellularCallback == null) return;
         try {
             TelephonyManager manager = (TelephonyManager) getContext().getSystemService(Context.TELEPHONY_SERVICE);

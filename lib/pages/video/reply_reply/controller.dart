@@ -182,28 +182,33 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
   }
 
   @override
-  Future<LoadingState<GeneratedMessage>> customGetData() async => dialog != null
-      ? await ReplyGrpc.dialogList(
-          type: replyType,
-          oid: oid,
-          root: rpid,
-          dialog: dialog!,
-          offset: nextOffset,
-          scanAi: scanAiComments,
-        )
-      : await ReplyGrpc.detailList(
-          type: replyType,
-          oid: oid,
-          root: rpid,
-          rpid: id ?? 0,
-          mode: mode,
-          offset: nextOffset,
-          scanAi: scanAiComments,
-          removed: removedReply,
-          onAiRootHidden: (hidden) {
-            if (!isClosed) aiRootHidden.value = hidden;
-          },
-        );
+  Future<LoadingState<GeneratedMessage>> customGetData() async {
+    final generation = requestGeneration;
+    return dialog != null
+        ? await ReplyGrpc.dialogList(
+            type: replyType,
+            oid: oid,
+            root: rpid,
+            dialog: dialog!,
+            offset: nextOffset,
+            scanAi: scanAiComments,
+          )
+        : await ReplyGrpc.detailList(
+            type: replyType,
+            oid: oid,
+            root: rpid,
+            rpid: id ?? 0,
+            mode: mode,
+            offset: nextOffset,
+            scanAi: scanAiComments,
+            removed: removedReply,
+            onAiRootHidden: (hidden) {
+              if (!isClosed && generation == requestGeneration) {
+                aiRootHidden.value = hidden;
+              }
+            },
+          );
+  }
 
   @override
   Future<void> onReload() {

@@ -106,7 +106,6 @@ class _MainAppState extends PopScopeState<MainApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      if (PlatformUtils.isMobile) NetworkTypeService.refresh();
       _mainController
         ..checkUnreadDynamic()
         ..checkDefaultSearch(true)

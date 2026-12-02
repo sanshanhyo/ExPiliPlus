@@ -93,6 +93,13 @@ class LiveRoomController extends GetxController
   LiveRoomController(this.heroTag);
   final String heroTag;
 
+  int _liveUrlGeneration = 0;
+  int _roomInfoGeneration = 0;
+  int _playbackGeneration = 0;
+  bool _closed = false;
+
+  bool get _isActive => !_closed && !isClosed;
+
   @override
   int roomId = Get.arguments;
   @override
@@ -125,7 +132,7 @@ class LiveRoomController extends GetxController
     bool autoplay = true,
     bool autoFullScreenFlag = false,
   }) {
-    if (videoUrl == null) {
+    if (!_isActive || videoUrl == null) {
       return null;
     }
     return plPlayerController.setDataSource(
@@ -138,16 +145,23 @@ class LiveRoomController extends GetxController
   }
 
   Future<void> queryLiveUrl({bool autoFullScreenFlag = false}) async {
-    currentQn.value ??= .fromCode(
-      await ConnectivityUtils.isWiFi
-          ? Pref.liveQuality
-          : Pref.liveQualityCellular,
-    );
+    if (!_isActive) return;
+    final generation = ++_liveUrlGeneration;
+    _playbackGeneration++;
+    bool isCurrent() => _isActive && generation == _liveUrlGeneration;
+    if (currentQn.value == null) {
+      final isWiFi = await ConnectivityUtils.isWiFi;
+      if (!isCurrent()) return;
+      currentQn.value ??= .fromCode(
+        isWiFi ? Pref.liveQuality : Pref.liveQualityCellular,
+      );
+    }
     final res = await LiveHttp.liveRoomInfo(
       roomId: roomId,
       qn: currentQn.value!.code,
       onlyAudio: plPlayerController.onlyPlayAudio.value,
     );
+    if (!isCurrent()) return;
     if (res case Success(:final response)) {
       if (response.liveStatus != 1) {
         _showDialog(Get.context!.l10n.liveNotStarted);
@@ -183,6 +197,7 @@ class LiveRoomController extends GetxController
         ),
         if (!isLoaded.value && isMainLogin) _fetchBlockRules(),
       ]);
+      if (!isCurrent()) return;
       isLoaded.value = true;
     } else {
       _showDialog(res.toString());
@@ -228,6 +243,8 @@ class LiveRoomController extends GetxController
     int codecIndex = 0,
     int liveUrlIndex = 0,
   }) {
+    if (!_isActive) return null;
+    final generation = ++_playbackGeneration;
     this.streamIndex = streamIndex;
     this.formatIndex = formatIndex;
     this.codecIndex = codecIndex;
@@ -243,11 +260,16 @@ class LiveRoomController extends GetxController
     // 以服务端返回的码率为准
     currentQn.value = item.currentQn;
     videoUrl = VideoUtils.getLiveCdnUrl(item, index: liveUrlIndex);
-    return playerInit()?.whenComplete(_startSizeSub);
+    return playerInit()?.then((_) {
+      if (_isActive && generation == _playbackGeneration) _startSizeSub();
+    });
   }
 
   Future<void> queryLiveInfoH5() async {
+    if (!_isActive) return;
+    final generation = ++_roomInfoGeneration;
     final res = await LiveHttp.liveRoomInfoH5(roomId: roomId);
+    if (!_isActive || generation != _roomInfoGeneration) return;
     if (res case Success(:final response)) {
       roomInfoH5.value = response;
       title.value = response.roomInfo?.title ?? '';
@@ -289,6 +311,10 @@ class LiveRoomController extends GetxController
 
   @override
   void onClose() {
+    _closed = true;
+    _liveUrlGeneration++;
+    _roomInfoGeneration++;
+    _playbackGeneration++;
     stopService();
     super.onClose();
   }
