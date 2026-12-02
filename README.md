@@ -23,10 +23,6 @@
   <img src="https://raw.githubusercontent.com/sanshanhyo/ExPiliPlus/main/assets/screenshots/shots_03.png" width="30%" alt="ExPiliPlus 界面截图 3">
 </p>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/sanshanhyo/ExPiliPlus/main/assets/screenshots/main.png" width="92%" alt="ExPiliPlus 桌面端界面截图">
-</p>
-
 ## 下载
 
 请前往 [Releases](https://github.com/sanshanhyo/ExPiliPlus/releases/latest) 下载最新版本：
