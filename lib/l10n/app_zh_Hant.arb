@@ -2916,5 +2916,18 @@
     }
   },
   "aiCommentFilterLoadNext": "載入下一頁評論",
-  "aiCommentFilterPageHidden": "本頁評論已被封鎖"
+  "aiCommentFilterPageHidden": "本頁評論已被封鎖",
+  "settingsMinUpFollowers": "最低 UP 主粉絲數",
+  "settingsMinUpFollowersEnabled": "隱藏粉絲數低於 {count} 的 UP 主影片",
+  "@settingsMinUpFollowersEnabled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMinUpFollowersHelp": "僅篩選首頁推薦，低於此粉絲數的影片將隱藏。0 為關閉。暫時查不到粉絲數時保留影片。儲存後重新整理推薦。",
+  "settingsMinUpFollowersInvalid": "請輸入非負整數",
+  "recommendFollowerFilterEmpty": "這批推薦沒有符合粉絲數條件的影片",
+  "recommendFollowerFilterLoadNext": "載入下一批推薦"
 }

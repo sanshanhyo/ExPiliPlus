@@ -86,7 +86,8 @@ class _RcmdPageState extends State<RcmdPage>
     ColorScheme colorScheme,
     LoadingState<List<dynamic>?> loadingState,
   ) {
-    return switch (loadingState) {
+    final lastRefreshAt = controller.lastRefreshAt;
+    final body = switch (loadingState) {
       Loading() => _buildSkeleton,
       Success(:final response) =>
         response != null && response.isNotEmpty
@@ -96,8 +97,8 @@ class _RcmdPageState extends State<RcmdPage>
                   if (index == response.length - 1) {
                     controller.onLoadMore();
                   }
-                  if (controller.lastRefreshAt != null) {
-                    if (controller.lastRefreshAt == index) {
+                  if (lastRefreshAt != null) {
+                    if (lastRefreshAt == index) {
                       return GestureDetector(
                         onTap: () => controller
                           ..animateToTop()
@@ -117,7 +118,7 @@ class _RcmdPageState extends State<RcmdPage>
                         ),
                       );
                     }
-                    final actualIndex = index > controller.lastRefreshAt!
+                    final actualIndex = index > lastRefreshAt
                         ? index - 1
                         : index;
                     return VideoCardV(
@@ -142,16 +143,43 @@ class _RcmdPageState extends State<RcmdPage>
                     );
                   }
                 },
-                itemCount: controller.lastRefreshAt != null
+                itemCount: lastRefreshAt != null
                     ? response.length + 1
                     : response.length,
               )
-            : HttpError(onReload: controller.onReload),
+            : HttpError(
+                errMsg: controller.followerFilterPaused
+                    ? context.l10n.recommendFollowerFilterEmpty
+                    : null,
+                btnText: controller.followerFilterPaused
+                    ? context.l10n.recommendFollowerFilterLoadNext
+                    : null,
+                onReload: controller.followerFilterPaused
+                    ? controller.loadNextRecommendations
+                    : controller.onReload,
+              ),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
         onReload: controller.onReload,
       ),
     };
+    if (controller.followerFilterPaused &&
+        (loadingState.dataOrNull?.isNotEmpty ?? false)) {
+      return SliverMainAxisGroup(
+        slivers: [
+          body,
+          SliverToBoxAdapter(
+            child: Center(
+              child: TextButton(
+                onPressed: controller.loadNextRecommendations,
+                child: Text(context.l10n.recommendFollowerFilterLoadNext),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    return body;
   }
 
   Widget get _buildSkeleton => SliverGrid(

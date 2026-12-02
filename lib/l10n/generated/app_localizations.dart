@@ -14410,6 +14410,42 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'本页评论已被屏蔽'**
   String get aiCommentFilterPageHidden;
+
+  /// No description provided for @settingsMinUpFollowers.
+  ///
+  /// In zh, this message translates to:
+  /// **'最低 UP 主粉丝数'**
+  String get settingsMinUpFollowers;
+
+  /// No description provided for @settingsMinUpFollowersEnabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏粉丝数低于 {count} 的 UP 主视频'**
+  String settingsMinUpFollowersEnabled(int count);
+
+  /// No description provided for @settingsMinUpFollowersHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅筛选首页推荐，低于此粉丝数的视频将隐藏。0 为关闭。粉丝数暂时查不到时保留视频。保存后刷新推荐。'**
+  String get settingsMinUpFollowersHelp;
+
+  /// No description provided for @settingsMinUpFollowersInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入非负整数'**
+  String get settingsMinUpFollowersInvalid;
+
+  /// No description provided for @recommendFollowerFilterEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'本批推荐没有符合粉丝数条件的视频'**
+  String get recommendFollowerFilterEmpty;
+
+  /// No description provided for @recommendFollowerFilterLoadNext.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载下一批推荐'**
+  String get recommendFollowerFilterLoadNext;
 }
 
 class _AppLocalizationsDelegate

@@ -4316,5 +4316,18 @@
     }
   },
   "aiCommentFilterLoadNext": "加载下一页评论",
-  "aiCommentFilterPageHidden": "本页评论已被屏蔽"
+  "aiCommentFilterPageHidden": "本页评论已被屏蔽",
+  "settingsMinUpFollowers": "最低 UP 主粉丝数",
+  "settingsMinUpFollowersEnabled": "隐藏粉丝数低于 {count} 的 UP 主视频",
+  "@settingsMinUpFollowersEnabled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMinUpFollowersHelp": "仅筛选首页推荐，低于此粉丝数的视频将隐藏。0 为关闭。粉丝数暂时查不到时保留视频。保存后刷新推荐。",
+  "settingsMinUpFollowersInvalid": "请输入非负整数",
+  "recommendFollowerFilterEmpty": "本批推荐没有符合粉丝数条件的视频",
+  "recommendFollowerFilterLoadNext": "加载下一批推荐"
 }
