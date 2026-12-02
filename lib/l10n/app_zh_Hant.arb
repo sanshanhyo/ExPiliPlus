@@ -2879,8 +2879,6 @@
   "archiveAccountPrivacy": "備份包含帳號登入憑證，請妥善保管壓縮檔。",
   "archiveImportFailed": "壓縮檔匯入失敗，請確認檔案有效後再試。",
   "archiveAppearanceRefreshFailed": "設定已還原，部分外觀需要重新啟動應用程式才能套用。",
-  "settingsReplyUsernameFilter": "依使用者名稱封鎖評論",
-  "settingsReplyUsernameFilterDescription": "使用者名稱包含任一封鎖詞時隱藏其評論",
   "settingsReplyUsernameFilterList": "使用者名稱封鎖詞",
   "settingsReplyUsernameFilterHelp": "使用 | 分隔多個封鎖詞，忽略大小寫。例如 123|測試",
   "settingsReplyUidLengthLimit": "依 UID 長度封鎖評論",
@@ -2928,7 +2926,6 @@
       }
     }
   },
-  "settingsMinUpFollowersHelp": "僅篩選首頁推薦，低於此粉絲數的影片將隱藏。0 為關閉。暫時查不到粉絲數時保留影片。儲存後重新整理推薦。",
   "settingsMinUpFollowersInvalid": "請輸入非負整數",
   "recommendFollowerFilterEmpty": "這批推薦沒有符合粉絲數條件的影片",
   "recommendFollowerFilterLoadNext": "載入下一批推薦"

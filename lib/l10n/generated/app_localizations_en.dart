@@ -8179,13 +8179,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Settings were restored, but some appearance changes need an app restart.';
 
   @override
-  String get settingsReplyUsernameFilter => 'Block comments by username';
-
-  @override
-  String get settingsReplyUsernameFilterDescription =>
-      'Hide comments when the username contains a blocked term';
-
-  @override
   String get settingsReplyUsernameFilterList => 'Blocked username terms';
 
   @override
@@ -8273,10 +8266,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsMinUpFollowersEnabled(int count) {
     return 'Hide videos from creators with fewer than $count followers';
   }
-
-  @override
-  String get settingsMinUpFollowersHelp =>
-      'Applies to home recommendations. Hide videos below this follower count. Set 0 to disable. Videos with unavailable follower counts are kept. Saving refreshes recommendations.';
 
   @override
   String get settingsMinUpFollowersInvalid => 'Enter a non-negative integer';

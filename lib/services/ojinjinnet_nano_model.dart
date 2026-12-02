@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:ex_piliplus/services/ojinjinnet_nano.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
@@ -42,12 +43,26 @@ class OjinjinNanoModel extends ChangeNotifier {
                headers: const {'Accept': 'application/octet-stream'},
              ),
            ),
-       _supported = supported ?? Platform.isIOS,
-       _unload = unload ?? OjinjinNano.unload;
+       _supported = supported ?? OjinjinNano.isSupported,
+       _unload = unload ?? OjinjinNano.unload {
+    _registerLicense();
+  }
+
+  static bool _licenseRegistered = false;
+
+  static void _registerLicense() {
+    if (_licenseRegistered || Platform.isIOS) return;
+    _licenseRegistered = true;
+    LicenseRegistry.addLicense(() async* {
+      yield LicenseEntryWithLineBreaks([
+        'ONNX Runtime',
+      ], await rootBundle.loadString('assets/licenses/onnxruntime.txt'));
+    });
+  }
 
   static final instance = OjinjinNanoModel();
   static const version = '1.4.0';
-  static const directoryName = 'ojinjinnet-nano-v1.4.0';
+  static const directoryName = OjinjinNano.directoryName;
   static const archiveSize = 2103539;
   static const archiveSha256 =
       '59a714d1cbca8c4bcc4c7c8c9334c2c2c9bef40e288da83e73e28f613be0f93b';

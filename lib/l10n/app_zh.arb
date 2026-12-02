@@ -4279,8 +4279,6 @@
   "archiveAccountPrivacy": "备份包含账号登录凭据，请妥善保管压缩包。",
   "archiveImportFailed": "压缩包导入失败，请确认文件有效后重试。",
   "archiveAppearanceRefreshFailed": "设置已恢复，部分外观未能立即应用，请重启应用。",
-  "settingsReplyUsernameFilter": "按用户名屏蔽评论",
-  "settingsReplyUsernameFilterDescription": "用户名包含任一屏蔽词时隐藏其评论",
   "settingsReplyUsernameFilterList": "用户名屏蔽词",
   "settingsReplyUsernameFilterHelp": "使用 | 分隔多个屏蔽词，忽略大小写。例如 123|测试",
   "settingsReplyUidLengthLimit": "按 UID 长度屏蔽评论",
@@ -4328,7 +4326,6 @@
       }
     }
   },
-  "settingsMinUpFollowersHelp": "仅筛选首页推荐，低于此粉丝数的视频将隐藏。0 为关闭。粉丝数暂时查不到时保留视频。保存后刷新推荐。",
   "settingsMinUpFollowersInvalid": "请输入非负整数",
   "recommendFollowerFilterEmpty": "本批推荐没有符合粉丝数条件的视频",
   "recommendFollowerFilterLoadNext": "加载下一批推荐"

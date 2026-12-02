@@ -52,9 +52,30 @@ jobs:
         shell: pwsh
         run: lib/scripts/patch.ps1 windows
 
+      - name: Test Nano native inference
+        run: flutter test --no-pub test/services/ojinjinnet_nano_native_test.dart
+
       - name: Build Windows
         run: |
           fastforge package --platform windows --targets exe --flutter-build-args="dart-define-from-file=pili_release.json,no-pub" --skip-clean
+
+      - name: Verify Nano runtime bundle
+        shell: pwsh
+        run: |
+          $bundle = 'build/windows/x64/runner/Release'
+          $runtimeFiles = @(
+            'onnxruntime.dll',
+            'onnxruntime_providers_shared.dll',
+            'msvcp140.dll',
+            'msvcp140_1.dll',
+            'vcruntime140.dll',
+            'vcruntime140_1.dll'
+          )
+          foreach ($runtimeFile in $runtimeFiles) {
+            if (-not (Test-Path -LiteralPath (Join-Path $bundle $runtimeFile) -PathType Leaf)) {
+              throw "Missing Nano runtime dependency $runtimeFile"
+            }
+          }
 
       - name: Prepare Upload
         run: |

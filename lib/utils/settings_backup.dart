@@ -36,13 +36,17 @@ abstract final class SettingsBackup {
       ..putIfAbsent(SettingBoxKey.showHomeSearchButton, () => false)
       ..putIfAbsent(SettingBoxKey.autoLikeOpenedVideo, () => false)
       ..putIfAbsent(SettingBoxKey.showFsGifBtn, () => true)
-      ..putIfAbsent(SettingBoxKey.replyUsernameFilter, () => false)
       ..putIfAbsent(SettingBoxKey.replyUsernameFilterList, () => '')
       ..putIfAbsent(SettingBoxKey.replyUidLengthLimit, () => 0)
       ..putIfAbsent(
         SettingBoxKey.commentPlusOneMode,
         () => CommentPlusOneMode.disabled.index,
       );
+    // Older versions need this flag to apply restored username terms.
+    final usernameTerms = result[SettingBoxKey.replyUsernameFilterList];
+    result[SettingBoxKey.replyUsernameFilter] =
+        usernameTerms is String &&
+        usernameTerms.split('|').any((term) => term.trim().isNotEmpty);
     return result;
   }
 

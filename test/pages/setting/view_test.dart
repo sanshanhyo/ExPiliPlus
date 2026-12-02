@@ -119,12 +119,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('ExPiliPlus settings expose AI and keep requested order', (
+    tester,
+  ) async {
+    late List<String> featureTitles;
+    late List<String> replyTitles;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) {
+            featureTitles = SettingType.exPiliPlusSetting
+                .settings(context)
+                .map((setting) => setting.effectiveTitle)
+                .toList();
+            replyTitles = SettingType.replySetting
+                .settings(context)
+                .map((setting) => setting.effectiveTitle)
+                .toList();
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(featureTitles.take(3), ['应用语言', '屏蔽 AI 评论', '应用字体']);
+    expect(featureTitles.last, '重新打开欢迎引导');
+    expect(replyTitles.first, '屏蔽 AI 评论');
+  });
+
   testWidgets('both setting sections share author comment filters', (
     tester,
   ) async {
     await tester.runAsync(
       () => GStorage.setting.putAll({
-        SettingBoxKey.replyUsernameFilter: true,
+        SettingBoxKey.replyUsernameFilter: false,
         SettingBoxKey.replyUsernameFilterList: '4|test.user',
         SettingBoxKey.replyUidLengthLimit: 8,
       }),
@@ -148,15 +180,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(Pref.replyUsernameFilter, isTrue);
+    expect(GStorage.setting.get(SettingBoxKey.replyUsernameFilter), isFalse);
     expect(Pref.replyUsernameFilterList, '4|test.user');
     expect(Pref.replyUidLengthLimit, 8);
     for (final settings in sections) {
-      final usernameSwitch = settings.whereType<SwitchModel>().singleWhere(
-        (setting) => setting.setKey == SettingBoxKey.replyUsernameFilter,
+      expect(
+        settings.whereType<SwitchModel>().where(
+          (setting) => setting.setKey == SettingBoxKey.replyUsernameFilter,
+        ),
+        isEmpty,
       );
-      expect(usernameSwitch.defaultVal, isFalse);
-      expect(usernameSwitch.onChanged, isNotNull);
       expect(
         settings
             .singleWhere(

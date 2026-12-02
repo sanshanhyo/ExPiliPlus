@@ -14267,18 +14267,6 @@ abstract class AppLocalizations {
   /// **'设置已恢复，部分外观未能立即应用，请重启应用。'**
   String get archiveAppearanceRefreshFailed;
 
-  /// No description provided for @settingsReplyUsernameFilter.
-  ///
-  /// In zh, this message translates to:
-  /// **'按用户名屏蔽评论'**
-  String get settingsReplyUsernameFilter;
-
-  /// No description provided for @settingsReplyUsernameFilterDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'用户名包含任一屏蔽词时隐藏其评论'**
-  String get settingsReplyUsernameFilterDescription;
-
   /// No description provided for @settingsReplyUsernameFilterList.
   ///
   /// In zh, this message translates to:
@@ -14434,12 +14422,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'隐藏粉丝数低于 {count} 的 UP 主视频'**
   String settingsMinUpFollowersEnabled(int count);
-
-  /// No description provided for @settingsMinUpFollowersHelp.
-  ///
-  /// In zh, this message translates to:
-  /// **'仅筛选首页推荐，低于此粉丝数的视频将隐藏。0 为关闭。粉丝数暂时查不到时保留视频。保存后刷新推荐。'**
-  String get settingsMinUpFollowersHelp;
 
   /// No description provided for @settingsMinUpFollowersInvalid.
   ///

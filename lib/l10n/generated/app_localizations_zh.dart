@@ -7899,12 +7899,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archiveAppearanceRefreshFailed => '设置已恢复，部分外观未能立即应用，请重启应用。';
 
   @override
-  String get settingsReplyUsernameFilter => '按用户名屏蔽评论';
-
-  @override
-  String get settingsReplyUsernameFilterDescription => '用户名包含任一屏蔽词时隐藏其评论';
-
-  @override
   String get settingsReplyUsernameFilterList => '用户名屏蔽词';
 
   @override
@@ -7987,10 +7981,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String settingsMinUpFollowersEnabled(int count) {
     return '隐藏粉丝数低于 $count 的 UP 主视频';
   }
-
-  @override
-  String get settingsMinUpFollowersHelp =>
-      '仅筛选首页推荐，低于此粉丝数的视频将隐藏。0 为关闭。粉丝数暂时查不到时保留视频。保存后刷新推荐。';
 
   @override
   String get settingsMinUpFollowersInvalid => '请输入非负整数';
@@ -15898,12 +15888,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get archiveAppearanceRefreshFailed => '設定已還原，部分外觀需要重新啟動應用程式才能套用。';
 
   @override
-  String get settingsReplyUsernameFilter => '依使用者名稱封鎖評論';
-
-  @override
-  String get settingsReplyUsernameFilterDescription => '使用者名稱包含任一封鎖詞時隱藏其評論';
-
-  @override
   String get settingsReplyUsernameFilterList => '使用者名稱封鎖詞';
 
   @override
@@ -15986,10 +15970,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String settingsMinUpFollowersEnabled(int count) {
     return '隱藏粉絲數低於 $count 的 UP 主影片';
   }
-
-  @override
-  String get settingsMinUpFollowersHelp =>
-      '僅篩選首頁推薦，低於此粉絲數的影片將隱藏。0 為關閉。暫時查不到粉絲數時保留影片。儲存後重新整理推薦。';
 
   @override
   String get settingsMinUpFollowersInvalid => '請輸入非負整數';

@@ -10,7 +10,6 @@ import 'package:ex_piliplus/models/common/comment_plus_one_request.dart';
 import 'package:ex_piliplus/common/widgets/selection_text.dart';
 import 'package:ex_piliplus/common/widgets/emote_span.dart';
 
-import 'dart:io';
 import 'dart:math';
 
 import 'package:ex_piliplus/common/assets.dart';
@@ -1347,7 +1346,7 @@ class ReplyItemGrpc extends StatelessWidget {
     return _morePanelLayout(
       context: context,
       items: [
-        if (Platform.isIOS &&
+        if (OjinjinNanoModel.instance.isSupported &&
             OjinjinNanoModel.instance.isAvailable &&
             AiCommentFilterSettings.enabled &&
             message.trim().isNotEmpty)

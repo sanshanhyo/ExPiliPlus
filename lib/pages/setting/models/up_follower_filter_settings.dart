@@ -33,25 +33,18 @@ Future<void> _showFollowerThreshold(
       title: Text(context.l10n.settingsMinUpFollowers),
       content: Form(
         key: formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(context.l10n.settingsMinUpFollowersHelp),
-            TextFormField(
-              autofocus: true,
-              initialValue: input,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (value) => input = value,
-              validator: (value) {
-                final parsed = int.tryParse(value ?? '');
-                return parsed == null || parsed < 0
-                    ? context.l10n.settingsMinUpFollowersInvalid
-                    : null;
-              },
-            ),
-          ],
+        child: TextFormField(
+          autofocus: true,
+          initialValue: input,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          onChanged: (value) => input = value,
+          validator: (value) {
+            final parsed = int.tryParse(value ?? '');
+            return parsed == null || parsed < 0
+                ? context.l10n.settingsMinUpFollowersInvalid
+                : null;
+          },
         ),
       ),
       actions: [

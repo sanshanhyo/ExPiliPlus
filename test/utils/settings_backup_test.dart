@@ -19,7 +19,7 @@ void main() {
         const usernameKeywords = '4|test.user|测试';
         final exported = SettingsBackup.prepareExPiliPlusForExport(
           {
-            SettingBoxKey.replyUsernameFilter: true,
+            SettingBoxKey.replyUsernameFilter: false,
             SettingBoxKey.replyUsernameFilterList: usernameKeywords,
             SettingBoxKey.replyUidLengthLimit: 12,
           },
@@ -63,6 +63,33 @@ void main() {
         expect(exported[SettingBoxKey.replyUsernameFilterList], isEmpty);
         expect(exported[SettingBoxKey.replyUidLengthLimit], 0);
       }
+    });
+
+    test('empty username terms disable filtering in older backup readers', () {
+      for (final terms in ['', ' |  | ']) {
+        final exported = SettingsBackup.prepareExPiliPlusForExport(
+          {
+            SettingBoxKey.replyUsernameFilter: true,
+            SettingBoxKey.replyUsernameFilterList: terms,
+          },
+          const {},
+        );
+
+        expect(exported[SettingBoxKey.replyUsernameFilter], isFalse);
+        expect(exported[SettingBoxKey.replyUsernameFilterList], terms);
+      }
+    });
+
+    test('legacy backup retains username terms even when its flag was off', () {
+      final imported = SettingsBackup.prepareForImport(
+        const {},
+        exPiliPlus: {
+          SettingBoxKey.replyUsernameFilter: false,
+          SettingBoxKey.replyUsernameFilterList: 'blocked|测试',
+        },
+      );
+
+      expect(imported[SettingBoxKey.replyUsernameFilterList], 'blocked|测试');
     });
 
     test(

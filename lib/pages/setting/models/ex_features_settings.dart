@@ -1,5 +1,3 @@
-import 'dart:io' show Platform;
-
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
@@ -19,6 +17,7 @@ import 'package:ex_piliplus/services/app_locale_controller.dart';
 import 'package:ex_piliplus/services/app_font_manager.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/services/ojinjinnet_nano.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -29,8 +28,6 @@ import 'package:get/get.dart';
 List<SettingsModel> exFeatureSettings(BuildContext context) {
   final l10n = context.l10n;
   return [
-    upFollowerFilterSetting(context),
-    if (Platform.isIOS) aiCommentFilterSetting(context),
     NormalModel(
       getTitle: () => l10n.settingsAppLanguage,
       getSubtitle: () => l10n.settingsCurrentLanguage(
@@ -38,6 +35,21 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       ),
       leading: const Icon(Icons.language_outlined),
       onTap: _showAppLanguageDialog,
+    ),
+    if (OjinjinNano.isSupported) aiCommentFilterSetting(context),
+    NormalModel(
+      getTitle: () => l10n.settingsAppFont,
+      getSubtitle: () => l10n.settingsCurrentValue(
+        Pref.appFontFamily.localizedLabel(l10n),
+      ),
+      leading: const Icon(Icons.font_download_outlined),
+      onTap: _showAppFontFamilyDialog,
+    ),
+    NormalModel(
+      getTitle: () => l10n.settingsAppFontWeight,
+      getSubtitle: () => l10n.settingsTapToConfigure,
+      leading: const Icon(Icons.text_fields),
+      onTap: (context, _) => _showFontWeightDialog(context),
     ),
     SwitchModel(
       title: l10n.settingsHomeSearchButton,
@@ -52,12 +64,6 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       leading: const Icon(Icons.groups_2_outlined),
       getTrailing: (_) => const Icon(Icons.chevron_right),
       onTap: (context, _) => Get.toNamed('/syncPlay'),
-    ),
-    NormalModel(
-      getTitle: () => l10n.settingsOpenOnboarding,
-      getSubtitle: () => l10n.settingsOpenOnboardingDescription,
-      leading: const Icon(Icons.auto_awesome_outlined),
-      onTap: (context, _) => Get.toNamed('/onboarding'),
     ),
     NormalModel(
       getTitle: () => l10n.statisticsTitle,
@@ -116,6 +122,7 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
         )?.whenComplete(setState);
       },
     ),
+    upFollowerFilterSetting(context),
     ...commentAuthorFilterSettings(context),
     SwitchModel(
       getTitle: () => l10n.settingsEnableGifRecord,
@@ -176,20 +183,6 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       leading: const Icon(Icons.palette_outlined),
       onTap: _showCustomThemeColorDialog,
     ),
-    NormalModel(
-      getTitle: () => l10n.settingsAppFont,
-      getSubtitle: () => l10n.settingsCurrentValue(
-        Pref.appFontFamily.localizedLabel(l10n),
-      ),
-      leading: const Icon(Icons.font_download_outlined),
-      onTap: _showAppFontFamilyDialog,
-    ),
-    NormalModel(
-      getTitle: () => l10n.settingsAppFontWeight,
-      getSubtitle: () => l10n.settingsTapToConfigure,
-      leading: const Icon(Icons.text_fields),
-      onTap: (context, _) => _showFontWeightDialog(context),
-    ),
     SwitchModel(
       getTitle: () => l10n.settingsUploaderProfileShuffle,
       leading: const Icon(Icons.shuffle),
@@ -202,6 +195,12 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       leading: const Icon(Icons.thumb_up_alt_outlined),
       setKey: SettingBoxKey.autoLikeOpenedVideo,
       defaultVal: false,
+    ),
+    NormalModel(
+      getTitle: () => l10n.settingsOpenOnboarding,
+      getSubtitle: () => l10n.settingsOpenOnboardingDescription,
+      leading: const Icon(Icons.auto_awesome_outlined),
+      onTap: (context, _) => Get.toNamed('/onboarding'),
     ),
   ];
 }

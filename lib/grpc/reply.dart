@@ -19,7 +19,6 @@ abstract final class ReplyGrpc {
     caseSensitive: false,
   );
   static bool enableFilter = replyRegExp.pattern.isNotEmpty;
-  static bool replyUsernameFilter = Pref.replyUsernameFilter;
   static String _replyUsernameFilterList = Pref.replyUsernameFilterList;
   static List<String> _replyUsernameFilterTerms = _usernameTerms(
     _replyUsernameFilterList,
@@ -40,7 +39,7 @@ abstract final class ReplyGrpc {
       .toList(growable: false);
 
   static bool needRemoveAuthorGrpc(ReplyInfo reply) {
-    if (replyUsernameFilter && _replyUsernameFilterTerms.isNotEmpty) {
+    if (_replyUsernameFilterTerms.isNotEmpty) {
       final name = reply.member.name.isNotEmpty
           ? reply.member.name
           : reply.memberV2.basic.name;

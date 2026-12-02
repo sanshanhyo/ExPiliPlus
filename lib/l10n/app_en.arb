@@ -2879,8 +2879,6 @@
   "archiveAccountPrivacy": "The backup contains account sign-in credentials. Keep the archive safe.",
   "archiveImportFailed": "Could not import the archive. Check that the file is valid and try again.",
   "archiveAppearanceRefreshFailed": "Settings were restored, but some appearance changes need an app restart.",
-  "settingsReplyUsernameFilter": "Block comments by username",
-  "settingsReplyUsernameFilterDescription": "Hide comments when the username contains a blocked term",
   "settingsReplyUsernameFilterList": "Blocked username terms",
   "settingsReplyUsernameFilterHelp": "Separate terms with |. Matching ignores case. For example 123|test",
   "settingsReplyUidLengthLimit": "Block comments by UID length",
@@ -2928,7 +2926,6 @@
       }
     }
   },
-  "settingsMinUpFollowersHelp": "Applies to home recommendations. Hide videos below this follower count. Set 0 to disable. Videos with unavailable follower counts are kept. Saving refreshes recommendations.",
   "settingsMinUpFollowersInvalid": "Enter a non-negative integer",
   "recommendFollowerFilterEmpty": "No videos in this batch meet the follower requirement",
   "recommendFollowerFilterLoadNext": "Load more recommendations"

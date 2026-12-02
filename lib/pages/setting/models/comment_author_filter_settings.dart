@@ -9,13 +9,6 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
 List<SettingsModel> commentAuthorFilterSettings(BuildContext context) => [
-  SwitchModel(
-    title: context.l10n.settingsReplyUsernameFilter,
-    subtitle: context.l10n.settingsReplyUsernameFilterDescription,
-    leading: const Icon(Icons.person_off_outlined),
-    setKey: SettingBoxKey.replyUsernameFilter,
-    onChanged: (value) => ReplyGrpc.replyUsernameFilter = value,
-  ),
   NormalModel(
     title: context.l10n.settingsReplyUsernameFilterList,
     getSubtitle: () {

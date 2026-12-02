@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/services/ojinjinnet_nano.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,8 +8,13 @@ void main() {
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
+  setUp(() {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+  });
+
   tearDown(() {
     messenger.setMockMethodCallHandler(OjinjinNano.channel, null);
+    debugDefaultTargetPlatformOverride = null;
   });
 
   test(

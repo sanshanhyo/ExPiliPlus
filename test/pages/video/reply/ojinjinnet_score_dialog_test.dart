@@ -13,6 +13,8 @@ void main() {
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
+  const iosVariant = TargetPlatformVariant({TargetPlatform.iOS});
+
   tearDown(() {
     messenger.setMockMethodCallHandler(OjinjinNano.channel, null);
   });
@@ -58,7 +60,7 @@ void main() {
     await tester.tap(find.text('Confirm'));
     await tester.pumpAndSettle();
     expect(find.byType(OjinjinScoreDialog), findsNothing);
-  });
+  }, variant: iosVariant);
 
   testWidgets('native failure shows a generic error without payload', (
     tester,
@@ -70,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Couldn’t calculate'), findsOneWidget);
     expect(find.textContaining('private payload'), findsNothing);
-  });
+  }, variant: iosVariant);
 
   testWidgets('dismissing pending inference safely ignores its result', (
     tester,
@@ -87,5 +89,5 @@ void main() {
     await tester.pump();
     expect(find.byType(OjinjinScoreDialog), findsNothing);
     expect(tester.takeException(), isNull);
-  });
+  }, variant: iosVariant);
 }
