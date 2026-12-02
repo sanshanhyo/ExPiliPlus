@@ -30,7 +30,9 @@ jobs:
       - name: Apply existing production patches
         working-directory: app
         shell: pwsh
-        run: lib/scripts/patch.ps1 windows
+        run: |
+          $env:GITHUB_WORKSPACE = (Get-Location).Path
+          lib/scripts/patch.ps1 windows
       - name: Download exact production portable build
         shell: pwsh
         env:
