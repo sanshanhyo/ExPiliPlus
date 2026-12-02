@@ -49,12 +49,18 @@ jobs:
           gh run download $runId --repo sanshanhyo/ExPiliPlus --pattern 'ExPiliplus_Windows_file_x64_release' --dir portable-download
           if ($LASTEXITCODE -ne 0) { throw 'Cannot download portable package' }
           $archive = @(Get-ChildItem portable-download -Recurse -Filter '*.zip')
-          if ($archive.Count -ne 1) { throw 'Expected one portable zip' }
-          Expand-Archive -LiteralPath $archive[0].FullName -DestinationPath portable
-          $exe = @(Get-ChildItem portable -Recurse -Filter expiliplus.exe)
+          if ($archive.Count -eq 1) {
+            Expand-Archive -LiteralPath $archive[0].FullName -DestinationPath portable
+            Get-FileHash -Algorithm SHA256 $archive[0].FullName
+            $exe = @(Get-ChildItem portable -Recurse -Filter expiliplus.exe)
+          } elseif ($archive.Count -eq 0) {
+            # gh may unpack a v7 archive:false portable ZIP directly.
+            $exe = @(Get-ChildItem portable-download -Recurse -Filter expiliplus.exe)
+          } else {
+            throw 'Ambiguous portable archive'
+          }
           if ($exe.Count -ne 1) { throw 'Expected one production executable' }
           "WARM_LINK_EXE=$($exe[0].FullName.Replace('\','/'))" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          Get-FileHash -Algorithm SHA256 $archive[0].FullName
           Get-FileHash -Algorithm SHA256 $exe[0].FullName
       - name: Inject QA-only test and run production runner and routing
         working-directory: app
