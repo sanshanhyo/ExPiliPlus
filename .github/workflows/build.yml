@@ -195,11 +195,19 @@ jobs:
                   --commit "${{ github.sha }}"
                   --verify-report build/startup-acceptance/acceptance.json
 
+            - name: Verify release source
+              if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '' }}
+              shell: bash
+              env:
+                  RELEASE_TAG: ${{ github.event.inputs.tag }}
+              run: python3 .github/scripts/verify_release_tag.py
+
             - name: Release
               if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '' }}
               uses: softprops/action-gh-release@v3
               with:
                   tag_name: ${{ github.event.inputs.tag }}
+                  target_commitish: ${{ github.sha }}
                   name: ${{ github.event.inputs.tag }}
                   prerelease: ${{ fromJSON(env.is_prerelease) }}
                   make_latest: ${{ env.is_prerelease == 'true' && 'false' || 'true' }}

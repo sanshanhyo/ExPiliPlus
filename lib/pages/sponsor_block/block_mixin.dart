@@ -60,13 +60,17 @@ mixin BlockMixin on GetxController {
   bool get isFileSource => false;
   late final isBlock = isUgc || !blockConfig.enablePgcSkip;
 
+  int _blockRequestGeneration = 0;
+
   Future<void> querySponsorBlock({
     required String bvid,
     required int cid,
   }) async {
     resetBlock();
+    final generation = _blockRequestGeneration;
 
     final result = await SponsorBlock.getSkipSegments(bvid: bvid, cid: cid);
+    if (isClosed || generation != _blockRequestGeneration) return;
     switch (result) {
       case Success<List<SegmentItemModel>>(:final response):
         handleSBData(response);
@@ -486,6 +490,7 @@ mixin BlockMixin on GetxController {
   }
 
   void resetBlock() {
+    _blockRequestGeneration++;
     cancelBlockListener();
     _lastBlockPos = null;
     videoLabel?.value = '';

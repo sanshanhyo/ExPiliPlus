@@ -44,12 +44,8 @@ abstract final class NetworkTypeService {
     );
     if (Platform.isAndroid) {
       await refreshPhonePermission();
-      try {
-        await _channel.invokeMethod<void>('startCellularNetworkListener');
-      } on MissingPluginException {
-        // The desktop and test implementations do not expose the channel.
-      } on PlatformException {
-        // A missing phone permission is represented as Unknown below.
+      if (phonePermissionGranted.value && Pref.showNetworkType) {
+        await _startNativeListener();
       }
     }
     await refresh();
@@ -62,8 +58,11 @@ abstract final class NetworkTypeService {
     }
     final granted = await Permission.phone.isGranted;
     phonePermissionGranted.value = granted;
-    if (!granted && Pref.showNetworkType) {
-      await GStorage.setting.put(SettingBoxKey.showNetworkType, false);
+    if (!granted) {
+      await _stopNativeListener();
+      if (Pref.showNetworkType) {
+        await GStorage.setting.put(SettingBoxKey.showNetworkType, false);
+      }
     }
     return granted;
   }
@@ -72,6 +71,7 @@ abstract final class NetworkTypeService {
     await _connectivitySubscription?.cancel();
     _connectivitySubscription = null;
     _started = false;
+    await _stopNativeListener();
   }
 
   static Future<void> refresh() async {
@@ -124,8 +124,6 @@ abstract final class NetworkTypeService {
       if (status.isPermanentlyDenied) await openAppSettings();
       return false;
     }
-    await _startNativeListener();
-    await refresh();
     return true;
   }
 
@@ -135,10 +133,23 @@ abstract final class NetworkTypeService {
         return;
       }
       await GStorage.setting.put(SettingBoxKey.showNetworkType, true);
+      await _startNativeListener();
       await refresh();
     } else {
       await GStorage.setting.put(SettingBoxKey.showNetworkType, false);
+      await _stopNativeListener();
       current.value = NetworkType.unknown;
+    }
+  }
+
+  static Future<void> _stopNativeListener() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _channel.invokeMethod<void>('stopCellularNetworkListener');
+    } on MissingPluginException {
+      // Older platform implementations may not expose listener teardown.
+    } on PlatformException {
+      // Listener teardown must not prevent service shutdown.
     }
   }
 

@@ -95,11 +95,19 @@ jobs:
             --output "ExPiliplus_ios_${{ env.version }}.ipa" \
             --report build/ios/ipa-packaging.json
 
+      - name: Verify release source
+        if: ${{ inputs.tag != '' }}
+        shell: bash
+        env:
+            RELEASE_TAG: ${{ inputs.tag }}
+        run: python3 .github/scripts/verify_release_tag.py
+
       - name: Release
         if: ${{ inputs.tag != '' }}
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.tag }}
+          target_commitish: ${{ github.sha }}
           name: ${{ inputs.tag }}
           prerelease: ${{ fromJSON(env.is_prerelease) }}
           make_latest: ${{ env.is_prerelease == 'true' && 'false' || 'true' }}

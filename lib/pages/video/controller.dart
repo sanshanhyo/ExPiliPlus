@@ -771,6 +771,7 @@ class VideoDetailController extends GetxController
     bool? autoplay,
     bool autoFullScreenFlag = false,
   }) async {
+    final generation = _videoRequestGeneration;
     Duration? seek = defaultST ?? playedTime;
     if (seek == .zero) seek = null;
     seek ??= getFirstSegment();
@@ -800,6 +801,7 @@ class VideoDetailController extends GetxController
       pgcType: isUgc ? null : pgcType,
       videoType: videoType,
       onInit: () {
+        if (!_isCurrentVideoRequest(generation)) return;
         videoState.value = true;
         setSubtitle(vttSubtitlesIndex.value);
       },
@@ -810,7 +812,7 @@ class VideoDetailController extends GetxController
       rotate: _rotate,
     );
 
-    if (isClosed) return;
+    if (!_isCurrentVideoRequest(generation)) return;
 
     if (plPlayerController.enableBlock) {
       initSkip();
@@ -830,6 +832,15 @@ class VideoDetailController extends GetxController
   }
 
   bool isQuerying = false;
+  int _videoRequestGeneration = 0;
+  int _episodeGeneration = 0;
+  int _subtitleRequestGeneration = 0;
+
+  bool _isCurrentVideoRequest(int generation) =>
+      !isClosed && generation == _videoRequestGeneration;
+
+  bool _isCurrentEpisode(int generation) =>
+      !isClosed && generation == _episodeGeneration;
 
   final languages = Rxn<List<LanguageItem>>();
   final currLang = Rxn<String>();
@@ -857,12 +868,16 @@ class VideoDetailController extends GetxController
     );
   }
 
-  Future<void> _supplementVideoQualities() async {
-    final quality = data.missingVideoQualityBelowHighest;
+  Future<void> _supplementVideoQualities(
+    PlayUrlModel target,
+    int generation,
+  ) async {
+    final quality = target.missingVideoQualityBelowHighest;
     if (quality == -1) return;
     final result = await _getVideoUrl(quality);
+    if (!_isCurrentVideoRequest(generation)) return;
     if (result case Success(:final response)) {
-      data.dash!.video!.merge(response.dash?.video);
+      target.dash!.video!.merge(response.dash?.video);
     }
   }
 
@@ -877,24 +892,27 @@ class VideoDetailController extends GetxController
     if (isFileSource) {
       return initPlayerIfNeeded(autoFullScreenFlag);
     }
-    if (isQuerying) {
-      return;
-    }
+    final generation = ++_videoRequestGeneration;
     isQuerying = true;
     try {
-      await _queryVideoUrl(fromReset, autoFullScreenFlag);
+      await _queryVideoUrl(fromReset, autoFullScreenFlag, generation);
     } finally {
-      isQuerying = false;
+      if (generation == _videoRequestGeneration) isQuerying = false;
     }
   }
 
   @pragma('vm:prefer-inline')
-  Future<void> _queryVideoUrl(bool fromReset, bool autoFullScreenFlag) async {
+  Future<void> _queryVideoUrl(
+    bool fromReset,
+    bool autoFullScreenFlag,
+    int generation,
+  ) async {
     if (plPlayerController.enableSponsorBlock && isBlock && !fromReset) {
       querySponsorBlock(bvid: bvid, cid: cid.value);
     }
     if (PlatformUtils.isMobile || Platform.isLinux) {
       final isWiFi = await ConnectivityUtils.isWiFi;
+      if (!_isCurrentVideoRequest(generation)) return;
       if (plPlayerController.cacheVideoQa == null) {
         plPlayerController
           ..cacheVideoQa = isWiFi
@@ -907,11 +925,16 @@ class VideoDetailController extends GetxController
       preferCodecs = isWiFi ? Pref.preferCodecs : Pref.preferCodecsCellular;
     }
 
+    if (!_isCurrentVideoRequest(generation)) return;
     final result = await _getVideoUrl(VideoQuality.hdrVivid.code);
+    if (!_isCurrentVideoRequest(generation)) return;
 
     if (result case Success(:final response)) {
+      if (response.dash != null) {
+        await _supplementVideoQualities(response, generation);
+        if (!_isCurrentVideoRequest(generation)) return;
+      }
       data = response;
-      if (data.dash != null) await _supplementVideoQualities();
 
       languages.value = data.language?.items;
       currLang.value = data.curLanguage;
@@ -1085,22 +1108,23 @@ class VideoDetailController extends GetxController
     required String fileName,
   }) async {
     SubtitleData? data;
+    final generation = _episodeGeneration;
     final length = subtitles.length;
     if (SubtitleUtils.isJson(fileName)) {
       final file = File(path);
       final stream = file.openRead().transform(utf8.decoder);
       final buffer = StringBuffer();
       await for (final chunk in stream) {
-        if (isClosed) return null;
+        if (!_isCurrentEpisode(generation)) return null;
         buffer.write(chunk);
       }
-      if (isClosed) return null;
+      if (!_isCurrentEpisode(generation)) return null;
       String sub = buffer.toString();
       sub = await compute<List, String>(
         SubtitleUtils.json2Vtt,
         jsonDecode(sub)['body'],
       );
-      if (isClosed) return null;
+      if (!_isCurrentEpisode(generation)) return null;
       data = (isData: true, id: sub);
       vttSubtitles[length] = data;
     } else {
@@ -1112,47 +1136,45 @@ class VideoDetailController extends GetxController
 
   // 设定字幕轨道
   Future<void> setSubtitle(int index) async {
+    final generation = _episodeGeneration;
+    final selection = ++_subtitleRequestGeneration;
+    bool isCurrent() =>
+        _isCurrentEpisode(generation) &&
+        selection == _subtitleRequestGeneration;
     if (index <= 0) {
       await plPlayerController.videoPlayerController?.setSubtitleTrack(.no());
-      vttSubtitlesIndex.value = index;
+      if (isCurrent()) vttSubtitlesIndex.value = index;
       return;
     }
+    if (index > subtitles.length) return;
+    final rawSub = subtitles[index - 1];
+    bool isSameSubtitle() =>
+        isCurrent() &&
+        index <= subtitles.length &&
+        identical(subtitles[index - 1], rawSub);
 
     var subtitle = vttSubtitles[index - 1];
     if (subtitle == null) {
-      final rawSub = subtitles[index - 1];
       if (rawSub is LocalSubtitle) {
         subtitle = await loadFileSubtitle(
           path: rawSub.path,
           fileName: PathUtils.subtitleExt,
         );
       } else {
-        final result = await VideoHttp.getSubtitles(
-          subtitles[index - 1].subtitleUrl!,
-        );
-        if (!isClosed && result != null) {
-          subtitle = (isData: true, id: result);
-          vttSubtitles[index - 1] = subtitle;
-        } else {
-          return;
-        }
+        final result = await VideoHttp.getSubtitles(rawSub.subtitleUrl!);
+        if (!isSameSubtitle() || result == null) return;
+        subtitle = (isData: true, id: result);
       }
+      if (!isSameSubtitle() || subtitle == null) return;
+      vttSubtitles[index - 1] = subtitle;
     }
-    if (subtitle == null) return;
-    await _setSub(index, subtitle);
-  }
-
-  Future<void> _setSub(int index, SubtitleData subtitle) async {
-    final sub = subtitles[index - 1];
-
+    if (!isSameSubtitle()) return;
     String subUri = subtitle.id;
-    if (subtitle.isData) {
-      subUri = 'memory://$subUri';
-    }
+    if (subtitle.isData) subUri = 'memory://$subUri';
     await plPlayerController.videoPlayerController?.setSubtitleTrack(
-      SubtitleTrack(subUri, sub.lanDoc, sub.lan, uri: true),
+      SubtitleTrack(subUri, rawSub.lanDoc, rawSub.lan, uri: true),
     );
-    vttSubtitlesIndex.value = index;
+    if (isSameSubtitle()) vttSubtitlesIndex.value = index;
   }
 
   // interactive video
@@ -1186,6 +1208,7 @@ class VideoDetailController extends GetxController
   late bool continuePlayingPart = Pref.continuePlayingPart;
 
   Future<void> _queryPlayInfo() async {
+    final generation = _episodeGeneration;
     vttSubtitles.clear();
     vttSubtitlesIndex.value = 0;
     if (plPlayerController.showViewPoints) {
@@ -1197,6 +1220,7 @@ class VideoDetailController extends GetxController
       seasonId: seasonId,
       epId: epId,
     );
+    if (!_isCurrentEpisode(generation)) return;
     if (res case Success(:final response)) {
       // interactive video
       if (isUgc && graphVersion == null) {
@@ -1240,6 +1264,7 @@ class VideoDetailController extends GetxController
         _setSubtitle(sub);
       } else if (!Accounts.main.isLogin) {
         final res = await DmGrpc.dmView(aid, cid.value);
+        if (!_isCurrentEpisode(generation)) return;
         if (res case Success(:final response)) {
           if (DmGrpc.dmViewToSubtitle(response) case final sub?
               when (sub.isNotEmpty)) {
@@ -1253,6 +1278,7 @@ class VideoDetailController extends GetxController
   }
 
   Future<void> _setSubtitle(List<Subtitle> sub) async {
+    final generation = _episodeGeneration;
     subtitles.value = sub;
     final idx = switch (Pref.subtitlePreferenceV2) {
       .off => 0,
@@ -1265,6 +1291,10 @@ class VideoDetailController extends GetxController
             ? 1
             : 0,
     };
+    if (!_isCurrentEpisode(generation) ||
+        !identical(subtitles.firstOrNull, sub.firstOrNull)) {
+      return;
+    }
     await setSubtitle(idx);
   }
 
@@ -1305,6 +1335,9 @@ class VideoDetailController extends GetxController
 
   @override
   void onClose() {
+    _videoRequestGeneration++;
+    _episodeGeneration++;
+    _subtitleRequestGeneration++;
     cid.close();
     if (isFileSource) {
       cacheLocalProgress();
@@ -1322,6 +1355,10 @@ class VideoDetailController extends GetxController
   }
 
   void onReset({bool isStein = false}) {
+    _videoRequestGeneration++;
+    _episodeGeneration++;
+    _subtitleRequestGeneration++;
+    isQuerying = false;
     if (isFileSource) {
       cacheLocalProgress();
     }

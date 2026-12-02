@@ -23,7 +23,7 @@ abstract final class GStorage {
   static late final Box<dynamic> setting;
   static late final Box<dynamic> video;
   static late final Box<int> watchProgress;
-  static late final Box<Uint8List>? reply;
+  static Box<Uint8List>? reply;
 
   static Future<void> init() async {
     Hive.init(path.join(appSupportDirPath, 'hive'));
@@ -65,18 +65,14 @@ abstract final class GStorage {
       ).then((res) => watchProgress = res),
     ]);
 
-    if (Pref.saveReply) {
-      reply = await Hive.openBox<Uint8List>(
-        'reply',
-        keyComparator: _intStrDescKeyComparator,
-        compactionStrategy: (entries, deletedEntries) {
-          return deletedEntries > 10;
-        },
-      );
-    } else {
-      reply = null;
-    }
+    reply = Pref.saveReply ? await openReplyBox() : null;
   }
+
+  static Future<Box<Uint8List>> openReplyBox() => Hive.openBox<Uint8List>(
+    'reply',
+    keyComparator: _intStrDescKeyComparator,
+    compactionStrategy: (entries, deletedEntries) => deletedEntries > 10,
+  );
 
   static String exportAllSettings() {
     final settingData = setting.toMap();

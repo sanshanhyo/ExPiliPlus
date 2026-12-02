@@ -11,7 +11,6 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import android.view.WindowManager.LayoutParams
-import android.content.pm.PackageManager
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import com.ryanheise.audioservice.AudioServiceActivity
@@ -81,6 +80,10 @@ class MainActivity : AudioServiceActivity() {
                     "getCellularNetworkType" -> result.success(AndroidHelper.cellularNetworkType())
                     "startCellularNetworkListener" -> {
                         AndroidHelper.startCellularNetworkListener()
+                        result.success(null)
+                    }
+                    "stopCellularNetworkListener" -> {
+                        AndroidHelper.stopCellularNetworkListener()
                         result.success(null)
                     }
                     else -> result.notImplemented()
@@ -171,9 +174,6 @@ class MainActivity : AudioServiceActivity() {
         )
         timeoutPromptShown = savedInstanceState?.getBoolean("startupPromptShown") == true
         super.onCreate(savedInstanceState)
-        if (checkSelfPermission("android.permission.READ_PHONE_STATE") == PackageManager.PERMISSION_GRANTED) {
-            AndroidHelper.startCellularNetworkListener()
-        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             window.attributes.layoutInDisplayCutoutMode =
                 LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES

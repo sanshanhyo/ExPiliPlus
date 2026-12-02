@@ -80,24 +80,74 @@ class DownloadService extends GetxService {
     initDownloadList();
   }
 
+  int _listGeneration = 0;
+
   void initDownloadList() {
-    waitForInitialization = _readDownloadList();
+    final generation = ++_listGeneration;
+    waitForInitialization = _readDownloadList(generation, downloadPath);
   }
 
-  Future<void> _readDownloadList() async {
-    downloadList.clear();
-    final downloadDir = Directory(await _getDownloadPath());
+  bool _belongsToRoot(BiliDownloadEntryInfo entry, String root) =>
+      path.isWithin(path.normalize(root), path.normalize(entry.entryDirPath));
+
+  Future<void> _readDownloadList(int generation, String root) async {
+    final previousCompleted = downloadList.map((e) => e.entryDirPath).toSet();
+    final completed = <BiliDownloadEntryInfo>[];
+    final pending = <BiliDownloadEntryInfo>[];
+    final previousPending = waitDownloadQueue
+        .map((e) => e.entryDirPath)
+        .toSet();
+    final downloadDir = Directory(root);
+    if (!downloadDir.existsSync()) await downloadDir.create(recursive: true);
     await for (final dir in downloadDir.list()) {
       if (dir is Directory) {
-        downloadList.addAll(await _readDownloadDirectory(dir));
+        completed.addAll(await _readDownloadDirectory(dir, pending));
       }
+      if (generation != _listGeneration) return;
     }
-    downloadList.sort((a, b) => b.timeUpdateStamp.compareTo(a.timeUpdateStamp));
+    if (generation != _listGeneration || root != downloadPath) return;
+
+    final currentPending = waitDownloadQueue
+        .where((entry) => _belongsToRoot(entry, root))
+        .toList();
+    final currentCompleted = downloadList
+        .where((entry) => _belongsToRoot(entry, root))
+        .toList();
+    final removed = previousPending.difference({
+      ...currentPending.map((entry) => entry.entryDirPath),
+      ...currentCompleted.map((entry) => entry.entryDirPath),
+    });
+    final scannedCompletedPaths = completed.map((e) => e.entryDirPath).toSet();
+    final completedByPath = {
+      for (final entry in completed)
+        if (!removed.contains(entry.entryDirPath)) entry.entryDirPath: entry,
+      for (final entry in currentCompleted)
+        if (scannedCompletedPaths.contains(entry.entryDirPath) ||
+            !previousCompleted.contains(entry.entryDirPath))
+          entry.entryDirPath: entry,
+    };
+    final pendingByPath = {
+      for (final entry in pending)
+        if (!removed.contains(entry.entryDirPath)) entry.entryDirPath: entry,
+      for (final entry in currentPending) entry.entryDirPath: entry,
+    }..removeWhere((key, value) => completedByPath.containsKey(key));
+    // An in-flight download retains its owner even if the library directory
+    // changes. All other pending entries belong to the selected directory.
+    if (curDownload.value case final active?) {
+      pendingByPath[active.entryDirPath] = active;
+    }
+    downloadList
+      ..clear()
+      ..addAll(completedByPath.values)
+      ..sort((a, b) => b.timeUpdateStamp.compareTo(a.timeUpdateStamp));
+    waitDownloadQueue.assignAll(pendingByPath.values);
+    flagNotifier.refresh();
   }
 
   @pragma('vm:notify-debugger-on-exception')
   Future<List<BiliDownloadEntryInfo>> _readDownloadDirectory(
     Directory pageDir,
+    List<BiliDownloadEntryInfo> pending,
   ) async {
     final result = <BiliDownloadEntryInfo>[];
 
@@ -122,7 +172,7 @@ class DownloadService extends GetxService {
             if (entry.isCompleted) {
               result.add(entry);
             } else {
-              waitDownloadQueue.add(entry..status = DownloadStatus.wait);
+              pending.add(entry..status = DownloadStatus.wait);
             }
           } catch (_) {
             if (kDebugMode) rethrow;
@@ -270,6 +320,7 @@ class DownloadService extends GetxService {
   }
 
   Future<void> _createDownload(BiliDownloadEntryInfo entry) async {
+    await waitForInitialization;
     final entryDir = await _getDownloadEntryDir(entry);
     final entryDirPath = entryDir.path;
     final entryJsonFile = File(path.join(entryDirPath, _entryFile));
@@ -278,6 +329,10 @@ class DownloadService extends GetxService {
       ..pageDirPath = entryDir.parent.path
       ..entryDirPath = entryDirPath
       ..status = DownloadStatus.wait;
+    if (!_belongsToRoot(entry, downloadPath)) return;
+    if (waitDownloadQueue.any((e) => e.entryDirPath == entry.entryDirPath)) {
+      return;
+    }
     waitDownloadQueue.add(entry);
     if (curDownload.value?.status.isDownloading != true) {
       queueDownload(entry);
@@ -654,7 +709,10 @@ class DownloadService extends GetxService {
 
       switch (mediaFileInfo) {
         case Type1 mediaFileInfo:
-          final first = mediaFileInfo.segmentList.first;
+          if (mediaFileInfo.segmentList.length != 1) {
+            throw UnsupportedError('Multi-segment downloads are not supported');
+          }
+          final first = mediaFileInfo.segmentList.single;
           _downloadManager = DownloadManager(
             url: first.url,
             path: path.join(videoDir.path, PathUtils.videoNameType1),
@@ -763,7 +821,7 @@ class DownloadService extends GetxService {
       ..isCompleted = true;
     await _updateBiliDownloadEntryJson(entry);
     waitDownloadQueue.remove(entry);
-    downloadList.insert(0, entry);
+    if (_belongsToRoot(entry, downloadPath)) downloadList.insert(0, entry);
     flagNotifier.refresh();
     _curCid = null;
     curDownload.value = null;

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/widgets/pair.dart';
@@ -74,14 +75,21 @@ class WebDav {
         return;
       }
     }
+    final client = _client!;
     try {
       String data = GStorage.exportAllSettings();
       _fileName ??= _getFileName();
       final path = '$_webdavDirectory/$_fileName';
+      final temporaryPath =
+          '$path.${DateTime.now().microsecondsSinceEpoch}.${Random.secure().nextInt(1 << 32)}.tmp';
       try {
-        await _client!.remove(path);
-      } catch (_) {}
-      await _client!.write(path, utf8.encode(data));
+        await client.write(temporaryPath, utf8.encode(data));
+        await client.rename(temporaryPath, path, true);
+      } finally {
+        try {
+          await client.remove(temporaryPath);
+        } catch (_) {}
+      }
       SmartDialog.showToast(_l10n.webDavBackupSucceeded);
     } catch (e) {
       SmartDialog.showToast(_l10n.webDavBackupFailed('$e'));

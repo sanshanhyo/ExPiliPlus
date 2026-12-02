@@ -104,6 +104,7 @@ class SSearchController extends GetxController
   // suggestion
   bool get searchSuggestion => _baseCtr.searchSuggestion;
   late final RxList<SearchSuggestItem> searchSuggestList;
+  int _suggestionGeneration = 0;
 
   // trending
   bool get enableTrending => _baseCtr.enableTrending;
@@ -144,11 +145,11 @@ class SSearchController extends GetxController
 
   void onChange(String value) {
     validateUid();
+    _suggestionGeneration++;
     if (searchSuggestion) {
+      ctr!.add(value);
       if (value.isEmpty) {
         searchSuggestList.clear();
-      } else {
-        ctr!.add(value);
       }
     }
   }
@@ -156,7 +157,11 @@ class SSearchController extends GetxController
   void onClear() {
     if (controller.value.text != '') {
       controller.clear();
-      if (searchSuggestion) searchSuggestList.clear();
+      if (searchSuggestion) {
+        _suggestionGeneration++;
+        ctr?.add('');
+        searchSuggestList.clear();
+      }
       searchFocusNode.requestFocus();
       showUidBtn.value = false;
     } else {
@@ -208,17 +213,26 @@ class SSearchController extends GetxController
     controller.text = keyword;
     validateUid();
 
-    if (searchSuggestion && clearSuggest) searchSuggestList.clear();
+    if (searchSuggestion) {
+      _suggestionGeneration++;
+      ctr?.add('');
+      if (clearSuggest) searchSuggestList.clear();
+    }
     submit();
   }
 
   @override
   Future<void> onValueChanged(String value) async {
+    if (isClosed || value.isEmpty || value != controller.text) return;
+    final generation = ++_suggestionGeneration;
     final res = await SearchHttp.searchSuggest(term: value);
+    if (isClosed ||
+        generation != _suggestionGeneration ||
+        value != controller.text) {
+      return;
+    }
     if (res case Success(:final response)) {
-      if (response.tag?.isNotEmpty == true) {
-        searchSuggestList.value = response.tag!;
-      }
+      searchSuggestList.value = response.tag ?? [];
     }
   }
 
@@ -240,6 +254,7 @@ class SSearchController extends GetxController
 
   @override
   void onClose() {
+    _suggestionGeneration++;
     subDispose();
     searchFocusNode.dispose();
     controller.dispose();

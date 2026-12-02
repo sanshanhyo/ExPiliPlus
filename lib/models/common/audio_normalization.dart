@@ -55,15 +55,41 @@ enum AudioNormalization {
     if (volume != null && volume.isNotEmpty) {
       return param.replaceFirstMapped(
         loudnormRegExp,
-        (i) =>
-            'loudnorm=${volume.format(
-              Map.fromEntries(
-                i.group(1)!.split(':').map((item) {
-                  final parts = item.split('=');
-                  return MapEntry(parts[0].toLowerCase(), num.parse(parts[1]));
-                }),
-              ),
-            )}',
+        (match) {
+          final options = match.group(1)!.split(':');
+          final config = <String, num>{};
+          final extra = <String>[];
+          for (final option in options) {
+            final separator = option.indexOf('=');
+            if (separator < 1) return match.group(0)!;
+            final key = option.substring(0, separator).toLowerCase();
+            final value = option.substring(separator + 1);
+            if (const {'i', 'lra', 'tp', 'offset'}.contains(key)) {
+              final number = num.tryParse(value);
+              if (number == null || !number.isFinite) return match.group(0)!;
+              config[key] = number;
+            } else {
+              extra.add(option);
+            }
+          }
+          var normalized = volume.format(config);
+          // Keep explicit FFmpeg options, including boolean parameters.
+          for (final option in extra) {
+            final key = option.substring(0, option.indexOf('='));
+            final existing = RegExp(
+              '(^|:)${RegExp.escape(key)}=[^:]*',
+              caseSensitive: false,
+            );
+            normalized = normalized.replaceAllMapped(
+              existing,
+              (match) => '${match.group(1)}$option',
+            );
+            if (!existing.hasMatch(normalized)) {
+              normalized = '$normalized:$option';
+            }
+          }
+          return 'loudnorm=$normalized';
+        },
       );
     } else {
       return param.replaceFirst(
