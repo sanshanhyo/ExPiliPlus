@@ -117,6 +117,13 @@ List<SettingsModel> styleSettings(BuildContext context) {
       needReboot: true,
     ),
     SwitchModel(
+      title: l10n.settingsHomeSearchButton,
+      subtitle: l10n.settingsHomeSearchButtonDescription,
+      leading: const Icon(Icons.search_outlined),
+      setKey: SettingBoxKey.showHomeSearchButton,
+      defaultVal: false,
+    ),
+    SwitchModel(
       title: l10n.settingsFloatingBottomBar,
       leading: const Icon(MdiIcons.soundbar),
       setKey: SettingBoxKey.floatingNavBar,

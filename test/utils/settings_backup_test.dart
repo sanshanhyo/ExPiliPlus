@@ -120,6 +120,7 @@ void main() {
           SettingBoxKey.enablePermanentDynamicBlock: true,
           SettingBoxKey.customThemeColor: 0xFF123456,
           SettingBoxKey.showRandomVideoButton: true,
+          SettingBoxKey.showHomeSearchButton: true,
           SettingBoxKey.autoLikeOpenedVideo: true,
           SettingBoxKey.showFsGifBtn: false,
         },
@@ -143,6 +144,7 @@ void main() {
       expect(result[SettingBoxKey.enablePermanentDynamicBlock], isTrue);
       expect(result[SettingBoxKey.customThemeColor], 0xFF123456);
       expect(result[SettingBoxKey.showRandomVideoButton], isTrue);
+      expect(result[SettingBoxKey.showHomeSearchButton], isTrue);
       expect(result[SettingBoxKey.autoLikeOpenedVideo], isTrue);
       expect(result[SettingBoxKey.showFsGifBtn], isFalse);
       expect(result[LocalCacheKey.dynamicBannedMids], [1001, 1002]);
@@ -159,6 +161,7 @@ void main() {
         SettingBoxKey.enablePermanentDynamicBlock: true,
         SettingBoxKey.customThemeColor: 0xFFABCDEF,
         SettingBoxKey.showRandomVideoButton: true,
+        SettingBoxKey.showHomeSearchButton: true,
         SettingBoxKey.autoLikeOpenedVideo: true,
         SettingBoxKey.showFsGifBtn: false,
         LocalCacheKey.dynamicBannedMids: [1001],
@@ -181,6 +184,7 @@ void main() {
       expect(setting[SettingBoxKey.enablePermanentDynamicBlock], isTrue);
       expect(setting[SettingBoxKey.customThemeColor], 0xFFABCDEF);
       expect(setting[SettingBoxKey.showRandomVideoButton], isTrue);
+      expect(setting[SettingBoxKey.showHomeSearchButton], isTrue);
       expect(setting[SettingBoxKey.autoLikeOpenedVideo], isTrue);
       expect(setting[SettingBoxKey.showFsGifBtn], isFalse);
       expect(localCache[LocalCacheKey.dynamicBannedMids], <int>{1001});
@@ -206,6 +210,7 @@ void main() {
       );
       expect(result[SettingBoxKey.enablePermanentDynamicBlock], isFalse);
       expect(result[SettingBoxKey.showRandomVideoButton], isFalse);
+      expect(result[SettingBoxKey.showHomeSearchButton], isFalse);
       expect(result[SettingBoxKey.autoLikeOpenedVideo], isFalse);
       expect(result[SettingBoxKey.showFsGifBtn], isTrue);
     });

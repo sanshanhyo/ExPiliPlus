@@ -1,11 +1,13 @@
+import 'dart:async';
+
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:hive_ce/hive.dart';
 
 class SetSwitchItem extends StatefulWidget {
   final String title;
@@ -45,6 +47,16 @@ class SetSwitchItem extends StatefulWidget {
 
 class _SetSwitchItemState extends State<SetSwitchItem> {
   late bool val;
+  StreamSubscription<BoxEvent>? _settingSubscription;
+
+  void _watchSetting() {
+    final changes = GStorage.setting.watch(key: widget.setKey);
+    _settingSubscription = changes.listen((_) {
+      if (mounted) {
+        setState(_setVal);
+      }
+    });
+  }
 
   void _setVal() {
     val = GStorage.setting.get(widget.setKey, defaultValue: widget.defaultVal);
@@ -54,6 +66,11 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
   void didUpdateWidget(SetSwitchItem oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.setKey != widget.setKey) {
+      _settingSubscription?.cancel();
+      _watchSetting();
+    }
+    if (oldWidget.setKey != widget.setKey ||
+        oldWidget.defaultVal != widget.defaultVal) {
       _setVal();
     }
   }
@@ -62,6 +79,13 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
   void initState() {
     super.initState();
     _setVal();
+    _watchSetting();
+  }
+
+  @override
+  void dispose() {
+    _settingSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> switchChange([bool? value]) async {
@@ -76,9 +100,10 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
       if (!val) return;
     }
 
-    await GStorage.setting.put(widget.setKey, val);
+    final changedValue = val;
+    await GStorage.setting.put(widget.setKey, changedValue);
 
-    widget.onChanged?.call(val);
+    widget.onChanged?.call(changedValue);
     if (widget.needReboot) {
       SmartDialog.showToast(context.l10n.settingsRestartRequired);
     }

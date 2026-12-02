@@ -157,6 +157,7 @@ abstract final class SettingBoxKey {
       silentDownImg = 'silentDownImg',
       showMemberShop = 'showMemberShop',
       showRandomVideoButton = 'showRandomVideoButton',
+      showHomeSearchButton = 'showHomeSearchButton',
       autoLikeOpenedVideo = 'autoLikeOpenedVideo',
       enablePermanentDynamicBlock = 'enablePermanentDynamicBlock',
       enablePlayAll = 'enablePlayAll',

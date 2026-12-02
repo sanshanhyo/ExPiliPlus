@@ -160,60 +160,79 @@ class _MainAppState extends PopScopeState<MainApp>
     }
   }
 
-  Widget? get _bottomNav {
+  Widget get _bottomNav =>
+      Obx(() => _buildBottomNav() ?? const SizedBox.shrink());
+
+  Widget? _buildBottomNav() {
+    final showSearch = _mainController.showHomeSearchButton.value;
     Widget? bottomNav;
-    if (_mainController.navigationBars.length > 1) {
+    if (_mainController.navigationBars.length + (showSearch ? 1 : 0) > 1) {
       if (_mainController.floatingNavBar) {
         bottomNav = Obx(
           () => FloatingNavigationBar(
-            onDestinationSelected: _mainController.setIndex,
-            selectedIndex: _mainController.selectedIndex.value,
-            destinations: _mainController.navigationBars
-                .map(
-                  (e) => FloatingNavigationDestination(
-                    label: e.localizedLabel(context.l10n),
-                    icon: _buildIcon(type: e),
-                    selectedIcon: _buildIcon(type: e, selected: true),
-                  ),
-                )
-                .toList(),
+            onDestinationSelected: _mainController.onBottomNavigationSelected,
+            selectedIndex: _mainController.bottomNavigationIndex,
+            destinations: [
+              if (showSearch)
+                FloatingNavigationDestination(
+                  label: context.l10n.commonSearch,
+                  icon: const Icon(Icons.search_outlined),
+                ),
+              ..._mainController.navigationBars.map(
+                (e) => FloatingNavigationDestination(
+                  label: e.localizedLabel(context.l10n),
+                  icon: _buildIcon(type: e),
+                  selectedIcon: _buildIcon(type: e, selected: true),
+                ),
+              ),
+            ],
           ),
         );
       } else if (_mainController.enableMYBar) {
         bottomNav = Obx(
           () => NavigationBar(
             maintainBottomViewPadding: true,
-            onDestinationSelected: _mainController.setIndex,
-            selectedIndex: _mainController.selectedIndex.value,
-            destinations: _mainController.navigationBars
-                .map(
-                  (e) => NavigationDestination(
-                    label: e.localizedLabel(context.l10n),
-                    icon: _buildIcon(type: e),
-                    selectedIcon: _buildIcon(type: e, selected: true),
-                  ),
-                )
-                .toList(),
+            onDestinationSelected: _mainController.onBottomNavigationSelected,
+            selectedIndex: _mainController.bottomNavigationIndex,
+            destinations: [
+              if (showSearch)
+                NavigationDestination(
+                  label: context.l10n.commonSearch,
+                  icon: const Icon(Icons.search_outlined),
+                ),
+              ..._mainController.navigationBars.map(
+                (e) => NavigationDestination(
+                  label: e.localizedLabel(context.l10n),
+                  icon: _buildIcon(type: e),
+                  selectedIcon: _buildIcon(type: e, selected: true),
+                ),
+              ),
+            ],
           ),
         );
       } else {
         bottomNav = Obx(
           () => BottomNavigationBar(
-            currentIndex: _mainController.selectedIndex.value,
-            onTap: _mainController.setIndex,
+            currentIndex: _mainController.bottomNavigationIndex,
+            onTap: _mainController.onBottomNavigationSelected,
             iconSize: 16,
             selectedFontSize: 12,
             unselectedFontSize: 12,
             type: .fixed,
-            items: _mainController.navigationBars
-                .map(
-                  (e) => BottomNavigationBarItem(
-                    label: e.localizedLabel(context.l10n),
-                    icon: _buildIcon(type: e),
-                    activeIcon: _buildIcon(type: e, selected: true),
-                  ),
-                )
-                .toList(),
+            items: [
+              if (showSearch)
+                BottomNavigationBarItem(
+                  label: context.l10n.commonSearch,
+                  icon: const Icon(Icons.search_outlined),
+                ),
+              ..._mainController.navigationBars.map(
+                (e) => BottomNavigationBarItem(
+                  label: e.localizedLabel(context.l10n),
+                  icon: _buildIcon(type: e),
+                  activeIcon: _buildIcon(type: e, selected: true),
+                ),
+              ),
+            ],
           ),
         );
       }

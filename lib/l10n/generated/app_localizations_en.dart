@@ -3416,6 +3416,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use the Material You bottom bar; turn off for a narrower bar';
 
   @override
+  String get settingsHomeSearchButton => 'Add search button to home';
+
+  @override
+  String get settingsHomeSearchButtonDescription =>
+      'Show a search button at the far left of the home navigation bar to open search';
+
+  @override
   String get settingsFloatingBottomBar => 'Floating bottom bar';
 
   @override

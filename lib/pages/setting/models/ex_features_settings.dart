@@ -39,6 +39,13 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       leading: const Icon(Icons.language_outlined),
       onTap: _showAppLanguageDialog,
     ),
+    SwitchModel(
+      title: l10n.settingsHomeSearchButton,
+      subtitle: l10n.settingsHomeSearchButtonDescription,
+      leading: const Icon(Icons.search_outlined),
+      setKey: SettingBoxKey.showHomeSearchButton,
+      defaultVal: false,
+    ),
     NormalModel(
       getTitle: () => l10n.syncPlayTitle,
       getSubtitle: () => l10n.syncPlaySettingsSubtitle,

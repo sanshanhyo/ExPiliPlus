@@ -12,6 +12,7 @@ abstract final class SettingsBackup {
     SettingBoxKey.enablePermanentDynamicBlock,
     SettingBoxKey.customThemeColor,
     SettingBoxKey.showRandomVideoButton,
+    SettingBoxKey.showHomeSearchButton,
     SettingBoxKey.autoLikeOpenedVideo,
     SettingBoxKey.showFsGifBtn,
     SettingBoxKey.commentPlusOneMode,
@@ -32,6 +33,7 @@ abstract final class SettingsBackup {
       ..putIfAbsent(SettingBoxKey.customThemeColor, () => null)
       ..putIfAbsent(SettingBoxKey.enablePermanentDynamicBlock, () => false)
       ..putIfAbsent(SettingBoxKey.showRandomVideoButton, () => false)
+      ..putIfAbsent(SettingBoxKey.showHomeSearchButton, () => false)
       ..putIfAbsent(SettingBoxKey.autoLikeOpenedVideo, () => false)
       ..putIfAbsent(SettingBoxKey.showFsGifBtn, () => true)
       ..putIfAbsent(SettingBoxKey.replyUsernameFilter, () => false)

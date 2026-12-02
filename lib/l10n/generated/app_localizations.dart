@@ -5901,6 +5901,18 @@ abstract class AppLocalizations {
   /// **'Material You 设计规范底栏，关闭后可变窄'**
   String get settingsMaterialYouBottomBarDescription;
 
+  /// No description provided for @settingsHomeSearchButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'主页添加搜索按钮'**
+  String get settingsHomeSearchButton;
+
+  /// No description provided for @settingsHomeSearchButtonDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'在主页导航栏最左侧显示搜索按钮，点击打开搜索页面'**
+  String get settingsHomeSearchButtonDescription;
+
   /// No description provided for @settingsFloatingBottomBar.
   ///
   /// In zh, this message translates to:
