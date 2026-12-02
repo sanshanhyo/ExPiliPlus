@@ -54,6 +54,7 @@ class DownloadService extends GetxService {
 
   int _downloadGeneration = 0;
   Future<void>? _pendingCancellation;
+  final _pageDeletions = <String, Future<void>>{};
 
   bool _isCurrentDownload(int generation, BiliDownloadEntryInfo entry) =>
       generation == _downloadGeneration && identical(curDownload.value, entry);
@@ -97,6 +98,12 @@ class DownloadService extends GetxService {
       path.isWithin(path.normalize(root), path.normalize(entry.entryDirPath));
 
   Future<void> _readDownloadList(int generation, String root) async {
+    // A deletion may finish while this scan is awaiting file I/O. Remember its
+    // paths so rows read before removal cannot be published afterward.
+    final deletingPages = _pageDeletions.keys.toSet();
+    bool isVisible(BiliDownloadEntryInfo entry) => !deletingPages.contains(
+      path.normalize(path.absolute(entry.pageDirPath)),
+    );
     final previousCompleted = downloadList.map((e) => e.entryDirPath).toSet();
     final completed = <BiliDownloadEntryInfo>[];
     final pending = <BiliDownloadEntryInfo>[];
@@ -106,7 +113,8 @@ class DownloadService extends GetxService {
     final downloadDir = Directory(root);
     if (!downloadDir.existsSync()) await downloadDir.create(recursive: true);
     await for (final dir in downloadDir.list()) {
-      if (dir is Directory) {
+      if (dir is Directory &&
+          !deletingPages.contains(path.normalize(path.absolute(dir.path)))) {
         completed.addAll(await _readDownloadDirectory(dir, pending));
       }
       if (generation != _listGeneration) return;
@@ -114,10 +122,10 @@ class DownloadService extends GetxService {
     if (generation != _listGeneration || root != downloadPath) return;
 
     final currentPending = waitDownloadQueue
-        .where((entry) => _belongsToRoot(entry, root))
+        .where((entry) => _belongsToRoot(entry, root) && isVisible(entry))
         .toList();
     final currentCompleted = downloadList
-        .where((entry) => _belongsToRoot(entry, root))
+        .where((entry) => _belongsToRoot(entry, root) && isVisible(entry))
         .toList();
     final removed = previousPending.difference({
       ...currentPending.map((entry) => entry.entryDirPath),
@@ -126,7 +134,8 @@ class DownloadService extends GetxService {
     final scannedCompletedPaths = completed.map((e) => e.entryDirPath).toSet();
     final completedByPath = {
       for (final entry in completed)
-        if (!removed.contains(entry.entryDirPath)) entry.entryDirPath: entry,
+        if (isVisible(entry) && !removed.contains(entry.entryDirPath))
+          entry.entryDirPath: entry,
       for (final entry in currentCompleted)
         if (scannedCompletedPaths.contains(entry.entryDirPath) ||
             !previousCompleted.contains(entry.entryDirPath))
@@ -134,13 +143,14 @@ class DownloadService extends GetxService {
     };
     final pendingByPath = {
       for (final entry in pending)
-        if (!removed.contains(entry.entryDirPath)) entry.entryDirPath: entry,
+        if (isVisible(entry) && !removed.contains(entry.entryDirPath))
+          entry.entryDirPath: entry,
       for (final entry in currentPending) entry.entryDirPath: entry,
     }..removeWhere((key, value) => completedByPath.containsKey(key));
     // An in-flight download retains its owner even if the library directory
     // changes. All other pending entries belong to the selected directory.
     if (curDownload.value case final active?) {
-      pendingByPath[active.entryDirPath] = active;
+      if (isVisible(active)) pendingByPath[active.entryDirPath] = active;
     }
     downloadList
       ..clear()
@@ -373,22 +383,28 @@ class DownloadService extends GetxService {
   }
 
   Future<void> queueDownload(BiliDownloadEntryInfo entry) {
+    if (_isDeletingPage(entry)) return Future.value();
     final generation = ++_downloadGeneration;
     return _downloadLock.synchronized(
       () => _prepareDownload(entry, generation),
     );
   }
 
+  bool _isDeletingPage(BiliDownloadEntryInfo entry) =>
+      _pageDeletions.containsKey(
+        path.normalize(path.absolute(entry.pageDirPath)),
+      );
+
   Future<void> _prepareDownload(
     BiliDownloadEntryInfo entry,
     int generation,
   ) async {
-    if (generation != _downloadGeneration) return;
+    if (generation != _downloadGeneration || _isDeletingPage(entry)) return;
     await _pendingCancellation;
-    if (generation != _downloadGeneration) return;
+    if (generation != _downloadGeneration || _isDeletingPage(entry)) return;
     await _downloadManager?.cancel(isDelete: false);
     await _audioDownloadManager?.cancel(isDelete: false);
-    if (generation != _downloadGeneration) return;
+    if (generation != _downloadGeneration || _isDeletingPage(entry)) return;
     _downloadManager = null;
     _audioDownloadManager = null;
     if (curDownload.value case final curEntry?) {
@@ -934,10 +950,39 @@ class DownloadService extends GetxService {
     required String pageDirPath,
     bool refresh = true,
   }) async {
-    await Directory(pageDirPath).tryDel(recursive: true);
-    downloadList.removeWhere((e) => e.pageDirPath == pageDirPath);
-    if (refresh) {
-      flagNotifier.refresh();
+    final pagePath = path.normalize(path.absolute(pageDirPath));
+    final existing = _pageDeletions[pagePath];
+    if (existing != null) return existing;
+    final deletion = Future<void>.microtask(
+      () => _deletePage(pagePath, refresh),
+    );
+    _pageDeletions[pagePath] = deletion;
+    try {
+      await deletion;
+    } finally {
+      _pageDeletions.remove(pagePath);
+    }
+  }
+
+  Future<void> _deletePage(String pagePath, bool refresh) async {
+    bool belongsToPage(BiliDownloadEntryInfo entry) =>
+        path.normalize(path.absolute(entry.pageDirPath)) == pagePath;
+    // Do not allow a directory scan started before deletion to restore its rows.
+    _listGeneration++;
+    waitDownloadQueue.removeWhere(belongsToPage);
+    final active = curDownload.value;
+    int? cancellationGeneration;
+    if (active != null && belongsToPage(active)) {
+      final cancellation = cancelDownload(isDelete: true, downloadNext: false);
+      cancellationGeneration = _downloadGeneration;
+      await cancellation;
+    }
+    await Directory(pagePath).tryDel(recursive: true);
+    downloadList.removeWhere(belongsToPage);
+    if (refresh) flagNotifier.refresh();
+    if (cancellationGeneration == _downloadGeneration &&
+        curDownload.value == null) {
+      nextDownload();
     }
   }
 

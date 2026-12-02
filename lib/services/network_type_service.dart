@@ -8,6 +8,7 @@ import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:get/get.dart';
 
 enum NetworkType { wifi, fourG, fiveG, unknown }
@@ -20,6 +21,7 @@ abstract final class NetworkTypeService {
   static final RxBool phonePermissionGranted = (!Platform.isAndroid).obs;
   static StreamSubscription<List<ConnectivityResult>>?
   _connectivitySubscription;
+  static AppLifecycleListener? _lifecycleListener;
   static bool _started = false;
 
   static NetworkType fromCellularName(String? value) => switch (value) {
@@ -38,6 +40,7 @@ abstract final class NetworkTypeService {
   static Future<void> start() async {
     if (!PlatformUtils.isMobile || _started) return;
     _started = true;
+    _lifecycleListener = AppLifecycleListener(onResume: _onResume);
     _connectivitySubscription = Connectivity().onConnectivityChanged.listen(
       (_) => refresh(),
       onError: (_, __) => current.value = NetworkType.unknown,
@@ -68,10 +71,29 @@ abstract final class NetworkTypeService {
   }
 
   static Future<void> stop() async {
+    _started = false;
+    _lifecycleListener?.dispose();
+    _lifecycleListener = null;
     await _connectivitySubscription?.cancel();
     _connectivitySubscription = null;
-    _started = false;
     await _stopNativeListener();
+  }
+
+  static Future<void> _onResume() async {
+    if (!_started) return;
+    if (Platform.isAndroid) {
+      await refreshPhonePermission();
+      // A cached Flutter engine can survive Activity recreation while its
+      // native listener is stopped. Registration is idempotent on Android.
+      if (_started && phonePermissionGranted.value) {
+        if (Pref.showNetworkType) {
+          await _startNativeListener();
+        } else {
+          await _stopNativeListener();
+        }
+      }
+    }
+    if (_started) await refresh();
   }
 
   static Future<void> refresh() async {
