@@ -50,14 +50,14 @@ jobs:
           if ($run.conclusion -ne 'success') { throw "Package not successful: $($run.status) $($run.conclusion)" }
           gh run download $runId --repo sanshanhyo/ExPiliPlus --pattern 'ExPiliplus_windows_*_x64_portable.zip' --dir portable-download
           if ($LASTEXITCODE -ne 0) { throw 'Cannot download portable package' }
-          $archive = @(Get-ChildItem portable-download -Recurse -Filter '*.zip')
+          $archive = @(Get-ChildItem portable-download -Recurse -File -Filter '*.zip')
           if ($archive.Count -eq 1) {
             Expand-Archive -LiteralPath $archive[0].FullName -DestinationPath portable
             Get-FileHash -Algorithm SHA256 $archive[0].FullName
-            $exe = @(Get-ChildItem portable -Recurse -Filter expiliplus.exe)
+            $exe = @(Get-ChildItem portable -Recurse -File -Filter expiliplus.exe)
           } elseif ($archive.Count -eq 0) {
             # gh may unpack a v7 archive:false portable ZIP directly.
-            $exe = @(Get-ChildItem portable-download -Recurse -Filter expiliplus.exe)
+            $exe = @(Get-ChildItem portable-download -Recurse -File -Filter expiliplus.exe)
           } else {
             throw 'Ambiguous portable archive'
           }
