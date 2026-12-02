@@ -1413,6 +1413,7 @@ class VideoDetailController extends GetxController
   late final RxBool showDmTrendChart = true.obs;
 
   Future<void> _getDmTrend() async {
+    final generation = _episodeGeneration;
     dmTrend.value = LoadingState<List<double>>.loading();
     try {
       final res = await Request().get(
@@ -1422,6 +1423,7 @@ class VideoDetailController extends GetxController
           'cid': cid.value,
         },
       );
+      if (!_isCurrentEpisode(generation)) return;
       PbpData data = PbpData.fromJson(res.data);
       int stepSec = data.stepSec ?? 0;
       if (stepSec != 0 && data.events?.eDefault?.isNotEmpty == true) {
@@ -1430,6 +1432,7 @@ class VideoDetailController extends GetxController
       }
       dmTrend.value = const Error(null);
     } catch (e) {
+      if (!_isCurrentEpisode(generation)) return;
       dmTrend.value = const Error(null);
       if (kDebugMode) debugPrint('_getDmTrend: $e');
     }

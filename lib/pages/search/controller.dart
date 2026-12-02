@@ -223,7 +223,12 @@ class SSearchController extends GetxController
 
   @override
   Future<void> onValueChanged(String value) async {
-    if (isClosed || value.isEmpty || value != controller.text) return;
+    if (!searchSuggestion ||
+        isClosed ||
+        value.isEmpty ||
+        value != controller.text) {
+      return;
+    }
     final generation = ++_suggestionGeneration;
     final res = await SearchHttp.searchSuggest(term: value);
     if (isClosed ||

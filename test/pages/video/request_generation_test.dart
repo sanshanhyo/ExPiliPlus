@@ -42,8 +42,9 @@ class _MetadataPlayer implements PlPlayerController {
   bool get enableBlock => false;
   @override
   bool get enablePgcSkip => false;
+  bool showChart = false;
   @override
-  bool get showDmChart => false;
+  bool get showDmChart => showChart;
   @override
   bool get showViewPoints => true;
   @override
@@ -160,6 +161,37 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     await Future<void>.delayed(Duration.zero);
     expect(controller.subtitles.single.id, 7);
+  });
+
+  test('old episode heatmap response is ignored after reset', () async {
+    responses['1'] = Completer()..complete(videoResponse(1));
+    responses['play-info'] = Completer()
+      ..complete({'code': 0, 'data': <String, dynamic>{}});
+    final controller = _MetadataController()
+      ..isVertical = false.obs
+      ..args = {}
+      ..bvid = 'BV1'
+      ..aid = 1
+      ..cid = 1.obs
+      ..videoType = VideoType.ugc
+      ..isFileSource = false;
+    await controller.queryVideoUrl();
+    controller._testPlayer.showChart = true;
+    // The URL request and heatmap have the same CID. Replace its response only
+    // after URL selection, then exercise the production initialization callback.
+    responses['1'] = Completer();
+    await controller.playerInit();
+    await Future<void>.delayed(Duration.zero);
+    controller.onReset();
+    responses['1']!.complete({
+      'step_sec': 5,
+      'events': {
+        'default': [0.1, 0.2],
+      },
+    });
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(controller.dmTrend.value, isNull);
   });
 
   test(

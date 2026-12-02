@@ -99,6 +99,17 @@ void main() {
     fail('No request for $term');
   }
 
+  test('disabled suggestions ignore direct result-edit callbacks', () async {
+    Get.reset();
+    await GStorage.setting.put(SettingBoxKey.searchSuggestion, false);
+    final disabled = Get.put(SSearchController('suggestions-disabled'));
+    disabled.controller.text = 'edited';
+    await disabled.onValueChanged('edited');
+    expect(adapter.requests, isEmpty);
+    Get.reset();
+    await GStorage.setting.put(SettingBoxKey.searchSuggestion, true);
+  });
+
   test(
     'newest response wins and empty results clear old suggestions',
     () async {
