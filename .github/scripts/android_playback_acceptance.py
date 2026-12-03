@@ -32,9 +32,12 @@ def digest(path):
 
 def verify_report(apk, report, commit):
     result = json.loads(Path(report).read_text())
+    cycles = result.get("cycles", [])
     if (result.get("passed") is not True or result.get("commit") != commit
             or result.get("apkSha256") != digest(apk)
-            or not result.get("cycles") or not result.get("installedAbi")):
+            or not cycles or len(cycles) != result.get("requestedCycles")
+            or not all(cycle.get("passed") is True for cycle in cycles)
+            or not result.get("installedAbi") or result.get("networkRestored") is not True):
         raise RuntimeError("The APK does not match its successful playback acceptance report")
 
 
@@ -51,6 +54,7 @@ class Acceptance:
         self.report = {
             "schemaVersion": 1, "passed": False, "commit": args.commit,
             "apkSha256": digest(args.apk), "cycles": [],
+            "requestedCycles": args.cycles,
             "scope": "packaged offline playback, part switch, exit and reentry",
             "decoder": "software", "postExitWaitSeconds": args.post_exit_seconds,
         }
@@ -112,7 +116,9 @@ class Acceptance:
             r"Fatal signal|FORTIFY:|FATAL EXCEPTION|Failed to lookup symbol|"
             r"MediaKitEventLoopHandlerCallback.*not found|Exception caught by widgets library"
         )
-        if any(failure.search(line) for line in app_lines):
+        errors = [line for line in app_lines if failure.search(line)]
+        if errors:
+            self.report["nativeErrors"] = errors[-10:]
             raise RuntimeError("A new native crash or player initialization error was logged")
 
     def ui(self):
