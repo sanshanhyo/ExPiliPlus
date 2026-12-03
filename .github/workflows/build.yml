@@ -52,7 +52,7 @@ jobs:
         if: ${{ github.event_name == 'pull_request' || github.event.inputs.build_android == 'true' }}
         name: Release Android
         runs-on: ubuntu-latest
-        timeout-minutes: 60
+        timeout-minutes: 75
         permissions:
             contents: write
 
@@ -152,24 +152,15 @@ jobs:
             # ARM64 instructions even though it advertises the ABI.
             # The script requires ARM64 in the guest ABI list and the installed
             # package ABI, then runs the SAME arm64-only APK that Release uploads.
-            - name: Accept the release ARM64 APK startup and recovery
-              uses: reactivecircus/android-emulator-runner@v2
+            - name: Accept release ARM64 startup and packaged playback
+              uses: ./.github/actions/android-playback-self-test
               env:
                   STARTUP_RELEASE_TAG: ${{ github.event.inputs.tag }}
               with:
-                  api-level: 35
-                  target: google_apis
-                  arch: x86_64
-                  profile: pixel_2
-                  emulator-boot-timeout: 600
-                  emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none -memory 4096
-                  disable-animations: true
-                  script: >-
-                      python3 .github/scripts/android_startup_acceptance.py
-                      --apk build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-                      --commit "${{ github.sha }}"
-                      --aapt "$ANDROID_HOME/build-tools/36.0.0/aapt"
-                      --apksigner "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+                  apk: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+                  startup: 'true'
+                  focused-tests: 'true'
+                  artifact-name: android-arm64-playback
 
             - name: Save Android startup acceptance evidence
               if: always()
@@ -189,11 +180,15 @@ jobs:
               shell: bash
 
             - name: Verify the accepted APK before publication
-              run: >-
-                  python3 .github/scripts/android_startup_acceptance.py
-                  --apk "ExPiliplus_android_${{ env.version }}_arm64-v8a.apk"
-                  --commit "${{ github.sha }}"
-                  --verify-report build/startup-acceptance/acceptance.json
+              run: |
+                  python3 .github/scripts/android_startup_acceptance.py \
+                    --apk "ExPiliplus_android_${{ env.version }}_arm64-v8a.apk" \
+                    --commit "${{ github.sha }}" \
+                    --verify-report build/startup-acceptance/acceptance.json
+                  /usr/bin/python3 .github/scripts/android_playback_acceptance.py \
+                    --apk "ExPiliplus_android_${{ env.version }}_arm64-v8a.apk" \
+                    --commit "${{ github.sha }}" \
+                    --verify-report build/playback-acceptance/acceptance.json
 
             - name: Verify release source
               if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '' }}

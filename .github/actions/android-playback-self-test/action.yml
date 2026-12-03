@@ -1,0 +1,70 @@
+name: Android packaged playback self-test
+description: Exercise offline playback, part switching and teardown in the supplied Android APK.
+inputs:
+  apk:
+    description: APK to install and exercise without rebuilding it.
+    required: true
+  startup:
+    description: Run release startup and recovery acceptance in the same emulator first.
+    default: 'false'
+  focused-tests:
+    description: Run portable author-filter and player regressions after packaged playback, including on playback failure.
+    default: 'false'
+  artifact-name:
+    description: Name prefix for playback evidence.
+    default: android-playback
+runs:
+  using: composite
+  steps:
+    - name: Install playback self-test dependencies
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install --no-install-recommends -y \
+          ffmpeg python3-pil pkg-config libgtk-3-dev libx11-dev libxi-dev
+        /usr/bin/python3 -c 'from PIL import Image'
+        test -x "$ANDROID_HOME/build-tools/36.0.0/aapt"
+        test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+        test -c /dev/kvm
+        sudo chmod a+rw /dev/kvm
+        test -r /dev/kvm
+        test -w /dev/kvm
+
+    - name: Exercise the packaged Android player
+      uses: reactivecircus/android-emulator-runner@v2
+      env:
+        PLAYBACK_APK: ${{ inputs.apk }}
+        CHECK_STARTUP: ${{ inputs.startup }}
+      with:
+        api-level: 35
+        target: google_apis
+        arch: x86_64
+        profile: pixel_2
+        emulator-boot-timeout: 600
+        emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none -memory 4096
+        disable-animations: true
+        script: |
+          rm -f build/playback-acceptance/acceptance.json
+          if [ "$CHECK_STARTUP" = true ]; then python3 .github/scripts/android_startup_acceptance.py --apk "$PLAYBACK_APK" --commit "$GITHUB_SHA" --aapt "$ANDROID_HOME/build-tools/36.0.0/aapt" --apksigner "$ANDROID_HOME/build-tools/36.0.0/apksigner"; fi
+          timeout --foreground --signal=TERM --kill-after=30s 12m /usr/bin/python3 .github/scripts/android_playback_acceptance.py --apk "$PLAYBACK_APK" --serial "$ANDROID_SERIAL" --aapt "$ANDROID_HOME/build-tools/36.0.0/aapt" --commit "$GITHUB_SHA"
+          /usr/bin/python3 .github/scripts/android_playback_acceptance.py --apk "$PLAYBACK_APK" --commit "$GITHUB_SHA" --verify-report build/playback-acceptance/acceptance.json
+
+    - name: Check portable author-filter and player regressions
+      if: ${{ !cancelled() && inputs.focused-tests == 'true' }}
+      shell: bash
+      run: >-
+        flutter test --no-pub
+        test/grpc/reply_author_filter_test.dart
+        test/grpc/reply_refresh_regression_test.dart
+        test/plugin/pl_player/utils/source_load_queue_test.dart
+        test/pages/video/request_generation_test.dart
+        test/pages/rcmd/refresh_author_filter_regression_test.dart
+
+    - name: Save Android packaged playback evidence
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact-name }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: build/playback-acceptance/
+        if-no-files-found: warn
+        retention-days: 14

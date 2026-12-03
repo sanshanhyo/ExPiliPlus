@@ -2,13 +2,16 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:ex_piliplus/grpc/reply.dart';
 import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/http/api.dart';
 import 'package:ex_piliplus/models/common/video/base_quality.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
+import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
 import 'package:ex_piliplus/models/common/video/video_type.dart';
 import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
+import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +31,7 @@ class _VideoController extends VideoDetailController {
 }
 
 class _MetadataPlayer implements PlPlayerController {
+  final sources = <({DataSource source, Duration? seekTo})>[];
   @override
   final brightness = (-1.0).obs;
   @override
@@ -49,7 +53,13 @@ class _MetadataPlayer implements PlPlayerController {
   bool get showViewPoints => true;
   @override
   dynamic noSuchMethod(Invocation invocation) {
-    if (invocation.memberName == #setDataSource) return Future<void>.value();
+    if (invocation.memberName == #setDataSource) {
+      sources.add((
+        source: invocation.positionalArguments.single as DataSource,
+        seekTo: invocation.namedArguments[#seekTo] as Duration?,
+      ));
+      return Future<void>.value();
+    }
     return null;
   }
 }
@@ -60,9 +70,17 @@ class _MetadataController extends _VideoController {
   PlPlayerController get plPlayerController => _testPlayer;
 }
 
+class _ReloadController extends VideoDetailController {
+  final _testPlayer = _MetadataPlayer();
+
+  @override
+  PlPlayerController get plPlayerController => _testPlayer;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final responses = <String, Completer<Map<String, dynamic>>>{};
+  final requestedPaths = <String>[];
 
   setUpAll(() async {
     GStorage.setting = await Hive.openBox('setting', bytes: Uint8List(0));
@@ -77,17 +95,49 @@ void main() {
     Request.dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
+          requestedPaths.add(options.path);
+          if (options.path == '/x/frontend/finger/spi') {
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                data: {
+                  'code': 0,
+                  'data': {'b_3': 'test-device', 'b_4': 'test-device'},
+                },
+              ),
+            );
+            return;
+          }
           final key = options.path == Api.playInfo
               ? 'play-info'
               : options.queryParameters['cid']?.toString() ?? options.path;
-          final data = await responses[key]!.future;
+          final response = responses[key];
+          if (response == null) {
+            handler.reject(DioException(requestOptions: options));
+            return;
+          }
+          final data = await response.future;
           handler.resolve(Response(data: data, requestOptions: options));
         },
       ),
     );
+    Accounts.main;
+    await Future<void>.delayed(Duration.zero);
   });
 
   tearDownAll(Hive.close);
+
+  setUp(() {
+    responses.clear();
+    requestedPaths.clear();
+    ReplyGrpc.replyUsernameFilterList = '';
+    ReplyGrpc.replyUidLengthLimit = 0;
+  });
+
+  tearDown(() {
+    ReplyGrpc.replyUsernameFilterList = '';
+    ReplyGrpc.replyUidLengthLimit = 0;
+  });
 
   _VideoController createController() => _VideoController()
     ..args = {}
@@ -106,6 +156,60 @@ void main() {
       ],
     },
   };
+
+  for (final filters in [
+    (name: 'off', username: '', uidLimit: 0),
+    (name: 'UID only', username: '', uidLimit: 8),
+    (name: 'nickname only', username: 'bili|blocked-author', uidLimit: 0),
+    (name: 'UID and nickname', username: 'bili|blocked-author', uidLimit: 8),
+  ]) {
+    for (final position in [
+      const Duration(seconds: 2),
+      const Duration(seconds: 36),
+    ]) {
+      test(
+        'video reload preserves $position without comment requests with ${filters.name}',
+        () async {
+          await GStorage.setting.put(SettingBoxKey.autoPlayEnable, true);
+          await GStorage.setting.put(SettingBoxKey.subtitlePreferenceV2, 0);
+          await GStorage.setting.put(
+            SettingBoxKey.replyUsernameFilterList,
+            filters.username,
+          );
+          await GStorage.setting.put(
+            SettingBoxKey.replyUidLengthLimit,
+            filters.uidLimit,
+          );
+          ReplyGrpc.replyUsernameFilterList = filters.username;
+          ReplyGrpc.replyUidLengthLimit = filters.uidLimit;
+          responses['1'] = Completer()..complete(videoResponse(1));
+          final controller = _ReloadController()
+            ..isVertical = false.obs
+            ..args = {'progress': 15000}
+            ..bvid = 'BV1'
+            ..aid = 1
+            ..cid = 1.obs
+            // Keep the already-loaded metadata state of an active player.
+            ..vttSubtitlesIndex.value = 0
+            ..videoType = VideoType.ugc
+            ..isFileSource = false
+            ..playedTime = position;
+
+          await controller.queryVideoUrl(fromReset: true);
+          await Future<void>.delayed(Duration.zero);
+
+          expect(controller.isQuerying, isFalse);
+          expect(controller._testPlayer.sources, hasLength(1));
+          final applied = controller._testPlayer.sources.single;
+          expect(applied.source, isA<NetworkSource>());
+          expect(applied.source.videoSource, 'https://example.com/1.mp4');
+          expect(applied.seekTo, position);
+          expect(controller.args['progress'], 15000);
+          expect(requestedPaths, [Api.ugcUrl]);
+        },
+      );
+    }
+  }
 
   test('new episode request supersedes pending old playback URL', () async {
     responses['1'] = Completer();

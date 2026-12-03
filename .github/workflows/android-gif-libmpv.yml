@@ -10,7 +10,7 @@ jobs:
     build:
         name: Build three ABI GIF libmpv JARs
         runs-on: ubuntu-22.04
-        timeout-minutes: 45
+        timeout-minutes: 75
 
         steps:
             - name: Checkout ExPiliPlus
@@ -32,6 +32,17 @@ jobs:
                   flutter-version-file: pubspec.yaml
                   channel: stable
                   cache: true
+
+            - name: Setup Android SDK command-line tools
+              uses: android-actions/setup-android@v3
+              with:
+                  cmdline-tools-version: '14742923'
+                  packages: 'platform-tools build-tools;36.0.0'
+                  log-accepted-android-sdk-licenses: false
+
+            - name: Apply Android patches and install Flutter dependencies
+              shell: pwsh
+              run: lib/scripts/patch.ps1 android
 
             - name: Install native build tools
               run: |
@@ -112,6 +123,22 @@ jobs:
                       fi
                       echo "apk_symbols_verified=$abi"
                   done
+
+            - name: Accept playback with the newly built native libraries
+              uses: ./.github/actions/android-playback-self-test
+              env:
+                  MEDIA_KIT_ANDROID_VIDEO_ARTIFACT_DIR: ${{ github.workspace }}/build/android-gif-libmpv
+              with:
+                  apk: build/app/outputs/flutter-apk/app-debug.apk
+                  focused-tests: 'true'
+                  artifact-name: native-android-x86_64-playback
+
+            - name: Verify the accepted native APK before upload
+              run: >-
+                  /usr/bin/python3 .github/scripts/android_playback_acceptance.py
+                  --apk build/app/outputs/flutter-apk/app-debug.apk
+                  --commit "${{ github.sha }}"
+                  --verify-report build/playback-acceptance/acceptance.json
 
             - name: Upload artifacts and audit metadata
               uses: actions/upload-artifact@v7

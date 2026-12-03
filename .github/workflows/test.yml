@@ -316,3 +316,56 @@ jobs:
           path: build/performance/
           if-no-files-found: warn
           retention-days: 14
+
+  android-playback:
+    name: Android packaged playback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            android/*.gradle*
+            android/**/gradle-wrapper.properties
+
+      - name: Setup Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '14742923'
+          packages: 'platform-tools build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - name: Apply Android patches and install dependencies
+        shell: pwsh
+        run: lib/scripts/patch.ps1 android
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Build native x86_64 release APK
+        timeout-minutes: 30
+        run: >-
+          flutter build apk --release --no-pub --split-per-abi
+          --target-platform android-x64
+
+      - name: Accept packaged Android playback
+        uses: ./.github/actions/android-playback-self-test
+        with:
+          apk: build/app/outputs/flutter-apk/app-x86_64-release.apk
+          artifact-name: ci-android-x86_64-playback
