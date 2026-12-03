@@ -15,6 +15,7 @@ import 'package:fixnum/fixnum.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -256,7 +257,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(
+      GetMaterialApp(
         debugShowCheckedModeBanner: false,
         locale: const Locale('en'),
         localizationsDelegates: appLocalizationsDelegates,
