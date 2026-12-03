@@ -147,6 +147,13 @@ jobs:
               run: |
                   flutter build apk --release --split-per-abi --android-project-arg dev=1 --dart-define-from-file=pili_release.json --pub
 
+            - name: Verify packaged Android player libraries
+              run: >-
+                  python3 lib/scripts/android_media_kit_native.py
+                  --apk build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+                  --apk build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+                  --apk build/app/outputs/flutter-apk/app-x86_64-release.apk
+
             # Use a current Google APIs image for ARM64 native translation.
             # The legacy API 30 bridge cannot execute this Flutter engine's
             # ARM64 instructions even though it advertises the ABI.

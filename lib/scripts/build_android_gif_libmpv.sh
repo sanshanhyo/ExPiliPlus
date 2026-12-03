@@ -146,4 +146,8 @@ mkdir -p "$OUTPUT_DIR/licenses"
   done
 } > "$OUTPUT_DIR/build-metadata.txt"
 
+python3 "$ROOT_DIR/lib/scripts/android_media_kit_native.py" \
+  --artifacts "$OUTPUT_DIR" --rebuild \
+  --ndk "$SOURCE_DIR/buildscripts/sdk/android-sdk-linux/ndk/28.2.13676358"
+
 echo "Android GIF libmpv artifacts written to $OUTPUT_DIR"

@@ -123,6 +123,8 @@ jobs:
                       fi
                       echo "apk_symbols_verified=$abi"
                   done
+                  python3 lib/scripts/android_media_kit_native.py \
+                      --artifacts build/android-gif-libmpv --apk "$apk"
 
             - name: Accept playback with the newly built native libraries
               uses: ./.github/actions/android-playback-self-test

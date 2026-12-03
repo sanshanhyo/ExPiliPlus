@@ -89,6 +89,17 @@ def filesToUse = [
 ]
 
 def expectedSourceCommit = '0bb77586769b9e882123197ef8dc940bae5de8b2'
+def eventLoopSourceCommit = file(
+    "$projectDir/../../android-media-kit-event-loop/SOURCE_COMMIT",
+).text.trim()
+def dependencyLock = file("$projectDir/../../../pubspec.lock").text
+['media_kit', 'media_kit_native_event_loop'].each { packageName ->
+    def packageBlock = dependencyLock =~ /(?ms)^  ${packageName}:\n(.*?)(?=^  \w|\z)/
+    if (!packageBlock.find() ||
+        !packageBlock.group(1).contains("resolved-ref: \"${eventLoopSourceCommit}\"")) {
+        throw new GradleException("${packageName} differs from the Android event-loop source")
+    }
+}
 
 def localArtifactHashes = [:]
 def localMetadata = [:]
@@ -120,6 +131,7 @@ metadataFile.eachLine { line ->
     }
 }
 if (localMetadata['source_commit'] != expectedSourceCommit ||
+    localMetadata['event_loop_source_commit'] != eventLoopSourceCommit ||
     localMetadata['gif_only'] != 'true' ||
     localMetadata['gif_encoder'] != 'enabled' ||
     localMetadata['gif_muxer'] != 'enabled' ||
@@ -160,13 +172,25 @@ task downloadDependencies {
                 throw new GradleException("SHA-256 verification failed for ${localFile}")
             }
             def nativePath = "lib/${fileInfo.abi}/libmpv.so"
+            def eventLoopPath = "lib/${fileInfo.abi}/libmedia_kit_native_event_loop.so"
             def nativeBytes
+            def eventLoopBytes
             new ZipFile(localFile).withCloseable { archive ->
                 def nativeEntry = archive.getEntry(nativePath)
                 if (nativeEntry == null) {
                     throw new GradleException("Missing ${nativePath} in ${localFile}")
                 }
                 nativeBytes = archive.getInputStream(nativeEntry).bytes
+                def eventLoopEntry = archive.getEntry(eventLoopPath)
+                if (eventLoopEntry == null) {
+                    throw new GradleException("Missing ${eventLoopPath} in ${localFile}")
+                }
+                eventLoopBytes = archive.getInputStream(eventLoopEntry).bytes
+            }
+            ['MediaKitEventLoopHandlerInitialize', 'MediaKitEventLoopHandlerCallback'].each { symbol ->
+                if (!containsBytes(eventLoopBytes, (symbol + '\u0000').bytes)) {
+                    throw new GradleException("Missing ${symbol} in ${eventLoopPath}")
+                }
             }
             if (!containsBytes(nativeBytes, 'ff_gif_encoder'.bytes) ||
                 !containsBytes(nativeBytes, 'ff_gif_muxer'.bytes)) {
