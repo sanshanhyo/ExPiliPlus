@@ -2,7 +2,8 @@
 
 The three files in `src/` are copied unchanged from
 [`My-Responsitories/media-kit`, commit 73771ec](https://github.com/My-Responsitories/media-kit/tree/73771ec38176be2d984a3049c28177bce23b54a0/media_kit_native_event_loop/src).
-`SOURCE_COMMIT` must match both media_kit entries in `pubspec.lock`.
+`SOURCE_COMMIT` must match the native-event-loop Git ref in `pubspec.lock` and
+the media_kit Git ref or `third_party/media_kit/SOURCE_COMMIT` for a local override.
 The MIT license is included here and in the native artifact inventory.
 
 The local `src/include/client.h` supplies the opaque `mpv_handle` declaration

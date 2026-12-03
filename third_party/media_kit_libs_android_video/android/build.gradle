@@ -95,8 +95,17 @@ def eventLoopSourceCommit = file(
 def dependencyLock = file("$projectDir/../../../pubspec.lock").text
 ['media_kit', 'media_kit_native_event_loop'].each { packageName ->
     def packageBlock = dependencyLock =~ /(?ms)^  ${packageName}:\n(.*?)(?=^  \w|\z)/
-    if (!packageBlock.find() ||
-        !packageBlock.group(1).contains("resolved-ref: \"${eventLoopSourceCommit}\"")) {
+    if (!packageBlock.find()) {
+        throw new GradleException("Missing ${packageName} in pubspec.lock")
+    }
+    def packageDetails = packageBlock.group(1)
+    def vendorCommit = file("$projectDir/../../media_kit/SOURCE_COMMIT")
+    def matchingGit = packageDetails.contains("resolved-ref: \"${eventLoopSourceCommit}\"")
+    def matchingVendor = packageName == 'media_kit' &&
+        (packageDetails =~ /(?m)^    source: path$/).find() &&
+        (packageDetails =~ /(?m)^      path: "?third_party\/media_kit"?$/).find() &&
+        vendorCommit.isFile() && vendorCommit.text.trim() == eventLoopSourceCommit
+    if (!matchingGit && !matchingVendor) {
         throw new GradleException("${packageName} differs from the Android event-loop source")
     }
 }

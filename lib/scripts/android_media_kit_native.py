@@ -46,8 +46,17 @@ def locked_commit():
     lock = (ROOT / "pubspec.lock").read_text()
     for package in ("media_kit", "media_kit_native_event_loop"):
         block = re.search(rf"^  {package}:\n(.*?)(?=^  \w|\Z)", lock, re.M | re.S)
-        resolved = re.search(r'resolved-ref: "([0-9a-f]+)"', block[1]) if block else None
-        if resolved is None or resolved[1] != commit:
+        if block is None:
+            raise ValueError(f"Missing {package} in pubspec.lock")
+        details = block[1]
+        if package == "media_kit" and re.search(r"^    source: path$", details, re.M):
+            if not re.search(r'^      path: "?third_party/media_kit"?$', details, re.M):
+                raise ValueError("media_kit must use the approved vendored package path")
+            resolved = (ROOT / "third_party/media_kit/SOURCE_COMMIT").read_text().strip()
+        else:
+            git_ref = re.search(r'resolved-ref: "([0-9a-f]+)"', details)
+            resolved = git_ref[1] if git_ref else None
+        if resolved != commit:
             raise ValueError(f"{package} lock differs from the vendored event-loop source")
     return commit
 
