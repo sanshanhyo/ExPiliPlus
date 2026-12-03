@@ -204,10 +204,7 @@ dependency_overrides:
       path: flutter_inappwebview_windows
       ref: v6.1.5
   media_kit:
-    git:
-      url: https://github.com/My-Responsitories/media-kit.git
-      path: media_kit
-      ref: native
+    path: third_party/media_kit
   # The local Android build enables ExPiliPlus GIF recording.
   media_kit_libs_android_video:
     path: third_party/media_kit_libs_android_video
