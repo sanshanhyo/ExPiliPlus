@@ -20,9 +20,11 @@ flutter test --no-pub \
 播放完成后的重新加载，以及首页刷新。自动 CI 的完整 `flutter test` 也会运行它们。
 
 已打包 Android APK 的离线播放自测需要可 `adb root` 的专用模拟器、Android
-SDK 的 `adb` 和 build-tools 36.0.0、`ffmpeg`、`ffprobe`、带 Pillow 的 Python 3，
+SDK 的 `adb` 和 build-tools 36.0.0、带 Pillow 的 Python 3，
 以及当前仓库的 Dart 依赖配置。选择与模拟器 ABI 匹配的 APK，在模拟器中执行。
 脚本会安装 APK、写入测试设置和本地视频，使用可丢弃的测试模拟器。
+离线视频来自 `.github/fixtures/android-playback/blue.mp4` 和 `red.mp4`，
+均为 300 秒的 H.264 640×360、24 fps 视频。脚本校验文件 SHA-256 后复制到模拟器。
 
 ```bash
 python3 .github/scripts/android_playback_acceptance.py \
@@ -32,8 +34,9 @@ python3 .github/scripts/android_playback_acceptance.py \
   --commit "$(git rev-parse HEAD)"
 ```
 
-脚本反复播放本地视频、切换分 P、退出和重新打开播放器，检查销毁后的进程存活
-与画面进展。报告和截图保存在 `build/playback-acceptance/`，
+脚本执行四轮本地视频播放、切换分 P、退出和重新打开播放器，每次退出后观察
+10 秒的进程存活，并检查重新进入后的画面进展。报告和截图保存在
+`build/playback-acceptance/`，
 `acceptance.json` 记录被测 APK 的 SHA-256 和提交。可在归档前重新核验同一个 APK。
 
 ```bash

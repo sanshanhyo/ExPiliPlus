@@ -18,10 +18,19 @@ runs:
   steps:
     - name: Install playback self-test dependencies
       shell: bash
+      env:
+        FOCUSED_TESTS: ${{ inputs.focused-tests }}
       run: |
-        sudo apt-get update
-        sudo apt-get install --no-install-recommends -y \
-          ffmpeg python3-pil pkg-config libgtk-3-dev libx11-dev libxi-dev
+        packages=(python3-pil)
+        if [[ "$FOCUSED_TESTS" == true ]]; then
+          packages+=(pkg-config libgtk-3-dev libx11-dev libxi-dev)
+        fi
+        timeout --foreground --signal=TERM --kill-after=30s 5m \
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 \
+            -o Acquire::https::Timeout=30 update
+        timeout --foreground --signal=TERM --kill-after=30s 5m \
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 \
+            -o Acquire::https::Timeout=30 install --no-install-recommends -y "${packages[@]}"
         /usr/bin/python3 -c 'from PIL import Image'
         test -x "$ANDROID_HOME/build-tools/36.0.0/aapt"
         test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"

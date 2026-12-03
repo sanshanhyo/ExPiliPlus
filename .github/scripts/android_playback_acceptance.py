@@ -283,7 +283,7 @@ class Acceptance:
             self.shell("chown", f"{uid}:{uid}", f"{hive}/{box}.hive")
             self.shell("restorecon", f"{hive}/{box}.hive")
             self.shell("rm", temporary)
-        fixture = create_media(self.output / "fixture", self.run)
+        fixture = create_media(self.output / "fixture")
         remote = f"/sdcard/Android/data/{self.package}/files/download"
         self.shell("mkdir", "-p", remote)
         # Replace only this test's reserved synthetic download group.
