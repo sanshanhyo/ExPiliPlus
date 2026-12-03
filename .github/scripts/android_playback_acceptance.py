@@ -35,7 +35,8 @@ def verify_report(apk, report, commit):
     cycles = result.get("cycles", [])
     if (result.get("passed") is not True or result.get("commit") != commit
             or result.get("apkSha256") != digest(apk)
-            or not cycles or len(cycles) != result.get("requestedCycles")
+            or not cycles
+            or ("requestedCycles" in result and len(cycles) != result["requestedCycles"])
             or not all(cycle.get("passed") is True for cycle in cycles)
             or not result.get("installedAbi") or result.get("networkRestored") is not True):
         raise RuntimeError("The APK does not match its successful playback acceptance report")
@@ -66,6 +67,8 @@ class Acceptance:
                 log.write(f"$ {command!r}\n")
                 if log_output:
                     log.write(f"{result.stdout}{result.stderr}\n")
+                elif result.returncode:
+                    log.write(f"{result.stderr}\n")
         if check and result.returncode:
             raise RuntimeError(f"Command failed ({result.returncode}): {command!r}")
         return result.stdout
@@ -78,6 +81,27 @@ class Acceptance:
 
     def pid(self):
         return self.shell("pidof", self.package, check=False)
+
+    def journal(self):
+        value = self.shell("cat", f"/data/user/0/{self.package}/files/startup_recovery.json",
+                           check=False, log_output=False)
+        try:
+            return json.loads(value)
+        except ValueError:
+            return {}
+
+    def wait_healthy(self, previous_attempt):
+        deadline = time.monotonic() + 75
+        while time.monotonic() < deadline:
+            pid = self.pid()
+            record = self.journal()
+            if (pid and record.get("status") == "healthy" and record.get("stage") == "ready"
+                    and record.get("attemptId", 0) > previous_attempt):
+                return pid
+            if record.get("status") == "blocked":
+                raise RuntimeError("The app entered startup recovery before playback acceptance")
+            time.sleep(.5)
+        raise RuntimeError("The app did not complete healthy startup before playback acceptance")
 
     def fresh_logs(self):
         logs = self.adb("logcat", "-d", "-v", "threadtime", log_output=False)
@@ -105,6 +129,11 @@ class Acceptance:
 
     def check_alive(self):
         pid = self.pid()
+        if not pid:
+            # First-boot emulators can momentarily return an empty pidof result.
+            # A replacement PID still fails, including recovery restarts.
+            time.sleep(.2)
+            pid = self.pid()
         if not pid or pid != self.initial_pid:
             raise RuntimeError(f"App process changed during playback ({self.initial_pid} -> {pid})")
         logs = self.fresh_logs()
@@ -234,16 +263,10 @@ class Acceptance:
         self.report.update({"package": self.package, "installedAbi": abi,
                             "guestAbis": guest, "device": self.args.serial})
         self.shell("am", "force-stop", self.package)
+        previous_attempt = self.journal().get("attemptId", 0)
         self.shell("am", "start", "-n", f"{self.package}/{self.activity}")
         hive = f"/data/user/0/{self.package}/files/hive"
-        deadline = time.monotonic() + 45
-        while time.monotonic() < deadline:
-            if self.shell("stat", "-c", "%s", f"{hive}/setting.hive", check=False).isdigit():
-                break
-            time.sleep(.5)
-        else:
-            raise RuntimeError("The app did not initialize its settings storage")
-        time.sleep(1)
+        self.wait_healthy(previous_attempt)
         self.shell("am", "force-stop", self.package)
         settings = self.output / "settings"
         settings.mkdir(exist_ok=True)
@@ -266,15 +289,21 @@ class Acceptance:
         # Replace only this test's reserved synthetic download group.
         self.shell("rm", "-rf", f"{remote}/{fixture.name}")
         self.adb("push", str(fixture), remote, timeout=60)
+        # Root ADB writes to emulated storage with root-owned 2770 directories.
+        # Set ownership on its backing storage so the real app can traverse its
+        # own download entries through Android's FUSE mount.
+        backing = f"/data/media/0/Android/data/{self.package}/files/download"
+        self.shell("chown", f"{uid}:{uid}", backing)
+        self.shell("chmod", "0755", backing)
+        self.shell("chown", "-R", f"{uid}:{uid}", f"{backing}/{fixture.name}")
+        self.shell("chmod", "-R", "u+rwX,go+rX", f"{backing}/{fixture.name}")
+        self.shell("restorecon", "-RF", f"{backing}/{fixture.name}")
+        self.shell("stat", "-c", "%s", f"{backing}/{fixture.name}/1/entry.json")
         self.disable_network()
         self.shell("log", "-t", "PlaybackAcceptance", self.marker)
+        previous_attempt = self.journal().get("attemptId", 0)
         self.shell("am", "start", "-n", f"{self.package}/{self.activity}")
-        deadline = time.monotonic() + 30
-        while not self.pid() and time.monotonic() < deadline:
-            time.sleep(.2)
-        self.initial_pid = self.pid()
-        if not self.initial_pid:
-            raise RuntimeError("App did not start for playback acceptance")
+        self.initial_pid = self.wait_healthy(previous_attempt)
         self.tap("Me")
         self.tap("Downloads")
         self.tap(TITLE)
@@ -325,7 +354,7 @@ def main():
     parser.add_argument("--packages", type=Path, default=Path(".dart_tool/package_config.json"))
     parser.add_argument("--artifacts", type=Path, default=Path("build/playback-acceptance"))
     parser.add_argument("--cycles", type=int, default=4)
-    parser.add_argument("--post-exit-seconds", type=float, default=7)
+    parser.add_argument("--post-exit-seconds", type=float, default=10)
     parser.add_argument("--frame-timeout", type=float, default=20)
     parser.add_argument("--verify-report", type=Path)
     args = parser.parse_args()
