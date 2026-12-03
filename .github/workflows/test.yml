@@ -360,8 +360,9 @@ jobs:
 
       - name: Build native x86_64 release APK
         timeout-minutes: 30
+        # Regenerate the release plugin registrant without dev-only plugins.
         run: >-
-          flutter build apk --release --no-pub --split-per-abi
+          flutter build apk --release --pub --split-per-abi
           --target-platform android-x64
 
       - name: Accept packaged Android playback
