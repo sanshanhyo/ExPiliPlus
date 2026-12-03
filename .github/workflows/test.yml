@@ -191,3 +191,128 @@ jobs:
           path: build/test-artifacts/syncplay/
           if-no-files-found: warn
           retention-days: 14
+
+  performance:
+    name: Linux profile performance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      GALLIUM_DRIVER: llvmpipe
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Initialize performance evidence
+        run: |
+          mkdir -p build/performance
+          printf 'Performance test has not started.\n' > build/performance/run.log
+          {
+            uname -a
+            lscpu
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'display=1280x800x24\n'
+            printf 'renderer=llvmpipe\n'
+          } > build/performance/environment.txt
+
+      - name: Install Linux native performance dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            clang cmake ninja-build pkg-config libgtk-3-dev libx11-dev libxi-dev \
+            libglu1-mesa libgl1-mesa-dri libayatana-appindicator3-dev \
+            webkit2gtk-4.1 libasound2-dev libmpv-dev xvfb xauth
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+          cache: true
+
+      - name: Configure Flutter and install dependencies
+        run: |
+          flutter config --enable-linux-desktop
+          flutter --version | tee -a build/performance/environment.txt
+          flutter pub get
+
+      - name: Apply Patch
+        shell: pwsh
+        run: lib/scripts/patch.ps1 Linux
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Check profile performance budgets
+        id: profile
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          rm -f build/performance/performance.json
+          xvfb-run -a -s '-screen 0 1280x800x24' \
+            flutter drive --no-pub -d linux --profile \
+              --driver=integration_test/performance_driver.dart \
+              --target=integration_test/performance_test.dart \
+            2>&1 | tee -a build/performance/run.log
+          test -s build/performance/performance.json
+
+      - name: Summarize performance check
+        if: always()
+        env:
+          PROFILE_OUTCOME: ${{ steps.profile.outcome }}
+        run: |
+          {
+            printf '## Linux profile performance\n\n'
+            printf 'Profile test outcome `%s`.\n\n' "$PROFILE_OUTCOME"
+            if [ -s build/performance/performance.json ]; then
+              printf 'The artifact contains performance.json with timings and budget results.\n\n'
+            else
+              printf 'The performance report was not produced. Inspect the failed step and run.log.\n\n'
+            fi
+            printf 'Environment and test output are saved in the performance artifact.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import json
+          import math
+          import os
+          from pathlib import Path
+
+          report_path = Path('build/performance/performance.json')
+          if not report_path.is_file():
+              raise SystemExit(0)
+          try:
+              report = json.loads(report_path.read_text())
+          except (OSError, ValueError):
+              raise SystemExit(0)
+          metrics = [
+              ('Comment filter p95', 'comment_filter.p95_ms', 'ms'),
+              ('Comment scroll build p95', 'comment_scroll.build.p95_ms', 'ms'),
+              ('Comment scroll raster p95', 'comment_scroll.raster.p95_ms', 'ms'),
+              ('Comment scroll frame work p95', 'comment_scroll.frame_work.p95_ms', 'ms'),
+              ('Comment scroll frames over 50 ms', 'comment_scroll.over_50_ms_ratio', 'ratio'),
+              ('Sampled frames', 'frame_count', ''),
+              ('Recommendation refresh p95', 'recommendation_refresh.p95_ms', 'ms'),
+          ]
+          rows = []
+          for label, key, unit in metrics:
+              value = report
+              for part in key.split('.'):
+                  value = value.get(part) if isinstance(value, dict) else None
+              if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+                  rows.append(f'| {label} | {value:.3f} {unit} |\n')
+          if rows:
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+                  summary.write('\n| Metric | Measured |\n| --- | --- |\n')
+                  summary.writelines(rows)
+          PY
+
+      - name: Upload performance evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-profile-performance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/performance/
+          if-no-files-found: warn
+          retention-days: 14
