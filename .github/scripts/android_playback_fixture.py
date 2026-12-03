@@ -59,6 +59,9 @@ Future<void> main(List<String> args) async {
     'autoPlayEnable': true,
     'horizontalScreen': false,
     'enableAutoEnter': false,
+    'autoPiP': false,
+    'enableBackgroundPlay': false,
+    'continuePlayInBackground': false,
     'replyUsernameFilterList': '',
     'replyUidLengthLimit': 0,
   });

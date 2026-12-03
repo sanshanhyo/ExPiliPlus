@@ -46,6 +46,7 @@ class Acceptance:
         self.package = ""
         self.activity = ""
         self.initial_pid = ""
+        self.network_to_restore = []
         self.marker = f"playback-acceptance-{uuid.uuid4()}"
         self.report = {
             "schemaVersion": 1, "passed": False, "commit": args.commit,
@@ -54,11 +55,13 @@ class Acceptance:
             "decoder": "software", "postExitWaitSeconds": args.post_exit_seconds,
         }
 
-    def run(self, command, *, timeout=60, check=True, binary=False):
+    def run(self, command, *, timeout=60, check=True, binary=False, log_output=True):
         result = subprocess.run(command, capture_output=True, text=not binary, timeout=timeout)
         if not binary:
             with (self.output / "commands.log").open("a") as log:
-                log.write(f"$ {command!r}\n{result.stdout}{result.stderr}\n")
+                log.write(f"$ {command!r}\n")
+                if log_output:
+                    log.write(f"{result.stdout}{result.stderr}\n")
         if check and result.returncode:
             raise RuntimeError(f"Command failed ({result.returncode}): {command!r}")
         return result.stdout
@@ -73,11 +76,28 @@ class Acceptance:
         return self.shell("pidof", self.package, check=False)
 
     def fresh_logs(self):
-        logs = self.adb("logcat", "-d", "-v", "threadtime")
-        (self.output / "logcat.txt").write_text(logs)
+        logs = self.adb("logcat", "-d", "-v", "threadtime", log_output=False)
         if self.marker not in logs:
+            (self.output / "logcat.txt").write_text(logs)
             raise RuntimeError("Playback log marker was lost; native crash evidence is incomplete")
-        return logs.split(self.marker, 1)[1]
+        fresh = logs.split(self.marker, 1)[1]
+        (self.output / "logcat.txt").write_text(fresh)
+        return fresh
+
+    def disable_network(self):
+        # Remember the emulator's original service state so a local invocation
+        # leaves its connectivity as it found it, including failure paths.
+        for service, key in [("wifi", "wifi_on"), ("data", "mobile_data")]:
+            previous = self.shell("settings", "get", "global", key)
+            if previous == "1":
+                self.network_to_restore.append(service)
+                self.shell("svc", service, "disable")
+
+    def restore_network(self):
+        for service in self.network_to_restore:
+            self.shell("svc", service, "enable")
+        self.network_to_restore.clear()
+        self.report["networkRestored"] = True
 
     def check_alive(self):
         pid = self.pid()
@@ -106,15 +126,23 @@ class Acceptance:
         while time.monotonic() < deadline:
             if self.initial_pid:
                 self.check_alive()
+            candidates = []
             for node in self.ui():
                 texts = node.get("text", "").splitlines() + node.get("content-desc", "").splitlines()
                 if label not in texts or node.get("clickable") != "true":
                     continue
                 bounds = [int(value) for value in re.findall(r"\d+", node.get("bounds", ""))]
                 if len(bounds) == 4 and bounds[1] >= below and node.get("enabled") == "true":
-                    self.shell("input", "tap", str((bounds[0] + bounds[2]) // 2),
-                               str((bounds[1] + bounds[3]) // 2))
-                    return
+                    area = (bounds[2] - bounds[0]) * (bounds[3] - bounds[1])
+                    if area > 0:
+                        candidates.append((area, bounds))
+            if candidates:
+                # Flutter may merge a label into a clickable page ancestor.
+                # Choose the smallest matching control, such as the Me tab.
+                _, bounds = min(candidates)
+                self.shell("input", "tap", str((bounds[0] + bounds[2]) // 2),
+                           str((bounds[1] + bounds[3]) // 2))
+                return
             time.sleep(.3)
         raise RuntimeError(f"Missing playback control {label!r}")
 
@@ -216,7 +244,9 @@ class Acceptance:
         for box in ["setting", "localcache"]:
             self.adb("pull", f"{hive}/{box}.hive", str(settings / f"{box}.hive"), check=False)
         configure_settings(settings, self.args.packages, self.run)
-        uid = re.search(r"userId=(\d+)", package_info).group(1)
+        uid = self.shell("stat", "-c", "%u", f"/data/user/0/{self.package}/files")
+        if not uid.isdigit():
+            raise RuntimeError("The app settings directory has no valid owner UID")
         for box in ["setting", "localcache"]:
             temporary = f"/data/local/tmp/playback-{box}.hive"
             self.adb("push", str(settings / f"{box}.hive"), temporary)
@@ -230,8 +260,7 @@ class Acceptance:
         # Replace only this test's reserved synthetic download group.
         self.shell("rm", "-rf", f"{remote}/{fixture.name}")
         self.adb("push", str(fixture), remote, timeout=60)
-        self.shell("svc", "wifi", "disable")
-        self.shell("svc", "data", "disable")
+        self.disable_network()
         self.shell("log", "-t", "PlaybackAcceptance", self.marker)
         self.shell("am", "start", "-n", f"{self.package}/{self.activity}")
         deadline = time.monotonic() + 30
@@ -285,7 +314,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apk", type=Path, required=True)
     parser.add_argument("--commit", required=True)
-    parser.add_argument("--serial", default="emulator-5554")
+    parser.add_argument("--serial")
     parser.add_argument("--aapt", type=Path)
     parser.add_argument("--packages", type=Path, default=Path(".dart_tool/package_config.json"))
     parser.add_argument("--artifacts", type=Path, default=Path("build/playback-acceptance"))
@@ -298,8 +327,8 @@ def main():
         verify_report(args.apk, args.verify_report, args.commit)
         print("Packaged Android playback acceptance report verified")
         return
-    if not args.aapt or args.cycles < 1 or args.post_exit_seconds <= 5 or args.frame_timeout <= 0:
-        parser.error("Supply --aapt, positive cycles/frame timeout and post-exit wait greater than 5 seconds")
+    if not args.serial or not args.aapt or args.cycles < 1 or args.post_exit_seconds <= 5 or args.frame_timeout <= 0:
+        parser.error("Supply --serial, --aapt, positive cycles/frame timeout and post-exit wait greater than 5 seconds")
     acceptance = Acceptance(args)
     try:
         acceptance.execute()
@@ -308,12 +337,20 @@ def main():
         acceptance.save()
         if acceptance.package:
             try:
-                logs = acceptance.adb("logcat", "-d", "-v", "threadtime")
-                (acceptance.output / "logcat.txt").write_text(logs)
+                logs = acceptance.adb("logcat", "-d", "-v", "threadtime", log_output=False)
+                (acceptance.output / "logcat.txt").write_text(logs.split(acceptance.marker, 1)[-1])
                 acceptance.screenshot("failure")
             except Exception:
                 pass
         print(f"::error::Android playback acceptance failed: {error}", file=sys.stderr)
+    finally:
+        try:
+            acceptance.restore_network()
+        except Exception as error:
+            acceptance.report["passed"] = False
+            acceptance.report["cleanupError"] = str(error)
+        acceptance.save()
+    if acceptance.report["passed"] is not True:
         raise SystemExit(1)
     print(f"Android playback acceptance passed for {acceptance.report['apkSha256']}")
 
