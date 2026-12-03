@@ -15,7 +15,6 @@ import 'package:ex_piliplus/pages/common/reply/vote/reply_vote_item.dart';
 import 'package:ex_piliplus/pages/video/reply/controller.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/services/ai_comment_filter_settings.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -208,15 +207,7 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
           );
         }
 
-        final canLoadNext =
-            AiCommentFilterSettings.enabled && !controller.isEnd;
-        final child = canLoadNext
-            ? HttpError(
-                errMsg: context.l10n.aiCommentFilterPageHidden,
-                btnText: context.l10n.aiCommentFilterLoadNext,
-                onReload: () => controller.queryData(false),
-              )
-            : emptyWidget();
+        final child = emptyWidget();
         if (controller.voteCard case final voteCard?) {
           return SliverMainAxisGroup(
             slivers: [

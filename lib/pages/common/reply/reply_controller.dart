@@ -118,6 +118,8 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
   String? nextOffset;
   SubjectControl? subjectControl;
   late bool hasUpTop = false;
+  bool _loadMorePaused = false;
+  bool get loadMorePaused => _loadMorePaused;
 
   @override
   bool get hasFooter => true;
@@ -183,9 +185,20 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
     );
 
     _removeIntro(data);
+    // An empty filtered batch can still have a valid server cursor. Pause the
+    // footer until the user chooses to continue so it cannot refill endlessly.
+    _loadMorePaused = data.replies.isEmpty && !isEnd;
 
     return false;
   }
+
+  @override
+  Future<void> onLoadMore() {
+    if (_loadMorePaused) return Future.value();
+    return super.onLoadMore();
+  }
+
+  Future<void> loadNextCommentsPage() => queryData(false);
 
   void handlePagination({required CursorReply cursor, required String offset}) {
     if (cursor.isEnd || offset.isEmpty || nextOffset == offset) isEnd = true;
@@ -199,6 +212,7 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
 
   @override
   Future<void> onRefresh() {
+    _loadMorePaused = false;
     nextOffset = null;
     subjectControl = null;
     return super.onRefresh();

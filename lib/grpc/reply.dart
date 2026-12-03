@@ -151,58 +151,64 @@ abstract final class ReplyGrpc {
     bool scanAi = false,
     // Int64? cursorNext,
   }) async {
-    final res = await GrpcReq.request(
-      GrpcUrl.mainList,
-      MainListReq(
-        oid: Int64(oid),
-        type: Int64(type),
-        rpid: rpid,
-        // cursor: CursorReq(
-        //   mode: mode,
-        //   next: cursorNext,
-        // ),
-        mode: mode,
-        pagination: offset == null ? null : FeedPagination(offset: offset),
-      ),
-      MainListReply.fromBuffer,
-    );
-    if (res case Success(:final response)) {
-      // keyword filter
-      if (response.hasUpTop()) {
-        final topReply = response.upTop;
-        if (needRemoveGrpc(topReply)) {
-          response.clearUpTop();
-        } else {
-          topReply.replies.removeWhere(needRemoveGrpc);
-        }
-      }
-
-      if (response.replies.isNotEmpty) {
-        response.replies.removeWhere((item) {
-          final hasMatch = needRemoveGrpc(item);
-          if (!hasMatch && item.replies.isNotEmpty) {
-            item.replies.removeWhere(needRemoveGrpc);
+    var remainingRequests = 3;
+    var pageOffset = offset;
+    final visitedOffsets = <String>{};
+    while (true) {
+      visitedOffsets.add(pageOffset ?? '');
+      final res = await GrpcReq.request(
+        GrpcUrl.mainList,
+        MainListReq(
+          oid: Int64(oid),
+          type: Int64(type),
+          rpid: rpid,
+          mode: mode,
+          pagination: pageOffset == null
+              ? null
+              : FeedPagination(offset: pageOffset),
+        ),
+        MainListReply.fromBuffer,
+      );
+      remainingRequests--;
+      if (res case Success(:final response)) {
+        // keyword filter
+        if (response.hasUpTop()) {
+          final topReply = response.upTop;
+          if (needRemoveGrpc(topReply)) {
+            response.clearUpTop();
+          } else {
+            topReply.replies.removeWhere(needRemoveGrpc);
           }
-          return hasMatch;
-        });
-      }
-
-      if (response.replies.isEmpty && !response.hasUpTop()) {
-        final offset = response.paginationReply.nextOffset;
-        if (offset.isNotEmpty && !response.cursor.isEnd) {
-          return mainList(
-            type: type,
-            oid: oid,
-            rpid: rpid,
-            mode: mode,
-            offset: offset,
-            scanAi: scanAi,
-          );
         }
+
+        if (response.replies.isNotEmpty) {
+          response.replies.removeWhere((item) {
+            final hasMatch = needRemoveGrpc(item);
+            if (!hasMatch && item.replies.isNotEmpty) {
+              item.replies.removeWhere(needRemoveGrpc);
+            }
+            return hasMatch;
+          });
+        }
+
+        final nextOffset = response.paginationReply.nextOffset;
+        if (response.replies.isEmpty &&
+            !response.hasUpTop() &&
+            !response.cursor.isEnd &&
+            nextOffset.isNotEmpty) {
+          if (visitedOffsets.contains(nextOffset)) {
+            response.cursor.isEnd = true;
+          } else if (remainingRequests > 0) {
+            pageOffset = nextOffset;
+            continue;
+          }
+          // An advancing cursor survives the request cap for explicit loading
+          // of the next batch. Repeated cursors are terminal to avoid loops.
+        }
+        if (scanAi) await AiCommentScanner.instance.filterMain(response);
       }
-      if (scanAi) await AiCommentScanner.instance.filterMain(response);
+      return res;
     }
-    return res;
   }
 
   static Future<LoadingState<DetailListReply>> detailList({

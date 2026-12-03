@@ -10,6 +10,7 @@ flutter gen-l10n
 flutter test --no-pub \
   test/grpc/reply_author_filter_test.dart \
   test/grpc/reply_refresh_regression_test.dart \
+  test/pages/common/reply_continuation_test.dart \
   test/plugin/pl_player/utils/source_load_queue_test.dart \
   test/pages/video/request_generation_test.dart \
   test/pages/rcmd/refresh_author_filter_regression_test.dart
