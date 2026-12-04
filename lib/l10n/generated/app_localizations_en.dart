@@ -7775,6 +7775,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the video\'s uploader UID';
 
   @override
+  String get commentPlusOneSelectFollowingUploader =>
+      'Choose from followed uploaders';
+
+  @override
   String get commentPlusOneInvalidUid => 'Enter a valid positive integer UID';
 
   @override
@@ -8183,7 +8187,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsReplyUsernameFilterHelp =>
-      'Separate terms with |. Matching ignores case. For example 123|test';
+      'Separate terms with |. Matching ignores case. Saving automatically hides comments when the username contains any term. Clear all terms to disable.';
 
   @override
   String get settingsReplyUidLengthLimit => 'Block comments by UID length';

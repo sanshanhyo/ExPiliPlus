@@ -86,7 +86,9 @@ void main() {
 
       ReplyGrpc.replyUsernameFilterList = '6';
       expect(ReplyGrpc.needRemoveGrpc(reply), false);
-      ReplyGrpc.replyUsernameFilterList = ' |  | ';
+      ReplyGrpc.replyUsernameFilterList = '';
+      expect(ReplyGrpc.needRemoveGrpc(reply), false);
+      ReplyGrpc.replyUsernameFilterList = ' | \n | ';
       expect(ReplyGrpc.needRemoveGrpc(reply), false);
     },
   );
@@ -104,6 +106,16 @@ void main() {
       expect(ReplyGrpc.needRemoveGrpc(_reply(name: 'Blocked user')), false);
     },
   );
+
+  test('clearing username terms keeps UID filtering active', () {
+    ReplyGrpc.replyUsernameFilterList = '4';
+    ReplyGrpc.replyUidLengthLimit = 5;
+    expect(ReplyGrpc.needRemoveGrpc(_reply(name: '12345', mid: 12345)), true);
+
+    ReplyGrpc.replyUsernameFilterList = ' | \n | ';
+    expect(ReplyGrpc.needRemoveGrpc(_reply(name: '12345', mid: 12345)), false);
+    expect(ReplyGrpc.needRemoveGrpc(_reply(name: '12345', mid: 123456)), true);
+  });
 
   test('UID filtering removes only IDs strictly longer than the limit', () {
     ReplyGrpc.replyUidLengthLimit = 5;

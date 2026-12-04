@@ -13577,6 +13577,12 @@ abstract class AppLocalizations {
   /// **'输入视频所属 UP 主的 UID'**
   String get commentPlusOneEnterUploaderUid;
 
+  /// No description provided for @commentPlusOneSelectFollowingUploader.
+  ///
+  /// In zh, this message translates to:
+  /// **'从已关注 UP 主中选择'**
+  String get commentPlusOneSelectFollowingUploader;
+
   /// No description provided for @commentPlusOneInvalidUid.
   ///
   /// In zh, this message translates to:
@@ -14276,7 +14282,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsReplyUsernameFilterHelp.
   ///
   /// In zh, this message translates to:
-  /// **'使用 | 分隔多个屏蔽词，忽略大小写。例如 123|测试'**
+  /// **'使用 | 分隔多个屏蔽词，忽略大小写。保存后自动隐藏用户名含任一屏蔽词的评论，清空后关闭。'**
   String get settingsReplyUsernameFilterHelp;
 
   /// No description provided for @settingsReplyUidLengthLimit.

@@ -7522,6 +7522,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commentPlusOneEnterUploaderUid => '输入视频所属 UP 主的 UID';
 
   @override
+  String get commentPlusOneSelectFollowingUploader => '从已关注 UP 主中选择';
+
+  @override
   String get commentPlusOneInvalidUid => '请输入有效的正整数 UID';
 
   @override
@@ -7901,7 +7904,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsReplyUsernameFilterList => '用户名屏蔽词';
 
   @override
-  String get settingsReplyUsernameFilterHelp => '使用 | 分隔多个屏蔽词，忽略大小写。例如 123|测试';
+  String get settingsReplyUsernameFilterHelp =>
+      '使用 | 分隔多个屏蔽词，忽略大小写。保存后自动隐藏用户名含任一屏蔽词的评论，清空后关闭。';
 
   @override
   String get settingsReplyUidLengthLimit => '按 UID 长度屏蔽评论';
@@ -15510,6 +15514,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get commentPlusOneEnterUploaderUid => '輸入影片所屬 UP 主的 UID';
 
   @override
+  String get commentPlusOneSelectFollowingUploader => '從已關注 UP 主中選擇';
+
+  @override
   String get commentPlusOneInvalidUid => '請輸入有效的正整數 UID';
 
   @override
@@ -15889,7 +15896,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsReplyUsernameFilterList => '使用者名稱封鎖詞';
 
   @override
-  String get settingsReplyUsernameFilterHelp => '使用 | 分隔多個封鎖詞，忽略大小寫。例如 123|測試';
+  String get settingsReplyUsernameFilterHelp =>
+      '使用 | 分隔多個封鎖詞，忽略大小寫。儲存後自動隱藏使用者名稱含任一封鎖詞的評論，清空後關閉。';
 
   @override
   String get settingsReplyUidLengthLimit => '依 UID 長度封鎖評論';
