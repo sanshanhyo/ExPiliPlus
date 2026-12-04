@@ -5,6 +5,9 @@ import 'package:dio/dio.dart';
 import 'package:ex_piliplus/grpc/reply.dart';
 import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/http/api.dart';
+import 'package:ex_piliplus/http/loading_state.dart';
+import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
+import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/models/common/video/base_quality.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
@@ -12,11 +15,14 @@ import 'package:ex_piliplus/models/common/video/video_type.dart';
 import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
+import 'package:ex_piliplus/utils/accounts/account_manager/account_mgr.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:material_ui/material_ui.dart';
 
 class _VideoController extends VideoDetailController {
   final appliedUrls = <String?>[];
@@ -81,6 +87,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final responses = <String, Completer<Map<String, dynamic>>>{};
   final requestedPaths = <String>[];
+  final heatmapRequests = <RequestOptions>[];
+  final responseStatuses = <String, int>{};
+  late Completer<void> heatmapRequested;
 
   setUpAll(() async {
     GStorage.setting = await Hive.openBox('setting', bytes: Uint8List(0));
@@ -96,6 +105,10 @@ void main() {
       InterceptorsWrapper(
         onRequest: (options, handler) async {
           requestedPaths.add(options.path);
+          if (options.uri.host == 'bvc.bilivideo.com') {
+            heatmapRequests.add(options);
+            heatmapRequested.complete();
+          }
           if (options.path == '/x/frontend/finger/spi') {
             handler.resolve(
               Response(
@@ -117,6 +130,21 @@ void main() {
             return;
           }
           final data = await response.future;
+          final status = responseStatuses[key] ?? 200;
+          if (status >= 400) {
+            handler.reject(
+              DioException.badResponse(
+                statusCode: status,
+                requestOptions: options,
+                response: Response(
+                  data: data,
+                  statusCode: status,
+                  requestOptions: options,
+                ),
+              ),
+            );
+            return;
+          }
           handler.resolve(Response(data: data, requestOptions: options));
         },
       ),
@@ -130,6 +158,9 @@ void main() {
   setUp(() {
     responses.clear();
     requestedPaths.clear();
+    heatmapRequests.clear();
+    responseStatuses.clear();
+    heatmapRequested = Completer<void>();
     ReplyGrpc.replyUsernameFilterList = '';
     ReplyGrpc.replyUidLengthLimit = 0;
   });
@@ -267,7 +298,24 @@ void main() {
     expect(controller.subtitles.single.id, 7);
   });
 
-  test('old episode heatmap response is ignored after reset', () async {
+  Map<String, dynamic> heatmapResponse() => {
+    'modules': [
+      {'load_mode': 'other', 'params': <String, dynamic>{}},
+      {
+        'load_mode': 'pbp',
+        'params': {
+          'data': {
+            'step_sec': 1,
+            'events': {
+              'default': [0, 10.5, 13],
+            },
+          },
+        },
+      },
+    ],
+  };
+
+  Future<_MetadataController> initializeHeatmap() async {
     responses['1'] = Completer()..complete(videoResponse(1));
     responses['play-info'] = Completer()
       ..complete({'code': 0, 'data': <String, dynamic>{}});
@@ -278,24 +326,143 @@ void main() {
       ..aid = 1
       ..cid = 1.obs
       ..videoType = VideoType.ugc
-      ..isFileSource = false;
+      ..isFileSource = false
+      ..vttSubtitlesIndex.value = 0;
     await controller.queryVideoUrl();
     controller._testPlayer.showChart = true;
     // The URL request and heatmap have the same CID. Replace its response only
     // after URL selection, then exercise the production initialization callback.
     responses['1'] = Completer();
     await controller.playerInit();
-    await Future<void>.delayed(Duration.zero);
-    controller.onReset();
-    responses['1']!.complete({
-      'step_sec': 5,
-      'events': {
-        'default': [0.1, 0.2],
-      },
+    await heatmapRequested.future.timeout(const Duration(seconds: 5));
+    return controller;
+  }
+
+  test('heatmap uses the loader request and extracts its PBP module', () async {
+    final controller = await initializeHeatmap();
+    expect(heatmapRequests.single.queryParameters, {
+      'aid': 1,
+      'bvid': 'BV1',
+      'cid': 1,
+      'r': 'loader',
     });
+    responses['1']!.complete(heatmapResponse());
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(controller.dmTrend.value, isA<Success<List<double>>>());
+    expect(controller.dmTrend.value?.dataOrNull, [0.0, 10.5, 13.0]);
+    expect(controller._testPlayer.sources, hasLength(1));
+  });
+
+  for (final response in [
+    <String, dynamic>{},
+    {'modules': <dynamic>[]},
+    {
+      'modules': [
+        {'load_mode': 'pbp', 'params': null},
+      ],
+    },
+    {
+      'modules': [
+        {
+          'load_mode': 'pbp',
+          'params': {
+            'data': {
+              'step_sec': 1,
+              'events': {
+                'default': ['invalid'],
+              },
+            },
+          },
+        },
+      ],
+    },
+    {
+      'modules': [
+        {
+          'load_mode': 'pbp',
+          'params': {
+            'data': {
+              'step_sec': 0,
+              'events': {
+                'default': [1],
+              },
+            },
+          },
+        },
+      ],
+    },
+  ]) {
+    test(
+      'unavailable heatmap data preserves initialized playback: $response',
+      () async {
+        final controller = await initializeHeatmap();
+        responses['1']!.complete(response);
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+        expect(controller.dmTrend.value, const Error(null));
+        expect(controller._testPlayer.sources, hasLength(1));
+      },
+    );
+  }
+
+  test('old episode heatmap response is ignored after reset', () async {
+    final controller = await initializeHeatmap();
+    controller.onReset();
+    responses['1']!.complete(heatmapResponse());
     await Future<void>.delayed(Duration.zero);
     await Future<void>.delayed(Duration.zero);
     expect(controller.dmTrend.value, isNull);
+  });
+
+  test('failed heatmap request preserves initialized playback', () async {
+    final controller = await initializeHeatmap();
+    responseStatuses['1'] = 404;
+    responses['1']!.complete({'message': 'Not found'});
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(controller.dmTrend.value, const Error(null));
+    expect(controller._testPlayer.sources, hasLength(1));
+  });
+
+  testWidgets('only the optional PBP endpoint suppresses its error toast', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      GetMaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: FlutterSmartDialog.init(),
+        home: const Scaffold(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    DioException requestError(String path) {
+      final options = RequestOptions(path: path);
+      return DioException.badResponse(
+        statusCode: 404,
+        requestOptions: options,
+        response: Response(requestOptions: options, statusCode: 404),
+      );
+    }
+
+    AccountManager.toast(
+      requestError('https://bvc.bilivideo.com/pbp/data?aid=1&cid=1&r=loader'),
+    );
+    await tester.pump();
+    expect(find.textContaining('Server error'), findsNothing);
+
+    const otherUrl = 'https://api.bilibili.com/x/web-interface/view';
+    AccountManager.toast(requestError(otherUrl));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining(otherUrl), findsOneWidget);
+    final dismiss = SmartDialog.dismiss(status: SmartStatus.allToast);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await dismiss;
   });
 
   test(

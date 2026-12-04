@@ -1419,16 +1419,27 @@ class VideoDetailController extends GetxController
       final res = await Request().get(
         'https://bvc.bilivideo.com/pbp/data',
         queryParameters: {
+          'aid': aid,
           'bvid': bvid,
           'cid': cid.value,
+          'r': 'loader',
         },
       );
       if (!_isCurrentEpisode(generation)) return;
-      PbpData data = PbpData.fromJson(res.data);
-      int stepSec = data.stepSec ?? 0;
-      if (stepSec != 0 && data.events?.eDefault?.isNotEmpty == true) {
-        dmTrend.value = Success(data.events!.eDefault!);
-        return;
+      if (res.data case {'modules': List modules}) {
+        for (final module in modules) {
+          if (module case {
+            'load_mode': 'pbp',
+            'params': {'data': Map<String, dynamic> json},
+          }) {
+            final data = PbpData.fromJson(json);
+            if ((data.stepSec ?? 0) > 0 &&
+                data.events?.eDefault?.isNotEmpty == true) {
+              dmTrend.value = Success(data.events!.eDefault!);
+              return;
+            }
+          }
+        }
       }
       dmTrend.value = const Error(null);
     } catch (e) {
