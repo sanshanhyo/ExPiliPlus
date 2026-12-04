@@ -4078,6 +4078,7 @@
   "commentPlusOneAddUploader": "添加 UP 主",
   "commentPlusOneUploaderUid": "UP 主 UID",
   "commentPlusOneEnterUploaderUid": "输入视频所属 UP 主的 UID",
+  "commentPlusOneSelectFollowingUploader": "从已关注 UP 主中选择",
   "commentPlusOneInvalidUid": "请输入有效的正整数 UID",
   "commentPlusOneUploaderAlreadySelected": "该 UP 主已在名单中",
   "commentPlusOneRemoveUploaderConfirm": "从 +1 名单中移除 UID {uid}？",

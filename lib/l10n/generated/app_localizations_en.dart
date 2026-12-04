@@ -7768,6 +7768,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the video\'s uploader UID';
 
   @override
+  String get commentPlusOneSelectFollowingUploader =>
+      'Choose from followed uploaders';
+
+  @override
   String get commentPlusOneInvalidUid => 'Enter a valid positive integer UID';
 
   @override

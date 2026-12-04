@@ -7517,6 +7517,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commentPlusOneEnterUploaderUid => '输入视频所属 UP 主的 UID';
 
   @override
+  String get commentPlusOneSelectFollowingUploader => '从已关注 UP 主中选择';
+
+  @override
   String get commentPlusOneInvalidUid => '请输入有效的正整数 UID';
 
   @override
@@ -15426,6 +15429,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get commentPlusOneEnterUploaderUid => '輸入影片所屬 UP 主的 UID';
+
+  @override
+  String get commentPlusOneSelectFollowingUploader => '從已關注 UP 主中選擇';
 
   @override
   String get commentPlusOneInvalidUid => '請輸入有效的正整數 UID';

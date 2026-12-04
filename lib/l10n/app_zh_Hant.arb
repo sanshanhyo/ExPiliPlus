@@ -2685,6 +2685,7 @@
   "commentPlusOneAddUploader": "新增 UP 主",
   "commentPlusOneUploaderUid": "UP 主 UID",
   "commentPlusOneEnterUploaderUid": "輸入影片所屬 UP 主的 UID",
+  "commentPlusOneSelectFollowingUploader": "從已關注 UP 主中選擇",
   "commentPlusOneInvalidUid": "請輸入有效的正整數 UID",
   "commentPlusOneUploaderAlreadySelected": "此 UP 主已在名單中",
   "commentPlusOneRemoveUploaderConfirm": "從 +1 名單移除 UID {uid}？",

@@ -13565,6 +13565,12 @@ abstract class AppLocalizations {
   /// **'输入视频所属 UP 主的 UID'**
   String get commentPlusOneEnterUploaderUid;
 
+  /// No description provided for @commentPlusOneSelectFollowingUploader.
+  ///
+  /// In zh, this message translates to:
+  /// **'从已关注 UP 主中选择'**
+  String get commentPlusOneSelectFollowingUploader;
+
   /// No description provided for @commentPlusOneInvalidUid.
   ///
   /// In zh, this message translates to:

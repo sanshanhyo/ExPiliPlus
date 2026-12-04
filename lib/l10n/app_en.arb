@@ -2685,6 +2685,7 @@
   "commentPlusOneAddUploader": "Add uploader",
   "commentPlusOneUploaderUid": "Uploader UID",
   "commentPlusOneEnterUploaderUid": "Enter the video's uploader UID",
+  "commentPlusOneSelectFollowingUploader": "Choose from followed uploaders",
   "commentPlusOneInvalidUid": "Enter a valid positive integer UID",
   "commentPlusOneUploaderAlreadySelected": "This uploader is already selected",
   "commentPlusOneRemoveUploaderConfirm": "Remove UID {uid} from the +1 list?",

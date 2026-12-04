@@ -1,4 +1,8 @@
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
+import 'package:ex_piliplus/pages/follow/child/child_view.dart';
+import 'package:ex_piliplus/pages/follow_search/view.dart';
+import 'package:ex_piliplus/pages/share/view.dart' show UserModel;
+import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
@@ -39,19 +43,39 @@ class _CommentPlusOneUploaderListPageState
         invalidUid: l10n.commentPlusOneInvalidUid,
         cancelLabel: l10n.commonCancel,
         confirmLabel: l10n.commonConfirm,
+        selectFollowingLabel: l10n.commentPlusOneSelectFollowingUploader,
+        selectFollowing: _requestFollowingMid,
       ),
     );
+  }
+
+  Future<int?> _requestFollowingMid() async {
+    if (!mounted) return null;
+    final account = Accounts.main;
+    if (!account.isLogin) {
+      SmartDialog.showToast(context.l10n.settingsSignInRequired);
+      return null;
+    }
+    FocusScope.of(context).unfocus();
+    final mid = await Navigator.of(context).push<int>(
+      GetPageRoute(
+        page: () => _SelectFollowingUploaderPage(mid: account.mid),
+      ),
+    );
+    if (!Accounts.main.isLogin || Accounts.main.mid != account.mid) return null;
+    return mid;
   }
 
   Future<void> _add() async {
     final mid = await _requestMid();
     if (mid == null || !mounted) return;
     final l10n = context.l10n;
-    if (_mids.contains(mid)) {
+    final mids = Pref.commentPlusOneUpMids;
+    if (mids.contains(mid)) {
       SmartDialog.showToast(l10n.commentPlusOneUploaderAlreadySelected);
       return;
     }
-    final updated = {..._mids, mid};
+    final updated = {...mids, mid};
     await Pref.setCommentPlusOneUpMids(updated);
     if (mounted) setState(_reload);
   }
@@ -120,6 +144,42 @@ class _CommentPlusOneUploaderListPageState
   }
 }
 
+class _SelectFollowingUploaderPage extends StatelessWidget {
+  const _SelectFollowingUploaderPage({required this.mid});
+
+  final int mid;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.commentPlusOneSelectFollowingUploader),
+        actions: [
+          IconButton(
+            tooltip: l10n.commonSearch,
+            icon: const Icon(Icons.search),
+            onPressed: () async {
+              final user = await Navigator.of(context).push<UserModel>(
+                GetPageRoute(
+                  page: () => FollowSearchPage(mid: mid, isFromSelect: true),
+                ),
+              );
+              if (user != null && context.mounted) {
+                Navigator.of(context).pop(user.mid);
+              }
+            },
+          ),
+        ],
+      ),
+      body: FollowChildPage(
+        mid: mid,
+        onSelect: (user) => Navigator.of(context).pop(user.mid),
+      ),
+    );
+  }
+}
+
 class _AddCommentPlusOneUploaderDialog extends StatefulWidget {
   const _AddCommentPlusOneUploaderDialog({
     required this.title,
@@ -128,6 +188,8 @@ class _AddCommentPlusOneUploaderDialog extends StatefulWidget {
     required this.invalidUid,
     required this.cancelLabel,
     required this.confirmLabel,
+    required this.selectFollowingLabel,
+    required this.selectFollowing,
   });
 
   final String title;
@@ -136,6 +198,8 @@ class _AddCommentPlusOneUploaderDialog extends StatefulWidget {
   final String invalidUid;
   final String cancelLabel;
   final String confirmLabel;
+  final String selectFollowingLabel;
+  final Future<int?> Function() selectFollowing;
 
   @override
   State<_AddCommentPlusOneUploaderDialog> createState() =>
@@ -146,6 +210,7 @@ class _AddCommentPlusOneUploaderDialogState
     extends State<_AddCommentPlusOneUploaderDialog> {
   late final TextEditingController _controller;
   bool _invalid = false;
+  bool _selecting = false;
 
   @override
   void initState() {
@@ -159,22 +224,45 @@ class _AddCommentPlusOneUploaderDialogState
     super.dispose();
   }
 
+  Future<void> _selectFollowing() async {
+    setState(() => _selecting = true);
+    final mid = await widget.selectFollowing();
+    if (!mounted) return;
+    if (mid != null) {
+      Navigator.of(context).pop(mid);
+    } else {
+      setState(() => _selecting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(widget.title),
-    content: TextField(
-      controller: _controller,
-      autofocus: true,
-      keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      decoration: InputDecoration(
-        labelText: widget.uidLabel,
-        hintText: widget.hint,
-        errorText: _invalid ? widget.invalidUid : null,
-      ),
-      onChanged: (_) {
-        if (_invalid) setState(() => _invalid = false);
-      },
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: _controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: InputDecoration(
+            labelText: widget.uidLabel,
+            hintText: widget.hint,
+            errorText: _invalid ? widget.invalidUid : null,
+          ),
+          onChanged: (_) {
+            if (_invalid) setState(() => _invalid = false);
+          },
+        ),
+        const SizedBox(height: 12),
+        TextButton.icon(
+          onPressed: _selecting ? null : _selectFollowing,
+          icon: const Icon(Icons.people_outline),
+          label: Text(widget.selectFollowingLabel),
+        ),
+      ],
     ),
     actions: [
       TextButton(
