@@ -17,7 +17,7 @@
   "settingsGeneralTitle": "其它设置",
   "settingsGeneralSummary": "震动、搜索、收藏、AI、评论、动态、代理和更新等",
   "settingsExPiliPlusTitle": "ExPiliPlus 设置",
-  "settingsExPiliPlusSummary": "语言、自定义主题色、字体、随机播放和自动点赞等",
+  "settingsExPiliPlusSummary": "语言、字体、随机播放和自动点赞等",
   "settingsWebDavTitle": "WebDAV 设置",
   "settingsAboutTitle": "关于",
   "settingsSwitchAccount": "切换账号",
@@ -59,8 +59,8 @@
   "settingsAppFontWeight": "应用字体字重",
   "settingsTapToConfigure": "点击设置",
   "settingsUploaderProfileShuffle": "UP 主页显示随机播放按钮",
-  "settingsAutoLikeOpenedVideos": "自动点赞点开的视频",
-  "settingsAutoLikeOpenedVideosDescription": "进入视频详情后自动点赞一次，已点赞的视频会跳过",
+  "settingsAutoLikeOpenedVideos": "自动点赞视频",
+  "settingsAutoLikeOpenedVideosDescription": "进入视频详情后自动点赞一次",
   "settingsEnableGifRecord": "启用 GIF 截取按钮",
   "settingsPiliPlusThemeRestored": "已恢复 PiliPlus 主题色",
   "settingsThemeColorSet": "主题色已设为 {color}",
@@ -4317,7 +4317,7 @@
   },
   "aiCommentFilterLoadNext": "加载下一页评论",
   "aiCommentFilterPageHidden": "本页评论已被屏蔽",
-  "settingsMinUpFollowers": "最低 UP 主粉丝数",
+  "settingsMinUpFollowers": "推荐流设定最低 UP 粉丝数",
   "settingsMinUpFollowersEnabled": "隐藏粉丝数低于 {count} 的 UP 主视频",
   "@settingsMinUpFollowersEnabled": {
     "placeholders": {

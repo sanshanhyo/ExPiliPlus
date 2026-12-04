@@ -17,7 +17,7 @@
   "settingsGeneralTitle": "General",
   "settingsGeneralSummary": "Haptics, search, favorites, AI, comments, proxy, and updates",
   "settingsExPiliPlusTitle": "ExPiliPlus",
-  "settingsExPiliPlusSummary": "Language, custom theme color, fonts, shuffle, and auto-like",
+  "settingsExPiliPlusSummary": "Language, fonts, shuffle, and auto-like",
   "settingsWebDavTitle": "WebDAV",
   "settingsAboutTitle": "About",
   "settingsSwitchAccount": "Switch account",
@@ -38,8 +38,8 @@
   "settingsAppFontWeight": "Font weight",
   "settingsTapToConfigure": "Tap to configure",
   "settingsUploaderProfileShuffle": "Show shuffle on uploader profiles",
-  "settingsAutoLikeOpenedVideos": "Auto-like opened videos",
-  "settingsAutoLikeOpenedVideosDescription": "Automatically likes a video once when you open its details; videos you already liked are skipped",
+  "settingsAutoLikeOpenedVideos": "Auto-like videos",
+  "settingsAutoLikeOpenedVideosDescription": "Automatically likes a video once when you open its details",
   "settingsEnableGifRecord": "Enable GIF capture button",
   "settingsPiliPlusThemeRestored": "PiliPlus theme color restored",
   "settingsThemeColorSet": "Theme color set to {color}",
@@ -2917,7 +2917,7 @@
   },
   "aiCommentFilterLoadNext": "Load next comments page",
   "aiCommentFilterPageHidden": "Comments on this page were hidden",
-  "settingsMinUpFollowers": "Minimum creator followers",
+  "settingsMinUpFollowers": "Minimum uploader followers in recommendations",
   "settingsMinUpFollowersEnabled": "Hide videos from creators with fewer than {count} followers",
   "@settingsMinUpFollowersEnabled": {
     "placeholders": {

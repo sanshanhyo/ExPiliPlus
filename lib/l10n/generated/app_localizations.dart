@@ -204,7 +204,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsExPiliPlusSummary.
   ///
   /// In zh, this message translates to:
-  /// **'语言、自定义主题色、字体、随机播放和自动点赞等'**
+  /// **'语言、字体、随机播放和自动点赞等'**
   String get settingsExPiliPlusSummary;
 
   /// No description provided for @settingsWebDavTitle.
@@ -330,13 +330,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAutoLikeOpenedVideos.
   ///
   /// In zh, this message translates to:
-  /// **'自动点赞点开的视频'**
+  /// **'自动点赞视频'**
   String get settingsAutoLikeOpenedVideos;
 
   /// No description provided for @settingsAutoLikeOpenedVideosDescription.
   ///
   /// In zh, this message translates to:
-  /// **'进入视频详情后自动点赞一次，已点赞的视频会跳过'**
+  /// **'进入视频详情后自动点赞一次'**
   String get settingsAutoLikeOpenedVideosDescription;
 
   /// No description provided for @settingsEnableGifRecord.
@@ -14414,7 +14414,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMinUpFollowers.
   ///
   /// In zh, this message translates to:
-  /// **'最低 UP 主粉丝数'**
+  /// **'推荐流设定最低 UP 粉丝数'**
   String get settingsMinUpFollowers;
 
   /// No description provided for @settingsMinUpFollowersEnabled.

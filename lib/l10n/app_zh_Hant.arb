@@ -17,7 +17,7 @@
   "settingsGeneralTitle": "其他設定",
   "settingsGeneralSummary": "震動、搜尋、收藏、AI、留言、動態、Proxy 和更新等",
   "settingsExPiliPlusTitle": "ExPiliPlus 設定",
-  "settingsExPiliPlusSummary": "語言、自訂主題色、字型、隨機播放和自動按讚等",
+  "settingsExPiliPlusSummary": "語言、字型、隨機播放和自動按讚等",
   "settingsWebDavTitle": "WebDAV 設定",
   "settingsAboutTitle": "關於",
   "settingsSwitchAccount": "切換帳號",
@@ -38,8 +38,8 @@
   "settingsAppFontWeight": "應用程式字重",
   "settingsTapToConfigure": "點擊設定",
   "settingsUploaderProfileShuffle": "UP 主頁顯示隨機播放按鈕",
-  "settingsAutoLikeOpenedVideos": "自動按讚已開啟的影片",
-  "settingsAutoLikeOpenedVideosDescription": "進入影片詳細資料後自動按讚一次，已按讚的影片會略過",
+  "settingsAutoLikeOpenedVideos": "自動按讚影片",
+  "settingsAutoLikeOpenedVideosDescription": "進入影片詳細資料後自動按讚一次",
   "settingsEnableGifRecord": "啟用 GIF 截取按鈕",
   "settingsPiliPlusThemeRestored": "已還原 PiliPlus 主題色",
   "settingsThemeColorSet": "主題色已設為 {color}",
@@ -2917,7 +2917,7 @@
   },
   "aiCommentFilterLoadNext": "載入下一頁評論",
   "aiCommentFilterPageHidden": "本頁評論已被封鎖",
-  "settingsMinUpFollowers": "最低 UP 主粉絲數",
+  "settingsMinUpFollowers": "推薦動態設定最低 UP 粉絲數",
   "settingsMinUpFollowersEnabled": "隱藏粉絲數低於 {count} 的 UP 主影片",
   "@settingsMinUpFollowersEnabled": {
     "placeholders": {

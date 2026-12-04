@@ -146,8 +146,26 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(featureTitles.take(3), ['应用语言', '屏蔽 AI 评论', '应用字体']);
-    expect(featureTitles.last, '重新打开欢迎引导');
+    expect(featureTitles, [
+      '应用语言',
+      '屏蔽 AI 评论',
+      'Bili-SyncPlay',
+      '应用字体',
+      '应用字体字重',
+      '启用永久动态屏蔽',
+      '动态屏蔽 UP 名单',
+      '评论 +1',
+      '管理指定 UP 主',
+      '推荐流设定最低 UP 粉丝数',
+      '用户名屏蔽词',
+      '按 UID 长度屏蔽评论',
+      'UP 主页显示随机播放按钮',
+      '自动点赞视频',
+      '启用 GIF 截取按钮',
+      '主页添加搜索按钮',
+      '数据统计',
+      '重新打开欢迎引导',
+    ]);
     expect(replyTitles.first, '屏蔽 AI 评论');
   });
 

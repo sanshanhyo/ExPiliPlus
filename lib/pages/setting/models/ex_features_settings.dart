@@ -1,7 +1,6 @@
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
-import 'package:ex_piliplus/models/common/theme/theme_color_type.dart';
 import 'package:ex_piliplus/pages/dynamic_banned_up_list/view.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
 import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
@@ -9,7 +8,6 @@ import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/setting/models/up_follower_filter_settings.dart';
 import 'package:ex_piliplus/pages/setting/pages/comment_plus_one_uploader_list.dart';
 import 'package:ex_piliplus/pages/setting/pages/ai_comment_filter.dart';
-import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
 import 'package:ex_piliplus/pages/setting/widgets/app_font_family_dialog.dart';
 import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
 import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
@@ -38,6 +36,13 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
     ),
     if (OjinjinNano.isSupported) aiCommentFilterSetting(context),
     NormalModel(
+      getTitle: () => l10n.syncPlayTitle,
+      getSubtitle: () => l10n.syncPlaySettingsSubtitle,
+      leading: const Icon(Icons.groups_2_outlined),
+      getTrailing: (_) => const Icon(Icons.chevron_right),
+      onTap: (context, _) => Get.toNamed('/syncPlay'),
+    ),
+    NormalModel(
       getTitle: () => l10n.settingsAppFont,
       getSubtitle: () => l10n.settingsCurrentValue(
         Pref.appFontFamily.localizedLabel(l10n),
@@ -52,24 +57,29 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       onTap: (context, _) => _showFontWeightDialog(context),
     ),
     SwitchModel(
-      title: l10n.settingsHomeSearchButton,
-      subtitle: l10n.settingsHomeSearchButtonDescription,
-      leading: const Icon(Icons.search_outlined),
-      setKey: SettingBoxKey.showHomeSearchButton,
+      getTitle: () => l10n.settingsEnablePermanentDynamicBlock,
+      getSubtitle: () => l10n.settingsEnablePermanentDynamicBlockDescription,
+      leading: const Icon(Icons.visibility_off_outlined),
+      setKey: SettingBoxKey.enablePermanentDynamicBlock,
       defaultVal: false,
+      onChanged: (_) {
+        if (Get.isRegistered<DynamicsController>()) {
+          Get.find<DynamicsController>().reloadDynamicTabs();
+        }
+      },
     ),
     NormalModel(
-      getTitle: () => l10n.syncPlayTitle,
-      getSubtitle: () => l10n.syncPlaySettingsSubtitle,
-      leading: const Icon(Icons.groups_2_outlined),
+      getTitle: () => l10n.settingsDynamicBlockedUpList,
+      getSubtitle: () => l10n.settingsDynamicBlockedUpCount(
+        Pref.dynamicBannedMids.length,
+      ),
+      leading: const Icon(Icons.manage_accounts_outlined),
       getTrailing: (_) => const Icon(Icons.chevron_right),
-      onTap: (context, _) => Get.toNamed('/syncPlay'),
-    ),
-    NormalModel(
-      getTitle: () => l10n.statisticsTitle,
-      leading: const Icon(Icons.insights_outlined),
-      getTrailing: (_) => const Icon(Icons.chevron_right),
-      onTap: (context, _) => Get.toNamed('/historyStats'),
+      onTap: (_, setState) {
+        Get.to<void>(
+          () => const DynamicBannedUpListPage(),
+        )?.whenComplete(setState);
+      },
     ),
     NormalModel(
       getTitle: () => l10n.settingsCommentPlusOneMode,
@@ -125,65 +135,6 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
     upFollowerFilterSetting(context),
     ...commentAuthorFilterSettings(context),
     SwitchModel(
-      getTitle: () => l10n.settingsEnableGifRecord,
-      leading: const Icon(Icons.gif_box_outlined),
-      setKey: SettingBoxKey.showFsGifBtn,
-      defaultVal: true,
-    ),
-    SwitchModel(
-      getTitle: () => l10n.settingsEnablePermanentDynamicBlock,
-      getSubtitle: () => l10n.settingsEnablePermanentDynamicBlockDescription,
-      leading: const Icon(Icons.visibility_off_outlined),
-      setKey: SettingBoxKey.enablePermanentDynamicBlock,
-      defaultVal: false,
-      onChanged: (_) {
-        if (Get.isRegistered<DynamicsController>()) {
-          Get.find<DynamicsController>().reloadDynamicTabs();
-        }
-      },
-    ),
-    NormalModel(
-      getTitle: () => l10n.settingsDynamicBlockedUpList,
-      getSubtitle: () => l10n.settingsDynamicBlockedUpCount(
-        Pref.dynamicBannedMids.length,
-      ),
-      leading: const Icon(Icons.manage_accounts_outlined),
-      getTrailing: (_) => const Icon(Icons.chevron_right),
-      onTap: (_, setState) {
-        Get.to<void>(
-          () => const DynamicBannedUpListPage(),
-        )?.whenComplete(setState);
-      },
-    ),
-    NormalModel(
-      getTitle: () => l10n.settingsCustomThemeColor,
-      getSubtitle: () {
-        final color = Pref.customThemeColor;
-        if (color == null) {
-          return l10n.settingsCustomThemeColorDisabled;
-        }
-        return Pref.dynamicColor
-            ? l10n.settingsCustomThemeColorSavedOverridden(_colorHex(color))
-            : l10n.settingsCurrentValue(_colorHex(color));
-      },
-      getTrailing: (theme) {
-        final color = Pref.customThemeColor;
-        return color == null
-            ? const Icon(Icons.colorize_outlined)
-            : Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: theme.colorScheme.outline),
-                ),
-              );
-      },
-      leading: const Icon(Icons.palette_outlined),
-      onTap: _showCustomThemeColorDialog,
-    ),
-    SwitchModel(
       getTitle: () => l10n.settingsUploaderProfileShuffle,
       leading: const Icon(Icons.shuffle),
       setKey: SettingBoxKey.showRandomVideoButton,
@@ -196,6 +147,25 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       setKey: SettingBoxKey.autoLikeOpenedVideo,
       defaultVal: false,
     ),
+    SwitchModel(
+      getTitle: () => l10n.settingsEnableGifRecord,
+      leading: const Icon(Icons.gif_box_outlined),
+      setKey: SettingBoxKey.showFsGifBtn,
+      defaultVal: true,
+    ),
+    SwitchModel(
+      title: l10n.settingsHomeSearchButton,
+      subtitle: l10n.settingsHomeSearchButtonDescription,
+      leading: const Icon(Icons.search_outlined),
+      setKey: SettingBoxKey.showHomeSearchButton,
+      defaultVal: false,
+    ),
+    NormalModel(
+      getTitle: () => l10n.statisticsTitle,
+      leading: const Icon(Icons.insights_outlined),
+      getTrailing: (_) => const Icon(Icons.chevron_right),
+      onTap: (context, _) => Get.toNamed('/historyStats'),
+    ),
     NormalModel(
       getTitle: () => l10n.settingsOpenOnboarding,
       getSubtitle: () => l10n.settingsOpenOnboardingDescription,
@@ -204,9 +174,6 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
     ),
   ];
 }
-
-String _colorHex(Color color) =>
-    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).toUpperCase().padLeft(6, '0')}';
 
 Future<void> _showAppLanguageDialog(
   BuildContext context,
@@ -227,47 +194,6 @@ Future<void> _showAppLanguageDialog(
   if (selected == null || selected == current) return;
   await AppLocaleController.setLanguage(selected);
   if (context.mounted) setState();
-}
-
-Future<void> _showCustomThemeColorDialog(
-  BuildContext context,
-  VoidCallback setState,
-) async {
-  final l10n = context.l10n;
-  final current = Pref.customThemeColor;
-  await showDialog<void>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      clipBehavior: Clip.hardEdge,
-      contentPadding: const EdgeInsets.symmetric(vertical: 16),
-      title: Text(l10n.settingsCustomThemeColor),
-      content: SlideColorPicker(
-        color: current ?? colorThemeTypes[Pref.customColor].color,
-        showResetBtn: true,
-        onChanged: (color) async {
-          if (color == null) {
-            await GStorage.setting.delete(SettingBoxKey.customThemeColor);
-            if (context.mounted) setState();
-            Get.updateMyAppTheme();
-            SmartDialog.showToast(l10n.settingsPiliPlusThemeRestored);
-            return;
-          }
-          await Future.wait([
-            GStorage.setting.put(
-              SettingBoxKey.customThemeColor,
-              color.toARGB32(),
-            ),
-            GStorage.setting.put(SettingBoxKey.dynamicColor, false),
-          ]);
-          if (context.mounted) setState();
-          Get.updateMyAppTheme();
-          SmartDialog.showToast(
-            l10n.settingsThemeColorSet(_colorHex(color)),
-          );
-        },
-      ),
-    ),
-  );
 }
 
 Future<void> _showFontWeightDialog(BuildContext context) async {

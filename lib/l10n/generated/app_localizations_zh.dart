@@ -61,7 +61,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsExPiliPlusTitle => 'ExPiliPlus 设置';
 
   @override
-  String get settingsExPiliPlusSummary => '语言、自定义主题色、字体、随机播放和自动点赞等';
+  String get settingsExPiliPlusSummary => '语言、字体、随机播放和自动点赞等';
 
   @override
   String get settingsWebDavTitle => 'WebDAV 设置';
@@ -130,11 +130,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsUploaderProfileShuffle => 'UP 主页显示随机播放按钮';
 
   @override
-  String get settingsAutoLikeOpenedVideos => '自动点赞点开的视频';
+  String get settingsAutoLikeOpenedVideos => '自动点赞视频';
 
   @override
-  String get settingsAutoLikeOpenedVideosDescription =>
-      '进入视频详情后自动点赞一次，已点赞的视频会跳过';
+  String get settingsAutoLikeOpenedVideosDescription => '进入视频详情后自动点赞一次';
 
   @override
   String get settingsEnableGifRecord => '启用 GIF 截取按钮';
@@ -7975,7 +7974,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiCommentFilterPageHidden => '本页评论已被屏蔽';
 
   @override
-  String get settingsMinUpFollowers => '最低 UP 主粉丝数';
+  String get settingsMinUpFollowers => '推荐流设定最低 UP 粉丝数';
 
   @override
   String settingsMinUpFollowersEnabled(int count) {
@@ -8048,7 +8047,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsExPiliPlusTitle => 'ExPiliPlus 設定';
 
   @override
-  String get settingsExPiliPlusSummary => '語言、自訂主題色、字型、隨機播放和自動按讚等';
+  String get settingsExPiliPlusSummary => '語言、字型、隨機播放和自動按讚等';
 
   @override
   String get settingsWebDavTitle => 'WebDAV 設定';
@@ -8117,11 +8116,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsUploaderProfileShuffle => 'UP 主頁顯示隨機播放按鈕';
 
   @override
-  String get settingsAutoLikeOpenedVideos => '自動按讚已開啟的影片';
+  String get settingsAutoLikeOpenedVideos => '自動按讚影片';
 
   @override
-  String get settingsAutoLikeOpenedVideosDescription =>
-      '進入影片詳細資料後自動按讚一次，已按讚的影片會略過';
+  String get settingsAutoLikeOpenedVideosDescription => '進入影片詳細資料後自動按讚一次';
 
   @override
   String get settingsEnableGifRecord => '啟用 GIF 截取按鈕';
@@ -15964,7 +15962,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get aiCommentFilterPageHidden => '本頁評論已被封鎖';
 
   @override
-  String get settingsMinUpFollowers => '最低 UP 主粉絲數';
+  String get settingsMinUpFollowers => '推薦動態設定最低 UP 粉絲數';
 
   @override
   String settingsMinUpFollowersEnabled(int count) {

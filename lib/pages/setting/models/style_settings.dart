@@ -341,6 +341,34 @@ List<SettingsModel> styleSettings(BuildContext context) {
             ),
     ),
     NormalModel(
+      getTitle: () => l10n.settingsCustomThemeColor,
+      getSubtitle: () {
+        final color = Pref.customThemeColor;
+        if (color == null) {
+          return l10n.settingsCustomThemeColorDisabled;
+        }
+        return Pref.dynamicColor
+            ? l10n.settingsCustomThemeColorSavedOverridden(_colorHex(color))
+            : l10n.settingsCurrentValue(_colorHex(color));
+      },
+      getTrailing: (theme) {
+        final color = Pref.customThemeColor;
+        return color == null
+            ? const Icon(Icons.colorize_outlined)
+            : Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: theme.colorScheme.outline),
+                ),
+              );
+      },
+      leading: const Icon(Icons.palette_outlined),
+      onTap: _showCustomThemeColorDialog,
+    ),
+    NormalModel(
       leading: const Icon(Icons.home_outlined),
       title: l10n.settingsDefaultStartPage,
       getSubtitle: () => l10n.settingsCurrentStartPage(
@@ -431,6 +459,50 @@ List<SettingsModel> styleSettings(BuildContext context) {
       onTap: _showMineTabsDialog,
     ),
   ];
+}
+
+String _colorHex(Color color) =>
+    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).toUpperCase().padLeft(6, '0')}';
+
+Future<void> _showCustomThemeColorDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final l10n = context.l10n;
+  final current = Pref.customThemeColor;
+  await showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      clipBehavior: Clip.hardEdge,
+      contentPadding: const EdgeInsets.symmetric(vertical: 16),
+      title: Text(l10n.settingsCustomThemeColor),
+      content: SlideColorPicker(
+        color: current ?? colorThemeTypes[Pref.customColor].color,
+        showResetBtn: true,
+        onChanged: (color) async {
+          if (color == null) {
+            await GStorage.setting.delete(SettingBoxKey.customThemeColor);
+            if (context.mounted) setState();
+            Get.updateMyAppTheme();
+            SmartDialog.showToast(l10n.settingsPiliPlusThemeRestored);
+            return;
+          }
+          await Future.wait([
+            GStorage.setting.put(
+              SettingBoxKey.customThemeColor,
+              color.toARGB32(),
+            ),
+            GStorage.setting.put(SettingBoxKey.dynamicColor, false),
+          ]);
+          if (context.mounted) setState();
+          Get.updateMyAppTheme();
+          SmartDialog.showToast(
+            l10n.settingsThemeColorSet(_colorHex(color)),
+          );
+        },
+      ),
+    ),
+  );
 }
 
 void _showQualityDialog({

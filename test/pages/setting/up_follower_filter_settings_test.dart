@@ -57,7 +57,7 @@ void main() {
                 section
                     .settings(context)
                     .singleWhere(
-                      (entry) => entry.effectiveTitle == '最低 UP 主粉丝数',
+                      (entry) => entry.effectiveTitle == '推荐流设定最低 UP 粉丝数',
                     ),
             ];
             return const SizedBox.shrink();
@@ -91,7 +91,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('最低 UP 主粉丝数'));
+    await tester.tap(find.text('推荐流设定最低 UP 粉丝数'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), '');
     await tester.tap(find.text('确定'));
@@ -102,7 +102,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(Pref.minUpFollowerCountForRecommend, 1000);
     expect(find.text('隐藏粉丝数低于 1000 的 UP 主视频'), findsOneWidget);
-    await tester.tap(find.text('最低 UP 主粉丝数'));
+    await tester.tap(find.text('推荐流设定最低 UP 粉丝数'));
     await tester.pumpAndSettle();
     expect(
       tester.widget<TextFormField>(find.byType(TextFormField)).initialValue,

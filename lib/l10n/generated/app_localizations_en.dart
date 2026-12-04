@@ -67,7 +67,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsExPiliPlusSummary =>
-      'Language, custom theme color, fonts, shuffle, and auto-like';
+      'Language, fonts, shuffle, and auto-like';
 
   @override
   String get settingsWebDavTitle => 'WebDAV';
@@ -138,11 +138,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show shuffle on uploader profiles';
 
   @override
-  String get settingsAutoLikeOpenedVideos => 'Auto-like opened videos';
+  String get settingsAutoLikeOpenedVideos => 'Auto-like videos';
 
   @override
   String get settingsAutoLikeOpenedVideosDescription =>
-      'Automatically likes a video once when you open its details; videos you already liked are skipped';
+      'Automatically likes a video once when you open its details';
 
   @override
   String get settingsEnableGifRecord => 'Enable GIF capture button';
@@ -8260,7 +8260,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiCommentFilterPageHidden => 'Comments on this page were hidden';
 
   @override
-  String get settingsMinUpFollowers => 'Minimum creator followers';
+  String get settingsMinUpFollowers =>
+      'Minimum uploader followers in recommendations';
 
   @override
   String settingsMinUpFollowersEnabled(int count) {
