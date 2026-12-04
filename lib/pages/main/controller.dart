@@ -2,16 +2,18 @@ import 'dart:async';
 
 import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
 import 'package:ex_piliplus/grpc/dyn.dart';
+import 'package:ex_piliplus/grpc/im.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/msg.dart';
 import 'package:ex_piliplus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:ex_piliplus/models/common/home_tab_type.dart';
 import 'package:ex_piliplus/models/common/msg/msg_unread_type.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
+import 'package:ex_piliplus/models_new/msg/msgfeed_unread.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
 import 'package:ex_piliplus/pages/home/controller.dart';
 import 'package:ex_piliplus/pages/mine/view.dart';
 import 'package:ex_piliplus/services/account_service.dart';
+import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/feed_back.dart';
 import 'package:ex_piliplus/utils/storage.dart';
@@ -56,6 +58,8 @@ class MainController extends GetxController
   late Set<MsgUnReadType> msgUnReadTypes = Pref.msgUnReadTypeV2;
   late final RxnString msgUnReadCount = RxnString(null);
   late int lastCheckUnreadAt = 0;
+  int _unreadRequestGeneration = 0;
+  bool _messageCenterOpen = false;
 
   final enableMYBar = Pref.enableMYBar;
   final floatingNavBar = Pref.floatingNavBar;
@@ -122,57 +126,76 @@ class MainController extends GetxController
     }
   }
 
-  Future<int> _msgUnread() async {
-    if (msgUnReadTypes.contains(MsgUnReadType.pm)) {
-      final res = await MsgHttp.msgUnread();
+  Future<int?> _msgUnread(Set<MsgUnReadType> types) async {
+    if (!types.contains(MsgUnReadType.pm)) return 0;
+    try {
+      final res = await ImGrpc.getTotalUnread();
       if (res case Success(:final response)) {
-        return response.followUnread +
-            response.unfollowUnread +
-            response.bizMsgFollowUnread +
-            response.bizMsgUnfollowUnread +
-            response.unfollowPushMsg +
-            response.customUnread;
+        final unread = response.sessionSingleUnread;
+        // Count actual conversations rather than flags announcing a push.
+        // Keep the existing exclusion of intercepted-message counters.
+        return [
+          unread.followUnread.toInt(),
+          unread.unfollowUnread.toInt(),
+          unread.bizMsgFollowUnread.toInt(),
+          unread.bizMsgUnfollowUnread.toInt(),
+          (unread.hasCustomUnread()
+                  ? unread.customUnread
+                  : response.customUnread)
+              .toInt(),
+        ].where((count) => count > 0).sum;
       }
+    } catch (_) {
+      // A failed background poll cannot confirm that its category is empty.
     }
-    return 0;
+    return null;
   }
 
-  Future<int> _msgFeedUnread() async {
-    int count = 0;
-    final remainTypes = Set<MsgUnReadType>.from(msgUnReadTypes)
-      ..remove(MsgUnReadType.pm);
-    if (remainTypes.isNotEmpty) {
-      final res = await MsgHttp.msgFeedUnread();
+  Future<int?> _msgFeedUnread(Set<MsgUnReadType> types) async {
+    if (types.every((type) => type == MsgUnReadType.pm)) return 0;
+    try {
+      final res = await ImGrpc.getTotalUnread(unreadType: 2);
       if (res case Success(:final response)) {
-        for (final item in remainTypes) {
-          switch (item) {
-            case MsgUnReadType.pm:
-              break;
-            case MsgUnReadType.reply:
-              count += response.reply;
-              break;
-            case MsgUnReadType.at:
-              count += response.at;
-              break;
-            case MsgUnReadType.like:
-              if (!disableLikeMsg) count += response.like;
-              break;
-            case MsgUnReadType.sysMsg:
-              count += response.sysMsg;
-              break;
-          }
-        }
+        final unread = MsgFeedUnread.fromJson(response.msgFeedUnread.unread);
+        return [
+          if (types.contains(MsgUnReadType.reply)) unread.reply,
+          if (types.contains(MsgUnReadType.at)) unread.at,
+          if (types.contains(MsgUnReadType.like) && !disableLikeMsg)
+            unread.like,
+          if (types.contains(MsgUnReadType.sysMsg)) unread.sysMsg,
+        ].where((count) => count > 0).sum;
       }
+    } catch (_) {
+      // Keep successful categories usable when one poll fails.
     }
-    return count;
+    return null;
   }
 
   void clearUnreadMsg() {
+    _unreadRequestGeneration++;
     msgUnReadCount.value = null;
   }
 
+  Future<void> openMessages() async {
+    if (_messageCenterOpen) return;
+    _messageCenterOpen = true;
+    clearUnreadMsg();
+    lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
+    try {
+      await Get.toNamed('/whisper');
+    } finally {
+      _messageCenterOpen = false;
+      clearUnreadMsg();
+      lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
+      if (!isClosed) await queryUnreadMsg();
+    }
+  }
+
   Future<void> queryUnreadMsg([bool isChangeType = false]) async {
-    if (!accountService.isLogin.value ||
+    final generation = ++_unreadRequestGeneration;
+    if (isClosed ||
+        _messageCenterOpen ||
+        !accountService.isLogin.value ||
         !hasHome ||
         msgUnReadTypes.isEmpty ||
         msgBadgeMode == DynamicBadgeMode.hidden) {
@@ -180,9 +203,24 @@ class MainController extends GetxController
       return;
     }
 
-    final res = await Future.wait([_msgUnread(), _msgFeedUnread()]);
-
-    final count = res.sum;
+    final account = Accounts.main;
+    final types = Set<MsgUnReadType>.of(msgUnReadTypes);
+    final mode = msgBadgeMode;
+    final res = await Future.wait([_msgUnread(types), _msgFeedUnread(types)]);
+    if (generation != _unreadRequestGeneration ||
+        isClosed ||
+        !accountService.isLogin.value ||
+        !identical(account, Accounts.main) ||
+        !hasHome ||
+        msgBadgeMode != mode ||
+        !const SetEquality<MsgUnReadType>().equals(types, msgUnReadTypes)) {
+      return;
+    }
+    final count = res.nonNulls.sum;
+    if (count == 0 && res.any((count) => count == null)) {
+      if (isChangeType) msgUnReadCount.refresh();
+      return;
+    }
 
     final countStr = count == 0
         ? null
@@ -354,6 +392,7 @@ class MainController extends GetxController
 
   @override
   void onClose() {
+    clearUnreadMsg();
     _homeSearchButtonSubscription?.cancel();
     barOffset?.close();
     controller.dispose();
@@ -362,6 +401,7 @@ class MainController extends GetxController
 
   @override
   void onChangeAccount(bool isLogin) {
+    clearUnreadMsg();
     if (isLogin) {
       queryUnreadMsg();
       getUnreadDynamic();

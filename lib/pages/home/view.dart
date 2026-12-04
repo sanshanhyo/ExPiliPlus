@@ -278,12 +278,7 @@ Widget msgBadge(MainController mainController, AppLocalizations l10n) {
         final isNumBadge = mainController.msgBadgeMode == .number;
         return IconButton(
           tooltip: l10n.navigationMessages,
-          onPressed: () {
-            mainController
-              ..clearUnreadMsg()
-              ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
-            Get.toNamed('/whisper');
-          },
+          onPressed: mainController.openMessages,
           icon: Badge(
             isLabelVisible:
                 mainController.msgBadgeMode != .hidden && count != null,
