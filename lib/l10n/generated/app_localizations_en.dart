@@ -2656,6 +2656,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'No uploaders are permanently filtered';
 
   @override
+  String get dynamicBlockedUpAdd => 'Add uploader';
+
+  @override
+  String get dynamicBlockedUpEnterUid =>
+      'Enter the UID of the uploader whose posts you want to filter';
+
+  @override
+  String get dynamicBlockedUpAlreadyAdded =>
+      'This uploader is already in the dynamic filter list';
+
+  @override
   String dynamicBlockedUpUnknownName(String id) {
     return 'Uploader $id';
   }
@@ -7755,7 +7766,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Selected uploaders';
 
   @override
-  String get settingsCommentPlusOneUploaderList => 'Manage selected uploaders';
+  String get settingsCommentPlusOneUploaderList => 'Manage +1 uploaders';
 
   @override
   String get commentPlusOneUploaderListTitle => 'Selected uploaders';

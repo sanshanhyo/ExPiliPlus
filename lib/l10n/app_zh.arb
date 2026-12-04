@@ -1718,6 +1718,9 @@
     }
   },
   "dynamicBlockedUpListEmpty": "名单中暂无 UP",
+  "dynamicBlockedUpAdd": "添加 UP",
+  "dynamicBlockedUpEnterUid": "输入要屏蔽动态的 UP 主 UID",
+  "dynamicBlockedUpAlreadyAdded": "该 UP 主已在动态屏蔽名单中",
   "dynamicBlockedUpUnknownName": "UP {id}",
   "@dynamicBlockedUpUnknownName": {
     "placeholders": {
@@ -4074,7 +4077,7 @@
   "settingsCommentPlusOneModeOff": "关闭",
   "settingsCommentPlusOneModeAll": "全部视频开启",
   "settingsCommentPlusOneModeSelectedUploaders": "指定 UP 主开启",
-  "settingsCommentPlusOneUploaderList": "管理指定 UP 主",
+  "settingsCommentPlusOneUploaderList": "+1 功能 UP 主管理",
   "commentPlusOneUploaderListTitle": "指定 UP 主名单",
   "commentPlusOneUploaderListEmpty": "名单为空，点击右上角添加 UP 主",
   "commentPlusOneAddUploader": "添加 UP 主",

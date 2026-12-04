@@ -4605,6 +4605,24 @@ abstract class AppLocalizations {
   /// **'名单中暂无 UP'**
   String get dynamicBlockedUpListEmpty;
 
+  /// No description provided for @dynamicBlockedUpAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加 UP'**
+  String get dynamicBlockedUpAdd;
+
+  /// No description provided for @dynamicBlockedUpEnterUid.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入要屏蔽动态的 UP 主 UID'**
+  String get dynamicBlockedUpEnterUid;
+
+  /// No description provided for @dynamicBlockedUpAlreadyAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'该 UP 主已在动态屏蔽名单中'**
+  String get dynamicBlockedUpAlreadyAdded;
+
   /// No description provided for @dynamicBlockedUpUnknownName.
   ///
   /// In zh, this message translates to:
@@ -13544,7 +13562,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCommentPlusOneUploaderList.
   ///
   /// In zh, this message translates to:
-  /// **'管理指定 UP 主'**
+  /// **'+1 功能 UP 主管理'**
   String get settingsCommentPlusOneUploaderList;
 
   /// No description provided for @commentPlusOneUploaderListTitle.

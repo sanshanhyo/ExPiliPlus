@@ -2598,6 +2598,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dynamicBlockedUpListEmpty => '名单中暂无 UP';
 
   @override
+  String get dynamicBlockedUpAdd => '添加 UP';
+
+  @override
+  String get dynamicBlockedUpEnterUid => '输入要屏蔽动态的 UP 主 UID';
+
+  @override
+  String get dynamicBlockedUpAlreadyAdded => '该 UP 主已在动态屏蔽名单中';
+
+  @override
   String dynamicBlockedUpUnknownName(String id) {
     return 'UP $id';
   }
@@ -7504,7 +7513,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCommentPlusOneModeSelectedUploaders => '指定 UP 主开启';
 
   @override
-  String get settingsCommentPlusOneUploaderList => '管理指定 UP 主';
+  String get settingsCommentPlusOneUploaderList => '+1 功能 UP 主管理';
 
   @override
   String get commentPlusOneUploaderListTitle => '指定 UP 主名单';
@@ -10598,6 +10607,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dynamicBlockedUpListEmpty => '名單中暫無 UP';
+
+  @override
+  String get dynamicBlockedUpAdd => '新增 UP';
+
+  @override
+  String get dynamicBlockedUpEnterUid => '輸入要隱藏動態的 UP 主 UID';
+
+  @override
+  String get dynamicBlockedUpAlreadyAdded => '此 UP 主已在動態隱藏名單中';
 
   @override
   String dynamicBlockedUpUnknownName(String id) {
@@ -15508,7 +15526,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsCommentPlusOneModeSelectedUploaders => '指定 UP 主開啟';
 
   @override
-  String get settingsCommentPlusOneUploaderList => '管理指定 UP 主';
+  String get settingsCommentPlusOneUploaderList => '+1 功能 UP 主管理';
 
   @override
   String get commentPlusOneUploaderListTitle => '指定 UP 主名單';
