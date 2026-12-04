@@ -4329,5 +4329,9 @@
   },
   "settingsMinUpFollowersInvalid": "请输入非负整数",
   "recommendFollowerFilterEmpty": "本批推荐没有符合粉丝数条件的视频",
-  "recommendFollowerFilterLoadNext": "加载下一批推荐"
+  "recommendFollowerFilterLoadNext": "加载下一批推荐",
+  "settingsIntroDownloadButton": "简介页显示下载按钮",
+  "settingsIntroWatchLaterButton": "简介页显示稍后再看按钮",
+  "settingsShowReplyThreadButton": "显示线程化展示按钮",
+  "settingsShowReplyLoadProgress": "显示评论加载进度条"
 }

@@ -106,6 +106,18 @@ List<SettingsModel> replySettings(BuildContext context) => [
     },
   ),
   ...commentAuthorFilterSettings(context),
+  SwitchModel(
+    title: context.l10n.settingsShowReplyThreadButton,
+    leading: const Icon(Icons.view_comfortable_outlined),
+    setKey: SettingBoxKey.showReplyThreadButton,
+    defaultVal: false,
+  ),
+  SwitchModel(
+    title: context.l10n.settingsShowReplyLoadProgress,
+    leading: const Icon(Icons.linear_scale),
+    setKey: SettingBoxKey.showReplyLoadProgress,
+    defaultVal: false,
+  ),
   NormalModel(
     title: context.l10n.settingsReplyFoldDepth,
     getSubtitle: () => context.l10n.settingsReplyFoldDepthDescription(

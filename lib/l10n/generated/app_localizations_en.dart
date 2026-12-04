@@ -8281,4 +8281,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recommendFollowerFilterLoadNext => 'Load more recommendations';
+
+  @override
+  String get settingsIntroDownloadButton =>
+      'Show download button on video introduction';
+
+  @override
+  String get settingsIntroWatchLaterButton =>
+      'Show watch later button on video introduction';
+
+  @override
+  String get settingsShowReplyThreadButton => 'Show threaded reply button';
+
+  @override
+  String get settingsShowReplyLoadProgress => 'Show reply loading progress bar';
 }

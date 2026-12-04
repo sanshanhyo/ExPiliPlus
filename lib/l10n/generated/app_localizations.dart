@@ -14446,6 +14446,30 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'加载下一批推荐'**
   String get recommendFollowerFilterLoadNext;
+
+  /// No description provided for @settingsIntroDownloadButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'简介页显示下载按钮'**
+  String get settingsIntroDownloadButton;
+
+  /// No description provided for @settingsIntroWatchLaterButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'简介页显示稍后再看按钮'**
+  String get settingsIntroWatchLaterButton;
+
+  /// No description provided for @settingsShowReplyThreadButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示线程化展示按钮'**
+  String get settingsShowReplyThreadButton;
+
+  /// No description provided for @settingsShowReplyLoadProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示评论加载进度条'**
+  String get settingsShowReplyLoadProgress;
 }
 
 class _AppLocalizationsDelegate

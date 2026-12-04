@@ -366,7 +366,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
     if (data.isEmpty) return;
     final seen = HashSet<Int64>();
     data.retainWhere((i) => seen.add(i.id));
-    showReplyTree = true;
+    showReplyTree = Pref.showReplyThreadButton;
     replyTree.value = ReplyTree.build(
       data: data,
       seen: seen,

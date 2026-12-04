@@ -1,3 +1,5 @@
+import 'dart:async' show StreamSubscription;
+
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/common/skeleton/video_reply.dart';
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
@@ -20,11 +22,15 @@ import 'package:ex_piliplus/pages/video/reply_reply/controller.dart';
 import 'package:ex_piliplus/utils/app_scheme.dart';
 import 'package:ex_piliplus/utils/extension/widget_ext.dart';
 import 'package:ex_piliplus/utils/num_utils.dart';
+import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:fixnum/fixnum.dart' show Int64;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:hive_ce/hive.dart' show BoxEvent;
 import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
@@ -107,6 +113,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
   @override
   ColorScheme get colorScheme => theme.colorScheme;
   late final bool isDialogue = widget.dialog != null;
+  StreamSubscription<BoxEvent>? _visibilitySubscription;
 
   @override
   void didChangeDependencies() {
@@ -133,10 +140,28 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
       ),
       tag: _tag,
     );
+    if (!isDialogue) {
+      _visibilitySubscription = GStorage.setting
+          .watch()
+          .where(
+            (event) =>
+                event.key == SettingBoxKey.showReplyThreadButton ||
+                event.key == SettingBoxKey.showReplyLoadProgress,
+          )
+          .listen((_) {
+            if (!mounted) return;
+            setState(() {
+              if (!Pref.showReplyThreadButton) {
+                controller.showReplyTree = false;
+              }
+            });
+          });
+    }
   }
 
   @override
   void dispose() {
+    _visibilitySubscription?.cancel();
     Get.delete<VideoReplyReplyController>(tag: _tag);
     super.dispose();
   }
@@ -263,60 +288,64 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                     : const SizedBox.shrink();
               },
             ),
-            IconButton(
-              visualDensity: .compact,
-              onPressed: () {
-                if (controller.replyTree.rawValue != null) {
-                  controller
-                    ..showReplyTree = !controller.showReplyTree
-                    ..replyTree.refresh();
-                  return;
-                }
-
-                if (controller.isEnd && controller.foldCard == null) {
-                  controller.buildTree();
-                } else if (controller.inFetchReply) {
-                  SmartDialog.showToast(context.l10n.replyFetching);
-                } else {
-                  if (controller.foldCard != null) {
-                    controller.nextReplyRound();
+            if (Pref.showReplyThreadButton)
+              IconButton(
+                visualDensity: .compact,
+                onPressed: () {
+                  if (controller.replyTree.rawValue != null) {
+                    controller
+                      ..showReplyTree = !controller.showReplyTree
+                      ..replyTree.refresh();
                     return;
                   }
-                  final count = controller.count.rawValue;
-                  if (count != -1) {
-                    final total = (count / 20).ceil();
-                    final remain = total - (controller.page - 1);
-                    if (remain < 5) {
+
+                  if (controller.isEnd && controller.foldCard == null) {
+                    controller.buildTree();
+                  } else if (controller.inFetchReply) {
+                    SmartDialog.showToast(context.l10n.replyFetching);
+                  } else {
+                    if (controller.foldCard != null) {
                       controller.nextReplyRound();
                       return;
                     }
+                    final count = controller.count.rawValue;
+                    if (count != -1) {
+                      final total = (count / 20).ceil();
+                      final remain = total - (controller.page - 1);
+                      if (remain < 5) {
+                        controller.nextReplyRound();
+                        return;
+                      }
+                    }
+                    showConfirmDialog(
+                      context: context,
+                      title: Text(context.l10n.replyLoadThreadedConfirm),
+                      content: Text(context.l10n.replyLoadThreadedWarning),
+                      onConfirm: controller.nextReplyRound,
+                    );
                   }
-                  showConfirmDialog(
-                    context: context,
-                    title: Text(context.l10n.replyLoadThreadedConfirm),
-                    content: Text(context.l10n.replyLoadThreadedWarning),
-                    onConfirm: controller.nextReplyRound,
-                  );
-                }
-              },
-              icon: const Icon(
-                Icons.view_comfortable_outlined,
-                size: 22,
-              ),
-              color: colorScheme.outline,
-              tooltip: context.l10n.replyThreadedDisplay,
-            ),
-            Expanded(
-              child: Obx(
-                () => LinearProgressIndicator(
-                  // ignore: deprecated_member_use
-                  year2023: true,
-                  borderRadius: const .all(.circular(4)),
-                  value: controller.progress.value,
-                  stopIndicatorColor: Colors.transparent,
+                },
+                icon: const Icon(
+                  Icons.view_comfortable_outlined,
+                  size: 22,
                 ),
+                color: colorScheme.outline,
+                tooltip: context.l10n.replyThreadedDisplay,
               ),
-            ),
+            if (Pref.showReplyLoadProgress)
+              Expanded(
+                child: Obx(
+                  () => LinearProgressIndicator(
+                    // ignore: deprecated_member_use
+                    year2023: true,
+                    borderRadius: const .all(.circular(4)),
+                    value: controller.progress.value,
+                    stopIndicatorColor: Colors.transparent,
+                  ),
+                ),
+              )
+            else
+              const Spacer(),
             TextButton.icon(
               style: Style.buttonStyle,
               onPressed: controller.queryBySort,
@@ -347,7 +376,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
         );
       case Success(:final response!):
         if (controller.replyTree.value case final tree?
-            when controller.showReplyTree) {
+            when Pref.showReplyThreadButton && controller.showReplyTree) {
           return SuperSliverList.builder(
             listController: controller.listController,
             itemCount: tree.length + 1,

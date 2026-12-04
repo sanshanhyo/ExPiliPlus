@@ -261,6 +261,18 @@ List<SettingsModel> playSettings(BuildContext context) {
       defaultVal: true,
     ),
     SwitchModel(
+      title: l10n.settingsIntroDownloadButton,
+      leading: const Icon(CustomIcons.download),
+      setKey: SettingBoxKey.showIntroDownload,
+      defaultVal: false,
+    ),
+    SwitchModel(
+      title: l10n.settingsIntroWatchLaterButton,
+      leading: const Icon(Icons.watch_later_outlined),
+      setKey: SettingBoxKey.showIntroWatchLater,
+      defaultVal: false,
+    ),
+    SwitchModel(
       title: l10n.settingsOnlineViewerCount,
       subtitle: l10n.settingsOnlineViewerCountDescription,
       leading: const Icon(Icons.people_outlined),

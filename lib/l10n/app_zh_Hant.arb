@@ -2929,5 +2929,9 @@
   },
   "settingsMinUpFollowersInvalid": "請輸入非負整數",
   "recommendFollowerFilterEmpty": "這批推薦沒有符合粉絲數條件的影片",
-  "recommendFollowerFilterLoadNext": "載入下一批推薦"
+  "recommendFollowerFilterLoadNext": "載入下一批推薦",
+  "settingsIntroDownloadButton": "簡介頁顯示下載按鈕",
+  "settingsIntroWatchLaterButton": "簡介頁顯示稍後觀看按鈕",
+  "settingsShowReplyThreadButton": "顯示討論串按鈕",
+  "settingsShowReplyLoadProgress": "顯示留言載入進度條"
 }

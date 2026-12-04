@@ -2929,5 +2929,9 @@
   },
   "settingsMinUpFollowersInvalid": "Enter a non-negative integer",
   "recommendFollowerFilterEmpty": "No videos in this batch meet the follower requirement",
-  "recommendFollowerFilterLoadNext": "Load more recommendations"
+  "recommendFollowerFilterLoadNext": "Load more recommendations",
+  "settingsIntroDownloadButton": "Show download button on video introduction",
+  "settingsIntroWatchLaterButton": "Show watch later button on video introduction",
+  "settingsShowReplyThreadButton": "Show threaded reply button",
+  "settingsShowReplyLoadProgress": "Show reply loading progress bar"
 }
