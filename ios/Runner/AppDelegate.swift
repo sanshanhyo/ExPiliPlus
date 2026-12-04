@@ -21,6 +21,9 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PipPlugin") {
       PipPlugin.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LiquidGlassBottomBarPlugin") {
+      LiquidGlassBottomBarPlugin.register(with: registrar)
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "OjinjinNanoPlugin") {
       OjinjinNanoPlugin.register(with: registrar)
     }
