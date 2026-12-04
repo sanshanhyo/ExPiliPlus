@@ -22,6 +22,7 @@
 		A6C2F8E92FCB1A0000C0D3E1 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6C2F8E82FCB1A0000C0D3E1 /* SceneDelegate.swift */; };
 		A7E909012D6479A1009F1001 /* GifExportSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7E909022D6479A1009F1001 /* GifExportSession.swift */; };
 		B7D3A9F12FCB1A0000C0D3E1 /* PipPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7D3A9F02FCB1A0000C0D3E1 /* PipPlugin.swift */; };
+		BB6D04012FCB1A0000C0D3E1 /* LiquidGlassBottomBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB6D04002FCB1A0000C0D3E1 /* LiquidGlassBottomBar.swift */; };
 		DF1A09D09483E374447C7272 /* OjinjinNanoScorer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 567E1D9F4EAA4771007458CF /* OjinjinNanoScorer.swift */; };
 /* End PBXBuildFile section */
 
@@ -66,6 +67,7 @@
 		A6C2F8E82FCB1A0000C0D3E1 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		A7E909022D6479A1009F1001 /* GifExportSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GifExportSession.swift; sourceTree = "<group>"; };
 		B7D3A9F02FCB1A0000C0D3E1 /* PipPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipPlugin.swift; sourceTree = "<group>"; };
+		BB6D04002FCB1A0000C0D3E1 /* LiquidGlassBottomBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassBottomBar.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -132,6 +134,7 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				A6C2F8E82FCB1A0000C0D3E1 /* SceneDelegate.swift */,
 				B7D3A9F02FCB1A0000C0D3E1 /* PipPlugin.swift */,
+				BB6D04002FCB1A0000C0D3E1 /* LiquidGlassBottomBar.swift */,
 				A7E909022D6479A1009F1001 /* GifExportSession.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				851ADDC7C00EAFA32EA97B97 /* OjinjinNanoPlugin.swift */,
@@ -332,6 +335,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				A6C2F8E92FCB1A0000C0D3E1 /* SceneDelegate.swift in Sources */,
 				B7D3A9F12FCB1A0000C0D3E1 /* PipPlugin.swift in Sources */,
+				BB6D04012FCB1A0000C0D3E1 /* LiquidGlassBottomBar.swift in Sources */,
 				A7E909012D6479A1009F1001 /* GifExportSession.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				0960021738E84D64954C95F7 /* OjinjinNanoPlugin.swift in Sources */,
