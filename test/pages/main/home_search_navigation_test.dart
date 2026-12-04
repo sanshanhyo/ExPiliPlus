@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:ex_piliplus/common/widgets/floating_navigation_bar.dart';
+import 'package:ex_piliplus/common/widgets/flutter/tabs.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/models/user/info.dart';
 import 'package:ex_piliplus/pages/main/controller.dart';
@@ -87,6 +88,55 @@ void main() {
       expect(controller.selectedIndex.value, 0);
     },
   );
+
+  for (final mainTabBarView in [false, true]) {
+    for (final direction in Axis.values) {
+      testWidgets(
+        'main page switching renders with animation=$mainTabBarView and $direction',
+        (tester) async {
+          await tester.runAsync(
+            () => GStorage.setting.put(
+              SettingBoxKey.mainTabBarView,
+              mainTabBarView,
+            ),
+          );
+          final controller = MainController()..onInit();
+          addTearDown(controller.onClose);
+          final pages = List.generate(3, (index) => Text('Page $index'));
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: mainTabBarView
+                    ? CustomTabBarView(
+                        controller: controller.controller,
+                        scrollDirection: direction,
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: pages,
+                      )
+                    : PageView(
+                        controller: controller.controller,
+                        scrollDirection: direction,
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: pages,
+                      ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(find.text('Page 1').hitTestable(), findsOneWidget);
+
+          controller.setIndex(0);
+          await tester.pumpAndSettle();
+          expect(controller.selectedIndex.value, 0);
+          expect(find.text('Page 0').hitTestable(), findsOneWidget);
+          expect(tester.takeException(), isNull);
+
+          await tester.pumpWidget(const SizedBox.shrink());
+        },
+      );
+    }
+  }
 
   testWidgets(
     'search action opens the route and returns to the selected page',

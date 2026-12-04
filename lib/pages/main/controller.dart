@@ -22,6 +22,7 @@ import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/update.dart';
 import 'package:collection/collection.dart';
 import 'package:easy_debounce/easy_throttle.dart';
+import 'package:flutter/material.dart' as flutter show TabController;
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
@@ -88,7 +89,7 @@ class MainController extends GetxController
         });
 
     controller = mainTabBarView
-        ? TabController(
+        ? flutter.TabController(
             vsync: this,
             initialIndex: selectedIndex.value,
             length: navigationBars.length,
