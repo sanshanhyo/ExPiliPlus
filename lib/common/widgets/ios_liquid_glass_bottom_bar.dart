@@ -85,11 +85,6 @@ class _IosLiquidGlassBottomBarState extends State<IosLiquidGlassBottomBar> {
           'searchLabel': widget.searchLabel,
           'isDark': theme.brightness == Brightness.dark,
           'selectedColor': theme.colorScheme.primary.toARGB32(),
-          'textScale':
-              MediaQuery.textScalerOf(
-                context,
-              ).clamp(maxScaleFactor: 1.3).scale(12) /
-              12,
         };
         return Padding(
           padding: EdgeInsets.fromLTRB(

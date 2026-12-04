@@ -163,15 +163,13 @@ private final class LiquidGlassBottomBarView: NSObject, FlutterPlatformView {
     selectedId = arguments["selectedId"] as? String ?? ""
     let badgeCount = max(0, (arguments["badgeCount"] as? NSNumber)?.intValue ?? 0)
     let badgeDot = arguments["badgeDot"] as? Bool == true
-    let textScale = min(1.3, max(0.8, (arguments["textScale"] as? NSNumber)?.doubleValue ?? 1))
     for (button, item) in zip(buttons, items) {
       button.configure(
         label: item.1,
         selected: item.0 == selectedId,
         selectedColor: selectedColor,
         badgeCount: item.0 == "dynamics" ? badgeCount : 0,
-        badgeDot: badgeDot,
-        textScale: textScale
+        badgeDot: badgeDot
       )
     }
   }
@@ -190,7 +188,6 @@ private final class LiquidGlassBottomBarView: NSObject, FlutterPlatformView {
 private final class LiquidGlassTabButton: UIControl {
   let itemId: String
   private let symbol = UIImageView()
-  private let title = UILabel()
   private let badge = UILabel()
   private var badgeMinimumWidth: NSLayoutConstraint!
   private var badgeHeight: NSLayoutConstraint!
@@ -203,11 +200,6 @@ private final class LiquidGlassTabButton: UIControl {
     cornerConfiguration = .capsule()
     symbol.translatesAutoresizingMaskIntoConstraints = false
     symbol.contentMode = .scaleAspectFit
-    title.translatesAutoresizingMaskIntoConstraints = false
-    title.textAlignment = .center
-    title.adjustsFontSizeToFitWidth = true
-    title.minimumScaleFactor = 0.8
-    title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     badge.translatesAutoresizingMaskIntoConstraints = false
     badge.backgroundColor = .systemRed
     badge.textColor = .white
@@ -217,21 +209,16 @@ private final class LiquidGlassTabButton: UIControl {
     badge.clipsToBounds = true
     badge.isAccessibilityElement = false
     addSubview(symbol)
-    addSubview(title)
     addSubview(badge)
     badgeMinimumWidth = badge.widthAnchor.constraint(greaterThanOrEqualToConstant: 14)
     badgeHeight = badge.heightAnchor.constraint(equalToConstant: 14)
     NSLayoutConstraint.activate([
       symbol.centerXAnchor.constraint(equalTo: centerXAnchor),
-      symbol.topAnchor.constraint(equalTo: topAnchor, constant: 3),
-      symbol.widthAnchor.constraint(equalToConstant: 23),
-      symbol.heightAnchor.constraint(equalToConstant: 22),
-      title.topAnchor.constraint(equalTo: symbol.bottomAnchor, constant: 1),
-      title.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
-      title.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
-      title.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2),
+      symbol.centerYAnchor.constraint(equalTo: centerYAnchor),
+      symbol.widthAnchor.constraint(equalToConstant: 26),
+      symbol.heightAnchor.constraint(equalToConstant: 26),
       badge.leadingAnchor.constraint(equalTo: symbol.trailingAnchor, constant: -3),
-      badge.topAnchor.constraint(equalTo: topAnchor, constant: 1),
+      badge.topAnchor.constraint(equalTo: symbol.topAnchor, constant: -3),
       badgeMinimumWidth,
       badgeHeight,
     ])
@@ -242,14 +229,11 @@ private final class LiquidGlassTabButton: UIControl {
   }
 
   func configure(label: String, selected: Bool, selectedColor: UIColor, badgeCount: Int,
-                 badgeDot: Bool, textScale: Double) {
+                 badgeDot: Bool) {
     isSelected = selected
-    title.text = label
-    title.font = .systemFont(ofSize: 12 * textScale, weight: selected ? .semibold : .medium)
-    title.textColor = selected ? selectedColor : .label
-    symbol.tintColor = title.textColor
+    symbol.tintColor = selected ? selectedColor : .label
     symbol.image = UIImage(systemName: symbolName(selected: selected))?
-      .applyingSymbolConfiguration(UIImage.SymbolConfiguration(pointSize: 22, weight: .medium))
+      .applyingSymbolConfiguration(UIImage.SymbolConfiguration(pointSize: 24, weight: .medium))
     backgroundColor = selected ? .secondarySystemFill : .clear
     accessibilityLabel = label
     accessibilityTraits = selected ? [.button, .selected] : [.button]
