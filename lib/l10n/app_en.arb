@@ -2889,5 +2889,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settingsShowReplyThreadButton": "Show threaded reply button",
+  "settingsIntroWatchLaterButton": "Show watch later button on video introduction",
+  "settingsShowReplyLoadProgress": "Show reply loading progress bar",
+  "settingsIntroDownloadButton": "Show download button on video introduction"
 }

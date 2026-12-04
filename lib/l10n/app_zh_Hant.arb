@@ -2889,5 +2889,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settingsShowReplyThreadButton": "顯示討論串按鈕",
+  "settingsIntroWatchLaterButton": "簡介頁顯示稍後觀看按鈕",
+  "settingsShowReplyLoadProgress": "顯示留言載入進度條",
+  "settingsIntroDownloadButton": "簡介頁顯示下載按鈕"
 }

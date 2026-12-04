@@ -44,6 +44,9 @@ import 'package:ex_piliplus/utils/num_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/request_utils.dart';
+import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -77,6 +80,11 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
   late final UgcIntroController introController;
   late final VideoDetailController videoDetailCtr =
       Get.find<VideoDetailController>(tag: widget.heroTag);
+  late final _introActionSettings = GStorage.setting.watch().where(
+    (event) =>
+        event.key == SettingBoxKey.showIntroDownload ||
+        event.key == SettingBoxKey.showIntroWatchLater,
+  );
 
   @override
   void initState() {
@@ -474,86 +482,91 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     UgcIntroController introController,
     VideoStat? stat,
   ) {
-    return SizedBox(
-      height: 48,
-      child: Row(
-        crossAxisAlignment: .start,
-        children: [
-          Obx(
-            () => ActionItem(
-              animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.thumbsUp),
-              selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
-              selectStatus: introController.hasLike.value,
-              semanticsLabel: context.l10n.commonLike,
-              text: !isLoading ? NumUtils.numFormat(stat!.like) : null,
-              onStartTriple: introController.onStartTriple,
-              onCancelTriple: introController.onCancelTriple,
-            ),
-          ),
-          Obx(
-            () => ActionItem(
-              icon: const Icon(FontAwesomeIcons.thumbsDown),
-              selectIcon: const Icon(FontAwesomeIcons.solidThumbsDown),
-              onTap: () => introController.handleAction(
-                introController.actionDislikeVideo,
+    return StreamBuilder(
+      stream: _introActionSettings,
+      builder: (context, snapshot) => SizedBox(
+        height: 48,
+        child: Row(
+          crossAxisAlignment: .start,
+          children: [
+            Obx(
+              () => ActionItem(
+                animation: introController.tripleAnimation,
+                icon: const Icon(FontAwesomeIcons.thumbsUp),
+                selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
+                selectStatus: introController.hasLike.value,
+                semanticsLabel: context.l10n.commonLike,
+                text: !isLoading ? NumUtils.numFormat(stat!.like) : null,
+                onStartTriple: introController.onStartTriple,
+                onCancelTriple: introController.onCancelTriple,
               ),
-              selectStatus: introController.hasDislike.value,
-              semanticsLabel: context.l10n.commonDislike,
-              text: context.l10n.commonDislike,
             ),
-          ),
-          Obx(
-            () => ActionItem(
-              animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.b),
-              selectIcon: const Icon(FontAwesomeIcons.b),
-              onTap: introController.actionCoinVideo,
-              selectStatus: introController.hasCoin,
-              semanticsLabel: context.l10n.videoCoin,
-              text: !isLoading ? NumUtils.numFormat(stat!.coin) : null,
-            ),
-          ),
-          Obx(
-            () => ActionItem(
-              animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.star),
-              selectIcon: const Icon(FontAwesomeIcons.solidStar),
-              onTap: () => introController.showFavBottomSheet(context),
-              onLongPress: () => introController.showFavBottomSheet(
-                context,
-                isLongPress: true,
+            Obx(
+              () => ActionItem(
+                icon: const Icon(FontAwesomeIcons.thumbsDown),
+                selectIcon: const Icon(FontAwesomeIcons.solidThumbsDown),
+                onTap: () => introController.handleAction(
+                  introController.actionDislikeVideo,
+                ),
+                selectStatus: introController.hasDislike.value,
+                semanticsLabel: context.l10n.commonDislike,
+                text: context.l10n.commonDislike,
               ),
-              selectStatus: introController.hasFav.value,
-              semanticsLabel: context.l10n.commonAddToFavorites,
-              text: !isLoading ? NumUtils.numFormat(stat!.favorite) : null,
             ),
-          ),
-          ActionItem(
-            icon: const Icon(CustomIcons.download),
-            onTap: () => videoDetailCtr.onDownload(context),
-            text: context.l10n.videoDownload,
-            semanticsLabel: context.l10n.videoDownload,
-          ),
-          Obx(
-            () => ActionItem(
-              icon: const Icon(FontAwesomeIcons.clock),
-              selectIcon: const Icon(FontAwesomeIcons.solidClock),
-              onTap: () =>
-                  introController.handleAction(introController.viewLater),
-              selectStatus: introController.hasLater.value,
-              semanticsLabel: context.l10n.mineWatchLater,
-              text: context.l10n.mineWatchLater,
+            Obx(
+              () => ActionItem(
+                animation: introController.tripleAnimation,
+                icon: const Icon(FontAwesomeIcons.b),
+                selectIcon: const Icon(FontAwesomeIcons.b),
+                onTap: introController.actionCoinVideo,
+                selectStatus: introController.hasCoin,
+                semanticsLabel: context.l10n.videoCoin,
+                text: !isLoading ? NumUtils.numFormat(stat!.coin) : null,
+              ),
             ),
-          ),
-          ActionItem(
-            icon: const Icon(FontAwesomeIcons.shareFromSquare),
-            onTap: () => introController.actionShareVideo(context),
-            selectStatus: false,
-            semanticsLabel: context.l10n.commonShare,
-            text: !isLoading ? NumUtils.numFormat(stat!.share!) : null,
-          ),
-        ],
+            Obx(
+              () => ActionItem(
+                animation: introController.tripleAnimation,
+                icon: const Icon(FontAwesomeIcons.star),
+                selectIcon: const Icon(FontAwesomeIcons.solidStar),
+                onTap: () => introController.showFavBottomSheet(context),
+                onLongPress: () => introController.showFavBottomSheet(
+                  context,
+                  isLongPress: true,
+                ),
+                selectStatus: introController.hasFav.value,
+                semanticsLabel: context.l10n.commonAddToFavorites,
+                text: !isLoading ? NumUtils.numFormat(stat!.favorite) : null,
+              ),
+            ),
+            if (Pref.showIntroDownload)
+              ActionItem(
+                icon: const Icon(CustomIcons.download),
+                onTap: () => videoDetailCtr.onDownload(context),
+                text: context.l10n.videoDownload,
+                semanticsLabel: context.l10n.videoDownload,
+              ),
+            if (Pref.showIntroWatchLater)
+              Obx(
+                () => ActionItem(
+                  icon: const Icon(FontAwesomeIcons.clock),
+                  selectIcon: const Icon(FontAwesomeIcons.solidClock),
+                  onTap: () =>
+                      introController.handleAction(introController.viewLater),
+                  selectStatus: introController.hasLater.value,
+                  semanticsLabel: context.l10n.mineWatchLater,
+                  text: context.l10n.mineWatchLater,
+                ),
+              ),
+            ActionItem(
+              icon: const Icon(FontAwesomeIcons.shareFromSquare),
+              onTap: () => introController.actionShareVideo(context),
+              selectStatus: false,
+              semanticsLabel: context.l10n.commonShare,
+              text: !isLoading ? NumUtils.numFormat(stat!.share!) : null,
+            ),
+          ],
+        ),
       ),
     );
   }

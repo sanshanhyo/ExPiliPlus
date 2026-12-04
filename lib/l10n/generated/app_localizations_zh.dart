@@ -7912,6 +7912,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsReplyUidLengthLimitInvalid => '请输入非负整数';
+
+  @override
+  String get settingsShowReplyThreadButton => '显示线程化展示按钮';
+
+  @override
+  String get settingsIntroWatchLaterButton => '简介页显示稍后再看按钮';
+
+  @override
+  String get settingsShowReplyLoadProgress => '显示评论加载进度条';
+
+  @override
+  String get settingsIntroDownloadButton => '简介页显示下载按钮';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -15823,4 +15835,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsReplyUidLengthLimitInvalid => '請輸入非負整數';
+
+  @override
+  String get settingsShowReplyThreadButton => '顯示討論串按鈕';
+
+  @override
+  String get settingsIntroWatchLaterButton => '簡介頁顯示稍後觀看按鈕';
+
+  @override
+  String get settingsShowReplyLoadProgress => '顯示留言載入進度條';
+
+  @override
+  String get settingsIntroDownloadButton => '簡介頁顯示下載按鈕';
 }

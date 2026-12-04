@@ -4289,5 +4289,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "settingsShowReplyThreadButton": "显示线程化展示按钮",
+  "settingsIntroWatchLaterButton": "简介页显示稍后再看按钮",
+  "settingsShowReplyLoadProgress": "显示评论加载进度条",
+  "settingsIntroDownloadButton": "简介页显示下载按钮"
 }

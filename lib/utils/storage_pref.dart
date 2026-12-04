@@ -495,6 +495,18 @@ abstract final class Pref {
   static bool get showRelatedVideo =>
       _setting.get(SettingBoxKey.showRelatedVideo, defaultValue: true);
 
+  static bool get showIntroDownload =>
+      _setting.get(SettingBoxKey.showIntroDownload, defaultValue: false);
+
+  static bool get showIntroWatchLater =>
+      _setting.get(SettingBoxKey.showIntroWatchLater, defaultValue: false);
+
+  static bool get showReplyThreadButton =>
+      _setting.get(SettingBoxKey.showReplyThreadButton, defaultValue: false);
+
+  static bool get showReplyLoadProgress =>
+      _setting.get(SettingBoxKey.showReplyLoadProgress, defaultValue: false);
+
   static bool get showVideoReply =>
       _setting.get(SettingBoxKey.showVideoReply, defaultValue: true);
 

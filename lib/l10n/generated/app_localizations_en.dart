@@ -8193,4 +8193,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsReplyUidLengthLimitInvalid =>
       'Enter a nonnegative integer';
+
+  @override
+  String get settingsShowReplyThreadButton => 'Show threaded reply button';
+
+  @override
+  String get settingsIntroWatchLaterButton =>
+      'Show watch later button on video introduction';
+
+  @override
+  String get settingsShowReplyLoadProgress => 'Show reply loading progress bar';
+
+  @override
+  String get settingsIntroDownloadButton =>
+      'Show download button on video introduction';
 }
