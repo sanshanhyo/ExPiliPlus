@@ -502,6 +502,12 @@ class MyApp extends StatelessWidget {
         child: child!,
       );
     }
+    if (Platform.isWindows) {
+      child = ColoredBox(
+        color: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 1),
+        child: SizedBox.expand(child: child),
+      );
+    }
     if (PlatformUtils.isDesktop) {
       return BackDetector(
         onBack: _onBack,

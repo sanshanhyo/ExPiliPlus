@@ -24,7 +24,8 @@ on:
 jobs:
   build-windows-app:
     name: Release Windows x64
-    runs-on: windows-latest
+    runs-on: windows-2022
+    timeout-minutes: 360
     permissions:
       contents: write
     steps:
@@ -38,6 +39,42 @@ jobs:
         with:
           channel: stable
           flutter-version-file: pubspec.yaml
+
+      - name: ClearType engine cache key
+        id: engine-key
+        shell: pwsh
+        run: |
+          $key = python lib/scripts/windows_cleartype_engine.py cache-key
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to identify ClearType engine sources' }
+          "key=$key" >> $env:GITHUB_OUTPUT
+
+      - name: Cache ClearType release engine
+        id: engine-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: build/windows-engine-cache
+          key: ${{ steps.engine-key.outputs.key }}
+
+      - name: Make room for a cold engine build
+        if: steps.engine-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          # This job needs the Windows C++ toolchain. Reclaim Android SDK space
+          # on the disposable hosted runner before syncing the engine sources.
+          if (Test-Path -LiteralPath 'C:\Android') {
+            Remove-Item -LiteralPath 'C:\Android' -Recurse -Force
+          }
+          Get-PSDrive -PSProvider FileSystem
+
+      - name: Build and install ClearType release engine
+        run: python lib/scripts/windows_cleartype_engine.py prepare --work-dir C:\ep-engine
+
+      - name: Save tested ClearType release engine
+        if: steps.engine-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: build/windows-engine-cache
+          key: ${{ steps.engine-key.outputs.key }}
 
       - name: Add fastforge and Inno Setup
         run: |
@@ -63,6 +100,9 @@ jobs:
       - name: Build Windows
         run: |
           fastforge package --platform windows --targets exe --flutter-build-args="dart-define-from-file=pili_release.json,no-pub" --skip-clean
+
+      - name: Verify packaged ClearType engine
+        run: python lib/scripts/windows_cleartype_engine.py verify --bundle build/windows/x64/runner/Release
 
       - name: Verify Nano runtime bundle
         shell: pwsh

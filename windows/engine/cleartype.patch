@@ -1,0 +1,394 @@
+diff --git a/engine/src/flutter/shell/platform/embedder/BUILD.gn b/engine/src/flutter/shell/platform/embedder/BUILD.gn
+index c232514..99c682a 100644
+--- a/engine/src/flutter/shell/platform/embedder/BUILD.gn
++++ b/engine/src/flutter/shell/platform/embedder/BUILD.gn
+@@ -114,6 +114,10 @@ template("embedder_source_set") {
+       "//flutter/third_party/tonic",
+     ]
+
++    if (is_win) {
++      deps += [ "//flutter/txt" ]
++    }
++
+     if (embedder_enable_gl) {
+       sources += [
+         "embedder_external_texture_gl.cc",
+diff --git a/engine/src/flutter/shell/platform/embedder/embedder.cc b/engine/src/flutter/shell/platform/embedder/embedder.cc
+index d7f02e7..b23ea73 100644
+--- a/engine/src/flutter/shell/platform/embedder/embedder.cc
++++ b/engine/src/flutter/shell/platform/embedder/embedder.cc
+@@ -69,6 +69,10 @@ extern const intptr_t kPlatformStrongDillSize;
+ #include "rapidjson/rapidjson.h"
+ #include "rapidjson/writer.h"
+
++#if FML_OS_WIN
++#include "txt/platform.h"
++#endif
++
+ // Note: the IMPELLER_SUPPORTS_RENDERING may be defined even when the
+ // embedder/BUILD.gn variable impeller_supports_rendering is disabled.
+ #ifdef SHELL_ENABLE_GL
+@@ -915,7 +919,14 @@ static sk_sp<SkSurface> MakeSkSurfaceFromBackingStore(
+                                      framebuffer_info     // framebuffer info
+       );
+
++  // The Windows compositor blits this framebuffer 1:1 to the window. Keep
++  // offscreen textures, raster caches and saveLayers on their default unknown
++  // geometry so their transparent text can be composited safely.
++#if FML_OS_WIN
++  SkSurfaceProps surface_properties(0, txt::GetDefaultPixelGeometry());
++#else
+   SkSurfaceProps surface_properties(0, kUnknown_SkPixelGeometry);
++#endif
+
+   std::optional<SkColorType> color_type =
+       FlutterFormatToSkColorType(framebuffer->target);
+diff --git a/engine/src/flutter/txt/BUILD.gn b/engine/src/flutter/txt/BUILD.gn
+index 142a19d..487cd53 100644
+--- a/engine/src/flutter/txt/BUILD.gn
++++ b/engine/src/flutter/txt/BUILD.gn
+@@ -110,6 +110,7 @@ source_set("txt") {
+     deps += [ "${fuchsia_sdk}/fidl/fuchsia.fonts" ]
+   } else if (is_win) {
+     sources += [ "src/txt/platform_windows.cc" ]
++    libs += [ "User32.lib" ]
+   } else {
+     sources += [ "src/txt/platform.cc" ]
+   }
+diff --git a/engine/src/flutter/txt/src/skia/paragraph_builder_skia.cc b/engine/src/flutter/txt/src/skia/paragraph_builder_skia.cc
+index c611b5b..58bef2a 100644
+--- a/engine/src/flutter/txt/src/skia/paragraph_builder_skia.cc
++++ b/engine/src/flutter/txt/src/skia/paragraph_builder_skia.cc
+@@ -9,6 +9,7 @@
+ #include "third_party/skia/modules/skparagraph/include/TextStyle.h"
+ #include "third_party/skia/modules/skunicode/include/SkUnicode_icu.h"
+ #include "txt/paragraph_style.h"
++#include "txt/platform.h"
+
+ namespace skt = skia::textlayout;
+
+@@ -30,13 +31,35 @@ SkFontStyle MakeSkFontStyle(int font_weight, txt::FontStyle font_style) {
+                          : SkFontStyle::Slant::kItalic_Slant);
+ }
+
++SkFont::Edging GetDefaultFontEdging() {
++#if FML_OS_WIN
++  if (GetDefaultPixelGeometry() != kUnknown_SkPixelGeometry) {
++    return SkFont::Edging::kSubpixelAntiAlias;
++  }
++#endif
++  return SkFont::Edging::kAntiAlias;
++}
++
+ }  // anonymous namespace
+
+ ParagraphBuilderSkia::ParagraphBuilderSkia(
+     const ParagraphStyle& style,
+     const std::shared_ptr<FontCollection>& font_collection,
+     const bool impeller_enabled)
+-    : base_style_(style.GetTextStyle()), impeller_enabled_(impeller_enabled) {
++    : ParagraphBuilderSkia(style,
++                           font_collection,
++                           impeller_enabled,
++                           GetDefaultFontEdging()) {}
++
++ParagraphBuilderSkia::ParagraphBuilderSkia(
++    const ParagraphStyle& style,
++    const std::shared_ptr<FontCollection>& font_collection,
++    bool impeller_enabled,
++    SkFont::Edging font_edging)
++    : base_style_(style.GetTextStyle()),
++      impeller_enabled_(impeller_enabled),
++      font_edging_(impeller_enabled ? SkFont::Edging::kAntiAlias
++                                    : font_edging) {
+   builder_ = skt::ParagraphBuilder::make(
+       TxtToSkia(style), font_collection->CreateSktFontCollection(),
+       SkUnicodes::ICU::Make());
+@@ -93,6 +116,7 @@ skt::ParagraphPainter::PaintID ParagraphBuilderSkia::CreatePaintID(
+ skt::ParagraphStyle ParagraphBuilderSkia::TxtToSkia(const ParagraphStyle& txt) {
+   skt::ParagraphStyle skia;
+   skt::TextStyle text_style;
++  text_style.setFontEdging(font_edging_);
+
+   // Convert the default color of an SkParagraph text style into a DlPaint.
+   flutter::DlPaint dl_paint;
+@@ -145,6 +169,7 @@ skt::ParagraphStyle ParagraphBuilderSkia::TxtToSkia(const ParagraphStyle& txt) {
+
+ skt::TextStyle ParagraphBuilderSkia::TxtToSkia(const TextStyle& txt) {
+   skt::TextStyle skia;
++  skia.setFontEdging(font_edging_);
+
+   skia.setColor(txt.color);
+   skia.setDecoration(static_cast<skt::TextDecoration>(txt.decoration));
+diff --git a/engine/src/flutter/txt/src/skia/paragraph_builder_skia.h b/engine/src/flutter/txt/src/skia/paragraph_builder_skia.h
+index 85223e0..aab0d13 100644
+--- a/engine/src/flutter/txt/src/skia/paragraph_builder_skia.h
++++ b/engine/src/flutter/txt/src/skia/paragraph_builder_skia.h
+@@ -8,6 +8,7 @@
+ #include "txt/paragraph_builder.h"
+
+ #include "flutter/display_list/dl_paint.h"
++#include "third_party/skia/include/core/SkFont.h"
+ #include "third_party/skia/modules/skparagraph/include/ParagraphBuilder.h"
+
+ namespace txt {
+@@ -35,6 +36,17 @@ class ParagraphBuilderSkia : public ParagraphBuilder {
+
+  private:
+   friend class SkiaParagraphBuilderTests_ParagraphStrutStyle_Test;
++  friend class SkiaParagraphBuilderTests_ClearTypeUsesWindowsPreference_Test;
++  friend class SkiaParagraphBuilderTests_ClearTypeDefaultAndSpanFontEdging_Test;
++  friend class
++      SkiaParagraphBuilderTests_ClearTypeDoesNotChangeImpellerFontEdging_Test;
++  friend class
++      SkiaParagraphBuilderTests_ClearTypePixelsAndTransparentLayerFallback_Test;
++
++  ParagraphBuilderSkia(const ParagraphStyle& style,
++                       const std::shared_ptr<FontCollection>& font_collection,
++                       bool impeller_enabled,
++                       SkFont::Edging font_edging);
+
+   skia::textlayout::ParagraphPainter::PaintID CreatePaintID(
+       const flutter::DlPaint& dl_paint);
+@@ -51,6 +63,7 @@ class ParagraphBuilderSkia : public ParagraphBuilder {
+   ///             `drawLine` API, because Impeller's path rendering does not
+   ///             support dashed and dotted lines (but Skia's does).
+   const bool impeller_enabled_;
++  const SkFont::Edging font_edging_;
+   std::stack<TextStyle> txt_style_stack_;
+   std::vector<flutter::DlPaint> dl_paints_;
+ };
+diff --git a/engine/src/flutter/txt/src/txt/platform.h b/engine/src/flutter/txt/src/txt/platform.h
+index 8351a9b..e9c8e7f 100644
+--- a/engine/src/flutter/txt/src/txt/platform.h
++++ b/engine/src/flutter/txt/src/txt/platform.h
+@@ -8,15 +8,27 @@
+ #include <string>
+ #include <vector>
+
++#include "flutter/fml/build_config.h"
+ #include "flutter/fml/macros.h"
+ #include "third_party/skia/include/core/SkFontMgr.h"
+
++#if FML_OS_WIN
++#include "third_party/skia/include/core/SkSurfaceProps.h"
++#endif
++
+ namespace txt {
+
+ std::vector<std::string> GetDefaultFontFamilies();
+
+ sk_sp<SkFontMgr> GetDefaultFontManager(uint32_t font_initialization_data = 0);
+
++#if FML_OS_WIN
++// A process-wide snapshot of the Windows ClearType settings. Keeping this
++// stable ensures cached paragraphs and backing stores use the same geometry.
++// Restart the application after changing font smoothing or display rotation.
++SkPixelGeometry GetDefaultPixelGeometry();
++#endif
++
+ }  // namespace txt
+
+ #endif  // FLUTTER_TXT_SRC_TXT_PLATFORM_H_
+diff --git a/engine/src/flutter/txt/src/txt/platform_windows.cc b/engine/src/flutter/txt/src/txt/platform_windows.cc
+index 8f5f515..cbc1d5e 100644
+--- a/engine/src/flutter/txt/src/txt/platform_windows.cc
++++ b/engine/src/flutter/txt/src/txt/platform_windows.cc
+@@ -2,11 +2,70 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+
++#include "flutter/fml/platform/win/windows_shim.h"
+ #include "third_party/skia/include/ports/SkTypeface_win.h"
+ #include "txt/platform.h"
+
+ namespace txt {
+
++namespace {
++
++SkPixelGeometry ReadDefaultPixelGeometry() {
++  BOOL smoothing_enabled = FALSE;
++  UINT smoothing_type = 0;
++  UINT smoothing_orientation = 0;
++  if (!SystemParametersInfoW(SPI_GETFONTSMOOTHING, 0, &smoothing_enabled, 0) ||
++      !smoothing_enabled ||
++      !SystemParametersInfoW(SPI_GETFONTSMOOTHINGTYPE, 0, &smoothing_type, 0) ||
++      smoothing_type != FE_FONTSMOOTHINGCLEARTYPE ||
++      !SystemParametersInfoW(SPI_GETFONTSMOOTHINGORIENTATION, 0,
++                             &smoothing_orientation, 0)) {
++    return kUnknown_SkPixelGeometry;
++  }
++
++  // The setting describes horizontal RGB/BGR stripes. A mixed desktop with a
++  // rotated screen has no single valid horizontal geometry for all windows.
++  // Keep grayscale rendering if any attached display is rotated or unknown.
++  bool has_display = false;
++  DISPLAY_DEVICEW display = {};
++  display.cb = sizeof(display);
++  for (DWORD index = 0; EnumDisplayDevicesW(nullptr, index, &display, 0);
++       index++) {
++    if (!(display.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP) ||
++        (display.StateFlags & DISPLAY_DEVICE_MIRRORING_DRIVER)) {
++      continue;
++    }
++    has_display = true;
++    DEVMODEW mode = {};
++    mode.dmSize = sizeof(mode);
++    if (!EnumDisplaySettingsExW(display.DeviceName, ENUM_CURRENT_SETTINGS,
++                                &mode, 0) ||
++        !(mode.dmFields & DM_DISPLAYORIENTATION) ||
++        mode.dmDisplayOrientation != DMDO_DEFAULT) {
++      return kUnknown_SkPixelGeometry;
++    }
++  }
++  if (!has_display) {
++    return kUnknown_SkPixelGeometry;
++  }
++
++  switch (smoothing_orientation) {
++    case FE_FONTSMOOTHINGORIENTATIONRGB:
++      return kRGB_H_SkPixelGeometry;
++    case FE_FONTSMOOTHINGORIENTATIONBGR:
++      return kBGR_H_SkPixelGeometry;
++    default:
++      return kUnknown_SkPixelGeometry;
++  }
++}
++
++}  // namespace
++
++SkPixelGeometry GetDefaultPixelGeometry() {
++  static const SkPixelGeometry geometry = ReadDefaultPixelGeometry();
++  return geometry;
++}
++
+ std::vector<std::string> GetDefaultFontFamilies() {
+   return {"Segoe UI", "Arial"};
+ }
+diff --git a/engine/src/flutter/txt/tests/paragraph_builder_skia_tests.cc b/engine/src/flutter/txt/tests/paragraph_builder_skia_tests.cc
+index 0250e2f..dd1c3e3 100644
+--- a/engine/src/flutter/txt/tests/paragraph_builder_skia_tests.cc
++++ b/engine/src/flutter/txt/tests/paragraph_builder_skia_tests.cc
+@@ -8,6 +8,14 @@
+
+ #include "skia/paragraph_builder_skia.h"
+ #include "txt/paragraph_style.h"
++#include "txt/platform.h"
++
++#if FML_OS_WIN
++#include "flutter/display_list/skia/dl_sk_dispatcher.h"
++#include "third_party/skia/include/core/SkCanvas.h"
++#include "third_party/skia/include/core/SkPixmap.h"
++#include "third_party/skia/include/core/SkSurface.h"
++#endif
+
+ namespace txt {
+
+@@ -30,4 +38,107 @@ TEST_F(SkiaParagraphBuilderTests, ParagraphStrutStyle) {
+   strut_style = builder.TxtToSkia(style).getStrutStyle();
+   ASSERT_TRUE(strut_style.getHalfLeading());
+ }
++
++TEST_F(SkiaParagraphBuilderTests, ClearTypeUsesWindowsPreference) {
++  ParagraphStyle style;
++  auto collection = std::make_shared<FontCollection>();
++  ParagraphBuilderSkia builder(style, collection, false);
++  SkFont::Edging expected = SkFont::Edging::kAntiAlias;
++#if FML_OS_WIN
++  if (GetDefaultPixelGeometry() != kUnknown_SkPixelGeometry) {
++    expected = SkFont::Edging::kSubpixelAntiAlias;
++  }
++#endif
++  EXPECT_EQ(builder.TxtToSkia(style).getTextStyle().getFontEdging(), expected);
++  EXPECT_EQ(builder.TxtToSkia(TextStyle()).getFontEdging(), expected);
++}
++
++TEST_F(SkiaParagraphBuilderTests, ClearTypeDefaultAndSpanFontEdging) {
++  ParagraphStyle style;
++  auto collection = std::make_shared<FontCollection>();
++  for (SkFont::Edging edging :
++       {SkFont::Edging::kAntiAlias, SkFont::Edging::kSubpixelAntiAlias}) {
++    ParagraphBuilderSkia builder(style, collection, false, edging);
++    EXPECT_EQ(builder.TxtToSkia(style).getTextStyle().getFontEdging(), edging);
++    EXPECT_EQ(builder.TxtToSkia(TextStyle()).getFontEdging(), edging);
++  }
++}
++
++TEST_F(SkiaParagraphBuilderTests, ClearTypeDoesNotChangeImpellerFontEdging) {
++  ParagraphStyle style;
++  auto collection = std::make_shared<FontCollection>();
++  ParagraphBuilderSkia builder(style, collection, true,
++                               SkFont::Edging::kSubpixelAntiAlias);
++  EXPECT_EQ(builder.TxtToSkia(style).getTextStyle().getFontEdging(),
++            SkFont::Edging::kAntiAlias);
++  EXPECT_EQ(builder.TxtToSkia(TextStyle()).getFontEdging(),
++            SkFont::Edging::kAntiAlias);
++}
++
++#if FML_OS_WIN
++namespace {
++
++bool HasColoredPixels(const SkPixmap& pixels) {
++  for (int y = 0; y < pixels.height(); y++) {
++    for (int x = 0; x < pixels.width(); x++) {
++      SkColor color = pixels.getColor(x, y);
++      if (SkColorGetR(color) != SkColorGetG(color) ||
++          SkColorGetG(color) != SkColorGetB(color)) {
++        return true;
++      }
++    }
++  }
++  return false;
++}
++
++}  // namespace
++
++TEST_F(SkiaParagraphBuilderTests, ClearTypePixelsAndTransparentLayerFallback) {
++  ParagraphStyle style;
++  style.font_size = 16;
++  auto collection = std::make_shared<FontCollection>();
++  collection->SetDefaultFontManager(GetDefaultFontManager());
++  ParagraphBuilderSkia builder(style, collection, false,
++                               SkFont::Edging::kSubpixelAntiAlias);
++  builder.AddText(u"ClearType AVMW 0123456789");
++  auto paragraph = builder.Build();
++  paragraph->Layout(300);
++  flutter::DisplayListBuilder display_list_builder;
++  ASSERT_TRUE(paragraph->Paint(&display_list_builder, 4.25, 4));
++  auto display_list = display_list_builder.Build();
++
++  for (float scale : {1.0f, 1.25f, 1.5f, 2.0f}) {
++    for (bool transparent_layer : {false, true}) {
++      for (SkPixelGeometry target_geometry :
++           {kRGB_H_SkPixelGeometry, kBGR_H_SkPixelGeometry,
++            kUnknown_SkPixelGeometry}) {
++        SCOPED_TRACE(::testing::Message()
++                     << "scale=" << scale << " layer=" << transparent_layer
++                     << " geometry=" << target_geometry);
++        SkSurfaceProps props(0, target_geometry);
++        auto surface =
++            SkSurfaces::Raster(SkImageInfo::MakeN32Premul(640, 80), &props);
++        ASSERT_TRUE(surface);
++        auto canvas = surface->getCanvas();
++        canvas->clear(SK_ColorBLACK);
++        canvas->scale(scale, scale);
++        if (transparent_layer) {
++          canvas->saveLayer(nullptr, nullptr);
++        }
++        flutter::DlSkCanvasDispatcher dispatcher(canvas);
++        display_list->Dispatch(dispatcher);
++        if (transparent_layer) {
++          canvas->restore();
++        }
++        SkPixmap pixels;
++        ASSERT_TRUE(surface->peekPixels(&pixels));
++        EXPECT_EQ(
++            HasColoredPixels(pixels),
++            !transparent_layer && target_geometry != kUnknown_SkPixelGeometry);
++      }
++    }
++  }
++}
++#endif  // FML_OS_WIN
++
+ }  // namespace txt
