@@ -70,7 +70,7 @@ ExPiliPlus 的实现离不开以下优秀的开源项目与社区资源：
 - [Pilipala](https://github.com/guozhigq/pilipala)
 - [PiliPalaX](https://github.com/orz12/PiliPalaX)
 - [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)
-- [BiliSmartSkip](https://github.com/wzy403/BiliSmartSkip)，本地多来源识别的设计参考，使用 Dart 独立实现
+- [BiliSmartSkip](https://github.com/wzy403/BiliSmartSkip)，本地广告识别引擎，移植 v2.2.0 的完整检测算法及口播模型，详见[来源与许可说明](third_party/bili_smart_skip/NOTICE.md)
 
 也感谢所有直接或间接参与上述项目的开发者与贡献者。
 

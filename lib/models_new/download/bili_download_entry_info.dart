@@ -273,8 +273,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
         : null,
     segments: SegmentItemModel.fromCache(json['segments'])
         ?.where(
-          (segment) =>
-              json['page_data'] == null || segment.source == 'biliSmartSkip',
+          (segment) => json['page_data'] == null || segment.isCurrentSmartSkip,
         )
         .toList(),
     seasonInfo: json['season_info'] != null

@@ -317,15 +317,20 @@ class AudioController extends GetxController
     final key = '$oid:$cid';
     if (_smartSkipMedia == key) return;
     _smartSkipMedia = key;
+    var title = '';
     var description = '';
     final item = audioItem.value;
-    if (item != null && item.item.oid == oid) description = item.arc.desc;
+    if (item != null && item.item.oid == oid) {
+      title = item.arc.title;
+      description = item.arc.desc;
+    }
     unawaited(
       querySmartSkip(
         aid: oid.toInt(),
         bvid: IdUtils.av2bv(oid.toInt()),
         cid: cid,
         durationMs: mediaDuration.inMilliseconds,
+        title: title,
         description: description,
       ),
     );

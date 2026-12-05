@@ -10,11 +10,17 @@ class SegmentModel implements Comparable<SegmentModel> {
     required this.segmentType,
     required this.segment,
     required this.skipType,
+    this.requiresConfirmation = false,
+    this.isSmartSkip = false,
+    this.members = const [],
   });
   final String uuid;
   final SegmentType segmentType;
   final (int, int) segment;
   final SkipType skipType;
+  final bool requiresConfirmation;
+  final bool isSmartSkip;
+  final List<SegmentModel> members;
   bool hasSkipped = false;
 
   factory SegmentModel.fromItemModel(
@@ -45,6 +51,8 @@ class SegmentModel implements Comparable<SegmentModel> {
       segmentType: segmentType,
       segment: segment,
       skipType: skipType,
+      requiresConfirmation: !model.autoEligible,
+      isSmartSkip: model.source == 'biliSmartSkip',
     );
   }
 

@@ -1,6 +1,8 @@
 import 'dart:async' show StreamSubscription, Timer, unawaited;
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
+
 import 'package:ex_piliplus/common/widgets/progress_bar/segment_progress_bar.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_model.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
@@ -45,6 +47,22 @@ mixin BlockMixin on GetxController {
   late final RxList<Segment> segmentProgressList = <Segment>[].obs;
 
   Timer? _skipTimer;
+  Timer? _smartPromptTimer;
+  final _promptClock = Stopwatch();
+  int _promptLastTick = 0;
+  final _promptRemainingMs = <String, int>{};
+  final _hoveredPrompts = <String>{};
+  final promptCountdown = <String, int>{}.obs;
+  List<SegmentModel> _skipPrompts = [];
+  String? _currentPromptId;
+  bool _promptOffered = false;
+  bool _forceManualForVisit = false;
+  final _attemptedSkipsInVisit = <String>{};
+  ({int destination, bool settled})? _lastSkip;
+  int _skipRequest = 0;
+
+  bool get isPlayingForSkip => player?.state.playing ?? false;
+  int get skipPromptElapsedMs => _promptClock.elapsedMilliseconds;
   late final listKey = GlobalKey<AnimatedListState>();
   late final List<Object> listData = [];
 
@@ -69,6 +87,17 @@ mixin BlockMixin on GetxController {
     final window = math.max(0, position.inMilliseconds) ~/ 1800000;
     if (window == _smartSkipWindow || _smartSkipLoader == null) return;
     _smartSkipWindow = window;
+    handleSBData([
+      for (final item in _segmentList)
+        SegmentItemModel(
+          category: item.segmentType.name,
+          segment: [item.segment.$1, item.segment.$2],
+          uuid: item.uuid,
+          videoDuration: timeLength,
+          source: item.isSmartSkip ? 'biliSmartSkip' : null,
+          autoEligible: false,
+        ),
+    ], replace: true);
     unawaited(_smartSkipLoader!(position.inMilliseconds));
   }
 
@@ -77,16 +106,17 @@ mixin BlockMixin on GetxController {
     required String bvid,
     required int cid,
     required int durationMs,
+    String title = '',
     String description = '',
     List<SmartSkipCue> chapters = const [],
     List<Subtitle> subtitles = const [],
     bool metadataLoaded = false,
+    bool metadataComplete = true,
   }) async {
     resetBlock();
     final request = _smartSkipRequest;
     var scan = 0;
-    final scannedSegments = <int>{};
-    final danmakuInput = <SmartSkipCue>[];
+    final session = SmartSkipSession();
     _smartSkipLoader = (positionMs) async {
       final currentScan = ++scan;
       bool cancelled() =>
@@ -97,14 +127,14 @@ mixin BlockMixin on GetxController {
         cid: cid,
         durationMs: durationMs,
         positionMs: positionMs,
+        title: title,
         description: description,
         chapters: chapters,
         subtitles: subtitles,
-        danmaku: danmakuInput,
-        scannedDanmakuSegments: scannedSegments,
+        session: session,
         metadataLoaded: metadataLoaded,
+        metadataComplete: metadataComplete,
         cancelled: cancelled,
-        onDanmakuSegment: (_, cues) => danmakuInput.addAll(cues),
         onUpdate: (segments) {
           if (!cancelled()) handleSBData(segments, replace: true);
         },
@@ -123,46 +153,95 @@ mixin BlockMixin on GetxController {
     _blockListener = player?.stream.position.listen(_onPosChanged);
   }
 
-  void _onPosChanged(Duration position) {
-    final currentPos = position.inSeconds;
-    if (currentPos != _lastBlockPos) {
-      _lastBlockPos = currentPos;
-      final msPos = position.inMilliseconds;
-      for (SegmentModel item in _segmentList) {
-        // if (kDebugMode) {
-        //   debugPrint(
-        //       '${position.inSeconds},,${item.segment.first},,${item.segment.second},,${item.skipType.name},,${item.hasSkipped}');
-        // }
-        if (msPos >= item.segment.$1 && msPos < item.segment.$2) {
-          switch (item.skipType) {
-            case SkipType.alwaysSkip:
-              onSkip(item);
-              break;
-            case SkipType.skipOnce:
-              if (!item.hasSkipped) {
-                item.hasSkipped = true;
-                onSkip(item);
-              }
-              break;
-            case SkipType.skipManually:
-              if (!item.hasSkipped) {
-                item.hasSkipped = true;
-                onAddItem(item);
-              }
-              break;
-            default:
-              break;
-          }
-          break;
-        } else {
-          switch (item.skipType) {
-            case .skipManually:
-              item.hasSkipped = false;
-            default:
-          }
-        }
+  void _onPosChanged(Duration position) => updateSkipPosition(position);
+
+  void updateSkipPosition(Duration position) {
+    final msPos = position.inMilliseconds;
+    if (msPos == _lastBlockPos) return;
+    _lastBlockPos = msPos;
+    final active = _segmentList.firstWhereOrNull(
+      (item) => item.segment.contains(msPos),
+    );
+    final prompt = _skipPrompts.firstWhereOrNull(
+      (item) => item.segment.contains(msPos),
+    );
+    final cameBack =
+        prompt != null &&
+        _lastSkip?.settled == true &&
+        msPos < _lastSkip!.destination - 1000;
+    if (_currentPromptId != prompt?.uuid || cameBack) {
+      final changed = _currentPromptId != prompt?.uuid;
+      _removeDisplayedSkipPrompts();
+      _currentPromptId = prompt?.uuid;
+      _promptOffered = false;
+      _forceManualForVisit = cameBack;
+      _lastSkip = null;
+      if (changed) _attemptedSkipsInVisit.clear();
+    }
+    if (prompt == null) return;
+    final confirmation =
+        active?.requiresConfirmation ?? prompt.requiresConfirmation;
+    final automatic =
+        active != null &&
+        !confirmation &&
+        !_forceManualForVisit &&
+        (active.skipType == SkipType.alwaysSkip ||
+            (active.skipType == SkipType.skipOnce && !active.hasSkipped));
+    if (automatic && _attemptedSkipsInVisit.add(active.uuid)) {
+      unawaited(onSkip(active));
+      return;
+    }
+    if (!confirmation && _promptRemainingMs.containsKey(prompt.uuid)) {
+      _clearPromptCountdown(prompt.uuid);
+    }
+    if (!_promptOffered) {
+      _promptOffered = true;
+      onAddItem(prompt);
+      if (prompt.isSmartSkip && confirmation) _startPromptCountdown(prompt);
+    }
+  }
+
+  static List<SegmentModel> _groupSkipPrompts(List<SegmentModel> segments) {
+    final enabled =
+        segments
+            .where(
+              (item) =>
+                  item.skipType != SkipType.disable &&
+                  item.skipType != SkipType.showOnly,
+            )
+            .toList()
+          ..sort();
+    final prompts = <SegmentModel>[];
+    for (var index = 0; index < enabled.length; index++) {
+      final first = enabled[index];
+      final next = index + 1 < enabled.length ? enabled[index + 1] : null;
+      final related =
+          first.isSmartSkip &&
+          first.requiresConfirmation &&
+          first.segment.length <= 5000 &&
+          next != null &&
+          next.isSmartSkip &&
+          !next.requiresConfirmation &&
+          next.segment.$1 >= first.segment.$2 &&
+          next.segment.$1 - first.segment.$2 <= 5000;
+      if (related) {
+        prompts.add(
+          SegmentModel(
+            uuid: '${first.uuid}+${next.uuid}',
+            segmentType: first.segmentType,
+            segment: (first.segment.$1, next.segment.$2),
+            skipType: SkipType.skipManually,
+            requiresConfirmation: true,
+            isSmartSkip: true,
+            members: [first, next],
+          ),
+        );
+        index++;
+      } else {
+        prompts.add(first);
       }
     }
+    return prompts;
   }
 
   void handleSBData(List<SegmentItemModel> list, {bool replace = false}) {
@@ -190,15 +269,14 @@ mixin BlockMixin on GetxController {
         parsed.add(model);
       }
     }
+    final prompts = _groupSkipPrompts(
+      replace ? parsed : [..._segmentList, ...parsed],
+    );
     if (replace) {
-      _clearBlockData(
-        preservePrompts: {
-          for (final item in parsed)
-            if (item.skipType == SkipType.skipManually) item.uuid,
-        },
-      );
+      _clearBlockData(preservePrompts: {for (final item in prompts) item.uuid});
     }
     _segmentList.addAll(parsed);
+    _skipPrompts = prompts;
     for (final model in parsed) {
       if (model.segment == const (0, 0)) {
         final l10n = Get.context!.l10n;
@@ -225,11 +303,80 @@ mixin BlockMixin on GetxController {
     if (listData.contains(item)) return;
     listData.insert(0, item);
     listKey.currentState?.insertItem(0);
+    if (item is SegmentModel && item.isSmartSkip) return;
     _skipTimer ??= Timer.periodic(const Duration(seconds: 4), (_) {
-      if (listData.isNotEmpty) {
-        onRemoveItem(listData.length - 1, listData.last);
-      }
+      final legacy = listData.lastWhereOrNull(
+        (item) => item is! SegmentModel || !item.isSmartSkip,
+      );
+      if (legacy != null) onRemoveItem(listData.indexOf(legacy), legacy);
     });
+  }
+
+  void _startPromptCountdown(SegmentModel item) {
+    _promptRemainingMs[item.uuid] = 5000;
+    promptCountdown[item.uuid] = 5;
+    if (_smartPromptTimer != null) return;
+    _promptClock.start();
+    _promptLastTick = skipPromptElapsedMs;
+    _smartPromptTimer = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      _tickSkipPrompts();
+    });
+  }
+
+  void _tickSkipPrompts() {
+    final now = skipPromptElapsedMs;
+    final elapsed = now - _promptLastTick;
+    _promptLastTick = now;
+    if (!isPlayingForSkip) return;
+    for (final uuid in _promptRemainingMs.keys.toList()) {
+      if (_hoveredPrompts.contains(uuid)) continue;
+      final remaining = math.max(0, _promptRemainingMs[uuid]! - elapsed);
+      _promptRemainingMs[uuid] = remaining;
+      promptCountdown[uuid] = (remaining / 1000).ceil();
+      if (remaining == 0) {
+        final item = listData.firstWhereOrNull(
+          (item) => item is SegmentModel && item.uuid == uuid,
+        );
+        if (item != null) _removeSkipPrompt(item);
+      }
+    }
+  }
+
+  void setSkipPromptHovered(SegmentModel item, bool hovered) {
+    _tickSkipPrompts();
+    if (hovered) {
+      _hoveredPrompts.add(item.uuid);
+    } else {
+      _hoveredPrompts.remove(item.uuid);
+    }
+  }
+
+  void _clearPromptCountdown(String uuid) {
+    _promptRemainingMs.remove(uuid);
+    _hoveredPrompts.remove(uuid);
+    promptCountdown.remove(uuid);
+    if (_promptRemainingMs.isEmpty) {
+      _smartPromptTimer?.cancel();
+      _smartPromptTimer = null;
+      _promptClock.stop();
+    }
+  }
+
+  void _removeSkipPrompt(Object item) {
+    final index = listData.indexOf(item);
+    if (index < 0) return;
+    listData.removeAt(index);
+    if (item is SegmentModel) _clearPromptCountdown(item.uuid);
+    listKey.currentState?.removeItem(
+      index,
+      (context, animation) => buildItem(item, animation),
+    );
+  }
+
+  void _removeDisplayedSkipPrompts() {
+    for (final item in listData.whereType<SegmentModel>().toList()) {
+      _removeSkipPrompt(item);
+    }
   }
 
   void onRemoveItem(int index, Object item) {
@@ -238,7 +385,13 @@ mixin BlockMixin on GetxController {
       const Duration(milliseconds: 500),
       () {
         try {
+          if (index < 0 ||
+              index >= listData.length ||
+              !identical(listData[index], item)) {
+            return;
+          }
           listData.removeAt(index);
+          if (item is SegmentModel) _clearPromptCountdown(item.uuid);
           if (listData.isEmpty) {
             _stopSkipTimer();
           }
@@ -274,31 +427,77 @@ mixin BlockMixin on GetxController {
     }
   }
 
-  Future<void> onSkip(SegmentModel item, {bool isSkip = true}) async {
+  Future<void> onSkip(
+    SegmentModel item, {
+    bool isSkip = true,
+    bool fromDetail = false,
+  }) async {
+    final position = currPosInMilliseconds;
+    final current = item.members.isEmpty ? [item] : item.members;
+    final valid = current.every(
+      (member) => _segmentList.any(
+        (entry) => entry.uuid == member.uuid && entry.segment == member.segment,
+      ),
+    );
+    if (!valid ||
+        item.segment.$2 <= position ||
+        (!fromDetail && !item.segment.contains(position))) {
+      _removeSkipPrompt(item);
+      return;
+    }
+    final request = ++_skipRequest;
+    final mediaRequest = _smartSkipRequest;
+    for (final member in current) {
+      member.hasSkipped = true;
+      for (final entry in _segmentList.where(
+        (entry) => entry.uuid == member.uuid,
+      )) {
+        entry.hasSkipped = true;
+      }
+    }
+    _promptOffered = true;
+    _removeDisplayedSkipPrompts();
+    final duration = timeLength;
+    final destination = item.isSmartSkip
+        ? math.max(
+            position,
+            math.min(
+              item.segment.$2 + 50,
+              duration != null && duration > 300
+                  ? duration - 300
+                  : item.segment.$2,
+            ),
+          )
+        : item.segment.$2;
+    if (destination <= position) return;
+    _lastSkip = (destination: destination, settled: false);
     try {
-      await seekTo(Duration(milliseconds: item.segment.$2));
+      await seekTo(Duration(milliseconds: destination))
+          ?.timeout(const Duration(seconds: 1), onTimeout: () {});
+      if (isClosed ||
+          request != _skipRequest ||
+          mediaRequest != _smartSkipRequest) {
+        return;
+      }
+      _lastSkip = (destination: destination, settled: true);
+      // Native seeks preserve playback state, including a pause made while seeking.
       if (isSkip) {
         _skipToast(item);
       } else {
         final l10n = Get.context!.l10n;
         _showBlockToast(
-          l10n.sponsorBlockJumpedTo(
-            item.segmentType.localizedShortTitle(l10n),
-          ),
+          l10n.sponsorBlockJumpedTo(item.segmentType.localizedShortTitle(l10n)),
         );
       }
-    } catch (e) {
-      if (kDebugMode) debugPrint('failed to skip: $e');
-      if (isSkip) {
-        final l10n = Get.context!.l10n;
-        _showBlockToast(
-          l10n.sponsorBlockSkipFailed(
-            item.segmentType.localizedShortTitle(l10n),
-          ),
-        );
-      } else {
-        _showBlockToast(Get.context!.l10n.commonJumpFailed);
+    } catch (error) {
+      if (isClosed ||
+          request != _skipRequest ||
+          mediaRequest != _smartSkipRequest) {
+        return;
       }
+      _lastSkip = (destination: destination, settled: true);
+      if (kDebugMode) debugPrint('failed to skip: $error');
+      _lastBlockPos = null;
     }
   }
 
@@ -370,6 +569,7 @@ mixin BlockMixin on GetxController {
                             onSkip(
                               item,
                               isSkip: item.skipType != SkipType.showOnly,
+                              fromDetail: true,
                             );
                           },
                           style: IconButton.styleFrom(
@@ -407,6 +607,13 @@ mixin BlockMixin on GetxController {
 
   void resetBlock() {
     _smartSkipRequest++;
+    _skipRequest++;
+    _currentPromptId = null;
+    _promptOffered = false;
+    _forceManualForVisit = false;
+    _attemptedSkipsInVisit.clear();
+    _lastSkip = null;
+    _skipPrompts = [];
     _smartSkipPositionListener?.cancel();
     _smartSkipPositionListener = null;
     _smartSkipLoader = null;
@@ -420,6 +627,7 @@ mixin BlockMixin on GetxController {
       final item = listData[index];
       if (item is SegmentModel && !preservePrompts.contains(item.uuid)) {
         listData.removeAt(index);
+        _clearPromptCountdown(item.uuid);
         listKey.currentState?.removeItem(
           index,
           (context, animation) => buildItem(item, animation),

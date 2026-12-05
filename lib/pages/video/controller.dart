@@ -26,7 +26,6 @@ import 'package:ex_piliplus/models_new/media_list/media_list.dart';
 import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/episode.dart' as ugc;
-import 'package:ex_piliplus/models_new/video/video_detail/page.dart';
 import 'package:ex_piliplus/models_new/video/video_pbp/data.dart';
 import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
 import 'package:ex_piliplus/models_new/video/video_stein_edgeinfo/data.dart';
@@ -355,7 +354,7 @@ class VideoDetailController extends GetxController
     }
     final cached = localEntry.segments;
     final localSegments = cached
-        ?.where((item) => item.source == 'biliSmartSkip')
+        ?.where((item) => item.isCurrentSmartSkip)
         .toList();
     final list = ugc
         ? (localSegments != null && localSegments.isNotEmpty
@@ -612,57 +611,59 @@ class VideoDetailController extends GetxController
   Widget buildItem(Object item, Animation<double> animation) {
     final theme = ThemeUtils.theme;
     final l10n = Get.context!.l10n;
+    Widget buildLabel() {
+      final remaining = item is SegmentModel
+          ? promptCountdown[item.uuid]
+          : null;
+      final title = item is SegmentModel
+          ? l10n.playerSkipSegment(item.segmentType.localizedShortTitle(l10n))
+          : l10n.videoResumeAtPart((item as int) + 1);
+      return SearchText(
+        bgColor: theme.colorScheme.secondaryContainer.withValues(alpha: 0.8),
+        textColor: theme.colorScheme.onSecondaryContainer,
+        padding: const .symmetric(horizontal: 8, vertical: 4),
+        fontSize: 14,
+        text: remaining == null ? title : '$title ($remaining)',
+        onTap: (_) {
+          if (item is int) {
+            try {
+              final controller = Get.find<UgcIntroController>(tag: heroTag);
+              final part = controller.videoDetail.value.pages![item];
+              controller.onChangeEpisode(part);
+              SmartDialog.showToast(l10n.videoJumpedToPart(item + 1));
+            } catch (error) {
+              if (kDebugMode) debugPrint('$error');
+              SmartDialog.showToast(l10n.commonJumpFailed);
+            }
+            onRemoveItem(listData.indexOf(item), item);
+          } else if (item is SegmentModel) {
+            onSkip(item);
+          }
+        },
+      );
+    }
+
     return Align(
       alignment: Alignment.centerLeft,
       child: SlideTransition(
         position: animation.drive(
-          Tween<Offset>(
-            begin: const Offset(-1.0, 0.0),
-            end: Offset.zero,
-          ),
+          Tween<Offset>(begin: const Offset(-1, 0), end: Offset.zero),
         ),
         child: Padding(
           padding: const EdgeInsets.only(top: 5),
           child: GestureDetector(
-            onHorizontalDragUpdate: (DragUpdateDetails details) {
+            onHorizontalDragUpdate: (details) {
               if (details.delta.dx < 0) {
                 onRemoveItem(listData.indexOf(item), item);
               }
             },
-            child: SearchText(
-              bgColor: theme.colorScheme.secondaryContainer.withValues(
-                alpha: 0.8,
-              ),
-              textColor: theme.colorScheme.onSecondaryContainer,
-              padding: const .symmetric(horizontal: 8, vertical: 4),
-              fontSize: 14,
-              text: item is SegmentModel
-                  ? l10n.playerSkipSegment(
-                      item.segmentType.localizedShortTitle(l10n),
-                    )
-                  : l10n.videoResumeAtPart((item as int) + 1),
-              onTap: (_) {
-                if (item is int) {
-                  try {
-                    UgcIntroController ugcIntroController =
-                        Get.find<UgcIntroController>(tag: heroTag);
-                    Part part =
-                        ugcIntroController.videoDetail.value.pages![item];
-                    ugcIntroController.onChangeEpisode(part);
-                    SmartDialog.showToast(
-                      l10n.videoJumpedToPart(item + 1),
-                    );
-                  } catch (e) {
-                    if (kDebugMode) debugPrint('$e');
-                    SmartDialog.showToast(l10n.commonJumpFailed);
-                  }
-                  onRemoveItem(listData.indexOf(item), item);
-                } else if (item is SegmentModel) {
-                  onSkip(item);
-                  onRemoveItem(listData.indexOf(item), item);
-                }
-              },
-            ),
+            child: item is SegmentModel
+                ? MouseRegion(
+                    onEnter: (_) => setSkipPromptHovered(item, true),
+                    onExit: (_) => setSkipPromptHovered(item, false),
+                    child: Obx(buildLabel),
+                  )
+                : buildLabel(),
           ),
         ),
       ),
@@ -1209,7 +1210,7 @@ class VideoDetailController extends GetxController
     if (res case Success(:final response)) {
       smartSkipChapters = [
         for (final point in response.viewPoints ?? [])
-          if (point.type == 2 && point.from != null && point.content != null)
+          if (point.from != null && point.to != null && point.content != null)
             SmartSkipCue(
               startMs: point.from! * 1000,
               endMs: point.to == null ? null : point.to! * 1000,
@@ -1272,8 +1273,10 @@ class VideoDetailController extends GetxController
       }
     }
     if (isCurrent() && isUgc && plPlayerController.enableSponsorBlock) {
+      var title = '';
       var description = '';
       try {
+        title = ugcIntroCtr.videoDetail.value.title ?? '';
         description = ugcIntroCtr.videoDetail.value.desc ?? '';
       } catch (_) {}
       unawaited(
@@ -1282,10 +1285,12 @@ class VideoDetailController extends GetxController
           bvid: requestedBvid,
           cid: requestedCid,
           durationMs: data.timeLength ?? 0,
+          title: title,
           description: description,
           chapters: smartSkipChapters,
           subtitles: smartSkipSubtitles,
           metadataLoaded: true,
+          metadataComplete: res.isSuccess && title.isNotEmpty,
         ),
       );
     }

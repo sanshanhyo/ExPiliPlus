@@ -8,6 +8,7 @@ class Subtitle implements Comparable<Subtitle> {
   String? subtitleUrl;
   int? type;
   bool isAi = false;
+  int? sourceIndex;
 
   String toPath(String entryDirPath) => path.join(
     entryDirPath,
@@ -21,6 +22,7 @@ class Subtitle implements Comparable<Subtitle> {
     lanDoc: lanDoc,
     type: type,
     isAi: isAi,
+    sourceIndex: sourceIndex,
     entryDirPath: entryDirPath,
   );
 
@@ -31,6 +33,7 @@ class Subtitle implements Comparable<Subtitle> {
     this.subtitleUrl,
     this.type,
     this.isAi = false,
+    this.sourceIndex,
   });
 
   Subtitle.fromJson(Map<String, dynamic> json) {
@@ -40,6 +43,7 @@ class Subtitle implements Comparable<Subtitle> {
     isAi = type == 1;
     lanDoc = '${json["lan_doc"]}${isAi ? '（AI）' : ''}';
     subtitleUrl = json["subtitle_url"];
+    sourceIndex = json['source_index'] as int?;
   }
 
   @override
@@ -56,6 +60,7 @@ class Subtitle implements Comparable<Subtitle> {
     'lan': lan,
     'type': ?type,
     'lan_doc': ?lanDoc,
+    'source_index': ?sourceIndex,
   };
 }
 
@@ -68,6 +73,7 @@ class LocalSubtitle extends Subtitle {
     required super.lanDoc,
     required super.type,
     required super.isAi,
+    super.sourceIndex,
     required String entryDirPath,
   }) {
     path = toPath(entryDirPath);
@@ -77,6 +83,7 @@ class LocalSubtitle extends Subtitle {
     : super(id: json["id"], lan: json["lan"]) {
     type = json["type"];
     isAi = type == 1;
+    sourceIndex = json['source_index'] as int?;
     lanDoc = json["lan_doc"];
     path = toPath(entryDirPath);
   }

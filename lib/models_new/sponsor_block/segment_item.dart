@@ -3,6 +3,7 @@ import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 class SegmentItemModel {
+  static const smartSkipDetectorVersion = 2;
   String? cid;
   String category;
   String? actionType;
@@ -12,6 +13,10 @@ class SegmentItemModel {
   int? votes;
   bool autoEligible;
   String? source;
+  int? detectorVersion;
+
+  bool get isCurrentSmartSkip =>
+      source == 'biliSmartSkip' && detectorVersion == smartSkipDetectorVersion;
 
   SegmentItemModel({
     this.cid,
@@ -23,6 +28,7 @@ class SegmentItemModel {
     this.votes,
     this.autoEligible = true,
     this.source,
+    this.detectorVersion,
   });
 
   factory SegmentItemModel.fromSmartSkip({
@@ -39,6 +45,7 @@ class SegmentItemModel {
     videoDuration: durationMs,
     autoEligible: autoEligible,
     source: 'biliSmartSkip',
+    detectorVersion: smartSkipDetectorVersion,
   );
 
   factory SegmentItemModel.fromJson(Map<String, dynamic> json) =>
@@ -83,6 +90,7 @@ class SegmentItemModel {
     'votes': ?votes,
     'autoEligible': autoEligible,
     'source': ?source,
+    'detectorVersion': ?detectorVersion,
   };
 
   factory SegmentItemModel.fromNormalizedJson(Map<String, dynamic> json) =>
@@ -96,6 +104,7 @@ class SegmentItemModel {
         votes: json["votes"],
         autoEligible: json['autoEligible'] as bool? ?? true,
         source: json['source'] as String?,
+        detectorVersion: json['detectorVersion'] as int?,
       );
 
   static List<SegmentItemModel>? fromCache(dynamic segments) {

@@ -9,16 +9,79 @@ import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/video.dart';
 import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
 import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
+import 'package:ex_piliplus/models_new/video/video_play_info/data.dart';
+import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
 import 'package:ex_piliplus/services/smart_skip/detector.dart';
+import 'package:flutter/foundation.dart' show compute;
 
 class SmartSkipMetadata {
   const SmartSkipMetadata({
     this.chapters = const [],
     this.subtitles = const [],
+    this.title = '',
+    this.description = '',
+    this.complete = true,
   });
 
   final List<SmartSkipCue> chapters;
   final List<Subtitle> subtitles;
+  final String title;
+  final String description;
+  final bool complete;
+}
+
+/// Keeps the current input window bounded while retaining detected ranges.
+class SmartSkipSession {
+  final _danmakuBySegment = <int, List<SmartSkipCue>>{};
+  final _rangesByWindow = <int, List<SegmentItemModel>>{};
+  SmartSkipMetadata? _metadata;
+
+  int get retainedDanmakuSegmentCount => _danmakuBySegment.length;
+  int get retainedDanmakuCount =>
+      _danmakuBySegment.values.fold(0, (count, cues) => count + cues.length);
+
+  List<SmartSkipCue> prepareWindow(int first, int last) {
+    _danmakuBySegment.removeWhere((index, _) => index < first || index > last);
+    return [for (final cues in _danmakuBySegment.values) ...cues];
+  }
+
+  bool hasSegment(int index) => _danmakuBySegment.containsKey(index);
+
+  void addSegment(int index, List<SmartSkipCue> cues) {
+    _danmakuBySegment.putIfAbsent(index, () => List.unmodifiable(cues));
+  }
+
+  List<SegmentItemModel> publish(
+    int window,
+    List<SegmentItemModel> ranges, {
+    bool complete = false,
+  }) {
+    _rangesByWindow[window] = complete
+        ? ranges
+        : _merge(_rangesByWindow[window] ?? const [], ranges);
+    var merged = <SegmentItemModel>[];
+    for (final entry in _rangesByWindow.entries) {
+      if (entry.key != window) merged = _merge(merged, entry.value);
+    }
+    return _merge(merged, _rangesByWindow[window]!);
+  }
+
+  static List<SegmentItemModel> _merge(
+    List<SegmentItemModel> existing,
+    List<SegmentItemModel> incoming,
+  ) {
+    final result = existing.toList();
+    for (final range in incoming) {
+      result
+        ..removeWhere(
+          (item) =>
+              item.segment[0] < range.segment[1] &&
+              range.segment[0] < item.segment[1],
+        )
+        ..add(range);
+    }
+    return result..sort((a, b) => a.segment[0].compareTo(b.segment[0]));
+  }
 }
 
 /// Supplies the Bilibili inputs separately from the local detector.
@@ -29,14 +92,21 @@ class SmartSkipDataSource {
     required int aid,
     required String bvid,
     required int cid,
+    bool Function()? cancelled,
   }) async {
-    final result = await VideoHttp.playInfo(bvid: bvid, cid: cid);
+    final results = await Future.wait([
+      VideoHttp.playInfo(bvid: bvid, cid: cid),
+      VideoHttp.videoIntro(bvid: bvid),
+    ]);
     final chapters = <SmartSkipCue>[];
     List<Subtitle> subtitles = const [];
-    if (result case Success(:final response)) {
+    var title = '';
+    var description = '';
+    var complete = results.every((result) => result.isSuccess);
+    if (results[0] case Success<PlayInfoData>(:final response)) {
       chapters.addAll([
         for (final point in response.viewPoints ?? [])
-          if (point.type == 2 && point.from != null && point.content != null)
+          if (point.from != null && point.to != null && point.content != null)
             SmartSkipCue(
               startMs: point.from! * 1000,
               endMs: point.to == null ? null : point.to! * 1000,
@@ -45,13 +115,25 @@ class SmartSkipDataSource {
       ]);
       subtitles = response.subtitle?.subtitles ?? const [];
     }
-    if (subtitles.isEmpty) {
+    if (results[1] case Success<VideoDetailData>(:final response)) {
+      title = response.title ?? '';
+      description = response.desc ?? '';
+    }
+    if (subtitles.isEmpty && cancelled?.call() != true) {
       final result = await DmGrpc.dmView(aid, cid);
       if (result case Success(:final response)) {
         subtitles = DmGrpc.dmViewToSubtitle(response) ?? const [];
+      } else {
+        complete = false;
       }
     }
-    return SmartSkipMetadata(chapters: chapters, subtitles: subtitles);
+    return SmartSkipMetadata(
+      chapters: chapters,
+      subtitles: subtitles,
+      title: title,
+      description: description,
+      complete: complete,
+    );
   }
 
   Future<List<SmartSkipCue>> loadSubtitle(Subtitle subtitle) =>
@@ -66,21 +148,7 @@ class SmartSkipDataSource {
     );
     var data = response.data;
     if (data is String) data = jsonDecode(data);
-    if (data is! Map || data['body'] is! List) return const [];
-    return [
-      for (final line in data['body'] as List)
-        if (line is Map &&
-            line['from'] is num &&
-            line['to'] is num &&
-            (line['from'] as num).isFinite &&
-            (line['to'] as num).isFinite &&
-            line['content'] is String)
-          SmartSkipCue(
-            startMs: ((line['from'] as num) * 1000).round(),
-            endMs: ((line['to'] as num) * 1000).round(),
-            text: line['content'] as String,
-          ),
-    ];
+    return SmartSkipService.parseSubtitleBody(data);
   }
 
   Future<List<SmartSkipCue>> loadDanmaku({
@@ -167,45 +235,54 @@ abstract final class SmartSkipService {
     return request;
   }
 
-  /// Publishes chapter/subtitle results before scanning danmaku in pairs.
-  /// A caller changing media cancels further scheduling through [cancelled].
+  /// Collects the current window before publishing one reconciled result.
+  /// Incomplete input keeps every inferred interval under manual confirmation.
   static Future<List<SegmentItemModel>> detectVideo({
     required int aid,
     required String bvid,
     required int cid,
     required int durationMs,
     int positionMs = 0,
+    String title = '',
     String description = '',
     List<SmartSkipCue> chapters = const [],
     List<Subtitle> subtitles = const [],
-    List<SmartSkipCue> danmaku = const [],
-    Set<int>? scannedDanmakuSegments,
+    SmartSkipSession? session,
     bool metadataLoaded = false,
+    bool metadataComplete = true,
     bool Function()? cancelled,
     void Function(List<SegmentItemModel>)? onUpdate,
-    void Function(int index, List<SmartSkipCue> cues)? onDanmakuSegment,
     SmartSkipDataSource dataSource = const SmartSkipDataSource(),
   }) async {
     if (durationMs <= 0 || cancelled?.call() == true) return const [];
+    final state = session ?? SmartSkipSession();
+    final segmentCount = (durationMs / _danmakuSegmentMs).ceil();
+    final window = math.max(0, positionMs) ~/ (_danmakuSegmentMs * 5);
+    final firstSegment = math.max(1, window * 5);
+    final lastSegment = math.min(firstSegment + 5, segmentCount);
     var chapterInput = chapters;
     var subtitleTracks = subtitles;
+    var videoTitle = title;
+    var videoDescription = description;
     List<SmartSkipCue> subtitleInput = const [];
-    final danmakuInput = [...danmaku];
+    final danmakuInput = state.prepareWindow(firstSegment, lastSegment);
     List<SegmentItemModel> segments = const [];
-    String? previousSignature;
+    var inputComplete = metadataComplete;
 
     bool isCancelled() => cancelled?.call() == true;
 
-    void update() {
+    Future<void> update({bool complete = false}) async {
       if (isCancelled()) return;
-      final detected = SmartSkipDetector.detect(
+      final detected = await detectRanges(
         durationMs: durationMs,
-        description: description,
+        title: videoTitle,
+        description: videoDescription,
         chapters: chapterInput,
         subtitles: subtitleInput,
         danmaku: danmakuInput,
       );
-      segments = [
+      if (isCancelled()) return;
+      final currentRanges = [
         for (final range in detected)
           SegmentItemModel.fromSmartSkip(
             cid: cid,
@@ -215,51 +292,59 @@ abstract final class SmartSkipService {
             autoEligible: range.autoEligible,
           ),
       ];
-      final signature = segments
-          .map((item) => '${item.uuid}:${item.autoEligible}')
-          .join(',');
-      if (signature != previousSignature) {
-        previousSignature = signature;
-        onUpdate?.call(segments);
+      segments = state.publish(window, currentRanges, complete: complete);
+      if (!complete) {
+        segments = [
+          for (final item in segments)
+            SegmentItemModel.fromNormalizedJson(item.toJson())
+              ..autoEligible = false,
+        ];
       }
+      onUpdate?.call(segments);
     }
 
-    update();
     if (!metadataLoaded) {
       try {
-        final metadata = await dataSource
-            .loadMetadata(aid: aid, bvid: bvid, cid: cid)
-            .timeout(_requestTimeout);
+        final metadata =
+            state._metadata ??
+            await dataSource
+                .loadMetadata(
+                  aid: aid,
+                  bvid: bvid,
+                  cid: cid,
+                  cancelled: isCancelled,
+                )
+                .timeout(_requestTimeout);
         if (isCancelled()) return const [];
+        if (metadata.complete) state._metadata = metadata;
+        inputComplete = inputComplete && metadata.complete;
         chapterInput = metadata.chapters;
         subtitleTracks = metadata.subtitles;
-        update();
+        if (videoTitle.isEmpty) videoTitle = metadata.title;
+        if (videoDescription.isEmpty) videoDescription = metadata.description;
       } catch (_) {
+        inputComplete = false;
         // Chapters passed by the caller and danmaku remain usable.
       }
     }
     if (isCancelled()) return const [];
 
-    final orderedTracks = subtitleTracks.toList()..sort();
-    if (orderedTracks.isNotEmpty) {
+    final track = selectSubtitle(subtitleTracks);
+    if (track != null) {
       try {
         subtitleInput = await dataSource
-            .loadSubtitle(orderedTracks.first)
+            .loadSubtitle(track)
             .timeout(_requestTimeout);
         if (isCancelled()) return const [];
-        update();
       } catch (_) {
+        inputComplete = false;
         // A missing subtitle does not prevent chapter/danmaku detection.
       }
     }
 
-    final segmentCount = (durationMs / _danmakuSegmentMs).ceil();
-    final window = math.max(0, positionMs) ~/ (_danmakuSegmentMs * 5);
-    final firstSegment = math.max(1, window * 5);
-    final lastSegment = math.min(firstSegment + 5, segmentCount);
     final pendingSegments = [
       for (var index = firstSegment; index <= lastSegment; index++)
-        if (scannedDanmakuSegments?.contains(index) != true) index,
+        if (!state.hasSegment(index)) index,
     ];
     for (
       var start = 0;
@@ -282,18 +367,85 @@ abstract final class SmartSkipService {
       if (isCancelled()) return const [];
       for (final result in batch) {
         if (result.success) {
-          final evidence = result.cues
-              .where((cue) => SmartSkipDetector.isDanmakuEvidence(cue.text))
-              .toList();
-          danmakuInput.addAll(evidence);
-          scannedDanmakuSegments?.add(result.index);
-          onDanmakuSegment?.call(result.index, evidence);
+          state.addSegment(result.index, result.cues);
+          danmakuInput.addAll(result.cues);
         }
       }
-      update();
       // Stop after an unavailable segment instead of repeatedly hitting a block.
-      if (failed) break;
+      if (failed) {
+        inputComplete = false;
+        break;
+      }
     }
-    return isCancelled() ? const [] : segments;
+    if (isCancelled()) return const [];
+    await update(complete: inputComplete);
+    return segments;
+  }
+
+  static List<SmartSkipCue> parseSubtitleBody(dynamic data) {
+    if (data is! Map || data['body'] is! List) return const [];
+    return [
+      for (final line in data['body'] as List)
+        if (line is Map &&
+            line['from'] is num &&
+            line['to'] is num &&
+            (line['from'] as num).isFinite &&
+            (line['to'] as num).isFinite &&
+            (line['from'] as num) >= 0 &&
+            (line['to'] as num) > (line['from'] as num) &&
+            line['content'] is String)
+          SmartSkipCue(
+            startMs: ((line['from'] as num) * 1000).round(),
+            endMs: ((line['to'] as num) * 1000).round(),
+            text: line['content'] as String,
+          ),
+    ];
+  }
+
+  static Future<List<SmartSkipRange>> detectRanges({
+    required int durationMs,
+    String title = '',
+    String description = '',
+    List<SmartSkipCue> chapters = const [],
+    List<SmartSkipCue> subtitles = const [],
+    List<SmartSkipCue> danmaku = const [],
+  }) => compute(_runDetector, (
+    durationMs: durationMs,
+    title: title,
+    description: description,
+    chapters: chapters,
+    subtitles: subtitles,
+    danmaku: danmaku,
+  ));
+
+  static Subtitle? selectSubtitle(List<Subtitle> tracks) {
+    final ordered = tracks.indexed.toList()
+      ..sort(
+        (a, b) =>
+            (a.$2.sourceIndex ?? a.$1).compareTo(b.$2.sourceIndex ?? b.$1),
+      );
+    for (final (_, track) in ordered) {
+      if (track.lan == 'zh-CN' || track.lan == 'ai-zh') return track;
+    }
+    return ordered.firstOrNull?.$2;
   }
 }
+
+List<SmartSkipRange> _runDetector(
+  ({
+    int durationMs,
+    String title,
+    String description,
+    List<SmartSkipCue> chapters,
+    List<SmartSkipCue> subtitles,
+    List<SmartSkipCue> danmaku,
+  })
+  inputs,
+) => SmartSkipDetector.detect(
+  durationMs: inputs.durationMs,
+  title: inputs.title,
+  description: inputs.description,
+  chapters: inputs.chapters,
+  subtitles: inputs.subtitles,
+  danmaku: inputs.danmaku,
+);

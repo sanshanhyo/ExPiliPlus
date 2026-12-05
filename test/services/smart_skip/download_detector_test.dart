@@ -51,6 +51,12 @@ void main() {
             segment: [10000, 30000],
             uuid: 'old-service-id',
           ),
+          SegmentItemModel(
+            category: 'sponsor',
+            segment: [31000, 39000],
+            uuid: 'simplified',
+            source: 'biliSmartSkip',
+          ),
           SegmentItemModel.fromSmartSkip(
             cid: 2,
             durationMs: 120000,
@@ -69,7 +75,7 @@ void main() {
 
       json.remove('page_data');
       final pgc = BiliDownloadEntryInfo.fromJson(json, directory.path);
-      expect(pgc.segments, hasLength(2));
+      expect(pgc.segments, hasLength(3));
     },
   );
 
@@ -90,13 +96,19 @@ void main() {
     expect(result.single.source, 'biliSmartSkip');
   });
 
-  test('non-chapter viewpoint metadata does not create skip ranges', () async {
-    final saved = entry()
-      ..viewPoints = [
-        ViewPoint(type: 1, from: 10, to: 30, content: '广告'),
-      ];
-    expect(await SmartSkipDownloadDetector.detect(saved), isEmpty);
-  });
+  test(
+    'all view point types with chapter boundaries match upstream inputs',
+    () async {
+      final saved = entry()
+        ..viewPoints = [
+          ViewPoint(type: 1, from: 10, to: 30, content: '广告'),
+        ];
+      expect((await SmartSkipDownloadDetector.detect(saved)).single.segment, [
+        10000,
+        30000,
+      ]);
+    },
+  );
 
   test('download metadata serializes description for offline detection', () {
     final saved = entry();
