@@ -116,7 +116,7 @@ def build_archive(cache, work_dir):
     print(f"Engine work drive has {free_gib:.1f} GiB free; allow about 30 GiB for a cold build.", flush=True)
     env = os.environ.copy()
     env.update(DEPOT_TOOLS_WIN_TOOLCHAIN="0", DEPOT_TOOLS_UPDATE="0")
-    vswhere = Path(env["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
+    vswhere = Path(env["PROGRAMFILES(X86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
     visual_studio = run([
         vswhere, "-latest", "-products", "*", "-version", "[17.0,18.0)",
         "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
@@ -125,7 +125,7 @@ def build_archive(cache, work_dir):
     if not visual_studio:
         raise ValueError("Install the Visual Studio 2022 C++ desktop tools.")
     env.update(GYP_MSVS_OVERRIDE_PATH=visual_studio, GYP_MSVS_VERSION="2022")
-    windows_sdk = Path(env.get("WINDOWSSDKDIR", str(Path(env["ProgramFiles(x86)"]) / "Windows Kits/10")))
+    windows_sdk = Path(env.get("WINDOWSSDKDIR", str(Path(env["PROGRAMFILES(X86)"]) / "Windows Kits/10")))
     for required in (
         "Include/10.0.22621.0/um/Windows.h",
         "Lib/10.0.22621.0/um/x64/User32.lib",
