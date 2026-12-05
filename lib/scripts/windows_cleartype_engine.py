@@ -80,7 +80,7 @@ def run(args, cwd=None, env=None, capture=False):
     if args[0].lower().endswith((".bat", ".cmd")):
         # cmd.exe parses its /c tail itself. Passing that tail as a list item
         # would apply CRT backslash quoting and break SDK paths with spaces.
-        command = " ".join(f'"{arg}"' for arg in args)
+        command = f'"{args[0]}" {subprocess.list2cmdline(args[1:])}'
         args = f'{subprocess.list2cmdline([os.environ["COMSPEC"]])} /d /s /c "{command}"'
     result = subprocess.run(
         args, cwd=cwd, env=env, check=True, text=True, capture_output=capture,
@@ -138,7 +138,7 @@ def build_archive(cache, work_dir):
             raise ValueError(f"Install Windows SDK 10.0.22621.0 and Debugging Tools; missing {required}.")
     env["WINDOWSSDKDIR"] = str(windows_sdk)
     run([Path(visual_studio) / "VC/Auxiliary/Build/vcvarsall.bat", "amd64", "10.0.22621.0"],
-        env=env, capture=True)
+        env=env)
     # Apply long-path support to the dependency checkouts without changing
     # the user's global Git configuration.
     config_index = int(env.get("GIT_CONFIG_COUNT", "0"))
