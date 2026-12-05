@@ -124,6 +124,9 @@ def build_archive(cache, work_dir):
     ], capture=True)
     if not visual_studio:
         raise ValueError("Install the Visual Studio 2022 C++ desktop tools.")
+    for required in ("VC/Auxiliary/Build/vcvarsall.bat", "DIA SDK/bin/amd64/msdia140.dll"):
+        if not (Path(visual_studio) / required).is_file():
+            raise ValueError(f"Visual Studio 2022 is missing {required}.")
     env.update(GYP_MSVS_OVERRIDE_PATH=visual_studio, GYP_MSVS_VERSION="2022")
     windows_sdk = Path(env.get("WINDOWSSDKDIR", str(Path(env["PROGRAMFILES(X86)"]) / "Windows Kits/10")))
     for required in (
@@ -134,6 +137,8 @@ def build_archive(cache, work_dir):
         if not (windows_sdk / required).is_file():
             raise ValueError(f"Install Windows SDK 10.0.22621.0 and Debugging Tools; missing {required}.")
     env["WINDOWSSDKDIR"] = str(windows_sdk)
+    run([Path(visual_studio) / "VC/Auxiliary/Build/vcvarsall.bat", "amd64", "10.0.22621.0"],
+        env=env, capture=True)
     # Apply long-path support to the dependency checkouts without changing
     # the user's global Git configuration.
     config_index = int(env.get("GIT_CONFIG_COUNT", "0"))
@@ -157,6 +162,11 @@ def build_archive(cache, work_dir):
             run(["git", "-C", checkout, "remote", "add", "origin", url])
             run(["git", "-C", checkout, "fetch", "--depth=1", "origin", revision])
             run(["git", "-C", checkout, "checkout", "--detach", "FETCH_HEAD"])
+        # Pinning depot_tools disables its automatic update/bootstrap. Generate
+        # its Windows Git/Python wrappers explicitly before GN needs git.bat.
+        run([depot / "bootstrap/win_tools.bat"], cwd=depot, env=env)
+        for wrapper in ("git.bat", "python3.bat", "vpython3.bat"):
+            run([depot / wrapper, "--version"], cwd=depot, env=env)
         # Use the monorepo layout and DEPS pinned by this Flutter release.
         gclient = {
             "name": ".", "url": "https://github.com/flutter/flutter.git",
