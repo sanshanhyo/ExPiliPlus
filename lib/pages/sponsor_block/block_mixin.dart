@@ -1,14 +1,14 @@
-import 'dart:async' show StreamSubscription, Timer;
+import 'dart:async' show StreamSubscription, Timer, unawaited;
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:ex_piliplus/common/widgets/progress_bar/segment_progress_bar.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/sponsor_block.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_model.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
 import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
+import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
+import 'package:ex_piliplus/services/smart_skip/detector.dart';
+import 'package:ex_piliplus/services/smart_skip/service.dart';
 import 'package:ex_piliplus/utils/duration_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:media_kit/media_kit.dart';
+import 'package:media_kit/media_kit.dart' hide Subtitle;
 
 mixin BlockConfigMixin {
   late final pgcSkipType = Pref.pgcSkipType;
@@ -60,32 +60,67 @@ mixin BlockMixin on GetxController {
   bool get isFileSource => false;
   late final isBlock = isUgc || !blockConfig.enablePgcSkip;
 
-  Future<void> querySponsorBlock({
+  int _smartSkipRequest = 0;
+  StreamSubscription<Duration>? _smartSkipPositionListener;
+  Future<void> Function(int positionMs)? _smartSkipLoader;
+  int? _smartSkipWindow;
+
+  void _refreshSmartSkipWindow(Duration position) {
+    final window = math.max(0, position.inMilliseconds) ~/ 1800000;
+    if (window == _smartSkipWindow || _smartSkipLoader == null) return;
+    _smartSkipWindow = window;
+    unawaited(_smartSkipLoader!(position.inMilliseconds));
+  }
+
+  Future<void> querySmartSkip({
+    required int aid,
     required String bvid,
     required int cid,
+    required int durationMs,
+    String description = '',
+    List<SmartSkipCue> chapters = const [],
+    List<Subtitle> subtitles = const [],
+    bool metadataLoaded = false,
   }) async {
     resetBlock();
-
-    final result = await SponsorBlock.getSkipSegments(bvid: bvid, cid: cid);
-    switch (result) {
-      case Success<List<SegmentItemModel>>(:final response):
-        handleSBData(response);
-      case Error(:final code) when code != 404:
-        if (kDebugMode) {
-          result.toast();
-        }
-      default:
-    }
+    final request = _smartSkipRequest;
+    var scan = 0;
+    final scannedSegments = <int>{};
+    final danmakuInput = <SmartSkipCue>[];
+    _smartSkipLoader = (positionMs) async {
+      final currentScan = ++scan;
+      bool cancelled() =>
+          isClosed || request != _smartSkipRequest || currentScan != scan;
+      await SmartSkipService.detectVideo(
+        aid: aid,
+        bvid: bvid,
+        cid: cid,
+        durationMs: durationMs,
+        positionMs: positionMs,
+        description: description,
+        chapters: chapters,
+        subtitles: subtitles,
+        danmaku: danmakuInput,
+        scannedDanmakuSegments: scannedSegments,
+        metadataLoaded: metadataLoaded,
+        cancelled: cancelled,
+        onDanmakuSegment: (_, cues) => danmakuInput.addAll(cues),
+        onUpdate: (segments) {
+          if (!cancelled()) handleSBData(segments, replace: true);
+        },
+      );
+    };
+    _smartSkipWindow = math.max(0, currPosInMilliseconds) ~/ 1800000;
+    _smartSkipPositionListener = player?.stream.position.listen(
+      _refreshSmartSkipWindow,
+    );
+    await _smartSkipLoader!(currPosInMilliseconds);
   }
 
   Future<void> initSkip() async {
-    if (isClosed) return;
-    if (_segmentList.isNotEmpty) {
-      _blockListener?.cancel();
-      await player?.stream.buffer.first;
-      if (isClosed) return;
-      _blockListener = player?.stream.position.listen(_onPosChanged);
-    }
+    if (isClosed || _segmentList.isEmpty) return;
+    cancelBlockListener();
+    _blockListener = player?.stream.position.listen(_onPosChanged);
   }
 
   void _onPosChanged(Duration position) {
@@ -130,58 +165,60 @@ mixin BlockMixin on GetxController {
     }
   }
 
-  void handleSBData(List<SegmentItemModel> list) {
+  void handleSBData(List<SegmentItemModel> list, {bool replace = false}) {
     if (isClosed) return;
-
-    if (list.isNotEmpty) {
-      try {
-        final duration = list.first.videoDuration ?? timeLength!;
-        // segmentList
-        _segmentList.addAll(
-          list
-              .where(
-                (item) =>
-                    blockConfig.enableList.contains(item.category) &&
-                    item.segment[1] >= item.segment[0],
-              )
-              .map(
-                (item) {
-                  final segmentModel = SegmentModel.fromItemModel(
-                    item,
-                    isBlock ? blockConfig : null,
-                  );
-                  if (segmentModel.segment == const (0, 0)) {
-                    final l10n = Get.context!.l10n;
-                    videoLabel?.value +=
-                        '${videoLabel!.value.isNotEmpty ? '/' : ''}'
-                        '${segmentModel.segmentType.localizedTitle(l10n)}';
-                  }
-
-                  return segmentModel;
-                },
-              ),
-        );
-
-        // _segmentProgressList
-        segmentProgressList.addAll(
-          _segmentList.map((e) {
-            double start = (e.segment.$1 / duration).clamp(0.0, 1.0);
-            double end = (e.segment.$2 / duration).clamp(0.0, 1.0);
-            return Segment(
-              start: start,
-              end: end,
-              color: blockConfig._getColor(e.segmentType),
-            );
-          }),
-        );
-
-        if (_blockListener == null && (autoPlay || preInitPlayer)) {
-          initSkip();
+    final duration = list.firstOrNull?.videoDuration ?? timeLength ?? 0;
+    final skipped = {
+      for (final item in _segmentList)
+        if (item.hasSkipped) item.uuid,
+    };
+    final parsed = <SegmentModel>[];
+    if (duration > 0) {
+      for (final item in list) {
+        if (!blockConfig.enableList.contains(item.category) ||
+            item.segment.length != 2 ||
+            item.segment[0] < 0 ||
+            item.segment[1] < item.segment[0] ||
+            item.segment[1] > duration) {
+          continue;
         }
-      } catch (e) {
-        if (kDebugMode) debugPrint('failed to parse sponsorblock: $e');
+        final model = SegmentModel.fromItemModel(
+          item,
+          isBlock ? blockConfig : null,
+        );
+        model.hasSkipped = skipped.contains(model.uuid);
+        parsed.add(model);
       }
     }
+    if (replace) {
+      _clearBlockData(
+        preservePrompts: {
+          for (final item in parsed)
+            if (item.skipType == SkipType.skipManually) item.uuid,
+        },
+      );
+    }
+    _segmentList.addAll(parsed);
+    for (final model in parsed) {
+      if (model.segment == const (0, 0)) {
+        final l10n = Get.context!.l10n;
+        videoLabel?.value +=
+            '${videoLabel!.value.isNotEmpty ? '/' : ''}'
+            '${model.segmentType.localizedTitle(l10n)}';
+      }
+    }
+    if (duration > 0) {
+      segmentProgressList.assignAll(
+        _segmentList.map(
+          (item) => Segment(
+            start: (item.segment.$1 / duration).clamp(0.0, 1.0),
+            end: (item.segment.$2 / duration).clamp(0.0, 1.0),
+            color: blockConfig._getColor(item.segmentType),
+          ),
+        ),
+      );
+    }
+    if (_blockListener == null && (autoPlay || preInitPlayer)) initSkip();
   }
 
   void onAddItem(Object item) {
@@ -235,9 +272,6 @@ mixin BlockMixin on GetxController {
         ),
       );
     }
-    if (isBlock && Pref.blockTrack) {
-      SponsorBlock.viewedVideoSponsorTime(item.uuid);
-    }
   }
 
   Future<void> onSkip(SegmentModel item, {bool isSkip = true}) async {
@@ -275,114 +309,6 @@ mixin BlockMixin on GetxController {
     );
   }
 
-  void _showVoteDialog(SegmentModel segment) {
-    showDialog(
-      context: Get.context!,
-      builder: (context) => SimpleDialog(
-        clipBehavior: .hardEdge,
-        contentPadding: const .symmetric(vertical: 10),
-        children: [
-          DialogOption(
-            child: Text(
-              context.l10n.sponsorBlockUpvote,
-              style: const TextStyle(fontSize: 14),
-            ),
-            onPressed: () {
-              Get.back();
-              _doVote(segment.uuid, 1);
-            },
-          ),
-          DialogOption(
-            child: Text(
-              context.l10n.sponsorBlockDownvote,
-              style: const TextStyle(fontSize: 14),
-            ),
-            onPressed: () {
-              Get.back();
-              _doVote(segment.uuid, 0);
-            },
-          ),
-          DialogOption(
-            child: Text(
-              context.l10n.sponsorBlockChangeCategory,
-              style: const TextStyle(fontSize: 14),
-            ),
-            onPressed: () {
-              Get.back();
-              _showCategoryDialog(segment);
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _doVote(String uuid, int type) =>
-      SponsorBlock.voteOnSponsorTime(
-        uuid: uuid,
-        type: type,
-      ).then(
-        (i) => SmartDialog.showToast(
-          i.isSuccess
-              ? Get.context!.l10n.sponsorBlockVoteSucceeded
-              : Get.context!.l10n.sponsorBlockVoteFailed(i.toString()),
-        ),
-      );
-
-  void _showCategoryDialog(SegmentModel segment) {
-    showDialog(
-      context: Get.context!,
-      builder: (context) => SimpleDialog(
-        clipBehavior: .hardEdge,
-        contentPadding: const .symmetric(vertical: 10),
-        children: SegmentType.values
-            .map(
-              (item) => ListTile(
-                dense: true,
-                onTap: () {
-                  Get.back();
-                  SponsorBlock.voteOnSponsorTime(
-                    uuid: segment.uuid,
-                    category: item,
-                  ).then((i) {
-                    SmartDialog.showToast(
-                      i.isSuccess
-                          ? context.l10n.sponsorBlockCategoryChangeSucceeded
-                          : context.l10n.sponsorBlockCategoryChangeFailed(
-                              i.toString(),
-                            ),
-                    );
-                  });
-                },
-                title: Text.rich(
-                  TextSpan(
-                    children: [
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.middle,
-                        child: Container(
-                          height: 10,
-                          width: 10,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: blockConfig._getColor(item),
-                          ),
-                        ),
-                        style: const TextStyle(fontSize: 14, height: 1),
-                      ),
-                      TextSpan(
-                        text: ' ${item.localizedTitle(context.l10n)}',
-                        style: const TextStyle(fontSize: 14, height: 1),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            )
-            .toList(),
-      ),
-    );
-  }
-
   void showSBDetail() {
     showDialog(
       context: Get.context!,
@@ -392,12 +318,6 @@ mixin BlockMixin on GetxController {
         children: _segmentList
             .map(
               (item) => ListTile(
-                onTap: () {
-                  Get.back();
-                  if (isBlock) {
-                    _showVoteDialog(item);
-                  }
-                },
                 dense: true,
                 title: Text.rich(
                   TextSpan(
@@ -486,7 +406,27 @@ mixin BlockMixin on GetxController {
   }
 
   void resetBlock() {
+    _smartSkipRequest++;
+    _smartSkipPositionListener?.cancel();
+    _smartSkipPositionListener = null;
+    _smartSkipLoader = null;
+    _smartSkipWindow = null;
+    _clearBlockData();
+  }
+
+  void _clearBlockData({Set<String> preservePrompts = const {}}) {
     cancelBlockListener();
+    for (var index = listData.length - 1; index >= 0; index--) {
+      final item = listData[index];
+      if (item is SegmentModel && !preservePrompts.contains(item.uuid)) {
+        listData.removeAt(index);
+        listKey.currentState?.removeItem(
+          index,
+          (context, animation) => buildItem(item, animation),
+        );
+      }
+    }
+    if (listData.isEmpty) _stopSkipTimer();
     _lastBlockPos = null;
     videoLabel?.value = '';
     _segmentList.clear();
@@ -521,9 +461,7 @@ mixin BlockMixin on GetxController {
   @override
   void onClose() {
     _stopSkipTimer();
-    if (blockConfig.enableBlock) {
-      resetBlock();
-    }
+    resetBlock();
     super.onClose();
   }
 }

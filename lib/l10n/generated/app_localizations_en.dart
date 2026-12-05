@@ -1295,9 +1295,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerCastingNotSupported => 'Casting isn\'t supported';
 
   @override
-  String get playerSubmitSegment => 'Submit segment';
-
-  @override
   String get playerSegmentInfo => 'Segment info';
 
   @override
@@ -1930,31 +1927,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sponsorBlockUpvote => 'Upvote';
-
-  @override
-  String get sponsorBlockDownvote => 'Downvote';
-
-  @override
-  String get sponsorBlockChangeCategory => 'Change category';
-
-  @override
-  String get sponsorBlockVoteSucceeded => 'Vote submitted';
-
-  @override
-  String sponsorBlockVoteFailed(String error) {
-    return 'Couldn\'t vote: $error';
-  }
-
-  @override
-  String get sponsorBlockCategoryChangeSucceeded => 'Category changed';
-
-  @override
-  String sponsorBlockCategoryChangeFailed(String error) {
-    return 'Couldn\'t change category: $error';
-  }
-
-  @override
   String sponsorBlockSegmentRange(String start, String end) {
     return '$start to $end';
   }
@@ -2033,27 +2005,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoInteractive => 'Interactive video';
-
-  @override
-  String get videoSponsorBlockSourceSync => 'Sync SponsorBlock video source';
-
-  @override
-  String videoSponsorBlockAlreadyLinked(String videoId) {
-    return 'Linked to YouTube video $videoId';
-  }
-
-  @override
-  String videoSponsorBlockConfirmLink(String videoId) {
-    return 'Link this video to YouTube video $videoId?';
-  }
-
-  @override
-  String get videoSponsorBlockLinkSucceeded => 'Video source linked';
-
-  @override
-  String videoSponsorBlockLinkFailed(String error) {
-    return 'Couldn\'t link video source: $error';
-  }
 
   @override
   String get videoAiSummaryNotSupported =>
@@ -2174,21 +2125,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoSegmentVideoEnd => 'End of video';
-
-  @override
-  String get videoSegmentAdd => 'Add segment';
-
-  @override
-  String get videoSegmentConfirmBeforeSubmit => 'Review before submitting';
-
-  @override
-  String get videoSegmentConfirmSubmit => 'Submit';
-
-  @override
-  String get videoSegmentCategory => 'Category';
-
-  @override
-  String get videoSegmentAction => 'Action';
 
   @override
   String get videoSegmentProgressBar => 'Segment progress bar';
@@ -3674,7 +3610,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCachePath => 'Cache location';
 
   @override
-  String get settingsSponsorBlock => 'SponsorBlock';
+  String get settingsSponsorBlock => 'BiliSmartSkip';
 
   @override
   String get settingsAnimeIntroOutroSkip => 'Anime intro and outro skipping';
@@ -4732,7 +4668,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webDavBackupNotFound => 'No settings backup was found';
 
   @override
-  String get sponsorBlockTitle => 'SponsorBlock';
+  String get sponsorBlockTitle => 'BiliSmartSkip';
 
   @override
   String get sponsorBlockMinimumDuration => 'Minimum segment duration';
@@ -4742,54 +4678,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Ignore segments shorter than this duration';
 
   @override
-  String get sponsorBlockAbout => 'About SponsorBlock';
-
-  @override
-  String get sponsorBlockUserId => 'User ID';
-
-  @override
-  String get sponsorBlockUserIdValidation =>
-      'The User ID must be an alphanumeric string of at least 30 characters';
+  String get sponsorBlockAbout => 'About BiliSmartSkip';
 
   @override
   String get sponsorBlockRandom => 'Random';
 
   @override
   String get sponsorBlockShowSkipToast => 'Show a toast after skipping';
-
-  @override
-  String get sponsorBlockTrackSkips => 'Track skip statistics';
-
-  @override
-  String get sponsorBlockTrackSkipsDescription =>
-      'This reports skipped segments so contributors can see how many people they helped. Votes are also used to keep spam out of the database. A message is sent to the server whenever a segment is skipped. Enabling this improves the accuracy of the statistics.';
-
-  @override
-  String get sponsorBlockYourInformation => 'Your information';
-
-  @override
-  String sponsorBlockUserInformation(
-    Object minutes,
-    Object segments,
-    Object views,
-  ) {
-    return 'You submitted $segments segments\nYour segments have helped viewers $views times\n($minutes minutes saved)';
-  }
-
-  @override
-  String get sponsorBlockServerError => 'Server error';
-
-  @override
-  String get sponsorBlockServerAddress => 'Server address';
-
-  @override
-  String get sponsorBlockServerStatus => 'Server status';
-
-  @override
-  String get sponsorBlockServerNormal => 'Available';
-
-  @override
-  String get sponsorBlockServerUnavailable => 'Unavailable';
 
   @override
   String sponsorBlockColorPickerTitle(Object category) {
@@ -8195,16 +8090,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a nonnegative integer';
 
   @override
-  String get settingsShowReplyThreadButton => 'Show threaded reply button';
+  String get settingsIntroDownloadButton =>
+      'Show download button on video introduction';
 
   @override
   String get settingsIntroWatchLaterButton =>
       'Show watch later button on video introduction';
 
   @override
+  String get settingsShowReplyThreadButton => 'Show threaded reply button';
+
+  @override
   String get settingsShowReplyLoadProgress => 'Show reply loading progress bar';
 
   @override
-  String get settingsIntroDownloadButton =>
-      'Show download button on video introduction';
+  String get smartSkipDescription =>
+      'Detects ads on your device using chapters, descriptions, subtitles and danmaku. Manual confirmation is the default. Automatic skipping requires strong evidence, and detection may miss or misidentify segments.';
+
+  @override
+  String get downloadUpdateSkipSegments => 'Detect ad segments again';
+
+  @override
+  String get downloadUpdateSkipAndVolume =>
+      'Update skip segments and volume normalization';
 }

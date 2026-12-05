@@ -7,6 +7,12 @@ abstract final class SettingsBackup {
   static const int defaultThemeColorIndex = 0;
   static const String exPiliPlusSection = 'ExPiliplus';
   static const _legacyReplyUsernameFilterKey = 'replyUsernameFilter';
+  static const _retiredSponsorBlockKeys = [
+    'blockSettings',
+    'blockServer',
+    'blockUserID',
+    'blockTrack',
+  ];
 
   static const _exPiliPlusSettingKeys = {
     SettingBoxKey.appLanguage,
@@ -26,6 +32,7 @@ abstract final class SettingsBackup {
   static Map<String, dynamic> prepareForExport(Map<dynamic, dynamic> source) {
     final result = _stringKeyed(source)
       ..remove(_legacyReplyUsernameFilterKey)
+      ..removeWhere((key, _) => _retiredSponsorBlockKeys.contains(key))
       ..putIfAbsent(
         SettingBoxKey.appLanguage,
         () => AppLanguage.simplifiedChinese.storageValue,
@@ -79,7 +86,9 @@ abstract final class SettingsBackup {
     Map<dynamic, dynamic> source, {
     Map<dynamic, dynamic>? exPiliPlus,
   }) {
-    final result = _stringKeyed(source)..remove(_legacyReplyUsernameFilterKey);
+    final result = _stringKeyed(source)
+      ..remove(_legacyReplyUsernameFilterKey)
+      ..removeWhere((key, _) => _retiredSponsorBlockKeys.contains(key));
     if (exPiliPlus != null) {
       final exPiliPlusSetting = _stringKeyed(exPiliPlus);
       for (final key in _exPiliPlusSettingKeys) {

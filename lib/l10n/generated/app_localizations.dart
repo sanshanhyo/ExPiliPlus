@@ -2331,12 +2331,6 @@ abstract class AppLocalizations {
   /// **'不支持投屏'**
   String get playerCastingNotSupported;
 
-  /// No description provided for @playerSubmitSegment.
-  ///
-  /// In zh, this message translates to:
-  /// **'提交片段'**
-  String get playerSubmitSegment;
-
   /// No description provided for @playerSegmentInfo.
   ///
   /// In zh, this message translates to:
@@ -3447,48 +3441,6 @@ abstract class AppLocalizations {
   /// **'{segment}片段跳过失败'**
   String sponsorBlockSkipFailed(String segment);
 
-  /// No description provided for @sponsorBlockUpvote.
-  ///
-  /// In zh, this message translates to:
-  /// **'赞成票'**
-  String get sponsorBlockUpvote;
-
-  /// No description provided for @sponsorBlockDownvote.
-  ///
-  /// In zh, this message translates to:
-  /// **'反对票'**
-  String get sponsorBlockDownvote;
-
-  /// No description provided for @sponsorBlockChangeCategory.
-  ///
-  /// In zh, this message translates to:
-  /// **'更改类别'**
-  String get sponsorBlockChangeCategory;
-
-  /// No description provided for @sponsorBlockVoteSucceeded.
-  ///
-  /// In zh, this message translates to:
-  /// **'投票成功'**
-  String get sponsorBlockVoteSucceeded;
-
-  /// No description provided for @sponsorBlockVoteFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'投票失败：{error}'**
-  String sponsorBlockVoteFailed(String error);
-
-  /// No description provided for @sponsorBlockCategoryChangeSucceeded.
-  ///
-  /// In zh, this message translates to:
-  /// **'类别更改成功'**
-  String get sponsorBlockCategoryChangeSucceeded;
-
-  /// No description provided for @sponsorBlockCategoryChangeFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'类别更改失败：{error}'**
-  String sponsorBlockCategoryChangeFailed(String error);
-
   /// No description provided for @sponsorBlockSegmentRange.
   ///
   /// In zh, this message translates to:
@@ -3638,36 +3590,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'互动视频'**
   String get videoInteractive;
-
-  /// No description provided for @videoSponsorBlockSourceSync.
-  ///
-  /// In zh, this message translates to:
-  /// **'同步 SponsorBlock 视频来源'**
-  String get videoSponsorBlockSourceSync;
-
-  /// No description provided for @videoSponsorBlockAlreadyLinked.
-  ///
-  /// In zh, this message translates to:
-  /// **'已关联 YouTube 视频 {videoId}'**
-  String videoSponsorBlockAlreadyLinked(String videoId);
-
-  /// No description provided for @videoSponsorBlockConfirmLink.
-  ///
-  /// In zh, this message translates to:
-  /// **'确认将本视频关联到 YouTube 视频 {videoId}？'**
-  String videoSponsorBlockConfirmLink(String videoId);
-
-  /// No description provided for @videoSponsorBlockLinkSucceeded.
-  ///
-  /// In zh, this message translates to:
-  /// **'来源关联成功'**
-  String get videoSponsorBlockLinkSucceeded;
-
-  /// No description provided for @videoSponsorBlockLinkFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'来源关联失败：{error}'**
-  String videoSponsorBlockLinkFailed(String error);
 
   /// No description provided for @videoAiSummaryNotSupported.
   ///
@@ -3866,36 +3788,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'视频结尾'**
   String get videoSegmentVideoEnd;
-
-  /// No description provided for @videoSegmentAdd.
-  ///
-  /// In zh, this message translates to:
-  /// **'添加片段'**
-  String get videoSegmentAdd;
-
-  /// No description provided for @videoSegmentConfirmBeforeSubmit.
-  ///
-  /// In zh, this message translates to:
-  /// **'确认无误后再提交'**
-  String get videoSegmentConfirmBeforeSubmit;
-
-  /// No description provided for @videoSegmentConfirmSubmit.
-  ///
-  /// In zh, this message translates to:
-  /// **'确定提交'**
-  String get videoSegmentConfirmSubmit;
-
-  /// No description provided for @videoSegmentCategory.
-  ///
-  /// In zh, this message translates to:
-  /// **'分类'**
-  String get videoSegmentCategory;
-
-  /// No description provided for @videoSegmentAction.
-  ///
-  /// In zh, this message translates to:
-  /// **'行为类别'**
-  String get videoSegmentAction;
 
   /// No description provided for @videoSegmentProgressBar.
   ///
@@ -6366,7 +6258,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSponsorBlock.
   ///
   /// In zh, this message translates to:
-  /// **'空降助手'**
+  /// **'BiliSmartSkip'**
   String get settingsSponsorBlock;
 
   /// No description provided for @settingsAnimeIntroOutroSkip.
@@ -8226,7 +8118,7 @@ abstract class AppLocalizations {
   /// No description provided for @sponsorBlockTitle.
   ///
   /// In zh, this message translates to:
-  /// **'空降助手'**
+  /// **'BiliSmartSkip'**
   String get sponsorBlockTitle;
 
   /// No description provided for @sponsorBlockMinimumDuration.
@@ -8244,20 +8136,8 @@ abstract class AppLocalizations {
   /// No description provided for @sponsorBlockAbout.
   ///
   /// In zh, this message translates to:
-  /// **'关于空降助手'**
+  /// **'关于 BiliSmartSkip'**
   String get sponsorBlockAbout;
-
-  /// No description provided for @sponsorBlockUserId.
-  ///
-  /// In zh, this message translates to:
-  /// **'用户 ID'**
-  String get sponsorBlockUserId;
-
-  /// No description provided for @sponsorBlockUserIdValidation.
-  ///
-  /// In zh, this message translates to:
-  /// **'用户 ID 要求至少为 30 个字符长度的纯字母数字字符串'**
-  String get sponsorBlockUserIdValidation;
 
   /// No description provided for @sponsorBlockRandom.
   ///
@@ -8270,64 +8150,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'显示跳过提示'**
   String get sponsorBlockShowSkipToast;
-
-  /// No description provided for @sponsorBlockTrackSkips.
-  ///
-  /// In zh, this message translates to:
-  /// **'跳过次数统计跟踪'**
-  String get sponsorBlockTrackSkips;
-
-  /// No description provided for @sponsorBlockTrackSkipsDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'此功能会报告您跳过的片段，让提交者知道帮助了多少人；点赞结果也会用于避免垃圾信息污染数据库。每次跳过片段时都会向服务器发送消息，开启后可让统计更准确。'**
-  String get sponsorBlockTrackSkipsDescription;
-
-  /// No description provided for @sponsorBlockYourInformation.
-  ///
-  /// In zh, this message translates to:
-  /// **'您的信息'**
-  String get sponsorBlockYourInformation;
-
-  /// No description provided for @sponsorBlockUserInformation.
-  ///
-  /// In zh, this message translates to:
-  /// **'您提交了 {segments} 个片段\n您的片段已帮助观众 {views} 次\n（节省 {minutes} 分钟）'**
-  String sponsorBlockUserInformation(
-    Object minutes,
-    Object segments,
-    Object views,
-  );
-
-  /// No description provided for @sponsorBlockServerError.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务器错误'**
-  String get sponsorBlockServerError;
-
-  /// No description provided for @sponsorBlockServerAddress.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务器地址'**
-  String get sponsorBlockServerAddress;
-
-  /// No description provided for @sponsorBlockServerStatus.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务器状态'**
-  String get sponsorBlockServerStatus;
-
-  /// No description provided for @sponsorBlockServerNormal.
-  ///
-  /// In zh, this message translates to:
-  /// **'正常'**
-  String get sponsorBlockServerNormal;
-
-  /// No description provided for @sponsorBlockServerUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'错误'**
-  String get sponsorBlockServerUnavailable;
 
   /// No description provided for @sponsorBlockColorPickerTitle.
   ///
@@ -14291,11 +14113,11 @@ abstract class AppLocalizations {
   /// **'请输入非负整数'**
   String get settingsReplyUidLengthLimitInvalid;
 
-  /// No description provided for @settingsShowReplyThreadButton.
+  /// No description provided for @settingsIntroDownloadButton.
   ///
   /// In zh, this message translates to:
-  /// **'显示线程化展示按钮'**
-  String get settingsShowReplyThreadButton;
+  /// **'简介页显示下载按钮'**
+  String get settingsIntroDownloadButton;
 
   /// No description provided for @settingsIntroWatchLaterButton.
   ///
@@ -14303,17 +14125,35 @@ abstract class AppLocalizations {
   /// **'简介页显示稍后再看按钮'**
   String get settingsIntroWatchLaterButton;
 
+  /// No description provided for @settingsShowReplyThreadButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示线程化展示按钮'**
+  String get settingsShowReplyThreadButton;
+
   /// No description provided for @settingsShowReplyLoadProgress.
   ///
   /// In zh, this message translates to:
   /// **'显示评论加载进度条'**
   String get settingsShowReplyLoadProgress;
 
-  /// No description provided for @settingsIntroDownloadButton.
+  /// No description provided for @smartSkipDescription.
   ///
   /// In zh, this message translates to:
-  /// **'简介页显示下载按钮'**
-  String get settingsIntroDownloadButton;
+  /// **'在设备上结合视频章节、简介、字幕与弹幕识别广告，默认手动确认。自动跳过仅适用于证据充分的区间，识别结果可能遗漏或误判。'**
+  String get smartSkipDescription;
+
+  /// No description provided for @downloadUpdateSkipSegments.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新识别广告片段'**
+  String get downloadUpdateSkipSegments;
+
+  /// No description provided for @downloadUpdateSkipAndVolume.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新跳过片段、音量均衡'**
+  String get downloadUpdateSkipAndVolume;
 }
 
 class _AppLocalizationsDelegate

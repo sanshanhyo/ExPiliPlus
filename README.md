@@ -40,6 +40,7 @@
 - [x] 随机播放
 - [x] 自动点赞
 - [x] 多语言界面（简体中文、繁體中文、English）
+- [x] BiliSmartSkip 本地智能跳过，结合章节、简介、字幕与弹幕识别广告，默认手动确认
 - [x] 基于 Bilibili 跨平台观看记录的数据统计
 
 ## To-Do
@@ -69,6 +70,7 @@ ExPiliPlus 的实现离不开以下优秀的开源项目与社区资源：
 - [Pilipala](https://github.com/guozhigq/pilipala)
 - [PiliPalaX](https://github.com/orz12/PiliPalaX)
 - [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)
+- [BiliSmartSkip](https://github.com/wzy403/BiliSmartSkip)，本地多来源识别的设计参考，使用 Dart 独立实现
 
 也感谢所有直接或间接参与上述项目的开发者与贡献者。
 

@@ -35,6 +35,11 @@ class SegmentModel implements Comparable<SegmentModel> {
       skipType = Pref.pgcSkipType;
     }
 
+    if (!model.autoEligible &&
+        (skipType == SkipType.alwaysSkip || skipType == SkipType.skipOnce)) {
+      skipType = SkipType.skipManually;
+    }
+
     return SegmentModel(
       uuid: model.uuid,
       segmentType: segmentType,

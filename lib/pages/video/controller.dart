@@ -5,7 +5,6 @@ import 'dart:math' show min;
 import 'dart:ui';
 
 import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/pair.dart';
 import 'package:ex_piliplus/common/widgets/progress_bar/segment_progress_bar.dart';
 import 'package:ex_piliplus/grpc/bilibili/app/listener/v1.pbenum.dart'
     show PlaylistSource;
@@ -16,10 +15,7 @@ import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/user.dart';
 import 'package:ex_piliplus/http/video.dart';
 import 'package:ex_piliplus/models/common/account_type.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/action_type.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/post_segment_model.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_model.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 import 'package:ex_piliplus/models/common/video/base_quality.dart';
 import 'package:ex_piliplus/models/common/video/source_type.dart';
 import 'package:ex_piliplus/models/common/video/video_decode_type.dart';
@@ -43,7 +39,6 @@ import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
 import 'package:ex_piliplus/pages/video/medialist/view.dart';
 import 'package:ex_piliplus/pages/video/note/view.dart';
-import 'package:ex_piliplus/pages/video/post_panel/view.dart';
 import 'package:ex_piliplus/pages/video/send_danmaku/view.dart';
 import 'package:ex_piliplus/pages/video/widgets/header_control.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
@@ -51,6 +46,9 @@ import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/heart_beat_type.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
 import 'package:ex_piliplus/services/download/download_service.dart';
+import 'package:ex_piliplus/services/smart_skip/detector.dart';
+import 'package:ex_piliplus/services/smart_skip/download_detector.dart';
+import 'package:ex_piliplus/services/smart_skip/service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/connectivity_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -343,13 +341,33 @@ class VideoDetailController extends GetxController
     }
   }
 
-  void _initLocalSkipIfNeeded() {
-    if (plPlayerController.enableBlock) {
-      resetBlock();
-      if (entry.segments case final list? when list.isNotEmpty) {
-        handleSBData(list);
-      }
+  int _localSkipRequest = 0;
+
+  Future<void> _initLocalSkipIfNeeded() async {
+    final request = ++_localSkipRequest;
+    resetBlock();
+    final localEntry = entry;
+    final ugc = localEntry.pageData != null;
+    if (ugc
+        ? !plPlayerController.enableSponsorBlock
+        : !plPlayerController.enablePgcSkip) {
+      return;
     }
+    final cached = localEntry.segments;
+    final localSegments = cached
+        ?.where((item) => item.source == 'biliSmartSkip')
+        .toList();
+    final list = ugc
+        ? (localSegments != null && localSegments.isNotEmpty
+              ? localSegments
+              : await SmartSkipDownloadDetector.detect(localEntry))
+        : cached;
+    if (isClosed ||
+        request != _localSkipRequest ||
+        !identical(entry, localEntry)) {
+      return;
+    }
+    if (list != null && list.isNotEmpty) handleSBData(list);
   }
 
   void initFileSource(BiliDownloadEntryInfo entry) {
@@ -890,9 +908,7 @@ class VideoDetailController extends GetxController
 
   @pragma('vm:prefer-inline')
   Future<void> _queryVideoUrl(bool fromReset, bool autoFullScreenFlag) async {
-    if (plPlayerController.enableSponsorBlock && isBlock && !fromReset) {
-      querySponsorBlock(bvid: bvid, cid: cid.value);
-    }
+    if (!fromReset && plPlayerController.enableBlock) resetBlock();
     if (PlatformUtils.isMobile || Platform.isLinux) {
       final isWiFi = await ConnectivityUtils.isWiFi;
       if (plPlayerController.cacheVideoQa == null) {
@@ -1036,44 +1052,6 @@ class VideoDetailController extends GetxController
     }
   }
 
-  late final List<PostSegmentModel> postList = <PostSegmentModel>[];
-  void onBlock(BuildContext context) {
-    if (postList.isEmpty) {
-      postList.add(
-        PostSegmentModel(
-          segment: Pair(
-            first: 0,
-            second: plPlayerController.positionInMilliseconds / 1000,
-          ),
-          category: SegmentType.sponsor,
-          actionType: ActionType.skip,
-        ),
-      );
-    }
-    if (plPlayerController.isFullScreen.value || showVideoSheet) {
-      final child = PostPanel(
-        enableSlide: false,
-        videoDetailController: this,
-        plPlayerController: plPlayerController,
-      );
-      PageUtils.showVideoBottomSheet(
-        context,
-        child: plPlayerController.darkVideoPage
-            ? Theme(data: ThemeUtils.darkTheme, child: child)
-            : child,
-      );
-    } else {
-      childKey.currentState?.showBottomSheet(
-        backgroundColor: Colors.transparent,
-        constraints: const BoxConstraints(),
-        (context) => PostPanel(
-          videoDetailController: this,
-          plPlayerController: plPlayerController,
-        ),
-      );
-    }
-  }
-
   late final showVP = true.obs;
   late final viewPointList = <ViewPointSegment>[].obs;
 
@@ -1118,19 +1096,43 @@ class VideoDetailController extends GetxController
       return;
     }
 
+    if (index > subtitles.length) return;
+    final requestedCid = cid.value;
+    final requestedBvid = bvid;
+    final rawSub = subtitles[index - 1];
+    bool isCurrent() =>
+        !isClosed &&
+        cid.value == requestedCid &&
+        bvid == requestedBvid &&
+        index <= subtitles.length &&
+        identical(subtitles[index - 1], rawSub);
     var subtitle = vttSubtitles[index - 1];
     if (subtitle == null) {
-      final rawSub = subtitles[index - 1];
       if (rawSub is LocalSubtitle) {
         subtitle = await loadFileSubtitle(
           path: rawSub.path,
           fileName: PathUtils.subtitleExt,
         );
       } else {
-        final result = await VideoHttp.getSubtitles(
-          subtitles[index - 1].subtitleUrl!,
-        );
-        if (!isClosed && result != null) {
+        List<SmartSkipCue> cues;
+        try {
+          cues = await SmartSkipService.subtitleCues(rawSub);
+        } catch (error) {
+          if (kDebugMode) debugPrint('subtitle unavailable: $error');
+          return;
+        }
+        if (!isCurrent()) return;
+        final result = cues.isEmpty
+            ? null
+            : await compute<List, String>(SubtitleUtils.json2Vtt, [
+                for (final cue in cues)
+                  {
+                    'from': cue.startMs / 1000,
+                    'to': (cue.endMs ?? cue.startMs) / 1000,
+                    'content': cue.text,
+                  },
+              ]);
+        if (isCurrent() && result != null) {
           subtitle = (isData: true, id: result);
           vttSubtitles[index - 1] = subtitle;
         } else {
@@ -1138,7 +1140,7 @@ class VideoDetailController extends GetxController
         }
       }
     }
-    if (subtitle == null) return;
+    if (subtitle == null || !isCurrent()) return;
     await _setSub(index, subtitle);
   }
 
@@ -1186,18 +1188,34 @@ class VideoDetailController extends GetxController
   late bool continuePlayingPart = Pref.continuePlayingPart;
 
   Future<void> _queryPlayInfo() async {
+    final requestedBvid = bvid;
+    final requestedCid = cid.value;
+    bool isCurrent() =>
+        !isClosed && bvid == requestedBvid && cid.value == requestedCid;
+    var smartSkipChapters = <SmartSkipCue>[];
+    List<Subtitle> smartSkipSubtitles = const [];
     vttSubtitles.clear();
     vttSubtitlesIndex.value = 0;
     if (plPlayerController.showViewPoints) {
       viewPointList.clear();
     }
     final res = await VideoHttp.playInfo(
-      bvid: bvid,
-      cid: cid.value,
+      bvid: requestedBvid,
+      cid: requestedCid,
       seasonId: seasonId,
       epId: epId,
     );
+    if (!isCurrent()) return;
     if (res case Success(:final response)) {
+      smartSkipChapters = [
+        for (final point in response.viewPoints ?? [])
+          if (point.type == 2 && point.from != null && point.content != null)
+            SmartSkipCue(
+              startMs: point.from! * 1000,
+              endMs: point.to == null ? null : point.to! * 1000,
+              text: point.content!,
+            ),
+      ];
       // interactive video
       if (isUgc && graphVersion == null) {
         try {
@@ -1237,12 +1255,15 @@ class VideoDetailController extends GetxController
       }
 
       if (response.subtitle?.subtitles case final sub? when (sub.isNotEmpty)) {
+        smartSkipSubtitles = sub;
         _setSubtitle(sub);
       } else if (!Accounts.main.isLogin) {
-        final res = await DmGrpc.dmView(aid, cid.value);
+        final res = await DmGrpc.dmView(aid, requestedCid);
+        if (!isCurrent()) return;
         if (res case Success(:final response)) {
           if (DmGrpc.dmViewToSubtitle(response) case final sub?
               when (sub.isNotEmpty)) {
+            smartSkipSubtitles = sub;
             _setSubtitle(sub);
           }
         } else {
@@ -1250,9 +1271,29 @@ class VideoDetailController extends GetxController
         }
       }
     }
+    if (isCurrent() && isUgc && plPlayerController.enableSponsorBlock) {
+      var description = '';
+      try {
+        description = ugcIntroCtr.videoDetail.value.desc ?? '';
+      } catch (_) {}
+      unawaited(
+        querySmartSkip(
+          aid: aid,
+          bvid: requestedBvid,
+          cid: requestedCid,
+          durationMs: data.timeLength ?? 0,
+          description: description,
+          chapters: smartSkipChapters,
+          subtitles: smartSkipSubtitles,
+          metadataLoaded: true,
+        ),
+      );
+    }
   }
 
   Future<void> _setSubtitle(List<Subtitle> sub) async {
+    final requestedCid = cid.value;
+    final requestedBvid = bvid;
     subtitles.value = sub;
     final idx = switch (Pref.subtitlePreferenceV2) {
       .off => 0,
@@ -1265,6 +1306,7 @@ class VideoDetailController extends GetxController
             ? 1
             : 0,
     };
+    if (isClosed || cid.value != requestedCid || bvid != requestedBvid) return;
     await setSubtitle(idx);
   }
 
@@ -1305,6 +1347,7 @@ class VideoDetailController extends GetxController
 
   @override
   void onClose() {
+    _localSkipRequest++;
     cid.close();
     if (isFileSource) {
       cacheLocalProgress();
@@ -1322,6 +1365,7 @@ class VideoDetailController extends GetxController
   }
 
   void onReset({bool isStein = false}) {
+    _localSkipRequest++;
     if (isFileSource) {
       cacheLocalProgress();
     }

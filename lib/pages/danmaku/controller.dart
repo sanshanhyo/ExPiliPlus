@@ -2,7 +2,7 @@ import 'dart:collection';
 import 'dart:io' show File;
 
 import 'package:ex_piliplus/grpc/bilibili/community/service/dm/v1.pb.dart';
-import 'package:ex_piliplus/grpc/dm.dart';
+import 'package:ex_piliplus/services/smart_skip/service.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
@@ -43,7 +43,7 @@ class PlDanmakuController {
       return;
     }
     _requestedSeg.add(segmentIndex);
-    final res = await DmGrpc.dmSegMobile(
+    final res = await SmartSkipService.danmakuSegment(
       cid: _cid,
       segmentIndex: segmentIndex + 1,
     );

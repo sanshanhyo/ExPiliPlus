@@ -17,7 +17,6 @@ import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
 
 import 'package:get/route_manager.dart';
 
@@ -32,6 +31,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
   int totalBytes;
   int downloadedBytes;
   final String title;
+  final String description;
   String? typeTag;
   final String cover;
   int? videoQuality;
@@ -200,6 +200,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
     required this.totalBytes,
     required this.downloadedBytes,
     required this.title,
+    this.description = '',
     this.typeTag,
     required this.cover,
     this.videoQuality,
@@ -239,6 +240,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
     totalBytes: json['total_bytes'] as int,
     downloadedBytes: json['downloaded_bytes'] as int,
     title: json['title'] as String,
+    description: json['description'] as String? ?? '',
     typeTag: json['type_tag'] as String?,
     cover: json['cover'] as String,
     videoQuality: json['video_quality'] as int?,
@@ -269,7 +271,12 @@ class BiliDownloadEntryInfo with MultiSelectData {
     ep: json['ep'] != null
         ? EpInfo.fromJson(json['ep'] as Map<String, dynamic>)
         : null,
-    segments: SegmentItemModel.fromCache(json['segments']),
+    segments: SegmentItemModel.fromCache(json['segments'])
+        ?.where(
+          (segment) =>
+              json['page_data'] == null || segment.source == 'biliSmartSkip',
+        )
+        .toList(),
     seasonInfo: json['season_info'] != null
         ? SeasonInfo.fromJson(json['season_info'] as Map<String, dynamic>)
         : null,
@@ -285,6 +292,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
     'total_bytes': totalBytes,
     'downloaded_bytes': downloadedBytes,
     'title': title,
+    'description': description,
     'type_tag': ?typeTag,
     'cover': cover,
     'video_quality': ?videoQuality,

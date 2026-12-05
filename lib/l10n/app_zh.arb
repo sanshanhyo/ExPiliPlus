@@ -748,7 +748,6 @@
   },
   "playerCast": "投屏",
   "playerCastingNotSupported": "不支持投屏",
-  "playerSubmitSegment": "提交片段",
   "playerSegmentInfo": "分段信息",
   "playerTurnOffDanmaku": "关闭弹幕",
   "playerTurnOnDanmaku": "打开弹幕",
@@ -1102,27 +1101,6 @@
       }
     }
   },
-  "sponsorBlockUpvote": "赞成票",
-  "sponsorBlockDownvote": "反对票",
-  "sponsorBlockChangeCategory": "更改类别",
-  "sponsorBlockVoteSucceeded": "投票成功",
-  "sponsorBlockVoteFailed": "投票失败：{error}",
-  "@sponsorBlockVoteFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "sponsorBlockCategoryChangeSucceeded": "类别更改成功",
-  "sponsorBlockCategoryChangeFailed": "类别更改失败：{error}",
-  "@sponsorBlockCategoryChangeFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "sponsorBlockSegmentRange": "{start} 至 {end}",
   "@sponsorBlockSegmentRange": {
     "placeholders": {
@@ -1165,32 +1143,6 @@
   "videoCoin": "投币",
   "videoSupporterOnly": "充电专属",
   "videoInteractive": "互动视频",
-  "videoSponsorBlockSourceSync": "同步 SponsorBlock 视频来源",
-  "videoSponsorBlockAlreadyLinked": "已关联 YouTube 视频 {videoId}",
-  "@videoSponsorBlockAlreadyLinked": {
-    "placeholders": {
-      "videoId": {
-        "type": "String"
-      }
-    }
-  },
-  "videoSponsorBlockConfirmLink": "确认将本视频关联到 YouTube 视频 {videoId}？",
-  "@videoSponsorBlockConfirmLink": {
-    "placeholders": {
-      "videoId": {
-        "type": "String"
-      }
-    }
-  },
-  "videoSponsorBlockLinkSucceeded": "来源关联成功",
-  "videoSponsorBlockLinkFailed": "来源关联失败：{error}",
-  "@videoSponsorBlockLinkFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "videoAiSummaryNotSupported": "当前视频暂不支持 AI 总结",
   "videoAiSummary": "AI 总结",
   "videoBgmPrefix": "BGM：{content}",
@@ -1293,11 +1245,6 @@
   "videoSegmentSetCurrent": "设为当前",
   "videoSegmentVideoStart": "视频开头",
   "videoSegmentVideoEnd": "视频结尾",
-  "videoSegmentAdd": "添加片段",
-  "videoSegmentConfirmBeforeSubmit": "确认无误后再提交",
-  "videoSegmentConfirmSubmit": "确定提交",
-  "videoSegmentCategory": "分类",
-  "videoSegmentAction": "行为类别",
   "videoSegmentProgressBar": "分段进度条",
   "videoResumeAtPart": "上次看到第 {part}P，点击跳转",
   "@videoResumeAtPart": {
@@ -2273,7 +2220,7 @@
   "settingsBarCollapseSynchronized": "同步",
   "settingsMinimizeOnExit": "退出时最小化",
   "settingsCachePath": "缓存路径",
-  "settingsSponsorBlock": "空降助手",
+  "settingsSponsorBlock": "BiliSmartSkip",
   "settingsAnimeIntroOutroSkip": "番剧片头／片尾跳过类型",
   "settingsCheckUnreadFeed": "检查未读动态",
   "settingsCheckUnreadFeedDescription": "点击设置检查周期（分钟）",
@@ -2712,23 +2659,12 @@
   "webDavRestoreFailed": "恢复失败：{error}",
   "webDavCheckConfiguration": "请检查配置：{error}",
   "webDavBackupNotFound": "未找到备份文件",
-  "sponsorBlockTitle": "空降助手",
+  "sponsorBlockTitle": "BiliSmartSkip",
   "sponsorBlockMinimumDuration": "最短片段时长",
   "sponsorBlockMinimumDurationDescription": "忽略短于此时长的片段",
-  "sponsorBlockAbout": "关于空降助手",
-  "sponsorBlockUserId": "用户 ID",
-  "sponsorBlockUserIdValidation": "用户 ID 要求至少为 30 个字符长度的纯字母数字字符串",
+  "sponsorBlockAbout": "关于 BiliSmartSkip",
   "sponsorBlockRandom": "随机",
   "sponsorBlockShowSkipToast": "显示跳过提示",
-  "sponsorBlockTrackSkips": "跳过次数统计跟踪",
-  "sponsorBlockTrackSkipsDescription": "此功能会报告您跳过的片段，让提交者知道帮助了多少人；点赞结果也会用于避免垃圾信息污染数据库。每次跳过片段时都会向服务器发送消息，开启后可让统计更准确。",
-  "sponsorBlockYourInformation": "您的信息",
-  "sponsorBlockUserInformation": "您提交了 {segments} 个片段\n您的片段已帮助观众 {views} 次\n（节省 {minutes} 分钟）",
-  "sponsorBlockServerError": "服务器错误",
-  "sponsorBlockServerAddress": "服务器地址",
-  "sponsorBlockServerStatus": "服务器状态",
-  "sponsorBlockServerNormal": "正常",
-  "sponsorBlockServerUnavailable": "错误",
   "sponsorBlockColorPickerTitle": "{category}的颜色",
   "sponsorBlockDescriptionSponsor": "付费推广、赞助和直接广告，不包含无偿提及。",
   "sponsorBlockDescriptionSelfPromotion": "无偿或自我推广，包括商品、捐赠或合作者信息。",
@@ -4290,8 +4226,11 @@
       }
     }
   },
-  "settingsShowReplyThreadButton": "显示线程化展示按钮",
+  "settingsIntroDownloadButton": "简介页显示下载按钮",
   "settingsIntroWatchLaterButton": "简介页显示稍后再看按钮",
+  "settingsShowReplyThreadButton": "显示线程化展示按钮",
   "settingsShowReplyLoadProgress": "显示评论加载进度条",
-  "settingsIntroDownloadButton": "简介页显示下载按钮"
+  "smartSkipDescription": "在设备上结合视频章节、简介、字幕与弹幕识别广告，默认手动确认。自动跳过仅适用于证据充分的区间，识别结果可能遗漏或误判。",
+  "downloadUpdateSkipSegments": "重新识别广告片段",
+  "downloadUpdateSkipAndVolume": "更新跳过片段、音量均衡"
 }

@@ -7,7 +7,7 @@ import 'package:ex_piliplus/http/download.dart';
 import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/video/base_quality.dart';
-import 'package:ex_piliplus/http/sponsor_block.dart';
+import 'package:ex_piliplus/services/smart_skip/download_detector.dart';
 import 'package:ex_piliplus/http/video.dart';
 import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
 import 'package:ex_piliplus/models_new/download/bili_download_media_file_info.dart';
@@ -171,6 +171,7 @@ class DownloadService extends GetxService {
       totalBytes: 0,
       downloadedBytes: 0,
       title: videoDetail?.title ?? videoArc!.title!,
+      description: videoDetail?.desc ?? '',
       typeTag: videoQuality.code.toString(),
       cover: (videoDetail?.pic ?? videoArc!.cover!).http2https,
       preferedVideoQuality: videoQuality.code,
@@ -411,18 +412,15 @@ class DownloadService extends GetxService {
   }
 
   Future<bool> updateUgcSegments(BiliDownloadEntryInfo entry) async {
-    final res = await SponsorBlock.getSkipSegments(
-      bvid: entry.bvid,
-      cid: entry.pageData!.cid,
-    );
-    if (res case Success(:final response)) {
-      if (response.isNotEmpty) {
-        entry.segments = response;
-        await _updateBiliDownloadEntryJson(entry);
-      }
+    try {
+      entry.segments = await SmartSkipDownloadDetector.detect(entry);
+      await _updateBiliDownloadEntryJson(entry);
+      flagNotifier.refresh();
       return true;
+    } catch (error, stackTrace) {
+      if (kDebugMode) debugPrint('$error\n$stackTrace');
+      return false;
     }
-    return false;
   }
 
   Future<bool> updatePgcSegmentsAndVolume(BiliDownloadEntryInfo entry) async {
@@ -498,7 +496,9 @@ class DownloadService extends GetxService {
               .map((e) => e.toLocal(entry.entryDirPath))
               .toList();
           needsUpdate = true;
-          Future.wait(subtitles.map((sub) => _downloadSubtitle(entry, sub)));
+          await Future.wait(
+            subtitles.map((sub) => _downloadSubtitle(entry, sub)),
+          );
         }
 
         if (needsUpdate) {
@@ -523,7 +523,7 @@ class DownloadService extends GetxService {
       if (bytes == null) return;
       final file = File(sub.toPath(entry.entryDirPath));
       if (!file.existsSync()) await file.create(recursive: true);
-      file.writeAsBytes(bytes);
+      await file.writeAsBytes(bytes);
     } catch (e, s) {
       if (kDebugMode) debugPrint('$e\n\n$s');
     }
@@ -611,11 +611,6 @@ class DownloadService extends GetxService {
         return;
       }
 
-      // ugc segments
-      if (entry.pageData != null && Pref.enableSponsorBlock) {
-        updateUgcSegments(entry);
-      }
-
       _updateCurStatus(DownloadStatus.getPlayUrl);
 
       final noSegmentBefore = entry.segments == null;
@@ -645,11 +640,15 @@ class DownloadService extends GetxService {
       await Future.wait([
         mediaJsonFile.writeAsString(jsonEncode(mediaFileInfo.toJson())),
         _downloadCover(entry: entry),
-        if (cachePlayInfo) updatePlayInfo(entry),
+        if (cachePlayInfo || Pref.enableSponsorBlock) updatePlayInfo(entry),
       ]);
 
       if (curDownload.value?.cid != entry.cid) {
         return;
+      }
+
+      if (entry.pageData != null && Pref.enableSponsorBlock) {
+        unawaited(updateUgcSegments(entry));
       }
 
       switch (mediaFileInfo) {

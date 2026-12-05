@@ -216,13 +216,10 @@ abstract final class SettingBoxKey {
       webdavDirectory = 'webdavDirectory';
 
   static const String enableSponsorBlock = 'enableSponsorBlock',
-      blockSettings = 'blockSettings',
+      smartSkipSettings = 'smartSkipSettings',
       blockLimit = 'blockLimit',
       blockColor = 'blockColor',
-      blockUserID = 'blockUserID',
-      blockToast = 'blockToast',
-      blockServer = 'blockServer',
-      blockTrack = 'blockTrack';
+      blockToast = 'blockToast';
 
   static const String enableShowDanmaku = 'enableShowDanmaku',
       enableShowLiveDanmaku = 'enableShowLiveDanmaku',

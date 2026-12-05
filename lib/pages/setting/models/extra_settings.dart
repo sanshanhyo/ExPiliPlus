@@ -87,7 +87,7 @@ List<SettingsModel> extraSettings(BuildContext context) {
       switchModel: SwitchModel.split(
         defaultVal: false,
         setKey: SettingBoxKey.enableSponsorBlock,
-        onTap: (context) => Get.toNamed('/sponsorBlock'),
+        onTap: (context) => Get.toNamed('/smartSkip'),
       ),
     ),
     PopupModel<SkipType>(

@@ -2699,21 +2699,6 @@ class HeaderControlState extends State<HeaderControl>
                     ),
                   ),
                 ],
-                if (plPlayerController.enableSponsorBlock)
-                  SizedBox(
-                    width: btnWidth,
-                    height: btnHeight,
-                    child: IconButton(
-                      tooltip: l10n.playerSubmitSegment,
-                      style: btnStyle,
-                      onPressed: () => videoDetailCtr.onBlock(context),
-                      icon: const Icon(
-                        CustomIcons.shield_play_arrow,
-                        size: 20,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
                 Obx(
                   () => videoDetailCtr.segmentProgressList.isNotEmpty
                       ? SizedBox(

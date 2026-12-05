@@ -25,8 +25,6 @@ import 'package:ex_piliplus/models/video/play/url.dart'
     show Volume;
 import 'package:ex_piliplus/pages/dynamics_repost/view.dart';
 import 'package:ex_piliplus/pages/main_reply/view.dart';
-import 'package:ex_piliplus/pages/setting/models/play_settings.dart'
-    show kMaxVolume;
 import 'package:ex_piliplus/pages/sponsor_block/block_mixin.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/triple_mixin.dart';
@@ -73,7 +71,7 @@ class AudioController extends GetxController
   Int64? extraId;
   late final PlaylistSource from;
   @override
-  late final bool isUgc = itemType == 1;
+  bool get isUgc => itemType == 1;
 
   final audioItem = Rxn<DetailItem>();
 
@@ -186,7 +184,6 @@ class AudioController extends GetxController
     final String? audioUrl = args['audioUrl'];
     final hasAudioUrl = audioUrl != null;
     if (hasAudioUrl) {
-      _querySponsorBlock();
       _onOpenMedia(
         audioUrl,
         ua: BrowserUa.pc,
@@ -309,24 +306,42 @@ class AudioController extends GetxController
     }
   }
 
-  @pragma('vm:notify-debugger-on-exception')
-  void _querySponsorBlock() {
-    if (isUgc && enableSponsorBlock) {
-      try {
-        final bvid = IdUtils.av2bv(oid.toInt());
-        final cid = subId.first.toInt();
-        querySponsorBlock(bvid: bvid, cid: cid);
-      } catch (_) {}
-    }
+  String? _smartSkipMedia;
+  bool _audioReadyForSmartSkip = false;
+  int _audioRequest = 0;
+
+  void _querySmartSkip(Duration mediaDuration) {
+    if (!isUgc || !enableSponsorBlock || mediaDuration <= Duration.zero) return;
+    final cid = subId.firstOrNull?.toInt();
+    if (cid == null) return;
+    final key = '$oid:$cid';
+    if (_smartSkipMedia == key) return;
+    _smartSkipMedia = key;
+    var description = '';
+    final item = audioItem.value;
+    if (item != null && item.item.oid == oid) description = item.arc.desc;
+    unawaited(
+      querySmartSkip(
+        aid: oid.toInt(),
+        bvid: IdUtils.av2bv(oid.toInt()),
+        cid: cid,
+        durationMs: mediaDuration.inMilliseconds,
+        description: description,
+      ),
+    );
   }
 
   Future<bool> _queryPlayUrl() async {
-    _querySponsorBlock();
+    final request = ++_audioRequest;
+    _audioReadyForSmartSkip = false;
+    _smartSkipMedia = null;
+    resetBlock();
     final res = await AudioGrpc.audioPlayUrl(
       itemType: itemType,
       oid: oid,
       subId: subId,
     );
+    if (isClosed || request != _audioRequest) return false;
     if (res case Success(:final response)) {
       _onPlay(response);
       return true;
@@ -380,8 +395,17 @@ class AudioController extends GetxController
     String? referer,
     http_model.Volume? volume,
   }) async {
+    final requestedOid = oid;
+    final requestedCid = subId.firstOrNull;
     await _initPlayerIfNeeded();
-    if (player == null) return;
+    if (isClosed ||
+        player == null ||
+        oid != requestedOid ||
+        subId.firstOrNull != requestedCid) {
+      return;
+    }
+    _audioReadyForSmartSkip = false;
+    _smartSkipMedia = null;
     player!.setMediaHeader(
       userAgent: ua,
       // mpv cannot clear referer option
@@ -391,6 +415,11 @@ class AudioController extends GetxController
       Media(url, start: _start, extras: audioFilterExtras(volume)),
       play: false,
     );
+    if (isClosed || oid != requestedOid || subId.firstOrNull != requestedCid) {
+      return;
+    }
+    _audioReadyForSmartSkip = true;
+    _querySmartSkip(player!.state.duration);
     await onPlay();
     _start = null;
   }
@@ -444,6 +473,7 @@ class AudioController extends GetxController
       }),
       stream.duration.listen((duration) {
         this.duration.value = duration.inSeconds;
+        if (_audioReadyForSmartSkip) _querySmartSkip(duration);
       }),
       stream.playing.listen((playing) {
         if (playing) {
@@ -856,6 +886,8 @@ class AudioController extends GetxController
 
   @override
   void onClose() {
+    _audioRequest++;
+    _audioReadyForSmartSkip = false;
     _stopStatusTimer();
     shutdownTimerService
       ..onPause = null

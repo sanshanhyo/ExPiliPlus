@@ -18,9 +18,6 @@ import 'package:ex_piliplus/common/widgets/player_bar.dart';
 import 'package:ex_piliplus/common/widgets/progress_bar/audio_video_progress_bar.dart';
 import 'package:ex_piliplus/common/widgets/progress_bar/segment_progress_bar.dart';
 import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/action_type.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/post_segment_model.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 import 'package:ex_piliplus/models/common/super_resolution_type.dart';
 import 'package:ex_piliplus/models/common/video/base_quality.dart';
 import 'package:ex_piliplus/models/video/play/url.dart';
@@ -32,8 +29,7 @@ import 'package:ex_piliplus/pages/live_room/widgets/bottom_control.dart'
 import 'package:ex_piliplus/pages/video/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
-import 'package:ex_piliplus/pages/video/post_panel/popup_menu_text.dart';
-import 'package:ex_piliplus/pages/video/post_panel/view.dart';
+import 'package:ex_piliplus/plugin/pl_player/widgets/popup_menu_text.dart';
 import 'package:ex_piliplus/pages/video/widgets/header_control.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/bottom_control_type.dart';
@@ -53,6 +49,7 @@ import 'package:ex_piliplus/plugin/pl_player/widgets/gif_converter_base.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/gif_record_dialog.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/mpv_convert_webp.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/play_pause_btn.dart';
+import 'package:ex_piliplus/plugin/pl_player/widgets/video_time_range_editor.dart';
 import 'package:ex_piliplus/utils/android/bindings.g.dart';
 import 'package:ex_piliplus/utils/cache_manager.dart';
 import 'package:ex_piliplus/utils/connectivity_utils.dart';
@@ -2337,11 +2334,6 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final currentPos = ctr.positionInMilliseconds / 1000.0;
     final duration = ctr.durationInMilliseconds / 1000.0;
     final segment = Pair(first: currentPos, second: currentPos);
-    final model = PostSegmentModel(
-      segment: segment,
-      category: SegmentType.sponsor,
-      actionType: ActionType.skip,
-    );
     final isPlay = ctr.playerStatus.isPlaying;
     if (isPlay) ctr.pause();
 
@@ -2356,9 +2348,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               spacing: 12,
               mainAxisSize: MainAxisSize.min,
               children: [
-                PostPanel.segmentWidget(
-                  theme,
-                  item: model,
+                VideoTimeRangeEditor(
+                  range: segment,
                   currentPos: () => currentPos,
                   videoDuration: duration,
                 ),

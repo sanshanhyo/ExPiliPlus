@@ -1273,9 +1273,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playerCastingNotSupported => '不支持投屏';
 
   @override
-  String get playerSubmitSegment => '提交片段';
-
-  @override
   String get playerSegmentInfo => '分段信息';
 
   @override
@@ -1896,31 +1893,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get sponsorBlockUpvote => '赞成票';
-
-  @override
-  String get sponsorBlockDownvote => '反对票';
-
-  @override
-  String get sponsorBlockChangeCategory => '更改类别';
-
-  @override
-  String get sponsorBlockVoteSucceeded => '投票成功';
-
-  @override
-  String sponsorBlockVoteFailed(String error) {
-    return '投票失败：$error';
-  }
-
-  @override
-  String get sponsorBlockCategoryChangeSucceeded => '类别更改成功';
-
-  @override
-  String sponsorBlockCategoryChangeFailed(String error) {
-    return '类别更改失败：$error';
-  }
-
-  @override
   String sponsorBlockSegmentRange(String start, String end) {
     return '$start 至 $end';
   }
@@ -1998,27 +1970,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoInteractive => '互动视频';
-
-  @override
-  String get videoSponsorBlockSourceSync => '同步 SponsorBlock 视频来源';
-
-  @override
-  String videoSponsorBlockAlreadyLinked(String videoId) {
-    return '已关联 YouTube 视频 $videoId';
-  }
-
-  @override
-  String videoSponsorBlockConfirmLink(String videoId) {
-    return '确认将本视频关联到 YouTube 视频 $videoId？';
-  }
-
-  @override
-  String get videoSponsorBlockLinkSucceeded => '来源关联成功';
-
-  @override
-  String videoSponsorBlockLinkFailed(String error) {
-    return '来源关联失败：$error';
-  }
 
   @override
   String get videoAiSummaryNotSupported => '当前视频暂不支持 AI 总结';
@@ -2136,21 +2087,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoSegmentVideoEnd => '视频结尾';
-
-  @override
-  String get videoSegmentAdd => '添加片段';
-
-  @override
-  String get videoSegmentConfirmBeforeSubmit => '确认无误后再提交';
-
-  @override
-  String get videoSegmentConfirmSubmit => '确定提交';
-
-  @override
-  String get videoSegmentCategory => '分类';
-
-  @override
-  String get videoSegmentAction => '行为类别';
 
   @override
   String get videoSegmentProgressBar => '分段进度条';
@@ -3562,7 +3498,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCachePath => '缓存路径';
 
   @override
-  String get settingsSponsorBlock => '空降助手';
+  String get settingsSponsorBlock => 'BiliSmartSkip';
 
   @override
   String get settingsAnimeIntroOutroSkip => '番剧片头／片尾跳过类型';
@@ -4565,7 +4501,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webDavBackupNotFound => '未找到备份文件';
 
   @override
-  String get sponsorBlockTitle => '空降助手';
+  String get sponsorBlockTitle => 'BiliSmartSkip';
 
   @override
   String get sponsorBlockMinimumDuration => '最短片段时长';
@@ -4574,53 +4510,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sponsorBlockMinimumDurationDescription => '忽略短于此时长的片段';
 
   @override
-  String get sponsorBlockAbout => '关于空降助手';
-
-  @override
-  String get sponsorBlockUserId => '用户 ID';
-
-  @override
-  String get sponsorBlockUserIdValidation => '用户 ID 要求至少为 30 个字符长度的纯字母数字字符串';
+  String get sponsorBlockAbout => '关于 BiliSmartSkip';
 
   @override
   String get sponsorBlockRandom => '随机';
 
   @override
   String get sponsorBlockShowSkipToast => '显示跳过提示';
-
-  @override
-  String get sponsorBlockTrackSkips => '跳过次数统计跟踪';
-
-  @override
-  String get sponsorBlockTrackSkipsDescription =>
-      '此功能会报告您跳过的片段，让提交者知道帮助了多少人；点赞结果也会用于避免垃圾信息污染数据库。每次跳过片段时都会向服务器发送消息，开启后可让统计更准确。';
-
-  @override
-  String get sponsorBlockYourInformation => '您的信息';
-
-  @override
-  String sponsorBlockUserInformation(
-    Object minutes,
-    Object segments,
-    Object views,
-  ) {
-    return '您提交了 $segments 个片段\n您的片段已帮助观众 $views 次\n（节省 $minutes 分钟）';
-  }
-
-  @override
-  String get sponsorBlockServerError => '服务器错误';
-
-  @override
-  String get sponsorBlockServerAddress => '服务器地址';
-
-  @override
-  String get sponsorBlockServerStatus => '服务器状态';
-
-  @override
-  String get sponsorBlockServerNormal => '正常';
-
-  @override
-  String get sponsorBlockServerUnavailable => '错误';
 
   @override
   String sponsorBlockColorPickerTitle(Object category) {
@@ -7914,16 +7810,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsReplyUidLengthLimitInvalid => '请输入非负整数';
 
   @override
-  String get settingsShowReplyThreadButton => '显示线程化展示按钮';
+  String get settingsIntroDownloadButton => '简介页显示下载按钮';
 
   @override
   String get settingsIntroWatchLaterButton => '简介页显示稍后再看按钮';
 
   @override
+  String get settingsShowReplyThreadButton => '显示线程化展示按钮';
+
+  @override
   String get settingsShowReplyLoadProgress => '显示评论加载进度条';
 
   @override
-  String get settingsIntroDownloadButton => '简介页显示下载按钮';
+  String get smartSkipDescription =>
+      '在设备上结合视频章节、简介、字幕与弹幕识别广告，默认手动确认。自动跳过仅适用于证据充分的区间，识别结果可能遗漏或误判。';
+
+  @override
+  String get downloadUpdateSkipSegments => '重新识别广告片段';
+
+  @override
+  String get downloadUpdateSkipAndVolume => '更新跳过片段、音量均衡';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -9194,9 +9100,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get playerCastingNotSupported => '不支援投放';
 
   @override
-  String get playerSubmitSegment => '提交片段';
-
-  @override
   String get playerSegmentInfo => '片段資訊';
 
   @override
@@ -9817,31 +9720,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get sponsorBlockUpvote => '贊成票';
-
-  @override
-  String get sponsorBlockDownvote => '反對票';
-
-  @override
-  String get sponsorBlockChangeCategory => '變更類別';
-
-  @override
-  String get sponsorBlockVoteSucceeded => '投票成功';
-
-  @override
-  String sponsorBlockVoteFailed(String error) {
-    return '投票失敗：$error';
-  }
-
-  @override
-  String get sponsorBlockCategoryChangeSucceeded => '類別變更成功';
-
-  @override
-  String sponsorBlockCategoryChangeFailed(String error) {
-    return '類別變更失敗：$error';
-  }
-
-  @override
   String sponsorBlockSegmentRange(String start, String end) {
     return '$start 至 $end';
   }
@@ -9919,27 +9797,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get videoInteractive => '互動影片';
-
-  @override
-  String get videoSponsorBlockSourceSync => '同步 SponsorBlock 影片來源';
-
-  @override
-  String videoSponsorBlockAlreadyLinked(String videoId) {
-    return '已連結 YouTube 影片 $videoId';
-  }
-
-  @override
-  String videoSponsorBlockConfirmLink(String videoId) {
-    return '確定將此影片連結至 YouTube 影片 $videoId？';
-  }
-
-  @override
-  String get videoSponsorBlockLinkSucceeded => '來源連結成功';
-
-  @override
-  String videoSponsorBlockLinkFailed(String error) {
-    return '來源連結失敗：$error';
-  }
 
   @override
   String get videoAiSummaryNotSupported => '目前影片暫不支援 AI 摘要';
@@ -10057,21 +9914,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get videoSegmentVideoEnd => '影片結尾';
-
-  @override
-  String get videoSegmentAdd => '新增片段';
-
-  @override
-  String get videoSegmentConfirmBeforeSubmit => '確認無誤後再提交';
-
-  @override
-  String get videoSegmentConfirmSubmit => '確定提交';
-
-  @override
-  String get videoSegmentCategory => '分類';
-
-  @override
-  String get videoSegmentAction => '動作類別';
 
   @override
   String get videoSegmentProgressBar => '片段進度條';
@@ -11484,7 +11326,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsCachePath => '快取路徑';
 
   @override
-  String get settingsSponsorBlock => '空降助手';
+  String get settingsSponsorBlock => 'BiliSmartSkip';
 
   @override
   String get settingsAnimeIntroOutroSkip => '番劇片頭／片尾跳過類型';
@@ -12487,7 +12329,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get webDavBackupNotFound => '找不到備份檔案';
 
   @override
-  String get sponsorBlockTitle => '空降助手';
+  String get sponsorBlockTitle => 'BiliSmartSkip';
 
   @override
   String get sponsorBlockMinimumDuration => '最短片段時長';
@@ -12496,53 +12338,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sponsorBlockMinimumDurationDescription => '忽略短於此時長的片段';
 
   @override
-  String get sponsorBlockAbout => '關於空降助手';
-
-  @override
-  String get sponsorBlockUserId => '使用者 ID';
-
-  @override
-  String get sponsorBlockUserIdValidation => '使用者 ID 必須是至少 30 個字元的英數字串';
+  String get sponsorBlockAbout => '關於 BiliSmartSkip';
 
   @override
   String get sponsorBlockRandom => '隨機';
 
   @override
   String get sponsorBlockShowSkipToast => '顯示跳過提示';
-
-  @override
-  String get sponsorBlockTrackSkips => '追蹤跳過次數統計';
-
-  @override
-  String get sponsorBlockTrackSkipsDescription =>
-      '此功能會回報您跳過的片段，讓提交者知道幫助了多少人；按讚結果也會用於避免垃圾資訊污染資料庫。每次跳過片段時都會向伺服器傳送訊息，開啟後可讓統計更準確。';
-
-  @override
-  String get sponsorBlockYourInformation => '您的資訊';
-
-  @override
-  String sponsorBlockUserInformation(
-    Object minutes,
-    Object segments,
-    Object views,
-  ) {
-    return '您提交了 $segments 個片段\n您的片段已幫助觀眾 $views 次\n（節省 $minutes 分鐘）';
-  }
-
-  @override
-  String get sponsorBlockServerError => '伺服器錯誤';
-
-  @override
-  String get sponsorBlockServerAddress => '伺服器位址';
-
-  @override
-  String get sponsorBlockServerStatus => '伺服器狀態';
-
-  @override
-  String get sponsorBlockServerNormal => '正常';
-
-  @override
-  String get sponsorBlockServerUnavailable => '錯誤';
 
   @override
   String sponsorBlockColorPickerTitle(Object category) {
@@ -15837,14 +15639,24 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsReplyUidLengthLimitInvalid => '請輸入非負整數';
 
   @override
-  String get settingsShowReplyThreadButton => '顯示討論串按鈕';
+  String get settingsIntroDownloadButton => '簡介頁顯示下載按鈕';
 
   @override
   String get settingsIntroWatchLaterButton => '簡介頁顯示稍後觀看按鈕';
 
   @override
+  String get settingsShowReplyThreadButton => '顯示討論串按鈕';
+
+  @override
   String get settingsShowReplyLoadProgress => '顯示留言載入進度條';
 
   @override
-  String get settingsIntroDownloadButton => '簡介頁顯示下載按鈕';
+  String get smartSkipDescription =>
+      '在裝置上結合影片章節、簡介、字幕與彈幕辨識廣告，預設手動確認。自動跳過僅適用於證據充分的區間，辨識結果可能遺漏或誤判。';
+
+  @override
+  String get downloadUpdateSkipSegments => '重新辨識廣告片段';
+
+  @override
+  String get downloadUpdateSkipAndVolume => '更新跳過片段、音量均衡';
 }

@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart'
     show deviceTouchSlop;
 import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/http/constants.dart';
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
@@ -46,10 +45,7 @@ import 'package:ex_piliplus/utils/login_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:crypto/crypto.dart';
 import 'package:flex_seed_scheme/flex_seed_scheme.dart' show FlexSchemeVariant;
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
@@ -212,22 +208,16 @@ abstract final class Pref {
   );
 
   static List<Pair<SegmentType, SkipType>> get blockSettings {
-    final list = _setting.get(SettingBoxKey.blockSettings) as List?;
-    if (list == null || list.length > SegmentType.values.length) {
-      return SegmentType.values
-          .map((i) => Pair(first: i, second: SkipType.skipOnce))
-          .toList();
-    }
-    return SegmentType.values
-        .map(
-          (item) => Pair<SegmentType, SkipType>(
-            first: item,
-            second: item.index < list.length
-                ? .values[list[item.index]]
-                : .skipOnce,
-          ),
-        )
-        .toList();
+    final stored = _setting.get(SettingBoxKey.smartSkipSettings);
+    final list = stored is List ? stored : const [];
+    return SegmentType.values.map((item) {
+      final value = item.index < list.length ? list[item.index] : null;
+      final skipType =
+          value is int && value >= 0 && value < SkipType.values.length
+          ? SkipType.values[value]
+          : SkipType.skipManually;
+      return Pair(first: item, second: skipType);
+    }).toList();
   }
 
   static List<Color> get blockColor {
@@ -435,27 +425,8 @@ abstract final class Pref {
     defaultValue: PlatformUtils.isMobile ? 20.0 : 40.0,
   );
 
-  static String get blockUserID {
-    String? blockUserID = _setting.get(SettingBoxKey.blockUserID);
-    if (blockUserID == null || blockUserID.isEmpty) {
-      blockUserID = Digest(
-        List.generate(16, (_) => Utils.random.nextInt(256)),
-      ).toString();
-      _setting.put(SettingBoxKey.blockUserID, blockUserID);
-    }
-    return blockUserID;
-  }
-
   static bool get blockToast =>
       _setting.get(SettingBoxKey.blockToast, defaultValue: true);
-
-  static String get blockServer => _setting.get(
-    SettingBoxKey.blockServer,
-    defaultValue: HttpString.sponsorBlockBaseUrl,
-  );
-
-  static bool get blockTrack =>
-      _setting.get(SettingBoxKey.blockTrack, defaultValue: !kDebugMode);
 
   static bool get checkDynamic =>
       _setting.get(SettingBoxKey.checkDynamic, defaultValue: true);

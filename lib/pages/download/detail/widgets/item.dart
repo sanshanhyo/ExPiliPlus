@@ -126,7 +126,7 @@ class DetailItem extends StatelessWidget {
                       Get.back();
                       showSegmentsDetail(context);
                     },
-                    child: const Text('空降片段'),
+                    child: Text(context.l10n.playerSegmentInfo),
                   ),
                 if (entry.isCompleted) ...[
                   if (entry.ep != null)
@@ -134,7 +134,7 @@ class DetailItem extends StatelessWidget {
                       onPressed: () => _onUpdate(
                         () => downloadService.updatePgcSegmentsAndVolume(entry),
                       ),
-                      child: const Text('更新空降、音量均衡'),
+                      child: Text(context.l10n.downloadUpdateSkipAndVolume),
                     )
                   else ...[
                     DialogOption(
@@ -150,7 +150,7 @@ class DetailItem extends StatelessWidget {
                       onPressed: () => _onUpdate(
                         () => downloadService.updateUgcSegments(entry),
                       ),
-                      child: const Text('更新空降片段'),
+                      child: Text(context.l10n.downloadUpdateSkipSegments),
                     ),
                     DialogOption(
                       onPressed: () => _onUpdate(

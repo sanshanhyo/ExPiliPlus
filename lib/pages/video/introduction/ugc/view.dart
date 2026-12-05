@@ -3,7 +3,6 @@ import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/animated_height.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/expandable.dart';
 import 'package:ex_piliplus/common/widgets/gesture/tap_gesture_recognizer.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -13,7 +12,6 @@ import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
 import 'package:ex_piliplus/common/widgets/selection_text.dart';
 import 'package:ex_piliplus/common/widgets/stat/stat.dart';
 import 'package:ex_piliplus/common/widgets/translucent_column.dart';
-import 'package:ex_piliplus/http/sponsor_block.dart';
 import 'package:ex_piliplus/models_new/video/video_ai_conclusion/model_result.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/desc_v2.dart';
@@ -576,11 +574,6 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     caseSensitive: false,
   );
 
-  static final youtubeRegExp = RegExp(
-    r'(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-z0-9_\-]{11})',
-    caseSensitive: false,
-  );
-
   TextSpan buildDesc(List<DescV2> descV2) {
     // type
     // 1 普通文本
@@ -600,68 +593,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                     text: matchStr,
                     style: TextStyle(color: colorScheme.primary),
                     recognizer: NoDeadlineTapGestureRecognizer()
-                      ..onTap = () async {
-                        final l10n = context.l10n;
-                        if (videoDetailCtr
-                            .plPlayerController
-                            .enableSponsorBlock) {
-                          final duration =
-                              videoDetailCtr.data.timeLength ??
-                              videoDetailCtr
-                                  .plPlayerController
-                                  .durationInMilliseconds;
-                          if (duration > 0) {
-                            final ytbId = youtubeRegExp
-                                .firstMatch(matchStr)
-                                ?.group(1);
-                            if (ytbId != null) {
-                              final bvid = videoDetailCtr.bvid;
-                              final cid = videoDetailCtr.cid.value;
-
-                              SmartDialog.showLoading();
-                              final hasPortVideo =
-                                  (await SponsorBlock.getPortVideo(
-                                    bvid: bvid,
-                                    cid: cid,
-                                  )).dataOrNull ==
-                                  ytbId;
-                              SmartDialog.dismiss();
-
-                              if (!mounted) return;
-                              final confirmed = await showConfirmDialog(
-                                context: context,
-                                title: Text(
-                                  l10n.videoSponsorBlockSourceSync,
-                                ),
-                                content: Text(
-                                  hasPortVideo
-                                      ? l10n.videoSponsorBlockAlreadyLinked(
-                                          ytbId,
-                                        )
-                                      : l10n.videoSponsorBlockConfirmLink(
-                                          ytbId,
-                                        ),
-                                ),
-                              );
-                              if (!hasPortVideo && confirmed) {
-                                final res = await SponsorBlock.postPortVideo(
-                                  bvid: bvid,
-                                  cid: cid,
-                                  ytbId: ytbId,
-                                  videoDuration: (duration / 1000).round(),
-                                );
-                                SmartDialog.showToast(
-                                  res.isSuccess
-                                      ? l10n.videoSponsorBlockLinkSucceeded
-                                      : l10n.videoSponsorBlockLinkFailed(
-                                          '$res',
-                                        ),
-                                );
-                                return;
-                              }
-                            }
-                          }
-                        }
+                      ..onTap = () {
                         PageUtils.handleWebview(matchStr);
                       },
                   ),
