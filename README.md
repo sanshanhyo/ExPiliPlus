@@ -69,6 +69,7 @@ ExPiliPlus 的实现离不开以下优秀的开源项目与社区资源：
 - [OjinjinNet](https://github.com/LiJiaHua1024/OjinjinNet)
 
 也感谢所有直接或间接参与上述项目的开发者与贡献者。
+同时感谢@Искра_Iskra进行的测试，发现了许多 BUG 与可行的方案。
 
 ## 免责声明
 
