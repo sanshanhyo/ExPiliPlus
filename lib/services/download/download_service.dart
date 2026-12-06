@@ -18,6 +18,8 @@ import 'package:ex_piliplus/models_new/video/video_detail/episode.dart' as ugc;
 import 'package:ex_piliplus/models_new/video/video_detail/page.dart';
 import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
 import 'package:ex_piliplus/services/download/download_manager.dart';
+import 'package:ex_piliplus/services/smart_skip/download_detector.dart';
+import 'package:ex_piliplus/services/smart_skip/fallback.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/cache_manager.dart';
 import 'package:ex_piliplus/utils/extension/file_ext.dart';
@@ -237,6 +239,7 @@ class DownloadService extends GetxService {
       totalBytes: 0,
       downloadedBytes: 0,
       title: videoDetail?.title ?? videoArc!.title!,
+      description: videoDetail?.desc ?? '',
       typeTag: videoQuality.code.toString(),
       cover: (videoDetail?.pic ?? videoArc!.cover!).http2https,
       preferedVideoQuality: videoQuality.code,
@@ -509,19 +512,27 @@ class DownloadService extends GetxService {
     BiliDownloadEntryInfo entry, {
     bool Function()? isCurrent,
   }) async {
+    if (entry.pageData == null) return false;
+    bool cancelled() => isCurrent != null && !isCurrent();
     final res = await SponsorBlock.getSkipSegments(
       bvid: entry.bvid,
       cid: entry.pageData!.cid,
+      durationMs: entry.totalTimeMilli,
     );
-    if (isCurrent != null && !isCurrent()) return false;
-    if (res case Success(:final response)) {
-      if (response.isNotEmpty) {
-        entry.segments = response;
-        await _updateBiliDownloadEntryJson(entry);
-      }
-      return true;
+    if (cancelled()) return false;
+    final segments = await SmartSkipFallback.resolveDownload(
+      mirror: res,
+      cached: entry.segments ?? const [],
+      detectLocal: () =>
+          SmartSkipDownloadDetector.detectFallback(entry, cancelled: cancelled),
+      cancelled: cancelled,
+    );
+    if (cancelled()) return false;
+    if (res.isSuccess || segments.isNotEmpty) {
+      entry.segments = segments;
+      await _updateBiliDownloadEntryJson(entry);
     }
-    return false;
+    return res.isSuccess || segments.isNotEmpty;
   }
 
   Future<bool> updatePgcSegmentsAndVolume(BiliDownloadEntryInfo entry) async {

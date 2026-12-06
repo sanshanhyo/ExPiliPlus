@@ -1,4 +1,4 @@
-import 'dart:async' show StreamSubscription, Timer;
+import 'dart:async' show StreamSubscription, Timer, unawaited;
 import 'dart:math' as math;
 
 import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
@@ -9,6 +9,8 @@ import 'package:ex_piliplus/models/common/sponsor_block/segment_model.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
 import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
+import 'package:ex_piliplus/services/smart_skip/fallback.dart';
+import 'package:ex_piliplus/services/smart_skip/service.dart';
 import 'package:ex_piliplus/utils/duration_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -55,41 +57,141 @@ mixin BlockMixin on GetxController {
   bool get preInitPlayer;
   int get currPosInMilliseconds;
   bool get isFullScreen => false;
+  bool get blockMediaReady => true;
 
   bool get isUgc;
   bool get isFileSource => false;
   late final isBlock = isUgc || !blockConfig.enablePgcSkip;
 
   int _blockRequestGeneration = 0;
+  int _localScanGeneration = 0;
+  String? _fallbackBvid;
+  int? _fallbackCid;
+  int? _fallbackWindow;
+  SmartSkipSession _fallbackSession = SmartSkipSession();
+  List<SegmentItemModel> _communityMarkers = const [];
+  List<SegmentItemModel> _localSegments = const [];
+  StreamSubscription<Duration>? _fallbackPositionListener;
+
+  Future<List<SegmentItemModel>> detectLocalSponsorSegments({
+    required String bvid,
+    required int cid,
+    required int positionMs,
+    required bool Function() cancelled,
+  }) => SmartSkipService.detectFallback(
+    bvid: bvid,
+    cid: cid,
+    positionMs: positionMs,
+    session: _fallbackSession,
+    cancelled: cancelled,
+  );
+
+  void _listenForFallbackWindows() {
+    if (_fallbackBvid == null || player == null || !blockMediaReady) return;
+    _fallbackPositionListener?.cancel();
+    _fallbackPositionListener = player!.stream.position.listen((position) {
+      final window = position.inMilliseconds ~/ 1800000;
+      if (window == _fallbackWindow) return;
+      _fallbackWindow = window;
+      handleSBData(
+        SmartSkipFallback.merge(_communityMarkers, [
+          for (final item in _localSegments)
+            SegmentItemModel.fromNormalizedJson(item.toJson())
+              ..autoEligible = false,
+        ]),
+        replace: true,
+      );
+      unawaited(_refreshLocalFallback(position.inMilliseconds));
+    });
+  }
+
+  Future<List<SegmentItemModel>> _loadLocalFallback(int positionMs) async {
+    final bvid = _fallbackBvid;
+    final cid = _fallbackCid;
+    if (bvid == null || cid == null) return const [];
+    final generation = _blockRequestGeneration;
+    final scan = ++_localScanGeneration;
+    bool cancelled() =>
+        isClosed ||
+        generation != _blockRequestGeneration ||
+        scan != _localScanGeneration;
+    final local = await detectLocalSponsorSegments(
+      bvid: bvid,
+      cid: cid,
+      positionMs: positionMs,
+      cancelled: cancelled,
+    );
+    if (cancelled()) return const [];
+    _localSegments = local;
+    return local;
+  }
+
+  Future<void> _refreshLocalFallback(int positionMs) async {
+    final generation = _blockRequestGeneration;
+    final scan = _localScanGeneration + 1;
+    try {
+      final local = await _loadLocalFallback(positionMs);
+      if (isClosed ||
+          generation != _blockRequestGeneration ||
+          scan != _localScanGeneration) {
+        return;
+      }
+      handleSBData(
+        SmartSkipFallback.merge(_communityMarkers, local),
+        replace: true,
+      );
+    } catch (error) {
+      if (kDebugMode) debugPrint('local skip fallback unavailable: $error');
+    }
+  }
 
   Future<void> querySponsorBlock({
     required String bvid,
     required int cid,
   }) async {
     resetBlock();
+    if (!isUgc || isFileSource || !blockConfig.enableSponsorBlock) return;
     final generation = _blockRequestGeneration;
-
+    int? localScan;
+    bool cancelled() =>
+        isClosed ||
+        generation != _blockRequestGeneration ||
+        (localScan != null && localScan != _localScanGeneration);
     final result = await SponsorBlock.getSkipSegments(bvid: bvid, cid: cid);
-    if (isClosed || generation != _blockRequestGeneration) return;
-    switch (result) {
-      case Success<List<SegmentItemModel>>(:final response):
-        handleSBData(response);
-      case Error(:final code) when code != 404:
-        if (kDebugMode) {
-          result.toast();
-        }
-      default:
+    if (cancelled()) return;
+    final community = result is Success<List<SegmentItemModel>>
+        ? result.response
+        : const <SegmentItemModel>[];
+    if (SmartSkipFallback.hasAdResult(community)) {
+      handleSBData(community);
+      return;
     }
+    _communityMarkers = community;
+    _fallbackBvid = bvid;
+    _fallbackCid = cid;
+    _fallbackWindow = blockMediaReady ? currPosInMilliseconds ~/ 1800000 : 0;
+    if (community.isNotEmpty) handleSBData(community);
+    _listenForFallbackWindows();
+    final segments = await SmartSkipFallback.resolve(
+      mirror: result,
+      detectLocal: () {
+        localScan = _localScanGeneration + 1;
+        return _loadLocalFallback(blockMediaReady ? currPosInMilliseconds : 0);
+      },
+      cancelled: cancelled,
+    );
+    if (cancelled()) return;
+    handleSBData(segments, replace: true);
+    _listenForFallbackWindows();
   }
 
   Future<void> initSkip() async {
-    if (isClosed) return;
-    if (_segmentList.isNotEmpty) {
-      _blockListener?.cancel();
-      await player?.stream.buffer.first;
-      if (isClosed) return;
-      _blockListener = player?.stream.position.listen(_onPosChanged);
-    }
+    if (isClosed || !blockMediaReady) return;
+    _listenForFallbackWindows();
+    _updateSegmentProgress();
+    if (_segmentList.isEmpty) return;
+    cancelBlockListener();
+    _blockListener = player?.stream.position.listen(_onPosChanged);
   }
 
   void _onPosChanged(Duration position) {
@@ -134,58 +236,82 @@ mixin BlockMixin on GetxController {
     }
   }
 
-  void handleSBData(List<SegmentItemModel> list) {
+  int? get _safeTimeLength {
+    try {
+      return timeLength;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  num? _segmentDurationHint;
+
+  void handleSBData(List<SegmentItemModel> list, {bool replace = false}) {
     if (isClosed) return;
-
-    if (list.isNotEmpty) {
-      try {
-        final duration = list.first.videoDuration ?? timeLength!;
-        // segmentList
-        _segmentList.addAll(
-          list
-              .where(
-                (item) =>
-                    blockConfig.enableList.contains(item.category) &&
-                    item.segment[1] >= item.segment[0],
-              )
-              .map(
-                (item) {
-                  final segmentModel = SegmentModel.fromItemModel(
-                    item,
-                    isBlock ? blockConfig : null,
-                  );
-                  if (segmentModel.segment == const (0, 0)) {
-                    final l10n = Get.context!.l10n;
-                    videoLabel?.value +=
-                        '${videoLabel!.value.isNotEmpty ? '/' : ''}'
-                        '${segmentModel.segmentType.localizedTitle(l10n)}';
-                  }
-
-                  return segmentModel;
-                },
-              ),
-        );
-
-        // _segmentProgressList
-        segmentProgressList.addAll(
-          _segmentList.map((e) {
-            double start = (e.segment.$1 / duration).clamp(0.0, 1.0);
-            double end = (e.segment.$2 / duration).clamp(0.0, 1.0);
-            return Segment(
-              start: start,
-              end: end,
-              color: blockConfig._getColor(e.segmentType),
-            );
-          }),
-        );
-
-        if (_blockListener == null && (autoPlay || preInitPlayer)) {
-          initSkip();
+    final skipped = {
+      for (final item in _segmentList)
+        if (item.hasSkipped) item.uuid,
+    };
+    if (replace) {
+      cancelBlockListener();
+      _lastBlockPos = null;
+      _segmentList.clear();
+      segmentProgressList.clear();
+      videoLabel?.value = '';
+      final currentIds = list.map((item) => item.uuid).toSet();
+      for (var index = listData.length - 1; index >= 0; index--) {
+        final item = listData[index];
+        if (item is SegmentModel && !currentIds.contains(item.uuid)) {
+          listData.removeAt(index);
+          listKey.currentState?.removeItem(
+            index,
+            (context, animation) => buildItem(item, animation),
+          );
         }
-      } catch (e) {
-        if (kDebugMode) debugPrint('failed to parse sponsorblock: $e');
       }
     }
+    for (final item in list) {
+      if (!blockConfig.enableList.contains(item.category) ||
+          item.segment.length != 2 ||
+          item.segment[0] < 0 ||
+          item.segment[1] < item.segment[0]) {
+        continue;
+      }
+      final model = SegmentModel.fromItemModel(
+        item,
+        isBlock ? blockConfig : null,
+      );
+      model.hasSkipped = skipped.contains(model.uuid);
+      _segmentList.add(model);
+      _segmentDurationHint = item.videoDuration ?? _segmentDurationHint;
+      if (model.segment == const (0, 0)) {
+        final label = videoLabel;
+        if (label != null) {
+          final l10n = Get.context!.l10n;
+          label.value +=
+              '${label.value.isNotEmpty ? '/' : ''}${model.segmentType.localizedTitle(l10n)}';
+        }
+      }
+    }
+    _updateSegmentProgress();
+    if (_blockListener == null && (autoPlay || preInitPlayer)) initSkip();
+  }
+
+  void _updateSegmentProgress() {
+    final currentDuration = _safeTimeLength;
+    final duration = currentDuration != null && currentDuration > 0
+        ? currentDuration
+        : _segmentDurationHint ?? 0;
+    if (duration <= 0) return;
+    segmentProgressList.assignAll(
+      _segmentList.map(
+        (item) => Segment(
+          start: (item.segment.$1 / duration).clamp(0.0, 1.0),
+          end: (item.segment.$2 / duration).clamp(0.0, 1.0),
+          color: blockConfig._getColor(item.segmentType),
+        ),
+      ),
+    );
   }
 
   void onAddItem(Object item) {
@@ -239,12 +365,19 @@ mixin BlockMixin on GetxController {
         ),
       );
     }
-    if (isBlock && Pref.blockTrack) {
+    if (isBlock && !item.isLocal && Pref.blockTrack) {
       SponsorBlock.viewedVideoSponsorTime(item.uuid);
     }
   }
 
   Future<void> onSkip(SegmentModel item, {bool isSkip = true}) async {
+    if (!item.canSeek) return;
+    if (!_segmentList.any(
+      (current) => current.uuid == item.uuid && current.segment == item.segment,
+    )) {
+      return;
+    }
+    if (item.isLocal && currPosInMilliseconds >= item.segment.$2) return;
     try {
       await seekTo(Duration(milliseconds: item.segment.$2));
       if (isSkip) {
@@ -398,7 +531,7 @@ mixin BlockMixin on GetxController {
               (item) => ListTile(
                 onTap: () {
                   Get.back();
-                  if (isBlock) {
+                  if (isBlock && !item.isLocal) {
                     _showVoteDialog(item);
                   }
                 },
@@ -441,7 +574,7 @@ mixin BlockMixin on GetxController {
                       item.skipType.localizedLabel(context.l10n),
                       style: const TextStyle(fontSize: 13),
                     ),
-                    if (item.segment.$2 != 0)
+                    if (item.segment.$2 != 0 && item.canSeek)
                       SizedBox(
                         width: 36,
                         height: 36,
@@ -491,6 +624,16 @@ mixin BlockMixin on GetxController {
 
   void resetBlock() {
     _blockRequestGeneration++;
+    _localScanGeneration++;
+    _fallbackPositionListener?.cancel();
+    _fallbackPositionListener = null;
+    _fallbackBvid = null;
+    _fallbackCid = null;
+    _fallbackWindow = null;
+    _communityMarkers = const [];
+    _localSegments = const [];
+    _fallbackSession = SmartSkipSession();
+    _segmentDurationHint = null;
     cancelBlockListener();
     _lastBlockPos = null;
     videoLabel?.value = '';

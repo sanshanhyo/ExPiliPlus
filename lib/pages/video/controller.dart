@@ -344,7 +344,10 @@ class VideoDetailController extends GetxController
   }
 
   void _initLocalSkipIfNeeded() {
-    if (plPlayerController.enableBlock) {
+    final enabled = entry.pageData != null
+        ? plPlayerController.enableSponsorBlock
+        : plPlayerController.enablePgcSkip;
+    if (enabled) {
       resetBlock();
       if (entry.segments case final list? when list.isNotEmpty) {
         handleSBData(list);
@@ -575,6 +578,8 @@ class VideoDetailController extends GetxController
   int? get timeLength => data.timeLength;
   @override
   BlockConfigMixin get blockConfig => plPlayerController;
+  @override
+  bool get blockMediaReady => plPlayerController.cid == cid.value;
   @override
   Player? get player => plPlayerController.videoPlayerController;
   @override

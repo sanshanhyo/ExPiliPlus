@@ -10,11 +10,15 @@ class SegmentModel implements Comparable<SegmentModel> {
     required this.segmentType,
     required this.segment,
     required this.skipType,
+    this.isLocal = false,
+    this.canSeek = true,
   });
   final String uuid;
   final SegmentType segmentType;
   final (int, int) segment;
   final SkipType skipType;
+  final bool isLocal;
+  final bool canSeek;
   bool hasSkipped = false;
 
   factory SegmentModel.fromItemModel(
@@ -35,11 +39,20 @@ class SegmentModel implements Comparable<SegmentModel> {
       skipType = Pref.pgcSkipType;
     }
 
+    if (model.actionType == 'mute') {
+      skipType = SkipType.showOnly;
+    } else if (!model.autoEligible &&
+        (skipType == SkipType.alwaysSkip || skipType == SkipType.skipOnce)) {
+      skipType = SkipType.skipManually;
+    }
+
     return SegmentModel(
       uuid: model.uuid,
       segmentType: segmentType,
       segment: segment,
       skipType: skipType,
+      isLocal: model.isLocal,
+      canSeek: model.actionType != 'mute',
     );
   }
 

@@ -73,7 +73,7 @@ class AudioController extends GetxController
   Int64? extraId;
   late final PlaylistSource from;
   @override
-  late final bool isUgc = itemType == 1;
+  bool get isUgc => itemType == 1;
 
   final audioItem = Rxn<DetailItem>();
 
@@ -311,6 +311,7 @@ class AudioController extends GetxController
 
   @pragma('vm:notify-debugger-on-exception')
   void _querySponsorBlock() {
+    resetBlock();
     if (isUgc && enableSponsorBlock) {
       try {
         final bvid = IdUtils.av2bv(oid.toInt());
@@ -320,13 +321,22 @@ class AudioController extends GetxController
     }
   }
 
+  int _audioRequestGeneration = 0;
+  int? _openedBlockCid;
+
+  @override
+  bool get blockMediaReady => _openedBlockCid == subId.firstOrNull?.toInt();
+
   Future<bool> _queryPlayUrl() async {
+    final generation = ++_audioRequestGeneration;
+    _openedBlockCid = null;
     _querySponsorBlock();
     final res = await AudioGrpc.audioPlayUrl(
       itemType: itemType,
       oid: oid,
       subId: subId,
     );
+    if (isClosed || generation != _audioRequestGeneration) return false;
     if (res case Success(:final response)) {
       _onPlay(response);
       return true;
@@ -380,8 +390,11 @@ class AudioController extends GetxController
     String? referer,
     http_model.Volume? volume,
   }) async {
+    final generation = _audioRequestGeneration;
+    final mediaCid = subId.firstOrNull?.toInt();
     await _initPlayerIfNeeded();
-    if (player == null) return;
+    if (isClosed || generation != _audioRequestGeneration || player == null)
+      return;
     player!.setMediaHeader(
       userAgent: ua,
       // mpv cannot clear referer option
@@ -391,6 +404,9 @@ class AudioController extends GetxController
       Media(url, start: _start, extras: audioFilterExtras(volume)),
       play: false,
     );
+    if (isClosed || generation != _audioRequestGeneration) return;
+    _openedBlockCid = mediaCid;
+    if (enableBlock) initSkip();
     await onPlay();
     _start = null;
   }
@@ -444,6 +460,7 @@ class AudioController extends GetxController
       }),
       stream.duration.listen((duration) {
         this.duration.value = duration.inSeconds;
+        if (enableBlock && duration > Duration.zero) initSkip();
       }),
       stream.playing.listen((playing) {
         if (playing) {
@@ -856,6 +873,8 @@ class AudioController extends GetxController
 
   @override
   void onClose() {
+    _audioRequestGeneration++;
+    _openedBlockCid = null;
     _stopStatusTimer();
     shutdownTimerService
       ..onPause = null

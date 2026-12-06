@@ -2,8 +2,8 @@ import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
-
 class SegmentItemModel {
+  static const smartSkipDetectorVersion = 2;
   String? cid;
   String category;
   String? actionType;
@@ -11,6 +11,14 @@ class SegmentItemModel {
   String uuid;
   num? videoDuration;
   int? votes;
+  bool autoEligible;
+  String? source;
+  int? detectorVersion;
+
+  bool get isLocal => source == 'biliSmartSkip';
+
+  bool get isCurrentSmartSkip =>
+      isLocal && detectorVersion == smartSkipDetectorVersion;
 
   SegmentItemModel({
     this.cid,
@@ -20,7 +28,28 @@ class SegmentItemModel {
     required this.uuid,
     this.videoDuration,
     this.votes,
+    this.autoEligible = true,
+    this.source,
+    this.detectorVersion,
   });
+
+  factory SegmentItemModel.fromSmartSkip({
+    required int cid,
+    required int durationMs,
+    required int startMs,
+    required int endMs,
+    required bool autoEligible,
+  }) => SegmentItemModel(
+    cid: cid.toString(),
+    category: SegmentType.sponsor.name,
+    actionType: 'skip',
+    segment: [startMs, endMs],
+    uuid: 'local:$cid:$startMs:$endMs',
+    videoDuration: durationMs,
+    autoEligible: autoEligible,
+    source: 'biliSmartSkip',
+    detectorVersion: smartSkipDetectorVersion,
+  );
 
   factory SegmentItemModel.fromJson(Map<String, dynamic> json) =>
       SegmentItemModel(
@@ -62,6 +91,9 @@ class SegmentItemModel {
     'UUID': uuid,
     'videoDuration': ?videoDuration,
     'votes': ?votes,
+    'autoEligible': autoEligible,
+    'source': ?source,
+    'detectorVersion': ?detectorVersion,
   };
 
   factory SegmentItemModel.fromNormalizedJson(Map<String, dynamic> json) =>
@@ -73,6 +105,13 @@ class SegmentItemModel {
         uuid: json["UUID"],
         videoDuration: json["videoDuration"],
         votes: json["votes"],
+        autoEligible:
+            json['source'] == 'biliSmartSkip' &&
+                json['detectorVersion'] != smartSkipDetectorVersion
+            ? false
+            : json['autoEligible'] as bool? ?? true,
+        source: json['source'] as String?,
+        detectorVersion: json['detectorVersion'] as int?,
       );
 
   static List<SegmentItemModel>? fromCache(dynamic segments) {

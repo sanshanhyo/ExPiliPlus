@@ -1,0 +1,1654 @@
+{
+  "upstreamCommit": "fc3411c7d990dc9da26ccd552b60a6b1023f1ae5",
+  "upstreamSourceSha256": "8bf58764d2cfae8eb0e18fb0d39d36abddcfbef6ffae6a3517bfaa5b411dd1a8",
+  "cases": [
+    {
+      "name": "empty",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [],
+        "danmaku": []
+      },
+      "expected": []
+    },
+    {
+      "name": "chapter 广告",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [
+          {
+            "from": 70,
+            "to": 130,
+            "content": "广告"
+          }
+        ],
+        "subtitles": [],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 70,
+          "end": 130,
+          "source": "chapters",
+          "matchedKeywords": [
+            "广告"
+          ],
+          "requiresConfirmation": false,
+          "reason": "explicit-ad-label",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "name": "chapter 恰饭环节",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [
+          {
+            "from": 70,
+            "to": 130,
+            "content": "恰饭环节"
+          }
+        ],
+        "subtitles": [],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 70,
+          "end": 130,
+          "source": "chapters",
+          "matchedKeywords": [
+            "恰饭"
+          ],
+          "requiresConfirmation": false,
+          "reason": "explicit-ad-label",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "name": "chapter Sponsored segment: product",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [
+          {
+            "from": 70,
+            "to": 130,
+            "content": "Sponsored segment: product"
+          }
+        ],
+        "subtitles": [],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 70,
+          "end": 130,
+          "source": "chapters",
+          "matchedKeywords": [
+            "sponsored"
+          ],
+          "requiresConfirmation": false,
+          "reason": "explicit-ad-label",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "name": "chapter 广告识别算法",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [
+          {
+            "from": 70,
+            "to": 130,
+            "content": "广告识别算法"
+          }
+        ],
+        "subtitles": [],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 70,
+          "end": 130,
+          "source": "chapters",
+          "matchedKeywords": [
+            "广告"
+          ],
+          "requiresConfirmation": true,
+          "reason": "ambiguous-ad-label",
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "name": "chapter 广告的发展历史",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [
+          {
+            "from": 70,
+            "to": 130,
+            "content": "广告的发展历史"
+          }
+        ],
+        "subtitles": [],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 70,
+          "end": 130,
+          "source": "chapters",
+          "matchedKeywords": [
+            "广告"
+          ],
+          "requiresConfirmation": true,
+          "reason": "ambiguous-ad-label",
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "name": "chapter 无广告",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [
+          {
+            "from": 70,
+            "to": 130,
+            "content": "无广告"
+          }
+        ],
+        "subtitles": [],
+        "danmaku": []
+      },
+      "expected": []
+    },
+    {
+      "name": "chapter Download",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [
+          {
+            "from": 70,
+            "to": 130,
+            "content": "Download"
+          }
+        ],
+        "subtitles": [],
+        "danmaku": []
+      },
+      "expected": []
+    },
+    {
+      "name": "chapter 广告结束，继续测试",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [
+          {
+            "from": 70,
+            "to": 130,
+            "content": "广告结束，继续测试"
+          }
+        ],
+        "subtitles": [],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 70,
+          "end": 130,
+          "source": "chapters",
+          "matchedKeywords": [
+            "广告"
+          ],
+          "requiresConfirmation": true,
+          "reason": "ambiguous-ad-label",
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "name": "description timeline",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "00:00 开场\n01:10 广告\n02:10 继续讲解",
+        "chapters": [],
+        "subtitles": [],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 70,
+          "end": 130,
+          "source": "description",
+          "matchedKeywords": [
+            "广告"
+          ],
+          "requiresConfirmation": false,
+          "reason": "explicit-ad-label",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "name": "multiple labelled chapters",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [
+          {
+            "from": 70,
+            "to": 130,
+            "content": "广告"
+          },
+          {
+            "from": 200,
+            "to": 250,
+            "content": "恰饭"
+          }
+        ],
+        "subtitles": [],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 70,
+          "end": 130,
+          "source": "chapters",
+          "matchedKeywords": [
+            "广告"
+          ],
+          "requiresConfirmation": false,
+          "reason": "explicit-ad-label",
+          "confidence": "high"
+        },
+        {
+          "start": 200,
+          "end": 250,
+          "source": "chapters",
+          "matchedKeywords": [
+            "恰饭"
+          ],
+          "requiresConfirmation": false,
+          "reason": "explicit-ad-label",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "name": "bounded sponsor subtitles",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [
+          {
+            "from": 40,
+            "to": 43,
+            "content": "本视频由测试赞助商赞助播出"
+          },
+          {
+            "from": 43,
+            "to": 48,
+            "content": "这款产品采用一种不同的设计"
+          },
+          {
+            "from": 48,
+            "to": 63,
+            "content": "下面解释内部工作原理和各个部件的连接方式"
+          },
+          {
+            "from": 63,
+            "to": 68,
+            "content": "整个过程包括三个步骤"
+          },
+          {
+            "from": 68,
+            "to": 73,
+            "content": "现在可以免费试用全部功能"
+          },
+          {
+            "from": 73,
+            "to": 78,
+            "content": "点击评论区链接领取优惠券"
+          },
+          {
+            "from": 80,
+            "to": 84,
+            "content": "现在回到视频"
+          }
+        ],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 40,
+          "end": 78,
+          "source": "segment-detector",
+          "sources": [
+            "subtitles"
+          ],
+          "contentType": "ad",
+          "skipDecision": "skip",
+          "requiresConfirmation": false,
+          "autoEligible": true,
+          "confidence": "high",
+          "boundaryConfidence": "high",
+          "reason": "complete-sponsor-break",
+          "matchedKeywords": [
+            "本视频由测试赞助商",
+            "本视频由测试赞助商赞助",
+            "这款",
+            "免费试用",
+            "功能",
+            "点击评论区链接",
+            "优惠券",
+            "优惠",
+            "评论区链接领取优惠"
+          ],
+          "boundaryEvidence": {
+            "sources": [],
+            "start": {
+              "kind": "sponsor-statement",
+              "time": 40
+            },
+            "end": {
+              "kind": "explicit-return",
+              "time": 78,
+              "returnLine": {
+                "from": 80,
+                "to": 84,
+                "roles": [
+                  "return"
+                ],
+                "matchedKeywords": [
+                  "现在回到视频"
+                ]
+              }
+            },
+            "alternativeEnds": []
+          },
+          "observedEvidence": [
+            {
+              "from": 40,
+              "to": 43,
+              "roles": [
+                "sponsor"
+              ],
+              "matchedKeywords": [
+                "本视频由测试赞助商",
+                "本视频由测试赞助商赞助"
+              ]
+            },
+            {
+              "from": 68,
+              "to": 73,
+              "roles": [
+                "offer",
+                "product"
+              ],
+              "matchedKeywords": [
+                "免费试用",
+                "功能"
+              ]
+            },
+            {
+              "from": 73,
+              "to": 78,
+              "roles": [
+                "cta",
+                "offer",
+                "pitch",
+                "route"
+              ],
+              "matchedKeywords": [
+                "点击评论区链接",
+                "优惠券",
+                "优惠",
+                "评论区链接领取优惠"
+              ]
+            }
+          ],
+          "observedLineCount": 6,
+          "reviewReasons": [],
+          "earlyAdEvidence": true
+        }
+      ]
+    },
+    {
+      "name": "two bounded sponsor breaks",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [
+          {
+            "from": 40,
+            "to": 43,
+            "content": "本视频由测试赞助商赞助播出"
+          },
+          {
+            "from": 43,
+            "to": 48,
+            "content": "这款产品采用一种不同的设计"
+          },
+          {
+            "from": 48,
+            "to": 63,
+            "content": "下面解释内部工作原理和各个部件的连接方式"
+          },
+          {
+            "from": 63,
+            "to": 68,
+            "content": "整个过程包括三个步骤"
+          },
+          {
+            "from": 68,
+            "to": 73,
+            "content": "现在可以免费试用全部功能"
+          },
+          {
+            "from": 73,
+            "to": 78,
+            "content": "点击评论区链接领取优惠券"
+          },
+          {
+            "from": 80,
+            "to": 84,
+            "content": "现在回到视频"
+          },
+          {
+            "from": 88,
+            "to": 120,
+            "content": "普通的天文知识解释"
+          },
+          {
+            "from": 150,
+            "to": 153,
+            "content": "本视频由测试赞助商赞助播出"
+          },
+          {
+            "from": 153,
+            "to": 158,
+            "content": "这款产品采用一种不同的设计"
+          },
+          {
+            "from": 158,
+            "to": 173,
+            "content": "下面解释内部工作原理和各个部件的连接方式"
+          },
+          {
+            "from": 173,
+            "to": 178,
+            "content": "整个过程包括三个步骤"
+          },
+          {
+            "from": 178,
+            "to": 183,
+            "content": "现在可以免费试用全部功能"
+          },
+          {
+            "from": 183,
+            "to": 188,
+            "content": "点击评论区链接领取优惠券"
+          },
+          {
+            "from": 190,
+            "to": 194,
+            "content": "现在回到视频"
+          }
+        ],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 40,
+          "end": 78,
+          "source": "segment-detector",
+          "sources": [
+            "subtitles"
+          ],
+          "contentType": "ad",
+          "skipDecision": "skip",
+          "requiresConfirmation": false,
+          "autoEligible": true,
+          "confidence": "high",
+          "boundaryConfidence": "high",
+          "reason": "complete-sponsor-break",
+          "matchedKeywords": [
+            "本视频由测试赞助商",
+            "本视频由测试赞助商赞助",
+            "这款",
+            "免费试用",
+            "功能",
+            "点击评论区链接",
+            "优惠券",
+            "优惠",
+            "评论区链接领取优惠"
+          ],
+          "boundaryEvidence": {
+            "sources": [],
+            "start": {
+              "kind": "sponsor-statement",
+              "time": 40
+            },
+            "end": {
+              "kind": "explicit-return",
+              "time": 78,
+              "returnLine": {
+                "from": 80,
+                "to": 84,
+                "roles": [
+                  "return"
+                ],
+                "matchedKeywords": [
+                  "现在回到视频"
+                ]
+              }
+            },
+            "alternativeEnds": []
+          },
+          "observedEvidence": [
+            {
+              "from": 40,
+              "to": 43,
+              "roles": [
+                "sponsor"
+              ],
+              "matchedKeywords": [
+                "本视频由测试赞助商",
+                "本视频由测试赞助商赞助"
+              ]
+            },
+            {
+              "from": 68,
+              "to": 73,
+              "roles": [
+                "offer",
+                "product"
+              ],
+              "matchedKeywords": [
+                "免费试用",
+                "功能"
+              ]
+            },
+            {
+              "from": 73,
+              "to": 78,
+              "roles": [
+                "cta",
+                "offer",
+                "pitch",
+                "route"
+              ],
+              "matchedKeywords": [
+                "点击评论区链接",
+                "优惠券",
+                "优惠",
+                "评论区链接领取优惠"
+              ]
+            }
+          ],
+          "observedLineCount": 6,
+          "reviewReasons": [],
+          "earlyAdEvidence": true
+        },
+        {
+          "start": 150,
+          "end": 188,
+          "source": "segment-detector",
+          "sources": [
+            "subtitles"
+          ],
+          "contentType": "ad",
+          "skipDecision": "skip",
+          "requiresConfirmation": false,
+          "autoEligible": true,
+          "confidence": "high",
+          "boundaryConfidence": "high",
+          "reason": "complete-sponsor-break",
+          "matchedKeywords": [
+            "本视频由测试赞助商",
+            "本视频由测试赞助商赞助",
+            "这款",
+            "免费试用",
+            "功能",
+            "点击评论区链接",
+            "优惠券",
+            "优惠",
+            "评论区链接领取优惠"
+          ],
+          "boundaryEvidence": {
+            "sources": [],
+            "start": {
+              "kind": "sponsor-statement",
+              "time": 150
+            },
+            "end": {
+              "kind": "explicit-return",
+              "time": 188,
+              "returnLine": {
+                "from": 190,
+                "to": 194,
+                "roles": [
+                  "return"
+                ],
+                "matchedKeywords": [
+                  "现在回到视频"
+                ]
+              }
+            },
+            "alternativeEnds": []
+          },
+          "observedEvidence": [
+            {
+              "from": 150,
+              "to": 153,
+              "roles": [
+                "sponsor"
+              ],
+              "matchedKeywords": [
+                "本视频由测试赞助商",
+                "本视频由测试赞助商赞助"
+              ]
+            },
+            {
+              "from": 178,
+              "to": 183,
+              "roles": [
+                "offer",
+                "product"
+              ],
+              "matchedKeywords": [
+                "免费试用",
+                "功能"
+              ]
+            },
+            {
+              "from": 183,
+              "to": 188,
+              "roles": [
+                "cta",
+                "offer",
+                "pitch",
+                "route"
+              ],
+              "matchedKeywords": [
+                "点击评论区链接",
+                "优惠券",
+                "优惠",
+                "评论区链接领取优惠"
+              ]
+            }
+          ],
+          "observedLineCount": 6,
+          "reviewReasons": [],
+          "earlyAdEvidence": false
+        }
+      ]
+    },
+    {
+      "name": "title changes interpretation",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "新产品开箱试吃",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [
+          {
+            "from": 40,
+            "to": 43,
+            "content": "本视频由测试赞助商赞助播出"
+          },
+          {
+            "from": 43,
+            "to": 48,
+            "content": "这款产品采用一种不同的设计"
+          },
+          {
+            "from": 48,
+            "to": 63,
+            "content": "下面解释内部工作原理和各个部件的连接方式"
+          },
+          {
+            "from": 63,
+            "to": 68,
+            "content": "整个过程包括三个步骤"
+          },
+          {
+            "from": 68,
+            "to": 73,
+            "content": "现在可以免费试用全部功能"
+          },
+          {
+            "from": 73,
+            "to": 78,
+            "content": "点击评论区链接领取优惠券"
+          }
+        ],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 40,
+          "end": 78,
+          "source": "subtitles",
+          "requiresConfirmation": true,
+          "confidence": "low",
+          "reason": "commercial-subtitle-block",
+          "matchedKeywords": [
+            "本视频由测试赞助商赞助",
+            "由测试赞助商赞助",
+            "评论区链接领取优惠券",
+            "优惠券",
+            "评论区链接"
+          ],
+          "support": 8,
+          "decisiveCount": 3,
+          "strongCount": 2,
+          "boundaryEvidence": {
+            "start": {
+              "kind": "first-pitch-line",
+              "time": 40
+            },
+            "end": {
+              "kind": "last-pitch-line",
+              "time": 78
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "wrapped sponsorship",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [
+          {
+            "from": 37,
+            "to": 40,
+            "content": "刚才讲的是星球"
+          },
+          {
+            "from": 40,
+            "to": 41,
+            "content": "本视频由某商家"
+          },
+          {
+            "from": 41,
+            "to": 43,
+            "content": "赞助播出"
+          },
+          {
+            "from": 43,
+            "to": 48,
+            "content": "这款产品采用一种不同的设计"
+          },
+          {
+            "from": 48,
+            "to": 63,
+            "content": "下面解释内部工作原理和各个部件的连接方式"
+          },
+          {
+            "from": 63,
+            "to": 68,
+            "content": "整个过程包括三个步骤"
+          },
+          {
+            "from": 68,
+            "to": 73,
+            "content": "现在可以免费试用全部功能"
+          },
+          {
+            "from": 73,
+            "to": 78,
+            "content": "点击评论区链接领取优惠券"
+          },
+          {
+            "from": 80,
+            "to": 84,
+            "content": "现在回到视频"
+          }
+        ],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 40,
+          "end": 78,
+          "source": "segment-detector",
+          "sources": [
+            "subtitles"
+          ],
+          "contentType": "ad",
+          "skipDecision": "skip",
+          "requiresConfirmation": false,
+          "autoEligible": true,
+          "confidence": "high",
+          "boundaryConfidence": "high",
+          "reason": "complete-sponsor-break",
+          "matchedKeywords": [
+            "本视频由某商家赞助",
+            "这款",
+            "免费试用",
+            "功能",
+            "点击评论区链接",
+            "优惠券",
+            "优惠",
+            "评论区链接领取优惠"
+          ],
+          "boundaryEvidence": {
+            "sources": [],
+            "start": {
+              "kind": "sponsor-statement",
+              "time": 40
+            },
+            "end": {
+              "kind": "explicit-return",
+              "time": 78,
+              "returnLine": {
+                "from": 80,
+                "to": 84,
+                "roles": [
+                  "return"
+                ],
+                "matchedKeywords": [
+                  "现在回到视频"
+                ]
+              }
+            },
+            "alternativeEnds": []
+          },
+          "observedEvidence": [
+            {
+              "from": 40,
+              "to": 43,
+              "roles": [
+                "sponsor"
+              ],
+              "matchedKeywords": [
+                "本视频由某商家赞助"
+              ]
+            },
+            {
+              "from": 68,
+              "to": 73,
+              "roles": [
+                "offer",
+                "product"
+              ],
+              "matchedKeywords": [
+                "免费试用",
+                "功能"
+              ]
+            },
+            {
+              "from": 73,
+              "to": 78,
+              "roles": [
+                "cta",
+                "offer",
+                "pitch",
+                "route"
+              ],
+              "matchedKeywords": [
+                "点击评论区链接",
+                "优惠券",
+                "优惠",
+                "评论区链接领取优惠"
+              ]
+            }
+          ],
+          "observedLineCount": 7,
+          "reviewReasons": [],
+          "earlyAdEvidence": true
+        }
+      ]
+    },
+    {
+      "name": "negative sponsorship",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [
+          {
+            "from": 39,
+            "to": 40,
+            "content": "没有"
+          },
+          {
+            "from": 40,
+            "to": 43,
+            "content": "本视频由商家赞助"
+          },
+          {
+            "from": 43,
+            "to": 48,
+            "content": "这款产品采用一种不同的设计"
+          },
+          {
+            "from": 48,
+            "to": 63,
+            "content": "下面解释内部工作原理和各个部件的连接方式"
+          },
+          {
+            "from": 63,
+            "to": 68,
+            "content": "整个过程包括三个步骤"
+          },
+          {
+            "from": 68,
+            "to": 73,
+            "content": "现在可以免费试用全部功能"
+          },
+          {
+            "from": 73,
+            "to": 78,
+            "content": "点击评论区链接领取优惠券"
+          },
+          {
+            "from": 80,
+            "to": 84,
+            "content": "现在回到视频"
+          }
+        ],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 40,
+          "end": 78,
+          "source": "subtitles",
+          "requiresConfirmation": true,
+          "confidence": "low",
+          "reason": "commercial-subtitle-block",
+          "matchedKeywords": [
+            "本视频由商家赞助",
+            "由商家赞助",
+            "评论区链接领取优惠券",
+            "优惠券",
+            "评论区链接"
+          ],
+          "support": 8,
+          "decisiveCount": 3,
+          "strongCount": 2,
+          "boundaryEvidence": {
+            "start": {
+              "kind": "first-pitch-line",
+              "time": 40
+            },
+            "end": {
+              "kind": "last-pitch-line",
+              "time": 78
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "plain teaching",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [
+          {
+            "from": 40,
+            "to": 45,
+            "content": "免费搜索教程，推荐给大家"
+          },
+          {
+            "from": 45,
+            "to": 50,
+            "content": "点击链接查看免费教程"
+          },
+          {
+            "from": 50,
+            "to": 55,
+            "content": "现在回到视频"
+          }
+        ],
+        "danmaku": []
+      },
+      "expected": []
+    },
+    {
+      "name": "danmaku 跳过广告 2:00",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [],
+        "danmaku": [
+          {
+            "time": 74,
+            "textContent": "跳过广告 2:00"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "start": 74,
+          "end": 120,
+          "source": "danmaku-time",
+          "requiresConfirmation": false,
+          "confidence": "high",
+          "reason": "explicit-danmaku-skip",
+          "matchedKeywords": [
+            "跳过",
+            "广告"
+          ],
+          "support": 3,
+          "referenceCount": 1,
+          "explicitCount": 1,
+          "arrivalCount": 0,
+          "adReactionCount": 1,
+          "earlyAdEvidence": false,
+          "boundaryEvidence": {
+            "start": {
+              "kind": "time-instruction",
+              "time": 74,
+              "commentTime": 74
+            },
+            "end": {
+              "kind": "danmaku-destination",
+              "time": 120
+            },
+            "timeReferences": [
+              {
+                "time": 74,
+                "text": "跳过广告 2:00"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "danmaku 空降120",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [],
+        "danmaku": [
+          {
+            "time": 74,
+            "textContent": "空降120"
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "danmaku 120工程",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [],
+        "danmaku": [
+          {
+            "time": 74,
+            "textContent": "120工程"
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "danmaku 我是三分零五郎",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [],
+        "danmaku": [
+          {
+            "time": 74,
+            "textContent": "我是三分零五郎"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "start": 74,
+          "end": 185,
+          "source": "danmaku-time",
+          "requiresConfirmation": true,
+          "confidence": "low",
+          "reason": "explicit-danmaku-skip",
+          "matchedKeywords": [
+            "我是三分零五郎"
+          ],
+          "support": 2,
+          "referenceCount": 1,
+          "explicitCount": 1,
+          "arrivalCount": 0,
+          "adReactionCount": 0,
+          "earlyAdEvidence": false,
+          "boundaryEvidence": {
+            "start": {
+              "kind": "time-instruction",
+              "time": 74,
+              "commentTime": 74
+            },
+            "end": {
+              "kind": "danmaku-destination",
+              "time": 185
+            },
+            "timeReferences": [
+              {
+                "time": 74,
+                "text": "我是三分零五郎"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "danmaku 不要空降1:20",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [],
+        "danmaku": [
+          {
+            "time": 74,
+            "textContent": "不要空降1:20"
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "danmaku 他说1:20是开始",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [],
+        "danmaku": [
+          {
+            "time": 74,
+            "textContent": "他说1:20是开始"
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "danmaku ░120工程是辆好车░",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [],
+        "danmaku": [
+          {
+            "time": 74,
+            "textContent": "░120工程是辆好车░"
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "corroborated short instruction",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [],
+        "danmaku": [
+          {
+            "time": 137.001,
+            "textContent": "跳伞02：36"
+          },
+          {
+            "time": 157,
+            "textContent": "感谢跳伞指路"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "start": 137.001,
+          "end": 156,
+          "source": "danmaku-time",
+          "requiresConfirmation": false,
+          "confidence": "high",
+          "reason": "explicit-danmaku-skip",
+          "matchedKeywords": [
+            "跳伞"
+          ],
+          "support": 3,
+          "referenceCount": 1,
+          "explicitCount": 1,
+          "arrivalCount": 1,
+          "adReactionCount": 0,
+          "earlyAdEvidence": false,
+          "boundaryEvidence": {
+            "start": {
+              "kind": "time-instruction",
+              "time": 137.001,
+              "commentTime": 137.001
+            },
+            "end": {
+              "kind": "danmaku-destination",
+              "time": 156
+            },
+            "timeReferences": [
+              {
+                "time": 137.001,
+                "text": "跳伞02：36"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "conflicting destinations",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [
+          {
+            "from": 40,
+            "to": 43,
+            "content": "本视频由测试赞助商赞助播出"
+          },
+          {
+            "from": 43,
+            "to": 48,
+            "content": "这款产品采用一种不同的设计"
+          },
+          {
+            "from": 48,
+            "to": 63,
+            "content": "下面解释内部工作原理和各个部件的连接方式"
+          },
+          {
+            "from": 63,
+            "to": 68,
+            "content": "整个过程包括三个步骤"
+          },
+          {
+            "from": 68,
+            "to": 73,
+            "content": "现在可以免费试用全部功能"
+          },
+          {
+            "from": 73,
+            "to": 78,
+            "content": "点击评论区链接领取优惠券"
+          }
+        ],
+        "danmaku": [
+          {
+            "time": 42,
+            "textContent": "120工程"
+          },
+          {
+            "time": 44,
+            "textContent": "200工程"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "start": 40,
+          "end": 80,
+          "source": "danmaku-time",
+          "requiresConfirmation": false,
+          "confidence": "high",
+          "reason": "explicit-danmaku-skip",
+          "matchedKeywords": [
+            "工程",
+            "本视频由测试赞助商赞助",
+            "由测试赞助商赞助",
+            "评论区链接领取优惠券",
+            "优惠券",
+            "评论区链接"
+          ],
+          "support": 6,
+          "referenceCount": 1,
+          "explicitCount": 1,
+          "arrivalCount": 0,
+          "adReactionCount": 0,
+          "earlyAdEvidence": true,
+          "boundaryEvidence": {
+            "start": {
+              "kind": "subtitle-at-time-instruction",
+              "time": 40,
+              "commentTime": 42
+            },
+            "end": {
+              "kind": "danmaku-destination",
+              "time": 80
+            },
+            "timeReferences": [
+              {
+                "time": 42,
+                "text": "120工程"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "explicit-return conflict",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [
+          {
+            "from": 40,
+            "to": 43,
+            "content": "本视频由测试赞助商赞助播出"
+          },
+          {
+            "from": 43,
+            "to": 48,
+            "content": "这款产品采用一种不同的设计"
+          },
+          {
+            "from": 48,
+            "to": 63,
+            "content": "下面解释内部工作原理和各个部件的连接方式"
+          },
+          {
+            "from": 63,
+            "to": 68,
+            "content": "整个过程包括三个步骤"
+          },
+          {
+            "from": 68,
+            "to": 73,
+            "content": "现在可以免费试用全部功能"
+          },
+          {
+            "from": 73,
+            "to": 78,
+            "content": "点击评论区链接领取优惠券"
+          },
+          {
+            "from": 80,
+            "to": 84,
+            "content": "现在回到视频"
+          }
+        ],
+        "danmaku": [
+          {
+            "time": 42,
+            "textContent": "跳过广告2:30"
+          },
+          {
+            "time": 151,
+            "textContent": "感谢指挥部"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "start": 40,
+          "end": 78,
+          "source": "segment-detector",
+          "sources": [
+            "subtitles"
+          ],
+          "contentType": "ad",
+          "skipDecision": "skip",
+          "requiresConfirmation": true,
+          "autoEligible": false,
+          "confidence": "low",
+          "boundaryConfidence": "high",
+          "reason": "cross-source-boundary-conflict",
+          "matchedKeywords": [
+            "本视频由测试赞助商",
+            "本视频由测试赞助商赞助",
+            "这款",
+            "免费试用",
+            "功能",
+            "点击评论区链接",
+            "优惠券",
+            "优惠",
+            "评论区链接领取优惠"
+          ],
+          "boundaryEvidence": {
+            "sources": [],
+            "start": {
+              "kind": "sponsor-statement",
+              "time": 40
+            },
+            "end": {
+              "kind": "explicit-return",
+              "time": 78,
+              "returnLine": {
+                "from": 80,
+                "to": 84,
+                "roles": [
+                  "return"
+                ],
+                "matchedKeywords": [
+                  "现在回到视频"
+                ]
+              }
+            },
+            "alternativeEnds": []
+          },
+          "observedEvidence": [
+            {
+              "from": 40,
+              "to": 43,
+              "roles": [
+                "sponsor"
+              ],
+              "matchedKeywords": [
+                "本视频由测试赞助商",
+                "本视频由测试赞助商赞助"
+              ]
+            },
+            {
+              "from": 68,
+              "to": 73,
+              "roles": [
+                "offer",
+                "product"
+              ],
+              "matchedKeywords": [
+                "免费试用",
+                "功能"
+              ]
+            },
+            {
+              "from": 73,
+              "to": 78,
+              "roles": [
+                "cta",
+                "offer",
+                "pitch",
+                "route"
+              ],
+              "matchedKeywords": [
+                "点击评论区链接",
+                "优惠券",
+                "优惠",
+                "评论区链接领取优惠"
+              ]
+            }
+          ],
+          "observedLineCount": 6,
+          "reviewReasons": [],
+          "earlyAdEvidence": true,
+          "conflictingSegment": {
+            "start": 40,
+            "end": 150,
+            "source": "danmaku-time"
+          }
+        }
+      ]
+    },
+    {
+      "name": "weak model commercial",
+      "input": {
+        "bvid": "BV1ParityCase",
+        "cid": 1,
+        "duration": 600,
+        "title": "星空为什么发光",
+        "desc": "",
+        "chapters": [],
+        "subtitles": [
+          {
+            "from": 79,
+            "to": 83,
+            "content": "本期视频由某品牌赞助"
+          },
+          {
+            "from": 99,
+            "to": 103,
+            "content": "点击下方蓝链领取优惠券"
+          },
+          {
+            "from": 109,
+            "to": 112,
+            "content": "接下来回到刚才的问题"
+          }
+        ],
+        "danmaku": []
+      },
+      "expected": [
+        {
+          "start": 79,
+          "end": 103,
+          "source": "subtitles",
+          "requiresConfirmation": true,
+          "confidence": "low",
+          "reason": "commercial-subtitle-block",
+          "matchedKeywords": [
+            "本期视频由某品牌赞助",
+            "由某品牌赞助",
+            "下方蓝链领取优惠券",
+            "优惠券"
+          ],
+          "support": 7,
+          "decisiveCount": 3,
+          "strongCount": 1,
+          "boundaryEvidence": {
+            "start": {
+              "kind": "first-pitch-line",
+              "time": 79
+            },
+            "end": {
+              "kind": "last-pitch-line",
+              "time": 103
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

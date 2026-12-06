@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:ex_piliplus/build_config.dart';
@@ -6,19 +7,22 @@ import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/sponsor_block_api.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/post_segment_model.dart';
+import 'package:ex_piliplus/models/common/sponsor_block/action_type.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
 import 'package:ex_piliplus/models_new/sponsor_block/user_info.dart';
+import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
-/// https://github.com/hanydd/BilibiliSponsorBlock/wiki/API
+/// https://github.com/BilibiliSponsorBlock/server
 abstract final class SponsorBlock {
   static String get blockServer => Pref.blockServer;
   static final options = Options(
     followRedirects: true,
+    extra: {'account': const NoAccount()},
     // https://github.com/hanydd/BilibiliSponsorBlock/wiki/API#1-%E5%85%AC%E7%94%A8%E5%8F%82%E6%95%B0
     headers: kDebugMode
         ? null
@@ -51,27 +55,133 @@ abstract final class SponsorBlock {
     return Error(statusMessage, code: res.statusCode);
   }
 
-  static String _api(String url) => '$blockServer/api/$url';
+  static String _api(String url, [String? server]) =>
+      '${(server ?? blockServer).replaceFirst(RegExp(r'/+$'), '')}/api/$url';
 
   static Future<LoadingState<List<SegmentItemModel>>> getSkipSegments({
     required String bvid,
     required int cid,
+    int? durationMs,
+    Dio? client,
+    String? server,
   }) async {
-    final res = await Request().get(
-      _api(SponsorBlockApi.skipSegments),
-      queryParameters: {
-        'videoID': bvid,
-        'cid': cid,
-      },
-      options: options,
-    );
-
-    if (res.statusCode == 200) {
-      if (res.data case final List list) {
-        return Success(list.map((i) => SegmentItemModel.fromJson(i)).toList());
+    if (bvid.isEmpty || cid <= 0) return const Success([]);
+    final cancelToken = CancelToken();
+    try {
+      final res = await (client ?? Request.dio)
+          .get<dynamic>(
+            _api(SponsorBlockApi.skipSegments, server),
+            queryParameters: {'videoID': bvid, 'cid': cid},
+            options: options.copyWith(
+              receiveTimeout: const Duration(seconds: 5),
+              sendTimeout: const Duration(seconds: 5),
+            ),
+            cancelToken: cancelToken,
+          )
+          .timeout(
+            const Duration(seconds: 6),
+            onTimeout: () {
+              cancelToken.cancel('SponsorBlock lookup timed out');
+              throw TimeoutException('SponsorBlock lookup timed out');
+            },
+          );
+      if (res.statusCode == 404) return const Success([]);
+      if (res.statusCode == 200 && res.data is List) {
+        return Success(
+          parseSkipSegments(res.data, cid: cid, durationMs: durationMs),
+        );
       }
+      return getErrMsg(res);
+    } on DioException catch (error) {
+      return Error(
+        'SponsorBlock unavailable',
+        code: error.response?.statusCode,
+      );
+    } on TimeoutException {
+      return const Error('SponsorBlock lookup timed out');
+    } on FormatException {
+      return const Error('Invalid SponsorBlock server response');
     }
-    return getErrMsg(res);
+  }
+
+  /// Validates remote records independently so one bad row cannot break playback.
+  static List<SegmentItemModel> parseSkipSegments(
+    dynamic data, {
+    required int cid,
+    int? durationMs,
+  }) {
+    if (data is! List) return const [];
+    final segments = <SegmentItemModel>[];
+    final seen = <String>{};
+    for (final item in data) {
+      if (item is! Map) continue;
+      final category = SegmentType.values
+          .where(
+            (type) => type.name == item['category'],
+          )
+          .firstOrNull;
+      final action = ActionType.values
+          .where(
+            (type) => type.name == (item['actionType'] ?? 'skip'),
+          )
+          .firstOrNull;
+      final range = item['segment'];
+      final uuid = item['UUID'];
+      final recordCid = item['cid'];
+      if (category == null ||
+          action == null ||
+          !category.toActionType.contains(action) ||
+          range is! List ||
+          range.length != 2 ||
+          uuid is! String ||
+          uuid.isEmpty ||
+          (recordCid != null && int.tryParse(recordCid.toString()) != cid)) {
+        continue;
+      }
+      final start = range[0];
+      final end = range[1];
+      if (start is! num ||
+          end is! num ||
+          !start.isFinite ||
+          !end.isFinite ||
+          start < 0 ||
+          end < start ||
+          end * 1000 > 0x1fffffffffffff) {
+        continue;
+      }
+      final startMs = (start * 1000).round();
+      final endMs = (end * 1000).round();
+      if (switch (action) {
+        ActionType.skip || ActionType.mute => endMs <= startMs,
+        ActionType.poi => endMs != startMs,
+        ActionType.full => startMs != 0 || endMs != 0,
+      }) {
+        continue;
+      }
+      final remoteDuration = item['videoDuration'];
+      final knownDuration = durationMs != null && durationMs > 0
+          ? durationMs
+          : remoteDuration is num &&
+                remoteDuration.isFinite &&
+                remoteDuration > 0 &&
+                remoteDuration * 1000 <= 0x1fffffffffffff
+          ? (remoteDuration * 1000).round()
+          : null;
+      if (knownDuration != null && endMs > knownDuration) continue;
+      if (!seen.add(uuid)) continue;
+      segments.add(
+        SegmentItemModel(
+          cid: cid.toString(),
+          category: category.name,
+          actionType: action.name,
+          segment: [startMs, endMs],
+          uuid: uuid,
+          videoDuration: knownDuration,
+          votes: item['votes'] is int ? item['votes'] as int : null,
+        ),
+      );
+    }
+    return segments..sort((a, b) => a.segment[0].compareTo(b.segment[0]));
   }
 
   static Future<LoadingState<void>> voteOnSponsorTime({

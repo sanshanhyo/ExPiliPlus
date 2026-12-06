@@ -466,10 +466,26 @@ abstract final class Pref {
   static bool get blockToast =>
       _setting.get(SettingBoxKey.blockToast, defaultValue: true);
 
-  static String get blockServer => _setting.get(
-    SettingBoxKey.blockServer,
-    defaultValue: HttpString.sponsorBlockBaseUrl,
+  static String get blockServer => resolveBlockServer(
+    _setting.get(SettingBoxKey.blockServer) as String?,
   );
+
+  static String resolveBlockServer(String? value) {
+    final server = value?.trim() ?? '';
+    if (server.isEmpty) return HttpString.sponsorBlockBaseUrl;
+    final uri = Uri.tryParse(server);
+    if (uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        (uri.host == 'www.bsbsb.top' || uri.host == 'bsbsb.top') &&
+        !uri.hasPort &&
+        uri.userInfo.isEmpty &&
+        (uri.path.isEmpty || uri.path == '/') &&
+        !uri.hasQuery &&
+        !uri.hasFragment) {
+      return HttpString.sponsorBlockBaseUrl;
+    }
+    return server;
+  }
 
   static bool get blockTrack =>
       _setting.get(SettingBoxKey.blockTrack, defaultValue: !kDebugMode);

@@ -32,6 +32,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
   int totalBytes;
   int downloadedBytes;
   final String title;
+  final String description;
   String? typeTag;
   final String cover;
   int? videoQuality;
@@ -200,6 +201,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
     required this.totalBytes,
     required this.downloadedBytes,
     required this.title,
+    this.description = '',
     this.typeTag,
     required this.cover,
     this.videoQuality,
@@ -239,6 +241,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
     totalBytes: json['total_bytes'] as int,
     downloadedBytes: json['downloaded_bytes'] as int,
     title: json['title'] as String,
+    description: json['description'] as String? ?? '',
     typeTag: json['type_tag'] as String?,
     cover: json['cover'] as String,
     videoQuality: json['video_quality'] as int?,
@@ -285,6 +288,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
     'total_bytes': totalBytes,
     'downloaded_bytes': downloadedBytes,
     'title': title,
+    'description': description,
     'type_tag': ?typeTag,
     'cover': cover,
     'video_quality': ?videoQuality,
