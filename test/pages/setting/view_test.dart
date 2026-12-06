@@ -148,6 +148,7 @@ void main() {
 
     expect(featureTitles, [
       '应用语言',
+      'BiliSmartSkip 本地识别',
       '屏蔽 AI 评论',
       'Bili-SyncPlay',
       '应用字体',
