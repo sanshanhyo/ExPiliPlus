@@ -39,8 +39,6 @@
 - [x] AI 评论过滤
 - [x] 社区空降标注与本地广告识别
 
-空降助手默认使用 `https://bsb.mugendaimewtype.com` 社区镜像的标注数据。未收录赞助段或镜像请求失败时，客户端使用 BiliSmartSkip v2.2.0 的完整算法和口播模型，根据视频章节、简介、字幕和弹幕在本地识别。社区标注支持原有投稿和投票，本地识别结果保存在设备端，低可信片段需要手动确认。相关来源与许可见 [社区项目](https://github.com/BilibiliSponsorBlock/plugin) 和 [BiliSmartSkip 归属说明](third_party/bili_smart_skip/NOTICE.md)。
-
 ## To-Do
 
 - [ ] 更好的视频超分
