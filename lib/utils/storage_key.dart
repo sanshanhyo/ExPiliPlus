@@ -219,6 +219,7 @@ abstract final class SettingBoxKey {
       webdavDirectory = 'webdavDirectory';
 
   static const String enableSponsorBlock = 'enableSponsorBlock',
+      enableBiliSmartSkip = 'enableBiliSmartSkip',
       blockSettings = 'blockSettings',
       blockLimit = 'blockLimit',
       blockColor = 'blockColor',

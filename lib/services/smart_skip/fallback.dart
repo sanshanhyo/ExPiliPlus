@@ -8,6 +8,7 @@ abstract final class SmartSkipFallback {
     required List<SegmentItemModel> cached,
     required Future<List<SegmentItemModel>> Function() detectLocal,
     bool Function()? cancelled,
+    bool Function()? localEnabled,
   }) async {
     final community = cached.where((item) => !item.isLocal).toList();
     final result = await resolve(
@@ -16,9 +17,11 @@ abstract final class SmartSkipFallback {
           : Success(community),
       detectLocal: detectLocal,
       cancelled: cancelled,
+      localEnabled: localEnabled,
     );
     if (cancelled?.call() == true) return const [];
     if (mirror is Success<List<SegmentItemModel>>) return result;
+    if (localEnabled?.call() == false) return community;
     final local = result.where((item) => item.isLocal).toList();
     final retained = cached.where(
       (item) =>
@@ -47,15 +50,18 @@ abstract final class SmartSkipFallback {
     required LoadingState<List<SegmentItemModel>> mirror,
     required Future<List<SegmentItemModel>> Function() detectLocal,
     bool Function()? cancelled,
+    bool Function()? localEnabled,
   }) async {
     if (cancelled?.call() == true) return const [];
     final community = mirror is Success<List<SegmentItemModel>>
         ? mirror.response
         : const <SegmentItemModel>[];
     if (hasAdResult(community)) return community;
+    if (localEnabled?.call() == false) return community;
     try {
       final local = await detectLocal();
       if (cancelled?.call() == true) return const [];
+      if (localEnabled?.call() == false) return community;
       return merge(community, local);
     } catch (_) {
       return cancelled?.call() == true ? const [] : community;

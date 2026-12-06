@@ -10,6 +10,7 @@ abstract final class SettingsBackup {
   static const _exPiliPlusSettingKeys = {
     SettingBoxKey.appLanguage,
     SettingBoxKey.enablePermanentDynamicBlock,
+    SettingBoxKey.enableBiliSmartSkip,
     SettingBoxKey.customThemeColor,
     SettingBoxKey.showRandomVideoButton,
     SettingBoxKey.showHomeSearchButton,
@@ -32,6 +33,7 @@ abstract final class SettingsBackup {
       )
       ..putIfAbsent(SettingBoxKey.customThemeColor, () => null)
       ..putIfAbsent(SettingBoxKey.enablePermanentDynamicBlock, () => false)
+      ..putIfAbsent(SettingBoxKey.enableBiliSmartSkip, () => false)
       ..putIfAbsent(SettingBoxKey.showRandomVideoButton, () => false)
       ..putIfAbsent(SettingBoxKey.showHomeSearchButton, () => false)
       ..putIfAbsent(SettingBoxKey.autoLikeOpenedVideo, () => false)
@@ -94,6 +96,8 @@ abstract final class SettingsBackup {
         }
       }
     }
+    result[SettingBoxKey.enableBiliSmartSkip] =
+        result[SettingBoxKey.enableBiliSmartSkip] == true;
     if (result.containsKey(SettingBoxKey.commentPlusOneMode)) {
       result[SettingBoxKey.commentPlusOneMode] = CommentPlusOneMode.fromStorage(
         result[SettingBoxKey.commentPlusOneMode],

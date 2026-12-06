@@ -13,6 +13,8 @@ import 'package:ex_piliplus/services/smart_skip/fallback.dart';
 import 'package:ex_piliplus/services/smart_skip/service.dart';
 import 'package:ex_piliplus/utils/duration_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -25,8 +27,10 @@ import 'package:media_kit/media_kit.dart';
 mixin BlockConfigMixin {
   late final pgcSkipType = Pref.pgcSkipType;
   late final enablePgcSkip = pgcSkipType != SkipType.disable;
-  late final enableSponsorBlock = Pref.enableSponsorBlock;
-  late final enableBlock = enableSponsorBlock || enablePgcSkip;
+  bool get enableSponsorBlock => Pref.enableSponsorBlock;
+  bool get enableBiliSmartSkip => Pref.enableBiliSmartSkip;
+  bool get enableBlock =>
+      enableSponsorBlock || enableBiliSmartSkip || enablePgcSkip;
   late final blockColor = Pref.blockColor;
   late final blockLimit = Pref.blockLimit * 1000;
   late final blockSettings = Pref.blockSettings;
@@ -72,6 +76,37 @@ mixin BlockMixin on GetxController {
   List<SegmentItemModel> _communityMarkers = const [];
   List<SegmentItemModel> _localSegments = const [];
   StreamSubscription<Duration>? _fallbackPositionListener;
+  StreamSubscription<dynamic>? _smartSkipSettingListener;
+  String? _queryBvid;
+  int? _queryCid;
+  List<SegmentItemModel> _receivedSegments = const [];
+
+  void _watchSmartSkipSetting() {
+    _smartSkipSettingListener ??= GStorage.setting
+        .watch()
+        .where(
+          (event) =>
+              event.key == SettingBoxKey.enableBiliSmartSkip ||
+              event.key == SettingBoxKey.enableSponsorBlock,
+        )
+        .listen((event) {
+          _localScanGeneration++;
+          _fallbackPositionListener?.cancel();
+          _fallbackPositionListener = null;
+          _fallbackSession = SmartSkipSession();
+          _localSegments = const [];
+          final bvid = _queryBvid;
+          final cid = _queryCid;
+          final received = List<SegmentItemModel>.of(_receivedSegments);
+          if ((Pref.enableBiliSmartSkip ||
+                  event.key == SettingBoxKey.enableSponsorBlock) &&
+              bvid != null &&
+              cid != null) {
+            unawaited(querySponsorBlock(bvid: bvid, cid: cid));
+          }
+          handleSBData(received, replace: true);
+        });
+  }
 
   Future<List<SegmentItemModel>> detectLocalSponsorSegments({
     required String bvid,
@@ -87,9 +122,15 @@ mixin BlockMixin on GetxController {
   );
 
   void _listenForFallbackWindows() {
-    if (_fallbackBvid == null || player == null || !blockMediaReady) return;
+    if (!Pref.enableBiliSmartSkip ||
+        _fallbackBvid == null ||
+        player == null ||
+        !blockMediaReady) {
+      return;
+    }
     _fallbackPositionListener?.cancel();
     _fallbackPositionListener = player!.stream.position.listen((position) {
+      if (!Pref.enableBiliSmartSkip) return;
       final window = position.inMilliseconds ~/ 1800000;
       if (window == _fallbackWindow) return;
       _fallbackWindow = window;
@@ -108,11 +149,14 @@ mixin BlockMixin on GetxController {
   Future<List<SegmentItemModel>> _loadLocalFallback(int positionMs) async {
     final bvid = _fallbackBvid;
     final cid = _fallbackCid;
-    if (bvid == null || cid == null) return const [];
+    if (!Pref.enableBiliSmartSkip || bvid == null || cid == null) {
+      return const [];
+    }
     final generation = _blockRequestGeneration;
     final scan = ++_localScanGeneration;
     bool cancelled() =>
         isClosed ||
+        !Pref.enableBiliSmartSkip ||
         generation != _blockRequestGeneration ||
         scan != _localScanGeneration;
     final local = await detectLocalSponsorSegments(
@@ -132,6 +176,7 @@ mixin BlockMixin on GetxController {
     try {
       final local = await _loadLocalFallback(positionMs);
       if (isClosed ||
+          !Pref.enableBiliSmartSkip ||
           generation != _blockRequestGeneration ||
           scan != _localScanGeneration) {
         return;
@@ -150,27 +195,37 @@ mixin BlockMixin on GetxController {
     required int cid,
   }) async {
     resetBlock();
-    if (!isUgc || isFileSource || !blockConfig.enableSponsorBlock) return;
+    if (!isUgc || isFileSource) return;
+    _watchSmartSkipSetting();
+    _queryBvid = bvid;
+    _queryCid = cid;
+    if (!blockConfig.enableSponsorBlock && !Pref.enableBiliSmartSkip) return;
     final generation = _blockRequestGeneration;
     int? localScan;
     bool cancelled() =>
         isClosed ||
         generation != _blockRequestGeneration ||
         (localScan != null && localScan != _localScanGeneration);
-    final result = await SponsorBlock.getSkipSegments(bvid: bvid, cid: cid);
+    final result = blockConfig.enableSponsorBlock
+        ? await SponsorBlock.getSkipSegments(bvid: bvid, cid: cid)
+        : const Success<List<SegmentItemModel>>([]);
     if (cancelled()) return;
     final community = result is Success<List<SegmentItemModel>>
         ? result.response
         : const <SegmentItemModel>[];
+    if (!Pref.enableBiliSmartSkip) {
+      handleSBData(community, replace: true);
+      return;
+    }
     if (SmartSkipFallback.hasAdResult(community)) {
-      handleSBData(community);
+      handleSBData(community, replace: true);
       return;
     }
     _communityMarkers = community;
     _fallbackBvid = bvid;
     _fallbackCid = cid;
     _fallbackWindow = blockMediaReady ? currPosInMilliseconds ~/ 1800000 : 0;
-    if (community.isNotEmpty) handleSBData(community);
+    if (community.isNotEmpty) handleSBData(community, replace: true);
     _listenForFallbackWindows();
     final segments = await SmartSkipFallback.resolve(
       mirror: result,
@@ -179,6 +234,7 @@ mixin BlockMixin on GetxController {
         return _loadLocalFallback(blockMediaReady ? currPosInMilliseconds : 0);
       },
       cancelled: cancelled,
+      localEnabled: () => Pref.enableBiliSmartSkip,
     );
     if (cancelled()) return;
     handleSBData(segments, replace: true);
@@ -200,6 +256,7 @@ mixin BlockMixin on GetxController {
       _lastBlockPos = currentPos;
       final msPos = position.inMilliseconds;
       for (SegmentModel item in _segmentList) {
+        if (item.isLocal && !Pref.enableBiliSmartSkip) continue;
         // if (kDebugMode) {
         //   debugPrint(
         //       '${position.inSeconds},,${item.segment.first},,${item.segment.second},,${item.skipType.name},,${item.hasSkipped}');
@@ -248,6 +305,17 @@ mixin BlockMixin on GetxController {
 
   void handleSBData(List<SegmentItemModel> list, {bool replace = false}) {
     if (isClosed) return;
+    _watchSmartSkipSetting();
+    _receivedSegments = replace
+        ? List.of(list)
+        : [..._receivedSegments, ...list];
+    list = list
+        .where(
+          (item) => item.isLocal
+              ? Pref.enableBiliSmartSkip
+              : !isUgc || blockConfig.enableSponsorBlock,
+        )
+        .toList();
     final skipped = {
       for (final item in _segmentList)
         if (item.hasSkipped) item.uuid,
@@ -371,6 +439,7 @@ mixin BlockMixin on GetxController {
   }
 
   Future<void> onSkip(SegmentModel item, {bool isSkip = true}) async {
+    if (item.isLocal && !Pref.enableBiliSmartSkip) return;
     if (!item.canSeek) return;
     if (!_segmentList.any(
       (current) => current.uuid == item.uuid && current.segment == item.segment,
@@ -630,6 +699,9 @@ mixin BlockMixin on GetxController {
     _fallbackBvid = null;
     _fallbackCid = null;
     _fallbackWindow = null;
+    _queryBvid = null;
+    _queryCid = null;
+    _receivedSegments = const [];
     _communityMarkers = const [];
     _localSegments = const [];
     _fallbackSession = SmartSkipSession();
@@ -643,6 +715,7 @@ mixin BlockMixin on GetxController {
 
   Duration? getFirstSegment([int pos = 0]) {
     for (var i in _segmentList..sort()) {
+      if (i.isLocal && !Pref.enableBiliSmartSkip) continue;
       final (start, end) = i.segment;
       if (start == end) {
         continue;
@@ -668,10 +741,9 @@ mixin BlockMixin on GetxController {
 
   @override
   void onClose() {
+    _smartSkipSettingListener?.cancel();
     _stopSkipTimer();
-    if (blockConfig.enableBlock) {
-      resetBlock();
-    }
+    resetBlock();
     super.onClose();
   }
 }

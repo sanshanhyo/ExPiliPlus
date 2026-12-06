@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/setting/models/bili_smart_skip_settings.dart';
 import 'package:ex_piliplus/utils/desktop/window_controller.dart';
 
 import 'dart:io' show Platform, Directory;
@@ -90,6 +91,7 @@ List<SettingsModel> extraSettings(BuildContext context) {
         onTap: (context) => Get.toNamed('/sponsorBlock'),
       ),
     ),
+    biliSmartSkipSetting(context),
     PopupModel<SkipType>(
       title: l10n.settingsAnimeIntroOutroSkip,
       leading: const Icon(MdiIcons.debugStepOver),

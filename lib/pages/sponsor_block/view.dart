@@ -324,15 +324,26 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
       return ListTile(
         dense: true,
         onTap: () {
+          final formKey = GlobalKey<FormFieldState<String>>();
           _textController.text = _blockServer;
           showDialog(
             context: context,
             builder: (_) => AlertDialog(
               title: Text(l10n.sponsorBlockServerAddress, style: titleStyle),
               content: TextFormField(
+                key: formKey,
                 keyboardType: TextInputType.url,
                 controller: _textController,
                 autofocus: true,
+                decoration: InputDecoration(
+                  hintText: HttpString.sponsorBlockBaseUrl,
+                  helperText: l10n.sponsorBlockServerAddressDescription,
+                  helperMaxLines: 3,
+                  errorMaxLines: 3,
+                ),
+                validator: (value) => Pref.isValidBlockServer(value ?? '')
+                    ? null
+                    : l10n.sponsorBlockServerAddressValidation,
               ),
               actions: [
                 TextButton(
@@ -356,6 +367,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                 ),
                 TextButton(
                   onPressed: () {
+                    if (!formKey.currentState!.validate()) return;
                     Get.back();
                     _blockServer = Pref.resolveBlockServer(
                       _textController.text,

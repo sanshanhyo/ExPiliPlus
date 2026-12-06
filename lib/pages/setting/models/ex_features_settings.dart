@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/setting/models/bili_smart_skip_settings.dart';
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
@@ -34,6 +35,7 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       leading: const Icon(Icons.language_outlined),
       onTap: _showAppLanguageDialog,
     ),
+    biliSmartSkipSetting(context),
     if (OjinjinNano.isSupported) aiCommentFilterSetting(context),
     NormalModel(
       getTitle: () => l10n.syncPlayTitle,

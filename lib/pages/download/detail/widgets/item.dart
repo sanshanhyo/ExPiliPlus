@@ -11,6 +11,7 @@ import 'package:ex_piliplus/common/widgets/select_mask.dart';
 import 'package:ex_piliplus/models/common/badge_type.dart';
 import 'package:ex_piliplus/models/common/video/source_type.dart';
 import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
+import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
 import 'package:ex_piliplus/pages/common/multi_select/base.dart';
 import 'package:ex_piliplus/pages/download/downloading/view.dart';
 import 'package:ex_piliplus/services/download/download_service.dart';
@@ -22,6 +23,7 @@ import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/path_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 
@@ -55,12 +57,17 @@ class DetailItem extends StatelessWidget {
   final bool? checked;
   final ValueChanged<BiliDownloadEntryInfo>? onSelect;
 
+  Iterable<SegmentItemModel> get _visibleSegments =>
+      (entry.segments ?? const <SegmentItemModel>[]).where(
+        (item) => !item.isLocal || Pref.enableBiliSmartSkip,
+      );
+
   void showSegmentsDetail(BuildContext context) => showDialog(
     context: context,
     builder: (context) => SimpleDialog(
       clipBehavior: .hardEdge,
       contentPadding: const .symmetric(vertical: 10),
-      children: entry.segments!
+      children: _visibleSegments
           .map(
             (item) => ListTile(
               dense: true,
@@ -120,7 +127,7 @@ class DetailItem extends StatelessWidget {
                   ),
                   child: Text(context.l10n.downloadUpdateDanmaku),
                 ),
-                if (entry.segments != null)
+                if (_visibleSegments.isNotEmpty)
                   DialogOption(
                     onPressed: () {
                       Get.back();

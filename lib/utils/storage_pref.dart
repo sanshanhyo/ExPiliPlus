@@ -487,6 +487,18 @@ abstract final class Pref {
     return server;
   }
 
+  static bool isValidBlockServer(String value) {
+    final server = value.trim();
+    final uri = Uri.tryParse(server);
+    return uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty &&
+        uri.userInfo.isEmpty &&
+        !uri.hasQuery &&
+        !uri.hasFragment &&
+        !server.contains(RegExp(r'\s'));
+  }
+
   static bool get blockTrack =>
       _setting.get(SettingBoxKey.blockTrack, defaultValue: !kDebugMode);
 
@@ -953,6 +965,9 @@ abstract final class Pref {
 
   static bool get autoPiP =>
       _setting.get(SettingBoxKey.autoPiP, defaultValue: false);
+
+  static bool get enableBiliSmartSkip =>
+      _setting.get(SettingBoxKey.enableBiliSmartSkip) == true;
 
   static bool get enableSponsorBlock =>
       _setting.get(SettingBoxKey.enableSponsorBlock, defaultValue: false);

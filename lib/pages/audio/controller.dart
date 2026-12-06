@@ -312,7 +312,7 @@ class AudioController extends GetxController
   @pragma('vm:notify-debugger-on-exception')
   void _querySponsorBlock() {
     resetBlock();
-    if (isUgc && enableSponsorBlock) {
+    if (isUgc) {
       try {
         final bvid = IdUtils.av2bv(oid.toInt());
         final cid = subId.first.toInt();

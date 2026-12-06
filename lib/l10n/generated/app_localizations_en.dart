@@ -3692,6 +3692,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCachePath => 'Cache location';
 
   @override
+  String get settingsBiliSmartSkip => 'BiliSmartSkip local detection';
+
+  @override
+  String get settingsBiliSmartSkipDescription =>
+      'Analyze chapters, descriptions, subtitles, and comments locally. Off by default. When SponsorBlock is also enabled, community segments take priority.';
+
+  @override
+  String get sponsorBlockServerAddressDescription =>
+      'Enter a server or mirror that supports the SponsorBlock API';
+
+  @override
+  String get sponsorBlockServerAddressValidation =>
+      'Enter a full HTTP or HTTPS address without credentials, query parameters, or fragments';
+
+  @override
   String get settingsSponsorBlock => 'SponsorBlock';
 
   @override
@@ -4798,7 +4813,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sponsorBlockServerError => 'Server error';
 
   @override
-  String get sponsorBlockServerAddress => 'Server address';
+  String get sponsorBlockServerAddress => 'Server or mirror address';
 
   @override
   String get sponsorBlockServerStatus => 'Server status';

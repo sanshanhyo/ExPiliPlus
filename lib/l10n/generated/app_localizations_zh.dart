@@ -3576,6 +3576,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCachePath => '缓存路径';
 
   @override
+  String get settingsBiliSmartSkip => 'BiliSmartSkip 本地识别';
+
+  @override
+  String get settingsBiliSmartSkipDescription =>
+      '在本地分析章节、简介、字幕和弹幕，默认关闭。与 SponsorBlock 同时开启时，优先使用社区标注。';
+
+  @override
+  String get sponsorBlockServerAddressDescription =>
+      '填写兼容 SponsorBlock API 的服务器或镜像地址';
+
+  @override
+  String get sponsorBlockServerAddressValidation =>
+      '请输入完整的 HTTP 或 HTTPS 地址，勿包含账号、查询参数或片段';
+
+  @override
   String get settingsSponsorBlock => '空降助手';
 
   @override
@@ -4625,7 +4640,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sponsorBlockServerError => '服务器错误';
 
   @override
-  String get sponsorBlockServerAddress => '服务器地址';
+  String get sponsorBlockServerAddress => '服务器或镜像地址';
 
   @override
   String get sponsorBlockServerStatus => '服务器状态';
@@ -11588,6 +11603,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsCachePath => '快取路徑';
 
   @override
+  String get settingsBiliSmartSkip => 'BiliSmartSkip 本機辨識';
+
+  @override
+  String get settingsBiliSmartSkipDescription =>
+      '在本機分析章節、簡介、字幕和彈幕，預設關閉。與 SponsorBlock 同時啟用時，優先使用社群標記。';
+
+  @override
+  String get sponsorBlockServerAddressDescription =>
+      '填寫相容 SponsorBlock API 的伺服器或鏡像位址';
+
+  @override
+  String get sponsorBlockServerAddressValidation =>
+      '請輸入完整的 HTTP 或 HTTPS 位址，勿包含帳號、查詢參數或片段';
+
+  @override
   String get settingsSponsorBlock => '空降助手';
 
   @override
@@ -12637,7 +12667,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sponsorBlockServerError => '伺服器錯誤';
 
   @override
-  String get sponsorBlockServerAddress => '伺服器位址';
+  String get sponsorBlockServerAddress => '伺服器或鏡像位址';
 
   @override
   String get sponsorBlockServerStatus => '伺服器狀態';

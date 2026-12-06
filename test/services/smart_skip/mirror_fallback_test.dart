@@ -32,6 +32,39 @@ SegmentItemModel _local({
 );
 
 void main() {
+  test(
+    'disabled local fallback preserves community markers without detection',
+    () async {
+      var calls = 0;
+      final marker = _community(category: 'intro');
+      final result = await SmartSkipFallback.resolve(
+        mirror: Success([marker]),
+        localEnabled: () => false,
+        detectLocal: () async {
+          calls++;
+          return [_local()];
+        },
+      );
+      expect(result, [marker]);
+      expect(calls, 0);
+    },
+  );
+
+  test(
+    'local fallback disabled during analysis cannot publish its result',
+    () async {
+      var enabled = true;
+      final pending = Completer<List<SegmentItemModel>>();
+      final result = SmartSkipFallback.resolve(
+        mirror: const Success([]),
+        localEnabled: () => enabled,
+        detectLocal: () => pending.future,
+      );
+      enabled = false;
+      pending.complete([_local()]);
+      expect(await result, isEmpty);
+    },
+  );
   test('a community sponsor result avoids all local detection work', () async {
     var localCalls = 0;
     final community = [_community()];

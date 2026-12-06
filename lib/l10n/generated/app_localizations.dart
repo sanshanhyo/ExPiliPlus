@@ -6393,6 +6393,30 @@ abstract class AppLocalizations {
   /// **'缓存路径'**
   String get settingsCachePath;
 
+  /// No description provided for @settingsBiliSmartSkip.
+  ///
+  /// In zh, this message translates to:
+  /// **'BiliSmartSkip 本地识别'**
+  String get settingsBiliSmartSkip;
+
+  /// No description provided for @settingsBiliSmartSkipDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'在本地分析章节、简介、字幕和弹幕，默认关闭。与 SponsorBlock 同时开启时，优先使用社区标注。'**
+  String get settingsBiliSmartSkipDescription;
+
+  /// No description provided for @sponsorBlockServerAddressDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'填写兼容 SponsorBlock API 的服务器或镜像地址'**
+  String get sponsorBlockServerAddressDescription;
+
+  /// No description provided for @sponsorBlockServerAddressValidation.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入完整的 HTTP 或 HTTPS 地址，勿包含账号、查询参数或片段'**
+  String get sponsorBlockServerAddressValidation;
+
   /// No description provided for @settingsSponsorBlock.
   ///
   /// In zh, this message translates to:
@@ -8338,7 +8362,7 @@ abstract class AppLocalizations {
   /// No description provided for @sponsorBlockServerAddress.
   ///
   /// In zh, this message translates to:
-  /// **'服务器地址'**
+  /// **'服务器或镜像地址'**
   String get sponsorBlockServerAddress;
 
   /// No description provided for @sponsorBlockServerStatus.

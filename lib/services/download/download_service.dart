@@ -13,6 +13,7 @@ import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
 import 'package:ex_piliplus/models_new/download/bili_download_media_file_info.dart';
 import 'package:ex_piliplus/models_new/pgc/pgc_info_model/episode.dart' as pgc;
 import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
+import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/episode.dart' as ugc;
 import 'package:ex_piliplus/models_new/video/video_detail/page.dart';
@@ -513,23 +514,36 @@ class DownloadService extends GetxService {
     bool Function()? isCurrent,
   }) async {
     if (entry.pageData == null) return false;
+    final useCommunity = Pref.enableSponsorBlock;
+    if (!useCommunity && !Pref.enableBiliSmartSkip) return true;
     bool cancelled() => isCurrent != null && !isCurrent();
-    final res = await SponsorBlock.getSkipSegments(
-      bvid: entry.bvid,
-      cid: entry.pageData!.cid,
-      durationMs: entry.totalTimeMilli,
-    );
+    final res = useCommunity
+        ? await SponsorBlock.getSkipSegments(
+            bvid: entry.bvid,
+            cid: entry.pageData!.cid,
+            durationMs: entry.totalTimeMilli,
+          )
+        : const Success<List<SegmentItemModel>>([]);
     if (cancelled()) return false;
     final segments = await SmartSkipFallback.resolveDownload(
       mirror: res,
       cached: entry.segments ?? const [],
-      detectLocal: () =>
-          SmartSkipDownloadDetector.detectFallback(entry, cancelled: cancelled),
+      detectLocal: () => SmartSkipDownloadDetector.detectFallback(
+        entry,
+        cancelled: () => cancelled() || !Pref.enableBiliSmartSkip,
+      ),
       cancelled: cancelled,
+      localEnabled: () => Pref.enableBiliSmartSkip,
     );
     if (cancelled()) return false;
     if (res.isSuccess || segments.isNotEmpty) {
-      entry.segments = segments;
+      entry.segments = useCommunity
+          ? segments
+          : [
+              for (final item in entry.segments ?? <SegmentItemModel>[])
+                if (!item.isLocal) item,
+              ...segments,
+            ];
       await _updateBiliDownloadEntryJson(entry);
     }
     return res.isSuccess || segments.isNotEmpty;
@@ -737,7 +751,8 @@ class DownloadService extends GetxService {
       if (!isCurrent()) return;
 
       // ugc segments
-      if (entry.pageData != null && Pref.enableSponsorBlock) {
+      if (entry.pageData != null &&
+          (Pref.enableSponsorBlock || Pref.enableBiliSmartSkip)) {
         updateUgcSegments(entry, isCurrent: isCurrent);
       }
 

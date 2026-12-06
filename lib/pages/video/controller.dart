@@ -347,7 +347,7 @@ class VideoDetailController extends GetxController
     final enabled = entry.pageData != null
         ? plPlayerController.enableSponsorBlock
         : plPlayerController.enablePgcSkip;
-    if (enabled) {
+    if (enabled || entry.pageData != null) {
       resetBlock();
       if (entry.segments case final list? when list.isNotEmpty) {
         handleSBData(list);
@@ -912,7 +912,7 @@ class VideoDetailController extends GetxController
     bool autoFullScreenFlag,
     int generation,
   ) async {
-    if (plPlayerController.enableSponsorBlock && isBlock && !fromReset) {
+    if (isUgc && !fromReset) {
       querySponsorBlock(bvid: bvid, cid: cid.value);
     }
     if (PlatformUtils.isMobile || Platform.isLinux) {
@@ -1382,9 +1382,7 @@ class VideoDetailController extends GetxController
     vttSubtitles.clear();
 
     // sponsor block
-    if (blockConfig.enableBlock) {
-      resetBlock();
-    }
+    resetBlock();
 
     // view point
     if (plPlayerController.showViewPoints) {

@@ -53,6 +53,22 @@ SegmentItemModel _local({int start = 40000}) => SegmentItemModel.fromSmartSkip(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('disabled local fallback excludes saved local ranges after a mirror failure', () async {
+    var calls = 0;
+    final community = _community();
+    final result = await SmartSkipFallback.resolveDownload(
+      mirror: const Error('offline'),
+      cached: [community, _local()],
+      localEnabled: () => false,
+      detectLocal: () async {
+        calls++;
+        return [_local()];
+      },
+    );
+    expect(result, [community]);
+    expect(calls, 0);
+  });
+
   test('successful empty mirror and empty local result clear stale download segments', () async {
     final result = await SmartSkipFallback.resolveDownload(
       mirror: const Success<List<SegmentItemModel>>([]),
