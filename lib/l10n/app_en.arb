@@ -1085,7 +1085,7 @@
   "settingsMinimizeOnExit": "Minimize on exit",
   "settingsCachePath": "Cache location",
   "settingsBiliSmartSkip": "BiliSmartSkip local detection",
-  "settingsBiliSmartSkipDescription": "Analyze chapters, descriptions, subtitles, and comments locally. Off by default. When SponsorBlock is also enabled, community segments take priority.",
+  "settingsBiliSmartSkipDescription": "Experimental feature. Give it a try when you cannot enable SponsorBlock.",
   "sponsorBlockServerAddressDescription": "Enter a server or mirror that supports the SponsorBlock API",
   "sponsorBlockServerAddressValidation": "Enter a full HTTP or HTTPS address without credentials, query parameters, or fragments",
   "settingsSponsorBlock": "SponsorBlock",

@@ -3696,7 +3696,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsBiliSmartSkipDescription =>
-      'Analyze chapters, descriptions, subtitles, and comments locally. Off by default. When SponsorBlock is also enabled, community segments take priority.';
+      'Experimental feature. Give it a try when you cannot enable SponsorBlock.';
 
   @override
   String get sponsorBlockServerAddressDescription =>

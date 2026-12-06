@@ -6402,7 +6402,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBiliSmartSkipDescription.
   ///
   /// In zh, this message translates to:
-  /// **'在本地分析章节、简介、字幕和弹幕，默认关闭。与 SponsorBlock 同时开启时，优先使用社区标注。'**
+  /// **'实验性功能，当你无法启动空降助手的时候可以一试'**
   String get settingsBiliSmartSkipDescription;
 
   /// No description provided for @sponsorBlockServerAddressDescription.

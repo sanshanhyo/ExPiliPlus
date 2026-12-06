@@ -3579,8 +3579,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsBiliSmartSkip => 'BiliSmartSkip 本地识别';
 
   @override
-  String get settingsBiliSmartSkipDescription =>
-      '在本地分析章节、简介、字幕和弹幕，默认关闭。与 SponsorBlock 同时开启时，优先使用社区标注。';
+  String get settingsBiliSmartSkipDescription => '实验性功能，当你无法启动空降助手的时候可以一试';
 
   @override
   String get sponsorBlockServerAddressDescription =>
@@ -11606,8 +11605,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsBiliSmartSkip => 'BiliSmartSkip 本機辨識';
 
   @override
-  String get settingsBiliSmartSkipDescription =>
-      '在本機分析章節、簡介、字幕和彈幕，預設關閉。與 SponsorBlock 同時啟用時，優先使用社群標記。';
+  String get settingsBiliSmartSkipDescription => '實驗性功能，當你無法啟動空降助手的時候可以一試';
 
   @override
   String get sponsorBlockServerAddressDescription =>

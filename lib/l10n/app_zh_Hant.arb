@@ -1085,7 +1085,7 @@
   "settingsMinimizeOnExit": "退出時最小化",
   "settingsCachePath": "快取路徑",
   "settingsBiliSmartSkip": "BiliSmartSkip 本機辨識",
-  "settingsBiliSmartSkipDescription": "在本機分析章節、簡介、字幕和彈幕，預設關閉。與 SponsorBlock 同時啟用時，優先使用社群標記。",
+  "settingsBiliSmartSkipDescription": "實驗性功能，當你無法啟動空降助手的時候可以一試",
   "sponsorBlockServerAddressDescription": "填寫相容 SponsorBlock API 的伺服器或鏡像位址",
   "sponsorBlockServerAddressValidation": "請輸入完整的 HTTP 或 HTTPS 位址，勿包含帳號、查詢參數或片段",
   "settingsSponsorBlock": "空降助手",

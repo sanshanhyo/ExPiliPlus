@@ -146,6 +146,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('BiliSmartSkip 本地识别'), findsNWidgets(2));
+    expect(
+      find.text('实验性功能，当你无法启动空降助手的时候可以一试'),
+      findsNWidgets(2),
+    );
     expect(tester.widgetList<Switch>(find.byType(Switch)).map((s) => s.value), [
       false,
       false,
