@@ -8067,6 +8067,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Settings were restored, but some appearance changes need an app restart.';
 
   @override
+  String get settingsReplyMinLevel => 'Block comments by user level';
+
+  @override
+  String settingsReplyMinLevelEnabled(int level) {
+    return 'Hide comments from users below level $level';
+  }
+
+  @override
   String get settingsReplyUsernameFilterList => 'Blocked username terms';
 
   @override

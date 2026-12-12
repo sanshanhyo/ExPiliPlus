@@ -49,6 +49,7 @@ void main() {
   setUp(() {
     ReplyGrpc.replyUsernameFilterList = '';
     ReplyGrpc.replyUidLengthLimit = 0;
+    ReplyGrpc.replyMinLevel = 0;
     ReplyGrpc.enableFilter = false;
     ReplyGrpc.antiGoodsReply = false;
     ReplyGrpc.blockAtOnlyReply = false;
@@ -58,6 +59,75 @@ void main() {
 
   test('author filtering is disabled by default', () {
     expect(ReplyGrpc.needRemoveGrpc(_reply(name: '12345', mid: 12345)), false);
+    expect(
+      ReplyGrpc.needRemoveGrpc(ReplyInfo(member: Member(level: Int64.ZERO))),
+      false,
+    );
+  });
+
+  test('minimum level filters strictly below the selected level', () {
+    for (var minimum = 1; minimum <= 6; minimum++) {
+      ReplyGrpc.replyMinLevel = minimum;
+      for (var level = 0; level <= 6; level++) {
+        final reply = ReplyInfo(member: Member(level: Int64(level)));
+        expect(
+          ReplyGrpc.needRemoveGrpc(reply),
+          level < minimum,
+          reason: 'level $level with minimum $minimum',
+        );
+        expect(
+          ReplyGrpc.needRemoveGrpc(ReplyInfo.fromBuffer(reply.writeToBuffer())),
+          level < minimum,
+        );
+      }
+    }
+  });
+
+  test('unknown levels stay visible and memberV2 is a fallback', () {
+    ReplyGrpc.replyMinLevel = 3;
+    expect(ReplyGrpc.needRemoveGrpc(ReplyInfo()), false);
+    expect(ReplyGrpc.needRemoveGrpc(ReplyInfo(member: Member())), false);
+    expect(
+      ReplyGrpc.needRemoveGrpc(ReplyInfo(member: Member(level: Int64(-1)))),
+      false,
+    );
+    expect(
+      ReplyGrpc.needRemoveGrpc(
+        ReplyInfo(
+          memberV2: MemberV2(basic: MemberV2_Basic(level: Int64(2))),
+        ),
+      ),
+      true,
+    );
+    expect(
+      ReplyGrpc.needRemoveGrpc(
+        ReplyInfo(
+          memberV2: MemberV2(basic: MemberV2_Basic(level: Int64.ZERO)),
+        ),
+      ),
+      true,
+    );
+    expect(
+      ReplyGrpc.needRemoveGrpc(
+        ReplyInfo(
+          member: Member(level: Int64(3)),
+          memberV2: MemberV2(basic: MemberV2_Basic(level: Int64(2))),
+        ),
+      ),
+      false,
+    );
+  });
+
+  test('minimum level changes immediately and preserves other filters', () {
+    final reply = ReplyInfo(member: Member(level: Int64.ONE));
+    ReplyGrpc.replyMinLevel = 3;
+    expect(ReplyGrpc.needRemoveGrpc(reply), true);
+    ReplyGrpc.replyMinLevel = 1;
+    expect(ReplyGrpc.needRemoveGrpc(reply), false);
+    ReplyGrpc.replyMinLevel = 0;
+    expect(ReplyGrpc.needRemoveGrpc(reply), false);
+    ReplyGrpc.replyUsernameFilterList = 'blocked';
+    expect(ReplyGrpc.needRemoveGrpc(_reply(name: 'blocked user')), true);
   });
 
   test('username terms match literal substrings of the author name', () {

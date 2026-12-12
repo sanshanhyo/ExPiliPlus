@@ -379,6 +379,11 @@ abstract final class Pref {
   static int get replyUidLengthLimit =>
       _setting.get(SettingBoxKey.replyUidLengthLimit, defaultValue: 0);
 
+  static int get replyMinLevel {
+    final value = _setting.get(SettingBoxKey.replyMinLevel, defaultValue: 0);
+    return value is int && value >= 0 && value <= 6 ? value : 0;
+  }
+
   static String get banWordForZone =>
       _setting.get(SettingBoxKey.banWordForZone, defaultValue: '');
 

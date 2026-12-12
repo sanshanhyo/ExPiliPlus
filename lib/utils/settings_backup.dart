@@ -24,6 +24,7 @@ abstract final class SettingsBackup {
     SettingBoxKey.commentPlusOneMode,
     SettingBoxKey.replyUsernameFilterList,
     SettingBoxKey.replyUidLengthLimit,
+    SettingBoxKey.replyMinLevel,
   };
 
   /// Keeps the custom theme color field in every new backup.
@@ -44,6 +45,7 @@ abstract final class SettingsBackup {
       ..putIfAbsent(SettingBoxKey.showFsGifBtn, () => true)
       ..putIfAbsent(SettingBoxKey.replyUsernameFilterList, () => '')
       ..putIfAbsent(SettingBoxKey.replyUidLengthLimit, () => 0)
+      ..putIfAbsent(SettingBoxKey.replyMinLevel, () => 0)
       ..putIfAbsent(
         SettingBoxKey.commentPlusOneMode,
         () => CommentPlusOneMode.disabled.index,

@@ -14077,6 +14077,18 @@ abstract class AppLocalizations {
   /// **'设置已恢复，部分外观未能立即应用，请重启应用。'**
   String get archiveAppearanceRefreshFailed;
 
+  /// No description provided for @settingsReplyMinLevel.
+  ///
+  /// In zh, this message translates to:
+  /// **'按用户等级屏蔽评论'**
+  String get settingsReplyMinLevel;
+
+  /// No description provided for @settingsReplyMinLevelEnabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏低于 {level} 级的用户评论'**
+  String settingsReplyMinLevelEnabled(int level);
+
   /// No description provided for @settingsReplyUsernameFilterList.
   ///
   /// In zh, this message translates to:

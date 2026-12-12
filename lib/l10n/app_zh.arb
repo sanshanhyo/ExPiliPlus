@@ -4213,6 +4213,15 @@
   "archiveAccountPrivacy": "备份包含账号登录凭据，请妥善保管压缩包。",
   "archiveImportFailed": "压缩包导入失败，请确认文件有效后重试。",
   "archiveAppearanceRefreshFailed": "设置已恢复，部分外观未能立即应用，请重启应用。",
+  "settingsReplyMinLevel": "按用户等级屏蔽评论",
+  "settingsReplyMinLevelEnabled": "隐藏低于 {level} 级的用户评论",
+  "@settingsReplyMinLevelEnabled": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "settingsReplyUsernameFilterList": "用户名屏蔽词",
   "settingsReplyUsernameFilterHelp": "使用 | 分隔多个屏蔽词，忽略大小写。保存后自动隐藏用户名含任一屏蔽词的评论，清空后关闭。",
   "settingsReplyUidLengthLimit": "按 UID 长度屏蔽评论",

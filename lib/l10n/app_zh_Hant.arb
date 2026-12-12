@@ -2848,6 +2848,15 @@
   "archiveAccountPrivacy": "備份包含帳號登入憑證，請妥善保管壓縮檔。",
   "archiveImportFailed": "壓縮檔匯入失敗，請確認檔案有效後再試。",
   "archiveAppearanceRefreshFailed": "設定已還原，部分外觀需要重新啟動應用程式才能套用。",
+  "settingsReplyMinLevel": "依使用者等級封鎖評論",
+  "settingsReplyMinLevelEnabled": "隱藏低於 {level} 級的使用者評論",
+  "@settingsReplyMinLevelEnabled": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "settingsReplyUsernameFilterList": "使用者名稱封鎖詞",
   "settingsReplyUsernameFilterHelp": "使用 | 分隔多個封鎖詞，忽略大小寫。儲存後自動隱藏使用者名稱含任一封鎖詞的評論，清空後關閉。",
   "settingsReplyUidLengthLimit": "依 UID 長度封鎖評論",

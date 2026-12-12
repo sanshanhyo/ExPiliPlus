@@ -10,6 +10,17 @@ import 'package:material_ui/material_ui.dart';
 
 List<SettingsModel> commentAuthorFilterSettings(BuildContext context) => [
   NormalModel(
+    title: context.l10n.settingsReplyMinLevel,
+    getSubtitle: () {
+      final level = Pref.replyMinLevel;
+      return level > 0
+          ? context.l10n.settingsReplyMinLevelEnabled(level)
+          : context.l10n.commonDisabled;
+    },
+    leading: const Icon(Icons.filter_alt_outlined),
+    onTap: _showMinLevelDialog,
+  ),
+  NormalModel(
     title: context.l10n.settingsReplyUsernameFilterList,
     getSubtitle: () {
       final words = Pref.replyUsernameFilterList;
@@ -30,6 +41,62 @@ List<SettingsModel> commentAuthorFilterSettings(BuildContext context) => [
     onTap: _showUidLengthLimitDialog,
   ),
 ];
+
+Future<void> _showMinLevelDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final selectedLevel = Pref.replyMinLevel;
+  final value = await showDialog<int>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(context.l10n.settingsReplyMinLevel),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              selectedLevel > 0
+                  ? context.l10n.settingsReplyMinLevelEnabled(selectedLevel)
+                  : context.l10n.commonDisabled,
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (var level = 0; level <= 6; level++)
+                  Tooltip(
+                    message: level == 0
+                        ? context.l10n.commonDisabled
+                        : context.l10n.settingsReplyMinLevelEnabled(level),
+                    child: ChoiceChip(
+                      label: Text(
+                        level == 0 ? context.l10n.commonDisabled : 'LV$level',
+                      ),
+                      selected: level == selectedLevel,
+                      onSelected: (_) => Navigator.of(context).pop(level),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(context.l10n.commonCancel),
+        ),
+      ],
+    ),
+  );
+  if (value == null) return;
+  await GStorage.setting.put(SettingBoxKey.replyMinLevel, value);
+  ReplyGrpc.replyMinLevel = value;
+  if (context.mounted) setState();
+}
 
 Future<void> _showUsernameFilterDialog(
   BuildContext context,

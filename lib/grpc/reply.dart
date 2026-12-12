@@ -23,6 +23,7 @@ abstract final class ReplyGrpc {
     _replyUsernameFilterList,
   );
   static int replyUidLengthLimit = Pref.replyUidLengthLimit;
+  static int replyMinLevel = Pref.replyMinLevel;
 
   static String get replyUsernameFilterList => _replyUsernameFilterList;
 
@@ -38,6 +39,19 @@ abstract final class ReplyGrpc {
       .toList(growable: false);
 
   static bool needRemoveAuthorGrpc(ReplyInfo reply) {
+    if (replyMinLevel > 0) {
+      final level = reply.member.hasLevel()
+          ? reply.member.level
+          : reply.memberV2.basic.hasLevel()
+          ? reply.memberV2.basic.level
+          : null;
+      if (level != null &&
+          level >= Int64.ZERO &&
+          level < Int64(replyMinLevel)) {
+        return true;
+      }
+    }
+
     if (_replyUsernameFilterTerms.isNotEmpty) {
       final name = reply.member.name.isNotEmpty
           ? reply.member.name

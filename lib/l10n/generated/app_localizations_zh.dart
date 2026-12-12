@@ -7789,6 +7789,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archiveAppearanceRefreshFailed => '设置已恢复，部分外观未能立即应用，请重启应用。';
 
   @override
+  String get settingsReplyMinLevel => '按用户等级屏蔽评论';
+
+  @override
+  String settingsReplyMinLevelEnabled(int level) {
+    return '隐藏低于 $level 级的用户评论';
+  }
+
+  @override
   String get settingsReplyUsernameFilterList => '用户名屏蔽词';
 
   @override
@@ -15616,6 +15624,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get archiveAppearanceRefreshFailed => '設定已還原，部分外觀需要重新啟動應用程式才能套用。';
+
+  @override
+  String get settingsReplyMinLevel => '依使用者等級封鎖評論';
+
+  @override
+  String settingsReplyMinLevelEnabled(int level) {
+    return '隱藏低於 $level 級的使用者評論';
+  }
 
   @override
   String get settingsReplyUsernameFilterList => '使用者名稱封鎖詞';

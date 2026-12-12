@@ -2848,6 +2848,15 @@
   "archiveAccountPrivacy": "The backup contains account sign-in credentials. Keep the archive safe.",
   "archiveImportFailed": "Could not import the archive. Check that the file is valid and try again.",
   "archiveAppearanceRefreshFailed": "Settings were restored, but some appearance changes need an app restart.",
+  "settingsReplyMinLevel": "Block comments by user level",
+  "settingsReplyMinLevelEnabled": "Hide comments from users below level {level}",
+  "@settingsReplyMinLevelEnabled": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
   "settingsReplyUsernameFilterList": "Blocked username terms",
   "settingsReplyUsernameFilterHelp": "Separate terms with |. Matching ignores case. Saving automatically hides comments when the username contains any term. Clear all terms to disable.",
   "settingsReplyUidLengthLimit": "Block comments by UID length",

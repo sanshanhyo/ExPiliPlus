@@ -21,6 +21,7 @@ void main() {
           {
             SettingBoxKey.replyUsernameFilterList: usernameKeywords,
             SettingBoxKey.replyUidLengthLimit: 12,
+            SettingBoxKey.replyMinLevel: 3,
           },
           const {},
         );
@@ -30,6 +31,7 @@ void main() {
           usernameKeywords,
         );
         expect(exported[SettingBoxKey.replyUidLengthLimit], 12);
+        expect(exported[SettingBoxKey.replyMinLevel], 3);
         expect(() => jsonEncode(exported), returnsNormally);
 
         final imported = SettingsBackup.prepareForImport(
@@ -44,6 +46,7 @@ void main() {
           usernameKeywords,
         );
         expect(imported[SettingBoxKey.replyUidLengthLimit], 12);
+        expect(imported[SettingBoxKey.replyMinLevel], 3);
       },
     );
 
@@ -58,6 +61,7 @@ void main() {
         expect(exported, isNot(contains('replyUsernameFilter')));
         expect(exported[SettingBoxKey.replyUsernameFilterList], isEmpty);
         expect(exported[SettingBoxKey.replyUidLengthLimit], 0);
+        expect(exported[SettingBoxKey.replyMinLevel], 0);
       }
     });
 
