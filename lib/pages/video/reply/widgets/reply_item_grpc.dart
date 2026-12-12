@@ -481,31 +481,20 @@ class ReplyItemGrpc extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FollowedUploaderCommentFilter(
     reply: replyItem,
+    registerReply: reason == null,
     builder: _buildFiltered,
   );
 
   Widget _buildFiltered(BuildContext context) {
     final hideExisting = ReplyGrpc.needRemoveAuthorGrpc(replyItem);
     if (hideExisting && reason == null) return const SizedBox.shrink();
-    final hideFollowed = FollowedUploaderCommentSettings.filter.isHidden(
-      ReplyGrpc.authorMid(replyItem),
+    final hideFollowed = FollowedUploaderCommentSettings.replyFilter.isHidden(
+      replyItem,
+      includeAuthor: reason == null,
     );
+    if (hideFollowed) return const SizedBox.shrink();
 
     final colorScheme = ColorScheme.of(context);
-
-    if (hideFollowed && reason == null) {
-      // Hide this author's content while retaining other authors' replies and
-      // the route into their thread. Never remove fetched structural data.
-      if (replyItem.replies.isEmpty && replyItem.count <= 0) {
-        return const SizedBox.shrink();
-      }
-      return _replyItemLayout(
-        context: context,
-        depth: depth,
-        needDivider: needDivider,
-        content: _replyItemRow(context, colorScheme, replyItem.replies),
-      );
-    }
 
     return reason != null
         ? _buildPlaceholder(
@@ -933,9 +922,7 @@ class ReplyItemGrpc extends StatelessWidget {
         .where(
           (entry) =>
               !ReplyGrpc.needRemoveAuthorGrpc(entry.$2) &&
-              !FollowedUploaderCommentSettings.filter.isHidden(
-                ReplyGrpc.authorMid(entry.$2),
-              ),
+              !FollowedUploaderCommentSettings.replyFilter.isHidden(entry.$2),
         )
         .toList(growable: false);
     final extraRow = visible.length < replyItem.count.toInt();

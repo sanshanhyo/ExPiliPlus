@@ -7935,7 +7935,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsReplyFollowedUploaderFilterHelp =>
-      '隐藏关注名单中任一 UP 主的作者发表的评论和回复。空名单关闭。后台最多检查每位作者的 100 个可见关注，未登录、关注隐藏或结果未知时保留评论；首次加载可能先显示再隐藏。';
+      '隐藏关注名单中任一 UP 主的作者及其下方的整串回复。空名单关闭。加载时最多检查每位作者的 100 个可见关注，未登录、关注隐藏、超时或结果未知时保留评论。';
+
+  @override
+  String get settingsReplyFollowedUploaderDebug => '显示过滤统计（调试）';
+
+  @override
+  String get settingsReplyFollowedUploaderDebugHelp =>
+      '打开评论区后提示本次加载中已隐藏的评论数量，包含连带隐藏的回复，不计入尚未加载的评论。';
+
+  @override
+  String replyFollowedUploaderDebugSummary(int count) {
+    return '已隐藏 $count 条评论';
+  }
 
   @override
   String get settingsReplyUidLengthLimit => '按 UID 长度屏蔽评论';
@@ -15969,7 +15981,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsReplyFollowedUploaderFilterHelp =>
-      '隱藏關注名單中任一 UP 主的作者發表的評論和回覆。空名單關閉。背景最多檢查每位作者的 100 個可見關注，未登入、關注隱藏或結果未知時保留評論；首次載入可能先顯示再隱藏。';
+      '隱藏關注名單中任一 UP 主的作者及其下方的整串回覆。空名單關閉。載入時最多檢查每位作者的 100 個可見關注，未登入、關注隱藏、逾時或結果未知時保留評論。';
+
+  @override
+  String get settingsReplyFollowedUploaderDebug => '顯示過濾統計（偵錯）';
+
+  @override
+  String get settingsReplyFollowedUploaderDebugHelp =>
+      '開啟評論區後提示本次載入中已隱藏的評論數量，包含連帶隱藏的回覆，不計入尚未載入的評論。';
+
+  @override
+  String replyFollowedUploaderDebugSummary(int count) {
+    return '已隱藏 $count 則評論';
+  }
 
   @override
   String get settingsReplyUidLengthLimit => '依 UID 長度封鎖評論';

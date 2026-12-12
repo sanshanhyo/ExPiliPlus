@@ -1,4 +1,6 @@
 import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
+import 'package:ex_piliplus/pages/setting/models/model.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
@@ -110,6 +112,12 @@ class _CommentFollowedUploaderListPageState
             padding: const EdgeInsets.all(16),
             child: Text(context.l10n.settingsReplyFollowedUploaderFilterHelp),
           ),
+          SwitchModel(
+            title: context.l10n.settingsReplyFollowedUploaderDebug,
+            subtitle: context.l10n.settingsReplyFollowedUploaderDebugHelp,
+            setKey: SettingBoxKey.replyFollowedUploaderDebug,
+            leading: const Icon(Icons.bug_report_outlined),
+          ).widget,
           if (mids.isEmpty)
             Padding(
               padding: const EdgeInsets.all(24),

@@ -7,6 +7,7 @@ import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
@@ -41,10 +42,16 @@ List<SettingsModel> commentAuthorFilterSettings(BuildContext context) => [
     },
     leading: const Icon(Icons.person_off_outlined),
     onTap: (context, setState) async {
+      final platform = Theme.of(context).platform;
       await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => const CommentFollowedUploaderListPage(),
-        ),
+        platform == TargetPlatform.iOS || platform == TargetPlatform.macOS
+            ? _CommentFollowedUploaderRoute()
+            : PageRouteBuilder<void>(
+                transitionDuration: Duration.zero,
+                reverseTransitionDuration: Duration.zero,
+                pageBuilder: (_, _, _) =>
+                    const CommentFollowedUploaderListPage(),
+              ),
       );
       if (context.mounted) setState();
     },
@@ -151,4 +158,15 @@ Future<void> _showUidLengthLimitDialog(
   await GStorage.setting.put(SettingBoxKey.replyUidLengthLimit, value);
   ReplyGrpc.replyUidLengthLimit = value;
   if (context.mounted) setState();
+}
+
+class _CommentFollowedUploaderRoute extends CupertinoPageRoute<void> {
+  _CommentFollowedUploaderRoute()
+    : super(builder: (_) => const CommentFollowedUploaderListPage());
+
+  @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 300);
 }

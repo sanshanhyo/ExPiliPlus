@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:ex_piliplus/http/api.dart';
 import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/services/followed_uploader_filter.dart';
+import 'package:ex_piliplus/services/followed_uploader_reply_filter.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
@@ -46,6 +47,8 @@ abstract final class FollowedUploaderCommentSettings {
     },
     fetch: _fetchVisibleFollowings,
   );
+
+  static final replyFilter = FollowedUploaderReplyFilter(filter);
 
   static Future<VisibleFollowingPage?> _fetchVisibleFollowings(
     int authorMid,

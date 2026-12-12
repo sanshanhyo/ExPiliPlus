@@ -339,4 +339,50 @@ void main() {
     expect(calls, 4);
     expect(filter.isHidden(1), true);
   });
+  test(
+    'page preparation shares one deadline and keeps late results useful',
+    () async {
+      final called = <int>[];
+      final pending = <Completer<VisibleFollowingPage?>>[];
+      final tokens = <CancelToken>[];
+      filter = FollowedUploaderFilter(
+        scope: scope,
+        fetch: (mid, _, token) {
+          called.add(mid);
+          tokens.add(token);
+          final done = Completer<VisibleFollowingPage?>();
+          pending.add(done);
+          return done.future;
+        },
+      );
+      await filter.prepare([1, 2], wait: const Duration(milliseconds: 5));
+      expect(called, [1, 2]);
+      expect(tokens.any((token) => token.isCancelled), false);
+      expect(filter.isHidden(1), false);
+      pending[0].complete(const VisibleFollowingPage([42], total: 1));
+      pending[1].complete(const VisibleFollowingPage([], total: 0));
+      await _drain();
+      expect(filter.isHidden(1), true);
+      expect(filter.hasCachedResult(2), true);
+      await filter.prepare([1, 2]);
+      expect(called, [1, 2], reason: 'Warm pages do not repeat network work.');
+    },
+  );
+
+  test('changing scope releases preparation and rejects old results', () async {
+    final delayed = Completer<VisibleFollowingPage?>();
+    filter = FollowedUploaderFilter(
+      scope: scope,
+      fetch: (_, _, _) => delayed.future,
+    );
+    final version = filter.scopeVersion;
+    final prepared = filter.prepare([1]);
+    targets = {};
+    filter.refresh();
+    await prepared;
+    expect(filter.scopeVersion, greaterThan(version));
+    delayed.complete(const VisibleFollowingPage([42], total: 1));
+    await _drain();
+    expect(filter.isHidden(1), false);
+  });
 }
