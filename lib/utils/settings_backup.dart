@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/http/sponsor_block_servers.dart';
 import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
 import 'package:ex_piliplus/models/user/danmaku_rule.dart';
@@ -12,6 +13,7 @@ abstract final class SettingsBackup {
     SettingBoxKey.enablePermanentDynamicBlock,
     SettingBoxKey.enableBiliSmartSkip,
     SettingBoxKey.blockExtraServers,
+    SettingBoxKey.blockServers,
     SettingBoxKey.customThemeColor,
     SettingBoxKey.showRandomVideoButton,
     SettingBoxKey.showHomeSearchButton,
@@ -46,6 +48,7 @@ abstract final class SettingsBackup {
         SettingBoxKey.commentPlusOneMode,
         () => CommentPlusOneMode.disabled.index,
       );
+    result[SettingBoxKey.blockServers] = _blockServers(result);
     // Older versions need this flag to apply restored username terms.
     final usernameTerms = result[SettingBoxKey.replyUsernameFilterList];
     result[SettingBoxKey.replyUsernameFilter] =
@@ -98,6 +101,7 @@ abstract final class SettingsBackup {
         }
       }
     }
+    result[SettingBoxKey.blockServers] = _blockServers(result);
     result[SettingBoxKey.enableBiliSmartSkip] =
         result[SettingBoxKey.enableBiliSmartSkip] == true;
     if (result.containsKey(SettingBoxKey.commentPlusOneMode)) {
@@ -129,6 +133,18 @@ abstract final class SettingsBackup {
       result.remove(SettingBoxKey.customThemeColor);
     }
     return result;
+  }
+
+  static List<String> _blockServers(Map<String, dynamic> source) {
+    final legacy = source[SettingBoxKey.blockServer];
+    final additional = source[SettingBoxKey.blockExtraServers];
+    return SponsorBlockServers.resolveConfigured(
+      source[SettingBoxKey.blockServers],
+      legacyServer: legacy is String ? legacy : null,
+      legacyAdditional: additional is List
+          ? additional.whereType<String>()
+          : const [],
+    );
   }
 
   static Map<String, dynamic> prepareExPiliPlusLocalCacheForImport(

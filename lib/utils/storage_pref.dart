@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart'
     show deviceTouchSlop;
 import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/http/constants.dart';
+import 'package:ex_piliplus/http/sponsor_block_servers.dart';
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
@@ -466,43 +466,27 @@ abstract final class Pref {
   static bool get blockToast =>
       _setting.get(SettingBoxKey.blockToast, defaultValue: true);
 
-  static String get blockServer => resolveBlockServer(
-    _setting.get(SettingBoxKey.blockServer) as String?,
-  );
+  static List<String> get blockServers {
+    final legacyServer = _setting.get(SettingBoxKey.blockServer);
+    return SponsorBlockServers.resolveConfigured(
+      _setting.get(SettingBoxKey.blockServers),
+      legacyServer: legacyServer is String ? legacyServer : null,
+      legacyAdditional: blockExtraServers,
+    );
+  }
+
+  static String get blockServer => blockServers.firstOrNull ?? '';
 
   static List<String> get blockExtraServers {
     final value = _setting.get(SettingBoxKey.blockExtraServers);
     return value is List ? value.whereType<String>().toList() : const [];
   }
 
-  static String resolveBlockServer(String? value) {
-    final server = value?.trim() ?? '';
-    if (server.isEmpty) return HttpString.sponsorBlockBaseUrl;
-    final uri = Uri.tryParse(server);
-    if (uri != null &&
-        (uri.scheme == 'http' || uri.scheme == 'https') &&
-        (uri.host == 'www.bsbsb.top' || uri.host == 'bsbsb.top') &&
-        !uri.hasPort &&
-        uri.userInfo.isEmpty &&
-        (uri.path.isEmpty || uri.path == '/') &&
-        !uri.hasQuery &&
-        !uri.hasFragment) {
-      return HttpString.sponsorBlockBaseUrl;
-    }
-    return server;
-  }
+  static String resolveBlockServer(String? value) =>
+      SponsorBlockServers.resolveLegacyServer(value);
 
-  static bool isValidBlockServer(String value) {
-    final server = value.trim();
-    final uri = Uri.tryParse(server);
-    return uri != null &&
-        (uri.scheme == 'http' || uri.scheme == 'https') &&
-        uri.host.isNotEmpty &&
-        uri.userInfo.isEmpty &&
-        !uri.hasQuery &&
-        !uri.hasFragment &&
-        !server.contains(RegExp(r'\s'));
-  }
+  static bool isValidBlockServer(String value) =>
+      SponsorBlockServers.normalize(value) != null;
 
   static bool get blockTrack =>
       _setting.get(SettingBoxKey.blockTrack, defaultValue: !kDebugMode);

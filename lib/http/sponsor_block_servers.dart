@@ -46,6 +46,39 @@ abstract final class SponsorBlockServers {
     return uri.toString().replaceFirst(RegExp(r'/+$'), '');
   }
 
+  static List<String> normalizeList(Iterable<Object?> values) => {
+    for (final value in values)
+      if (value is String)
+        if (normalize(value) case final String server) server,
+  }.toList();
+
+  /// The explicit list is authoritative, including an intentionally empty list.
+  /// Until saved, retain the exact source selection made by older versions.
+  static List<String> resolveConfigured(
+    Object? stored, {
+    String? legacyServer,
+    Iterable<String> legacyAdditional = const [],
+  }) => stored is List
+      ? normalizeList(stored)
+      : queryServers(resolveLegacyServer(legacyServer), legacyAdditional);
+
+  static String resolveLegacyServer(String? value) {
+    final server = value?.trim() ?? '';
+    if (server.isEmpty) return HttpString.sponsorBlockBaseUrl;
+    final uri = Uri.tryParse(server);
+    if (uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        (uri.host == 'www.bsbsb.top' || uri.host == 'bsbsb.top') &&
+        !uri.hasPort &&
+        uri.userInfo.isEmpty &&
+        (uri.path.isEmpty || uri.path == '/') &&
+        !uri.hasQuery &&
+        !uri.hasFragment) {
+      return HttpString.sponsorBlockBaseUrl;
+    }
+    return server;
+  }
+
   static bool isOfficial(String server) {
     final uri = Uri.tryParse(server);
     return uri != null &&

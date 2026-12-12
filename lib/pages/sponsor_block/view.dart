@@ -1,12 +1,11 @@
 import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/http/constants.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/sponsor_block.dart';
-import 'package:ex_piliplus/http/sponsor_block_servers.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
 import 'package:ex_piliplus/models_new/sponsor_block/user_info.dart';
 import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
+import 'package:ex_piliplus/pages/sponsor_block/server_list_page.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/filtering_text.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
@@ -14,7 +13,6 @@ import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/utils/accounts/account_manager/account_mgr.dart';
 import 'package:crypto/crypto.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
@@ -33,16 +31,12 @@ class SponsorBlockPage extends StatefulWidget {
 class _SponsorBlockPageState extends State<SponsorBlockPage> {
   final _url = 'https://github.com/BilibiliSponsorBlock/plugin';
   final _textController = TextEditingController();
-  final _extraServersController = TextEditingController();
   double _blockLimit = Pref.blockLimit;
   final _blockSettings = Pref.blockSettings;
   final List<Color> _blockColor = Pref.blockColor;
   String _userId = Pref.blockUserID;
   bool _blockToast = Pref.blockToast;
-  String _blockServer = Pref.blockServer;
-  List<String> _blockExtraServers = Pref.blockExtraServers;
   bool _blockTrack = Pref.blockTrack;
-  final _serverStatus = Rxn<bool>();
   final _userInfo = LoadingState<UserInfo>.loading().obs;
 
   Box setting = GStorage.setting;
@@ -50,19 +44,13 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
   @override
   void initState() {
     super.initState();
-    _checkServerStatus();
     _getUserInfo();
   }
 
   @override
   void dispose() {
     _textController.dispose();
-    _extraServersController.dispose();
     super.dispose();
-  }
-
-  Future<void> _checkServerStatus() async {
-    _serverStatus.value = (await SponsorBlock.uptimeStatus()).isSuccess;
   }
 
   Future<void> _getUserInfo() async {
@@ -316,211 +304,21 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
     },
   );
 
-  Widget _blockServerItem(
-    ThemeData theme,
-    TextStyle titleStyle,
-    TextStyle subTitleStyle,
-  ) => Builder(
-    builder: (context) {
-      final l10n = context.l10n;
-      return ListTile(
-        dense: true,
-        onTap: () {
-          final formKey = GlobalKey<FormFieldState<String>>();
-          _textController.text = _blockServer;
-          showDialog(
-            context: context,
-            builder: (_) => AlertDialog(
-              title: Text(l10n.sponsorBlockServerAddress, style: titleStyle),
-              content: TextFormField(
-                key: formKey,
-                keyboardType: TextInputType.url,
-                controller: _textController,
-                autofocus: true,
-                decoration: InputDecoration(
-                  hintText: HttpString.sponsorBlockBaseUrl,
-                  helperText: l10n.sponsorBlockServerAddressDescription,
-                  helperMaxLines: 3,
-                  errorMaxLines: 3,
-                ),
-                validator: (value) => Pref.isValidBlockServer(value ?? '')
-                    ? null
-                    : l10n.sponsorBlockServerAddressValidation,
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Get.back();
-                    _blockServer = HttpString.sponsorBlockBaseUrl;
-                    setting.put(SettingBoxKey.blockServer, _blockServer);
-                    AccountManager.blockServer = _blockServer;
-                    (context as Element).markNeedsBuild();
-                  },
-                  child: Text(l10n.settingsReset),
-                ),
-                TextButton(
-                  onPressed: Get.back,
-                  child: Text(
-                    l10n.commonCancel,
-                    style: TextStyle(
-                      color: theme.colorScheme.outline,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    if (!formKey.currentState!.validate()) return;
-                    Get.back();
-                    _blockServer = Pref.resolveBlockServer(
-                      _textController.text,
-                    );
-                    setting.put(SettingBoxKey.blockServer, _blockServer);
-                    AccountManager.blockServer = _blockServer;
-                    _checkServerStatus();
-                    _getUserInfo();
-                    (context as Element).markNeedsBuild();
-                  },
-                  child: Text(l10n.commonConfirm),
-                ),
-              ],
-            ),
-          );
-        },
-        title: Text(
-          l10n.sponsorBlockServerAddress,
-          style: titleStyle,
-        ),
-        subtitle: Text(
-          _blockServer,
-          style: subTitleStyle,
-        ),
-      );
-    },
-  );
-
-  Widget _extraServersItem(TextStyle titleStyle, TextStyle subTitleStyle) {
+  Widget _blockServerItem(TextStyle titleStyle) {
     final l10n = context.l10n;
     return ListTile(
       dense: true,
-      title: Text(l10n.sponsorBlockExtraServers, style: titleStyle),
-      subtitle: Text(
-        _blockExtraServers.isEmpty
-            ? l10n.sponsorBlockExtraServersEmpty
-            : _blockExtraServers.join('\n'),
-        style: subTitleStyle,
-      ),
+      title: Text(l10n.sponsorBlockServerAddress, style: titleStyle),
+      trailing: const Icon(Icons.chevron_right),
       onTap: () async {
-        final controller = _extraServersController
-          ..text = _blockExtraServers.join('\n');
-        final key = GlobalKey<FormFieldState<String>>();
-        final result = await showDialog<List<String>>(
-          context: context,
-          builder: (context) => AlertDialog(
-            scrollable: true,
-            title: Text(l10n.sponsorBlockExtraServers),
-            content: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.sponsorBlockQueryServers),
-                const SizedBox(height: 8),
-                Text(
-                  SponsorBlockServers.queryServers(
-                    _blockServer,
-                    _blockExtraServers,
-                  ).join('\n'),
-                  style: subTitleStyle,
-                ),
-                const SizedBox(height: 16),
-                Text(l10n.sponsorBlockExtraServersDescription),
-                const SizedBox(height: 12),
-                TextFormField(
-                  key: key,
-                  controller: controller,
-                  keyboardType: TextInputType.multiline,
-                  minLines: 3,
-                  maxLines: 6,
-                  decoration: InputDecoration(
-                    hintText: 'https://server.example',
-                    errorMaxLines: 3,
-                    labelText: l10n.sponsorBlockExtraServers,
-                  ),
-                  validator: (value) =>
-                      (value ?? '')
-                          .split('\n')
-                          .where((line) => line.trim().isNotEmpty)
-                          .every(
-                            (line) =>
-                                SponsorBlockServers.normalize(line) != null,
-                          )
-                      ? null
-                      : l10n.sponsorBlockServerAddressValidation,
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, <String>[]),
-                child: Text(l10n.settingsReset),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.commonCancel),
-              ),
-              TextButton(
-                onPressed: () {
-                  if (key.currentState?.validate() != true) return;
-                  Navigator.pop(
-                    context,
-                    {
-                      for (final line in controller.text.split('\n'))
-                        if (SponsorBlockServers.normalize(line)
-                            case final String server)
-                          server,
-                    }.toList(),
-                  );
-                },
-                child: Text(l10n.commonConfirm),
-              ),
-            ],
-          ),
+        await Navigator.of(context).push<void>(
+          GetPageRoute(page: () => const SponsorBlockServerListPage()),
         );
-        if (result == null || !mounted) return;
-        await setting.put(SettingBoxKey.blockExtraServers, result);
-        if (mounted) setState(() => _blockExtraServers = result);
+        if (!mounted) return;
+        _getUserInfo();
       },
     );
   }
-
-  Widget _serverStatusItem(ThemeData theme, TextStyle titleStyle) => Obx(
-    () {
-      final l10n = context.l10n;
-      String status;
-      Color? color;
-      switch (_serverStatus.value) {
-        case null:
-          status = '——';
-        case true:
-          status = l10n.sponsorBlockServerNormal;
-          color = theme.colorScheme.primary;
-        case false:
-          status = l10n.sponsorBlockServerUnavailable;
-          color = theme.colorScheme.error;
-      }
-      return ListTile(
-        dense: true,
-        onTap: () {
-          _serverStatus.value = null;
-          _checkServerStatus();
-        },
-        title: Text(l10n.sponsorBlockServerStatus, style: titleStyle),
-        trailing: Text(
-          status,
-          style: TextStyle(fontSize: 13, color: color),
-        ),
-      );
-    },
-  );
 
   void onSelectColor(
     BuildContext context,
@@ -607,8 +405,6 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
       body: CustomScrollView(
         slivers: [
           dividerL,
-          SliverToBoxAdapter(child: _serverStatusItem(theme, titleStyle)),
-          dividerL,
           SliverToBoxAdapter(
             child: _blockLimitItem(theme, titleStyle, subTitleStyle),
           ),
@@ -633,11 +429,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           ),
           sliverDivider,
           SliverToBoxAdapter(
-            child: _blockServerItem(theme, titleStyle, subTitleStyle),
-          ),
-          sliverDivider,
-          SliverToBoxAdapter(
-            child: _extraServersItem(titleStyle, subTitleStyle),
+            child: _blockServerItem(titleStyle),
           ),
           dividerL,
           SliverToBoxAdapter(

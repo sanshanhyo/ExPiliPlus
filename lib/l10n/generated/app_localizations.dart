@@ -6405,12 +6405,6 @@ abstract class AppLocalizations {
   /// **'实验性功能，当你无法启动空降助手的时候可以一试'**
   String get settingsBiliSmartSkipDescription;
 
-  /// No description provided for @sponsorBlockServerAddressDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'内置地址会并发查询四个镜像。自定义地址仅访问该服务器，也可单独添加额外服务器。'**
-  String get sponsorBlockServerAddressDescription;
-
   /// No description provided for @sponsorBlockServerAddressValidation.
   ///
   /// In zh, this message translates to:
@@ -14536,6 +14530,42 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'每行填写一个兼容的服务器地址。它们会参与并发查询，并接收你提交的片段及空降助手用户 ID。内置镜像共用上游，投稿只发送一次。不会发送 B 站登录信息。'**
   String get sponsorBlockExtraServersDescription;
+
+  /// No description provided for @sponsorBlockServersEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无服务器'**
+  String get sponsorBlockServersEmpty;
+
+  /// No description provided for @sponsorBlockRestoreServers.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复预置服务器'**
+  String get sponsorBlockRestoreServers;
+
+  /// No description provided for @sponsorBlockAddServer.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加服务器'**
+  String get sponsorBlockAddServer;
+
+  /// No description provided for @sponsorBlockServerAlreadyAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'该服务器地址已添加'**
+  String get sponsorBlockServerAlreadyAdded;
+
+  /// No description provided for @sponsorBlockServerTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'超时'**
+  String get sponsorBlockServerTimeout;
+
+  /// No description provided for @sponsorBlockMeasuringServer.
+  ///
+  /// In zh, this message translates to:
+  /// **'测速中'**
+  String get sponsorBlockMeasuringServer;
 }
 
 class _AppLocalizationsDelegate

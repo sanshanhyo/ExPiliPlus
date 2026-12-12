@@ -3699,10 +3699,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Experimental feature. Give it a try when you cannot enable SponsorBlock.';
 
   @override
-  String get sponsorBlockServerAddressDescription =>
-      'Built-in addresses query four mirrors concurrently. A custom address uses that server alone unless you add extra servers.';
-
-  @override
   String get sponsorBlockServerAddressValidation =>
       'Enter a full HTTP or HTTPS address without credentials, query parameters, or fragments';
 
@@ -8334,4 +8330,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sponsorBlockExtraServersDescription =>
       'Enter one compatible server per line. These servers take part in concurrent lookups and receive your submitted segments and SponsorBlock user ID. Built-in mirrors share an upstream and receive one submission per upstream. Your Bilibili login information is never sent.';
+
+  @override
+  String get sponsorBlockServersEmpty => 'No servers';
+
+  @override
+  String get sponsorBlockRestoreServers => 'Restore default servers';
+
+  @override
+  String get sponsorBlockAddServer => 'Add server';
+
+  @override
+  String get sponsorBlockServerAlreadyAdded =>
+      'This server address has already been added';
+
+  @override
+  String get sponsorBlockServerTimeout => 'Timeout';
+
+  @override
+  String get sponsorBlockMeasuringServer => 'Testing';
 }

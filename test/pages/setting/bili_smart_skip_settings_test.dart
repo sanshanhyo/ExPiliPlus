@@ -4,12 +4,13 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:ex_piliplus/http/init.dart';
+import 'package:ex_piliplus/http/sponsor_block_servers.dart';
 import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/models/common/setting_type.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/sponsor_block/view.dart';
-import 'package:ex_piliplus/utils/accounts/account_manager/account_mgr.dart';
+import 'package:ex_piliplus/pages/sponsor_block/server_list_page.dart';
 import 'package:ex_piliplus/utils/settings_backup.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
@@ -42,6 +43,7 @@ class _SettingsBox implements Box<dynamic> {
 }
 
 class _Adapter implements HttpClientAdapter {
+  final failedHosts = <String>{};
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -50,6 +52,8 @@ class _Adapter implements HttpClientAdapter {
   ) async => ResponseBody.fromString(
     options.path.contains('userInfo')
         ? jsonEncode({'viewCount': 0, 'minutesSaved': 0, 'segmentCount': 0})
+        : failedHosts.contains(options.uri.host)
+        ? 'unavailable'
         : '100',
     200,
     headers: {
@@ -65,14 +69,18 @@ class _Adapter implements HttpClientAdapter {
 
 void main() {
   final box = _SettingsBox();
+  final adapter = _Adapter();
   setUpAll(() {
     GStorage.setting = box;
     GStorage.localCache = box;
     Request();
-    Request.dio.httpClientAdapter = _Adapter();
+    Request.dio.httpClientAdapter = adapter;
     Get.testMode = true;
   });
-  setUp(box.valuesByKey.clear);
+  setUp(() {
+    box.valuesByKey.clear();
+    adapter.failedHosts.clear();
+  });
   tearDownAll(box.changes.close);
 
   test('BiliSmartSkip defaults off independently of SponsorBlock', () {
@@ -171,7 +179,109 @@ void main() {
     ]);
   });
 
-  testWidgets('SponsorBlock validates and saves a custom mirror URL', (
+  testWidgets(
+    'one server entry opens the list with measured per-server status',
+    (
+      tester,
+    ) async {
+      adapter.failedHosts.add('bsb.958008.xyz');
+      await tester.pumpWidget(
+        const GetMaterialApp(
+          locale: Locale('zh'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SponsorBlockPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('服务器或镜像地址'),
+        450,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('服务器或镜像地址'), findsOneWidget);
+      expect(find.text('额外独立服务器'), findsNothing);
+      expect(find.text('服务器状态'), findsNothing);
+      await tester.tap(find.text('服务器或镜像地址'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SponsorBlockServerListPage), findsOneWidget);
+      expect(Pref.blockServers, SponsorBlockServers.builtIn);
+      for (final server in SponsorBlockServers.builtIn) {
+        final row = find.byKey(ValueKey('sponsor-block-server-$server'));
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        final text = tester.widget<Text>(
+          find.descendant(of: row, matching: find.byType(Text)).first,
+        );
+        final span = text.textSpan! as TextSpan;
+        final status = span.children!.last as TextSpan;
+        if (server.contains('958008')) {
+          expect(status.text, ' (超时)');
+          expect(status.style!.color, Colors.red.shade700);
+        } else {
+          expect(status.text, matches(r'^ \(\d+ms\)$'));
+          expect(status.style!.color, Colors.green.shade700);
+        }
+      }
+      await tester.tap(find.byTooltip('刷新'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'server list validates, deduplicates, cancels and adds addresses',
+    (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const GetMaterialApp(
+          locale: Locale('zh'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SponsorBlockServerListPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final defaults = Pref.blockServers.toList();
+      await tester.tap(find.byTooltip('添加'));
+      await tester.pumpAndSettle();
+      expect(find.text('添加服务器'), findsOneWidget);
+      await tester.enterText(
+        find.byType(TextFormField),
+        'https://private.example?token=secret',
+      );
+      await tester.tap(find.text('确定'));
+      await tester.pump();
+      expect(find.text('请输入完整的 HTTP 或 HTTPS 地址，勿包含账号、查询参数或片段'), findsOneWidget);
+      expect(Pref.blockServers, defaults);
+      await tester.enterText(
+        find.byType(TextFormField),
+        '  ${defaults.first}/  ',
+      );
+      await tester.tap(find.text('确定'));
+      await tester.pump();
+      expect(find.text('该服务器地址已添加'), findsOneWidget);
+      await tester.enterText(
+        find.byType(TextFormField),
+        '  https://extra.example/custom/  ',
+      );
+      await tester.tap(find.text('确定'));
+      await tester.pumpAndSettle();
+      expect(Pref.blockServers, [...defaults, 'https://extra.example/custom']);
+      await tester.tap(find.byTooltip('添加'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField),
+        'https://discarded.example',
+      );
+      await tester.tap(find.text('取消'));
+      await tester.pumpAndSettle();
+      expect(Pref.blockServers, [...defaults, 'https://extra.example/custom']);
+    },
+  );
+
+  testWidgets('built-ins can all be removed and explicitly restored', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -179,89 +289,26 @@ void main() {
         locale: Locale('zh'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: SponsorBlockPage(),
+        home: SponsorBlockServerListPage(),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('服务器或镜像地址'),
-      450,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('服务器或镜像地址'));
+    for (final server in SponsorBlockServers.builtIn) {
+      final remove = find.byTooltip('删除 $server');
+      await tester.ensureVisible(remove);
+      await tester.tap(remove);
+      await tester.pumpAndSettle();
+      expect(Pref.blockServers, isNot(contains(server)));
+    }
+    expect(Pref.blockServers, isEmpty);
+    expect(box.valuesByKey[SettingBoxKey.blockServers], isEmpty);
+    expect(find.text('暂无服务器'), findsOneWidget);
+    await tester.tap(find.text('恢复预置服务器'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'mirror.example');
-    await tester.tap(find.text('确定'));
-    await tester.pump();
-    expect(find.text('请输入完整的 HTTP 或 HTTPS 地址，勿包含账号、查询参数或片段'), findsOneWidget);
-    expect(box.valuesByKey.containsKey(SettingBoxKey.blockServer), isFalse);
-    const custom = 'https://mirror.example/sponsor';
-    await tester.enterText(find.byType(TextFormField), '  $custom  ');
-    await tester.tap(find.text('确定'));
-    await tester.pumpAndSettle();
-    expect(Pref.blockServer, custom);
-    expect(AccountManager.blockServer, custom);
-    expect(box.valuesByKey[SettingBoxKey.blockServer], custom);
+    expect(Pref.blockServers, SponsorBlockServers.builtIn);
   });
 
-  testWidgets('extra servers validate, deduplicate, cancel and reset', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const GetMaterialApp(
-        locale: Locale('zh'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: SponsorBlockPage(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final entry = find.text('额外独立服务器');
-    await tester.scrollUntilVisible(
-      entry,
-      450,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(entry);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('bsb.yqu.moe'), findsOneWidget);
-    expect(find.textContaining('B 站登录信息'), findsOneWidget);
-    await tester.enterText(
-      find.byType(TextFormField),
-      'https://private.example?token=secret',
-    );
-    await tester.tap(find.text('确定'));
-    await tester.pump();
-    expect(find.text('请输入完整的 HTTP 或 HTTPS 地址，勿包含账号、查询参数或片段'), findsOneWidget);
-    expect(Pref.blockExtraServers, isEmpty);
-    await tester.enterText(
-      find.byType(TextFormField),
-      ' https://extra.example/ \nhttps://extra.example\nhttps://other.example/api-prefix',
-    );
-    await tester.tap(find.text('确定'));
-    await tester.pumpAndSettle();
-    expect(Pref.blockExtraServers, [
-      'https://extra.example',
-      'https://other.example/api-prefix',
-    ]);
-    await tester.tap(entry);
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byType(TextFormField),
-      'https://discarded.example',
-    );
-    await tester.tap(find.text('取消'));
-    await tester.pumpAndSettle();
-    expect(Pref.blockExtraServers, hasLength(2));
-    await tester.tap(entry);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('重置'));
-    await tester.pumpAndSettle();
-    expect(Pref.blockExtraServers, isEmpty);
-    expect(find.text('未添加额外服务器'), findsOneWidget);
-  });
-
-  testWidgets('custom source display excludes built-in mirror destinations', (
+  testWidgets('legacy custom source remains exclusive in the unified list', (
     tester,
   ) async {
     box.valuesByKey[SettingBoxKey.blockServer] = 'https://private.example';
@@ -270,23 +317,56 @@ void main() {
         locale: Locale('zh'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: SponsorBlockPage(),
+        home: SponsorBlockServerListPage(),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('额外独立服务器'),
-      450,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('额外独立服务器'));
-    await tester.pumpAndSettle();
-    expect(find.text('https://private.example'), findsWidgets);
+    expect(Pref.blockServers, ['https://private.example']);
     expect(find.textContaining('bsb.prts.cc'), findsNothing);
     expect(find.textContaining('bsb.yqu.moe'), findsNothing);
-    await tester.tap(find.text('取消'));
+    await tester.tap(find.byTooltip('删除 https://private.example'));
     await tester.pumpAndSettle();
+    expect(Pref.blockServers, isEmpty);
   });
+
+  testWidgets(
+    'server list and add dialog support narrow screens and large text',
+    (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        GetMaterialApp(
+          locale: const Locale('zh'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.5)),
+            child: child!,
+          ),
+          home: const SponsorBlockServerListPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byTooltip('添加'));
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'mirror.example');
+      await tester.tap(find.text('确定'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('取消'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   test(
     'mirror URLs allow paths and ports while rejecting malformed values',

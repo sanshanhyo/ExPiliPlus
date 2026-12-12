@@ -1086,7 +1086,6 @@
   "settingsCachePath": "Cache location",
   "settingsBiliSmartSkip": "BiliSmartSkip local detection",
   "settingsBiliSmartSkipDescription": "Experimental feature. Give it a try when you cannot enable SponsorBlock.",
-  "sponsorBlockServerAddressDescription": "Built-in addresses query four mirrors concurrently. A custom address uses that server alone unless you add extra servers.",
   "sponsorBlockServerAddressValidation": "Enter a full HTTP or HTTPS address without credentials, query parameters, or fragments",
   "settingsSponsorBlock": "SponsorBlock",
   "settingsAnimeIntroOutroSkip": "Anime intro and outro skipping",
@@ -2944,5 +2943,11 @@
   "sponsorBlockExtraServers": "Additional independent servers",
   "sponsorBlockExtraServersEmpty": "No additional servers",
   "sponsorBlockQueryServers": "Current query servers",
-  "sponsorBlockExtraServersDescription": "Enter one compatible server per line. These servers take part in concurrent lookups and receive your submitted segments and SponsorBlock user ID. Built-in mirrors share an upstream and receive one submission per upstream. Your Bilibili login information is never sent."
+  "sponsorBlockExtraServersDescription": "Enter one compatible server per line. These servers take part in concurrent lookups and receive your submitted segments and SponsorBlock user ID. Built-in mirrors share an upstream and receive one submission per upstream. Your Bilibili login information is never sent.",
+  "sponsorBlockServersEmpty": "No servers",
+  "sponsorBlockRestoreServers": "Restore default servers",
+  "sponsorBlockAddServer": "Add server",
+  "sponsorBlockServerAlreadyAdded": "This server address has already been added",
+  "sponsorBlockServerTimeout": "Timeout",
+  "sponsorBlockMeasuringServer": "Testing"
 }
