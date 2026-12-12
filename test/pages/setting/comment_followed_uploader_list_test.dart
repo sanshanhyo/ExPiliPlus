@@ -6,6 +6,8 @@ import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
 import 'package:ex_piliplus/utils/settings_backup.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,7 +24,19 @@ class _Box implements Box<dynamic> {
       entriesByKey[key] = value;
 
   @override
+  Stream<BoxEvent> watch({dynamic key}) => const Stream.empty();
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _RouteObserver extends NavigatorObserver {
+  Route<dynamic>? lastRoute;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    lastRoute = route;
+  }
 }
 
 void main() {
@@ -76,6 +90,52 @@ void main() {
     },
   );
 
+  test('debug setting defaults off and round trips through backups', () {
+    expect(Pref.replyFollowedUploaderDebug, isFalse);
+    final exported = SettingsBackup.prepareExPiliPlusForExport({
+      SettingBoxKey.replyFollowedUploaderDebug: true,
+    }, {});
+    expect(
+      SettingsBackup.prepareForImport(
+        {},
+        exPiliPlus: exported,
+      )[SettingBoxKey.replyFollowedUploaderDebug],
+      isTrue,
+    );
+    for (final value in [null, 'true', 1, false]) {
+      expect(
+        SettingsBackup.prepareForImport({
+          SettingBoxKey.replyFollowedUploaderDebug: value,
+        })[SettingBoxKey.replyFollowedUploaderDebug],
+        isFalse,
+      );
+    }
+  });
+
+  testWidgets('debug switch persists across reopening the page', (
+    tester,
+  ) async {
+    Widget page() => const MaterialApp(
+      locale: Locale('zh'),
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: CommentFollowedUploaderListPage(),
+    );
+    await tester.pumpWidget(page());
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    await tester.tap(find.text('显示过滤统计（调试）'));
+    await tester.pumpAndSettle();
+    expect(Pref.replyFollowedUploaderDebug, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(page());
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    await tester.tap(find.text('显示过滤统计（调试）'));
+    await tester.pumpAndSettle();
+    expect(Pref.replyFollowedUploaderDebug, isFalse);
+  });
+
   testWidgets('manual UID management validates, deduplicates and removes', (
     tester,
   ) async {
@@ -122,8 +182,10 @@ void main() {
     'shared author settings expose the same list without a separate switch',
     (tester) async {
       await FollowedUploaderCommentSettings.setTargets([42]);
+      final observer = _RouteObserver();
       await tester.pumpWidget(
         MaterialApp(
+          navigatorObservers: [observer],
           locale: const Locale('zh'),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -142,7 +204,41 @@ void main() {
       await tester.tap(find.text('按作者关注的 UP 主过滤评论'));
       await tester.pumpAndSettle();
       expect(find.byType(CommentFollowedUploaderListPage), findsOneWidget);
+      final route = observer.lastRoute! as PageRoute<dynamic>;
+      expect(route.transitionDuration, Duration.zero);
+      expect(route.reverseTransitionDuration, Duration.zero);
       expect(find.text('42'), findsOneWidget);
     },
   );
+  testWidgets('iOS entry preserves edge swipe without zoom transition', (
+    tester,
+  ) async {
+    final observer = _RouteObserver();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        navigatorObservers: [observer],
+        locale: const Locale('zh'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) =>
+                commentAuthorFilterSettings(context).last.widget,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('按作者关注的 UP 主过滤评论'));
+    await tester.pumpAndSettle();
+    expect(observer.lastRoute, isA<CupertinoPageRoute<void>>());
+    expect(
+      (observer.lastRoute! as PageRoute<void>).transitionDuration,
+      Duration.zero,
+    );
+    await tester.dragFrom(const Offset(1, 300), const Offset(700, 0));
+    await tester.pumpAndSettle();
+    expect(find.byType(CommentFollowedUploaderListPage), findsNothing);
+  });
 }

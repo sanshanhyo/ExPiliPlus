@@ -8,6 +8,8 @@ import 'package:ex_piliplus/models/common/reply/reply_sort_type.dart';
 import 'package:ex_piliplus/pages/common/common_list_controller.dart';
 import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
 import 'package:ex_piliplus/pages/video/reply_new/view.dart';
+import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
+import 'package:ex_piliplus/services/followed_uploader_filter_debug.dart';
 import 'package:ex_piliplus/utils/feed_back.dart';
 import 'package:ex_piliplus/utils/reply_scheme_helper.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -105,6 +107,27 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
 
   bool get scanAiComments => false;
   bool get aiRepliesAreNested => false;
+
+  late final followedUploaderDebug = FollowedUploaderFilterDebug(
+    enabled: () => Pref.replyFollowedUploaderDebug,
+  );
+
+  Iterable<ReplyInfo> get followedUploaderDebugReplies =>
+      loadingState.value.dataOrNull ?? const [];
+
+  @override
+  Future<void> queryData([bool isRefresh = true]) async {
+    final generation = requestGeneration + 1;
+    await super.queryData(isRefresh);
+    if (isClosed || generation != requestGeneration) return;
+    if (loadingState.value is Success) {
+      followedUploaderDebug.completeInitialPage(
+        () => FollowedUploaderCommentSettings.replyFilter
+            .hiddenReplyIds(followedUploaderDebugReplies)
+            .map((id) => id.toInt()),
+      );
+    }
+  }
 
   Int64? rootRpId;
   late final RxInt count;
@@ -392,6 +415,7 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
 
   @override
   void onClose() {
+    followedUploaderDebug.dispose();
     savedReplies.clear();
     super.onClose();
   }

@@ -56,6 +56,13 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
 
   bool hasRoot = false;
   final firstFloor = Rxn<ReplyInfo>();
+  ReplyInfo? _followedUploaderDebugRoot;
+
+  @override
+  Iterable<ReplyInfo> get followedUploaderDebugReplies => [
+    ?_followedUploaderDebugRoot,
+    ...super.followedUploaderDebugReplies,
+  ];
   final aiRootHidden = false.obs;
 
   final index = RxnInt();
@@ -112,6 +119,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
 
     // reply2Reply // isDialogue.not
     if (data is DetailListReply) {
+      _followedUploaderDebugRoot = data.root;
       count.value = data.root.count.toInt();
       if (isRefresh && !hasRoot) {
         firstFloor.value ??= data.root;

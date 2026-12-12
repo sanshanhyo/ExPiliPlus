@@ -8217,7 +8217,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsReplyFollowedUploaderFilterHelp =>
-      'Hide comments and replies from authors who follow any uploader in this list. An empty list disables filtering. Up to 100 visible followings per author are checked in the background. Signed-out, hidden or unknown results remain visible. Comments may appear briefly before being hidden.';
+      'Hide comments from authors who follow any uploader in this list, together with their entire reply threads. An empty list disables filtering. Up to 100 visible followings per author are checked during loading. Comments remain visible when signed out or when followings are private, timed out or unknown.';
+
+  @override
+  String get settingsReplyFollowedUploaderDebug =>
+      'Show filtering count (debug)';
+
+  @override
+  String get settingsReplyFollowedUploaderDebugHelp =>
+      'Show how many loaded comments were hidden when opening comments, including replies hidden with their parent. Unloaded comments are not counted.';
+
+  @override
+  String replyFollowedUploaderDebugSummary(int count) {
+    return 'Hidden $count comments';
+  }
 
   @override
   String get settingsReplyUidLengthLimit => 'Block comments by UID length';

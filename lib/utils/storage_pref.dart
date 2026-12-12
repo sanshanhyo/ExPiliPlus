@@ -59,6 +59,9 @@ abstract final class Pref {
   static final Box _video = GStorage.video;
   static final Box _localCache = GStorage.localCache;
 
+  static bool get replyFollowedUploaderDebug =>
+      _setting.get(SettingBoxKey.replyFollowedUploaderDebug) == true;
+
   static UserInfoData? get userInfoCache =>
       GStorage.userInfo.get('userInfoCache');
 

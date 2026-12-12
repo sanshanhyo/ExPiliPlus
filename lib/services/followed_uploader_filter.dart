@@ -27,8 +27,8 @@ typedef VisibleFollowingRequest = Future<VisibleFollowingPage?> Function(
   CancelToken cancelToken,
 );
 
-/// Background checks for mounted comments. Publishing a comments page never
-/// waits for this service, and unknown authors remain visible.
+/// Bounded checks shared by loading pages and mounted comments. Unknown
+/// authors remain visible once the short page preparation deadline expires.
 class FollowedUploaderFilter {
   FollowedUploaderFilter({
     required this.scope,
@@ -77,10 +77,53 @@ class FollowedUploaderFilter {
 
   bool get enabled => _syncScope();
 
+  int get scopeVersion {
+    _syncScope();
+    return _generation;
+  }
+
   bool isHidden(int mid) {
     if (!_syncScope() || mid <= 0) return false;
     final cached = _cached(mid);
     return cached?.matched == true;
+  }
+
+  bool hasCachedResult(int mid) =>
+      !_syncScope() || mid <= 0 || _cached(mid) != null;
+
+  /// Use one short deadline for a page, never one deadline per author. Checks
+  /// beyond this deadline can still populate the shared cache in the background.
+  Future<void> prepare(
+    Iterable<int> authors, {
+    Duration wait = const Duration(milliseconds: 250),
+    int maxAuthors = 8,
+  }) async {
+    if (!_syncScope()) return;
+    final mids = authors
+        .where((mid) => mid > 0)
+        .toSet()
+        .take(maxAuthors)
+        .toList();
+    if (mids.isEmpty || mids.every((mid) => _cached(mid) != null)) return;
+    observe(mids);
+    final pending = [
+      for (final mid in mids)
+        if (_pending[mid] case final check?) check.done.future,
+    ];
+    final completed = Future.wait(pending)
+        .then<void>((_) {})
+        .whenComplete(() => unobserve(mids));
+    if (pending.isEmpty) {
+      await completed;
+    } else {
+      final deadline = Completer<void>();
+      final timer = Timer(wait, deadline.complete);
+      try {
+        await Future.any<void>([completed, deadline.future]);
+      } finally {
+        timer.cancel();
+      }
+    }
   }
 
   /// Register only authors currently rendered, including inline reply previews.
@@ -113,6 +156,7 @@ class FollowedUploaderFilter {
         if (pending != null) {
           pending.token.cancel('Comment is no longer visible');
           _queue.remove(pending);
+          if (!pending.done.isCompleted) pending.done.complete();
         }
       }
     }
@@ -154,6 +198,7 @@ class FollowedUploaderFilter {
       _cache.clear();
       for (final check in _pending.values) {
         check.token.cancel('Comment filter settings changed');
+        if (!check.done.isCompleted) check.done.complete();
       }
       _pending.clear();
       _queue.clear();
@@ -240,6 +285,7 @@ class FollowedUploaderFilter {
           _cache[check.mid] = _CachedMatch(null, now().add(unknownTtl));
         }
       }
+      if (!check.done.isCompleted) check.done.complete();
       _active--;
       _pump();
     }
@@ -249,6 +295,7 @@ class FollowedUploaderFilter {
     _disposed = true;
     for (final check in _pending.values) {
       check.token.cancel('Comment filter disposed');
+      if (!check.done.isCompleted) check.done.complete();
     }
     _pending.clear();
     _queue.clear();
@@ -263,6 +310,7 @@ class _AuthorCheck {
   final int mid;
   final int generation;
   final token = CancelToken();
+  final done = Completer<void>();
   bool timedOut = false;
 }
 

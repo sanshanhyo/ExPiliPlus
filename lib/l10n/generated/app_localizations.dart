@@ -14330,8 +14330,26 @@ abstract class AppLocalizations {
   /// No description provided for @settingsReplyFollowedUploaderFilterHelp.
   ///
   /// In zh, this message translates to:
-  /// **'隐藏关注名单中任一 UP 主的作者发表的评论和回复。空名单关闭。后台最多检查每位作者的 100 个可见关注，未登录、关注隐藏或结果未知时保留评论；首次加载可能先显示再隐藏。'**
+  /// **'隐藏关注名单中任一 UP 主的作者及其下方的整串回复。空名单关闭。加载时最多检查每位作者的 100 个可见关注，未登录、关注隐藏、超时或结果未知时保留评论。'**
   String get settingsReplyFollowedUploaderFilterHelp;
+
+  /// No description provided for @settingsReplyFollowedUploaderDebug.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示过滤统计（调试）'**
+  String get settingsReplyFollowedUploaderDebug;
+
+  /// No description provided for @settingsReplyFollowedUploaderDebugHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开评论区后提示本次加载中已隐藏的评论数量，包含连带隐藏的回复，不计入尚未加载的评论。'**
+  String get settingsReplyFollowedUploaderDebugHelp;
+
+  /// No description provided for @replyFollowedUploaderDebugSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'已隐藏 {count} 条评论'**
+  String replyFollowedUploaderDebugSummary(int count);
 
   /// No description provided for @settingsReplyUidLengthLimit.
   ///

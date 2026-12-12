@@ -75,11 +75,13 @@ Widget _app(ReplyInfo reply, {void Function(ReplyInfo, int?)? onDelete}) =>
     );
 
 Future<void> _settle(WidgetTester tester) async {
+  await tester.pumpAndSettle();
   await tester.runAsync(() async {
     for (var i = 0; i < 5; i++) {
       await Future<void>.delayed(Duration.zero);
     }
   });
+  await tester.pump(const Duration(milliseconds: 250));
   await tester.pumpAndSettle();
 }
 
@@ -149,8 +151,36 @@ void main() {
     },
   };
 
+  testWidgets('a match confirmed during preparation never paints its thread', (
+    tester,
+  ) async {
+    await FollowedUploaderCommentSettings.setTargets([42]);
+    final root = _comment(90, replies: [_comment(91)]);
+    expect(FollowedUploaderCommentSettings.filter.enabled, true);
+    await tester.pumpWidget(_app(root));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    });
+    expect(find.byType(FollowedUploaderCommentFilter), findsOneWidget);
+    expect(find.textContaining('Message 90', findRichText: true), findsNothing);
+    expect(find.textContaining('Message 91', findRichText: true), findsNothing);
+    waiting[90]!.complete(match());
+    waiting[91]!.complete({'code': 22115});
+    await _settle(tester);
+    expect(find.textContaining('Message 90', findRichText: true), findsNothing);
+    expect(find.textContaining('Message 91', findRichText: true), findsNothing);
+    expect(find.byType(FollowedUploaderCommentFilter), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(FollowedUploaderCommentFilter)).height,
+      0,
+    );
+  });
+
   testWidgets(
-    'cold first paint is visible, confirmed author hides, clearing restores',
+    'cold content waits briefly, confirmed author hides, clearing restores',
     (tester) async {
       await FollowedUploaderCommentSettings.setTargets([42]);
       final comment = _comment(1);
@@ -280,7 +310,7 @@ void main() {
     expect(requests, isEmpty);
   });
 
-  testWidgets('a hidden root retains replies written by other authors', (
+  testWidgets('a hidden root hides its complete reply thread', (
     tester,
   ) async {
     await FollowedUploaderCommentSettings.setTargets([42]);
@@ -296,7 +326,7 @@ void main() {
     expect(find.textContaining('Message 60', findRichText: true), findsNothing);
     expect(
       find.textContaining('Message 61', findRichText: true),
-      findsOneWidget,
+      findsNothing,
     );
     expect(root.replies, hasLength(1));
   });

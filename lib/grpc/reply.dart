@@ -5,6 +5,7 @@ import 'package:ex_piliplus/grpc/grpc_req.dart';
 import 'package:ex_piliplus/grpc/url.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/services/ai_comment_scanner.dart';
+import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
 
@@ -212,6 +213,10 @@ abstract final class ReplyGrpc {
           // of the next batch. Repeated cursors are terminal to avoid loops.
         }
         if (scanAi) await AiCommentScanner.instance.filterMain(response);
+        await FollowedUploaderCommentSettings.replyFilter.prepare([
+          if (response.hasUpTop()) response.upTop,
+          ...response.replies,
+        ]);
       }
       return res;
     }
@@ -250,6 +255,11 @@ abstract final class ReplyGrpc {
               return flag;
             },
     );
+    if (res.dataOrNull case final response?) {
+      await FollowedUploaderCommentSettings.replyFilter.prepare([
+        response.root,
+      ]);
+    }
     if (res.dataOrNull case final response? when scanAi) {
       final hidden = await AiCommentScanner.instance.filterDetail(
         response.root,
@@ -277,6 +287,11 @@ abstract final class ReplyGrpc {
       FoldListResp.fromBuffer,
     );
     res.dataOrNull?.replies.removeWhere(needRemoveGrpc);
+    if (res.dataOrNull case final response?) {
+      await FollowedUploaderCommentSettings.replyFilter.prepare(
+        response.replies,
+      );
+    }
     if (res.dataOrNull case final response? when scanAi) {
       await AiCommentScanner.instance.filterReplies(
         response.replies,
@@ -306,6 +321,11 @@ abstract final class ReplyGrpc {
       DialogListReply.fromBuffer,
     );
     res.dataOrNull?.replies.removeWhere(needRemoveGrpc);
+    if (res.dataOrNull case final response?) {
+      await FollowedUploaderCommentSettings.replyFilter.prepare(
+        response.replies,
+      );
+    }
     if (res.dataOrNull case final response? when scanAi) {
       await AiCommentScanner.instance.filterReplies(
         response.replies,
