@@ -5,6 +5,8 @@ import 'package:ex_piliplus/pages/video/reply/widgets/comment_plus_one_button.da
 import 'package:ex_piliplus/pages/video/reply/widgets/ojinjinnet_score_dialog.dart';
 import 'package:ex_piliplus/services/ojinjinnet_nano_model.dart';
 import 'package:ex_piliplus/services/ai_comment_filter_settings.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/followed_uploader_comment_filter.dart';
+import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
 import 'package:ex_piliplus/models/common/image_type.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_request.dart';
 import 'package:ex_piliplus/common/widgets/selection_text.dart';
@@ -477,14 +479,40 @@ class ReplyItemGrpc extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
-    final hideAuthor = ReplyGrpc.needRemoveAuthorGrpc(replyItem);
-    if (hideAuthor && reason == null) return const SizedBox.shrink();
+  Widget build(BuildContext context) => FollowedUploaderCommentFilter(
+    reply: replyItem,
+    builder: _buildFiltered,
+  );
+
+  Widget _buildFiltered(BuildContext context) {
+    final hideExisting = ReplyGrpc.needRemoveAuthorGrpc(replyItem);
+    if (hideExisting && reason == null) return const SizedBox.shrink();
+    final hideFollowed = FollowedUploaderCommentSettings.filter.isHidden(
+      ReplyGrpc.authorMid(replyItem),
+    );
 
     final colorScheme = ColorScheme.of(context);
 
+    if (hideFollowed && reason == null) {
+      // Hide this author's content while retaining other authors' replies and
+      // the route into their thread. Never remove fetched structural data.
+      if (replyItem.replies.isEmpty && replyItem.count <= 0) {
+        return const SizedBox.shrink();
+      }
+      return _replyItemLayout(
+        context: context,
+        depth: depth,
+        needDivider: needDivider,
+        content: _replyItemRow(context, colorScheme, replyItem.replies),
+      );
+    }
+
     return reason != null
-        ? _buildPlaceholder(context, colorScheme, hideAuthor: hideAuthor)
+        ? _buildPlaceholder(
+            context,
+            colorScheme,
+            hideAuthor: hideExisting || hideFollowed,
+          )
         : _buildCommon(context, colorScheme);
   }
 
@@ -901,18 +929,28 @@ class ReplyItemGrpc extends StatelessWidget {
     ColorScheme colorScheme,
     List<ReplyInfo> replies,
   ) {
-    final extraRow = replies.length < replyItem.count.toInt();
-    final length = replies.length + (extraRow ? 1 : 0);
+    final visible = replies.indexed
+        .where(
+          (entry) =>
+              !ReplyGrpc.needRemoveAuthorGrpc(entry.$2) &&
+              !FollowedUploaderCommentSettings.filter.isHidden(
+                ReplyGrpc.authorMid(entry.$2),
+              ),
+        )
+        .toList(growable: false);
+    final extraRow = visible.length < replyItem.count.toInt();
+    final length = visible.length + (extraRow ? 1 : 0);
 
     return _replySubReplyListLayout(
       context: context,
       items: [
-        for (var i = 0; i < replies.length; i++)
+        for (var i = 0; i < visible.length; i++)
           _buildSubReplyItem(
             context: context,
             colorScheme: colorScheme,
-            childReply: replies[i],
+            childReply: visible[i].$2,
             index: i,
+            originalIndex: visible[i].$1,
             length: length,
           ),
         if (extraRow)
@@ -930,6 +968,7 @@ class ReplyItemGrpc extends StatelessWidget {
     required ColorScheme colorScheme,
     required ReplyInfo childReply,
     required int index,
+    required int originalIndex,
     required int length,
   }) {
     final (padding, borderRadius) = _subReplyDecoration(index, length);
@@ -944,7 +983,9 @@ class ReplyItemGrpc extends StatelessWidget {
       builder: (context) => _morePanel(
         context: context,
         item: childReply,
-        onDelete: onDelete == null ? null : () => onDelete!(replyItem, index),
+        onDelete: onDelete == null
+            ? null
+            : () => onDelete!(replyItem, originalIndex),
         isSubReply: true,
       ),
     );
@@ -1415,19 +1456,19 @@ class ReplyItemGrpc extends StatelessWidget {
         if (ownerMid == upMid || ownerMid == item.member.mid)
           ListTile(
             onTap: () async {
+              final l10n = context.l10n;
               Get.back();
               bool? isDelete = await showDialog<bool>(
                 context: context,
                 builder: (context) {
                   final colorScheme = ColorScheme.of(context);
                   return AlertDialog(
-                    title: Text(context.l10n.replyDeleteComment),
+                    title: Text(l10n.replyDeleteComment),
                     content: Text.rich(
                       TextSpan(
                         children: [
                           TextSpan(
-                            text:
-                                '${context.l10n.replyConfirmDeleteComment}\n\n',
+                            text: '${l10n.replyConfirmDeleteComment}\n\n',
                           ),
                           if (ownerMid != item.member.mid) ...[
                             TextSpan(
@@ -1444,13 +1485,13 @@ class ReplyItemGrpc extends StatelessWidget {
                       TextButton(
                         onPressed: () => Get.back(result: false),
                         child: Text(
-                          context.l10n.commonCancel,
+                          l10n.commonCancel,
                           style: TextStyle(color: colorScheme.outline),
                         ),
                       ),
                       TextButton(
                         onPressed: () => Get.back(result: true),
-                        child: Text(context.l10n.commonConfirm),
+                        child: Text(l10n.commonConfirm),
                       ),
                     ],
                   );
@@ -1459,7 +1500,7 @@ class ReplyItemGrpc extends StatelessWidget {
               if (isDelete == null || !isDelete) {
                 return;
               }
-              SmartDialog.showLoading(msg: context.l10n.commonDeleting);
+              SmartDialog.showLoading(msg: l10n.commonDeleting);
               final res = await VideoHttp.replyDel(
                 type: item.type.toInt(),
                 oid: item.oid.toInt(),
@@ -1467,11 +1508,11 @@ class ReplyItemGrpc extends StatelessWidget {
               );
               SmartDialog.dismiss();
               if (res.isSuccess) {
-                SmartDialog.showToast(context.l10n.commonDeleteSucceeded);
+                SmartDialog.showToast(l10n.commonDeleteSucceeded);
                 onDelete?.call();
               } else {
                 SmartDialog.showToast(
-                  context.l10n.commonDeleteFailed(res.toString()),
+                  l10n.commonDeleteFailed(res.toString()),
                 );
               }
             },

@@ -294,6 +294,9 @@ jobs:
               ('Comment scroll frames over 50 ms', 'comment_scroll.over_50_ms_ratio', 'ratio'),
               ('Sampled frames', 'frame_count', ''),
               ('Recommendation refresh p95', 'recommendation_refresh.p95_ms', 'ms'),
+              ('Followed uploader filter disabled p95', 'followed_uploader_filter.disabled.p95_ms', 'ms'),
+              ('Followed uploader filter cold p95', 'followed_uploader_filter.cold.p95_ms', 'ms'),
+              ('Followed uploader filter warm p95', 'followed_uploader_filter.warm.p95_ms', 'ms'),
           ]
           rows = []
           for label, key, unit in metrics:

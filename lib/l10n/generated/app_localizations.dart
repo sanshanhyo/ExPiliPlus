@@ -14327,6 +14327,18 @@ abstract class AppLocalizations {
   /// **'使用 | 分隔多个屏蔽词，忽略大小写。保存后自动隐藏用户名含任一屏蔽词的评论，清空后关闭。'**
   String get settingsReplyUsernameFilterHelp;
 
+  /// No description provided for @settingsReplyFollowedUploaderFilter.
+  ///
+  /// In zh, this message translates to:
+  /// **'按作者关注的 UP 主过滤评论'**
+  String get settingsReplyFollowedUploaderFilter;
+
+  /// No description provided for @settingsReplyFollowedUploaderFilterHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏关注名单中任一 UP 主的作者发表的评论和回复。空名单关闭。后台最多检查每位作者的 100 个可见关注，未登录、关注隐藏或结果未知时保留评论；首次加载可能先显示再隐藏。'**
+  String get settingsReplyFollowedUploaderFilterHelp;
+
   /// No description provided for @settingsReplyUidLengthLimit.
   ///
   /// In zh, this message translates to:
