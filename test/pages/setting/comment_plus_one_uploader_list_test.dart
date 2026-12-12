@@ -209,6 +209,53 @@ void main() {
     expect(Pref.commentPlusOneUpMids, {2002, 5005});
   });
 
+  testWidgets('add dialog remains usable above the keyboard with large text', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetViewInsets);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    await _openAdd(tester);
+    expect(tester.takeException(), isNull);
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+
+    await tester.enterText(find.byType(TextField), '0');
+    await tester.tap(find.text('确定'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(Pref.commentPlusOneUpMids, {2002});
+
+    final following = find.text('从已关注 UP 主中选择');
+    await tester.ensureVisible(following);
+    await tester.pumpAndSettle();
+    expect(following.hitTestable(), findsOneWidget);
+    expect(find.text('取消').hitTestable(), findsOneWidget);
+    expect(find.text('确定').hitTestable(), findsOneWidget);
+    expect(tester.getBottomRight(find.text('确定')).dy, lessThanOrEqualTo(340));
+
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(Pref.commentPlusOneUpMids, {2002});
+
+    await _openAdd(tester);
+    await tester.enterText(find.byType(TextField), '5005');
+    await tester.tap(find.text('确定'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(Pref.commentPlusOneUpMids, {2002, 5005});
+  });
+
   testWidgets('cancel and account changes discard the pending selection', (
     tester,
   ) async {
