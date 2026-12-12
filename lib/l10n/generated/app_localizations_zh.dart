@@ -7931,6 +7931,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '使用 | 分隔多个屏蔽词，忽略大小写。保存后自动隐藏用户名含任一屏蔽词的评论，清空后关闭。';
 
   @override
+  String get settingsReplyFollowedUploaderFilter => '按作者关注的 UP 主过滤评论';
+
+  @override
+  String get settingsReplyFollowedUploaderFilterHelp =>
+      '隐藏关注名单中任一 UP 主的作者发表的评论和回复。空名单关闭。后台最多检查每位作者的 100 个可见关注，未登录、关注隐藏或结果未知时保留评论；首次加载可能先显示再隐藏。';
+
+  @override
   String get settingsReplyUidLengthLimit => '按 UID 长度屏蔽评论';
 
   @override
@@ -15969,6 +15976,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsReplyUsernameFilterHelp =>
       '使用 | 分隔多個封鎖詞，忽略大小寫。儲存後自動隱藏使用者名稱含任一封鎖詞的評論，清空後關閉。';
+
+  @override
+  String get settingsReplyFollowedUploaderFilter => '依作者關注的 UP 主過濾評論';
+
+  @override
+  String get settingsReplyFollowedUploaderFilterHelp =>
+      '隱藏關注名單中任一 UP 主的作者發表的評論和回覆。空名單關閉。背景最多檢查每位作者的 100 個可見關注，未登入、關注隱藏或結果未知時保留評論；首次載入可能先顯示再隱藏。';
 
   @override
   String get settingsReplyUidLengthLimit => '依 UID 長度封鎖評論';

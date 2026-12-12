@@ -2889,6 +2889,8 @@
   "archiveAppearanceRefreshFailed": "Settings were restored, but some appearance changes need an app restart.",
   "settingsReplyUsernameFilterList": "Blocked username terms",
   "settingsReplyUsernameFilterHelp": "Separate terms with |. Matching ignores case. Saving automatically hides comments when the username contains any term. Clear all terms to disable.",
+  "settingsReplyFollowedUploaderFilter": "Filter comments by followed uploaders",
+  "settingsReplyFollowedUploaderFilterHelp": "Hide comments and replies from authors who follow any uploader in this list. An empty list disables filtering. Up to 100 visible followings per author are checked in the background. Signed-out, hidden or unknown results remain visible. Comments may appear briefly before being hidden.",
   "settingsReplyUidLengthLimit": "Block comments by UID length",
   "settingsReplyUidLengthLimitEnabled": "Hide comments from users with UIDs longer than {length} digits",
   "settingsReplyUidLengthLimitHelp": "Hide comments from users whose UID has more digits than this limit. Set to 0 to disable.",

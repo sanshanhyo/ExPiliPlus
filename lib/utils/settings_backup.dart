@@ -21,6 +21,7 @@ abstract final class SettingsBackup {
     SettingBoxKey.replyUsernameFilter,
     SettingBoxKey.replyUsernameFilterList,
     SettingBoxKey.replyUidLengthLimit,
+    SettingBoxKey.replyFollowedUploaderMids,
   };
 
   /// Keeps the custom theme color field in every new backup.
@@ -42,6 +43,7 @@ abstract final class SettingsBackup {
       ..putIfAbsent(SettingBoxKey.showFsGifBtn, () => true)
       ..putIfAbsent(SettingBoxKey.replyUsernameFilterList, () => '')
       ..putIfAbsent(SettingBoxKey.replyUidLengthLimit, () => 0)
+      ..putIfAbsent(SettingBoxKey.replyFollowedUploaderMids, () => <int>[])
       ..putIfAbsent(
         SettingBoxKey.commentPlusOneMode,
         () => CommentPlusOneMode.disabled.index,
@@ -100,6 +102,9 @@ abstract final class SettingsBackup {
     }
     result[SettingBoxKey.enableBiliSmartSkip] =
         result[SettingBoxKey.enableBiliSmartSkip] == true;
+    result[SettingBoxKey.replyFollowedUploaderMids] = _intList(
+      result[SettingBoxKey.replyFollowedUploaderMids],
+    ).where((mid) => mid > 0).toList();
     if (result.containsKey(SettingBoxKey.commentPlusOneMode)) {
       result[SettingBoxKey.commentPlusOneMode] = CommentPlusOneMode.fromStorage(
         result[SettingBoxKey.commentPlusOneMode],

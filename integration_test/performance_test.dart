@@ -21,6 +21,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/rcmd_performance.dart';
+import 'support/followed_uploader_filter_performance.dart';
 
 const _commentCount = 500;
 const _filterSamples = 31;
@@ -250,6 +251,12 @@ void main() {
       'visible_items_per_refresh': 15,
       'samples_ms': recommendationDurations,
     };
+    final followedUploaderPerformance = await measureFollowedUploaderFilter();
+    report['followed_uploader_filter'] = followedUploaderPerformance;
+    for (final mode in ['disabled', 'cold', 'warm']) {
+      final timings = followedUploaderPerformance[mode] as Map;
+      expect(timings['p95_ms'], lessThanOrEqualTo(_filterP95LimitMs));
+    }
 
     final controller = ScrollController();
     addTearDown(controller.dispose);

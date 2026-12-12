@@ -8216,6 +8216,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Separate terms with |. Matching ignores case. Saving automatically hides comments when the username contains any term. Clear all terms to disable.';
 
   @override
+  String get settingsReplyFollowedUploaderFilter =>
+      'Filter comments by followed uploaders';
+
+  @override
+  String get settingsReplyFollowedUploaderFilterHelp =>
+      'Hide comments and replies from authors who follow any uploader in this list. An empty list disables filtering. Up to 100 visible followings per author are checked in the background. Signed-out, hidden or unknown results remain visible. Comments may appear briefly before being hidden.';
+
+  @override
   String get settingsReplyUidLengthLimit => 'Block comments by UID length';
 
   @override

@@ -14,9 +14,11 @@ import 'package:ex_piliplus/utils/settings_backup.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:path/path.dart' as path;
 
 abstract final class GStorage {
+  static final importRevision = ValueNotifier(0);
   static late final Box<UserInfoData> userInfo;
   static late final Box<dynamic> historyWord;
   static late final Box<dynamic> localCache;
@@ -113,7 +115,10 @@ abstract final class GStorage {
         ? null
         : SettingsBackup.prepareExPiliPlusLocalCacheForImport(exPiliPlus);
     return Future.wait([
-      setting.clear().then((_) => setting.putAll(importedSetting)),
+      setting.clear().then((_) async {
+        await setting.putAll(importedSetting);
+        importRevision.value++;
+      }),
       video.clear().then(
         (_) => video.putAll(videoSource as Map<dynamic, dynamic>? ?? const {}),
       ),

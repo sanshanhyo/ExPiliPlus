@@ -103,6 +103,7 @@ abstract final class SettingBoxKey {
       replyUsernameFilter = 'replyUsernameFilter',
       replyUsernameFilterList = 'replyUsernameFilterList',
       replyUidLengthLimit = 'replyUidLengthLimit',
+      replyFollowedUploaderMids = 'replyFollowedUploaderMids',
       banWordForZone = 'banWordForZone',
       savedRcmdTip = 'savedRcmdTip',
       openInBrowser = 'openInBrowser',

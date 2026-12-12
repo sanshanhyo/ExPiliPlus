@@ -48,11 +48,17 @@ abstract final class ReplyGrpc {
       }
     }
 
-    if (replyUidLengthLimit <= 0) return false;
+    final mid = authorMid(reply);
+    return replyUidLengthLimit > 0 &&
+        mid > 0 &&
+        mid.toString().length > replyUidLengthLimit;
+  }
+
+  static int authorMid(ReplyInfo reply) {
     var mid = reply.mid;
     if (mid <= Int64.ZERO) mid = reply.member.mid;
     if (mid <= Int64.ZERO) mid = reply.memberV2.basic.mid;
-    return mid > Int64.ZERO && mid.toString().length > replyUidLengthLimit;
+    return mid.toInt();
   }
 
   // static Future replyInfo({required int rpid}) {

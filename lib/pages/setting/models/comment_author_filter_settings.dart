@@ -1,6 +1,8 @@
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/grpc/reply.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
+import 'package:ex_piliplus/pages/setting/pages/comment_followed_uploader_list.dart';
+import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
@@ -28,6 +30,24 @@ List<SettingsModel> commentAuthorFilterSettings(BuildContext context) => [
     },
     leading: const Icon(Icons.pin_outlined),
     onTap: _showUidLengthLimitDialog,
+  ),
+  NormalModel(
+    title: context.l10n.settingsReplyFollowedUploaderFilter,
+    getSubtitle: () {
+      final count = FollowedUploaderCommentSettings.targets.length;
+      return count == 0
+          ? context.l10n.commonDisabled
+          : context.l10n.commentPlusOneUploaderCount(count);
+    },
+    leading: const Icon(Icons.person_off_outlined),
+    onTap: (context, setState) async {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => const CommentFollowedUploaderListPage(),
+        ),
+      );
+      if (context.mounted) setState();
+    },
   ),
 ];
 

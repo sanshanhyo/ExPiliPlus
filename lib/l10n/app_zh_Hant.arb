@@ -2889,6 +2889,8 @@
   "archiveAppearanceRefreshFailed": "設定已還原，部分外觀需要重新啟動應用程式才能套用。",
   "settingsReplyUsernameFilterList": "使用者名稱封鎖詞",
   "settingsReplyUsernameFilterHelp": "使用 | 分隔多個封鎖詞，忽略大小寫。儲存後自動隱藏使用者名稱含任一封鎖詞的評論，清空後關閉。",
+  "settingsReplyFollowedUploaderFilter": "依作者關注的 UP 主過濾評論",
+  "settingsReplyFollowedUploaderFilterHelp": "隱藏關注名單中任一 UP 主的作者發表的評論和回覆。空名單關閉。背景最多檢查每位作者的 100 個可見關注，未登入、關注隱藏或結果未知時保留評論；首次載入可能先顯示再隱藏。",
   "settingsReplyUidLengthLimit": "依 UID 長度封鎖評論",
   "settingsReplyUidLengthLimitEnabled": "隱藏 UID 長度大於 {length} 位的使用者評論",
   "settingsReplyUidLengthLimitHelp": "隱藏 UID 位數大於設定值的使用者評論，設為 0 時關閉",
