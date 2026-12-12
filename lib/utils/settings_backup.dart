@@ -11,6 +11,7 @@ abstract final class SettingsBackup {
     SettingBoxKey.appLanguage,
     SettingBoxKey.enablePermanentDynamicBlock,
     SettingBoxKey.enableBiliSmartSkip,
+    SettingBoxKey.blockExtraServers,
     SettingBoxKey.customThemeColor,
     SettingBoxKey.showRandomVideoButton,
     SettingBoxKey.showHomeSearchButton,
@@ -34,6 +35,7 @@ abstract final class SettingsBackup {
       ..putIfAbsent(SettingBoxKey.customThemeColor, () => null)
       ..putIfAbsent(SettingBoxKey.enablePermanentDynamicBlock, () => false)
       ..putIfAbsent(SettingBoxKey.enableBiliSmartSkip, () => false)
+      ..putIfAbsent(SettingBoxKey.blockExtraServers, () => <String>[])
       ..putIfAbsent(SettingBoxKey.showRandomVideoButton, () => false)
       ..putIfAbsent(SettingBoxKey.showHomeSearchButton, () => false)
       ..putIfAbsent(SettingBoxKey.autoLikeOpenedVideo, () => false)

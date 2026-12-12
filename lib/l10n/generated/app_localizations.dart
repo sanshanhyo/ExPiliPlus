@@ -6408,7 +6408,7 @@ abstract class AppLocalizations {
   /// No description provided for @sponsorBlockServerAddressDescription.
   ///
   /// In zh, this message translates to:
-  /// **'填写兼容 SponsorBlock API 的服务器或镜像地址'**
+  /// **'内置地址会并发查询四个镜像。自定义地址仅访问该服务器，也可单独添加额外服务器。'**
   String get sponsorBlockServerAddressDescription;
 
   /// No description provided for @sponsorBlockServerAddressValidation.
@@ -14512,6 +14512,30 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'显示评论加载进度条'**
   String get settingsShowReplyLoadProgress;
+
+  /// No description provided for @sponsorBlockExtraServers.
+  ///
+  /// In zh, this message translates to:
+  /// **'额外独立服务器'**
+  String get sponsorBlockExtraServers;
+
+  /// No description provided for @sponsorBlockExtraServersEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'未添加额外服务器'**
+  String get sponsorBlockExtraServersEmpty;
+
+  /// No description provided for @sponsorBlockQueryServers.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前查询服务器'**
+  String get sponsorBlockQueryServers;
+
+  /// No description provided for @sponsorBlockExtraServersDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'每行填写一个兼容的服务器地址。它们会参与并发查询，并接收你提交的片段及空降助手用户 ID。内置镜像共用上游，投稿只发送一次。不会发送 B 站登录信息。'**
+  String get sponsorBlockExtraServersDescription;
 }
 
 class _AppLocalizationsDelegate

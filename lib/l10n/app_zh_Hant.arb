@@ -1086,7 +1086,7 @@
   "settingsCachePath": "快取路徑",
   "settingsBiliSmartSkip": "BiliSmartSkip 本機辨識",
   "settingsBiliSmartSkipDescription": "實驗性功能，當你無法啟動空降助手的時候可以一試",
-  "sponsorBlockServerAddressDescription": "填寫相容 SponsorBlock API 的伺服器或鏡像位址",
+  "sponsorBlockServerAddressDescription": "內建位址會並行查詢四個鏡像。自訂位址只存取該伺服器，也可另行新增額外伺服器。",
   "sponsorBlockServerAddressValidation": "請輸入完整的 HTTP 或 HTTPS 位址，勿包含帳號、查詢參數或片段",
   "settingsSponsorBlock": "空降助手",
   "settingsAnimeIntroOutroSkip": "番劇片頭／片尾跳過類型",
@@ -2940,5 +2940,9 @@
   "settingsIntroDownloadButton": "簡介頁顯示下載按鈕",
   "settingsIntroWatchLaterButton": "簡介頁顯示稍後觀看按鈕",
   "settingsShowReplyThreadButton": "顯示討論串按鈕",
-  "settingsShowReplyLoadProgress": "顯示留言載入進度條"
+  "settingsShowReplyLoadProgress": "顯示留言載入進度條",
+  "sponsorBlockExtraServers": "額外獨立伺服器",
+  "sponsorBlockExtraServersEmpty": "未新增額外伺服器",
+  "sponsorBlockQueryServers": "目前查詢伺服器",
+  "sponsorBlockExtraServersDescription": "每行填寫一個相容的伺服器位址。它們會參與並行查詢，並接收你提交的片段及空降助手使用者 ID。內建鏡像共用上游，投稿只傳送一次。不會傳送 B 站登入資訊。"
 }

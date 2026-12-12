@@ -204,6 +204,90 @@ void main() {
     expect(box.valuesByKey[SettingBoxKey.blockServer], custom);
   });
 
+  testWidgets('extra servers validate, deduplicate, cancel and reset', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const GetMaterialApp(
+        locale: Locale('zh'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: SponsorBlockPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final entry = find.text('额外独立服务器');
+    await tester.scrollUntilVisible(
+      entry,
+      450,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('bsb.yqu.moe'), findsOneWidget);
+    expect(find.textContaining('B 站登录信息'), findsOneWidget);
+    await tester.enterText(
+      find.byType(TextFormField),
+      'https://private.example?token=secret',
+    );
+    await tester.tap(find.text('确定'));
+    await tester.pump();
+    expect(find.text('请输入完整的 HTTP 或 HTTPS 地址，勿包含账号、查询参数或片段'), findsOneWidget);
+    expect(Pref.blockExtraServers, isEmpty);
+    await tester.enterText(
+      find.byType(TextFormField),
+      ' https://extra.example/ \nhttps://extra.example\nhttps://other.example/api-prefix',
+    );
+    await tester.tap(find.text('确定'));
+    await tester.pumpAndSettle();
+    expect(Pref.blockExtraServers, [
+      'https://extra.example',
+      'https://other.example/api-prefix',
+    ]);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextFormField),
+      'https://discarded.example',
+    );
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(Pref.blockExtraServers, hasLength(2));
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('重置'));
+    await tester.pumpAndSettle();
+    expect(Pref.blockExtraServers, isEmpty);
+    expect(find.text('未添加额外服务器'), findsOneWidget);
+  });
+
+  testWidgets('custom source display excludes built-in mirror destinations', (
+    tester,
+  ) async {
+    box.valuesByKey[SettingBoxKey.blockServer] = 'https://private.example';
+    await tester.pumpWidget(
+      const GetMaterialApp(
+        locale: Locale('zh'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: SponsorBlockPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('额外独立服务器'),
+      450,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('额外独立服务器'));
+    await tester.pumpAndSettle();
+    expect(find.text('https://private.example'), findsWidgets);
+    expect(find.textContaining('bsb.prts.cc'), findsNothing);
+    expect(find.textContaining('bsb.yqu.moe'), findsNothing);
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+  });
+
   test(
     'mirror URLs allow paths and ports while rejecting malformed values',
     () {

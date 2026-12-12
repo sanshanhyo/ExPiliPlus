@@ -434,7 +434,7 @@ mixin BlockMixin on GetxController {
       );
     }
     if (isBlock && !item.isLocal && Pref.blockTrack) {
-      SponsorBlock.viewedVideoSponsorTime(item.uuid);
+      SponsorBlock.viewedVideoSponsorTime(item.uuid, server: item.server);
     }
   }
 
@@ -495,7 +495,7 @@ mixin BlockMixin on GetxController {
             ),
             onPressed: () {
               Get.back();
-              _doVote(segment.uuid, 1);
+              _doVote(segment, 1);
             },
           ),
           DialogOption(
@@ -505,7 +505,7 @@ mixin BlockMixin on GetxController {
             ),
             onPressed: () {
               Get.back();
-              _doVote(segment.uuid, 0);
+              _doVote(segment, 0);
             },
           ),
           DialogOption(
@@ -523,10 +523,11 @@ mixin BlockMixin on GetxController {
     );
   }
 
-  void _doVote(String uuid, int type) =>
+  void _doVote(SegmentModel segment, int type) =>
       SponsorBlock.voteOnSponsorTime(
-        uuid: uuid,
+        uuid: segment.uuid,
         type: type,
+        server: segment.server,
       ).then(
         (i) => SmartDialog.showToast(
           i.isSuccess
@@ -546,15 +547,17 @@ mixin BlockMixin on GetxController {
               (item) => ListTile(
                 dense: true,
                 onTap: () {
+                  final l10n = context.l10n;
                   Get.back();
                   SponsorBlock.voteOnSponsorTime(
                     uuid: segment.uuid,
                     category: item,
+                    server: segment.server,
                   ).then((i) {
                     SmartDialog.showToast(
                       i.isSuccess
-                          ? context.l10n.sponsorBlockCategoryChangeSucceeded
-                          : context.l10n.sponsorBlockCategoryChangeFailed(
+                          ? l10n.sponsorBlockCategoryChangeSucceeded
+                          : l10n.sponsorBlockCategoryChangeFailed(
                               i.toString(),
                             ),
                     );

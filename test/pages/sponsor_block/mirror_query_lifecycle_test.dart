@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:ex_piliplus/http/init.dart';
+import 'package:ex_piliplus/http/sponsor_block_servers.dart';
 import 'package:ex_piliplus/grpc/bilibili/app/listener/v1.pb.dart';
 import 'package:ex_piliplus/pages/audio/controller.dart';
 import 'package:fixnum/fixnum.dart';
@@ -267,6 +268,7 @@ void main() {
 
   setUp(() async {
     await GStorage.setting.put(SettingBoxKey.enableBiliSmartSkip, true);
+    await GStorage.setting.put(SettingBoxKey.blockExtraServers, <String>[]);
   });
 
   test('both sources disabled perform no query or local scan', () async {
@@ -294,7 +296,7 @@ void main() {
     final controller = _Controller();
     addTearDown(controller.onClose);
     await controller.querySponsorBlock(bvid: 'BV1TfkWzgE9z', cid: 123);
-    expect(mirrorCalls, 1);
+    expect(mirrorCalls, SponsorBlockServers.builtIn.length);
     expect(controller.localCalls, 0);
   });
 
@@ -344,6 +346,10 @@ void main() {
     () async {
       await GStorage.setting.put(SettingBoxKey.enableSponsorBlock, false);
       await GStorage.setting.put(SettingBoxKey.enableBiliSmartSkip, false);
+      await GStorage.setting.put(
+        SettingBoxKey.blockExtraServers,
+        ['https://explicit-extra.example'],
+      );
       final adapter = _UnavailableAdapter();
       Request.dio.httpClientAdapter = adapter;
       final entry = _downloadEntry()..segments = [_local()];
@@ -381,9 +387,9 @@ void main() {
     var mirrorCalls = 0;
     final mirrorRequested = Completer<void>();
     final pendingMirror = Completer<List<Map<String, dynamic>>>();
-    Request.dio.httpClientAdapter = _Adapter((cid) async {
+    Request.dio.httpClientAdapter = _Adapter((cid) {
       mirrorCalls++;
-      mirrorRequested.complete();
+      if (!mirrorRequested.isCompleted) mirrorRequested.complete();
       return pendingMirror.future;
     });
     final controller = _Controller(communityEnabled: null);
@@ -396,7 +402,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     pendingMirror.complete([_remote(123)]);
     await query;
-    expect(mirrorCalls, 1);
+    expect(mirrorCalls, SponsorBlockServers.builtIn.length);
     expect(controller.localCalls, 1);
     expect(controller.published.last.single.isLocal, isTrue);
   });

@@ -1086,7 +1086,7 @@
   "settingsCachePath": "Cache location",
   "settingsBiliSmartSkip": "BiliSmartSkip local detection",
   "settingsBiliSmartSkipDescription": "Experimental feature. Give it a try when you cannot enable SponsorBlock.",
-  "sponsorBlockServerAddressDescription": "Enter a server or mirror that supports the SponsorBlock API",
+  "sponsorBlockServerAddressDescription": "Built-in addresses query four mirrors concurrently. A custom address uses that server alone unless you add extra servers.",
   "sponsorBlockServerAddressValidation": "Enter a full HTTP or HTTPS address without credentials, query parameters, or fragments",
   "settingsSponsorBlock": "SponsorBlock",
   "settingsAnimeIntroOutroSkip": "Anime intro and outro skipping",
@@ -2940,5 +2940,9 @@
   "settingsIntroDownloadButton": "Show download button on video introduction",
   "settingsIntroWatchLaterButton": "Show watch later button on video introduction",
   "settingsShowReplyThreadButton": "Show threaded reply button",
-  "settingsShowReplyLoadProgress": "Show reply loading progress bar"
+  "settingsShowReplyLoadProgress": "Show reply loading progress bar",
+  "sponsorBlockExtraServers": "Additional independent servers",
+  "sponsorBlockExtraServersEmpty": "No additional servers",
+  "sponsorBlockQueryServers": "Current query servers",
+  "sponsorBlockExtraServersDescription": "Enter one compatible server per line. These servers take part in concurrent lookups and receive your submitted segments and SponsorBlock user ID. Built-in mirrors share an upstream and receive one submission per upstream. Your Bilibili login information is never sent."
 }
