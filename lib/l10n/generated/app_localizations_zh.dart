@@ -3583,7 +3583,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sponsorBlockServerAddressDescription =>
-      '填写兼容 SponsorBlock API 的服务器或镜像地址';
+      '内置地址会并发查询四个镜像。自定义地址仅访问该服务器，也可单独添加额外服务器。';
 
   @override
   String get sponsorBlockServerAddressValidation =>
@@ -8028,6 +8028,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsShowReplyLoadProgress => '显示评论加载进度条';
+
+  @override
+  String get sponsorBlockExtraServers => '额外独立服务器';
+
+  @override
+  String get sponsorBlockExtraServersEmpty => '未添加额外服务器';
+
+  @override
+  String get sponsorBlockQueryServers => '当前查询服务器';
+
+  @override
+  String get sponsorBlockExtraServersDescription =>
+      '每行填写一个兼容的服务器地址。它们会参与并发查询，并接收你提交的片段及空降助手用户 ID。内置镜像共用上游，投稿只发送一次。不会发送 B 站登录信息。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -11609,7 +11622,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sponsorBlockServerAddressDescription =>
-      '填寫相容 SponsorBlock API 的伺服器或鏡像位址';
+      '內建位址會並行查詢四個鏡像。自訂位址只存取該伺服器，也可另行新增額外伺服器。';
 
   @override
   String get sponsorBlockServerAddressValidation =>
@@ -16055,4 +16068,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsShowReplyLoadProgress => '顯示留言載入進度條';
+
+  @override
+  String get sponsorBlockExtraServers => '額外獨立伺服器';
+
+  @override
+  String get sponsorBlockExtraServersEmpty => '未新增額外伺服器';
+
+  @override
+  String get sponsorBlockQueryServers => '目前查詢伺服器';
+
+  @override
+  String get sponsorBlockExtraServersDescription =>
+      '每行填寫一個相容的伺服器位址。它們會參與並行查詢，並接收你提交的片段及空降助手使用者 ID。內建鏡像共用上游，投稿只傳送一次。不會傳送 B 站登入資訊。';
 }

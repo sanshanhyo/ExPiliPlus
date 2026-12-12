@@ -1,8 +1,8 @@
 import 'package:ex_piliplus/common/widgets/pair.dart';
 import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/sponsor_block.dart';
+import 'package:ex_piliplus/http/sponsor_block_servers.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
 import 'package:ex_piliplus/models_new/sponsor_block/user_info.dart';
@@ -14,7 +14,6 @@ import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:ex_piliplus/utils/accounts/account_manager/account_mgr.dart';
 import 'package:crypto/crypto.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,12 +33,14 @@ class SponsorBlockPage extends StatefulWidget {
 class _SponsorBlockPageState extends State<SponsorBlockPage> {
   final _url = 'https://github.com/BilibiliSponsorBlock/plugin';
   final _textController = TextEditingController();
+  final _extraServersController = TextEditingController();
   double _blockLimit = Pref.blockLimit;
   final _blockSettings = Pref.blockSettings;
   final List<Color> _blockColor = Pref.blockColor;
   String _userId = Pref.blockUserID;
   bool _blockToast = Pref.blockToast;
   String _blockServer = Pref.blockServer;
+  List<String> _blockExtraServers = Pref.blockExtraServers;
   bool _blockTrack = Pref.blockTrack;
   final _serverStatus = Rxn<bool>();
   final _userInfo = LoadingState<UserInfo>.loading().obs;
@@ -56,6 +57,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
   @override
   void dispose() {
     _textController.dispose();
+    _extraServersController.dispose();
     super.dispose();
   }
 
@@ -396,6 +398,100 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
     },
   );
 
+  Widget _extraServersItem(TextStyle titleStyle, TextStyle subTitleStyle) {
+    final l10n = context.l10n;
+    return ListTile(
+      dense: true,
+      title: Text(l10n.sponsorBlockExtraServers, style: titleStyle),
+      subtitle: Text(
+        _blockExtraServers.isEmpty
+            ? l10n.sponsorBlockExtraServersEmpty
+            : _blockExtraServers.join('\n'),
+        style: subTitleStyle,
+      ),
+      onTap: () async {
+        final controller = _extraServersController
+          ..text = _blockExtraServers.join('\n');
+        final key = GlobalKey<FormFieldState<String>>();
+        final result = await showDialog<List<String>>(
+          context: context,
+          builder: (context) => AlertDialog(
+            scrollable: true,
+            title: Text(l10n.sponsorBlockExtraServers),
+            content: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.sponsorBlockQueryServers),
+                const SizedBox(height: 8),
+                Text(
+                  SponsorBlockServers.queryServers(
+                    _blockServer,
+                    _blockExtraServers,
+                  ).join('\n'),
+                  style: subTitleStyle,
+                ),
+                const SizedBox(height: 16),
+                Text(l10n.sponsorBlockExtraServersDescription),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: key,
+                  controller: controller,
+                  keyboardType: TextInputType.multiline,
+                  minLines: 3,
+                  maxLines: 6,
+                  decoration: InputDecoration(
+                    hintText: 'https://server.example',
+                    errorMaxLines: 3,
+                    labelText: l10n.sponsorBlockExtraServers,
+                  ),
+                  validator: (value) =>
+                      (value ?? '')
+                          .split('\n')
+                          .where((line) => line.trim().isNotEmpty)
+                          .every(
+                            (line) =>
+                                SponsorBlockServers.normalize(line) != null,
+                          )
+                      ? null
+                      : l10n.sponsorBlockServerAddressValidation,
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, <String>[]),
+                child: Text(l10n.settingsReset),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.commonCancel),
+              ),
+              TextButton(
+                onPressed: () {
+                  if (key.currentState?.validate() != true) return;
+                  Navigator.pop(
+                    context,
+                    {
+                      for (final line in controller.text.split('\n'))
+                        if (SponsorBlockServers.normalize(line)
+                            case final String server)
+                          server,
+                    }.toList(),
+                  );
+                },
+                child: Text(l10n.commonConfirm),
+              ),
+            ],
+          ),
+        );
+        if (result == null || !mounted) return;
+        await setting.put(SettingBoxKey.blockExtraServers, result);
+        if (mounted) setState(() => _blockExtraServers = result);
+      },
+    );
+  }
+
   Widget _serverStatusItem(ThemeData theme, TextStyle titleStyle) => Obx(
     () {
       final l10n = context.l10n;
@@ -538,6 +634,10 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           sliverDivider,
           SliverToBoxAdapter(
             child: _blockServerItem(theme, titleStyle, subTitleStyle),
+          ),
+          sliverDivider,
+          SliverToBoxAdapter(
+            child: _extraServersItem(titleStyle, subTitleStyle),
           ),
           dividerL,
           SliverToBoxAdapter(

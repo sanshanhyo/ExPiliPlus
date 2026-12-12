@@ -3700,7 +3700,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sponsorBlockServerAddressDescription =>
-      'Enter a server or mirror that supports the SponsorBlock API';
+      'Built-in addresses query four mirrors concurrently. A custom address uses that server alone unless you add extra servers.';
 
   @override
   String get sponsorBlockServerAddressValidation =>
@@ -8321,4 +8321,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsShowReplyLoadProgress => 'Show reply loading progress bar';
+
+  @override
+  String get sponsorBlockExtraServers => 'Additional independent servers';
+
+  @override
+  String get sponsorBlockExtraServersEmpty => 'No additional servers';
+
+  @override
+  String get sponsorBlockQueryServers => 'Current query servers';
+
+  @override
+  String get sponsorBlockExtraServersDescription =>
+      'Enter one compatible server per line. These servers take part in concurrent lookups and receive your submitted segments and SponsorBlock user ID. Built-in mirrors share an upstream and receive one submission per upstream. Your Bilibili login information is never sent.';
 }

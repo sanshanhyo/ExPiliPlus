@@ -470,6 +470,11 @@ abstract final class Pref {
     _setting.get(SettingBoxKey.blockServer) as String?,
   );
 
+  static List<String> get blockExtraServers {
+    final value = _setting.get(SettingBoxKey.blockExtraServers);
+    return value is List ? value.whereType<String>().toList() : const [];
+  }
+
   static String resolveBlockServer(String? value) {
     final server = value?.trim() ?? '';
     if (server.isEmpty) return HttpString.sponsorBlockBaseUrl;

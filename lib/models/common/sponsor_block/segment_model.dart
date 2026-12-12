@@ -12,6 +12,7 @@ class SegmentModel implements Comparable<SegmentModel> {
     required this.skipType,
     this.isLocal = false,
     this.canSeek = true,
+    this.server,
   });
   final String uuid;
   final SegmentType segmentType;
@@ -19,6 +20,7 @@ class SegmentModel implements Comparable<SegmentModel> {
   final SkipType skipType;
   final bool isLocal;
   final bool canSeek;
+  final String? server;
   bool hasSkipped = false;
 
   factory SegmentModel.fromItemModel(
@@ -53,6 +55,7 @@ class SegmentModel implements Comparable<SegmentModel> {
       skipType: skipType,
       isLocal: model.isLocal,
       canSeek: model.actionType != 'mute',
+      server: model.server,
     );
   }
 
