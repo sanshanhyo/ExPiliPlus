@@ -12,6 +12,7 @@ List<Widget> dynContent(
   required DynamicItemModel item,
   required bool isSave,
   required bool isDetail,
+  bool desktopFeed = false,
 }) {
   final moduleDynamic = item.modules.moduleDynamic;
   return [
@@ -31,6 +32,7 @@ List<Widget> dynContent(
       isDetail: isDetail,
       item: item,
       floor: floor,
+      desktopFeed: desktopFeed,
     ),
     if (moduleDynamic?.additional case final additional?)
       ?addWidget(

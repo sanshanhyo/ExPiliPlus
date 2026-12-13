@@ -4,6 +4,7 @@ import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
 import 'package:ex_piliplus/models/common/theme/theme_color_type.dart';
 import 'package:ex_piliplus/pages/dynamic_banned_up_list/view.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
+import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
 import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/setting/pages/comment_plus_one_uploader_list.dart';
@@ -26,6 +27,7 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
   final l10n = context.l10n;
   return [
     NormalModel(
+      desktopId: 'appLanguage',
       getTitle: () => l10n.settingsAppLanguage,
       getSubtitle: () => l10n.settingsCurrentLanguage(
         Pref.appLanguage.localizedName(l10n),
@@ -34,6 +36,7 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       onTap: _showAppLanguageDialog,
     ),
     NormalModel(
+      desktopId: 'syncPlay',
       getTitle: () => l10n.syncPlayTitle,
       getSubtitle: () => l10n.syncPlaySettingsSubtitle,
       leading: const Icon(Icons.groups_2_outlined),
@@ -41,18 +44,29 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       onTap: (context, _) => Get.toNamed('/syncPlay'),
     ),
     NormalModel(
+      desktopId: 'onboarding',
       getTitle: () => l10n.settingsOpenOnboarding,
       getSubtitle: () => l10n.settingsOpenOnboardingDescription,
       leading: const Icon(Icons.auto_awesome_outlined),
       onTap: (context, _) => Get.toNamed('/onboarding'),
     ),
     NormalModel(
+      desktopId: 'historyStats',
       getTitle: () => l10n.statisticsTitle,
       leading: const Icon(Icons.insights_outlined),
       getTrailing: (_) => const Icon(Icons.chevron_right),
       onTap: (context, _) => Get.toNamed('/historyStats'),
     ),
     NormalModel(
+      desktopId: 'prediction',
+      getTitle: () => l10n.predictionSquareTitle,
+      getSubtitle: () => l10n.predictionSquareNativeSubtitle,
+      leading: const Icon(Icons.poll_outlined),
+      getTrailing: (_) => const Icon(Icons.chevron_right),
+      onTap: (context, _) => Get.toNamed('/prediction'),
+    ),
+    NormalModel(
+      desktopId: 'commentPlusOneMode',
       getTitle: () => l10n.settingsCommentPlusOneMode,
       getSubtitle: () => l10n.settingsCurrentValue(
         switch (Pref.commentPlusOneMode) {
@@ -91,16 +105,23 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       },
     ),
     NormalModel(
+      desktopId: 'commentPlusOneUploaders',
       getTitle: () => l10n.settingsCommentPlusOneUploaderList,
       getSubtitle: () => l10n.commentPlusOneUploaderCount(
         Pref.commentPlusOneUpMids.length,
       ),
       leading: const Icon(Icons.manage_accounts_outlined),
       getTrailing: (_) => const Icon(Icons.chevron_right),
-      onTap: (_, setState) {
-        Get.to<void>(
-          () => const CommentPlusOneUploaderListPage(),
-        )?.whenComplete(setState);
+      onTap: (context, setState) {
+        final settings = DesktopSettingsNavigator.maybeOf(context);
+        final page = settings == null
+            ? Get.to<void>(() => const CommentPlusOneUploaderListPage())
+            : settings.push<void>(
+                l10n.settingsCommentPlusOneUploaderList,
+                (_) => const CommentPlusOneUploaderListPage(),
+                hasOwnTitle: true,
+              );
+        page?.whenComplete(setState);
       },
     ),
     ...commentAuthorFilterSettings(context),
@@ -123,19 +144,27 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       },
     ),
     NormalModel(
+      desktopId: 'dynamicBlockedUps',
       getTitle: () => l10n.settingsDynamicBlockedUpList,
       getSubtitle: () => l10n.settingsDynamicBlockedUpCount(
         Pref.dynamicBannedMids.length,
       ),
       leading: const Icon(Icons.manage_accounts_outlined),
       getTrailing: (_) => const Icon(Icons.chevron_right),
-      onTap: (_, setState) {
-        Get.to<void>(
-          () => const DynamicBannedUpListPage(),
-        )?.whenComplete(setState);
+      onTap: (context, setState) {
+        final settings = DesktopSettingsNavigator.maybeOf(context);
+        final page = settings == null
+            ? Get.to<void>(() => const DynamicBannedUpListPage())
+            : settings.push<void>(
+                l10n.settingsDynamicBlockedUpList,
+                (_) => const DynamicBannedUpListPage(),
+                hasOwnTitle: true,
+              );
+        page?.whenComplete(setState);
       },
     ),
     NormalModel(
+      desktopId: 'customThemeColor',
       getTitle: () => l10n.settingsCustomThemeColor,
       getSubtitle: () {
         final color = Pref.customThemeColor;
@@ -164,6 +193,7 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       onTap: _showCustomThemeColorDialog,
     ),
     NormalModel(
+      desktopId: 'appFont',
       getTitle: () => l10n.settingsAppFont,
       getSubtitle: () => l10n.settingsCurrentValue(
         Pref.appFontFamily.localizedLabel(l10n),
@@ -172,6 +202,7 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       onTap: _showAppFontFamilyDialog,
     ),
     NormalModel(
+      desktopId: 'appFontWeight',
       getTitle: () => l10n.settingsAppFontWeight,
       getSubtitle: () => l10n.settingsTapToConfigure,
       leading: const Icon(Icons.text_fields),

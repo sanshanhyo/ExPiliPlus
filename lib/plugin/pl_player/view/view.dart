@@ -8,6 +8,8 @@ import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/cropped_image.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
+import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/common/widgets/disabled_icon.dart';
 import 'package:ex_piliplus/common/widgets/gesture/immediate_tap_gesture_recognizer.dart';
 import 'package:ex_piliplus/common/widgets/gesture/mouse_interactive_viewer.dart';
@@ -29,6 +31,7 @@ import 'package:ex_piliplus/pages/live_room/widgets/bottom_control.dart'
 import 'package:ex_piliplus/pages/video/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_danmaku_bar.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/popup_menu_text.dart';
 import 'package:ex_piliplus/pages/video/widgets/header_control.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
@@ -43,6 +46,9 @@ import 'package:ex_piliplus/plugin/pl_player/widgets/app_bar_ani.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/backward_seek.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/bottom_control.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/common_btn.dart';
+import 'package:ex_piliplus/plugin/pl_player/widgets/desktop_playback_actions.dart';
+import 'package:ex_piliplus/plugin/pl_player/widgets/desktop_playback_context_menu.dart';
+import 'package:ex_piliplus/plugin/pl_player/widgets/desktop_playback_controls.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/forward_seek.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/gif_converter.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/gif_converter_base.dart';
@@ -65,6 +71,7 @@ import 'package:ex_piliplus/utils/path_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:ex_piliplus/utils/ios/pip_helper.dart';
 
@@ -100,6 +107,7 @@ class PLVideoPlayer extends StatefulWidget {
     this.danmuWidget,
     this.showEpisodes,
     this.showViewPoints,
+    this.onMinimize,
     this.fill = Colors.black,
     this.alignment = Alignment.center,
     super.key,
@@ -115,6 +123,7 @@ class PLVideoPlayer extends StatefulWidget {
   final Widget? danmuWidget;
   final ugc.ShowEpisodes? showEpisodes;
   final VoidCallback? showViewPoints;
+  final VoidCallback? onMinimize;
   final Color fill;
   final Alignment alignment;
 
@@ -133,6 +142,29 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
   final _playerKey = GlobalKey();
   final _videoKey = GlobalKey();
+  final _desktopControlsKey = GlobalKey();
+  final _desktopSettingsKey = GlobalKey();
+  final _menuControlHolder = Object();
+  final _danmakuControlHolder = Object();
+
+  bool get usesDesktopControls =>
+      PlatformUtils.isDesktop &&
+      widget.videoDetailController != null &&
+      !plPlayerController.isDesktopPip;
+
+  HeaderControlState? get _videoHeader =>
+      videoDetailController.headerCtrKey.currentState is HeaderControlState
+      ? videoDetailController.headerCtrKey.currentState as HeaderControlState
+      : null;
+
+  void _holdMenuControls() {
+    if (usesDesktopControls) {
+      plPlayerController.holdDesktopControls(_menuControlHolder, true);
+    }
+  }
+
+  void _releaseMenuControls() =>
+      plPlayerController.holdDesktopControls(_menuControlHolder, false);
 
   final RxDouble _brightnessValue = 0.0.obs;
   final RxBool _brightnessIndicator = false.obs;
@@ -198,6 +230,25 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   }
 
   StreamSubscription? _controlsListener;
+  StreamSubscription<int>? _subtitleSelectionListener;
+
+  bool get _showsDesktopFullscreenComposer =>
+      usesDesktopControls &&
+      isFullScreen &&
+      !videoDetailController.isFileSource &&
+      Pref.showDesktopDanmakuBar;
+
+  void _updateSubtitlePadding() {
+    if (widget.videoDetailController?.vttSubtitlesIndex.value != 0 &&
+        widget.videoDetailController != null &&
+        plPlayerController.showControls.value &&
+        !plPlayerController.controlsLock.value) {
+      _adjustSubPaddingIfNeeded();
+    } else {
+      _resetSubPaddingIfNeeded();
+    }
+  }
+
   void _onControlChanged(bool val) {
     final visible = val && !plPlayerController.controlsLock.value;
 
@@ -216,29 +267,34 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       }
     }
 
-    if (visible) {
+    if (PlatformUtils.isDesktop && DesktopMotion.reduced(context)) {
+      _animationController.value = visible ? 1 : 0;
+    } else if (visible) {
       _animationController.forward();
     } else {
       _animationController.reverse();
     }
 
-    if (widget.videoDetailController case final controller?) {
-      if (controller.vttSubtitlesIndex.value != 0) {
-        if (visible) {
-          _adjustSubPaddingIfNeeded();
-        } else {
-          _resetSubPaddingIfNeeded();
-        }
-      }
-    }
+    _updateSubtitlePadding();
   }
 
   void _adjustSubPaddingIfNeeded() {
-    const int minPadding = 70;
-    if (plPlayerController.subtitlePaddingB < minPadding) {
+    var minPadding = 70;
+    if (usesDesktopControls) {
+      if (widget.maxWidth < 696) minPadding += 32;
+      if (_showsDesktopFullscreenComposer) minPadding += 40;
+      minPadding = math.min(minPadding, (widget.maxHeight * 0.55).round());
+    }
+    final player = plPlayerController;
+    final originalPadding =
+        player.tmpSubtitlePaddingB ?? player.subtitlePaddingB;
+    final adjustedPadding = math.max(originalPadding, minPadding);
+    if (player.subtitlePaddingB != adjustedPadding) {
       plPlayerController
-        ..tmpSubtitlePaddingB = plPlayerController.subtitlePaddingB
-        ..subtitlePaddingB = minPadding
+        ..tmpSubtitlePaddingB = originalPadding == adjustedPadding
+            ? null
+            : originalPadding
+        ..subtitlePaddingB = adjustedPadding
         ..updateSubtitleStyle();
     }
   }
@@ -260,12 +316,28 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     _controlsListener = plPlayerController.showControls.listen(
       _onControlChanged,
     );
+    if (PlatformUtils.isDesktop) {
+      _subtitleSelectionListener = widget
+          .videoDetailController
+          ?.vttSubtitlesIndex
+          .listen((_) {
+            _updateSubtitlePadding();
+          });
+    }
 
     _transformationController = TransformationController();
 
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 100),
+      duration: PlatformUtils.isDesktop
+          ? DesktopMotion.enter
+          : const Duration(milliseconds: 100),
+      reverseDuration: PlatformUtils.isDesktop ? DesktopMotion.exit : null,
+      value:
+          plPlayerController.showControls.value &&
+              !plPlayerController.controlsLock.value
+          ? 1
+          : 0,
     );
     videoController = plPlayerController.videoController!;
 
@@ -387,8 +459,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     _doubleTapGestureRecognizer.dispose();
     _scaleGestureRecognizer.dispose();
     _brightnessListener?.cancel();
+    _releaseMenuControls();
+    plPlayerController.holdDesktopControls(_danmakuControlHolder, false);
     _resetSubPaddingIfNeeded();
     _controlsListener?.cancel();
+    _subtitleSelectionListener?.cancel();
     _animationController.dispose();
     _transformationController.dispose();
     _removeDmAction();
@@ -396,6 +471,218 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       FlutterVolumeController.removeListener();
     }
     super.dispose();
+  }
+
+  Future<void> _chooseDesktopOption<T>(
+    T current,
+    List<(T, String)> options,
+    ValueChanged<T> onSelected,
+  ) async {
+    final box =
+        _desktopSettingsKey.currentContext?.findRenderObject() as RenderBox?;
+    final overlay =
+        Navigator.of(context).overlay?.context.findRenderObject() as RenderBox?;
+    if (box == null || overlay == null) return;
+    final offset = box.localToGlobal(Offset.zero, ancestor: overlay);
+    _holdMenuControls();
+    try {
+      final selected = await showMenu<T>(
+        context: context,
+        popUpAnimationStyle: desktopPopupAnimationStyle(context),
+        position: RelativeRect.fromSize(offset & box.size, overlay.size),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        items: [
+          for (final (value, label) in options)
+            CheckedPopupMenuItem(
+              checked: current == value,
+              value: value,
+              height: 36,
+              child: Text(label),
+            ),
+        ],
+      );
+      if (mounted && selected != null) onSelected(selected);
+    } finally {
+      _releaseMenuControls();
+    }
+  }
+
+  Widget _buildDesktopSettings({VoidCallback? onShowEpisodes}) {
+    final l10n = context.l10n;
+    final detail = videoDetailController;
+    final player = plPlayerController;
+    PopupMenuEntry<VoidCallback> heading(String label) => PopupMenuItem(
+      enabled: false,
+      height: 27,
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: ColorScheme.of(context).onSurfaceVariant,
+        ),
+      ),
+    );
+    PopupMenuEntry<VoidCallback> action(
+      String label,
+      IconData icon,
+      VoidCallback onSelect,
+    ) => PopupMenuItem(
+      value: onSelect,
+      height: 35,
+      child: Row(
+        spacing: 10,
+        children: [
+          Icon(icon, size: 16),
+          Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+        ],
+      ),
+    );
+
+    return PopupMenuButton<VoidCallback>(
+      key: _desktopSettingsKey,
+      tooltip: l10n.playerMoreSettings,
+      popUpAnimationStyle: desktopPopupAnimationStyle(context),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 220, maxWidth: 290),
+      requestFocus: true,
+      position: PopupMenuPosition.over,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      onOpened: _holdMenuControls,
+      onCanceled: _releaseMenuControls,
+      onSelected: (selected) {
+        _releaseMenuControls();
+        selected();
+      },
+      itemBuilder: (_) => [
+        heading(
+          desktopPlaybackText(context, '画面和音频', '畫面與音訊', 'Picture and sound'),
+        ),
+        action(
+          l10n.playerAspectRatio,
+          Icons.aspect_ratio,
+          () => unawaited(
+            _chooseDesktopOption(
+              player.videoFit.value,
+              [
+                for (final value in VideoFitType.values)
+                  (value, value.localizedLabel(l10n)),
+              ],
+              player.toggleVideoFit,
+            ),
+          ),
+        ),
+        if (player.isAnim)
+          action(
+            l10n.playerSuperResolution,
+            Icons.hd_outlined,
+            () => unawaited(
+              _chooseDesktopOption(
+                player.superResolutionType.value,
+                [
+                  for (final value in SuperResolutionType.values)
+                    (value, value.localizedLabel(l10n)),
+                ],
+                (value) => unawaited(player.setShader(value)),
+              ),
+            ),
+          ),
+        if (!detail.isFileSource && detail.currentAudioQa != null)
+          action(
+            l10n.playerSelectAudioQuality,
+            Icons.graphic_eq,
+            () => _videoHeader?.showSetAudioQa(),
+          ),
+        if (!detail.isFileSource)
+          action(
+            l10n.playerCodec,
+            Icons.memory,
+            () => _videoHeader?.showSetDecodeFormats(),
+          ),
+        const PopupMenuDivider(),
+        heading(
+          desktopPlaybackText(
+            context,
+            '内容和时间线',
+            '內容與時間軸',
+            'Content and timeline',
+          ),
+        ),
+        if (!detail.isFileSource && !Pref.showDesktopDanmakuBar)
+          action(
+            l10n.videoSendDanmaku,
+            Icons.comment_outlined,
+            () => unawaited(detail.showShootDanmakuSheet()),
+          ),
+        if (!detail.isFileSource)
+          action(
+            l10n.playerDanmakuSettings,
+            CustomIcons.dm_settings,
+            () => _videoHeader?.showSetDanmaku(),
+          ),
+        action(
+          l10n.playerSubtitleSettings,
+          Icons.subtitles_outlined,
+          () => _videoHeader?.showSetSubtitle(),
+        ),
+        if (detail.languages.value case final languages?
+            when languages.isNotEmpty)
+          action(
+            l10n.playerTranslation,
+            Icons.translate,
+            () => unawaited(
+              _chooseDesktopOption<String>(
+                detail.currLang.value ?? '',
+                [
+                  ('', l10n.playerTurnOffTranslation),
+                  for (final item in languages)
+                    if (item.lang case final lang?) (lang, item.title ?? lang),
+                ],
+                detail.setLanguage,
+              ),
+            ),
+          ),
+        if (onShowEpisodes != null)
+          action(l10n.playerEpisodes, Icons.list, onShowEpisodes),
+        if (widget.showViewPoints case final callback?
+            when detail.viewPointList.isNotEmpty)
+          action(l10n.playerChapterInfo, Icons.segment, callback),
+        if (detail.viewPointList.isNotEmpty)
+          action(
+            detail.showVP.value
+                ? desktopPlaybackText(
+                    context,
+                    '隐藏进度条章节',
+                    '隱藏進度條章節',
+                    'Hide timeline chapters',
+                  )
+                : desktopPlaybackText(
+                    context,
+                    '显示进度条章节',
+                    '顯示進度條章節',
+                    'Show timeline chapters',
+                  ),
+            Icons.timeline,
+            detail.showVP.toggle,
+          ),
+        if (player.showDmChart &&
+            (detail.dmTrend.value?.dataOrNull?.isNotEmpty ?? false))
+          action(
+            l10n.playerHighlightHeatmap,
+            Icons.show_chart,
+            detail.showDmTrendChart.toggle,
+          ),
+        const PopupMenuDivider(),
+        action(
+          l10n.playerMoreSettings,
+          Icons.tune,
+          () => _videoHeader?.showSettingSheet(),
+        ),
+      ],
+      child: const SizedBox(
+        width: 34,
+        height: 32,
+        child: Icon(Icons.settings_outlined, size: 20, color: Colors.white),
+      ),
+    );
   }
 
   // 动态构建底部控制条
@@ -412,6 +699,22 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final anySeason = isSeason || isPart || isPgc || isPlayAll;
     final isFullScreen = this.isFullScreen;
     final double widgetWidth = isLandscape && isFullScreen ? 42 : 35;
+    final desktop = usesDesktopControls;
+    final onMenuOpened = desktop ? _holdMenuControls : null;
+    final onMenuCancelled = desktop ? _releaseMenuControls : null;
+
+    void showEpisodes() {
+      if (videoDetailController.isFileSource) return;
+      widget.showEpisodes?.call(
+        type: isPlayAll && !isPart
+            ? null
+            : isSeason
+            ? .season
+            : isPgc
+            ? .pgc
+            : .part,
+      );
+    }
 
     Widget progressWidget(
       BottomControlType bottomControl,
@@ -497,6 +800,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         () {
           final type = plPlayerController.superResolutionType.value;
           return PopupMenuButton<SuperResolutionType>(
+            popUpAnimationStyle: desktop
+                ? desktopPopupAnimationStyle(context)
+                : null,
             tooltip: l10n.playerSuperResolution,
             requestFocus: false,
             initialValue: type,
@@ -573,24 +879,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           size: 22,
           color: Colors.white,
         ),
-        onTap: () {
-          if (videoDetailController.isFileSource) {
-            // TODO
-            return;
-          }
-          // part -> playAll -> season(pgc)
-          if (isPlayAll && !isPart) {
-            widget.showEpisodes?.call(type: null);
-            return;
-          }
-          widget.showEpisodes?.call(
-            type: isSeason
-                ? .season
-                : isPgc
-                ? .pgc
-                : .part,
-          );
-        },
+        onTap: showEpisodes,
       ),
 
       /// 画面比例
@@ -598,6 +887,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         () {
           final fit = plPlayerController.videoFit.value;
           return PopupMenuButton<VideoFitType>(
+            popUpAnimationStyle: desktop
+                ? desktopPopupAnimationStyle(context)
+                : null,
             tooltip: l10n.playerAspectRatio,
             requestFocus: false,
             initialValue: fit,
@@ -638,6 +930,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           if (list != null && list.isNotEmpty) {
             return PopupMenuButton<String>(
               tooltip: l10n.playerTranslation,
+              popUpAnimationStyle: desktop
+                  ? desktopPopupAnimationStyle(context)
+                  : null,
               requestFocus: false,
               initialValue: videoDetailController.currLang.value,
               onSelected: videoDetailController.setLanguage,
@@ -684,7 +979,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             final val = videoDetailController.vttSubtitlesIndex.value;
             return PopupMenuButton<int>(
               tooltip: l10n.playerSubtitles,
-              requestFocus: false,
+              popUpAnimationStyle: desktop
+                  ? desktopPopupAnimationStyle(context)
+                  : null,
+              requestFocus: desktop,
+              onOpened: onMenuOpened,
+              onCanceled: onMenuCancelled,
+              onSelected: desktop ? (_) => _releaseMenuControls() : null,
               initialValue: val,
               color: Colors.black.withValues(alpha: 0.8),
               itemBuilder: (context) {
@@ -741,7 +1042,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       BottomControlType.speed => Obx(
         () => PopupMenuButton<double>(
           tooltip: l10n.playerPlaybackSpeed,
-          requestFocus: false,
+          popUpAnimationStyle: desktop
+              ? desktopPopupAnimationStyle(context)
+              : null,
+          requestFocus: desktop,
+          onOpened: onMenuOpened,
+          onCanceled: onMenuCancelled,
+          onSelected: desktop ? (_) => _releaseMenuControls() : null,
           initialValue: plPlayerController.playbackSpeed,
           color: Colors.black.withValues(alpha: 0.8),
           itemBuilder: (context) {
@@ -788,21 +1095,28 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             return const SizedBox.shrink();
           }
           final PlayUrlModel videoInfo = videoDetailController.data;
-          if (videoInfo.dash == null) {
+          final formats = videoInfo.supportFormats;
+          final videoStreams = videoInfo.dash?.video;
+          if (formats == null || videoStreams == null) {
             return const SizedBox.shrink();
           }
-          final videoFormat = videoInfo.supportFormats!;
-          final availableQa = videoInfo.dash!.video!.availableVideoQualities;
+          final availableQa = videoStreams.availableVideoQualities;
           return PopupMenuButton<int>(
             tooltip: l10n.playerVideoQuality,
-            requestFocus: false,
+            popUpAnimationStyle: desktop
+                ? desktopPopupAnimationStyle(context)
+                : null,
+            requestFocus: desktop,
+            onOpened: onMenuOpened,
+            onCanceled: onMenuCancelled,
+            onSelected: desktop ? (_) => _releaseMenuControls() : null,
             initialValue: currentVideoQa.code,
             color: Colors.black.withValues(alpha: 0.8),
             itemBuilder: (context) {
               return List.generate(
-                videoFormat.length,
+                formats.length,
                 (index) {
-                  final item = videoFormat[index];
+                  final item = formats[index];
                   final enabled = availableQa.contains(item.quality);
                   return PopupMenuItem<int>(
                     enabled: enabled,
@@ -885,6 +1199,90 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
     final isNotFileSource = !plPlayerController.isFileSource;
 
+    if (desktop) {
+      return DesktopPlaybackControls(
+        playback: [
+          if (!isNotFileSource || anySeason) progressWidget(.pre),
+          progressWidget(.playOrPause),
+          if (!isNotFileSource || anySeason) progressWidget(.next),
+          DesktopPlaybackVolume(player: plPlayerController),
+          progressWidget(.time),
+        ],
+        options: [
+          if (isNotFileSource)
+            Obx(() {
+              final enabled = plPlayerController.enableShowDanmaku.value;
+              return DesktopPlaybackButton(
+                icon: enabled ? CustomIcons.dm_on : CustomIcons.dm_off,
+                tooltip: enabled
+                    ? l10n.playerTurnOffDanmaku
+                    : l10n.playerTurnOnDanmaku,
+                active: enabled,
+                onPressed: () {
+                  plPlayerController.enableShowDanmaku.value = !enabled;
+                  if (!plPlayerController.tempPlayerConf) {
+                    GStorage.setting.put(
+                      SettingBoxKey.enableShowDanmaku,
+                      !enabled,
+                    );
+                  }
+                },
+              );
+            }),
+          progressWidget(.subtitle),
+          progressWidget(.speed),
+          if (isNotFileSource) progressWidget(.qa),
+          _buildDesktopSettings(
+            onShowEpisodes: anySeason && isNotFileSource ? showEpisodes : null,
+          ),
+        ],
+        window: [
+          if (!isFullScreen &&
+              videoDetailController.toggleDesktopWideMode != null)
+            Obx(() {
+              final wide = videoDetailController.desktopWideMode.value;
+              return DesktopPlaybackButton(
+                icon: wide
+                    ? Icons.view_sidebar_outlined
+                    : Icons.width_full_outlined,
+                tooltip: wide
+                    ? desktopPlaybackText(
+                        context,
+                        '退出宽屏',
+                        '退出寬螢幕',
+                        'Exit theater mode',
+                      )
+                    : desktopPlaybackText(
+                        context,
+                        '宽屏模式',
+                        '寬螢幕模式',
+                        'Theater mode',
+                      ),
+                onPressed: videoDetailController.toggleDesktopWideMode,
+              );
+            }),
+          if (!isFullScreen && widget.onMinimize != null)
+            DesktopPlaybackButton(
+              icon: Icons.picture_in_picture_alt_outlined,
+              tooltip: desktopPlaybackText(
+                context,
+                '迷你播放器',
+                '迷你播放器',
+                'Mini player',
+              ),
+              onPressed: widget.onMinimize,
+            ),
+          DesktopPlaybackButton(
+            icon: Icons.picture_in_picture_outlined,
+            tooltip: l10n.playerPictureInPicture,
+            onPressed: () =>
+                unawaited(toggleDesktopPlaybackPip(plPlayerController)),
+          ),
+          progressWidget(.fullscreen),
+        ],
+      );
+    }
+
     List<BottomControlType> userSpecifyItemLeft = [
       .playOrPause,
       .time,
@@ -936,6 +1334,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   @override
   void didUpdateWidget(covariant PLVideoPlayer oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (usesDesktopControls) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _updateSubtitlePadding();
+      });
+    }
     if (Platform.isAndroid && AndroidHelper.isPipMode) {
       plPlayerController.controls = false;
     }
@@ -1228,11 +1631,18 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   /// 在鼠标按下时启动原生全屏过渡会与本次点击重叠，窗口可能卡在半过渡状态
   /// 导致鼠标事件失效，因此延后到抬起后执行。
   (bool, bool)? _pendingFullScreenToggle;
+  (int, Offset)? _secondaryMouseDown;
 
   void _onPointerDown(PointerDownEvent event) {
     if (PlatformUtils.isDesktop) {
       final buttons = event.buttons;
       final isSecondaryBtn = buttons == kSecondaryMouseButton;
+      if (isSecondaryBtn && widget.videoDetailController != null) {
+        if (!plPlayerController.controlsLock.value) {
+          _secondaryMouseDown = (event.pointer, event.position);
+        }
+        return;
+      }
       if (isSecondaryBtn || buttons == kMiddleMouseButton) {
         _pendingFullScreenToggle = (!isFullScreen, isSecondaryBtn);
         return;
@@ -1264,6 +1674,25 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   }
 
   void _onPointerUp(PointerUpEvent event) {
+    if (_secondaryMouseDown case (final pointer, final start)
+        when pointer == event.pointer) {
+      _secondaryMouseDown = null;
+      if (event.buttons == 0 &&
+          (event.position - start).distanceSquared <= 64 &&
+          !plPlayerController.controlsLock.value) {
+        unawaited(
+          showDesktopPlaybackContextMenu(
+            context,
+            globalPosition: event.position,
+            player: plPlayerController,
+            detail: videoDetailController,
+            intro: introController,
+            minimize: widget.onMinimize,
+          ),
+        );
+      }
+      return;
+    }
     final pending = _pendingFullScreenToggle;
     if (pending == null || event.buttons != 0) {
       return;
@@ -1281,6 +1710,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   }
 
   void _onPointerCancel(PointerCancelEvent event) {
+    if (_secondaryMouseDown?.$1 == event.pointer) _secondaryMouseDown = null;
     _pendingFullScreenToggle = null;
   }
 
@@ -1341,6 +1771,52 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       );
       plPlayerController.setVolume(volume);
     }
+  }
+
+  Widget _buildPlayerBottom() {
+    if (widget.bottomControl case final control?) return control;
+    final control = BottomControl(
+      maxWidth: maxWidth,
+      isFullScreen: isFullScreen,
+      animCtr: _animationController,
+      controller: plPlayerController,
+      videoDetailController: videoDetailController,
+      buildBottomControl: () => buildBottomControl(
+        videoDetailController,
+        maxWidth > maxHeight,
+      ),
+    );
+    if (!usesDesktopControls) return control;
+    return Obx(() {
+      final visible =
+          plPlayerController.showControls.value &&
+          !plPlayerController.controlsLock.value;
+      return FocusScope(
+        descendantsAreFocusable: visible,
+        descendantsAreTraversable: visible,
+        child: Column(
+          key: _desktopControlsKey,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_showsDesktopFullscreenComposer)
+              Focus(
+                canRequestFocus: false,
+                onFocusChange: (focused) =>
+                    plPlayerController.holdDesktopControls(
+                      _danmakuControlHolder,
+                      focused,
+                    ),
+                child: DesktopDanmakuBar(
+                  controller: videoDetailController,
+                  onOpenSettings: () => _videoHeader?.showSetDanmaku(),
+                  overlay: true,
+                ),
+              ),
+            control,
+          ],
+        ),
+      );
+    });
   }
 
   @override
@@ -1650,19 +2126,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     controller: _animationController,
                     isFullScreen: isFullScreen,
                     removeSafeArea: plPlayerController.removeSafeArea,
-                    child:
-                        widget.bottomControl ??
-                        BottomControl(
-                          maxWidth: maxWidth,
-                          isFullScreen: isFullScreen,
-                          animCtr: _animationController,
-                          controller: plPlayerController,
-                          videoDetailController: videoDetailController,
-                          buildBottomControl: () => buildBottomControl(
-                            videoDetailController,
-                            maxWidth > maxHeight,
-                          ),
-                        ),
+                    child: _buildPlayerBottom(),
                   ),
                 ],
               ),
@@ -1832,6 +2296,16 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             maxWidth,
             maxHeight,
             () => mounted,
+            hoverBottom: usesDesktopControls
+                ? () {
+                    final box =
+                        _desktopControlsKey.currentContext?.findRenderObject()
+                            as RenderBox?;
+                    return box != null && box.hasSize
+                        ? box.size.height + 6
+                        : 80;
+                  }
+                : null,
           ),
 
         if (isFullScreen || plPlayerController.isDesktopPip) ...[
@@ -2070,8 +2544,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               : MouseCursor.defer,
           onEnter: (_) => plPlayerController.controls = true,
           onHover: (_) => plPlayerController.controls = true,
-          onExit: (_) => plPlayerController.controls =
-              widget.videoDetailController?.showSteinEdgeInfo.value ?? false,
+          onExit: (_) {
+            if (!plPlayerController.desktopControlsHeld) {
+              plPlayerController.controls =
+                  widget.videoDetailController?.showSteinEdgeInfo.value ??
+                  false;
+            }
+          },
           child: child,
         ),
       );

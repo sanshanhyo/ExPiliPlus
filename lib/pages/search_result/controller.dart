@@ -2,15 +2,20 @@ import 'package:ex_piliplus/models/common/search/search_type.dart';
 import 'package:get/get.dart';
 
 class SearchResultController extends GetxController {
-  String keyword = Get.parameters['keyword'] ?? '';
+  SearchResultController({String? keyword, this.desktop = false})
+    : keyword = keyword ?? Get.parameters['keyword'] ?? '';
 
-  RxList<int> count = List.filled(SearchType.actives.length, -1).obs;
+  final String keyword;
+  final bool desktop;
 
-  RxInt toTopIndex = (-1).obs;
+  final RxList<int> count = List.filled(SearchType.values.length, -1).obs;
+  final RxInt toTopIndex = (-1).obs;
+  final RxInt refreshIndex = (-1).obs;
 
   @override
   void onClose() {
     toTopIndex.close();
+    refreshIndex.close();
     super.onClose();
   }
 }

@@ -2,27 +2,56 @@ import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
 import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
 import 'package:ex_piliplus/models/common/search/search_type.dart';
 import 'package:ex_piliplus/pages/search/controller.dart';
-import 'package:ex_piliplus/pages/search_panel/article/view.dart';
-import 'package:ex_piliplus/pages/search_panel/live/view.dart';
-import 'package:ex_piliplus/pages/search_panel/pgc/view.dart';
-import 'package:ex_piliplus/pages/search_panel/user/view.dart';
-import 'package:ex_piliplus/pages/search_panel/video/view.dart';
 import 'package:ex_piliplus/pages/search_result/controller.dart';
+import 'package:ex_piliplus/pages/search_result/desktop_view.dart';
+import 'package:ex_piliplus/pages/search_result/panel.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart' show tabBarView;
-import 'package:ex_piliplus/pages/search_panel/all/view.dart';
 import 'package:get/get.dart';
 
-class SearchResultPage extends StatefulWidget {
+class SearchResultPage extends StatelessWidget {
   const SearchResultPage({super.key});
 
   @override
-  State<SearchResultPage> createState() => _SearchResultPageState();
+  Widget build(BuildContext context) {
+    if (!PlatformUtils.isDesktop) return const _MobileSearchResultPage();
+
+    final arguments = Get.arguments;
+    final index = arguments is Map ? arguments['initIndex'] : null;
+    const categories = SearchType.actives;
+    final initialCategory =
+        index is int && index >= 0 && index < categories.length
+        ? categories[index]
+        : SearchType.all;
+    final tag = Get.parameters['tag'];
+    final fromSearch = arguments is Map && arguments['fromSearch'] == true;
+    return DesktopSearchResultPage(
+      keyword: Get.parameters['keyword'] ?? '',
+      initialCategory: initialCategory,
+      onCategoryChanged: fromSearch
+          ? (category) {
+              final nextIndex = categories.indexOf(category);
+              if (nextIndex >= 0 &&
+                  Get.isRegistered<SSearchController>(tag: tag)) {
+                Get.find<SSearchController>(tag: tag).initIndex = nextIndex;
+              }
+            }
+          : null,
+    );
+  }
 }
 
-class _SearchResultPageState extends State<SearchResultPage>
+class _MobileSearchResultPage extends StatefulWidget {
+  const _MobileSearchResultPage();
+
+  @override
+  State<_MobileSearchResultPage> createState() =>
+      _MobileSearchResultPageState();
+}
+
+class _MobileSearchResultPageState extends State<_MobileSearchResultPage>
     with SingleTickerProviderStateMixin {
   late SearchResultController _searchResultController;
   late TabController _tabController;
@@ -158,38 +187,12 @@ class _SearchResultPageState extends State<SearchResultPage>
                 controller: _tabController,
                 children: SearchType.actives
                     .map(
-                      (item) => switch (item) {
-                        .all => SearchAllPanel(
-                          tag: _tag,
-                          searchType: item,
-                          keyword: _searchResultController.keyword,
-                        ),
-                        .video => SearchVideoPanel(
-                          tag: _tag,
-                          searchType: item,
-                          keyword: _searchResultController.keyword,
-                        ),
-                        .media_bangumi || .media_ft => SearchPgcPanel(
-                          tag: _tag,
-                          searchType: item,
-                          keyword: _searchResultController.keyword,
-                        ),
-                        .live_room => SearchLivePanel(
-                          tag: _tag,
-                          searchType: item,
-                          keyword: _searchResultController.keyword,
-                        ),
-                        .bili_user => SearchUserPanel(
-                          tag: _tag,
-                          searchType: item,
-                          keyword: _searchResultController.keyword,
-                        ),
-                        .article => SearchArticlePanel(
-                          tag: _tag,
-                          searchType: item,
-                          keyword: _searchResultController.keyword,
-                        ),
-                      },
+                      (item) => buildSearchResultPanel(
+                        item,
+                        _searchResultController.keyword,
+                        _tag,
+                        desktop: false,
+                      ),
                     )
                     .toList(),
               ),

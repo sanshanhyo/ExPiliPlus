@@ -3,6 +3,7 @@ import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pb.dart'
     show ThreeDotItem, ThreeDotItemType, IMSettingType;
 import 'package:ex_piliplus/pages/common/common_whisper_controller.dart';
 import 'package:ex_piliplus/pages/contact/view.dart';
+import 'package:ex_piliplus/pages/whisper_detail/view.dart';
 import 'package:ex_piliplus/pages/whisper_settings/view.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,21 +84,17 @@ extension ThreeDotItemTypeExt on ThreeDotItemType {
           ),
         );
       case ThreeDotItemType.THREE_DOT_ITEM_TYPE_UP_HELPER:
-        dynamic talkerId = RegExp(r'/(\d{3,})').firstMatch(item.url)?.group(1);
+        final match = RegExp(r'/(\d{3,})').firstMatch(item.url)?.group(1);
+        final talkerId = match == null ? null : int.tryParse(match);
         if (talkerId != null) {
-          talkerId = int.parse(talkerId);
-          Get.toNamed(
-            '/whisperDetail',
-            arguments: {
-              'talkerId': talkerId,
-              'name': item.title,
-              'face': switch (talkerId) {
-                844424930131966 =>
-                  'https://message.biliimg.com/bfs/im/489a63efadfb202366c2f88853d2217b5ddc7a13.png',
-                844424930131964 =>
-                  'https://i0.hdslb.com/bfs/im_new/58eda511672db078466e7ab8db22a95c1503684976.png',
-                _ => item.icon,
-              },
+          WhisperDetailPage.open(
+            context,
+            talkerId: talkerId,
+            name: item.title,
+            face: switch (talkerId) {
+              844424930131966 => 'https://message.biliimg.com/bfs/im/489a63efadfb202366c2f88853d2217b5ddc7a13.png',
+              844424930131964 => 'https://i0.hdslb.com/bfs/im_new/58eda511672db078466e7ab8db22a95c1503684976.png',
+              _ => item.icon,
             },
           );
         }

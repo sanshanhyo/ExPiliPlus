@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
 import 'package:ex_piliplus/common/widgets/pair.dart';
 import 'package:ex_piliplus/common/widgets/reorder_mixin.dart';
 import 'package:ex_piliplus/models/common/enum_with_label.dart';
@@ -6,12 +7,12 @@ import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 class BarSetPage extends StatefulWidget {
-  const BarSetPage({super.key});
+  const BarSetPage({super.key, this.arguments});
+
+  final Map<String, dynamic>? arguments;
 
   @override
   State<BarSetPage> createState() => _BarSetPageState();
@@ -26,10 +27,10 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
   @override
   void initState() {
     super.initState();
-    final Map<String, dynamic> args = Get.arguments;
+    final Map<String, dynamic> args = widget.arguments ?? Get.arguments;
     key = args['key'];
     title = args['title'];
-    final List? cache = GStorage.setting.get(key);
+    final List? cache = args['cachedOrder'] ?? GStorage.setting.get(key);
     list = (args['defaultBars'] as List<EnumWithLabel>)
         .map((e) => Pair(first: e, second: cache?.contains(e.index) ?? true))
         .toList();
@@ -55,13 +56,19 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
       key,
       list.where((e) => e.second).map((e) => e.first.index).toList(),
     );
-    SmartDialog.showToast(context.l10n.settingsSavedNextLaunch);
+    showSettingsRestartNotice(
+      context,
+      message: context.l10n.settingsSavedNextLaunch,
+    );
   }
 
   void onReset() {
     Get.back();
     GStorage.setting.delete(key);
-    SmartDialog.showToast(context.l10n.settingsResetNextLaunch);
+    showSettingsRestartNotice(
+      context,
+      message: context.l10n.settingsResetNextLaunch,
+    );
   }
 
   void onReorderItem(int oldIndex, int newIndex) {

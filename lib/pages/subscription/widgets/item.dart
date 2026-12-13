@@ -1,8 +1,10 @@
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/models_new/sub/sub/list.dart';
+import 'package:ex_piliplus/pages/fav_detail/view.dart';
 import 'package:ex_piliplus/pages/subscription_detail/view.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/num_utils.dart';
@@ -38,7 +40,12 @@ class SubItem extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
-        onTap: () => onPushSub(type, heroTag, item),
+        onTap: () => onPushSub(
+          type,
+          heroTag,
+          item,
+          panel: DesktopSidePanelScope.maybeOf(context),
+        ),
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
         child: Padding(
@@ -97,7 +104,7 @@ class SubItem extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  item.title!,
+                  item.title ?? '',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.start,
@@ -107,7 +114,7 @@ class SubItem extends StatelessWidget {
                 ),
               ),
               Text(
-                context.l10n.subscriptionUploader(item.upper!.name!),
+                context.l10n.subscriptionUploader(item.upper?.name ?? ''),
                 textAlign: TextAlign.start,
                 style: style,
                 maxLines: 1,
@@ -129,7 +136,10 @@ class SubItem extends StatelessWidget {
             height: 35,
             width: 35,
             child: IconButton(
-              onPressed: cancelSub,
+              onPressed: item.id != null && item.type != null
+                  ? cancelSub
+                  : null,
+              tooltip: context.l10n.commonRemove,
               style: TextButton.styleFrom(
                 foregroundColor: theme.colorScheme.outline,
                 padding: EdgeInsets.zero,
@@ -143,24 +153,34 @@ class SubItem extends StatelessWidget {
   }
 }
 
-Future<void>? onPushSub(String label, String heroTag, SubItemModel item) {
-  if (item.state == 1) {
+Future<void>? onPushSub(
+  String label,
+  String heroTag,
+  SubItemModel item, {
+  DesktopSidePanelScope? panel,
+}) {
+  final id = item.id;
+  if (item.state == 1 || id == null) {
     SmartDialog.showToast(Get.context!.l10n.subscriptionUnavailable(label));
     return null;
   }
   if (item.type == 11) {
+    if (panel != null) {
+      return panel.push<void>(
+        (_) => FavDetailPage(mediaId: id, heroTag: heroTag),
+      );
+    }
     return Get.toNamed(
       '/favDetail',
       parameters: {
-        'mediaId': item.id!.toString(),
+        'mediaId': id.toString(),
         'heroTag': heroTag,
       },
     );
-  } else {
-    return SubDetailPage.toSubDetailPage(
-      item.id!,
-      heroTag: heroTag,
-      subInfo: item,
+  } else if (panel != null) {
+    return panel.push<void>(
+      (_) => SubDetailPage(initialItem: item, heroTag: heroTag),
     );
   }
+  return SubDetailPage.toSubDetailPage(id, heroTag: heroTag, subInfo: item);
 }

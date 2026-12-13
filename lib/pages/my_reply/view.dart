@@ -1,12 +1,15 @@
 import 'dart:typed_data';
 
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/dialog/export_import.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/view_sliver_safe_area.dart';
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
+import 'package:ex_piliplus/models/common/setting_type.dart';
 import 'package:ex_piliplus/pages/article/view.dart';
+import 'package:ex_piliplus/pages/setting/common_setting.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:ex_piliplus/pages/video/reply_reply/view.dart';
 import 'package:ex_piliplus/utils/app_scheme.dart';
@@ -14,6 +17,7 @@ import 'package:ex_piliplus/utils/bili_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/id_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/reply_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -44,7 +48,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
   @override
   void initState() {
     super.initState();
-    _initReply();
+    if (GStorage.reply != null) _initReply();
   }
 
   void _initReply() {
@@ -55,10 +59,38 @@ class _MyReplyState extends State<MyReply> with DynMixin {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final panel = DesktopSidePanelScope.maybeOf(context);
+    final title = panel == null
+        ? l10n.myCommentsTitle
+        : l10n.mineCommentHistory;
+    final closeButton = panel?.leading(context);
+    if (GStorage.reply == null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(title),
+          automaticallyImplyLeading: panel == null,
+          actions: [?closeButton],
+        ),
+        body: SingleChildScrollView(
+          child: HttpError(
+            isSliver: false,
+            errMsg: '${l10n.settingsSaveComments} · ${l10n.commonDisabled}',
+            btnText: l10n.settingsTitle,
+            onReload: () => PlatformUtils.isDesktop
+                ? Get.toNamed<void>('/setting?category=comments')
+                : Get.to<void>(
+                    () => const CommonSetting(settingType: SettingType.replySetting),
+                  ),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
-        title: Text(context.l10n.myCommentsTitle),
+        title: Text(title),
+        automaticallyImplyLeading: panel == null,
         actions: [
           if (kDebugMode) ...[
             IconButton(
@@ -90,6 +122,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
             onPressed: _showImportDialog,
             icon: const Icon(Icons.file_download_outlined),
           ),
+          ?closeButton,
           const SizedBox(width: 6),
         ],
       ),
@@ -100,7 +133,11 @@ class _MyReplyState extends State<MyReply> with DynMixin {
               ? ViewSliverSafeArea(
                   sliver: SliverMasonryGrid(
                     crossAxisSpacing: 4,
-                    gridDelegate: dynGridDelegate,
+                    gridDelegate: panel == null
+                        ? dynGridDelegate
+                        : const SliverSimpleGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 1,
+                          ),
                     delegate: SliverChildBuilderDelegate(
                       childCount: _replies.length,
                       (context, index) => ReplyItemGrpc(

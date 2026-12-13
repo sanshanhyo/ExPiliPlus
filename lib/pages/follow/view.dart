@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
@@ -8,6 +9,7 @@ import 'package:ex_piliplus/models/member/tags.dart';
 import 'package:ex_piliplus/pages/follow/child/child_controller.dart';
 import 'package:ex_piliplus/pages/follow/child/child_view.dart';
 import 'package:ex_piliplus/pages/follow/controller.dart';
+import 'package:ex_piliplus/pages/follow_search/view.dart';
 import 'package:ex_piliplus/pages/follow_tag_sort/view.dart';
 import 'package:ex_piliplus/utils/bili_utils.dart';
 import 'package:ex_piliplus/utils/parse_int.dart';
@@ -19,11 +21,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:ex_piliplus/pages/common/fab_mixin.dart';
+import 'package:flutter/gestures.dart'
+    show
+        GestureBinding,
+        PointerDeviceKind,
+        PointerScrollEvent,
+        PointerSignalEvent;
 import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:get/get.dart';
 
 class FollowPage extends StatefulWidget {
-  const FollowPage({super.key});
+  const FollowPage({super.key, this.mid});
+
+  final int? mid;
 
   @override
   State<FollowPage> createState() => _FollowPageState();
@@ -43,12 +53,22 @@ class FollowPage extends StatefulWidget {
 class _FollowPageState extends State<FollowPage>
     with SingleTickerProviderStateMixin, BaseFabMixin, LazyFabMixin {
   final _tag = Utils.generateRandomString(8);
+  final _panelTabScroll = TabBarScrollController();
   late final FollowController _followController;
 
   @override
   void initState() {
     super.initState();
-    _followController = Get.put(FollowController(_tag), tag: _tag);
+    _followController = Get.put(
+      FollowController(_tag, targetMid: widget.mid),
+      tag: _tag,
+    );
+  }
+
+  @override
+  void dispose() {
+    _panelTabScroll.dispose();
+    super.dispose();
   }
 
   @override
@@ -62,14 +82,19 @@ class _FollowPageState extends State<FollowPage>
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.viewPaddingOf(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return SimpleScaffold(
-      appBar: _buildAppBar,
+      appBar: _buildAppBar(panel),
       body: _followController.isOwner
-          ? fabAnimWrapper(
-              child: Obx(() => _buildBody(_followController.followState.value)),
-            )
+          ? panel != null
+                ? Obx(() => _buildBody(_followController.followState.value))
+                : fabAnimWrapper(
+                    child: Obx(
+                      () => _buildBody(_followController.followState.value),
+                    ),
+                  )
           : _childPage(),
-      fab: _followController.isOwner
+      fab: _followController.isOwner && panel == null
           ? SlideTransition(
               position: fabAnimation,
               child: Padding(
@@ -90,7 +115,8 @@ class _FollowPageState extends State<FollowPage>
     );
   }
 
-  PreferredSizeWidget get _buildAppBar => AppBar(
+  PreferredSizeWidget _buildAppBar(DesktopSidePanelScope? panel) => AppBar(
+    automaticallyImplyLeading: panel == null,
     title: _followController.isOwner
         ? Text(context.l10n.followMyFollowing)
         : Obx(() {
@@ -100,7 +126,9 @@ class _FollowPageState extends State<FollowPage>
             }
             return const SizedBox.shrink();
           }),
-    actions: _followController.isOwner
+    actions: panel != null
+        ? _panelActions(panel)
+        : _followController.isOwner
         ? [
             IconButton(
               onPressed: () => RequestUtils.createFavTag(
@@ -151,12 +179,159 @@ class _FollowPageState extends State<FollowPage>
         : null,
   );
 
+  List<Widget> _panelActions(DesktopSidePanelScope panel) {
+    final l10n = context.l10n;
+    return [
+      if (_followController.isOwner) ...[
+        IconButton(
+          onPressed: () => panel.push<void>(
+            (_) => FollowSearchPage(mid: _followController.mid),
+            name: '/followPanel/search',
+          ),
+          icon: const Icon(Icons.search_outlined),
+          tooltip: l10n.commonSearch,
+        ),
+        PopupMenuButton<VoidCallback>(
+          onSelected: (action) => action(),
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: _refreshPanel,
+              child: Text(l10n.commonRefresh),
+            ),
+            PopupMenuItem(
+              value: () => RequestUtils.createFavTag(
+                this.context,
+                _followController.onCreateFavTag,
+              ),
+              child: Text(l10n.followNewGroup),
+            ),
+            PopupMenuItem(
+              enabled: _followController.followState.value.isSuccess,
+              value: () => panel.push<void>(
+                (_) => FollowTagSortPage(controller: _followController),
+                name: '/followPanel/sort',
+              ),
+              child: Text(l10n.followSortGroups),
+            ),
+            PopupMenuItem(
+              value: _followController.toggleOrderType,
+              child: Obx(
+                () => Text(
+                  _followController.orderType.value == .def
+                      ? l10n.followMostVisited
+                      : l10n.followMostRecent,
+                ),
+              ),
+            ),
+            PopupMenuItem(
+              value: () => Get.toNamed('/blackListPage'),
+              child: Text(l10n.followBlockedUsers),
+            ),
+          ],
+        ),
+      ],
+      panel.leading(context),
+    ];
+  }
+
+  void _refreshPanel() {
+    final controller = _followController;
+    if (controller.followState.value is Error) {
+      controller.queryFollowUpTags();
+      return;
+    }
+    final index = controller.tabController?.index;
+    final tag = index == null ? null : controller.tabs[index].tagid;
+    final childTag = '$_tag$tag';
+    if (Get.isRegistered<FollowChildController>(tag: childTag)) {
+      Get.find<FollowChildController>(tag: childTag).onRefresh();
+    }
+  }
+
   Widget _childPage([MemberTagItemModel? item]) => FollowChildPage(
+    key: DesktopSidePanelScope.maybeOf(context) != null
+        ? ValueKey(item?.tagid)
+        : null,
     tag: _tag,
     controller: _followController,
     mid: _followController.mid,
     tagid: item?.tagid,
+    useParentSort: DesktopSidePanelScope.maybeOf(context) != null,
   );
+
+  Widget _groupTabs() {
+    final inPanel = DesktopSidePanelScope.maybeOf(context) != null;
+    final tabs = TabBar(
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      scrollController: inPanel ? _panelTabScroll : null,
+      controller: _followController.tabController,
+      tabs: List.generate(_followController.tabs.length, (index) {
+        return Obx(() {
+          final item = _followController.tabs[index];
+          final count = item.count;
+          final name = index == 0 ? context.l10n.followAll : item.name;
+          final label = '$name${count == null ? '' : '($count)'}';
+          if (BiliUtils.isCustomFollowTag(item.tagid)) {
+            return GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onLongPress: () {
+                Feedback.forLongPress(context);
+                _onHandleTag(index, item);
+              },
+              onSecondaryTap: PlatformUtils.isMobile
+                  ? null
+                  : () => _onHandleTag(index, item),
+              child: Tab(
+                child: Row(
+                  children: [
+                    Text('$label '),
+                    const Icon(Icons.menu, size: 18),
+                  ],
+                ),
+              ),
+            );
+          }
+          return Tab(text: label);
+        });
+      }),
+      onTap: (value) {
+        if (!_followController.tabController!.indexIsChanging) {
+          final item = _followController.tabs[value];
+          try {
+            Get.find<FollowChildController>(
+              tag: '$_tag${item.tagid}',
+            ).animateToTop();
+          } catch (_) {}
+        }
+      },
+    );
+    return inPanel
+        ? Listener(onPointerSignal: _handlePanelTabScroll, child: tabs)
+        : tabs;
+  }
+
+  void _handlePanelTabScroll(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent ||
+        event.kind != PointerDeviceKind.mouse ||
+        event.scrollDelta.dx != 0 ||
+        event.scrollDelta.dy == 0 ||
+        !_panelTabScroll.hasClients) {
+      return;
+    }
+    final position = _panelTabScroll.position;
+    final delta = position.axisDirection == AxisDirection.left
+        ? -event.scrollDelta.dy
+        : event.scrollDelta.dy;
+    if ((delta > 0 && position.pixels >= position.maxScrollExtent) ||
+        (delta < 0 && position.pixels <= position.minScrollExtent)) {
+      return;
+    }
+    GestureBinding.instance.pointerSignalResolver.register(
+      event,
+      (_) => position.pointerScroll(delta),
+    );
+  }
 
   Widget _buildBody(LoadingState loadingState) {
     return switch (loadingState) {
@@ -164,58 +339,7 @@ class _FollowPageState extends State<FollowPage>
       Success() => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ViewSafeArea(
-            child: TabBar(
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              controller: _followController.tabController,
-              tabs: List.generate(_followController.tabs.length, (index) {
-                return Obx(() {
-                  final item = _followController.tabs[index];
-                  int? count = item.count;
-                  if (BiliUtils.isCustomFollowTag(item.tagid)) {
-                    return GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onLongPress: () {
-                        Feedback.forLongPress(context);
-                        _onHandleTag(index, item);
-                      },
-                      onSecondaryTap: PlatformUtils.isMobile
-                          ? null
-                          : () => _onHandleTag(index, item),
-                      child: Tab(
-                        child: Row(
-                          children: [
-                            Text(
-                              '${index == 0 ? context.l10n.followAll : item.name}${count != null ? '($count)' : ''} ',
-                            ),
-                            const Icon(Icons.menu, size: 18),
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-                  return Tab(
-                    text:
-                        '${index == 0 ? context.l10n.followAll : item.name}${count != null ? '($count)' : ''}',
-                  );
-                });
-              }),
-              onTap: (value) {
-                if (!_followController.tabController!.indexIsChanging) {
-                  final item = _followController.tabs[value];
-                  // if (_isCustomTag(item.tagid)) {
-                  //   _onHandleTag(value, item);
-                  // }
-                  try {
-                    Get.find<FollowChildController>(
-                      tag: '$_tag${item.tagid}',
-                    ).animateToTop();
-                  } catch (_) {}
-                }
-              },
-            ),
-          ),
+          ViewSafeArea(child: _groupTabs()),
           Expanded(
             child: tabBarView(
               controller: _followController.tabController,

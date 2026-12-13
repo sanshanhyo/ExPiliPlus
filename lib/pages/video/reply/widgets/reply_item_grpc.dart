@@ -425,6 +425,7 @@ class ReplyItemGrpc extends StatelessWidget {
     this.onViewImage,
     this.onCheckReply,
     this.onToggleTop,
+    this.desktopLightbox = false,
 
     this.depth = -1,
     this.reason,
@@ -446,6 +447,7 @@ class ReplyItemGrpc extends StatelessWidget {
   final VoidCallback? onViewImage;
   final ValueChanged<ReplyInfo>? onCheckReply;
   final ValueChanged<ReplyInfo>? onToggleTop;
+  final bool desktopLightbox;
 
   final int depth;
   final ReasonType? reason;
@@ -743,6 +745,8 @@ class ReplyItemGrpc extends StatelessWidget {
           )
           .toList(),
       onViewImage: onViewImage,
+      fullScreen: desktopLightbox,
+      scrollWheelZoom: desktopLightbox,
     );
   }
 
@@ -1226,7 +1230,7 @@ class ReplyItemGrpc extends StatelessWidget {
                             context.l10n.replyJumpTo(matchStr),
                           );
                           Get.find<VideoDetailController>(
-                            tag: Get.arguments['heroTag'],
+                            tag: getTag?.call() ?? Get.arguments['heroTag'],
                           ).plPlayerController.seekToFromUser(
                             Duration(
                               seconds: DurationUtils.parseDuration(matchStr),
@@ -1540,15 +1544,6 @@ class ReplyItemGrpc extends StatelessWidget {
           minLeadingWidth: 0,
           leading: const Icon(Icons.copy_all_outlined, size: 19),
           title: Text(context.l10n.replyCopyAll, style: style),
-        ),
-        ListTile(
-          onTap: () {
-            Get.back();
-            showReplyCopyDialog(context, message, item.content.emotes);
-          },
-          minLeadingWidth: 0,
-          leading: const Icon(Icons.copy_outlined, size: 19),
-          title: Text(context.l10n.replyCopySelection, style: style),
         ),
         ListTile(
           onTap: () {

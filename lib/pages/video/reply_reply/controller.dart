@@ -259,6 +259,31 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
     }
   }
 
+  void addDesktopReply(ReplyInfo? reply, {ReplyInfo? target}) {
+    if (reply == null) {
+      onReload();
+      return;
+    }
+    final replies = loadingState.value.dataOrNull;
+    if (replies?.any((item) => item.id == reply.id) == true) return;
+    if (replies == null) {
+      loadingState.value = Success([reply]);
+    } else {
+      final parentIndex = target == null
+          ? -1
+          : replies.indexWhere((item) => item.id == target.id);
+      replies.insert(parentIndex + 1, reply);
+      loadingState.refresh();
+      if (replyTree.rawValue != null) {
+        final showTree = showReplyTree;
+        buildTree();
+        showReplyTree = showTree;
+      }
+    }
+    if (count.value >= 0) count.value++;
+    if (enableCommAntifraud) onCheckReply(reply, isManual: false);
+  }
+
   Timer? _replyTimer;
   Future<void>? _inflightReply;
   final progress = RxDouble(0);

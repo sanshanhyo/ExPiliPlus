@@ -27,14 +27,17 @@ import 'package:ex_piliplus/plugin/pl_player/models/heart_beat_type.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/play_repeat.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/video_fit_type.dart';
+import 'package:ex_piliplus/plugin/pl_player/utils/desktop_system_pip.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/fullscreen.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/source_load_queue.dart';
+import 'package:ex_piliplus/services/desktop_watch_history.dart';
 import 'package:ex_piliplus/services/service_locator.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/android/android_helper.dart';
 import 'package:ex_piliplus/utils/android/bindings.g.dart';
 import 'package:ex_piliplus/utils/asset_utils.dart';
 import 'package:ex_piliplus/utils/desktop/window_controller.dart';
+import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
 import 'package:ex_piliplus/utils/device_utils.dart';
 import 'package:ex_piliplus/utils/desktop_window_size.dart';
 import 'package:ex_piliplus/utils/duration_utils.dart';
@@ -56,10 +59,10 @@ import 'package:ex_piliplus/utils/ios/pip_helper.dart';
 
 import 'package:archive/archive.dart' show getCrc32;
 import 'package:canvas_danmaku/canvas_danmaku.dart';
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart' show HapticFeedback, DeviceOrientation;
 import 'package:flutter/services.dart'
     show DeviceOrientation, HapticFeedback, KeyDownEvent;
 
@@ -106,6 +109,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   double _audioFocusVolumeMultiplier = 1.0;
 
   static PlPlayerController? _instance;
+
+  /// The application mini player owns the existing player until another
+  /// playback page acquires one or the user closes the floating player.
+  static VoidCallback? closeDesktopMiniPlayer;
 
   PlayerStatus playerStatus = .paused;
 
@@ -203,7 +210,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   /// [videoController] instance of Player
   VideoController? get videoController => _videoController;
 
-  bool isMuted = false;
+  final RxBool _muted = false.obs;
+  bool get isMuted => _muted.value;
+  set isMuted(bool value) => _muted.value = value;
 
   /// 听视频
   late final RxBool onlyPlayAudio = false.obs;
@@ -723,6 +732,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   // 获取实例 传参
   static PlPlayerController getInstance({bool isLive = false}) {
+    closeDesktopMiniPlayer?.call();
     // 如果实例尚未创建，则创建一个新实例
     return (_instance ??= PlPlayerController._())
       ..isLive = isLive
@@ -731,6 +741,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   final _sourceLoads = SourceLoadQueue();
   bool get processing => _sourceLoads.processing;
+  bool _changingSource = false;
+
+  bool matchesPlaybackSource(String bvid, int cid) =>
+      !_changingSource && dataStatus.loaded && _bvid == bvid && this.cid == cid;
 
   // offline
   bool get isFileSource => dataSource is FileSource;
@@ -761,8 +775,18 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     Volume? volume,
     bool autoFullScreenFlag = false,
     int? rotate,
+    bool Function()? isCurrent,
   }) => _sourceLoads.run(() async {
+    bool canOpen() => _playerCount != 0 && (isCurrent?.call() ?? true);
+    if (!canOpen()) return;
     try {
+      // Native pause/open events can still refer to the previous media source.
+      _changingSource = true;
+      if (_videoPlayerController?.state.playing == true) {
+        await pause(notify: false);
+        if (!canOpen()) return;
+      }
+
       this.isLive = isLive;
       _videoType = videoType ?? VideoType.ugc;
       this.width = width;
@@ -784,14 +808,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         _clearPreview();
       }
       cancelLongPressTimer();
-      if (_videoPlayerController != null &&
-          _videoPlayerController!.state.playing) {
-        await pause(notify: false);
-      }
-
-      if (_playerCount == 0) {
-        return;
-      }
       // 配置Player 音轨、字幕等等
       await _createVideoController(dataSource, seekTo, volume, rotate);
 
@@ -802,20 +818,29 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         _videoController = null;
         return;
       }
+      if (!canOpen()) return;
 
       updateDuration(duration ?? _videoPlayerController!.state.duration);
       position.value = buffered.value = seekTo?.inSeconds ?? 0;
 
+      await _initializePlayer();
+      if (!canOpen()) return;
+      _changingSource = false;
       dataStatus.value = .loaded;
 
       if (autoFullScreenFlag && autoEnterFullScreen) {
         triggerFullScreen(status: true);
       }
 
-      await _initializePlayer();
       onInit?.call();
+      if (_autoPlay && canOpen()) {
+        playIfExists();
+      }
     } catch (err, stackTrace) {
-      dataStatus.value = DataStatus.error;
+      if (canOpen()) {
+        _changingSource = false;
+        dataStatus.value = DataStatus.error;
+      }
       if (kDebugMode) {
         debugPrint(stackTrace.toString());
         debugPrint('plPlayer err:  $err');
@@ -1022,11 +1047,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       }
     }
     _initVideoFit();
-
-    // 自动播放
-    if (_autoPlay) {
-      playIfExists();
-    }
   }
 
   List<StreamSubscription>? _subscriptions;
@@ -1072,6 +1092,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     _subscriptions = [
       /// playing
       stream.playing.listen((bool playing) {
+        if (_changingSource) return;
         if (playing) {
           playerStatus = .playing;
           _stopWakeLockTimer();
@@ -1104,6 +1125,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
       ///completed
       stream.completed.listen((bool completed) {
+        if (_changingSource) return;
         if (completed) {
           playerStatus = .completed;
           _startWakeLockTimer();
@@ -1118,6 +1140,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
       /// position
       stream.position.listen((Duration position) {
+        if (_changingSource) return;
         final posInSeconds = position.inSeconds;
 
         if (posInSeconds != this.position.value) {
@@ -1303,11 +1326,25 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   bool tripling = false;
 
+  final Set<Object> _desktopControlHolders = {};
+  bool get desktopControlsHeld => _desktopControlHolders.isNotEmpty;
+
+  void holdDesktopControls(Object owner, bool held) {
+    if (held) {
+      if (_desktopControlHolders.add(owner)) controls = true;
+    } else if (_desktopControlHolders.remove(owner) && !desktopControlsHeld) {
+      hideTaskControls();
+    }
+  }
+
   /// 隐藏控制条
   void hideTaskControls() {
     _timer?.cancel();
     _timer = Timer(showControlDuration, () {
-      if (!isSeeking.value && !tripling && hoverDx == null) {
+      if (!isSeeking.value &&
+          !tripling &&
+          hoverDx == null &&
+          !desktopControlsHeld) {
         controls = false;
       }
       _timer = null;
@@ -1330,8 +1367,19 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   Timer? volumeTimer;
   bool volumeInterceptEventStream = false;
 
-  double get _basePlayerVolume =>
-      PlatformUtils.isMobile ? Pref.playerVolume : volume.value * 100;
+  double get _basePlayerVolume => PlatformUtils.isMobile
+      ? Pref.playerVolume
+      : (isMuted ? 0 : volume.value * 100);
+
+  Future<void> toggleDesktopMute() async {
+    final player = videoPlayerController;
+    if (player == null) return;
+    isMuted = !isMuted;
+    await setVolumeCapped(
+      player,
+      (isMuted ? 0.0 : volume.value) * _audioFocusVolumeMultiplier,
+    );
+  }
 
   Future<void> _setAudioFocusVolumeMultiplier(double multiplier) async {
     final value = multiplier.clamp(0.0, 1.0).toDouble();
@@ -1345,10 +1393,11 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   final double maxVolume = PlatformUtils.isDesktop ? Pref.maxVolume : 1.0;
   Future<void> setVolume(double volume, {bool showIndicator = true}) async {
-    if (this.volume.value != volume) {
+    if (this.volume.value != volume || (PlatformUtils.isDesktop && isMuted)) {
       this.volume.value = volume;
       try {
         if (PlatformUtils.isDesktop) {
+          isMuted = false;
           await setVolumeCapped(
             _videoPlayerController,
             volume * _audioFocusVolumeMultiplier,
@@ -1647,7 +1696,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     dynamic pgcType,
     VideoType? videoType,
   }) {
-    if (isLive ||
+    if (_changingSource ||
+        isLive ||
         !enableHeart ||
         progress == 0 ||
         (playerStatus.isPaused && !isManual)) {
@@ -1655,15 +1705,44 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     Future<void> send() {
+      final recordedAid = aid ?? _aid;
+      final recordedBvid = bvid ?? _bvid;
+      final recordedCid = cid ?? this.cid;
+      final recordedEpisode = epid ?? _epid;
+      final recordedType = videoType ?? _videoType;
+      if (PlatformUtils.isDesktop && !Pref.historyPause) {
+        final account = Accounts.heartbeat;
+        if (account.isLogin) {
+          final key = switch (recordedType) {
+            VideoType.ugc => desktopWatchHistoryKey(
+              aid: recordedAid is int ? recordedAid : null,
+              bvid: recordedBvid is String ? recordedBvid : null,
+            ),
+            VideoType.pgc when recordedEpisode is int => desktopWatchHistoryKey(
+              episodeId: recordedEpisode,
+            ),
+            _ => null,
+          };
+          if (key != null) {
+            DesktopWatchHistory.instance.updateFromPlayback(
+              mid: account.mid,
+              key: key,
+              cid: recordedCid is int ? recordedCid : null,
+              progress: progress,
+              duration: duration.value,
+            );
+          }
+        }
+      }
       return VideoHttp.heartBeat(
-        aid: aid ?? _aid,
-        bvid: bvid ?? _bvid,
-        cid: cid ?? this.cid,
+        aid: recordedAid,
+        bvid: recordedBvid,
+        cid: recordedCid,
         progress: progress,
-        epid: epid ?? _epid,
+        epid: recordedEpisode,
         seasonId: seasonId ?? _seasonId,
         subType: pgcType ?? _pgcType,
-        videoType: videoType ?? _videoType,
+        videoType: recordedType,
       );
     }
 
@@ -1745,10 +1824,13 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (showSeekPreview) {
       _clearPreview();
     }
+    _desktopControlHolders.clear();
     if (Platform.isAndroid) {
       AndroidHelper$ToDart.onUserLeaveHint = null;
     } else if (Platform.isIOS) {
       IOSPipHelper.dispose();
+    } else if (Platform.isMacOS) {
+      DesktopSystemPictureInPicture.stopIfAttached(this);
     }
     _timer?.cancel();
     // _position.close();
@@ -1808,6 +1890,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   late final Map<String, ui.Image?> previewCache = {};
   LoadingState<VideoShotData>? videoShot;
+  CancelToken? _videoShotRequest;
   double? hoverDx;
   late final RxBool showPreview = false.obs;
   late final showSeekPreview = Pref.showSeekPreview;
@@ -1816,11 +1899,11 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   void updatePreviewIndex(int seconds) {
     if (videoShot == null) {
       videoShot = LoadingState.loading();
-      getVideoShot();
+      unawaited(getVideoShot());
       return;
     }
-    if (videoShot case Success(:final response)) {
-      showPreview.value = true;
+    if (videoShot case Success(:final response)
+        when response.image.isNotEmpty && response.totalPerImage > 0) {
       final index = max(
         0,
         (response.index.where((item) => item <= seconds).length - 2),
@@ -1830,6 +1913,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       } else if (hoverDx != null) {
         previewIndex.refresh();
       }
+      showPreview.value = true;
     }
   }
 
@@ -1845,6 +1929,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   void _clearPreview() {
+    _videoShotRequest?.cancel();
+    _videoShotRequest = null;
     hidePreview();
     previewIndex.value = null;
     videoShot = null;
@@ -1855,7 +1941,33 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   Future<void> getVideoShot() async {
-    videoShot = await VideoHttp.videoshot(bvid: bvid, cid: cid!);
+    final cid = this.cid;
+    if (cid == null || cid <= 0) {
+      videoShot = const Error(null);
+      return;
+    }
+    _videoShotRequest?.cancel();
+    final request = _videoShotRequest = CancelToken();
+    try {
+      final result = await VideoHttp.videoshot(
+        bvid: bvid,
+        cid: cid,
+        cancelToken: request,
+      );
+      if (!identical(_videoShotRequest, request)) return;
+      videoShot = result;
+      if (PlatformUtils.isDesktop && (hoverDx != null || isSeeking.value)) {
+        updatePreviewIndex(seekPosition.value);
+      }
+    } catch (error) {
+      if (identical(_videoShotRequest, request)) {
+        videoShot = Error(error.toString());
+      }
+    } finally {
+      if (identical(_videoShotRequest, request)) {
+        _videoShotRequest = null;
+      }
+    }
   }
 
   int _screenshotState = 0;
@@ -1890,14 +2002,16 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           return Focus(
             autofocus: true,
             onKeyEvent: (node, event) {
-              if (event is KeyDownEvent) {
-                final key = event.logicalKey;
-                if (key == .keyS || key == .enter || key == .numpadEnter) {
-                  save();
-                  return .handled;
-                }
-              }
-              return .ignored;
+              final confirmed = PlatformUtils.isDesktop
+                  ? DesktopShortcut.screenshot.matches(event) ||
+                        DesktopShortcut.enter.matches(event, useDefault: true)
+                  : event is KeyDownEvent &&
+                        (event.logicalKey == .keyS ||
+                            event.logicalKey == .enter ||
+                            event.logicalKey == .numpadEnter);
+              if (!confirmed) return .ignored;
+              unawaited(save());
+              return .handled;
             },
             child: GestureDetector(
               onTap: save,
@@ -1937,6 +2051,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   void onPopInvokedWithResult(bool didPop, Object? result) {
     if (didPop) {
+      if (closeDesktopMiniPlayer != null && identical(this, _instance)) return;
+      DesktopSystemPictureInPicture.stopIfAttached(this);
       if (playerStatus.isPlaying) {
         pause();
       }

@@ -22,7 +22,7 @@ class DynamicsTabController
   String? offset;
 
   late final mainController = Get.find<MainController>();
-  final dynamicsController = Get.find<DynamicsController>();
+  late final dynamicsController = Get.find<DynamicsController>();
 
   @override
   void onInit() {

@@ -7,9 +7,11 @@ import 'package:material_ui/material_ui.dart' hide TabBarView;
 Widget tabBarView({
   required List<Widget> children,
   TabController? controller,
+  bool switchImmediately = false,
 }) => TabBarView<CustomHorizontalDragGestureRecognizer>(
   controller: controller,
   physics: clampingScrollPhysics,
+  switchImmediately: switchImmediately,
   horizontalDragGestureRecognizer: CustomHorizontalDragGestureRecognizer.new,
   children: children,
 );

@@ -7,7 +7,6 @@ import 'package:ex_piliplus/pages/search_panel/view.dart';
 import 'package:ex_piliplus/utils/grid.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:get/get.dart';
 
 class SearchLivePanel extends CommonSearchPanel {
   const SearchLivePanel({
@@ -35,13 +34,12 @@ class _SearchLivePanelState
   @override
   void initState() {
     super.initState();
-    controller = Get.put(
+    controller = registerController(
       SearchPanelController<SearchLiveData, SearchLiveItemModel>(
         keyword: widget.keyword,
         searchType: widget.searchType,
         tag: widget.tag,
       ),
-      tag: widget.searchType.name + widget.tag,
     );
   }
 

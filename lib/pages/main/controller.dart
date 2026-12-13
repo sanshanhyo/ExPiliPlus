@@ -5,7 +5,6 @@ import 'package:ex_piliplus/grpc/dyn.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/msg.dart';
 import 'package:ex_piliplus/models/common/dynamic/dynamic_badge_mode.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
 import 'package:ex_piliplus/models/common/msg/msg_unread_type.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
@@ -13,10 +12,8 @@ import 'package:ex_piliplus/pages/home/controller.dart';
 import 'package:ex_piliplus/pages/mine/view.dart';
 import 'package:ex_piliplus/services/account_service.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/update.dart';
 import 'package:collection/collection.dart';
@@ -77,7 +74,9 @@ class MainController extends GetxController
 
     setNavBarConfig();
 
-    controller = mainTabBarView
+    controller = PlatformUtils.isDesktop
+        ? null
+        : mainTabBarView
         ? TabController(
             vsync: this,
             initialIndex: selectedIndex.value,
@@ -224,19 +223,11 @@ class MainController extends GetxController
   }
 
   void setNavBarConfig() {
-    List<int>? navBarSort =
-        (GStorage.setting.get(SettingBoxKey.navBarSort) as List?)?.fromCast();
-    late final List<NavigationBarType> navigationBars;
-    if (navBarSort == null || navBarSort.isEmpty) {
-      navigationBars = NavigationBarType.values;
-    } else {
-      navigationBars = navBarSort
-          .map(NavigationBarType.values.elementAt)
-          .toList();
-    }
-    this.navigationBars = navigationBars;
-    final defPage = Pref.defaultHomePage;
-    selectedIndex.value = navigationBars.indexOf(defPage);
+    navigationBars = Pref.navigationBars;
+    selectedIndex.value = NavigationBarType.resolveStartIndex(
+      navigationBars,
+      Pref.defaultHomePageIndex,
+    );
   }
 
   void checkDefaultSearch([bool shouldCheck = false]) {
@@ -293,10 +284,12 @@ class MainController extends GetxController
     final currentNav = navigationBars[value];
     if (value != selectedIndex.value) {
       selectedIndex.value = value;
-      if (mainTabBarView) {
-        controller.animateTo(value);
-      } else {
-        controller.jumpToPage(value);
+      if (!PlatformUtils.isDesktop) {
+        if (mainTabBarView) {
+          controller.animateTo(value);
+        } else {
+          controller.jumpToPage(value);
+        }
       }
       if (currentNav == NavigationBarType.home) {
         checkDefaultSearch();
@@ -333,20 +326,10 @@ class MainController extends GetxController
     }
   }
 
-  bool refreshRecommendations() {
-    if (navigationBars[selectedIndex.value] == NavigationBarType.home &&
-        homeController.tabs[homeController.tabController.index] ==
-            HomeTabType.rcmd) {
-      homeController.showRefresh();
-      return true;
-    }
-    return false;
-  }
-
   @override
   void onClose() {
     barOffset?.close();
-    controller.dispose();
+    controller?.dispose();
     super.onClose();
   }
 

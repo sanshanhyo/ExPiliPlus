@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
 import 'package:ex_piliplus/pages/setting/widgets/ordered_multi_select_dialog.dart';
 import 'package:ex_piliplus/models/common/mine_tab_type.dart';
 
@@ -6,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:ex_piliplus/common/widgets/color_palette.dart';
 import 'package:ex_piliplus/common/widgets/custom_toast.dart';
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/scale_app.dart';
@@ -20,7 +22,11 @@ import 'package:ex_piliplus/models/common/theme/theme_color_type.dart';
 import 'package:ex_piliplus/models/common/theme/theme_type.dart';
 import 'package:ex_piliplus/pages/main/controller.dart';
 import 'package:ex_piliplus/pages/mine/controller.dart';
+import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
+import 'package:ex_piliplus/pages/setting/pages/bar_set.dart';
+import 'package:ex_piliplus/pages/setting/pages/color_select.dart';
+import 'package:ex_piliplus/pages/setting/pages/font_size_select.dart';
 import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
 import 'package:ex_piliplus/pages/setting/widgets/dual_slider_dialog.dart';
 import 'package:ex_piliplus/pages/setting/widgets/multi_select_dialog.dart';
@@ -48,6 +54,7 @@ import 'package:path/path.dart' as path;
 
 List<SettingsModel> styleSettings(BuildContext context) {
   final l10n = context.l10n;
+  final locale = Localizations.localeOf(context);
   return [
     if (PlatformUtils.isDesktop) ...[
       SwitchModel(
@@ -63,6 +70,16 @@ List<SettingsModel> styleSettings(BuildContext context) {
         setKey: SettingBoxKey.showTrayIcon,
         defaultVal: true,
         needReboot: true,
+      ),
+      SwitchModel(
+        title: switch ((locale.languageCode, locale.scriptCode)) {
+          ('zh', 'Hant') => '在側邊欄顯示稍後觀看',
+          ('zh', _) => '在侧边栏显示稍后再看',
+          _ => 'Show Watch Later in the sidebar',
+        },
+        leading: const Icon(Icons.watch_later_outlined),
+        setKey: SettingBoxKey.showDesktopWatchLaterShortcut,
+        defaultVal: true,
       ),
     ],
     if (Platform.isLinux) _useSSDModel(context),
@@ -89,6 +106,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
       needReboot: true,
     ),
     NormalModel(
+      desktopId: 'uiScale',
       title: l10n.settingsUiScale,
       getSubtitle: () =>
           l10n.settingsCurrentUiScale(Pref.uiScale.toStringAsFixed(2)),
@@ -96,6 +114,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
       onTap: _showUiScaleDialog,
     ),
     NormalModel(
+      desktopId: 'pageTransition',
       title: l10n.settingsPageTransition,
       leading: const Icon(Icons.animation),
       getSubtitle: () => l10n.settingsCurrentValue(Pref.pageTransition.name),
@@ -124,6 +143,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
       needReboot: true,
     ),
     NormalModel(
+      desktopId: 'cardWidthLimits',
       leading: const Icon(Icons.calendar_view_week_outlined),
       title: l10n.settingsListWidthLimit,
       getSubtitle: () => l10n.settingsListWidthDescription(
@@ -153,14 +173,16 @@ List<SettingsModel> styleSettings(BuildContext context) {
       defaultVal: Pref.horizontalScreen,
       needReboot: true,
     ),
-    NormalModel(
-      title: l10n.settingsFeedUploaderPosition,
-      leading: const Icon(Icons.person_outlined),
-      getSubtitle: () => l10n.settingsCurrentValue(
-        Pref.upPanelPosition.localizedLabel(l10n),
+    if (!PlatformUtils.isDesktop)
+      NormalModel(
+        desktopId: 'upPanelPosition',
+        title: l10n.settingsFeedUploaderPosition,
+        leading: const Icon(Icons.person_outlined),
+        getSubtitle: () => l10n.settingsCurrentValue(
+          Pref.upPanelPosition.localizedLabel(l10n),
+        ),
+        onTap: _showUpPosDialog,
       ),
-      onTap: _showUpPosDialog,
-    ),
     SwitchModel(
       title: l10n.settingsShowAllFollowedUploaders,
       leading: const Icon(Icons.people_alt_outlined),
@@ -176,6 +198,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
       needReboot: true,
     ),
     NormalModel(
+      desktopId: 'dynamicBadgeMode',
       title: l10n.settingsFeedUnreadBadge,
       leading: const Icon(Icons.motion_photos_on_outlined),
       getSubtitle: () => l10n.settingsCurrentBadgeStyle(
@@ -184,6 +207,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
       onTap: _showDynBadgeDialog,
     ),
     NormalModel(
+      desktopId: 'msgBadgeMode',
       title: l10n.settingsMessageUnreadBadge,
       leading: const Icon(MdiIcons.bellBadgeOutline),
       getSubtitle: () => l10n.settingsCurrentBadgeStyle(
@@ -192,6 +216,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
       onTap: _showMsgBadgeDialog,
     ),
     NormalModel(
+      desktopId: 'msgUnReadTypeV2',
       onTap: _showMsgUnReadDialog,
       title: l10n.settingsMessageUnreadTypes,
       leading: const Icon(MdiIcons.bellCogOutline),
@@ -202,6 +227,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
       ),
     ),
     NormalModel(
+      desktopId: 'barHideType',
       onTap: _showBarHideTypeDialog,
       title: l10n.settingsBarCollapseBehavior,
       leading: const Icon(MdiIcons.arrowExpandVertical),
@@ -226,6 +252,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
       needReboot: true,
     ),
     NormalModel(
+      desktopId: 'defaultPicQa',
       onTap: (context, setState) => _showQualityDialog(
         context: context,
         title: Text(l10n.settingsImageQuality),
@@ -245,6 +272,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
       ),
     ),
     NormalModel(
+      desktopId: 'previewQuality',
       onTap: (context, setState) => _showQualityDialog(
         context: context,
         title: Text(l10n.settingsImagePreviewQuality),
@@ -263,6 +291,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
       ),
     ),
     NormalModel(
+      desktopId: 'reduceLuxColor',
       onTap: _showReduceColorDialog,
       title: l10n.settingsDarkImageOverlay,
       subtitle: l10n.settingsDarkImageOverlayDescription,
@@ -277,6 +306,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
       ),
     ),
     NormalModel(
+      desktopId: 'defaultToastOp',
       leading: const Icon(Icons.opacity_outlined),
       title: l10n.settingsToastOpacity,
       subtitle: l10n.settingsToastOpacityDescription,
@@ -287,6 +317,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
       onTap: _showToastDialog,
     ),
     NormalModel(
+      desktopId: 'themeMode',
       onTap: _showThemeTypeDialog,
       leading: const Icon(Icons.flashlight_on_outlined),
       title: l10n.settingsThemeMode,
@@ -306,7 +337,13 @@ List<SettingsModel> styleSettings(BuildContext context) {
       },
     ),
     NormalModel(
-      onTap: (context, setState) => Get.toNamed('/colorSetting'),
+      desktopId: 'customColor',
+      onTap: (context, setState) => openNamedSettingsDetail<void>(
+        context,
+        route: '/colorSetting',
+        title: l10n.settingsAppTheme,
+        builder: (_) => const ColorSelectPage(),
+      ),
       leading: const Icon(Icons.color_lens_outlined),
       title: l10n.settingsAppTheme,
       getSubtitle: () => l10n.settingsCurrentTheme(
@@ -334,6 +371,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
             ),
     ),
     NormalModel(
+      desktopId: 'defaultHomePage',
       leading: const Icon(Icons.home_outlined),
       title: l10n.settingsDefaultStartPage,
       getSubtitle: () => l10n.settingsCurrentStartPage(
@@ -342,13 +380,20 @@ List<SettingsModel> styleSettings(BuildContext context) {
       onTap: _showDefHomeDialog,
     ),
     NormalModel(
+      desktopId: 'springDescription',
       title: l10n.settingsSpringParameters,
       leading: const Icon(Icons.chrome_reader_mode_outlined),
       onTap: _showSpringDialog,
     ),
     NormalModel(
+      desktopId: 'textScale',
       onTap: (context, setState) async {
-        final res = await Get.toNamed('/fontSizeSetting');
+        final res = await openNamedSettingsDetail<double>(
+          context,
+          route: '/fontSizeSetting',
+          title: l10n.settingsFontSize,
+          builder: (_) => const FontSizeSelectPage(),
+        );
         if (res != null) {
           setState();
         }
@@ -361,27 +406,15 @@ List<SettingsModel> styleSettings(BuildContext context) {
       },
     ),
     NormalModel(
-      onTap: (context, setState) => Get.toNamed(
-        '/barSetting',
-        arguments: {
-          'key': SettingBoxKey.tabBarSort,
-          'defaultBars': HomeTabType.values,
-          'title': l10n.settingsHomeTabs,
-        },
-      ),
+      desktopId: 'tabBarSort',
+      onTap: (context, setState) => _openBarEditor(context, home: true),
       title: l10n.settingsHomeTabs,
       subtitle: l10n.settingsHomeTabsDescription,
       leading: const Icon(Icons.toc_outlined),
     ),
     NormalModel(
-      onTap: (context, setState) => Get.toNamed(
-        '/barSetting',
-        arguments: {
-          'key': SettingBoxKey.navBarSort,
-          'defaultBars': NavigationBarType.values,
-          'title': 'Navbar',
-        },
-      ),
+      desktopId: 'navBarSort',
+      onTap: (context, setState) => _openBarEditor(context, home: false),
       title: l10n.settingsNavigationBarEditor,
       subtitle: l10n.settingsNavigationBarEditorDescription,
       leading: const Icon(Icons.toc_outlined),
@@ -396,6 +429,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
     ),
     if (Platform.isAndroid)
       NormalModel(
+        desktopId: 'displayMode',
         onTap: (context, setState) => Get.toNamed('/displayModeSetting'),
         title: l10n.settingsScreenRefreshRate,
         leading: const Icon(Icons.autofps_select_outlined),
@@ -417,13 +451,38 @@ List<SettingsModel> styleSettings(BuildContext context) {
         defaultVal: true,
         needReboot: true,
       ),
-    NormalModel(
-      title: context.l10n.settingsMineCards,
-      leading: const Icon(Icons.person_outline),
-      getSubtitle: () => Pref.mineTabs.map((item) => item.label).join(', '),
-      onTap: _showMineTabsDialog,
-    ),
+    if (!PlatformUtils.isDesktop)
+      NormalModel(
+        desktopId: 'mineTabs',
+        title: context.l10n.settingsMineCards,
+        leading: const Icon(Icons.person_outline),
+        getSubtitle: () => Pref.mineTabs.map((item) => item.label).join(', '),
+        onTap: _showMineTabsDialog,
+      ),
   ];
+}
+
+void _openBarEditor(BuildContext context, {required bool home}) {
+  final l10n = context.l10n;
+  final title = home ? l10n.settingsHomeTabs : l10n.settingsNavigationBarEditor;
+  final arguments = <String, dynamic>{
+    'key': home ? SettingBoxKey.tabBarSort : SettingBoxKey.navBarSort,
+    'defaultBars': home
+        ? HomeTabType.values
+        : PlatformUtils.isDesktop
+        ? NavigationBarType.desktopValues
+        : NavigationBarType.values,
+    if (!home && PlatformUtils.isDesktop)
+      'cachedOrder': Pref.navigationBars.map((type) => type.index).toList(),
+    'title': home ? title : 'Navbar',
+  };
+  openNamedSettingsDetail<void>(
+    context,
+    route: '/barSetting',
+    title: title,
+    builder: (_) => BarSetPage(arguments: arguments),
+    arguments: arguments,
+  );
 }
 
 void _showQualityDialog({
@@ -650,8 +709,9 @@ void _showSpringDialog(BuildContext context, _) {
           onPressed: () {
             Get.back();
             GStorage.setting.delete(SettingBoxKey.springDescription);
-            SmartDialog.showToast(
-              context.l10n.settingsResetSucceededRestartRequired,
+            showSettingsRestartNotice(
+              context,
+              message: context.l10n.settingsResetSucceededRestartRequired,
             );
           },
           child: Text(context.l10n.settingsReset),
@@ -672,8 +732,9 @@ void _showSpringDialog(BuildContext context, _) {
               final res = springDescription.map(double.parse).toList();
               Get.back();
               GStorage.setting.put(SettingBoxKey.springDescription, res);
-              SmartDialog.showToast(
-                context.l10n.settingsSucceededRestartRequired,
+              showSettingsRestartNotice(
+                context,
+                message: context.l10n.settingsSucceededRestartRequired,
               );
             } catch (e) {
               SmartDialog.showToast(e.toString());
@@ -698,10 +759,27 @@ Future<void> _showTransitionDialog(
       values: Transition.values.map((e) => (e, e.name)).toList(),
     ),
   );
-  if (res != null) {
-    Get.rootController.defaultTransition = res;
-    await GStorage.setting.put(SettingBoxKey.pageTransition, res.index);
+  if (res != null && context.mounted) {
+    await applySettingsPageTransition(context, res);
     setState();
+  }
+}
+
+Future<void> applySettingsPageTransition(
+  BuildContext context,
+  Transition transition, {
+  bool reset = false,
+}) async {
+  Get.rootController.defaultTransition = PlatformUtils.isDesktop
+      ? DesktopMotion.pageTransition(
+          transition,
+          reduceMotion: MediaQuery.disableAnimationsOf(context),
+        )
+      : transition;
+  if (reset) {
+    await GStorage.setting.delete(SettingBoxKey.pageTransition);
+  } else {
+    await GStorage.setting.put(SettingBoxKey.pageTransition, transition.index);
   }
 }
 
@@ -728,7 +806,7 @@ Future<void> _showCardWidthDialog(
       SettingBoxKey.recommendCardWidth: res.$1,
       SettingBoxKey.smallCardWidth: res.$2,
     });
-    SmartDialog.showToast(context.l10n.settingsRestartRequired);
+    showSettingsRestartNotice(context);
     setState();
   }
 }
@@ -749,7 +827,7 @@ Future<void> _showUpPosDialog(
   );
   if (res != null) {
     await GStorage.setting.put(SettingBoxKey.upPanelPosition, res.index);
-    SmartDialog.showToast(context.l10n.settingsRestartRequired);
+    showSettingsRestartNotice(context);
     setState();
   }
 }
@@ -929,32 +1007,48 @@ Future<void> _showThemeTypeDialog(
     ),
   );
   if (res != null) {
-    try {
-      Get.find<MineController>().themeType.value = res;
-    } catch (_) {}
-    GStorage.setting.put(SettingBoxKey.themeMode, res.index);
-    Get.changeThemeMode(ThemeUtils.themeMode = res.toThemeMode);
+    await applySettingsThemeMode(res);
     setState();
   }
+}
+
+Future<void> applySettingsThemeMode(
+  ThemeType mode, {
+  bool reset = false,
+}) async {
+  if (Get.isRegistered<MineController>()) {
+    Get.find<MineController>().themeType.value = mode;
+  }
+  if (reset) {
+    await GStorage.setting.delete(SettingBoxKey.themeMode);
+  } else {
+    await GStorage.setting.put(SettingBoxKey.themeMode, mode.index);
+  }
+  Get.changeThemeMode(ThemeUtils.themeMode = mode.toThemeMode);
 }
 
 Future<void> _showDefHomeDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
+  final pages = PlatformUtils.isDesktop
+      ? Pref.navigationBars
+      : NavigationBarType.values;
   final res = await showDialog<NavigationBarType>(
     context: context,
     builder: (context) => SelectDialog<NavigationBarType>(
       title: context.l10n.settingsDefaultStartPage,
       value: Pref.defaultHomePage,
-      values: NavigationBarType.values
-          .map((e) => (e, e.localizedLabel(context.l10n)))
-          .toList(),
+      values: pages.map((e) => (e, e.localizedLabel(context.l10n))).toList(),
     ),
   );
   if (res != null) {
     await GStorage.setting.put(SettingBoxKey.defaultHomePage, res.index);
-    SmartDialog.showToast(context.l10n.settingsSucceededRestartRequired);
+    if (!context.mounted) return;
+    showSettingsRestartNotice(
+      context,
+      message: context.l10n.settingsSucceededRestartRequired,
+    );
     setState();
   }
 }
@@ -975,7 +1069,7 @@ Future<void> _showBarHideTypeDialog(
   );
   if (res != null) {
     await GStorage.setting.put(SettingBoxKey.barHideType, res.index);
-    SmartDialog.showToast(context.l10n.settingsRestartRequired);
+    showSettingsRestartNotice(context);
     setState();
   }
 }
@@ -987,6 +1081,7 @@ NormalModel _useSSDModel(BuildContext context) {
   }
 
   return NormalModel(
+    desktopId: 'useServerSideDecoration',
     title: context.l10n.settingsUseServerSideDecoration,
     leading: const Icon(Icons.web_asset),
     onTap: onChanged,
@@ -1021,7 +1116,7 @@ Future<void> _showMineTabsDialog(
       SettingBoxKey.mineTabs,
       res.map((item) => item.index).toList(),
     );
-    SmartDialog.showToast(context.l10n.settingsRestartRequired);
+    showSettingsRestartNotice(context);
     setState();
   }
 }

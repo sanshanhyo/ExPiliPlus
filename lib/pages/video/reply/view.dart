@@ -13,6 +13,7 @@ import 'package:ex_piliplus/pages/common/fab_mixin.dart';
 import 'package:ex_piliplus/pages/common/reply/reply_footer_mixin.dart';
 import 'package:ex_piliplus/pages/common/reply/vote/reply_vote_item.dart';
 import 'package:ex_piliplus/pages/video/reply/controller.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_composer.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:ex_piliplus/utils/feed_back.dart';
 import 'package:get/get.dart';
@@ -24,11 +25,13 @@ class VideoReplyPanel extends StatefulWidget {
     this.replyLevel = 1,
     required this.heroTag,
     required this.isNested,
+    this.desktopSidebar = false,
   });
 
   final int replyLevel;
   final String heroTag;
   final bool isNested;
+  final bool desktopSidebar;
 
   @override
   State<VideoReplyPanel> createState() => _VideoReplyPanelState();
@@ -70,53 +73,88 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final scroll = CustomScrollView(
+      controller: widget.isNested ? null : controller.scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
+      key: const PageStorageKey(_VideoReplyPanelState),
+      slivers: [
+        SliverFloatingHeaderWidget(
+          backgroundColor: colorScheme.surface,
+          child: Padding(
+            padding: const .fromLTRB(12, 2.5, 6, 2.5),
+            child: Obx(() {
+              final sortType = controller.sortType.value;
+              return Row(
+                mainAxisAlignment: .spaceBetween,
+                children: [
+                  Text(
+                    sortType.desc,
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                  TextButton.icon(
+                    style: Style.buttonStyle,
+                    onPressed: controller.queryBySort,
+                    icon: Icon(
+                      Icons.sort,
+                      size: 16,
+                      color: colorScheme.secondary,
+                    ),
+                    label: Text(
+                      sortType.descShort,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colorScheme.secondary,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }),
+          ),
+        ),
+        Obx(() => _buildBody(controller.loadingState.value)),
+      ],
+    );
+    if (widget.desktopSidebar) {
+      return Column(
+        children: [
+          Expanded(
+            child: refreshIndicator(
+              onRefresh: controller.onRefresh,
+              isClampingScrollPhysics: false,
+              child: scroll,
+            ),
+          ),
+          Obx(() {
+            final disabled = switch (controller.loadingState.value) {
+              Error(code: 12061 || 12002) => true,
+              _ => controller.subjectControl?.inputDisable ?? false,
+            };
+            final control = controller.subjectControl;
+            return DesktopReplyComposer(
+              key: ValueKey(controller.oid),
+              enabled: !disabled,
+              hint: control?.rootText.isNotEmpty == true
+                  ? control!.rootText
+                  : null,
+              onOpenEditor: _openEditor,
+              onSend: (message) => postDesktopReply(
+                context,
+                controller: controller,
+                message: message,
+                onPublished: controller.addDesktopComment,
+              ),
+            );
+          }),
+        ],
+      );
+    }
     return fabAnimWrapper(
       child: refreshIndicator(
         onRefresh: controller.onRefresh,
         isClampingScrollPhysics: widget.isNested,
         child: ScaffoldLayout(
-          body: CustomScrollView(
-            controller: widget.isNested ? null : controller.scrollController,
-            physics: const AlwaysScrollableScrollPhysics(),
-            key: const PageStorageKey(_VideoReplyPanelState),
-            slivers: [
-              SliverFloatingHeaderWidget(
-                backgroundColor: colorScheme.surface,
-                child: Padding(
-                  padding: const .fromLTRB(12, 2.5, 6, 2.5),
-                  child: Obx(() {
-                    final sortType = controller.sortType.value;
-                    return Row(
-                      mainAxisAlignment: .spaceBetween,
-                      children: [
-                        Text(
-                          sortType.desc,
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                        TextButton.icon(
-                          style: Style.buttonStyle,
-                          onPressed: controller.queryBySort,
-                          icon: Icon(
-                            Icons.sort,
-                            size: 16,
-                            color: colorScheme.secondary,
-                          ),
-                          label: Text(
-                            sortType.descShort,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: colorScheme.secondary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  }),
-                ),
-              ),
-              Obx(() => _buildBody(controller.loadingState.value)),
-            ],
-          ),
+          body: scroll,
           fab: SlideTransition(
             position: fabAnimation,
             child: Padding(
@@ -126,15 +164,7 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
               ),
               child: FloatingActionButton(
                 heroTag: null,
-                onPressed: () {
-                  feedBack();
-                  controller.onReply(
-                    null,
-                    oid: controller.videoCtr.aid,
-                    replyType: controller.replyType,
-                    mentionItem: controller.mentionItem,
-                  );
-                },
+                onPressed: _openEditor,
                 tooltip: context.l10n.replyPostComment,
                 child: const Icon(Icons.reply),
               ),
@@ -142,6 +172,16 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
           ),
         ),
       ),
+    );
+  }
+
+  void _openEditor() {
+    feedBack();
+    controller.onReply(
+      null,
+      oid: widget.desktopSidebar ? controller.oid : controller.videoCtr.aid,
+      replyType: controller.replyType,
+      mentionItem: controller.mentionItem,
     );
   }
 
@@ -179,6 +219,7 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
                 final child = ReplyItemGrpc(
                   replyItem: item,
                   onCommentPlusOne: controller.onCommentPlusOne,
+                  desktopLightbox: widget.desktopSidebar,
                   replyLevel: widget.replyLevel,
                   replyReply: controller.replyReply,
                   onReply: controller.onReply,

@@ -30,6 +30,18 @@ abstract class CommonSearchPanelState<
   SearchPanelController<R, T> get controller;
 
   late ColorScheme colorScheme;
+  VoidCallback? _releaseController;
+
+  C registerController<C extends SearchPanelController<R, T>>(C controller) {
+    final tag = widget.searchType.name + widget.tag;
+    final registered = Get.put<C>(controller, tag: tag);
+    if (registered.searchResultController?.desktop == true) {
+      _releaseController = () {
+        if (Get.isRegistered<C>(tag: tag)) Get.delete<C>(tag: tag);
+      };
+    }
+    return registered;
+  }
 
   @override
   void didChangeDependencies() {
@@ -43,6 +55,7 @@ abstract class CommonSearchPanelState<
   @override
   void dispose() {
     controller.cancelListener();
+    _releaseController?.call();
     super.dispose();
   }
 
@@ -68,13 +81,14 @@ abstract class CommonSearchPanelState<
   }
 
   Widget get buildLoading;
+  bool get showEmptyList => false;
 
   Widget _buildBody(LoadingState<List<T>?> loadingState) {
     return switch (loadingState) {
       Loading() => buildLoading,
       Success(:final response) =>
-        response != null && response.isNotEmpty
-            ? buildList(response)
+        response?.isNotEmpty == true || showEmptyList
+            ? buildList(response ?? const [])
             : HttpError(onReload: controller.onReload),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,

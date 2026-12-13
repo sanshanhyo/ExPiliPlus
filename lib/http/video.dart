@@ -28,6 +28,7 @@ import 'package:ex_piliplus/models_new/video/video_play_info/data.dart';
 import 'package:ex_piliplus/models_new/video/video_relation/data.dart';
 import 'package:ex_piliplus/models_new/video/video_shot/data.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
+import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/app_sign.dart';
 import 'package:ex_piliplus/utils/extension/string_ext.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
@@ -633,6 +634,7 @@ abstract final class VideoHttp {
     List? pictures,
     bool syncToDynamic = false,
     Map<String, int>? atNameToMid,
+    Account? account,
   }) async {
     final data = {
       'type': type,
@@ -644,12 +646,15 @@ abstract final class VideoHttp {
         'at_name_to_mid': jsonEncode(atNameToMid), // {"name":uid}
       if (pictures != null) 'pictures': jsonEncode(pictures),
       if (syncToDynamic) 'sync_to_dynamic': 1,
-      'csrf': Accounts.main.csrf,
+      'csrf': (account ?? Accounts.main).csrf,
     };
     final res = await Request().post(
       Api.replyAdd,
       data: data,
-      options: Options(contentType: Headers.formUrlEncodedContentType),
+      options: Options(
+        contentType: Headers.formUrlEncodedContentType,
+        extra: account == null ? null : {'account': account},
+      ),
     );
     if (res.data['code'] == 0) {
       try {
@@ -1165,9 +1170,11 @@ abstract final class VideoHttp {
   static Future<LoadingState<VideoShotData>> videoshot({
     required String bvid,
     required int cid,
+    CancelToken? cancelToken,
   }) async {
     final res = await Request().get(
       Api.videoshot,
+      cancelToken: cancelToken,
       queryParameters: {
         // 'aid': IdUtils.bv2av(_bvid),
         'bvid': bvid,

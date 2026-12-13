@@ -1,0 +1,243 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:ex_piliplus/common/widgets/floating_notice.dart';
+import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
+import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:ex_piliplus/pages/setting/desktop/desktop_setting_content.dart';
+import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_catalog.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
+import 'package:ex_piliplus/utils/accounts.dart';
+import 'package:ex_piliplus/utils/accounts/account.dart';
+import 'package:ex_piliplus/utils/path_utils.dart';
+import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  late Directory directory;
+  late BuildContext settingsContext;
+  late DesktopSettingsCatalog catalog;
+
+  setUpAll(() async {
+    directory = await Directory.systemTemp.createTemp('desktop-settings-test-');
+    appSupportDirPath = directory.path;
+    downloadPath = defDownloadPath;
+    Hive.init(directory.path);
+    // Use Hive's in-memory backend so a widget callback can complete its
+    // real box transaction while Flutter's fake clock advances.
+    final emptyBox = Uint8List(0);
+    GStorage.setting = await Hive.openBox<dynamic>('setting', bytes: emptyBox);
+    GStorage.video = await Hive.openBox<dynamic>('video', bytes: emptyBox);
+    GStorage.localCache = await Hive.openBox<dynamic>(
+      'localCache',
+      bytes: emptyBox,
+    );
+    Accounts.account = await Hive.openBox<LoginAccount>(
+      'account',
+      bytes: emptyBox,
+    );
+    await GStorage.setting.put(SettingBoxKey.horizontalScreen, false);
+  });
+
+  tearDownAll(() async {
+    await Hive.close();
+    await directory.delete(recursive: true);
+  });
+
+  Future<void> openCatalog(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+    DesktopSettingsCategoryId? showCategory,
+  }) async {
+    await tester.pumpWidget(
+      GetMaterialApp(
+        locale: locale,
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              settingsContext = context;
+              catalog = DesktopSettingsCatalog.of(context);
+              if (showCategory == null) return const SizedBox();
+              return SingleChildScrollView(
+                child: DesktopSettingContent(
+                  category: catalog.categories.singleWhere(
+                    (category) => category.id == showCategory,
+                  ),
+                  rowKey: ValueKey.new,
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  DesktopSettingsEntry entry(String id) => catalog.categories
+      .expand((category) => category.sections)
+      .expand((section) => section.entries)
+      .singleWhere((item) => item.id == id);
+
+  Future<void> confirmCategoryRestore(WidgetTester tester) async {
+    final restore = find.text('Restore defaults in this category');
+    await tester.ensureVisible(restore);
+    await tester.tap(restore);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'desktop preferences have unique entries in explicit categories',
+    (
+      tester,
+    ) async {
+      await openCatalog(tester);
+      expect(
+        catalog.categories.map((category) => category.id),
+        DesktopSettingsCategoryId.values,
+      );
+      expect(catalog.unassignedLegacyIds, isEmpty);
+      final ids = catalog.categories
+          .expand((category) => category.sections)
+          .expand((section) => section.entries)
+          .map((entry) => entry.id)
+          .toList();
+      expect(ids.toSet().length, ids.length);
+      expect(ids.length, greaterThan(130));
+      expect(
+        ids,
+        containsAll([
+          'desktopRecommendCardWidth',
+          'desktopSearchCardDensity',
+          'prediction',
+          'webdav',
+          SettingBoxKey.desktopDynamicsReadingMemory,
+          SettingBoxKey.showDesktopDynamicsFollowRail,
+          SettingBoxKey.desktopDynamicsRailCollapsed,
+          SettingBoxKey.desktopHoverVideoPreview,
+          SettingBoxKey.desktopCoverWatchProgress,
+          SettingBoxKey.enableSlideVolumeBrightness,
+          SettingBoxKey.enableSlideFS,
+        ]),
+      );
+      expect(ids, isNot(contains(SettingBoxKey.feedBackEnable)));
+      expect(ids, isNot(contains(SettingBoxKey.horizontalScreen)));
+    },
+  );
+
+  testWidgets('search finds localized aliases and keeps category paths', (
+    tester,
+  ) async {
+    await openCatalog(tester, locale: const Locale('zh'));
+    final findPip = catalog.search('小窗');
+    expect(
+      findPip.any(
+        (result) =>
+            result.entry.id == 'shortcut.pictureInPicture' &&
+            result.category.id == DesktopSettingsCategoryId.shortcuts,
+      ),
+      isTrue,
+    );
+    final findSync = catalog.search('云同步');
+    expect(
+      findSync.any(
+        (result) =>
+            result.entry.id == 'webdav' &&
+            result.category.id == DesktopSettingsCategoryId.sync,
+      ),
+      isTrue,
+    );
+    expect(catalog.search('   '), isEmpty);
+  });
+
+  testWidgets(
+    'category restore keeps custom rules, lists, and downloaded data paths',
+    (tester) async {
+      final protectedPreferences = <String, Object>{
+        SettingBoxKey.replyMinLevel: 4,
+        SettingBoxKey.replyUidLengthLimit: 8,
+        SettingBoxKey.replyUsernameFilterList: 'test.user',
+        SettingBoxKey.blockReplyAtCount: 3,
+        SettingBoxKey.banWordForReply: 'reply-rule',
+        SettingBoxKey.banWordForDyn: 'dynamics-rule',
+        SettingBoxKey.banWordForRecommend: 'recommendation-rule',
+        SettingBoxKey.banWordForZone: 'category-rule',
+        SettingBoxKey.minDurationForRcmd: 90,
+        SettingBoxKey.minPlayForRcmd: 100,
+        SettingBoxKey.minLikeRatioForRecommend: 2,
+        SettingBoxKey.downloadPath: '/saved-downloads',
+      };
+      await tester.runAsync(() async {
+        await GStorage.setting.putAll({
+          ...protectedPreferences,
+          SettingBoxKey.replyLengthLimit: 20,
+        });
+        await GStorage.localCache.putAll({
+          LocalCacheKey.dynamicBannedMids: {123},
+          LocalCacheKey.commentPlusOneUpMids: {456},
+        });
+        ReplyItemGrpc.replyLengthLimit = 20;
+      });
+      await openCatalog(
+        tester,
+        showCategory: DesktopSettingsCategoryId.comments,
+      );
+
+      for (final key in protectedPreferences.keys) {
+        expect(entry(key).canRestoreDefault, isFalse, reason: key);
+      }
+      expect(entry('dynamicBlockedUps').canRestoreDefault, isFalse);
+      await confirmCategoryRestore(tester);
+
+      expect(entry('replyLengthLimit').isModified, isFalse);
+      expect(ReplyItemGrpc.replyLengthLimit, 6);
+      expect(GStorage.localCache.get(LocalCacheKey.dynamicBannedMids), {123});
+      expect(GStorage.localCache.get(LocalCacheKey.commentPlusOneUpMids), {
+        456,
+      });
+      for (final MapEntry(:key, :value) in protectedPreferences.entries) {
+        expect(GStorage.setting.get(key), value, reason: key);
+      }
+    },
+  );
+
+  testWidgets('restoring the cache limit requires a restart', (tester) async {
+    await tester.runAsync(
+      () => GStorage.setting.put(SettingBoxKey.maxCacheSize, 64 * 1024 * 1024),
+    );
+    await openCatalog(
+      tester,
+      showCategory: DesktopSettingsCategoryId.downloads,
+    );
+    final limit = entry(SettingBoxKey.maxCacheSize);
+    expect(limit.requiresRestart, isTrue);
+    expect(limit.isModified, isTrue);
+    await confirmCategoryRestore(tester);
+    expect(limit.isModified, isFalse);
+    expect(find.byType(FloatingNotice), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('restart notice uses the root overlay and expires', (
+    tester,
+  ) async {
+    await openCatalog(tester);
+    showDesktopSettingsRestartNotice(settingsContext);
+    showDesktopSettingsRestartNotice(settingsContext);
+    await tester.pump();
+    expect(find.byType(FloatingNotice), findsOneWidget);
+    final box = tester.getRect(find.byType(FloatingNotice));
+    expect(box.right, greaterThan(780));
+    expect(box.top, lessThan(100));
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.byType(FloatingNotice), findsNothing);
+  });
+}

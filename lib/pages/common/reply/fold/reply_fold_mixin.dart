@@ -19,13 +19,14 @@ mixin BaseReplyFoldMixin<R> on ReplyController<R> {
   Future<void> loadFoldList({bool toast = true}) async {
     if (isLoading) return;
     isLoading = true;
+    final requestedOid = oid;
     try {
       final res = await ReplyGrpc.foldList(
-        oid: oid,
+        oid: requestedOid,
         type: replyType,
         pagination: foldCard!.foldPagination,
       );
-      if (isClosed) return;
+      if (isClosed || oid != requestedOid) return;
       if (res case Success(:final response)) {
         foldCard = null;
         count.value += response.replies.length;

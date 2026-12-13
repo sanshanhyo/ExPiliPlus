@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
@@ -11,6 +12,8 @@ import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pb.dart'
 import 'package:ex_piliplus/grpc/im.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/msg.dart';
+import 'package:ex_piliplus/pages/msg_feed_top/sys_msg/view.dart';
+import 'package:ex_piliplus/pages/whisper_detail/view.dart';
 import 'package:ex_piliplus/pages/whisper_secondary/view.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
@@ -39,6 +42,7 @@ class WhisperSessionItem extends StatelessWidget {
   final ValueChanged<int> onRemove;
 
   Future<void> _updateAck(BuildContext context) async {
+    final markedAsRead = context.l10n.messagesMarkedAsRead;
     final talkerUid = item.id.privateId.talkerUid;
     final res = await ImGrpc.sessionDetail(talkerId: talkerUid, sessionType: 1);
     if (res case Success(:final response)) {
@@ -47,7 +51,7 @@ class WhisperSessionItem extends StatelessWidget {
         ackSeqno: response.ackSeqno.toInt(),
       );
       if (res.isSuccess) {
-        SmartDialog.showToast(context.l10n.messagesMarkedAsRead);
+        SmartDialog.showToast(markedAsRead);
         item.clearUnread();
         if (context.mounted) {
           (context as Element).markNeedsBuild();
@@ -140,6 +144,7 @@ class WhisperSessionItem extends StatelessWidget {
       onSecondaryTapUp: PlatformUtils.isDesktop
           ? (details) => showMenu(
               context: context,
+              useRootNavigator: DesktopSidePanelScope.maybeOf(context) != null,
               position: PageUtils.menuPosition(details.globalPosition),
               items: <PopupMenuEntry<Never>>[
                 PopupMenuItem(
@@ -208,20 +213,20 @@ class WhisperSessionItem extends StatelessWidget {
           }
         }
         if (item.id.privateId.hasTalkerUid()) {
-          Get.toNamed(
-            '/whisperDetail',
-            arguments: {
-              'talkerId': item.id.privateId.talkerUid.toInt(),
-              'name': item.sessionInfo.sessionName,
-              'face': avatar,
-              if (item.sessionInfo.avatar.hasMid())
-                'mid': item.sessionInfo.avatar.mid.toInt(),
-              'isLive': item.sessionInfo.isLive,
-            },
+          WhisperDetailPage.open(
+            context,
+            talkerId: item.id.privateId.talkerUid.toInt(),
+            name: item.sessionInfo.sessionName,
+            face: avatar,
+            mid: item.sessionInfo.avatar.hasMid()
+                ? item.sessionInfo.avatar.mid.toInt()
+                : null,
+            isLive: item.sessionInfo.isLive,
           );
           return;
         }
 
+        final panel = DesktopSidePanelScope.maybeOf(context);
         if (item.id.foldId.hasType()) {
           SessionPageType? sessionPageType = switch (item.id.foldId.type) {
             .SESSION_TYPE_UNKNOWN => .SESSION_PAGE_TYPE_UNKNOWN,
@@ -236,12 +241,18 @@ class WhisperSessionItem extends StatelessWidget {
             _ => null,
           };
           if (sessionPageType != null) {
-            Get.to(
-              WhisperSecPage(
-                name: item.sessionInfo.sessionName,
-                sessionPageType: sessionPageType,
-              ),
+            final page = WhisperSecPage(
+              name: item.sessionInfo.sessionName,
+              sessionPageType: sessionPageType,
             );
+            if (panel != null) {
+              panel.push<void>(
+                (_) => page,
+                name: '/whisperPanel/group/${sessionPageType.name}',
+              );
+            } else {
+              Get.to(page);
+            }
           } else {
             SmartDialog.showToast(item.id.foldId.type.name);
           }
@@ -251,7 +262,14 @@ class WhisperSessionItem extends StatelessWidget {
         if (item.id.hasSystemId()) {
           switch (item.id.systemId.type) {
             case .SESSION_TYPE_SYSTEM:
-              Get.toNamed('/sysMsg');
+              if (panel != null) {
+                panel.push<void>(
+                  (_) => const SysMsgPage(),
+                  name: '/whisperPanel/sysMsg',
+                );
+              } else {
+                Get.toNamed('/sysMsg');
+              }
             case .SESSION_TYPE_AI_FOLD:
             case .SESSION_TYPE_CUSTOMER_ACCOUNT:
             case .SESSION_TYPE_CUSTOMER_FOLD:

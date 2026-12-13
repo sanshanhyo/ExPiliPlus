@@ -71,14 +71,12 @@ abstract final class Pref {
   static set blackMids(Set<int> blackMidsSet) =>
       _localCache.put(LocalCacheKey.blackMids, blackMidsSet);
 
-  static Set<int> get dynamicBannedMids => Set<int>.from(
-    _localCache.get(
-      LocalCacheKey.dynamicBannedMids,
-      defaultValue: const <int>{},
-    ),
-  );
+  static Set<int> get dynamicBannedMids => _readDynamicBannedUps().keys.toSet();
 
-  static List<DynamicBannedUp> get dynamicBannedUps {
+  static List<DynamicBannedUp> get dynamicBannedUps =>
+      _readDynamicBannedUps().values.toList(growable: false);
+
+  static Map<int, DynamicBannedUp> _readDynamicBannedUps() {
     final rawList = _localCache.get(LocalCacheKey.dynamicBannedUpList);
     final byMid = <int, DynamicBannedUp>{};
     if (rawList is List) {
@@ -91,13 +89,22 @@ abstract final class Pref {
         }
       }
     }
-    for (final mid in dynamicBannedMids) {
-      byMid.putIfAbsent(
-        mid,
-        () => DynamicBannedUp(mid: mid, name: ''),
-      );
+    final rawIds = _localCache.get(LocalCacheKey.dynamicBannedMids);
+    // An explicit list, including an empty one, is authoritative. Older
+    // storage may have only author records.
+    if (rawIds is! Iterable) return byMid;
+    final effective = <int, DynamicBannedUp>{};
+    for (final raw in rawIds) {
+      final mid = switch (raw) {
+        final int value => value,
+        final String value => int.tryParse(value),
+        _ => null,
+      };
+      if (mid != null) {
+        effective[mid] = byMid[mid] ?? DynamicBannedUp(mid: mid, name: '');
+      }
     }
-    return byMid.values.toList(growable: false);
+    return effective;
   }
 
   static Future<void> setDynamicAuthorPermanentlyBlocked(
@@ -106,12 +113,8 @@ abstract final class Pref {
     String name = '',
     String? face,
   }) async {
-    final bannedMids = dynamicBannedMids;
-    final bannedUps = {
-      for (final item in dynamicBannedUps) item.mid: item,
-    };
+    final bannedUps = _readDynamicBannedUps();
     if (blocked) {
-      bannedMids.add(mid);
       final previous = bannedUps[mid];
       bannedUps[mid] = DynamicBannedUp(
         mid: mid,
@@ -119,11 +122,10 @@ abstract final class Pref {
         face: face?.isNotEmpty == true ? face : previous?.face,
       );
     } else {
-      bannedMids.remove(mid);
       bannedUps.remove(mid);
     }
     await _localCache.putAll({
-      LocalCacheKey.dynamicBannedMids: bannedMids,
+      LocalCacheKey.dynamicBannedMids: bannedUps.keys.toSet(),
       LocalCacheKey.dynamicBannedUpList: bannedUps.values
           .map((item) => item.toJson())
           .toList(growable: false),
@@ -258,8 +260,20 @@ abstract final class Pref {
           .toSet() ??
       MsgUnReadType.values.toSet();
 
-  static NavigationBarType get defaultHomePage =>
-      NavigationBarType.values[defaultHomePageIndex];
+  static List<NavigationBarType> get navigationBars =>
+      NavigationBarType.resolveOrder(
+        _setting.get(SettingBoxKey.navBarSort) as List?,
+        desktop: PlatformUtils.isDesktop,
+      );
+
+  static NavigationBarType get defaultHomePage {
+    final enabled = navigationBars;
+    final index = NavigationBarType.resolveStartIndex(
+      enabled,
+      defaultHomePageIndex,
+    );
+    return enabled[index];
+  }
 
   static int get defaultHomePageIndex => _setting.get(
     SettingBoxKey.defaultHomePage,
@@ -588,8 +602,10 @@ abstract final class Pref {
   static bool get preInitPlayer =>
       _setting.get(SettingBoxKey.preInitPlayer, defaultValue: false);
 
-  static bool get mainTabBarView =>
-      _setting.get(SettingBoxKey.mainTabBarView, defaultValue: false);
+  static bool get mainTabBarView => _setting.get(
+    SettingBoxKey.mainTabBarView,
+    defaultValue: PlatformUtils.isDesktop,
+  );
 
   static bool get searchSuggestion =>
       _setting.get(SettingBoxKey.searchSuggestion, defaultValue: true);
@@ -1133,6 +1149,14 @@ abstract final class Pref {
 
   static bool get showWindowTitleBar =>
       _setting.get(SettingBoxKey.showWindowTitleBar, defaultValue: true);
+
+  static bool get showDesktopDanmakuBar =>
+      _setting.get(SettingBoxKey.showDesktopDanmakuBar, defaultValue: true);
+
+  static bool get showDesktopWatchLaterShortcut => _setting.get(
+    SettingBoxKey.showDesktopWatchLaterShortcut,
+    defaultValue: true,
+  );
 
   static double get desktopVolume =>
       _setting.get(SettingBoxKey.desktopVolume, defaultValue: 1.0);

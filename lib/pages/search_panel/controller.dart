@@ -1,4 +1,4 @@
-import 'dart:async' show StreamSubscription, Timer;
+import 'dart:async' show StreamSubscription, Timer, unawaited;
 
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/search.dart';
@@ -59,21 +59,29 @@ class SearchPanelController<R extends SearchNumData<T>, T>
   }
 
   StreamSubscription? _listener;
+  StreamSubscription? _refreshListener;
 
   void cancelListener() {
     _listener?.cancel();
+    _refreshListener?.cancel();
   }
 
   @override
   void onInit() {
     super.onInit();
     try {
-      searchResultController = Get.find<SearchResultController>(tag: tag);
-      _listener = searchResultController!.toTopIndex.listen((index) {
+      final results = Get.find<SearchResultController>(tag: tag);
+      searchResultController = results;
+      _listener = results.toTopIndex.listen((index) {
         if (index == searchType.index) {
           scrollController.animToTop();
         }
       });
+      if (results.desktop) {
+        _refreshListener = results.refreshIndex.listen((index) {
+          if (index == searchType.index && !isClosed) unawaited(onReload());
+        });
+      }
     } catch (_) {}
     queryData();
   }
@@ -85,9 +93,9 @@ class SearchPanelController<R extends SearchNumData<T>, T>
 
   @override
   bool customHandleResponse(bool isRefresh, Success<R> response) {
-    if (isRefresh) {
-      searchResultController?.count[searchType.index] =
-          response.response.numResults ?? 0;
+    final results = searchResultController;
+    if (isRefresh && !isClosed && results != null && !results.isClosed) {
+      results.count[searchType.index] = response.response.numResults ?? 0;
     }
     return false;
   }
@@ -120,6 +128,7 @@ class SearchPanelController<R extends SearchNumData<T>, T>
   );
 
   void _onSuccess(String gaiaVtoken) {
+    if (isClosed) return;
     this.gaiaVtoken = gaiaVtoken;
     SmartDialog.showLoading(onDismiss: _stopTimer);
     _timer = Timer(const Duration(milliseconds: 500), _onRequery);
@@ -139,6 +148,7 @@ class SearchPanelController<R extends SearchNumData<T>, T>
 
   @override
   void onClose() {
+    cancelListener();
     _stopTimer();
     super.onClose();
   }

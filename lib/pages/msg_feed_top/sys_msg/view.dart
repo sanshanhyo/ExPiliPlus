@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/skeleton/msg_feed_sys_msg_.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -13,8 +14,6 @@ import 'package:ex_piliplus/utils/id_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
@@ -35,9 +34,13 @@ class _SysMsgPageState extends State<SysMsgPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text(context.l10n.messagesSystemNotifications)),
+      appBar: AppBar(
+        leading: panel?.leading(context),
+        title: Text(context.l10n.messagesSystemNotifications),
+      ),
       body: refreshIndicator(
         onRefresh: _sysMsgController.onRefresh,
         child: CustomScrollView(
@@ -45,7 +48,9 @@ class _SysMsgPageState extends State<SysMsgPage> {
           slivers: [
             SliverPadding(
               padding: EdgeInsets.only(
-                bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+                bottom:
+                    MediaQuery.viewPaddingOf(context).bottom +
+                    (panel != null ? 12 : 100),
               ),
               sliver: Obx(
                 () => _buildBody(theme, _sysMsgController.loadingState.value),

@@ -3,6 +3,7 @@ import 'package:ex_piliplus/models/common/rcmd_source.dart';
 import 'package:ex_piliplus/pages/rcmd/controller.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/recommend_filter.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
@@ -15,14 +16,19 @@ import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 
 List<SettingsModel> recommendSettings(BuildContext context) => [
   NormalModel(
+    desktopId: 'rcmdSource',
     title: context.l10n.settingsHomeRecommendationSource,
     getSubtitle: () => Pref.rcmdSource.localizedLabel(context.l10n),
     leading: const Icon(Icons.swap_horiz_outlined),
     onTap: _showRcmdSourceDialog,
   ),
   SwitchModel(
-    title: context.l10n.settingsKeepPreviousRecommendations,
-    subtitle: context.l10n.settingsKeepPreviousRecommendationsDescription,
+    title: PlatformUtils.isDesktop
+        ? _desktopHistoryLabels(context).$1
+        : context.l10n.settingsKeepPreviousRecommendations,
+    subtitle: PlatformUtils.isDesktop
+        ? _desktopHistoryLabels(context).$2
+        : context.l10n.settingsKeepPreviousRecommendationsDescription,
     leading: const Icon(Icons.refresh),
     setKey: SettingBoxKey.enableSaveLastData,
     defaultVal: true,
@@ -36,22 +42,23 @@ List<SettingsModel> recommendSettings(BuildContext context) => [
       }
     },
   ),
-  SwitchModel(
-    title: context.l10n.settingsShowLastPosition,
-    subtitle: context.l10n.settingsShowLastPositionDescription,
-    leading: const Icon(Icons.tips_and_updates_outlined),
-    setKey: SettingBoxKey.savedRcmdTip,
-    defaultVal: true,
-    onChanged: (value) {
-      try {
-        Get.find<RcmdController>()
-          ..savedRcmdTip = value
-          ..lastRefreshAt = null;
-      } catch (e) {
-        if (kDebugMode) debugPrint('$e');
-      }
-    },
-  ),
+  if (!PlatformUtils.isDesktop)
+    SwitchModel(
+      title: context.l10n.settingsShowLastPosition,
+      subtitle: context.l10n.settingsShowLastPositionDescription,
+      leading: const Icon(Icons.tips_and_updates_outlined),
+      setKey: SettingBoxKey.savedRcmdTip,
+      defaultVal: true,
+      onChanged: (value) {
+        try {
+          Get.find<RcmdController>()
+            ..savedRcmdTip = value
+            ..lastRefreshAt = null;
+        } catch (e) {
+          if (kDebugMode) debugPrint('$e');
+        }
+      },
+    ),
   getVideoFilterSelectModel(
     context: context,
     title: context.l10n.settingsLikeRatio,
@@ -111,6 +118,27 @@ List<SettingsModel> recommendSettings(BuildContext context) => [
   ),
 ];
 
+(String, String) _desktopHistoryLabels(BuildContext context) {
+  final locale = Localizations.localeOf(context);
+  if (locale.languageCode != 'zh') {
+    return (
+      'Keep recommendation browsing history',
+      'Keep the last 5 recommendation batches and scroll positions in this session. Use Back and Forward to revisit them.',
+    );
+  }
+  if (locale.scriptCode == 'Hant' ||
+      const {'TW', 'HK', 'MO'}.contains(locale.countryCode)) {
+    return (
+      '保留推薦瀏覽記錄',
+      '在本次使用期間保留最近 5 批推薦及捲動位置，可透過上一批、下一批切換',
+    );
+  }
+  return (
+    '保留推荐浏览历史',
+    '在本次使用期间保留最近 5 批推荐及滚动位置，可通过上一批、下一批切换',
+  );
+}
+
 Future<void> _showRcmdSourceDialog(
   BuildContext context,
   VoidCallback setState,
@@ -133,21 +161,29 @@ Future<void> _showRcmdSourceDialog(
       },
     ),
   );
-  if (res != null) {
-    _switchRcmdSource(context, res, setState);
+  if (res != null && context.mounted) {
+    await applySettingsRecommendationSource(context, res);
+    setState();
   }
 }
 
-void _switchRcmdSource(
+Future<void> applySettingsRecommendationSource(
   BuildContext context,
-  RcmdSource value,
-  VoidCallback setState,
-) {
+  RcmdSource value, {
+  bool reset = false,
+}) async {
   // 同步旧键（旧版本只有 app / web 二选一），保证降级后语义一致
-  GStorage.setting
-      .put(SettingBoxKey.appRcmd, value == RcmdSource.app)
-      .whenComplete(setState);
-  GStorage.setting.put(SettingBoxKey.rcmdSource, value.index);
+  if (reset) {
+    await GStorage.setting.deleteAll([
+      SettingBoxKey.appRcmd,
+      SettingBoxKey.rcmdSource,
+    ]);
+  } else {
+    await GStorage.setting.putAll({
+      SettingBoxKey.appRcmd: value == RcmdSource.app,
+      SettingBoxKey.rcmdSource: value.index,
+    });
+  }
   try {
     Get.find<RcmdController>()
       ..rcmdSource = value
@@ -158,9 +194,11 @@ void _switchRcmdSource(
   } catch (e) {
     if (kDebugMode) debugPrint('$e');
   }
-  SmartDialog.showToast(
-    context.l10n.settingsRecommendationSourceChanged(
-      value.localizedLabel(context.l10n),
-    ),
-  );
+  if (context.mounted && !reset) {
+    SmartDialog.showToast(
+      context.l10n.settingsRecommendationSourceChanged(
+        value.localizedLabel(context.l10n),
+      ),
+    );
+  }
 }

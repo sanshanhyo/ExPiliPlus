@@ -1,8 +1,10 @@
 import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/models/common/account_type.dart';
 import 'package:ex_piliplus/pages/mine/controller.dart';
+import 'package:ex_piliplus/services/desktop_watch_history.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/login_utils.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -17,6 +19,13 @@ abstract final class Accounts {
   static Account get main => accountMode[AccountType.main.index];
   static Account get video => accountMode[AccountType.video.index];
   static Account get heartbeat => accountMode[AccountType.heartbeat.index];
+  // An anonymous heartbeat with an otherwise signed-in session is incognito.
+  // Guests can still choose to save search history locally.
+  static Account? get anonymousSearchAccount =>
+      !heartbeat.isLogin && accountMode.any((account) => account.isLogin)
+      ? heartbeat
+      : null;
+
   static Account get history {
     final heartbeat = Accounts.heartbeat;
     if (heartbeat is AnonymousAccount) {
@@ -41,6 +50,7 @@ abstract final class Accounts {
         accountMode[t.index] = a;
       }
     }
+    _watchHistoryAccountChanged();
     return Future.wait(
       (accountMode.toSet()..removeWhere((i) => i.activated)).map(
         Request.buvidActive,
@@ -53,6 +63,7 @@ abstract final class Accounts {
     for (int i = 0; i < AccountType.values.length; i++) {
       accountMode[i] = AnonymousAccount();
     }
+    _watchHistoryAccountChanged();
     await AnonymousAccount().delete();
     Request.buvidActive(AnonymousAccount());
   }
@@ -64,15 +75,25 @@ abstract final class Accounts {
         accountMode[i] = AnonymousAccount();
       }
     }
+    _watchHistoryAccountChanged();
     await Future.wait(accounts.map((i) => i.delete()));
     if (isLoginMain && !Accounts.main.isLogin) {
       await LoginUtils.onLogoutMain();
     }
   }
 
-  static Future<void> set(AccountType key, Account account) async {
-    final oldAccount = accountMode[key.index]..type.remove(key);
+  static Future<void> set(
+    AccountType key,
+    Account account, {
+    Account? previousAccount,
+  }) async {
+    // A temporary account leaves the previous account's saved role intact.
+    final oldAccount = (previousAccount ?? accountMode[key.index])
+      ..type.remove(key);
     accountMode[key.index] = account..type.add(key);
+    if (key == AccountType.main || key == AccountType.heartbeat) {
+      _watchHistoryAccountChanged();
+    }
     await Future.wait([?account.onChange(), ?oldAccount.onChange()]);
     if (!account.activated) await Request.buvidActive(account);
     switch (key) {
@@ -82,10 +103,21 @@ abstract final class Accounts {
             : LoginUtils.onLogoutMain());
         break;
       case AccountType.heartbeat:
-        MineController.anonymity.value = !account.isLogin;
+        MineController.anonymity.value = !heartbeat.isLogin;
         break;
       default:
         break;
+    }
+  }
+
+  static void useAnonymousHeartbeatForSession() {
+    accountMode[AccountType.heartbeat.index] = AnonymousAccount();
+    _watchHistoryAccountChanged();
+  }
+
+  static void _watchHistoryAccountChanged() {
+    if (PlatformUtils.isDesktop) {
+      DesktopWatchHistory.instance.accountChanged();
     }
   }
 

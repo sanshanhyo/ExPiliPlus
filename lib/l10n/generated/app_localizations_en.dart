@@ -7663,6 +7663,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the video\'s uploader UID';
 
   @override
+  String get commentPlusOneSelectFollowingUploader =>
+      'Choose from followed uploaders';
+
+  @override
   String get commentPlusOneInvalidUid => 'Enter a valid positive integer UID';
 
   @override
@@ -8121,4 +8125,543 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get downloadUpdateSkipAndVolume =>
       'Update skip segments and volume normalization';
+
+  @override
+  String get predictionSquareTitle => 'Prediction Square';
+
+  @override
+  String get predictionSquareWebSubtitle =>
+      'Open the official Bilibili prediction website';
+
+  @override
+  String get predictionSquareNativeSubtitle =>
+      'View questions, coin pools and participation details';
+
+  @override
+  String get predictionSquareReadOnlyNotice =>
+      'Open a question for details. Participation depends on the current official page. Some options may be collapsed.';
+
+  @override
+  String get predictionSquareLoadFailed =>
+      'Prediction content is unavailable. Refresh or open the official website.';
+
+  @override
+  String get predictionSquareMoreOptions =>
+      'More options are available on the official website';
+
+  @override
+  String get predictionSquareOpenQuestion =>
+      'View this question on the official website';
+
+  @override
+  String get predictionSquareResumeAfterLogin =>
+      'Complete web sign-in and return to the prediction list, then use the location button to open this question.';
+
+  @override
+  String get predictionSquareQuestionNotFound =>
+      'This question cannot be uniquely located on the current page. Please find it on the official website.';
+
+  @override
+  String get predictionSquareLoadMore => 'Load more questions';
+
+  @override
+  String get predictionSquareNoMore => 'No more questions';
+
+  @override
+  String get predictionSquareMoreFailed =>
+      'Could not load more. Loaded questions are still available. Please retry.';
+
+  @override
+  String get predictionSquareParticipateInBrowser => 'Participate in browser';
+
+  @override
+  String get predictionSquareFindQuestionInBrowser =>
+      'Find the question by its title after opening the page. Browser sign-in is separate from the app.';
+
+  @override
+  String get qrRecognitionTitle => 'Recognize QR code';
+
+  @override
+  String get qrRecognitionDescription =>
+      'Take a photo or choose an image to recognize a QR code on this device. Results show only the type and website domain. Links are not opened and QR code contents are not sent.';
+
+  @override
+  String get qrRecognitionTakePhoto => 'Take a photo';
+
+  @override
+  String get qrRecognitionChooseImage => 'Choose an image';
+
+  @override
+  String get qrRecognitionPickerFailed =>
+      'Unable to access the image or camera. Check permissions and try again.';
+
+  @override
+  String get qrRecognitionInvalidImage =>
+      'Unable to read this image. Use a PNG, JPEG, or WebP image.';
+
+  @override
+  String get qrRecognitionImageTooLarge =>
+      'Choose an image smaller than 20 MB and 24 megapixels.';
+
+  @override
+  String get qrRecognitionNotFound =>
+      'No QR code found. Choose a clear image containing the entire QR code.';
+
+  @override
+  String get qrRecognitionBiliLogin =>
+      'This QR code links to a Bilibili account page. Use the official Bilibili app to scan and confirm login. ExPiliPlus currently cannot authorize another device to sign in.';
+
+  @override
+  String qrRecognitionWebsite(String host) {
+    return 'Website QR code recognized. Domain: $host.';
+  }
+
+  @override
+  String get qrRecognitionOther =>
+      'QR code recognized. Its full contents are hidden to protect any information it may contain.';
+
+  @override
+  String get predictionFormTitle => 'Prediction details';
+
+  @override
+  String get predictionFormOpenDetail => 'View details and participate';
+
+  @override
+  String get predictionFormChooseOption => 'Choose a prediction';
+
+  @override
+  String get predictionFormAmount => 'Coin amount';
+
+  @override
+  String get predictionFormCoins => 'coins';
+
+  @override
+  String get predictionFormRules => 'Official participation rules';
+
+  @override
+  String get predictionFormLoading =>
+      'Checking the official question and participation conditions…';
+
+  @override
+  String get predictionFormUnavailable =>
+      'Official participation conditions could not be verified. Submission is unavailable.';
+
+  @override
+  String get predictionFormInvalidAmount =>
+      'Enter a coin amount allowed by the official rules';
+
+  @override
+  String get predictionFormReview => 'Review participation';
+
+  @override
+  String get predictionFormConfirmTitle => 'Confirm participation';
+
+  @override
+  String get predictionFormConfirmNotice =>
+      'Check the question, option and coin amount. Confirming will submit to the official page. The official response determines the result.';
+
+  @override
+  String get predictionFormUnknownResult =>
+      'Participation has not been confirmed. Check the official page or participation history before submitting again.';
+
+  @override
+  String get predictionFormContinueOfficial =>
+      'View the official confirmation page';
+
+  @override
+  String predictionFormCoinAmount(int amount) {
+    return '$amount coins';
+  }
+
+  @override
+  String predictionFormConfirmSpend(int amount) {
+    return 'Confirm using $amount coins';
+  }
+
+  @override
+  String predictionFormMinimum(int amount) {
+    return 'Official minimum of $amount coins';
+  }
+
+  @override
+  String predictionFormMaximum(int amount) {
+    return 'Official limit of $amount coins per entry';
+  }
+
+  @override
+  String predictionFormAvailableCoins(int amount) {
+    return 'Up to $amount whole coins available for this entry';
+  }
+
+  @override
+  String get predictionFormSubmit => 'Submit prediction';
+
+  @override
+  String predictionFormSubmitAmount(int amount) {
+    return 'Submit prediction · $amount coins';
+  }
+
+  @override
+  String predictionFormBalance(String balance) {
+    return 'Coin balance $balance';
+  }
+
+  @override
+  String get desktopSettingsSearchHint => 'Search settings…';
+
+  @override
+  String get desktopSettingsSearchResults => 'Search results';
+
+  @override
+  String get desktopSettingsEmptySearch => 'No matching settings';
+
+  @override
+  String get desktopSettingsCategories => 'Settings categories';
+
+  @override
+  String get desktopSettingsApplicationGroup => 'Application';
+
+  @override
+  String get desktopSettingsContentGroup => 'Content and playback';
+
+  @override
+  String get desktopSettingsManagementGroup => 'Extensions and management';
+
+  @override
+  String get desktopSettingsAccountCategory => 'Account and privacy';
+
+  @override
+  String get desktopSettingsShortcutsCategory => 'Shortcuts';
+
+  @override
+  String get desktopSettingsHomeCategory => 'Home and recommendations';
+
+  @override
+  String get desktopSettingsPlaybackCategory => 'Video playback';
+
+  @override
+  String get desktopSettingsDownloadsCategory => 'Downloads and storage';
+
+  @override
+  String get desktopSettingsSyncCategory => 'Data and sync';
+
+  @override
+  String get desktopSettingsStartup => 'Startup and language';
+
+  @override
+  String get desktopSettingsWindow => 'Window and navigation behavior';
+
+  @override
+  String get desktopSettingsNetwork => 'Network';
+
+  @override
+  String get desktopSettingsAccount => 'Account';
+
+  @override
+  String get desktopSettingsAccountIdentifiers => 'Account identifiers';
+
+  @override
+  String get desktopSettingsTheme => 'Theme';
+
+  @override
+  String get desktopSettingsTypography => 'Font and scaling';
+
+  @override
+  String get desktopSettingsNavigation => 'Navigation and layout';
+
+  @override
+  String get desktopSettingsMotion => 'Animation';
+
+  @override
+  String get desktopSettingsImages => 'Images and notifications';
+
+  @override
+  String get desktopSettingsContentFilters => 'Content filters';
+
+  @override
+  String get desktopSettingsReading => 'Browsing and display';
+
+  @override
+  String get desktopSettingsPlaybackBehavior => 'Playback behavior';
+
+  @override
+  String get desktopSettingsPlaybackQuality => 'Quality and decoding';
+
+  @override
+  String get desktopSettingsPlayerLayout => 'Player layout';
+
+  @override
+  String get desktopSettingsLive => 'Live streams';
+
+  @override
+  String get desktopSettingsDesktopAdvancedPlayback =>
+      'Player and stream details';
+
+  @override
+  String get desktopSettingsDanmakuDisplay => 'Danmaku display';
+
+  @override
+  String get desktopSettingsRecords => 'Records and verification';
+
+  @override
+  String get desktopSettingsTools => 'Tools and enhancements';
+
+  @override
+  String get desktopSettingsCommentEnhancement => 'Comment enhancements';
+
+  @override
+  String get desktopSettingsCache => 'Application cache';
+
+  @override
+  String get desktopSettingsImportExport => 'Import and export';
+
+  @override
+  String get desktopSettingsIncognito => 'Incognito mode';
+
+  @override
+  String get desktopSettingsCommentHistory => 'Comment history';
+
+  @override
+  String get desktopSettingsOffline => 'Offline downloads';
+
+  @override
+  String get desktopSettingsDanmakuOpacity => 'Danmaku opacity';
+
+  @override
+  String get desktopSettingsDanmakuSize => 'Danmaku size in window';
+
+  @override
+  String get desktopSettingsDanmakuArea => 'Danmaku display area';
+
+  @override
+  String get desktopSettingsDanmakuDuration => 'Danmaku scroll duration';
+
+  @override
+  String get desktopSettingsAliasIncognito =>
+      'private|anonymous|private browsing';
+
+  @override
+  String get desktopSettingsAliasTheme =>
+      'dark mode|light mode|accent|theme colour';
+
+  @override
+  String get desktopSettingsAliasSidebar => 'sidebar|toolbar|tabs';
+
+  @override
+  String get desktopSettingsAliasMotion =>
+      'motion|reduce motion|animation|fade';
+
+  @override
+  String get desktopSettingsAliasHistory =>
+      'watching|viewing history|pause history';
+
+  @override
+  String get desktopSettingsAliasDownloads =>
+      'saved videos|offline|storage directory';
+
+  @override
+  String get desktopSettingsAliasSync => 'backup|restore|cloud sync';
+
+  @override
+  String get desktopSettingsAdvanced => 'Advanced';
+
+  @override
+  String get desktopSettingsRestoreCategory =>
+      'Restore defaults in this category';
+
+  @override
+  String get desktopSettingsRestoreCategoryConfirm =>
+      'Restore the settings you changed in this category?';
+
+  @override
+  String get desktopSettingsRestoreItem => 'Restore default';
+
+  @override
+  String get desktopSettingsAccentColor => 'Accent color';
+
+  @override
+  String get desktopSettingsPreviewVideo => 'Video title';
+
+  @override
+  String get desktopSettingsPreviewCreator => 'Creator';
+
+  @override
+  String get desktopSettingsHomeCardDensity => 'Recommendation card density';
+
+  @override
+  String get desktopSettingsSearchCardDensity => 'Search card density';
+
+  @override
+  String get desktopSettingsGridLayout => 'Grid';
+
+  @override
+  String get desktopSettingsListLayout => 'List';
+
+  @override
+  String get desktopShortcutFocusSearch => 'Focus search';
+
+  @override
+  String get desktopShortcutBackToTop => 'Back to top';
+
+  @override
+  String get desktopShortcutHelp => 'Show shortcuts';
+
+  @override
+  String get desktopShortcutEscape => 'Go back or dismiss overlay';
+
+  @override
+  String get desktopShortcutVolumeUp => 'Volume up';
+
+  @override
+  String get desktopShortcutVolumeDown => 'Volume down';
+
+  @override
+  String get desktopShortcutSeekBackward => 'Seek backward';
+
+  @override
+  String get desktopShortcutSeekForward => 'Seek forward';
+
+  @override
+  String get desktopShortcutSkipOrDanmaku => 'Skip segment or enter danmaku';
+
+  @override
+  String get desktopShortcutPlayPause => 'Play or pause';
+
+  @override
+  String get desktopShortcutMute => 'Toggle mute';
+
+  @override
+  String get desktopShortcutFullscreenInWindow => 'Full screen within window';
+
+  @override
+  String get desktopShortcutWideMode => 'Toggle wide mode';
+
+  @override
+  String get desktopShortcutDanmaku => 'Toggle danmaku';
+
+  @override
+  String get desktopShortcutSubtitles => 'Toggle subtitles';
+
+  @override
+  String get desktopShortcutSlowDown => 'Decrease playback speed';
+
+  @override
+  String get desktopShortcutSpeedUp => 'Increase playback speed';
+
+  @override
+  String get desktopShortcutPreviousEpisode => 'Previous episode';
+
+  @override
+  String get desktopShortcutNextEpisode => 'Next episode';
+
+  @override
+  String get desktopShortcutNormalSpeed => 'Set 1× speed';
+
+  @override
+  String get desktopShortcutDoubleSpeed => 'Set 2× speed';
+
+  @override
+  String get desktopShortcutPreviousFrame => 'Step backward one frame';
+
+  @override
+  String get desktopShortcutNextFrame => 'Step forward one frame';
+
+  @override
+  String get desktopShortcutLockControls => 'Lock controls in full screen';
+
+  @override
+  String get desktopShortcutLike => 'Like or hold for triple action';
+
+  @override
+  String get desktopShortcutTriple => 'Hold for triple action';
+
+  @override
+  String get desktopShortcutCoin => 'Give coins';
+
+  @override
+  String get desktopShortcutFavorite => 'Quick favorite';
+
+  @override
+  String get desktopShortcutFollow => 'Follow options';
+
+  @override
+  String get desktopShortcutPressCombo => 'Press a new key combination';
+
+  @override
+  String desktopShortcutAssigned(String name) {
+    return 'Already assigned to $name';
+  }
+
+  @override
+  String get desktopShortcutReserved => 'This combination is reserved';
+
+  @override
+  String get desktopShortcutSaveFailed =>
+      'Could not save the shortcut. Try again.';
+
+  @override
+  String get desktopShortcutRestoreTitle => 'Restore default shortcut';
+
+  @override
+  String desktopShortcutRestoreConflict(String names) {
+    return '$names already uses this combination. Restore those shortcuts as well?';
+  }
+
+  @override
+  String get desktopShortcutPipAliases => 'mini player|PiP';
+
+  @override
+  String get desktopShortcutWideModeAliases => 'theater|theatre';
+
+  @override
+  String get desktopShortcutSearchAliases => 'find|search field';
+
+  @override
+  String get desktopSettingsHoverPreview => 'Video hover previews';
+
+  @override
+  String get desktopSettingsHoverPreviewDescription =>
+      'Show preview frames when the pointer rests on a video cover.';
+
+  @override
+  String get desktopSettingsCoverProgress => 'Watch progress on covers';
+
+  @override
+  String get desktopSettingsCoverProgressDescription =>
+      'Show the watch progress bar and mark finished videos.';
+
+  @override
+  String get desktopSettingsDynamicsReading => 'Remember reading position';
+
+  @override
+  String get desktopSettingsDynamicsReadingDescription =>
+      'Resume from the last post you were reading for each account and creator.';
+
+  @override
+  String get desktopSettingsDynamicsUpdates => 'New update notices';
+
+  @override
+  String get desktopSettingsDynamicsUpdatesDescription =>
+      'Show a notice when newer posts are available while you browse.';
+
+  @override
+  String get desktopSettingsFollowRailSection => 'Following sidebar';
+
+  @override
+  String get desktopSettingsFollowRail => 'Show the following sidebar';
+
+  @override
+  String get desktopSettingsFollowRailDescription =>
+      'Show followed creators and live streams beside the feed.';
+
+  @override
+  String get desktopSettingsCollapseFollowRail =>
+      'Collapse the following sidebar';
+
+  @override
+  String get desktopSettingsCollapseFollowRailDescription =>
+      'Show avatars only. Narrow windows still collapse automatically.';
+
+  @override
+  String get desktopSettingsAllDynamics => 'Show all updates';
 }

@@ -1,16 +1,29 @@
+import 'dart:async' show unawaited;
+
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
 import 'package:ex_piliplus/models/common/dynamic/up_panel_position.dart';
 import 'package:ex_piliplus/models/dynamics/up.dart';
+import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/pages/common/common_page.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
+import 'package:ex_piliplus/pages/dynamics/desktop_controller.dart';
+import 'package:ex_piliplus/pages/dynamics/widgets/desktop_dynamics_feed.dart';
+import 'package:ex_piliplus/pages/dynamics/widgets/desktop_dynamics_header.dart';
+import 'package:ex_piliplus/pages/dynamics/widgets/desktop_follow_rail.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/up_panel.dart';
 import 'package:ex_piliplus/pages/dynamics_create/view.dart';
 import 'package:ex_piliplus/pages/dynamics_tab/view.dart';
 import 'package:ex_piliplus/pages/main/controller.dart';
+import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:ex_piliplus/utils/desktop_browsing_preferences.dart';
+import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart' hide DraggableScrollableSheet;
 import 'package:get/get.dart';
 
@@ -26,6 +39,60 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
   final _dynamicsController = Get.putOrFind(DynamicsController.new);
   UpPanelPosition get upPanelPosition => _dynamicsController.upPanelPosition;
   late final MainController _mainController = Get.find<MainController>();
+  DesktopDynamicsController? _desktopFeedController;
+  final _searchController = TextEditingController();
+  final _searchFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    if (PlatformUtils.isDesktop) {
+      _desktopFeedController = Get.putOrFind(DesktopDynamicsController.new);
+      _dynamicsController.desktopFeedController = _desktopFeedController;
+    }
+  }
+
+  bool get _isDesktopVisible =>
+      mounted &&
+      _mainController.navigationBars[_mainController.selectedIndex.value] ==
+          NavigationBarType.dynamics;
+
+  Future<void> _refreshDesktopFeed() async {
+    _dynamicsController.singleRefresh();
+    await _desktopFeedController?.onRefresh();
+  }
+
+  void _selectDesktopAuthor(int mid) {
+    if (mid == -1 && _desktopFeedController?.selectedMid == -1) {
+      _refreshDesktopFeed();
+      return;
+    }
+    _dynamicsController.currentMid = mid;
+    _dynamicsController.hostMid = mid;
+    final upList = _dynamicsController.loadingState.value.dataOrNull?.upList;
+    if (upList != null) {
+      for (final item in upList) {
+        if (item.mid == mid) item.hasUpdate = false;
+      }
+      _dynamicsController.loadingState.refresh();
+    }
+    _desktopFeedController?.selectAuthor(mid);
+  }
+
+  @override
+  void dispose() {
+    if (PlatformUtils.isDesktop) {
+      if (identical(
+        _dynamicsController.desktopFeedController,
+        _desktopFeedController,
+      )) {
+        _dynamicsController.desktopFeedController = null;
+      }
+    }
+    _searchController.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
 
   @override
   bool get wantKeepAlive => true;
@@ -116,6 +183,19 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    if (PlatformUtils.isDesktop) {
+      return DesktopShortcutScope(
+        page: .dynamics,
+        isVisible: () => _isDesktopVisible,
+        onFocusSearch: () =>
+            focusDesktopSearch(_searchFocus, _searchController),
+        onRefresh: () => unawaited(_refreshDesktopFeed()),
+        onBackToTop: () => _desktopFeedController
+          ?..cancelReadingRestore()
+          ..animateToTop(),
+        child: _buildDesktop(),
+      );
+    }
     final colorScheme = ColorScheme.of(context);
 
     Widget? drawer;
@@ -205,6 +285,83 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
       drawer: drawer,
       endDrawer: endDrawer,
       body: onBuild(child),
+    );
+  }
+
+  Widget _buildDesktop() {
+    final controller = _desktopFeedController!;
+    return ListenableBuilder(
+      listenable: DesktopBrowsingPreferences.revision,
+      builder: (context, _) {
+        final showRail = DesktopBrowsingPreferences.followRail;
+        return Column(
+          children: [
+            Obx(() {
+              final author = controller.desktopSelectedMid.value;
+              return DesktopDynamicsHeader(
+                searchController: _searchController,
+                searchFocus: _searchFocus,
+                onCreate: () => CreateDynPanel.onCreateDyn(context),
+                onShowAll: !showRail && author != -1
+                    ? () => _selectDesktopAuthor(-1)
+                    : null,
+              );
+            }),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => Row(
+                  children: [
+                    if (showRail) ...[
+                      Obx(() {
+                        final state = _dynamicsController.loadingState.value;
+                        return DesktopFollowRail(
+                          data: state.dataOrNull,
+                          selectedMid: controller.desktopSelectedMid.value,
+                          onSelectUp: _selectDesktopAuthor,
+                          onOpenLive: (item) =>
+                              PageUtils.toLiveRoom(item.roomId),
+                          onLoadMore: _dynamicsController.onLoadMore,
+                          onRetry: _dynamicsController.onReload,
+                          scrollController:
+                              _dynamicsController.scrollController,
+                          isLoading: state is Loading,
+                          hasError: state is Error,
+                          forceCollapsed: constraints.maxWidth < 840,
+                        );
+                      }),
+                      VerticalDivider(
+                        width: 1,
+                        color: ColorScheme.of(context).outline
+                            .withValues(alpha: 0.08),
+                      ),
+                    ],
+                    Expanded(
+                      key: const ValueKey('desktop-dynamics-feed-slot'),
+                      child: Obx(
+                        () {
+                          final active = _isDesktopVisible;
+                          return DesktopContentMotion(
+                            enabled: active,
+                            revision: (
+                              controller.desktopSelectedMid.value,
+                              controller.loadingState.value.runtimeType,
+                            ),
+                            child: DesktopDynamicsFeed(
+                              controller: controller,
+                              onRefresh: _refreshDesktopFeed,
+                              active: active,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

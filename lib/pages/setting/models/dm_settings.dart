@@ -32,6 +32,7 @@ List<SettingsModel> dmSettings(BuildContext context) => [
       defaultVal: true,
     ),
   NormalModel(
+    desktopId: 'danmakuLineHeight',
     title: context.l10n.settingsDanmakuLineHeight,
     subtitle: context.l10n.settingsDefaultNumber('1.6'),
     leading: const Icon(CustomIcons.dm_settings),

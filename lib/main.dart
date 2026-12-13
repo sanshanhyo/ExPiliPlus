@@ -1,9 +1,11 @@
+import 'dart:async' show unawaited;
 import 'dart:io';
 
 import 'package:ex_piliplus/build_config.dart';
 import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/widgets/back_detector.dart';
 import 'package:ex_piliplus/common/widgets/custom_toast.dart';
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/route_aware_mixin.dart';
 import 'package:ex_piliplus/common/widgets/scale_app.dart';
 import 'package:ex_piliplus/common/widgets/scroll_behavior.dart';
@@ -11,8 +13,13 @@ import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/models/common/theme/theme_color_type.dart';
+import 'package:ex_piliplus/pages/home/widgets/desktop_search_bar.dart';
+import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_mini_player.dart';
+import 'package:ex_piliplus/plugin/pl_player/utils/desktop_system_pip.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/fullscreen.dart';
 import 'package:ex_piliplus/router/app_pages.dart';
+import 'package:ex_piliplus/router/desktop_page_route.dart';
 import 'package:ex_piliplus/services/account_service.dart';
 import 'package:ex_piliplus/services/app_locale_controller.dart';
 import 'package:ex_piliplus/services/app_font_manager.dart';
@@ -21,6 +28,7 @@ import 'package:ex_piliplus/services/logger.dart';
 import 'package:ex_piliplus/services/service_locator.dart';
 import 'package:ex_piliplus/utils/cache_manager.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
+import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
 import 'package:ex_piliplus/utils/desktop_window_size.dart';
 import 'package:nativeapi/nativeapi.dart' as nativeapi show Size;
 import 'package:ex_piliplus/utils/desktop/calc_window_position.dart';
@@ -98,11 +106,36 @@ Future<void> _initAppPath() async {
 }
 
 KeyEventResult _onKeyEvent(KeyEvent event) {
-  if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {
-    MyApp._onBack();
-    return KeyEventResult.handled;
+  if (!PlatformUtils.isDesktop) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape) {
+      return KeyEventResult.ignored;
+    }
+  } else {
+    if (DesktopShortcutBindings.isRecording) return KeyEventResult.ignored;
+    if (!DesktopShortcut.escape.matches(event) || isComposingDesktopText) {
+      return KeyEventResult.ignored;
+    }
+    final hasModalOverlay =
+        SmartDialog.checkExist() || Get.routing.route is PopupRoute<dynamic>;
+    if (!hasModalOverlay) {
+      if (DesktopSearchBar.handleEscape() case final result?) return result;
+      if (isEditingDesktopText) {
+        FocusManager.instance.primaryFocus?.unfocus();
+        return KeyEventResult.handled;
+      }
+      if (DesktopSystemPictureInPicture.stopIfActive()) {
+        return KeyEventResult.handled;
+      }
+    }
+    if (DesktopMiniPlayerHost.canReceiveEscape(
+      hasModalOverlay: hasModalOverlay,
+    )) {
+      return KeyEventResult.ignored;
+    }
   }
-  return KeyEventResult.ignored;
+  MyApp._onBack();
+  return KeyEventResult.handled;
 }
 
 Future<void> main() => startApp();
@@ -125,6 +158,9 @@ Future<void> startApp({bool useScaledBinding = true}) async {
     }
     await Utils.copyText(e.toString(), needToast: false);
     exit(0);
+  }
+  if (PlatformUtils.isDesktop) {
+    DesktopShortcutBindings.attachToStore(GStorage.setting);
   }
   await AppFontManager.init();
   if (useScaledBinding) {
@@ -166,6 +202,7 @@ Future<void> startApp({bool useScaledBinding = true}) async {
   SmartDialog.config.toast = SmartConfigToast(displayType: .onlyRefresh);
 
   FocusManager.instance.addEarlyKeyEventHandler(_onKeyEvent);
+  if (Platform.isMacOS) DesktopShortcutScope.installMacOSMenuHandler();
 
   if (PlatformUtils.isMobile) {
     SystemChrome.setEnabledSystemUIMode(.edgeToEdge);
@@ -269,6 +306,12 @@ class MyApp extends StatelessWidget {
       return;
     }
 
+    if (PlatformUtils.isDesktop) {
+      final navigator = Get.key.currentState;
+      if (navigator != null) unawaited(navigator.maybePop());
+      return;
+    }
+
     final route = Get.routing.route;
     if (route is GetPageRoute) {
       if (route.popDisposition == .doNotPop) {
@@ -315,7 +358,7 @@ class MyApp extends StatelessWidget {
     final (light, dark) = getAllTheme();
     return ValueListenableBuilder<Locale?>(
       valueListenable: AppLocaleController.locale,
-      builder: (_, locale, _) => GetMaterialApp(
+      builder: (_, locale, _) => AppMaterialApp(
         title: Constants.appName,
         theme: light,
         darkTheme: dark,
@@ -327,7 +370,16 @@ class MyApp extends StatelessWidget {
         localeResolutionCallback: AppLocaleController.resolve,
         initialRoute: '/',
         getPages: Routes.getPages,
-        defaultTransition: Pref.pageTransition,
+        defaultTransition: PlatformUtils.isDesktop
+            ? DesktopMotion.pageTransition(
+                Pref.pageTransition,
+                reduceMotion: WidgetsBinding
+                    .instance
+                    .platformDispatcher
+                    .accessibilityFeatures
+                    .disableAnimations,
+              )
+            : Pref.pageTransition,
         builder: FlutterSmartDialog.init(
           toastBuilder: CustomToast.new,
           loadingBuilder: LoadingWidget.new,
@@ -374,9 +426,13 @@ class MyApp extends StatelessWidget {
       );
     }
     if (PlatformUtils.isDesktop) {
+      Get.rootController.defaultTransition = DesktopMotion.pageTransition(
+        Pref.pageTransition,
+        reduceMotion: mediaQuery.disableAnimations,
+      );
       return BackDetector(
         onBack: _onBack,
-        child: child,
+        child: DesktopMiniPlayerHost(child: child),
       );
     }
     return child;

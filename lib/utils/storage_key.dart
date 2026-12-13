@@ -199,6 +199,15 @@ abstract final class SettingBoxKey {
       showWindowTitleBar = 'showWindowTitleBar',
       desktopVolume = 'desktopVolume',
       showTrayIcon = 'showTrayIcon',
+      showDesktopWatchLaterShortcut = 'showDesktopWatchLaterShortcut',
+      desktopPlaybackSidebarWidth = 'desktopPlaybackSidebarWidth',
+      showDesktopDanmakuBar = 'showDesktopDanmakuBar',
+      desktopHoverVideoPreview = 'desktopHoverVideoPreview',
+      desktopCoverWatchProgress = 'desktopCoverWatchProgress',
+      desktopDynamicsReadingMemory = 'desktopDynamicsReadingMemory',
+      desktopDynamicsUpdateNotice = 'desktopDynamicsUpdateNotice',
+      showDesktopDynamicsFollowRail = 'showDesktopDynamicsFollowRail',
+      desktopDynamicsRailCollapsed = 'desktopDynamicsRailCollapsed',
       uiScale = 'uiScale';
 
   static const String subtitlePreferenceV2 = 'subtitlePreferenceV2',
@@ -281,6 +290,7 @@ abstract final class SettingBoxKey {
 abstract final class LocalCacheKey {
   static const String historyPause = 'historyPause',
       onboardingVersion = 'onboardingVersion',
+      desktopLastSettingsCategory = 'desktopLastSettingsCategory',
       blackMids = 'blackMids',
       dynamicBannedMids = 'dynamicBannedMids',
       dynamicBannedUpList = 'dynamicBannedUpList',

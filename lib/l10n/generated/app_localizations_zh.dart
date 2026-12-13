@@ -7413,6 +7413,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commentPlusOneEnterUploaderUid => '输入视频所属 UP 主的 UID';
 
   @override
+  String get commentPlusOneSelectFollowingUploader => '从已关注 UP 主中选择';
+
+  @override
   String get commentPlusOneInvalidUid => '请输入有效的正整数 UID';
 
   @override
@@ -7838,6 +7841,513 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get downloadUpdateSkipAndVolume => '更新跳过片段、音量均衡';
+
+  @override
+  String get predictionSquareTitle => '预测广场';
+
+  @override
+  String get predictionSquareWebSubtitle => '打开哔哩哔哩官方预测网页';
+
+  @override
+  String get predictionSquareNativeSubtitle => '原生查看题目、奖池与参与信息';
+
+  @override
+  String get predictionSquareReadOnlyNotice =>
+      '点击题目查看详情，参与条件以官方页面实际状态为准。部分选项可能折叠。';
+
+  @override
+  String get predictionSquareLoadFailed => '暂时无法读取预测内容，请刷新或打开官方网页。';
+
+  @override
+  String get predictionSquareMoreOptions => '还有其他选项，可在官方网页查看';
+
+  @override
+  String get predictionSquareOpenQuestion => '在官方网页查看此题';
+
+  @override
+  String get predictionSquareResumeAfterLogin =>
+      '请完成网页登录，返回预测列表后，再点右上角的定位按钮打开此题。';
+
+  @override
+  String get predictionSquareQuestionNotFound => '当前页面无法唯一定位此题，请在官方网页手动查找。';
+
+  @override
+  String get predictionSquareLoadMore => '加载更多题目';
+
+  @override
+  String get predictionSquareNoMore => '没有更多题目了';
+
+  @override
+  String get predictionSquareMoreFailed => '加载更多失败，已加载的题目仍可查看，请重试。';
+
+  @override
+  String get predictionSquareParticipateInBrowser => '用浏览器参与';
+
+  @override
+  String get predictionSquareFindQuestionInBrowser =>
+      '打开后请按题目标题查找并参与，浏览器登录状态独立于应用。';
+
+  @override
+  String get qrRecognitionTitle => '识别二维码';
+
+  @override
+  String get qrRecognitionDescription =>
+      '拍照或选择图片，在本机识别二维码。结果仅显示类型和网站域名，不会打开链接或发送二维码内容。';
+
+  @override
+  String get qrRecognitionTakePhoto => '拍照识别';
+
+  @override
+  String get qrRecognitionChooseImage => '从图片识别';
+
+  @override
+  String get qrRecognitionPickerFailed => '无法访问图片或相机，请检查权限后重试。';
+
+  @override
+  String get qrRecognitionInvalidImage => '无法读取此图片，请使用 PNG、JPEG 或 WebP 图片。';
+
+  @override
+  String get qrRecognitionImageTooLarge => '图片过大，请选择小于 20 MB、2400 万像素的图片。';
+
+  @override
+  String get qrRecognitionNotFound => '没有识别到二维码，请选择清晰且包含完整二维码的图片。';
+
+  @override
+  String get qrRecognitionBiliLogin =>
+      '识别到哔哩哔哩账号页面二维码。登录授权请使用哔哩哔哩官方 App 扫码并确认，ExPiliPlus 当前不支持授权其他设备登录。';
+
+  @override
+  String qrRecognitionWebsite(String host) {
+    return '识别到网站二维码，域名为 $host。';
+  }
+
+  @override
+  String get qrRecognitionOther => '已识别二维码。为保护其中可能包含的信息，不显示完整内容。';
+
+  @override
+  String get predictionFormTitle => '预测详情';
+
+  @override
+  String get predictionFormOpenDetail => '查看详情与参与';
+
+  @override
+  String get predictionFormChooseOption => '选择预测结果';
+
+  @override
+  String get predictionFormAmount => '投入硬币';
+
+  @override
+  String get predictionFormCoins => '硬币';
+
+  @override
+  String get predictionFormRules => '官方参与规则';
+
+  @override
+  String get predictionFormLoading => '正在核实官方题目与参与条件…';
+
+  @override
+  String get predictionFormUnavailable => '当前无法核实官方参与条件，暂时不能提交。';
+
+  @override
+  String get predictionFormInvalidAmount => '请输入符合官方规则的硬币数量';
+
+  @override
+  String get predictionFormReview => '核对并参与';
+
+  @override
+  String get predictionFormConfirmTitle => '确认参与预测';
+
+  @override
+  String get predictionFormConfirmNotice =>
+      '请核对题目、选项和硬币数量。确认后将提交到官方页面，结果以官方回显为准。';
+
+  @override
+  String get predictionFormUnknownResult => '尚未确认是否参与成功，请先查看官方页面或参与记录，避免重复提交。';
+
+  @override
+  String get predictionFormContinueOfficial => '查看官方确认页面';
+
+  @override
+  String predictionFormCoinAmount(int amount) {
+    return '$amount 硬币';
+  }
+
+  @override
+  String predictionFormConfirmSpend(int amount) {
+    return '确认使用 $amount 硬币';
+  }
+
+  @override
+  String predictionFormMinimum(int amount) {
+    return '官方最低投入 $amount 硬币';
+  }
+
+  @override
+  String predictionFormMaximum(int amount) {
+    return '官方单次上限 $amount 硬币';
+  }
+
+  @override
+  String predictionFormAvailableCoins(int amount) {
+    return '本次可投入的整数硬币上限为 $amount';
+  }
+
+  @override
+  String get predictionFormSubmit => '提交预测';
+
+  @override
+  String predictionFormSubmitAmount(int amount) {
+    return '提交预测 · $amount 硬币';
+  }
+
+  @override
+  String predictionFormBalance(String balance) {
+    return '硬币余额 $balance';
+  }
+
+  @override
+  String get desktopSettingsSearchHint => '搜索设置…';
+
+  @override
+  String get desktopSettingsSearchResults => '搜索结果';
+
+  @override
+  String get desktopSettingsEmptySearch => '没有匹配的设置';
+
+  @override
+  String get desktopSettingsCategories => '设置分类';
+
+  @override
+  String get desktopSettingsApplicationGroup => '应用设置';
+
+  @override
+  String get desktopSettingsContentGroup => '内容与播放';
+
+  @override
+  String get desktopSettingsManagementGroup => '扩展与管理';
+
+  @override
+  String get desktopSettingsAccountCategory => '账号与隐私';
+
+  @override
+  String get desktopSettingsShortcutsCategory => '快捷键';
+
+  @override
+  String get desktopSettingsHomeCategory => '首页与推荐';
+
+  @override
+  String get desktopSettingsPlaybackCategory => '视频播放';
+
+  @override
+  String get desktopSettingsDownloadsCategory => '下载与存储';
+
+  @override
+  String get desktopSettingsSyncCategory => '数据与同步';
+
+  @override
+  String get desktopSettingsStartup => '启动与语言';
+
+  @override
+  String get desktopSettingsWindow => '窗口与导航行为';
+
+  @override
+  String get desktopSettingsNetwork => '网络';
+
+  @override
+  String get desktopSettingsAccount => '账号';
+
+  @override
+  String get desktopSettingsAccountIdentifiers => '账号标识';
+
+  @override
+  String get desktopSettingsTheme => '主题';
+
+  @override
+  String get desktopSettingsTypography => '字体与缩放';
+
+  @override
+  String get desktopSettingsNavigation => '导航与布局';
+
+  @override
+  String get desktopSettingsMotion => '动画';
+
+  @override
+  String get desktopSettingsImages => '图片与提示';
+
+  @override
+  String get desktopSettingsContentFilters => '内容过滤';
+
+  @override
+  String get desktopSettingsReading => '浏览与显示';
+
+  @override
+  String get desktopSettingsPlaybackBehavior => '播放行为';
+
+  @override
+  String get desktopSettingsPlaybackQuality => '画质与解码';
+
+  @override
+  String get desktopSettingsPlayerLayout => '播放界面';
+
+  @override
+  String get desktopSettingsLive => '直播';
+
+  @override
+  String get desktopSettingsDesktopAdvancedPlayback => '播放器与串流选项';
+
+  @override
+  String get desktopSettingsDanmakuDisplay => '弹幕显示';
+
+  @override
+  String get desktopSettingsRecords => '记录与检查';
+
+  @override
+  String get desktopSettingsTools => '工具与增强';
+
+  @override
+  String get desktopSettingsCommentEnhancement => '评论增强';
+
+  @override
+  String get desktopSettingsCache => '应用缓存';
+
+  @override
+  String get desktopSettingsImportExport => '导入与导出';
+
+  @override
+  String get desktopSettingsIncognito => '无痕模式';
+
+  @override
+  String get desktopSettingsCommentHistory => '评论记录';
+
+  @override
+  String get desktopSettingsOffline => '离线缓存';
+
+  @override
+  String get desktopSettingsDanmakuOpacity => '弹幕透明度';
+
+  @override
+  String get desktopSettingsDanmakuSize => '窗口弹幕字号';
+
+  @override
+  String get desktopSettingsDanmakuArea => '弹幕显示区域';
+
+  @override
+  String get desktopSettingsDanmakuDuration => '弹幕滚动时长';
+
+  @override
+  String get desktopSettingsAliasIncognito => '隐身|匿名|隐私浏览';
+
+  @override
+  String get desktopSettingsAliasTheme => '夜间|深色|浅色|配色';
+
+  @override
+  String get desktopSettingsAliasSidebar => '侧边栏|边栏|工具条';
+
+  @override
+  String get desktopSettingsAliasMotion => '动效|过渡|减少动态效果';
+
+  @override
+  String get desktopSettingsAliasHistory => '播放历史|暂停历史|浏览记录';
+
+  @override
+  String get desktopSettingsAliasDownloads => '下载|离线|缓存位置';
+
+  @override
+  String get desktopSettingsAliasSync => '备份|还原|云同步';
+
+  @override
+  String get desktopSettingsAdvanced => '高级设置';
+
+  @override
+  String get desktopSettingsRestoreCategory => '恢复此分类的默认设置';
+
+  @override
+  String get desktopSettingsRestoreCategoryConfirm => '将恢复此分类中已修改的设置。';
+
+  @override
+  String get desktopSettingsRestoreItem => '恢复默认值';
+
+  @override
+  String get desktopSettingsAccentColor => '强调色';
+
+  @override
+  String get desktopSettingsPreviewVideo => '视频标题';
+
+  @override
+  String get desktopSettingsPreviewCreator => 'UP 主';
+
+  @override
+  String get desktopSettingsHomeCardDensity => '推荐卡片密度';
+
+  @override
+  String get desktopSettingsSearchCardDensity => '搜索卡片密度';
+
+  @override
+  String get desktopSettingsGridLayout => '网格';
+
+  @override
+  String get desktopSettingsListLayout => '列表';
+
+  @override
+  String get desktopShortcutFocusSearch => '聚焦搜索框';
+
+  @override
+  String get desktopShortcutBackToTop => '返回顶部';
+
+  @override
+  String get desktopShortcutHelp => '显示快捷键';
+
+  @override
+  String get desktopShortcutEscape => '返回或关闭浮层';
+
+  @override
+  String get desktopShortcutVolumeUp => '增大音量';
+
+  @override
+  String get desktopShortcutVolumeDown => '减小音量';
+
+  @override
+  String get desktopShortcutSeekBackward => '快退';
+
+  @override
+  String get desktopShortcutSeekForward => '快进';
+
+  @override
+  String get desktopShortcutSkipOrDanmaku => '跳过片段或输入弹幕';
+
+  @override
+  String get desktopShortcutPlayPause => '播放或暂停';
+
+  @override
+  String get desktopShortcutMute => '切换静音';
+
+  @override
+  String get desktopShortcutFullscreenInWindow => '窗口内全屏';
+
+  @override
+  String get desktopShortcutWideMode => '切换宽屏';
+
+  @override
+  String get desktopShortcutDanmaku => '开关弹幕';
+
+  @override
+  String get desktopShortcutSubtitles => '开关字幕';
+
+  @override
+  String get desktopShortcutSlowDown => '降低倍速';
+
+  @override
+  String get desktopShortcutSpeedUp => '提高倍速';
+
+  @override
+  String get desktopShortcutPreviousEpisode => '上一集';
+
+  @override
+  String get desktopShortcutNextEpisode => '下一集';
+
+  @override
+  String get desktopShortcutNormalSpeed => '设为 1 倍速';
+
+  @override
+  String get desktopShortcutDoubleSpeed => '设为 2 倍速';
+
+  @override
+  String get desktopShortcutPreviousFrame => '逐帧后退';
+
+  @override
+  String get desktopShortcutNextFrame => '逐帧前进';
+
+  @override
+  String get desktopShortcutLockControls => '全屏时锁定控件';
+
+  @override
+  String get desktopShortcutLike => '点赞，长按三连';
+
+  @override
+  String get desktopShortcutTriple => '长按三连';
+
+  @override
+  String get desktopShortcutCoin => '投币';
+
+  @override
+  String get desktopShortcutFavorite => '快速收藏';
+
+  @override
+  String get desktopShortcutFollow => '关注操作';
+
+  @override
+  String get desktopShortcutPressCombo => '按下新的组合键';
+
+  @override
+  String desktopShortcutAssigned(String name) {
+    return '已用于「$name」';
+  }
+
+  @override
+  String get desktopShortcutReserved => '这个组合键由系统或界面保留';
+
+  @override
+  String get desktopShortcutSaveFailed => '快捷键保存失败，请重试';
+
+  @override
+  String get desktopShortcutRestoreTitle => '恢复默认快捷键';
+
+  @override
+  String desktopShortcutRestoreConflict(String names) {
+    return '「$names」正在使用这个组合键。要同时恢复这些快捷键吗？';
+  }
+
+  @override
+  String get desktopShortcutPipAliases => '小窗|迷你播放器|PiP';
+
+  @override
+  String get desktopShortcutWideModeAliases => '剧场|影院|theater';
+
+  @override
+  String get desktopShortcutSearchAliases => '查找|查詢|find';
+
+  @override
+  String get desktopSettingsHoverPreview => '悬停视频预览';
+
+  @override
+  String get desktopSettingsHoverPreviewDescription => '鼠标停留在视频封面上时显示预览画面。';
+
+  @override
+  String get desktopSettingsCoverProgress => '封面观看进度';
+
+  @override
+  String get desktopSettingsCoverProgressDescription =>
+      '在封面底部显示观看进度，并标记已看完的视频。';
+
+  @override
+  String get desktopSettingsDynamicsReading => '记住动态阅读位置';
+
+  @override
+  String get desktopSettingsDynamicsReadingDescription => '按账号和 UP 主记住上次读到的动态。';
+
+  @override
+  String get desktopSettingsDynamicsUpdates => '新动态提示';
+
+  @override
+  String get desktopSettingsDynamicsUpdatesDescription => '浏览时有新动态，只在右上角显示提示。';
+
+  @override
+  String get desktopSettingsFollowRailSection => '关注栏';
+
+  @override
+  String get desktopSettingsFollowRail => '显示关注栏';
+
+  @override
+  String get desktopSettingsFollowRailDescription => '在动态左侧显示关注的 UP 主和直播。';
+
+  @override
+  String get desktopSettingsCollapseFollowRail => '折叠关注栏';
+
+  @override
+  String get desktopSettingsCollapseFollowRailDescription => '只显示头像。窄窗口仍会自动折叠。';
+
+  @override
+  String get desktopSettingsAllDynamics => '查看全部动态';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -15250,6 +15760,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get commentPlusOneEnterUploaderUid => '輸入影片所屬 UP 主的 UID';
 
   @override
+  String get commentPlusOneSelectFollowingUploader => '從已關注 UP 主中選擇';
+
+  @override
   String get commentPlusOneInvalidUid => '請輸入有效的正整數 UID';
 
   @override
@@ -15675,4 +16188,511 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get downloadUpdateSkipAndVolume => '更新跳過片段、音量均衡';
+
+  @override
+  String get predictionSquareTitle => '預測廣場';
+
+  @override
+  String get predictionSquareWebSubtitle => '開啟嗶哩嗶哩官方預測網頁';
+
+  @override
+  String get predictionSquareNativeSubtitle => '原生查看題目、獎池與參與資訊';
+
+  @override
+  String get predictionSquareReadOnlyNotice =>
+      '點選題目查看詳情，參與條件以官方網頁實際狀態為準。部分選項可能摺疊。';
+
+  @override
+  String get predictionSquareLoadFailed => '暫時無法讀取預測內容，請重新整理或開啟官方網頁。';
+
+  @override
+  String get predictionSquareMoreOptions => '還有其他選項，可在官方網頁查看';
+
+  @override
+  String get predictionSquareOpenQuestion => '在官方網頁查看此題';
+
+  @override
+  String get predictionSquareResumeAfterLogin =>
+      '請完成網頁登入，返回預測清單後，再點右上角的定位按鈕開啟此題。';
+
+  @override
+  String get predictionSquareQuestionNotFound => '目前頁面無法唯一定位此題，請在官方網頁手動尋找。';
+
+  @override
+  String get predictionSquareLoadMore => '載入更多題目';
+
+  @override
+  String get predictionSquareNoMore => '沒有更多題目了';
+
+  @override
+  String get predictionSquareMoreFailed => '載入更多失敗，已載入的題目仍可查看，請重試。';
+
+  @override
+  String get predictionSquareParticipateInBrowser => '用瀏覽器參與';
+
+  @override
+  String get predictionSquareFindQuestionInBrowser =>
+      '開啟後請按題目標題尋找並參與，瀏覽器登入狀態獨立於應用程式。';
+
+  @override
+  String get qrRecognitionTitle => '識別 QR Code';
+
+  @override
+  String get qrRecognitionDescription =>
+      '拍照或選擇圖片，在本機識別 QR Code。結果僅顯示類型和網站網域，不會開啟連結或傳送 QR Code 內容。';
+
+  @override
+  String get qrRecognitionTakePhoto => '拍照識別';
+
+  @override
+  String get qrRecognitionChooseImage => '從圖片識別';
+
+  @override
+  String get qrRecognitionPickerFailed => '無法存取圖片或相機，請檢查權限後重試。';
+
+  @override
+  String get qrRecognitionInvalidImage => '無法讀取此圖片，請使用 PNG、JPEG 或 WebP 圖片。';
+
+  @override
+  String get qrRecognitionImageTooLarge => '圖片過大，請選擇小於 20 MB、2400 萬像素的圖片。';
+
+  @override
+  String get qrRecognitionNotFound => '沒有識別到 QR Code，請選擇清晰且包含完整 QR Code 的圖片。';
+
+  @override
+  String get qrRecognitionBiliLogin =>
+      '識別到嗶哩嗶哩帳號頁面 QR Code。登入授權請使用嗶哩嗶哩官方 App 掃碼並確認，ExPiliPlus 目前不支援授權其他裝置登入。';
+
+  @override
+  String qrRecognitionWebsite(String host) {
+    return '識別到網站 QR Code，網域為 $host。';
+  }
+
+  @override
+  String get qrRecognitionOther => '已識別 QR Code。為保護其中可能包含的資訊，不顯示完整內容。';
+
+  @override
+  String get predictionFormTitle => '預測詳情';
+
+  @override
+  String get predictionFormOpenDetail => '查看詳情與參與';
+
+  @override
+  String get predictionFormChooseOption => '選擇預測結果';
+
+  @override
+  String get predictionFormAmount => '投入硬幣';
+
+  @override
+  String get predictionFormCoins => '硬幣';
+
+  @override
+  String get predictionFormRules => '官方參與規則';
+
+  @override
+  String get predictionFormLoading => '正在核實官方題目與參與條件…';
+
+  @override
+  String get predictionFormUnavailable => '目前無法核實官方參與條件，暫時無法提交。';
+
+  @override
+  String get predictionFormInvalidAmount => '請輸入符合官方規則的硬幣數量';
+
+  @override
+  String get predictionFormReview => '核對並參與';
+
+  @override
+  String get predictionFormConfirmTitle => '確認參與預測';
+
+  @override
+  String get predictionFormConfirmNotice =>
+      '請核對題目、選項和硬幣數量。確認後將提交至官方網頁，結果以官方回應為準。';
+
+  @override
+  String get predictionFormUnknownResult => '尚未確認是否參與成功，請先查看官方網頁或參與紀錄，避免重複提交。';
+
+  @override
+  String get predictionFormContinueOfficial => '查看官方確認頁面';
+
+  @override
+  String predictionFormCoinAmount(int amount) {
+    return '$amount 硬幣';
+  }
+
+  @override
+  String predictionFormConfirmSpend(int amount) {
+    return '確認使用 $amount 硬幣';
+  }
+
+  @override
+  String predictionFormMinimum(int amount) {
+    return '官方最低投入 $amount 硬幣';
+  }
+
+  @override
+  String predictionFormMaximum(int amount) {
+    return '官方單次上限 $amount 硬幣';
+  }
+
+  @override
+  String predictionFormAvailableCoins(int amount) {
+    return '本次可投入的整數硬幣上限為 $amount';
+  }
+
+  @override
+  String get predictionFormSubmit => '提交預測';
+
+  @override
+  String predictionFormSubmitAmount(int amount) {
+    return '提交預測 · $amount 硬幣';
+  }
+
+  @override
+  String predictionFormBalance(String balance) {
+    return '硬幣餘額 $balance';
+  }
+
+  @override
+  String get desktopSettingsSearchHint => '搜尋設定…';
+
+  @override
+  String get desktopSettingsSearchResults => '搜尋結果';
+
+  @override
+  String get desktopSettingsEmptySearch => '沒有符合的設定';
+
+  @override
+  String get desktopSettingsCategories => '設定分類';
+
+  @override
+  String get desktopSettingsApplicationGroup => '應用程式設定';
+
+  @override
+  String get desktopSettingsContentGroup => '內容與播放';
+
+  @override
+  String get desktopSettingsManagementGroup => '擴充與管理';
+
+  @override
+  String get desktopSettingsAccountCategory => '帳號與隱私';
+
+  @override
+  String get desktopSettingsShortcutsCategory => '快速鍵';
+
+  @override
+  String get desktopSettingsHomeCategory => '首頁與推薦';
+
+  @override
+  String get desktopSettingsPlaybackCategory => '影片播放';
+
+  @override
+  String get desktopSettingsDownloadsCategory => '下載與儲存';
+
+  @override
+  String get desktopSettingsSyncCategory => '資料與同步';
+
+  @override
+  String get desktopSettingsStartup => '啟動與語言';
+
+  @override
+  String get desktopSettingsWindow => '視窗與導覽行為';
+
+  @override
+  String get desktopSettingsNetwork => '網路';
+
+  @override
+  String get desktopSettingsAccount => '帳號';
+
+  @override
+  String get desktopSettingsAccountIdentifiers => '帳號識別';
+
+  @override
+  String get desktopSettingsTheme => '主題';
+
+  @override
+  String get desktopSettingsTypography => '字型與縮放';
+
+  @override
+  String get desktopSettingsNavigation => '導覽與版面';
+
+  @override
+  String get desktopSettingsMotion => '動畫';
+
+  @override
+  String get desktopSettingsImages => '圖片與提示';
+
+  @override
+  String get desktopSettingsContentFilters => '內容過濾';
+
+  @override
+  String get desktopSettingsReading => '瀏覽與顯示';
+
+  @override
+  String get desktopSettingsPlaybackBehavior => '播放行為';
+
+  @override
+  String get desktopSettingsPlaybackQuality => '畫質與解碼';
+
+  @override
+  String get desktopSettingsPlayerLayout => '播放介面';
+
+  @override
+  String get desktopSettingsLive => '直播';
+
+  @override
+  String get desktopSettingsDesktopAdvancedPlayback => '播放器與串流選項';
+
+  @override
+  String get desktopSettingsDanmakuDisplay => '彈幕顯示';
+
+  @override
+  String get desktopSettingsRecords => '記錄與檢查';
+
+  @override
+  String get desktopSettingsTools => '工具與增強';
+
+  @override
+  String get desktopSettingsCommentEnhancement => '留言增強';
+
+  @override
+  String get desktopSettingsCache => '應用程式快取';
+
+  @override
+  String get desktopSettingsImportExport => '匯入與匯出';
+
+  @override
+  String get desktopSettingsIncognito => '無痕模式';
+
+  @override
+  String get desktopSettingsCommentHistory => '留言記錄';
+
+  @override
+  String get desktopSettingsOffline => '離線快取';
+
+  @override
+  String get desktopSettingsDanmakuOpacity => '彈幕透明度';
+
+  @override
+  String get desktopSettingsDanmakuSize => '視窗彈幕字級';
+
+  @override
+  String get desktopSettingsDanmakuArea => '彈幕顯示區域';
+
+  @override
+  String get desktopSettingsDanmakuDuration => '彈幕捲動時長';
+
+  @override
+  String get desktopSettingsAliasIncognito => '隱身|匿名|隱私瀏覽';
+
+  @override
+  String get desktopSettingsAliasTheme => '夜間|深色|淺色|配色';
+
+  @override
+  String get desktopSettingsAliasSidebar => '側邊欄|邊欄|工具列';
+
+  @override
+  String get desktopSettingsAliasMotion => '動效|轉場|減少動態效果';
+
+  @override
+  String get desktopSettingsAliasHistory => '播放記錄|暫停記錄|瀏覽記錄';
+
+  @override
+  String get desktopSettingsAliasDownloads => '下載|離線|快取位置';
+
+  @override
+  String get desktopSettingsAliasSync => '備份|還原|雲端同步';
+
+  @override
+  String get desktopSettingsAdvanced => '進階設定';
+
+  @override
+  String get desktopSettingsRestoreCategory => '還原此分類的預設設定';
+
+  @override
+  String get desktopSettingsRestoreCategoryConfirm => '將還原此分類中已修改的設定。';
+
+  @override
+  String get desktopSettingsRestoreItem => '還原預設值';
+
+  @override
+  String get desktopSettingsAccentColor => '強調色';
+
+  @override
+  String get desktopSettingsPreviewVideo => '影片標題';
+
+  @override
+  String get desktopSettingsPreviewCreator => '創作者';
+
+  @override
+  String get desktopSettingsHomeCardDensity => '推薦卡片密度';
+
+  @override
+  String get desktopSettingsSearchCardDensity => '搜尋卡片密度';
+
+  @override
+  String get desktopSettingsGridLayout => '格狀';
+
+  @override
+  String get desktopSettingsListLayout => '清單';
+
+  @override
+  String get desktopShortcutFocusSearch => '聚焦搜尋框';
+
+  @override
+  String get desktopShortcutBackToTop => '回到頂端';
+
+  @override
+  String get desktopShortcutHelp => '顯示快速鍵';
+
+  @override
+  String get desktopShortcutEscape => '返回或關閉浮層';
+
+  @override
+  String get desktopShortcutVolumeUp => '提高音量';
+
+  @override
+  String get desktopShortcutVolumeDown => '降低音量';
+
+  @override
+  String get desktopShortcutSeekBackward => '快退';
+
+  @override
+  String get desktopShortcutSeekForward => '快進';
+
+  @override
+  String get desktopShortcutSkipOrDanmaku => '略過片段或輸入彈幕';
+
+  @override
+  String get desktopShortcutPlayPause => '播放或暫停';
+
+  @override
+  String get desktopShortcutMute => '切換靜音';
+
+  @override
+  String get desktopShortcutFullscreenInWindow => '視窗內全螢幕';
+
+  @override
+  String get desktopShortcutWideMode => '切換寬螢幕';
+
+  @override
+  String get desktopShortcutDanmaku => '切換彈幕';
+
+  @override
+  String get desktopShortcutSubtitles => '切換字幕';
+
+  @override
+  String get desktopShortcutSlowDown => '降低倍速';
+
+  @override
+  String get desktopShortcutSpeedUp => '提高倍速';
+
+  @override
+  String get desktopShortcutPreviousEpisode => '上一集';
+
+  @override
+  String get desktopShortcutNextEpisode => '下一集';
+
+  @override
+  String get desktopShortcutNormalSpeed => '設為 1 倍速';
+
+  @override
+  String get desktopShortcutDoubleSpeed => '設為 2 倍速';
+
+  @override
+  String get desktopShortcutPreviousFrame => '逐格後退';
+
+  @override
+  String get desktopShortcutNextFrame => '逐格前進';
+
+  @override
+  String get desktopShortcutLockControls => '全螢幕時鎖定控制項';
+
+  @override
+  String get desktopShortcutLike => '按讚，長按三連';
+
+  @override
+  String get desktopShortcutTriple => '長按三連';
+
+  @override
+  String get desktopShortcutCoin => '投幣';
+
+  @override
+  String get desktopShortcutFavorite => '快速收藏';
+
+  @override
+  String get desktopShortcutFollow => '關注操作';
+
+  @override
+  String get desktopShortcutPressCombo => '按下新的組合鍵';
+
+  @override
+  String desktopShortcutAssigned(String name) {
+    return '已用於「$name」';
+  }
+
+  @override
+  String get desktopShortcutReserved => '這個組合鍵由系統或介面保留';
+
+  @override
+  String get desktopShortcutSaveFailed => '快速鍵儲存失敗，請重試';
+
+  @override
+  String get desktopShortcutRestoreTitle => '恢復預設快速鍵';
+
+  @override
+  String desktopShortcutRestoreConflict(String names) {
+    return '「$names」正在使用這個組合鍵。要一併恢復這些快速鍵嗎？';
+  }
+
+  @override
+  String get desktopShortcutPipAliases => '小窗|迷你播放器|PiP';
+
+  @override
+  String get desktopShortcutWideModeAliases => '劇場|影院|theater';
+
+  @override
+  String get desktopShortcutSearchAliases => '查找|查詢|find';
+
+  @override
+  String get desktopSettingsHoverPreview => '懸停影片預覽';
+
+  @override
+  String get desktopSettingsHoverPreviewDescription => '游標停留在影片封面上時顯示預覽畫面。';
+
+  @override
+  String get desktopSettingsCoverProgress => '封面觀看進度';
+
+  @override
+  String get desktopSettingsCoverProgressDescription =>
+      '在封面底部顯示觀看進度，並標記已看完的影片。';
+
+  @override
+  String get desktopSettingsDynamicsReading => '記住動態閱讀位置';
+
+  @override
+  String get desktopSettingsDynamicsReadingDescription => '依帳號和創作者記住上次讀到的動態。';
+
+  @override
+  String get desktopSettingsDynamicsUpdates => '新動態提示';
+
+  @override
+  String get desktopSettingsDynamicsUpdatesDescription => '瀏覽時有新動態，只在右上角顯示提示。';
+
+  @override
+  String get desktopSettingsFollowRailSection => '關注欄';
+
+  @override
+  String get desktopSettingsFollowRail => '顯示關注欄';
+
+  @override
+  String get desktopSettingsFollowRailDescription => '在動態左側顯示關注的創作者和直播。';
+
+  @override
+  String get desktopSettingsCollapseFollowRail => '摺疊關注欄';
+
+  @override
+  String get desktopSettingsCollapseFollowRailDescription => '只顯示頭像。窄視窗仍會自動摺疊。';
+
+  @override
+  String get desktopSettingsAllDynamics => '查看全部動態';
 }

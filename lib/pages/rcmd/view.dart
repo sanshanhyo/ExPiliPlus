@@ -1,15 +1,23 @@
+import 'dart:math' as math;
+
 import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
 import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
+import 'package:ex_piliplus/common/widgets/route_aware_mixin.dart';
 import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:ex_piliplus/common/widgets/video_card/video_card_v.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/pages/rcmd/controller.dart';
+import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_layout.dart';
+import 'package:ex_piliplus/pages/rcmd/widgets/desktop_video_card.dart';
+import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/grid.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:material_ui/material_ui.dart';
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
 import 'package:get/get.dart';
@@ -22,8 +30,95 @@ class RcmdPage extends StatefulWidget {
 }
 
 class _RcmdPageState extends State<RcmdPage>
-    with AutomaticKeepAliveClientMixin {
-  final controller = Get.put(RcmdController());
+    with AutomaticKeepAliveClientMixin, RouteAware {
+  final controller = Get.putOrFind(RcmdController.new);
+  final _showBackToTop = ValueNotifier(false);
+
+  static const _desktopTopPadding = 12.0;
+  GetPageRoute<dynamic>? _desktopRoute;
+  DesktopFeedGeometry? _geometry;
+  ({
+    List<dynamic> items,
+    Object? firstItem,
+    DesktopFeedGeometry geometry,
+    double offset,
+  })?
+  _coveredViewport;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!PlatformUtils.isDesktop) return;
+    final route = ModalRoute.of(context);
+    if (route is GetPageRoute<dynamic> && route != _desktopRoute) {
+      routeObserver.unsubscribe(this);
+      _desktopRoute = route;
+      routeObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void didPushNext() {
+    final scroll = controller.scrollController;
+    final geometry = _geometry;
+    final items = controller.loadingState.value.dataOrNull;
+    if (!scroll.hasClients ||
+        geometry == null ||
+        items == null ||
+        items.isEmpty) {
+      return;
+    }
+    final offset = scroll.offset;
+    final firstIndex = geometry.firstItemAt(offset - _desktopTopPadding);
+    _coveredViewport = (
+      items: items,
+      firstItem: items[firstIndex.clamp(0, items.length - 1)],
+      geometry: geometry,
+      offset: offset,
+    );
+  }
+
+  @override
+  void didPopNext() {
+    final saved = _coveredViewport;
+    _coveredViewport = null;
+    if (saved == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _desktopRoute?.isCurrent != true) return;
+      final scroll = controller.scrollController;
+      final items = controller.loadingState.value.dataOrNull;
+      final geometry = _geometry;
+      if (geometry == null ||
+          !scroll.hasClients ||
+          !scroll.position.hasContentDimensions ||
+          !identical(items, saved.items)) {
+        return;
+      }
+      final index = saved.items.indexOf(saved.firstItem);
+      final offset = index < 0 || saved.offset <= _desktopTopPadding
+          ? saved.offset
+          : _desktopTopPadding +
+                geometry.offsetForItem(
+                  index,
+                  previousGeometry: saved.geometry,
+                  previousOffset: saved.offset - _desktopTopPadding,
+                );
+      final restoreTo = offset.clamp(
+        scroll.position.minScrollExtent,
+        scroll.position.maxScrollExtent,
+      );
+      if ((scroll.offset - restoreTo).abs() > 0.5) {
+        scroll.jumpTo(restoreTo);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    _showBackToTop.dispose();
+    super.dispose();
+  }
 
   @override
   bool get wantKeepAlive => true;
@@ -31,6 +126,7 @@ class _RcmdPageState extends State<RcmdPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    if (PlatformUtils.isDesktop) return _buildDesktop(context);
     final colorScheme = ColorScheme.of(context);
     final child = Container(
       clipBehavior: .hardEdge,
@@ -72,6 +168,249 @@ class _RcmdPageState extends State<RcmdPage>
       );
     }
     return child;
+  }
+
+  Widget _buildDesktop(BuildContext context) {
+    return ValueListenableBuilder<double>(
+      valueListenable: DesktopFeedLayout.instance,
+      builder: (context, cardWidth, _) => LayoutBuilder(
+        builder: (context, constraints) {
+          const horizontalPadding = 20.0;
+          final geometry = DesktopFeedGeometry(
+            width: math.max(1, constraints.maxWidth - horizontalPadding * 2),
+            cardWidth: cardWidth,
+            textScaler: MediaQuery.textScalerOf(context),
+          );
+          _geometry = geometry;
+          final delegate = SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: geometry.columns,
+            mainAxisSpacing: DesktopFeedLayout.spacing,
+            crossAxisSpacing: DesktopFeedLayout.spacing,
+            mainAxisExtent: geometry.itemExtent,
+          );
+          final skeletonCount =
+              geometry.columns *
+              math
+                  .max(2, (constraints.maxHeight / geometry.itemExtent).ceil())
+                  .toInt();
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            controller.configureDesktopViewport(
+              columns: geometry.columns,
+              viewportHeight: constraints.maxHeight,
+              itemExtent: geometry.itemExtent + DesktopFeedLayout.spacing,
+            );
+          });
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: Obx(() {
+                  final state = controller.loadingState.value;
+                  return DesktopContentMotion(
+                    revision: state.dataOrNull ?? state.runtimeType,
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: _onDesktopScroll,
+                      child: refreshIndicator(
+                        key: controller.refreshKey,
+                        onRefresh: controller.onRefresh,
+                        child: CustomScrollView(
+                          controller: controller.scrollController,
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          scrollCacheExtent: ScrollCacheExtent.pixels(
+                            constraints.maxHeight,
+                          ),
+                          slivers: [
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(
+                                horizontalPadding,
+                                _desktopTopPadding,
+                                horizontalPadding,
+                                0,
+                              ),
+                              sliver: _buildDesktopBody(
+                                delegate,
+                                skeletonCount,
+                                state,
+                              ),
+                            ),
+                            Obx(() => _buildDesktopFooter(delegate)),
+                            const SliverToBoxAdapter(
+                              child: SizedBox(height: 32),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+              Positioned(
+                right: 24,
+                bottom: 24,
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: _showBackToTop,
+                  builder: (context, visible, child) {
+                    final duration = DesktopMotion.durationOf(
+                      context,
+                      visible ? DesktopMotion.enter : DesktopMotion.exit,
+                    );
+                    return IgnorePointer(
+                      ignoring: !visible,
+                      child: ExcludeFocus(
+                        excluding: !visible,
+                        child: AnimatedOpacity(
+                          opacity: visible ? 1 : 0,
+                          duration: duration,
+                          curve: DesktopMotion.curve,
+                          child: AnimatedScale(
+                            scale: visible ? 1 : .98,
+                            duration: duration,
+                            curve: DesktopMotion.curve,
+                            child: child,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  child: FloatingActionButton.small(
+                    heroTag: 'desktop-recommendation-top',
+                    tooltip:
+                        Localizations.localeOf(context).languageCode == 'zh'
+                        ? '返回顶部'
+                        : 'Back to top',
+                    onPressed: controller.animateToTop,
+                    child: const Icon(Icons.arrow_upward),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  bool _onDesktopScroll(ScrollNotification notification) {
+    if (notification.depth != 0) return false;
+    final metrics = notification.metrics;
+    _showBackToTop.value = metrics.pixels > metrics.viewportDimension * 0.6;
+    if ((notification is ScrollUpdateNotification ||
+            notification is ScrollEndNotification) &&
+        metrics.extentAfter <= metrics.viewportDimension) {
+      controller.ensureDesktopBuffer();
+    }
+    return false;
+  }
+
+  Widget _buildDesktopBody(
+    SliverGridDelegate delegate,
+    int skeletonCount,
+    LoadingState<List<dynamic>?> state,
+  ) {
+    return switch (state) {
+      Loading() => SliverGrid(
+        gridDelegate: delegate,
+        delegate: SliverSingleChildDelegate(
+          count: skeletonCount,
+          child: const VideoCardVSkeleton(),
+        ),
+      ),
+      Success(:final response) when response != null && response.isNotEmpty =>
+        SliverGrid.builder(
+          gridDelegate: delegate,
+          itemCount: response.length,
+          itemBuilder: (context, index) {
+            final item = response[index];
+            return DesktopVideoCard(
+              videoItem: item,
+              onRemove: () {
+                controller.loadingState
+                  ..value.data!.remove(item)
+                  ..refresh();
+              },
+            );
+          },
+        ),
+      _ => const SliverToBoxAdapter(child: SizedBox.shrink()),
+    };
+  }
+
+  Widget _buildDesktopFooter(SliverGridDelegate delegate) {
+    final state = controller.loadingState.value;
+    final hasContent = state.dataOrNull?.isNotEmpty == true;
+    final busy = controller.desktopLoading.value;
+    final error = controller.desktopError.value;
+    final paused = controller.desktopPausedOnEmpty.value;
+    final pausedOnLimit = controller.desktopPausedOnLimit.value;
+    if (state is Loading) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
+    if (busy && hasContent) {
+      return SliverPadding(
+        padding: const EdgeInsets.fromLTRB(
+          20,
+          DesktopFeedLayout.spacing,
+          20,
+          0,
+        ),
+        sliver: SliverGrid(
+          gridDelegate: delegate,
+          delegate: SliverSingleChildDelegate(
+            count: delegate is SliverGridDelegateWithFixedCrossAxisCount
+                ? delegate.crossAxisCount
+                : 1,
+            child: const VideoCardVSkeleton(),
+          ),
+        ),
+      );
+    }
+    if (error.isNotEmpty || !hasContent || paused || pausedOnLimit) {
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                error.isNotEmpty
+                    ? error
+                    : paused && hasContent
+                    ? context.l10n.commonNoMore
+                    : pausedOnLimit
+                    ? Localizations.localeOf(context).languageCode == 'zh'
+                          ? '继续加载更多推荐'
+                          : 'Continue loading recommendations'
+                    : state is Error
+                    ? state.errMsg ?? context.l10n.commonNoData
+                    : context.l10n.commonNoData,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: ColorScheme.of(context).onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.tonalIcon(
+                onPressed: busy ? null : controller.desktopRetry,
+                icon: busy
+                    ? const SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.refresh, size: 18),
+                label: Text(
+                  busy
+                      ? context.l10n.commonLoading
+                      : (paused || pausedOnLimit) && error.isEmpty
+                      ? context.l10n.commonContinue
+                      : context.l10n.commonTapToRetry,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return const SliverToBoxAdapter(child: SizedBox.shrink());
   }
 
   late final gridDelegate = SliverGridDelegateWithExtentAndRatio(

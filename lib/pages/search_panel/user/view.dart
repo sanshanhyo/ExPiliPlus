@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:ex_piliplus/common/skeleton/msg_feed_top.dart';
 import 'package:ex_piliplus/common/widgets/sliver/sliver_floating_header.dart';
 import 'package:ex_piliplus/models/search/result.dart';
@@ -9,7 +10,6 @@ import 'package:ex_piliplus/utils/grid.dart';
 import 'package:material_ui/material_ui.dart'
     hide SliverGridDelegateWithMaxCrossAxisExtent;
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:get/get.dart';
 
 class SearchUserPanel extends CommonSearchPanel {
   const SearchUserPanel({
@@ -36,13 +36,12 @@ class _SearchUserPanelState
   @override
   void initState() {
     super.initState();
-    controller = Get.put(
+    controller = registerController(
       SearchUserController(
         keyword: widget.keyword,
         searchType: widget.searchType,
         tag: widget.tag,
       ),
-      tag: widget.searchType.name + widget.tag,
     );
   }
 

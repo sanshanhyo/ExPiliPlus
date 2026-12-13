@@ -17,6 +17,7 @@ import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/pages/common/reply/reply_footer_mixin.dart';
 import 'package:ex_piliplus/pages/common/slide/common_slide_page.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_composer.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:ex_piliplus/pages/video/reply_reply/controller.dart';
 import 'package:ex_piliplus/utils/app_scheme.dart';
@@ -47,6 +48,10 @@ class VideoReplyReplyPanel extends CommonSlidePage {
     required this.replyType,
     this.isNested = false,
     this.upMid,
+    this.onDesktopBack,
+    this.onDesktopConversation,
+    this.onDesktopReplyPublished,
+    this.videoHeroTag,
   });
   final int? id;
   final int oid;
@@ -57,6 +62,10 @@ class VideoReplyReplyPanel extends CommonSlidePage {
   final int replyType;
   final bool isNested;
   final Int64? upMid;
+  final VoidCallback? onDesktopBack;
+  final ValueChanged<ReplyInfo>? onDesktopConversation;
+  final ValueChanged<ReplyInfo>? onDesktopReplyPublished;
+  final String? videoHeroTag;
 
   static Future<void>? toReply({
     required int oid,
@@ -114,6 +123,11 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
   ColorScheme get colorScheme => theme.colorScheme;
   late final bool isDialogue = widget.dialog != null;
   StreamSubscription<BoxEvent>? _visibilitySubscription;
+  bool get _desktop => widget.onDesktopBack != null;
+  late final _desktopComposerFocus = FocusNode();
+  ReplyInfo? _desktopReplyTarget;
+  ValueGetter<String>? get _videoTag =>
+      widget.videoHeroTag == null ? null : () => widget.videoHeroTag!;
 
   @override
   void didChangeDependencies() {
@@ -163,6 +177,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
   void dispose() {
     _visibilitySubscription?.cancel();
     Get.delete<VideoReplyReplyController>(tag: _tag);
+    if (_desktop) _desktopComposerFocus.dispose();
     super.dispose();
   }
 
@@ -195,14 +210,20 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                               : context.l10n.replyDetails,
                         ),
                         IconButton(
-                          tooltip: context.l10n.commonClose,
-                          icon: const Icon(Icons.close, size: 20),
-                          onPressed: Get.back,
+                          tooltip: _desktop
+                              ? context.l10n.commonBack
+                              : context.l10n.commonClose,
+                          icon: Icon(
+                            _desktop ? Icons.arrow_back : Icons.close,
+                            size: 20,
+                          ),
+                          onPressed: widget.onDesktopBack ?? Get.back,
                         ),
                       ],
                     ),
                   ),
                   Expanded(child: child()),
+                  if (_desktop) _buildDesktopComposer(),
                 ],
               )
             : child(),
@@ -211,6 +232,48 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
   }
 
   ReplyInfo? get firstFloor => widget.firstFloor ?? controller.firstFloor.value;
+
+  void _desktopReplyTo(ReplyInfo item) {
+    setState(() => _desktopReplyTarget = item);
+    _desktopComposerFocus.requestFocus();
+  }
+
+  Widget _buildDesktopComposer() => Obx(() {
+    final state = controller.loadingState.value;
+    final root = firstFloor;
+    final target = _desktopReplyTarget;
+    final control = controller.subjectControl;
+    return DesktopReplyComposer(
+      focusNode: _desktopComposerFocus,
+      enabled: state.isSuccess && control?.inputDisable != true,
+      replyTo: target == null
+          ? null
+          : '${context.l10n.commonReply} @${target.member.name}',
+      hint: control?.rootText.isNotEmpty == true ? control!.rootText : null,
+      onCancelReply: target == null
+          ? null
+          : () => setState(() => _desktopReplyTarget = null),
+      onOpenEditor: () {
+        final item = target ?? root ?? state.dataOrNull?.firstOrNull;
+        if (item == null) return;
+        final index = state.dataOrNull?.indexOf(item) ?? -1;
+        if (index != -1 || item.root == item.id) {
+          controller.onReply(item, index: index);
+        }
+      },
+      onSend: (message) => postDesktopReply(
+        context,
+        controller: controller,
+        message: message,
+        root: widget.rpid,
+        parent: target?.id.toInt() ?? widget.rpid,
+        onPublished: (reply) {
+          controller.addDesktopReply(reply, target: target);
+          if (reply != null) widget.onDesktopReplyPublished?.call(reply);
+        },
+      ),
+    );
+  });
 
   ScrollController get scrollController =>
       controller.nestedController ?? controller.scrollController;
@@ -256,9 +319,13 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
             onCommentPlusOne: controller.onCommentPlusOne,
             replyLevel: 2,
             needDivider: false,
-            onReply: (replyItem) => controller.onReply(replyItem, index: -1),
+            onReply: _desktop
+                ? _desktopReplyTo
+                : (replyItem) => controller.onReply(replyItem, index: -1),
             upMid: widget.upMid ?? controller.upMid,
             onCheckReply: controller.onCheckReply,
+            getTag: _videoTag,
+            desktopLightbox: _desktop,
           ),
         ),
         SliverToBoxAdapter(
@@ -400,7 +467,9 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                 needDivider: false,
                 depth: node.depth,
                 reason: node.reason,
-                onReply: (reply) => controller.onReplyByTreeNode(index, reply),
+                onReply: _desktop
+                    ? _desktopReplyTo
+                    : (reply) => controller.onReplyByTreeNode(index, reply),
                 onDelete: (reply, _) =>
                     controller.onRemoveByTreeNode(index, reply),
                 collapsed: node.collapsed,
@@ -410,6 +479,8 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                 onScrollLeft: node.depth > 0
                     ? () => controller.setIndexByTreeNode(index, node.parent)
                     : null,
+                getTag: _videoTag,
+                desktopLightbox: _desktop,
               );
               if (jumpIndex == index) {
                 return controller.colorAnimWrapper(colorScheme, child);
@@ -447,7 +518,9 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
       replyItem: replyItem,
       onCommentPlusOne: controller.onCommentPlusOne,
       replyLevel: isDialogue ? 3 : 2,
-      onReply: (replyItem) => controller.onReply(replyItem, index: index),
+      onReply: _desktop
+          ? _desktopReplyTo
+          : (replyItem) => controller.onReply(replyItem, index: index),
       onDelete: (item, subIndex) => controller.onRemove(index, item, subIndex),
       upMid: controller.upMid,
       dialogueCallback: isDialogue
@@ -455,6 +528,8 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
           : (replyItem) => _showDialogue(context, replyItem),
       getReplyChain: () => controller.getParentChain(index, firstFloor),
       onCheckReply: controller.onCheckReply,
+      getTag: _videoTag,
+      desktopLightbox: _desktop,
     );
   }
 
@@ -465,6 +540,10 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
   }
 
   void _showDialogue(BuildContext context, ReplyInfo replyItem) {
+    if (widget.onDesktopConversation case final open?) {
+      open(replyItem);
+      return;
+    }
     MiniScaffold.of(context).showBottomSheet(
       constraints: const BoxConstraints(),
       (context) => VideoReplyReplyPanel(

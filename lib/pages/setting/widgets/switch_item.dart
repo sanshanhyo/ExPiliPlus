@@ -1,11 +1,12 @@
+import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
 class SetSwitchItem extends StatefulWidget {
   final String title;
@@ -53,7 +54,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
   @override
   void didUpdateWidget(SetSwitchItem oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.setKey != widget.setKey) {
+    if (oldWidget.setKey != widget.setKey || PlatformUtils.isDesktop) {
       _setVal();
     }
   }
@@ -79,8 +80,8 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
     await GStorage.setting.put(widget.setKey, val);
 
     widget.onChanged?.call(val);
-    if (widget.needReboot) {
-      SmartDialog.showToast(context.l10n.settingsRestartRequired);
+    if (mounted && widget.needReboot) {
+      showSettingsRestartNotice(context);
     }
     if (mounted) {
       setState(() {});

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/view_sliver_safe_area.dart';
@@ -22,9 +23,23 @@ class _SubPageState extends State<SubPage> with GridMixin {
 
   @override
   Widget build(BuildContext context) {
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text(context.l10n.mineSubscriptions)),
+      appBar: AppBar(
+        title: Text(context.l10n.mineSubscriptions),
+        automaticallyImplyLeading: panel == null,
+        actions: panel == null
+            ? null
+            : [
+                IconButton(
+                  tooltip: context.l10n.commonRefresh,
+                  onPressed: _subController.onRefresh,
+                  icon: const Icon(Icons.refresh),
+                ),
+                panel.leading(context),
+              ],
+      ),
       body: refreshIndicator(
         onRefresh: _subController.onRefresh,
         child: CustomScrollView(
@@ -32,7 +47,7 @@ class _SubPageState extends State<SubPage> with GridMixin {
           slivers: [
             ViewSliverSafeArea(
               sliver: Obx(
-                () => _buildBody(_subController.loadingState.value),
+                () => _buildBody(_subController.loadingState.value, panel),
               ),
             ),
           ],
@@ -41,13 +56,21 @@ class _SubPageState extends State<SubPage> with GridMixin {
     );
   }
 
-  Widget _buildBody(LoadingState<List<SubItemModel>?> loadingState) {
+  Widget _buildBody(
+    LoadingState<List<SubItemModel>?> loadingState,
+    DesktopSidePanelScope? panel,
+  ) {
     return switch (loadingState) {
-      Loading() => gridSkeleton,
+      Loading() =>
+        panel == null
+            ? gridSkeleton
+            : gridSkeletonWith(DesktopSidePanelScope.listGridDelegate),
       Success(:final response) =>
         response != null && response.isNotEmpty
             ? SliverGrid.builder(
-                gridDelegate: gridDelegate,
+                gridDelegate: panel == null
+                    ? gridDelegate
+                    : DesktopSidePanelScope.listGridDelegate,
                 itemBuilder: (context, index) {
                   if (index == response.length - 1) {
                     _subController.onLoadMore();

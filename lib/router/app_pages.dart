@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/main.dart' show webViewEnvironment;
 import 'package:ex_piliplus/pages/article/view.dart';
 import 'package:ex_piliplus/pages/article_list/view.dart';
 import 'package:ex_piliplus/pages/audio/view.dart';
@@ -50,6 +51,7 @@ import 'package:ex_piliplus/pages/my_reply/view.dart';
 import 'package:ex_piliplus/pages/onboarding/view.dart';
 import 'package:ex_piliplus/pages/popular_precious/view.dart';
 import 'package:ex_piliplus/pages/popular_series/view.dart';
+import 'package:ex_piliplus/pages/prediction/view.dart';
 import 'package:ex_piliplus/pages/root/view.dart';
 import 'package:ex_piliplus/pages/search/view.dart';
 import 'package:ex_piliplus/pages/search_result/view.dart';
@@ -72,9 +74,13 @@ import 'package:ex_piliplus/pages/webview/view.dart';
 import 'package:ex_piliplus/pages/whisper/view.dart';
 import 'package:ex_piliplus/pages/whisper_detail/view.dart';
 import 'package:ex_piliplus/pages/download/download/view.dart';
-import 'package:ex_piliplus/pages/main/view.dart';
 
 import 'package:get/get.dart';
+import 'package:ex_piliplus/services/prediction_loader.dart';
+import 'package:ex_piliplus/services/coin_balance_refresh.dart';
+import 'package:ex_piliplus/services/prediction_participation_service.dart';
+import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:ex_piliplus/utils/prediction_square.dart';
 
 class Routes {
   static final List<GetPage<dynamic>> getPages = [
@@ -89,6 +95,69 @@ class Routes {
     GetPage(name: '/syncPlay', page: () => const SyncPlayPage()),
     //
     GetPage(name: '/webview', page: () => const WebviewPage()),
+    GetPage(
+      name: '/prediction',
+      page: () {
+        final requested = Uri.tryParse(
+          Get.parameters['url'] ?? PredictionSquare.url,
+        );
+        final source =
+            requested != null && PredictionSquare.isOfficialUrl(requested)
+            ? requested
+            : Uri.parse(PredictionSquare.url);
+        final loader = PredictionLoader(webViewEnvironment: webViewEnvironment);
+        final participation = PredictionParticipationService(
+          webViewEnvironment: webViewEnvironment,
+        );
+        return PredictionPage(
+          source: source,
+          load: loader.load,
+          loadMore: loader.loadMore,
+          disposeLoader: () {
+            loader.dispose();
+            participation.dispose();
+          },
+          loadForm: (item, count) =>
+              participation.loadForm(source, item, count),
+          submit: participation.submit,
+          refreshAccountBalance: () async {
+            await CoinBalanceRefresh.refresh();
+          },
+          disposeParticipation: participation.dispose,
+          continueOfficial: () async {
+            final headless = participation.takeWebview();
+            if (headless != null) {
+              await Get.to<void>(
+                () => WebviewPage(
+                  url: source.toString(),
+                  headlessWebView: headless,
+                ),
+              );
+            } else {
+              await Get.toNamed<void>(
+                '/webview',
+                parameters: PredictionSquare.webviewParameters(source),
+              );
+            }
+          },
+          openOfficial: (uri) => PageUtils.toDupNamed(
+            '/webview',
+            parameters: PredictionSquare.webviewParameters(uri),
+          ),
+          openQuestion: (uri, question, loadedCount) async {
+            await Get.toNamed<void>(
+              '/webview',
+              parameters: PredictionSquare.webviewParameters(
+                uri,
+                question,
+                loadedCount,
+              ),
+              preventDuplicates: false,
+            );
+          },
+        );
+      },
+    ),
     // 设置
     GetPage(name: '/setting', page: () => const SettingPage()),
     //

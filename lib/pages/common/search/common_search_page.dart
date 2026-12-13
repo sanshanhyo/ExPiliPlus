@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/view_sliver_safe_area.dart';
@@ -24,6 +25,7 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
         final enableMultiSelect = multiCtr.enableMultiSelect.value;
         return popScope(
           canPop: !enableMultiSelect,
+          useLocalRoute: DesktopSidePanelScope.maybeOf(context) != null,
           onPopInvokedWithResult: (didPop, result) {
             if (enableMultiSelect) {
               multiCtr.handleSelect();
@@ -52,7 +54,10 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
   }
 
   PreferredSizeWidget _buildBar(bool multiSelect) {
+    final panel = DesktopSidePanelScope.maybeOf(context);
     final AppBar bar = AppBar(
+      leading: panel?.leading(context),
+      titleSpacing: panel == null ? null : 0,
       actions: [
         IconButton(
           tooltip: context.l10n.commonSearch,
@@ -75,10 +80,16 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
           suffixIcon: IconButton(
             tooltip: context.l10n.commonClear,
             icon: const Icon(Icons.clear, size: 22),
-            onPressed: () => controller
-              ..loadingState.value = LoadingState.loading()
-              ..onClear()
-              ..focusNode.requestFocus(),
+            onPressed: () {
+              if (panel != null && controller.editController.text.isEmpty) {
+                panel.back();
+                return;
+              }
+              controller
+                ..loadingState.value = LoadingState.loading()
+                ..onClear()
+                ..focusNode.requestFocus();
+            },
           ),
         ),
         onSubmitted: (value) => controller.onRefresh(),

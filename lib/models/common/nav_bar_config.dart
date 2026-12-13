@@ -35,6 +35,34 @@ enum NavigationBarType implements EnumWithLabel {
 
   const NavigationBarType(this.label, this.icon, this.selectIcon, this.page);
 
+  static final List<NavigationBarType> desktopValues = List.unmodifiable(
+    values.where((type) => type != mine),
+  );
+
+  static List<NavigationBarType> resolveOrder(
+    Iterable<Object?>? savedOrder, {
+    required bool desktop,
+  }) {
+    final available = desktop ? desktopValues : values;
+    if (savedOrder == null || savedOrder.isEmpty) return available;
+
+    final enabled = <NavigationBarType>{};
+    for (final index in savedOrder.whereType<int>()) {
+      if (index < 0 || index >= values.length) continue;
+      final type = values[index];
+      if (available.contains(type)) enabled.add(type);
+    }
+    return enabled.isEmpty ? const [home] : enabled.toList(growable: false);
+  }
+
+  static int resolveStartIndex(
+    List<NavigationBarType> enabled,
+    int savedStartPage,
+  ) {
+    final index = enabled.indexWhere((type) => type.index == savedStartPage);
+    return index < 0 ? 0 : index;
+  }
+
   String localizedLabel(AppLocalizations l10n) => switch (this) {
     .home => l10n.navigationHome,
     .dynamics => l10n.navigationFeed,

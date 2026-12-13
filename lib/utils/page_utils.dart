@@ -2,6 +2,7 @@ import 'package:ex_piliplus/common/widgets/scaffold/mini_scaffold.dart';
 
 import 'dart:math';
 
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/fractionally_sized_box.dart';
 import 'package:ex_piliplus/common/widgets/image_viewer/gallery_viewer.dart';
 import 'package:ex_piliplus/common/widgets/image_viewer/hero_dialog_route.dart';
@@ -53,6 +54,7 @@ abstract final class PageUtils {
     int? quality,
     ValueChanged<int>? onPageChanged,
     String tag = '',
+    bool scrollWheelZoom = false,
   }) {
     return Get.key.currentState!.push<void>(
       HeroDialogRoute(
@@ -62,6 +64,7 @@ abstract final class PageUtils {
           quality: quality ?? GlobalData().imgQuality,
           onPageChanged: onPageChanged,
           tag: tag,
+          scrollWheelZoom: scrollWheelZoom,
         ),
       ),
     );
@@ -522,9 +525,23 @@ abstract final class PageUtils {
             ),
           );
         },
-        transitionDuration: const Duration(milliseconds: 350),
+        transitionDuration: PlatformUtils.isDesktop
+            ? DesktopMotion.enter
+            : const Duration(milliseconds: 350),
         transitionBuilder: (context, animation, secondaryAnimation, child) {
-          final begin = MediaQuery.isPortraitOf(context)
+          final portrait = MediaQuery.isPortraitOf(context);
+          if (PlatformUtils.isDesktop) {
+            return DesktopMotion.transition(
+              context,
+              animation,
+              child,
+              alignment: portrait
+                  ? Alignment.bottomCenter
+                  : Alignment.centerRight,
+              offset: portrait ? const Offset(0, 12) : const Offset(14, 0),
+            );
+          }
+          final begin = portrait
               ? const Offset(0.0, 1.0)
               : const Offset(1.0, 0.0);
           return SlideTransition(

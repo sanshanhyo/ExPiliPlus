@@ -14,10 +14,16 @@ import 'package:get/get.dart';
 
 class FollowChildController
     extends CommonListController<FollowData, FollowItemModel> {
-  FollowChildController(this.controller, this.mid, this.tagid);
+  FollowChildController(
+    this.controller,
+    this.mid,
+    this.tagid, {
+    this.useParentSort = false,
+  });
   final FollowController? controller;
   final int? tagid;
   final int mid;
+  final bool useParentSort;
   int? total;
 
   late final loadSameFollow = controller?.isOwner == false;
@@ -72,14 +78,22 @@ class FollowChildController
 
   @override
   Future<LoadingState<FollowData>> customGetData() {
+    final sort = useParentSort
+        ? controller?.orderType.value ?? orderType.value
+        : orderType.value;
     if (tagid != null) {
-      return MemberHttp.followUpGroup(mid: mid, tagid: tagid, pn: page);
+      return MemberHttp.followUpGroup(
+        mid: mid,
+        tagid: tagid,
+        pn: page,
+        orderType: useParentSort ? sort.type : '',
+      );
     }
 
     return FollowHttp.followings(
       vmid: mid,
       pn: page,
-      orderType: orderType.value.type,
+      orderType: sort.type,
     );
   }
 

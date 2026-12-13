@@ -15,6 +15,7 @@ Widget forwardPanel(
   required DynamicItemModel orig,
   required bool isSave,
   required bool isDetail,
+  bool desktopFeed = false,
 }) {
   final moduleDynamic = orig.modules.moduleDynamic;
   final major = moduleDynamic?.major;
@@ -33,6 +34,7 @@ Widget forwardPanel(
           theme: theme,
           moduleAuthor: orig.modules.moduleAuthor!,
           isSave: isSave,
+          compact: desktopFeed,
         ),
         const SizedBox(height: 5),
         ...dynContent(
@@ -42,6 +44,7 @@ Widget forwardPanel(
           isDetail: isDetail,
           item: orig,
           floor: floor + 1,
+          desktopFeed: desktopFeed,
         ),
       ],
     );
@@ -106,19 +109,23 @@ Widget _forwardAuthor({
   required ThemeData theme,
   required ModuleAuthorModel moduleAuthor,
   required bool isSave,
+  bool compact = false,
 }) {
   final isNormalAuth = moduleAuthor.type == 'AUTHOR_TYPE_NORMAL';
+  final name = GestureDetector(
+    onTap: isNormalAuth
+        ? () => Get.toNamed('/member?mid=${moduleAuthor.mid}')
+        : null,
+    child: Text(
+      '${isNormalAuth ? '@' : ''}${moduleAuthor.name}',
+      maxLines: compact ? 1 : null,
+      overflow: compact ? TextOverflow.ellipsis : null,
+      style: TextStyle(color: theme.colorScheme.primary),
+    ),
+  );
   return Row(
     children: [
-      GestureDetector(
-        onTap: isNormalAuth
-            ? () => Get.toNamed('/member?mid=${moduleAuthor.mid}')
-            : null,
-        child: Text(
-          '${isNormalAuth ? '@' : ''}${moduleAuthor.name}',
-          style: TextStyle(color: theme.colorScheme.primary),
-        ),
-      ),
+      if (compact) Flexible(child: name) else name,
       const SizedBox(width: 6),
       Text(
         isSave

@@ -21,7 +21,7 @@ import 'package:ex_piliplus/utils/storage_pref.dart';
 
 import 'dart:async';
 
-import 'package:flutter/widgets.dart' show Text, ValueChanged;
+import 'package:flutter/widgets.dart' show Text, ValueChanged, Widget;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
@@ -81,6 +81,11 @@ mixin BaseFavController
 class FavDetailController
     extends MultiSelectController<FavDetailData, FavDetailItemModel>
     with BaseFavController, PageOrderMixin {
+  FavDetailController({this.initialMediaId, this.initialHeroTag});
+
+  final int? initialMediaId;
+  final String? initialHeroTag;
+
   @override
   late int mediaId;
   late String heroTag;
@@ -114,8 +119,8 @@ class FavDetailController
   void onInit() {
     super.onInit();
 
-    mediaId = int.parse(Get.parameters['mediaId']!);
-    heroTag = Get.parameters['heroTag']!;
+    mediaId = initialMediaId ?? int.parse(Get.parameters['mediaId']!);
+    heroTag = initialHeroTag ?? Get.parameters['heroTag']!;
 
     queryData();
   }
@@ -222,14 +227,19 @@ class FavDetailController
     }
   }
 
-  void onSort() {
+  void onSort({ValueChanged<Widget>? openPage}) {
     if (loadingState.value case Success(:final response)) {
       if (response != null && response.isNotEmpty) {
         if (folderInfo.value.mediaCount > 1000) {
           SmartDialog.showToast(Get.context!.l10n.favoriteTooManyToSort);
           return;
         }
-        Get.to(FavSortPage(favDetailController: this));
+        final page = FavSortPage(favDetailController: this);
+        if (openPage == null) {
+          Get.to(page);
+        } else {
+          openPage(page);
+        }
       }
     }
   }

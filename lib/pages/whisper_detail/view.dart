@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io' show File;
 
 import 'package:ex_piliplus/common/assets.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/report.dart';
 import 'package:ex_piliplus/common/widgets/flutter/chat_list_view.dart';
 import 'package:ex_piliplus/common/widgets/flutter/text_field/text_field.dart';
@@ -38,7 +39,36 @@ class WhisperDetailPage extends CommonRichTextPubPage {
   const WhisperDetailPage({
     super.key,
     super.autofocus = false,
+    this.arguments,
   });
+
+  final Map<String, Object?>? arguments;
+
+  static void open(
+    BuildContext context, {
+    required int talkerId,
+    required String name,
+    required String face,
+    int? mid,
+    bool isLive = false,
+  }) {
+    final arguments = <String, Object?>{
+      'talkerId': talkerId,
+      'name': name,
+      'face': face,
+      'mid': ?mid,
+      'isLive': isLive,
+    };
+    final panel = DesktopSidePanelScope.maybeOf(context);
+    if (panel != null) {
+      panel.push<void>(
+        (_) => WhisperDetailPage(arguments: arguments),
+        name: '/whisperPanel/conversation/$talkerId',
+      );
+    } else {
+      Get.toNamed('/whisperDetail', arguments: arguments);
+    }
+  }
 
   @override
   State<WhisperDetailPage> createState() => _WhisperDetailPageState();
@@ -46,9 +76,11 @@ class WhisperDetailPage extends CommonRichTextPubPage {
 
 class _WhisperDetailPageState
     extends CommonRichTextPubPageState<WhisperDetailPage> {
-  final _whisperDetailController = Get.put(
-    WhisperDetailController(),
-    tag: Utils.makeHeroTag(Get.parameters['talkerId']),
+  late final _whisperDetailController = Get.put(
+    WhisperDetailController(arguments: widget.arguments),
+    tag: Utils.makeHeroTag(
+      widget.arguments?['talkerId'] ?? Get.parameters['talkerId'],
+    ),
   );
 
   @override
@@ -63,6 +95,7 @@ class _WhisperDetailPageState
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
+        leading: DesktopSidePanelScope.maybeOf(context)?.leading(context),
         title: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () {
@@ -195,6 +228,7 @@ class _WhisperDetailPageState
   void _showMenu(Offset offset, int index, Msg item, bool isOwner) {
     showMenu(
       context: context,
+      useRootNavigator: DesktopSidePanelScope.maybeOf(context) != null,
       position: PageUtils.menuPosition(offset),
       items: [
         if (isOwner)

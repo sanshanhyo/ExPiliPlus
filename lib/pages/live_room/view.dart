@@ -32,6 +32,7 @@ import 'package:ex_piliplus/pages/live_room/superchat/superchat_panel.dart';
 import 'package:ex_piliplus/pages/live_room/widgets/bottom_control.dart';
 import 'package:ex_piliplus/pages/live_room/widgets/chat_panel.dart';
 import 'package:ex_piliplus/pages/live_room/widgets/header_control.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_mini_player_session.dart';
 import 'package:ex_piliplus/pages/video/widgets/player_focus.dart';
 import 'package:ex_piliplus/pages/webview/view.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
@@ -159,6 +160,11 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   }
 
   Future<void> _onPopNext() async {
+    final mini = DesktopMiniPlayerCoordinator.instance;
+    if (mini.owns(plPlayerController)) {
+      if (mini.visibleSession == null) return;
+      mini.close();
+    }
     if (!plPlayerController.isLive) {
       plPlayerController.isLive = true;
       liveController.isLoaded.refresh();
@@ -214,7 +220,9 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     if (Platform.isAndroid && !plPlayerController.setSystemBrightness) {
       ScreenBrightnessPlatform.instance.resetApplicationScreenBrightness();
     }
-    PlPlayerController.setPlayCallBack(null);
+    if (PlPlayerController.playOwner == _playOwner) {
+      PlPlayerController.setPlayCallBack(null);
+    }
     plPlayerController
       ..removeStatusLister(playerListener)
       ..dispose();

@@ -1,5 +1,6 @@
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -47,6 +48,7 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
 
     void onLongPress() => enableMultiSelect
         ? null
@@ -121,13 +123,16 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
             controller.onSelect(seasonInfo);
             return;
           }
-          Get.to(
-            DownloadDetailPage(
-              pageId: pageInfo.pageId,
-              title: pageInfo.title,
-              progress: progress,
-            ),
+          final page = DownloadDetailPage(
+            pageId: pageInfo.pageId,
+            title: pageInfo.title,
+            progress: progress,
           );
+          if (panel == null) {
+            Get.to(page);
+          } else {
+            panel.push<void>((_) => page);
+          }
         },
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
@@ -187,21 +192,7 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Row(
-                      crossAxisAlignment: .end,
-                      mainAxisAlignment: .spaceBetween,
-                      children: [
-                        Text(
-                          '${pageInfo.entries.fold(0, (p, n) => p + n.totalBytes).formatSize}  ${pageInfo.entries.first.ownerName ?? ""}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            height: 1.6,
-                            color: colorScheme.outline,
-                          ),
-                        ),
-                        pageInfo.entries.first.moreBtn(colorScheme),
-                      ],
-                    ),
+                    _details(colorScheme, compact: panel != null),
                   ],
                 ),
               ),
@@ -209,6 +200,28 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _details(ColorScheme colors, {required bool compact}) {
+    final entry = pageInfo.entries.first;
+    final size = pageInfo.entries.fold(
+      0,
+      (sum, entry) => sum + entry.totalBytes,
+    );
+    final detail = Text(
+      '${size.formatSize}  ${entry.ownerName ?? ""}',
+      maxLines: compact ? 1 : null,
+      overflow: compact ? TextOverflow.ellipsis : null,
+      style: TextStyle(fontSize: 12, height: 1.6, color: colors.outline),
+    );
+    return Row(
+      crossAxisAlignment: .end,
+      mainAxisAlignment: .spaceBetween,
+      children: [
+        if (compact) Flexible(child: detail) else detail,
+        entry.moreBtn(colors),
+      ],
     );
   }
 }

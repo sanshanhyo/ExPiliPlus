@@ -255,6 +255,7 @@ abstract final class MemberHttp {
   static Future<LoadingState<SpaceData>> space({
     int? mid,
     dynamic fromViewAid,
+    CancelToken? cancelToken,
   }) async {
     final params = {
       'build': 8430300,
@@ -271,6 +272,7 @@ abstract final class MemberHttp {
     final res = await Request().get(
       Api.space,
       queryParameters: params,
+      cancelToken: cancelToken,
       options: Options(
         headers: {
           'bili-http-engine': 'cronet',

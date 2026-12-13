@@ -29,6 +29,7 @@ import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
 import 'package:ex_piliplus/main.dart' show tmpPadding;
 import 'package:ex_piliplus/models/common/image_preview_type.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/fullscreen.dart';
+import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
 import 'package:ex_piliplus/utils/device_utils.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -68,6 +69,7 @@ class GalleryViewer extends StatefulWidget {
     this.initIndex = 0,
     this.onPageChanged,
     this.tag = '',
+    this.scrollWheelZoom = false,
   });
 
   final double minScale;
@@ -77,6 +79,7 @@ class GalleryViewer extends StatefulWidget {
   final int initIndex;
   final ValueChanged<int>? onPageChanged;
   final String tag;
+  final bool scrollWheelZoom;
 
   @override
   State<GalleryViewer> createState() => _GalleryViewerState();
@@ -323,7 +326,7 @@ class _GalleryViewerState extends State<GalleryViewer>
 
   @override
   Widget build(BuildContext context) {
-    return Listener(
+    final child = Listener(
       behavior: .opaque,
       onPointerDown: _onPointerDown,
       child: Stack(
@@ -356,6 +359,21 @@ class _GalleryViewerState extends State<GalleryViewer>
           _buildIndicator,
         ],
       ),
+    );
+    if (!_desktopControls) return child;
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (_, event) {
+        if (DesktopShortcut.left.matches(event, useDefault: true)) {
+          _onChangePage?.call(-1);
+        } else if (DesktopShortcut.right.matches(event, useDefault: true)) {
+          _onChangePage?.call(1);
+        } else {
+          return KeyEventResult.ignored;
+        }
+        return KeyEventResult.handled;
+      },
+      child: child,
     );
   }
 
@@ -422,6 +440,12 @@ class _GalleryViewerState extends State<GalleryViewer>
           }
         };
 
+  bool get _desktopControls =>
+      PlatformUtils.isDesktop && widget.scrollWheelZoom;
+
+  ValueChanged<int>? get _onWheelPageChange =>
+      _desktopControls ? null : _onChangePage;
+
   Widget _itemBuilder(BuildContext context, int index) {
     final item = widget.sources[index];
     final Widget child;
@@ -439,7 +463,7 @@ class _GalleryViewerState extends State<GalleryViewer>
           onDragEnd: _onDragEnd,
           doubleTapGestureRecognizer: _doubleTapGestureRecognizer,
           horizontalDragGestureRecognizer: _horizontalDragGestureRecognizer,
-          onChangePage: _onChangePage,
+          onChangePage: _onWheelPageChange,
         );
       case SourceType.networkImage:
         final isLongPic = item.isLongPic;
@@ -451,7 +475,7 @@ class _GalleryViewerState extends State<GalleryViewer>
           containerSize: _containerSize,
           doubleTapGestureRecognizer: _doubleTapGestureRecognizer,
           horizontalDragGestureRecognizer: _horizontalDragGestureRecognizer,
-          onChangePage: _onChangePage,
+          onChangePage: _onWheelPageChange,
           frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
             if (wasSynchronouslyLoaded) {
               return child;
@@ -477,7 +501,7 @@ class _GalleryViewerState extends State<GalleryViewer>
                   doubleTapGestureRecognizer: _doubleTapGestureRecognizer,
                   horizontalDragGestureRecognizer:
                       _horizontalDragGestureRecognizer,
-                  onChangePage: _onChangePage,
+                  onChangePage: _onWheelPageChange,
                 );
                 // final isLongPic = item.isLongPic;
                 // return CachedNetworkImage(
@@ -515,7 +539,7 @@ class _GalleryViewerState extends State<GalleryViewer>
                   doubleTapGestureRecognizer: _doubleTapGestureRecognizer,
                   horizontalDragGestureRecognizer:
                       _horizontalDragGestureRecognizer,
-                  onChangePage: _onChangePage,
+                  onChangePage: _onWheelPageChange,
                   child: FittedBox(
                     child: SimpleVideo(
                       controller: _videoController!,

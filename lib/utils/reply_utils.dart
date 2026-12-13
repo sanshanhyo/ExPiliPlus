@@ -6,6 +6,7 @@ import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/reply.dart';
 import 'package:ex_piliplus/models/common/reply/reply_sort_type.dart';
+import 'package:ex_piliplus/pages/common/reply/desktop_reply_check_notice.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/android/android_helper.dart';
@@ -13,6 +14,7 @@ import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/id_utils.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/theme_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -21,6 +23,23 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 abstract final class ReplyUtils {
+  static final _desktopNotice = DesktopReplyCheckNotice();
+
+  static void _showDesktopResult(String message, {VoidCallback? onAppeal}) {
+    final overlay = Get.key.currentState?.overlay;
+    if (overlay == null) return;
+    final l10n = overlay.context.l10n;
+    _desktopNotice.show(
+      overlay,
+      title: l10n.replyCheckResult,
+      message: message,
+      closeLabel: l10n.commonClose,
+      appeal: onAppeal == null
+          ? null
+          : (label: l10n.replyAppeal, open: onAppeal),
+    );
+  }
+
   static void onCheckReply({
     required ReplyInfo replyInfo,
     required bool biliSendCommAntifraud,
@@ -47,7 +66,11 @@ abstract final class ReplyUtils {
         sourceId: sourceId,
       );
     } catch (e) {
-      SmartDialog.showToast(e.toString());
+      if (PlatformUtils.isDesktop) {
+        _showDesktopResult(e.toString());
+      } else {
+        SmartDialog.showToast(e.toString());
+      }
     }
   }
 
@@ -101,28 +124,37 @@ abstract final class ReplyUtils {
     }
     void showReplyCheckResult(String message, {bool isBan = false}) {
       final theme = ThemeUtils.theme;
+      void openAppeal() {
+        String? uri;
+        switch (type) {
+          case 1:
+            uri = IdUtils.av2bv(oid);
+          case 17:
+            uri = 'https://www.bilibili.com/opus/$oid';
+        }
+        if (uri != null) {
+          Utils.copyText(uri);
+        }
+        Get.toNamed(
+          '/webview',
+          parameters: {
+            'url':
+                'https://www.bilibili.com/h5/comment/appeal?${ThemeUtils.themeUrl(theme.isDark)}',
+          },
+        );
+      }
+
+      if (PlatformUtils.isDesktop) {
+        _showDesktopResult(message, onAppeal: isBan ? openAppeal : null);
+        return;
+      }
+
       final actions = [
         if (isBan)
           TextButton(
             onPressed: () {
               Get.back();
-              String? uri;
-              switch (type) {
-                case 1:
-                  uri = IdUtils.av2bv(oid);
-                case 17:
-                  uri = 'https://www.bilibili.com/opus/$oid';
-              }
-              if (uri != null) {
-                Utils.copyText(uri);
-              }
-              Get.toNamed(
-                '/webview',
-                parameters: {
-                  'url':
-                      'https://www.bilibili.com/h5/comment/appeal?${ThemeUtils.themeUrl(theme.isDark)}',
-                },
-              );
+              openAppeal();
             },
             child: Text(l10n.replyAppeal),
           ),
@@ -159,7 +191,12 @@ abstract final class ReplyUtils {
       );
 
       if (res case Error(:final errMsg)) {
-        SmartDialog.showToast(l10n.replyMainListError(errMsg ?? ''));
+        final message = l10n.replyMainListError(errMsg ?? '');
+        if (PlatformUtils.isDesktop) {
+          _showDesktopResult(message);
+        } else {
+          SmartDialog.showToast(message);
+        }
         return;
       } else if (res case Success(:final response)) {
         final index =

@@ -57,8 +57,9 @@ Widget buildSeekPreviewWidget(
   PlPlayerController plPlayerController,
   double maxWidth,
   double maxHeight,
-  ValueGetter<bool> isMounted,
-) {
+  ValueGetter<bool> isMounted, {
+  ValueGetter<double>? hoverBottom,
+}) {
   return Obx(
     () {
       if (!plPlayerController.showPreview.value) {
@@ -77,13 +78,13 @@ Widget buildSeekPreviewWidget(
             ? 4
             : 3;
         double height = 27 * scale;
-        final compatHeight = maxHeight - 140;
+        final bottom = hoverBottom?.call() ?? 80;
+        final compatHeight = maxHeight - math.max(140, bottom + 25);
         if (compatHeight > 50) {
           height = math.min(height, compatHeight);
         }
 
         final int imgXLen = data.imgXLen;
-        final int imgYLen = data.imgYLen;
         final int totalPerImage = data.totalPerImage;
         double imgXSize = data.imgXSize;
         double imgYSize = data.imgYSize;
@@ -97,7 +98,7 @@ Widget buildSeekPreviewWidget(
             );
             int align = index % totalPerImage;
             int x = align % imgXLen;
-            int y = align ~/ imgYLen;
+            int y = align ~/ imgXLen;
             final url = data.image[pageIndex];
 
             final dx = plPlayerController.hoverDx;
@@ -108,6 +109,13 @@ Widget buildSeekPreviewWidget(
                   )
                 : null;
 
+            final maxPreviewWidth = math.max(1.0, maxWidth - 2 * _kBarMargin);
+            final aspect = imgXSize > 0 && imgYSize > 0
+                ? imgXSize / imgYSize
+                : 16 / 9;
+            final previewHeight = hovering
+                ? math.max(1.0, math.min(height, maxPreviewWidth / aspect))
+                : height;
             final child = ClipRRect(
               borderRadius: Style.mdRadius,
               child: VideoShotImage(
@@ -116,7 +124,7 @@ Widget buildSeekPreviewWidget(
                 y: y,
                 imgXSize: imgXSize,
                 imgYSize: imgYSize,
-                height: height,
+                height: previewHeight,
                 imageCache: plPlayerController.previewCache,
                 onSetSize: (xSize, ySize) => data
                   ..imgXSize = imgXSize = xSize
@@ -127,17 +135,18 @@ Widget buildSeekPreviewWidget(
             );
 
             if (hovering) {
-              final width = height * imgXSize / imgYSize;
+              final width = previewHeight * aspect;
+              final leftMin = math.min(_kBarMargin, maxWidth / 2);
               final left = clampDouble(
                 dx - width / 2 + _kBarMargin,
-                _kBarMargin,
-                maxWidth - width - _kBarMargin,
+                leftMin,
+                math.max(leftMin, maxWidth - width - _kBarMargin),
               );
 
               return Positioned(
                 left: left,
-                bottom: 80,
-                child: child,
+                bottom: bottom,
+                child: IgnorePointer(child: child),
               );
             }
             return Center(child: child);

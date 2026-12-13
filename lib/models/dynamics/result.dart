@@ -57,8 +57,7 @@ class DynamicsDataModel {
     List? list = json['items'] as List?;
     if (list != null && list.isNotEmpty) {
       items = <DynamicItemModel>[];
-      late final filterBan =
-          type != DynamicsTabType.up && bannedMids?.isNotEmpty == true;
+      final bannedAuthors = type == DynamicsTabType.up ? null : bannedMids;
       for (final e in list) {
         DynamicItemModel item = DynamicItemModel.fromJson(e);
         if (antiGoodsDyn &&
@@ -78,7 +77,7 @@ class DynamicsDataModel {
             continue;
           }
         }
-        if (filterBan && bannedMids!.contains(item.modules.moduleAuthor?.mid)) {
+        if (item.isByBlockedAuthor(bannedAuthors)) {
           continue;
         }
         items!.add(item);
@@ -108,6 +107,9 @@ class DynamicItemModel {
 
   // opus
   Fallback? fallback;
+
+  bool isByBlockedAuthor(Set<int>? mids) =>
+      mids?.contains(modules.moduleAuthor?.mid) == true;
 
   DynamicItemModel.fromJson(Map<String, dynamic> json) {
     if (json['basic'] != null) basic = Basic.fromJson(json['basic']);

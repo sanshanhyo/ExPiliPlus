@@ -13,6 +13,7 @@ import 'package:ex_piliplus/http/user.dart';
 import 'package:ex_piliplus/http/video.dart';
 import 'package:ex_piliplus/models/dynamics/result.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
+import 'package:ex_piliplus/pages/dynamics/widgets/desktop_author_hover_card.dart';
 import 'package:ex_piliplus/pages/save_panel/view.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/bili_utils.dart';
@@ -25,9 +26,11 @@ import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/feed_back.dart';
 import 'package:ex_piliplus/utils/image_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/request_utils.dart';
 import 'package:ex_piliplus/utils/share_utils.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:ex_piliplus/utils/utils.dart';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -38,6 +41,7 @@ import 'package:get/get.dart';
 class AuthorPanel extends StatelessWidget {
   final DynamicItemModel item;
   final bool isSave;
+  final bool compact;
   final bool isDetail;
   final ValueChanged<Object>? onRemove;
   final void Function(bool isTop, Object dynId)? onSetTop;
@@ -51,6 +55,7 @@ class AuthorPanel extends StatelessWidget {
     super.key,
     required this.item,
     this.isDetail = false,
+    this.compact = false,
     this.onRemove,
     this.isSave = false,
     this.onSetTop,
@@ -75,13 +80,15 @@ class AuthorPanel extends StatelessWidget {
     Widget? pubTs;
     if (pubTime != null) {
       pubTs = Text(
-        '$pubTime${moduleAuthor.pubAction != null ? ' ${context.l10n.localizedDynamicAction(moduleAuthor.pubAction!)}' : ''}',
+        '$pubTime${!compact && moduleAuthor.pubAction != null ? ' ${context.l10n.localizedDynamicAction(moduleAuthor.pubAction!)}' : ''}',
+        maxLines: compact ? 1 : null,
+        overflow: compact ? TextOverflow.ellipsis : null,
         style: TextStyle(
           color: theme.colorScheme.outline,
           fontSize: theme.textTheme.labelSmall!.fontSize,
         ),
       );
-      if (moduleAuthor.badgeText case final badgeText?) {
+      if (moduleAuthor.badgeText case final badgeText? when !compact) {
         pubTs = Row(
           mainAxisSize: .min,
           spacing: 5,
@@ -98,12 +105,27 @@ class AuthorPanel extends StatelessWidget {
         );
       }
     }
+    Widget avatar = PendantAvatar(
+      size: compact ? 32 : 40,
+      moduleAuthor.face,
+      pendantImage: compact ? null : moduleAuthor.pendant?.image,
+    );
+    final authorMid = moduleAuthor.mid;
+    if (compact &&
+        !isSave &&
+        moduleAuthor.type == 'AUTHOR_TYPE_NORMAL' &&
+        authorMid != null &&
+        authorMid > 0) {
+      avatar = DesktopAuthorHoverCard(
+        key: ValueKey((Accounts.main.mid, authorMid)),
+        mid: authorMid,
+        name: moduleAuthor.name ?? '$authorMid',
+        face: moduleAuthor.face,
+        child: avatar,
+      );
+    }
     final children = [
-      PendantAvatar(
-        size: 40,
-        moduleAuthor.face,
-        pendantImage: moduleAuthor.pendant?.image,
-      ),
+      avatar,
       Flexible(
         child: Column(
           crossAxisAlignment: .start,
@@ -181,7 +203,7 @@ class AuthorPanel extends StatelessWidget {
           ?moreBtn,
         ],
       );
-    } else if (moduleAuthor.decorate != null) {
+    } else if (!compact && moduleAuthor.decorate != null) {
       const height = 32.0;
       header = Stack(
         clipBehavior: .none,
@@ -261,7 +283,8 @@ class AuthorPanel extends StatelessWidget {
         );
       }
     } catch (_) {}
-    final commentType = item.basic!.commentType;
+    final commentType = item.basic?.commentType;
+    final commentId = item.basic?.commentIdStr;
 
     final moduleAuthor = item.modules.moduleAuthor!;
     final mid = moduleAuthor.mid;
@@ -332,15 +355,24 @@ class AuthorPanel extends StatelessWidget {
               ),
               ListTile(
                 title: Text(
-                  context.l10n.feedSharePost,
+                  PlatformUtils.isDesktop
+                      ? context.l10n.commonCopyLink
+                      : context.l10n.feedSharePost,
                   style: theme.textTheme.titleSmall,
                 ),
-                leading: const Icon(Icons.share_outlined, size: 19),
+                leading: Icon(
+                  PlatformUtils.isDesktop ? Icons.link : Icons.share_outlined,
+                  size: 19,
+                ),
                 onTap: () {
                   Get.back();
-                  ShareUtils.shareText(
-                    '${HttpString.dynamicShareBaseUrl}/${item.idStr}',
-                  );
+                  final link =
+                      '${HttpString.dynamicShareBaseUrl}/${item.idStr}';
+                  if (PlatformUtils.isDesktop) {
+                    Utils.copyText(link);
+                  } else {
+                    ShareUtils.shareText(link);
+                  }
                 },
                 minLeadingWidth: 0,
               ),
@@ -499,13 +531,15 @@ class AuthorPanel extends StatelessWidget {
                       style: theme.textTheme.titleSmall!,
                     ),
                   ),
-                if (onSetReplySubject != null)
+                if (onSetReplySubject != null &&
+                    commentType != null &&
+                    commentId != null)
                   ListTile(
                     onTap: () async {
                       Get.back();
                       final res = await ReplyHttp.replyInteraction(
-                        oid: item.basic!.commentIdStr!,
-                        type: commentType!,
+                        oid: commentId,
+                        type: commentType,
                       );
                       if (res case Success(:final response)) {
                         if (context.mounted) {

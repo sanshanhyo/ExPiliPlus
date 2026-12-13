@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
 import 'package:ex_piliplus/utils/desktop/window_controller.dart';
 
 import 'dart:io' show Platform, Directory;
@@ -19,9 +20,11 @@ import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
 import 'package:ex_piliplus/models/common/super_resolution_type.dart';
 import 'package:ex_piliplus/pages/common/slide/common_slide_page.dart';
 import 'package:ex_piliplus/pages/home/controller.dart';
+import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
 import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
+import 'package:ex_piliplus/pages/sponsor_block/view.dart';
 import 'package:ex_piliplus/services/download/download_service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
@@ -64,6 +67,7 @@ List<SettingsModel> extraSettings(BuildContext context) {
         },
       ),
       NormalModel(
+        desktopId: 'downloadPath',
         title: l10n.settingsCachePath,
         getSubtitle: () => downloadPath,
         leading: const Icon(Icons.storage),
@@ -87,10 +91,16 @@ List<SettingsModel> extraSettings(BuildContext context) {
       switchModel: SwitchModel.split(
         defaultVal: false,
         setKey: SettingBoxKey.enableSponsorBlock,
-        onTap: (context) => Get.toNamed('/smartSkip'),
+        onTap: (context) => openNamedSettingsDetail<void>(
+          context,
+          route: '/smartSkip',
+          title: l10n.settingsSponsorBlock,
+          builder: (_) => const SmartSkipPage(),
+        ),
       ),
     ),
     PopupModel<SkipType>(
+      desktopId: 'pgcSkipType',
       title: l10n.settingsAnimeIntroOutroSkip,
       leading: const Icon(MdiIcons.debugStepOver),
       value: () => Pref.pgcSkipType,
@@ -176,6 +186,7 @@ List<SettingsModel> extraSettings(BuildContext context) {
       defaultVal: false,
     ),
     NormalModel(
+      desktopId: 'touchSlopH',
       title: l10n.settingsHorizontalSwipeThreshold,
       getSubtitle: () => l10n.settingsCurrentAndSystemDefault(
         Pref.touchSlopH.toString(),
@@ -185,6 +196,7 @@ List<SettingsModel> extraSettings(BuildContext context) {
       leading: const Icon(Icons.pan_tool_alt_outlined),
     ),
     NormalModel(
+      desktopId: 'refreshDragPercentage',
       title: l10n.settingsRefreshDragDistance,
       leading: const Icon(Icons.refresh),
       getSubtitle: () =>
@@ -192,6 +204,7 @@ List<SettingsModel> extraSettings(BuildContext context) {
       onTap: _showRefreshDragDialog,
     ),
     NormalModel(
+      desktopId: 'refreshDisplacement',
       title: l10n.settingsRefreshIndicatorHeight,
       leading: const Icon(Icons.height),
       getSubtitle: () =>
@@ -208,6 +221,7 @@ List<SettingsModel> extraSettings(BuildContext context) {
     ),
     if (kDebugMode || Platform.isAndroid)
       NormalModel(
+        desktopId: 'audioNormalization',
         title: l10n.settingsAudioNormalization,
         leading: const Icon(Icons.multitrack_audio),
         getSubtitle: () {
@@ -229,6 +243,7 @@ List<SettingsModel> extraSettings(BuildContext context) {
         onTap: audioNormalization,
       ),
     NormalModel(
+      desktopId: 'superResolutionType',
       title: l10n.settingsSuperResolution,
       leading: const Icon(Icons.stay_current_landscape_outlined),
       getSubtitle: () => l10n.settingsSuperResolutionDescription(
@@ -247,7 +262,7 @@ List<SettingsModel> extraSettings(BuildContext context) {
       title: l10n.settingsHomePageAnimation,
       leading: const Icon(Icons.home_outlined),
       setKey: SettingBoxKey.mainTabBarView,
-      defaultVal: false,
+      defaultVal: PlatformUtils.isDesktop,
       needReboot: true,
     ),
     SwitchModel(
@@ -417,18 +432,21 @@ List<SettingsModel> extraSettings(BuildContext context) {
       needReboot: true,
     ),
     NormalModel(
+      desktopId: 'retryCount',
       title: l10n.settingsRetryCount,
       subtitle: l10n.settingsZeroDisables,
       leading: const Icon(Icons.repeat),
       onTap: _showReplyCountDialog,
     ),
     NormalModel(
+      desktopId: 'retryDelay',
       title: l10n.settingsRetryDelay,
       subtitle: l10n.settingsRetryDelayDescription,
       leading: const Icon(Icons.more_time_outlined),
       onTap: _showReplyDelayDialog,
     ),
     NormalModel(
+      desktopId: 'memberTab',
       title: l10n.settingsMemberDefaultTab,
       leading: const Icon(Icons.tab),
       getSubtitle: () => l10n.settingsCurrentlyPrioritize(
@@ -456,6 +474,7 @@ List<SettingsModel> extraSettings(BuildContext context) {
       ),
     ),
     NormalModel(
+      desktopId: 'maxCacheSize',
       title: l10n.settingsMaximumCacheSize,
       getSubtitle: () => l10n.settingsCurrentMaximumCacheSize(
         Pref.maxCacheSize.formatSize,
@@ -826,8 +845,9 @@ Future<void> _showReplyCountDialog(
   );
   if (res != null) {
     await GStorage.setting.put(SettingBoxKey.retryCount, res.toInt());
+    if (!context.mounted) return;
     setState();
-    SmartDialog.showToast(context.l10n.settingsRestartRequired);
+    showSettingsRestartNotice(context);
   }
 }
 
@@ -849,8 +869,9 @@ Future<void> _showReplyDelayDialog(
   );
   if (res != null) {
     await GStorage.setting.put(SettingBoxKey.retryDelay, res.toInt());
+    if (!context.mounted) return;
     setState();
-    SmartDialog.showToast(context.l10n.settingsRestartRequired);
+    showSettingsRestartNotice(context);
   }
 }
 
@@ -941,6 +962,7 @@ void _showProxyDialog(BuildContext context) {
 }
 
 void _showCacheDialog(BuildContext context, VoidCallback setState) {
+  final settingsContext = context;
   String valueStr = '';
   showDialog(
     context: context,
@@ -966,12 +988,13 @@ void _showCacheDialog(BuildContext context, VoidCallback setState) {
           onPressed: () async {
             try {
               final val = num.parse(valueStr);
+              final bytes = val * 1024 * 1024;
               Get.back();
-              await GStorage.setting.put(
-                SettingBoxKey.maxCacheSize,
-                val * 1024 * 1024,
-              );
+              if (bytes == Pref.maxCacheSize) return;
+              await GStorage.setting.put(SettingBoxKey.maxCacheSize, bytes);
+              if (!settingsContext.mounted) return;
               setState();
+              showSettingsRestartNotice(settingsContext);
             } catch (e) {
               SmartDialog.showToast(e.toString());
             }

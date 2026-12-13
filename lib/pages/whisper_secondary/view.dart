@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/skeleton/whisper_item.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pb.dart';
@@ -7,8 +8,6 @@ import 'package:ex_piliplus/pages/whisper/widgets/item.dart';
 import 'package:ex_piliplus/pages/whisper_secondary/controller.dart';
 import 'package:ex_piliplus/utils/extension/three_dot_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:get/get.dart';
 
 class WhisperSecPage extends StatefulWidget {
@@ -39,9 +38,11 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
 
   @override
   Widget build(BuildContext context) {
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
+        leading: panel?.leading(context),
         title: Text(widget.name),
         actions: [
           Obx(() {
@@ -82,7 +83,9 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
           slivers: [
             SliverPadding(
               padding: EdgeInsets.only(
-                bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+                bottom:
+                    MediaQuery.viewPaddingOf(context).bottom +
+                    (panel != null ? 12 : 100),
               ),
               sliver: Obx(() => _buildBody(_controller.loadingState.value)),
             ),

@@ -5,11 +5,13 @@ import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
 import 'package:ex_piliplus/models/dynamics/up.dart';
 import 'package:ex_piliplus/pages/common/common_data_controller.dart';
+import 'package:ex_piliplus/pages/dynamics/desktop_controller.dart';
 import 'package:ex_piliplus/pages/dynamics_tab/controller.dart';
 import 'package:ex_piliplus/services/account_service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
 import 'package:ex_piliplus/utils/extension/string_ext.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,11 +38,13 @@ class DynamicsController
   late final _showAllUp = Pref.dynamicsShowAllFollowedUp;
 
   final upPanelPosition = Pref.upPanelPosition;
+  DesktopDynamicsController? desktopFeedController;
 
   @override
   final AccountService accountService = Get.find<AccountService>();
 
   DynamicsTabController? get controller {
+    if (PlatformUtils.isDesktop) return desktopFeedController;
     try {
       return Get.find<DynamicsTabController>(
         tag: DynamicsTabType.values[tabController.index].name,
@@ -56,7 +60,7 @@ class DynamicsController
     tabController = TabController(
       vsync: this,
       length: DynamicsTabType.values.length,
-      initialIndex: Pref.defaultDynamicTypeIndex,
+      initialIndex: PlatformUtils.isDesktop ? 0 : Pref.defaultDynamicTypeIndex,
     );
     queryData();
   }
@@ -89,7 +93,7 @@ class DynamicsController
   }
 
   void blockAuthorTemporarily(int mid) {
-    tempBannedMids.add(mid);
+    if (tempBannedMids.add(mid)) desktopFeedController?.applyAuthorBlocks();
   }
 
   Future<void> setAuthorPermanentlyBlocked(
@@ -97,16 +101,25 @@ class DynamicsController
     bool blocked, {
     String name = '',
     String? face,
-  }) {
-    return Pref.setDynamicAuthorPermanentlyBlocked(
+  }) async {
+    await Pref.setDynamicAuthorPermanentlyBlocked(
       mid,
       blocked,
       name: name,
       face: face,
     );
+    if (blocked) desktopFeedController?.applyAuthorBlocks();
   }
 
   void reloadDynamicTabs() {
+    if (PlatformUtils.isDesktop) {
+      if (desktopFeedController case final feed? when feed.selectedMid == -1) {
+        feed
+          ..applyAuthorBlocks()
+          ..onReload();
+      }
+      return;
+    }
     for (final type in DynamicsTabType.values) {
       if (type == .up) continue;
       if (Get.isRegistered<DynamicsTabController>(tag: type.name)) {
@@ -128,7 +141,7 @@ class DynamicsController
   @override
   Future<void> onRefresh() {
     singleRefresh();
-    return controller!.onRefresh();
+    return controller?.onRefresh() ?? Future.value();
   }
 
   @override

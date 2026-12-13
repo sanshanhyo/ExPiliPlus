@@ -33,6 +33,7 @@ List<SettingsModel> replySettings(BuildContext context) => [
     defaultVal: true,
   ),
   NormalModel(
+    desktopId: 'replyLengthLimit',
     title: context.l10n.settingsCommentFoldLines,
     subtitle: context.l10n.settingsZeroLinesDoNotFold,
     leading: const Icon(Icons.compress),
@@ -76,6 +77,7 @@ List<SettingsModel> replySettings(BuildContext context) => [
     onChanged: (value) => ReplyGrpc.antiGoodsReply = value,
   ),
   NormalModel(
+    desktopId: 'blockReplyAtCount',
     title: context.l10n.settingsReplyAtCount,
     getSubtitle: () => _replyAtBlockSubtitle(context),
     leading: Icon(Icons.pin_outlined),
@@ -116,6 +118,7 @@ List<SettingsModel> replySettings(BuildContext context) => [
     defaultVal: false,
   ),
   NormalModel(
+    desktopId: 'foldDepth',
     title: context.l10n.settingsReplyFoldDepth,
     getSubtitle: () => context.l10n.settingsReplyFoldDepthDescription(
       Pref.foldDepth.toString(),
@@ -139,6 +142,7 @@ List<SettingsModel> replySettings(BuildContext context) => [
     defaultVal: false,
   ),
   PopupModel(
+    desktopId: 'replySortType',
     title: context.l10n.settingsCommentDisplay,
     leading: const Icon(Icons.whatshot_outlined),
     value: () => Pref.replySortType,
@@ -148,6 +152,7 @@ List<SettingsModel> replySettings(BuildContext context) => [
         .whenComplete(setState),
   ),
   PopupModel(
+    desktopId: 'reply2SortType',
     title: context.l10n.settingsNestedReplyDisplay,
     leading: const Icon(Icons.subdirectory_arrow_right_outlined),
     value: () => Pref.reply2SortType,

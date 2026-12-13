@@ -1,6 +1,8 @@
-import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/season.dart' as ugc;
+import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/season.dart'
+    as ugc;
 import 'package:ex_piliplus/common/widgets/extended_visibility_detector.dart';
 
+import 'dart:async' show unawaited;
 import 'dart:io' show Platform;
 import 'dart:math';
 
@@ -40,10 +42,16 @@ import 'package:ex_piliplus/pages/video/introduction/ugc/view.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/page.dart';
 import 'package:ex_piliplus/pages/video/member/controller.dart';
 import 'package:ex_piliplus/pages/video/member/view.dart';
+import 'package:ex_piliplus/pages/video/related/controller.dart';
 import 'package:ex_piliplus/pages/video/related/view.dart';
 import 'package:ex_piliplus/pages/video/reply/controller.dart';
 import 'package:ex_piliplus/pages/video/reply/view.dart';
 import 'package:ex_piliplus/pages/video/view_point/view.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_danmaku_bar.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_playback_layout.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_playback_sidebar.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_video_metadata.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_mini_player_session.dart';
 import 'package:ex_piliplus/pages/video/widgets/header_control.dart';
 import 'package:ex_piliplus/pages/video/widgets/player_focus.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
@@ -59,6 +67,7 @@ import 'package:ex_piliplus/pages/video/introduction/pgc/widgets/season.dart'
     as pgc;
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/android/bindings.g.dart';
+import 'package:ex_piliplus/utils/desktop_chrome.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
@@ -67,8 +76,10 @@ import 'package:ex_piliplus/utils/max_screen_size.dart';
 import 'package:ex_piliplus/utils/mobile_observer.dart';
 import 'package:ex_piliplus/utils/num_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/theme_utils.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, clampDouble;
@@ -79,6 +90,8 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
+import 'package:window_manager/window_manager.dart'
+    show DragToMoveArea, WindowCaption;
 
 enum VideoDetailTabType { introduction, comments, playlist }
 
@@ -96,6 +109,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   late final VideoDetailController videoDetailController;
   late final VideoReplyController _videoReplyController;
   PlPlayerController? plPlayerController;
+  DesktopMiniPlayerSession? _transferredToMiniPlayer;
 
   // intro ctr
   late final CommonIntroController introController;
@@ -105,12 +119,13 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   // dart format off
   CommonIntroController _initIntroCtr() {
+    final permanent = PlatformUtils.isDesktop;
     if (videoDetailController.isFileSource) {
-      return localIntroController = Get.put(LocalIntroController(), tag: heroTag);
+      return localIntroController = Get.put(LocalIntroController(), tag: heroTag, permanent: permanent);
     } else if (videoDetailController.isUgc) {
-      return ugcIntroController = Get.put(UgcIntroController(), tag: heroTag);
+      return ugcIntroController = Get.put(UgcIntroController(), tag: heroTag, permanent: permanent);
     } else {
-      return pgcIntroController = Get.put(PgcIntroController(), tag: heroTag);
+      return pgcIntroController = Get.put(PgcIntroController(), tag: heroTag, permanent: permanent);
     }
   }
   // dart format on
@@ -147,14 +162,39 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   final videoReplyPanelKey = GlobalKey();
   final videoRelatedKey = GlobalKey();
   final videoIntroKey = GlobalKey();
+  final _desktopSidebarKey = GlobalKey<DesktopPlaybackSidebarState>();
+  final _desktopDanmakuKey = GlobalKey<DesktopDanmakuBarState>();
+  bool _desktopNarrowSidebarOpen = false;
+  bool get _canSplitDesktopPlayback =>
+      DesktopPlaybackLayout.canShowSidebar(maxWidth);
 
   @override
   void initState() {
     super.initState();
 
-    videoDetailController = Get.put(VideoDetailController(), tag: heroTag);
-
-    introController = _initIntroCtr();
+    final restored = PlatformUtils.isDesktop
+        ? DesktopMiniPlayerCoordinator.instance.claim(Get.arguments)
+        : null;
+    if (restored != null) {
+      videoDetailController = restored.video;
+      introController = restored.intro;
+      switch (introController) {
+        case final LocalIntroController local:
+          localIntroController = local;
+        case final UgcIntroController ugc:
+          ugcIntroController = ugc;
+        case final PgcIntroController pgc:
+          pgcIntroController = pgc;
+      }
+      if (restored.reply case final reply?) _videoReplyController = reply;
+    } else {
+      videoDetailController = Get.put(
+        VideoDetailController(),
+        tag: heroTag,
+        permanent: PlatformUtils.isDesktop,
+      );
+      introController = _initIntroCtr();
+    }
 
     _setPlayCallBack();
 
@@ -162,16 +202,77 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       hideSystemBar();
     }
 
-    if (videoDetailController.showReply) {
-      _videoReplyController = Get.put(
-        VideoReplyController(heroTag: heroTag),
-        tag: heroTag,
-      );
+    if (restored != null) {
+      plPlayerController = restored.player
+        ..addStatusLister(playerListener)
+        ..addPositionListener(positionListener);
+      introController.startTimer();
+    } else {
+      if (videoDetailController.showReply) {
+        _videoReplyController = Get.put(
+          VideoReplyController(heroTag: heroTag),
+          tag: heroTag,
+          permanent: PlatformUtils.isDesktop,
+        );
+      }
+      videoSourceInit();
     }
 
-    videoSourceInit();
-
     addObserverMobile(this);
+  }
+
+  Future<void> _minimizeToDesktopPlayer() async {
+    final player = plPlayerController;
+    if (!PlatformUtils.isDesktop ||
+        player == null ||
+        player.videoController == null ||
+        player.isDesktopPip ||
+        !videoDetailController.hasCurrentPlaybackSource) {
+      return;
+    }
+    if (isFullScreen) await player.triggerFullScreen(status: false);
+    if (!mounted || _transferredToMiniPlayer != null) return;
+
+    final route = ModalRoute.of(context);
+    final navigator = route?.navigator;
+    if (route == null ||
+        !route.isCurrent ||
+        route.willHandlePopInternally ||
+        navigator == null ||
+        !navigator.canPop()) {
+      return;
+    }
+    final session = DesktopMiniPlayerSession(
+      video: videoDetailController,
+      intro: introController,
+      reply: videoDetailController.showReply ? _videoReplyController : null,
+      detachPageListeners: _detachPlaybackListeners,
+      release: () {
+        _disposeVideoSession(stopPlayback: true);
+        _deleteDesktopControllers();
+      },
+    );
+    if (DesktopMiniPlayerCoordinator.instance.begin(session)) {
+      _transferredToMiniPlayer = session;
+      player
+        ..onLockControl(false)
+        ..controls = false;
+      // Consecutive playback routes share the same mpv instance. Return to the
+      // actual browsing page so an older video cannot take it back immediately.
+      navigator.popUntil(
+        (previous) =>
+            previous.isFirst ||
+            (previous != route &&
+                previous.settings.name != '/videoV' &&
+                previous.settings.name != '/liveRoom'),
+      );
+    }
+  }
+
+  void _onPlayerPop(bool didPop, Object? result) {
+    final player = videoDetailController.plPlayerController;
+    if (didPop && DesktopMiniPlayerCoordinator.instance.owns(player)) return;
+    player.onPopInvokedWithResult(didPop, result);
   }
 
   // 获取视频资源，初始化播放器
@@ -186,12 +287,15 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   void positionListener(Duration position) {
-    videoDetailController.playedTime = position;
+    if (videoDetailController.hasCurrentPlaybackSource) {
+      videoDetailController.playedTime = position;
+    }
   }
 
   void _attachToSyncPlayIfShared() {
     final player = plPlayerController;
     if (player == null ||
+        !videoDetailController.hasCurrentPlaybackSource ||
         !videoDetailController.isUgc ||
         videoDetailController.isFileSource ||
         videoDetailController.cid.value <= 0 ||
@@ -257,6 +361,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   // 播放器状态监听
   Future<void> playerListener(PlayerStatus status) async {
+    if (!videoDetailController.hasCurrentPlaybackSource) return;
     final isPlaying = status.isPlaying;
     try {
       if (videoDetailController.scrollCtr.hasClients) {
@@ -358,7 +463,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     plPlayerController
       ..addStatusLister(playerListener)
       ..addPositionListener(positionListener);
-    if (plPlayerController.preInitPlayer) {
+    if (plPlayerController.preInitPlayer &&
+        videoDetailController.hasCurrentPlaybackSource) {
       if (plPlayerController.autoEnterFullScreen) {
         plPlayerController.triggerFullScreen();
       }
@@ -375,12 +481,40 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   @override
   void dispose() {
-    if (plPlayerController != null && Get.isRegistered<SyncPlayService>()) {
-      Get.find<SyncPlayService>().detachPlayer(plPlayerController!);
+    if (PlatformUtils.isDesktop) {
+      videoDetailController.toggleDesktopWideMode = null;
     }
+    if (_transferredToMiniPlayer case final session?) {
+      introController.cancelTimer();
+      // Keep playback callbacks, smart-skip tracking and the same mpv texture
+      // alive after this route finishes its exit transition.
+      DesktopMiniPlayerCoordinator.instance.sourceDisposed(session);
+    } else {
+      _disposeVideoSession();
+      if (PlatformUtils.isDesktop) _deleteDesktopControllers();
+    }
+    removeObserverMobile(this);
+    super.dispose();
+  }
+
+  void _detachPlaybackListeners() {
     plPlayerController
       ?..removeStatusLister(playerListener)
       ..removePositionListener(positionListener);
+  }
+
+  void _disposeVideoSession({bool stopPlayback = false}) {
+    final player = plPlayerController;
+    final belongsToMini =
+        player != null &&
+        !stopPlayback &&
+        DesktopMiniPlayerCoordinator.instance.owns(player);
+    if (!belongsToMini &&
+        player != null &&
+        Get.isRegistered<SyncPlayService>()) {
+      Get.find<SyncPlayService>().detachPlayer(player);
+    }
+    _detachPlaybackListeners();
 
     Get.delete<HorizontalMemberPageController>(
       tag: videoDetailController.heroTag,
@@ -402,16 +536,33 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
     if (!videoDetailController.plPlayerController.isCloseAll) {
       videoPlayerServiceHandler?.onVideoDetailDispose(heroTag);
-      if (plPlayerController != null) {
-        videoDetailController.makeHeartBeat();
-        plPlayerController!.dispose();
+      if (player != null) {
+        if (!belongsToMini) videoDetailController.makeHeartBeat();
+        if (stopPlayback && PlPlayerController.playOwner?.tag == heroTag) {
+          unawaited(player.pause());
+        }
+        player.dispose();
       } else {
         PlPlayerController.updatePlayCount();
       }
     }
-    removeObserverMobile(this);
+  }
 
-    super.dispose();
+  void _deleteDesktopControllers() {
+    if (Get.isRegistered<RelatedController>(tag: heroTag)) {
+      Get.delete<RelatedController>(tag: heroTag, force: true);
+    }
+    if (videoDetailController.showReply) {
+      Get.delete<VideoReplyController>(tag: heroTag, force: true);
+    }
+    if (videoDetailController.isFileSource) {
+      Get.delete<LocalIntroController>(tag: heroTag, force: true);
+    } else if (videoDetailController.isUgc) {
+      Get.delete<UgcIntroController>(tag: heroTag, force: true);
+    } else {
+      Get.delete<PgcIntroController>(tag: heroTag, force: true);
+    }
+    Get.delete<VideoDetailController>(tag: heroTag, force: true);
   }
 
   @override
@@ -450,8 +601,16 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   void didPopNext() {
     super.didPopNext();
 
-    if (videoDetailController.plPlayerController.isCloseAll) {
+    final player = videoDetailController.plPlayerController;
+    if (player.isCloseAll) {
       return;
+    }
+    final mini = DesktopMiniPlayerCoordinator.instance;
+    if (mini.owns(player)) {
+      if (mini.visibleSession == null) return;
+      // Returning to another video left open in the navigation stack replaces
+      // the mini session the same way opening a fresh video does.
+      mini.close();
     }
 
     isShowing = true;
@@ -509,6 +668,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (PlatformUtils.isDesktop) {
+      videoDetailController.toggleDesktopWideMode = _toggleDesktopWideMode;
+    }
     if (videoDetailController.removeSafeArea) {
       padding = .zero;
     } else {
@@ -1286,12 +1448,13 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     bool isPipMode = false,
   }) => popScope(
     key: videoDetailController.videoPlayerKey,
+    useLocalRoute: PlatformUtils.isDesktop,
     canPop:
+        !PlatformUtils.isDesktop &&
         !isFullScreen &&
         !videoDetailController.plPlayerController.isDesktopPip &&
         (videoDetailController.horizontalScreen || isPortrait),
-    onPopInvokedWithResult:
-        videoDetailController.plPlayerController.onPopInvokedWithResult,
+    onPopInvokedWithResult: _onPlaybackBack,
     child: Obx(
       () =>
           !videoDetailController.videoState.value ||
@@ -1310,6 +1473,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                 controller: videoDetailController.plPlayerController,
                 videoDetailCtr: videoDetailController,
                 heroTag: heroTag,
+                desktopChrome: PlatformUtils.isDesktop,
               ),
               danmuWidget: isPipMode && pipNoDanmaku
                   ? null
@@ -1326,6 +1490,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                     ),
               showEpisodes: showEpisodes,
               showViewPoints: showViewPoints,
+              onMinimize: PlatformUtils.isDesktop
+                  ? _minimizeToDesktopPlayer
+                  : null,
             ),
     ),
   );
@@ -1337,10 +1504,232 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   bool isWindowMode = false;
   late EdgeInsets padding;
 
+  void _onPlaybackBack(bool didPop, Object? result) {
+    final player = videoDetailController.plPlayerController;
+    if (PlatformUtils.isDesktop && !didPop) {
+      if (isPlayerEditingText()) {
+        FocusManager.instance.primaryFocus?.unfocus();
+        return;
+      }
+      if (!player.controlsLock.value &&
+          !player.isDesktopPip &&
+          !player.isFullScreen.value &&
+          _handleDesktopEscape()) {
+        return;
+      }
+    }
+    _onPlayerPop(didPop, result);
+  }
+
+  bool get _desktopSidebarVisible => _canSplitDesktopPlayback
+      ? !videoDetailController.desktopWideMode.value
+      : _desktopNarrowSidebarOpen;
+
+  void _toggleDesktopWideMode() {
+    if (!mounted ||
+        isFullScreen ||
+        videoDetailController.plPlayerController.isDesktopPip) {
+      return;
+    }
+    if (_canSplitDesktopPlayback) {
+      videoDetailController.desktopWideMode.toggle();
+    } else {
+      setState(() => _desktopNarrowSidebarOpen = !_desktopNarrowSidebarOpen);
+    }
+  }
+
+  void _closeDesktopSidebar() {
+    if (_canSplitDesktopPlayback) {
+      videoDetailController.desktopWideMode.value = true;
+    } else if (_desktopNarrowSidebarOpen) {
+      setState(() => _desktopNarrowSidebarOpen = false);
+    }
+  }
+
+  bool _handleDesktopEscape() {
+    if (_desktopSidebarVisible &&
+        (_desktopSidebarKey.currentState?.tryPopThread() ?? false)) {
+      return true;
+    }
+    if (!_canSplitDesktopPlayback && _desktopNarrowSidebarOpen) {
+      _closeDesktopSidebar();
+      return true;
+    }
+    if (_canSplitDesktopPlayback &&
+        videoDetailController.desktopWideMode.value) {
+      videoDetailController.desktopWideMode.value = false;
+      return true;
+    }
+    return false;
+  }
+
+  Widget _buildDesktopChrome(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Material(
+      color: colors.surface,
+      child: Row(
+        children: [
+          if (DesktopChrome.sideBarTopInset > 0) const SizedBox(width: 84),
+          const SizedBox(width: 4),
+          IconButton(
+            onPressed: () => _onPlaybackBack(false, null),
+            visualDensity: VisualDensity.compact,
+            tooltip: context.l10n.commonBack,
+            icon: const Icon(Icons.arrow_back_rounded, size: 19),
+          ),
+          Expanded(
+            child: DragToMoveArea(
+              child: SizedBox.expand(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Obx(
+                    () => Text(
+                      introController.videoDetail.value.title ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (!_desktopSidebarVisible)
+            IconButton(
+              onPressed: _toggleDesktopWideMode,
+              visualDensity: VisualDensity.compact,
+              tooltip: context.l10n.videoComments,
+              icon: const Icon(Icons.view_sidebar_outlined, size: 19),
+            ),
+          if (DesktopChrome.showWindowsCaption)
+            SizedBox(
+              width: DesktopChrome.windowsCaptionWidth,
+              height: 32,
+              child: WindowCaption(
+                backgroundColor: colors.surface,
+                brightness: theme.brightness,
+              ),
+            )
+          else
+            const SizedBox(width: 5),
+        ],
+      ),
+    );
+  }
+
+  Widget get _desktopPlaybackPage => Obx(() {
+    final player = videoDetailController.plPlayerController;
+    final fullscreen = player.isFullScreen.value || player.isDesktopPip;
+    final preferTall =
+        videoDetailController.isVertical.value && enableVerticalExpand;
+    final showSidebar = !videoDetailController.desktopWideMode.value;
+    return Scaffold(
+      key: videoDetailController.childKey,
+      resizeToAvoidBottomInset: false,
+      backgroundColor: fullscreen ? Colors.black : null,
+      body: StreamBuilder(
+        stream: GStorage.setting.watch(
+          key: SettingBoxKey.showDesktopDanmakuBar,
+        ),
+        builder: (context, _) => DesktopPlaybackLayout(
+          fullscreen: fullscreen,
+          preferTallVideo: preferTall,
+          showSidebar: showSidebar,
+          narrowSidebarOpen: _desktopNarrowSidebarOpen,
+          onCloseNarrowSidebar: _closeDesktopSidebar,
+          initialSidebarWidth:
+              (GStorage.setting.get(
+                SettingBoxKey.desktopPlaybackSidebarWidth,
+              ) as num?)?.toDouble() ??
+              DesktopPlaybackLayout.defaultSidebarWidth,
+          onSaveSidebarWidth: (width) => unawaited(
+            GStorage.setting.put(
+              SettingBoxKey.desktopPlaybackSidebarWidth,
+              width,
+            ),
+          ),
+          player: (width, height) => videoPlayer(
+            width: width,
+            height: height,
+            isPipMode: player.isDesktopPip,
+          ),
+          chrome: _buildDesktopChrome(context),
+          danmakuBar:
+              !videoDetailController.isFileSource && Pref.showDesktopDanmakuBar
+              ? DesktopDanmakuBar(
+                  key: _desktopDanmakuKey,
+                  controller: videoDetailController,
+                  onOpenSettings: () =>
+                      (videoDetailController.headerCtrKey.currentState
+                              as HeaderControlState?)
+                          ?.showSetDanmaku(),
+                )
+              : null,
+          details: videoDetailController.isFileSource
+              ? _buildDesktopLocalDetails(context)
+              : LayoutBuilder(
+                  builder: (context, constraints) => videoIntro(
+                    width: constraints.maxWidth,
+                    height: constraints.maxHeight,
+                    isHorizontal: true,
+                    needRelated: false,
+                    needCtr: false,
+                    desktop: true,
+                  ),
+                ),
+          sidebar: DesktopPlaybackSidebar(
+            key: _desktopSidebarKey,
+            controller: videoDetailController,
+            introController: introController,
+            onClose: _closeDesktopSidebar,
+            localPanel: videoDetailController.isFileSource
+                ? localIntroPanel()
+                : null,
+          ),
+        ),
+      ),
+    );
+  });
+
+  Widget _buildDesktopLocalDetails(BuildContext context) {
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      child: Obx(() {
+        final ids = videoDetailController.activeVideoIds;
+        return Column(
+          crossAxisAlignment: .start,
+          spacing: 6,
+          children: [
+            Text(
+              introController.videoDetail.value.title ?? '',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            DesktopVideoMetadata(
+              bvid: ids.bvid,
+              aid: ids.aid,
+              statistics: Text(
+                context.l10n.videoOfflineVideo,
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget child;
-    if (videoDetailController.plPlayerController.isPipMode) {
+    if (PlatformUtils.isDesktop) {
+      child = _desktopPlaybackPage;
+    } else if (videoDetailController.plPlayerController.isPipMode) {
       child = plPlayer(width: maxWidth, height: maxHeight, isPipMode: true);
     } else if (!videoDetailController.horizontalScreen) {
       child = childWhenDisabled;
@@ -1358,12 +1747,15 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         onSendDanmaku: videoDetailController.showShootDanmakuSheet,
         canPlay: () {
           if (videoDetailController.autoPlay) {
-            return true;
+            return videoDetailController.hasCurrentPlaybackSource;
           }
           handlePlay();
           return false;
         },
         onSkipSegment: videoDetailController.onSkipSegment,
+        onToggleWideMode: videoDetailController.toggleDesktopWideMode,
+        onFocusDanmaku: () =>
+            _desktopDanmakuKey.currentState?.focusInput() ?? false,
         child: child,
       );
     }
@@ -1538,14 +1930,18 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
-  Widget videoPlayer({required double width, required double height}) {
+  Widget videoPlayer({
+    required double width,
+    required double height,
+    bool isPipMode = false,
+  }) {
     final isFullScreen = this.isFullScreen;
     return Stack(
       clipBehavior: Clip.none,
       children: [
         const Positioned.fill(child: ColoredBox(color: Colors.black)),
 
-        plPlayer(width: width, height: height),
+        plPlayer(width: width, height: height, isPipMode: isPipMode),
 
         Obx(() {
           if (!videoDetailController.autoPlay) {
@@ -1720,6 +2116,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     bool needRelated = true,
     bool needCtr = true,
     bool isNested = false,
+    bool desktop = false,
   }) {
     if (videoDetailController.isFileSource) {
       return localIntroPanel(needCtr: needCtr);
@@ -1741,6 +2138,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               onShowMemberPage: onShowMemberPage,
               isPortrait: isPortrait,
               isHorizontal: isHorizontal ?? width! / height! >= kScreenRatio,
+              desktop: desktop,
             ),
             if (needRelated && videoDetailController.showRelatedVideo) ...[
               SliverToBoxAdapter(
@@ -1768,6 +2166,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               showIntroDetail: showIntroDetail,
               maxWidth: width ?? maxWidth,
               isPortrait: isPortrait,
+              desktop: desktop,
             ),
           SliverToBoxAdapter(
             child: SizedBox(

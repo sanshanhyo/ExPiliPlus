@@ -59,14 +59,16 @@ abstract final class SettingsBackup {
   ) {
     final setting = prepareForExport(settingSource);
     final localCache = _stringKeyed(localCacheSource);
+    final bannedUps = _dynamicBannedUpList(
+      localCache[LocalCacheKey.dynamicBannedUpList],
+    );
     return {
       for (final key in _exPiliPlusSettingKeys) key: setting[key],
-      LocalCacheKey.dynamicBannedMids: _intList(
+      LocalCacheKey.dynamicBannedMids: _dynamicBannedMids(
         localCache[LocalCacheKey.dynamicBannedMids],
+        bannedUps,
       ),
-      LocalCacheKey.dynamicBannedUpList: _dynamicBannedUpList(
-        localCache[LocalCacheKey.dynamicBannedUpList],
-      ),
+      LocalCacheKey.dynamicBannedUpList: bannedUps,
       LocalCacheKey.commentPlusOneUpMids: _intList(
         localCache[LocalCacheKey.commentPlusOneUpMids],
       ),
@@ -134,17 +136,19 @@ abstract final class SettingsBackup {
     Map<dynamic, dynamic> source,
   ) {
     final exPiliPlus = _stringKeyed(source);
+    final bannedUps = _dynamicBannedUpList(
+      exPiliPlus[LocalCacheKey.dynamicBannedUpList],
+    );
     return {
       if (exPiliPlus.containsKey(LocalCacheKey.danmakuFilterRules))
         LocalCacheKey.danmakuFilterRules: _ruleFilter(
           exPiliPlus[LocalCacheKey.danmakuFilterRules],
         ),
-      LocalCacheKey.dynamicBannedMids: _intList(
+      LocalCacheKey.dynamicBannedMids: _dynamicBannedMids(
         exPiliPlus[LocalCacheKey.dynamicBannedMids],
+        bannedUps,
       ).toSet(),
-      LocalCacheKey.dynamicBannedUpList: _dynamicBannedUpList(
-        exPiliPlus[LocalCacheKey.dynamicBannedUpList],
-      ),
+      LocalCacheKey.dynamicBannedUpList: bannedUps,
       LocalCacheKey.commentPlusOneUpMids: _intList(
         exPiliPlus[LocalCacheKey.commentPlusOneUpMids],
       ).toSet(),
@@ -170,6 +174,13 @@ abstract final class SettingsBackup {
     final result = source.whereType<int>().toSet().toList()..sort();
     return result;
   }
+
+  static List<int> _dynamicBannedMids(
+    Object? source,
+    List<Map<String, Object?>> records,
+  ) => _intList(
+    source is Iterable ? source : records.map((item) => item['mid']),
+  );
 
   static List<Map<String, Object?>> _dynamicBannedUpList(Object? source) {
     if (source is! Iterable) return const [];

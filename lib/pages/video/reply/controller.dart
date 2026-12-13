@@ -37,6 +37,8 @@ class VideoReplyController extends ReplyController<MainListReply>
 
   final String heroTag;
   late final videoCtr = Get.find<VideoDetailController>(tag: heroTag);
+  void Function(ReplyInfo replyItem, int? id)? openDesktopThread;
+  int? _desktopQueryOid;
 
   MentionItem? get mentionItem {
     if (videoCtr.isUgc) {
@@ -65,6 +67,10 @@ class VideoReplyController extends ReplyController<MainListReply>
   }
 
   void replyReply(ReplyInfo replyItem, int? id) {
+    if (openDesktopThread case final open?) {
+      open(replyItem, id);
+      return;
+    }
     videoCtr.childKey.currentState?.showBottomSheet(
       constraints: const BoxConstraints(),
       (context) => VideoReplyReplyPanel(
@@ -79,6 +85,84 @@ class VideoReplyController extends ReplyController<MainListReply>
       ),
     );
   }
+
+  void addDesktopComment(ReplyInfo? reply) {
+    if (reply == null) {
+      onReload();
+      return;
+    }
+    final data = loadingState.value.dataOrNull;
+    if (data == null) {
+      loadingState.value = Success([reply]);
+    } else if (data.every((item) => item.id != reply.id)) {
+      data.insert(hasUpTop && data.isNotEmpty ? 1 : 0, reply);
+      loadingState.refresh();
+    } else {
+      return;
+    }
+    if (count.value >= 0) count.value++;
+    if (enableCommAntifraud) onCheckReply(reply, isManual: false);
+  }
+
+  /// A part change can arrive while a previous comment page is still loading.
+  /// Retry from the first page if the response belongs to another video.
+  @override
+  Future<void> queryData([bool isRefresh = true]) async {
+    if (openDesktopThread == null) return super.queryData(isRefresh);
+    if (isLoading) return;
+
+    do {
+      final currentOid = oid;
+      if (_desktopQueryOid != null && _desktopQueryOid != currentOid) {
+        isRefresh = true;
+        nextOffset = null;
+        subjectControl = null;
+        hasUpTop = false;
+        voteCard = null;
+        foldCard = null;
+        isEnd = false;
+        page = 1;
+        rootRpId = null;
+        targetRootRpId = null;
+        if (args.containsKey(rootRpIdKey)) args.remove(rootRpIdKey);
+        // The old thread reference must not jump the next video's list.
+        if (args.containsKey(secondRpIdKey)) args.remove(secondRpIdKey);
+        if (scrollController.hasClients) scrollController.jumpTo(0);
+        loadingState.value = LoadingState.loading();
+      }
+      _desktopQueryOid = currentOid;
+      await super.queryData(isRefresh);
+    } while (!isClosed && oid != _desktopQueryOid);
+  }
+
+  @override
+  Future<void> onReload() {
+    if (openDesktopThread != null && isLoading && _desktopQueryOid != oid) {
+      // The active request will trigger a first-page reload for the new video.
+      return Future.value();
+    }
+    return super.onReload();
+  }
+
+  @override
+  Future<void> loadFoldList({bool toast = true}) async {
+    if (openDesktopThread == null) return super.loadFoldList(toast: toast);
+    if (isLoading || foldCard == null) return;
+    final requestedOid = oid;
+    await super.loadFoldList(toast: toast);
+    if (!isClosed && oid != requestedOid) await onReload();
+  }
+
+  bool get _staleDesktopResponse =>
+      _desktopQueryOid != null && (isClosed || _desktopQueryOid != oid);
+
+  @override
+  bool customHandleResponse(bool isRefresh, Success<MainListReply> response) =>
+      _staleDesktopResponse || super.customHandleResponse(isRefresh, response);
+
+  @override
+  bool handleError(String? errMsg) =>
+      _staleDesktopResponse || super.handleError(errMsg);
 
   @override
   Future<LoadingState<MainListReply>> customGetData() => ReplyGrpc.mainList(

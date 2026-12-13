@@ -42,6 +42,7 @@ import 'package:ex_piliplus/pages/sync_play/view.dart'
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/play_repeat.dart';
+import 'package:ex_piliplus/plugin/pl_player/widgets/desktop_playback_actions.dart';
 import 'package:ex_piliplus/services/shutdown_timer_service.dart'
     show shutdownTimerService;
 import 'package:ex_piliplus/services/network_type_service.dart';
@@ -68,7 +69,7 @@ import 'package:canvas_danmaku/canvas_danmaku.dart';
 import 'package:collection/collection.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart' show compute, kDebugMode;
+import 'package:flutter/foundation.dart' show compute;
 import 'package:material_ui/material_ui.dart' hide showBottomSheet;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -225,6 +226,7 @@ class HeaderControl extends StatefulWidget {
     required this.controller,
     required this.videoDetailCtr,
     required this.heroTag,
+    this.desktopChrome = false,
     super.key,
   });
 
@@ -232,6 +234,7 @@ class HeaderControl extends StatefulWidget {
   final PlPlayerController controller;
   final VideoDetailController videoDetailCtr;
   final String heroTag;
+  final bool desktopChrome;
 
   @override
   State<HeaderControl> createState() => HeaderControlState();
@@ -2526,6 +2529,9 @@ class HeaderControlState extends State<HeaderControl>
     final l10n = context.l10n;
     final isFullScreen = this.isFullScreen;
     final isFSOrPip = isFullScreen || plPlayerController.isDesktopPip;
+    final hasDesktopChrome = widget.desktopChrome && !isFSOrPip;
+    final hasDesktopControls =
+        PlatformUtils.isDesktop && !plPlayerController.isDesktopPip;
     final showFSActionItem =
         !isFileSource && plPlayerController.showFSActionItem && isFSOrPip;
     showCurrTimeIfNeeded(isFullScreen);
@@ -2606,7 +2612,7 @@ class HeaderControlState extends State<HeaderControl>
           const SizedBox(height: 11),
           Row(
             children: [
-              SizedBox(
+              if (!hasDesktopChrome) SizedBox(
                 width: btnWidth,
                 height: btnHeight,
                 child: IconButton(
@@ -2621,7 +2627,8 @@ class HeaderControlState extends State<HeaderControl>
                       plPlayerController.onPopInvokedWithResult(false, null),
                 ),
               ),
-              if (!plPlayerController.isDesktopPip &&
+              if (!hasDesktopChrome &&
+                  !plPlayerController.isDesktopPip &&
                   (!isFullScreen || !isPortrait))
                 SizedBox(
                   width: btnWidth,
@@ -2718,7 +2725,8 @@ class HeaderControlState extends State<HeaderControl>
                       : const SizedBox.shrink(),
                 ),
               ],
-              if (!isPortrait || isFullScreen || PlatformUtils.isDesktop) ...[
+              if (!hasDesktopControls &&
+                  (!isPortrait || isFullScreen || PlatformUtils.isDesktop)) ...[
                 SizedBox(
                   width: btnWidth,
                   height: btnHeight,
@@ -2771,23 +2779,24 @@ class HeaderControlState extends State<HeaderControl>
                   ),
                 ),
               ],
-              SizedBox(
-                width: btnWidth,
-                height: btnHeight,
-                child: IconButton(
-                  tooltip: l10n.playerDanmakuSettings,
-                  style: btnStyle,
-                  onPressed: showSetDanmaku,
-                  icon: const Icon(
-                    size: 20,
-                    CustomIcons.dm_settings,
-                    color: Colors.white,
+              if (!hasDesktopControls)
+                SizedBox(
+                  width: btnWidth,
+                  height: btnHeight,
+                  child: IconButton(
+                    tooltip: l10n.playerDanmakuSettings,
+                    style: btnStyle,
+                    onPressed: showSetDanmaku,
+                    icon: const Icon(
+                      size: 20,
+                      CustomIcons.dm_settings,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
-              ),
               if ((Platform.isAndroid && AndroidHelper.isPipAvailable) ||
                   (Platform.isIOS && IOSPipHelper.isAvailable) ||
-                  (PlatformUtils.isDesktop && !isFullScreen))
+                  (PlatformUtils.isDesktop && plPlayerController.isDesktopPip))
                 SizedBox(
                   width: btnWidth,
                   height: btnHeight,
@@ -2796,7 +2805,7 @@ class HeaderControlState extends State<HeaderControl>
                     style: btnStyle,
                     onPressed: () {
                       if (PlatformUtils.isDesktop) {
-                        plPlayerController.toggleDesktopPip();
+                        unawaited(toggleDesktopPlaybackPip(plPlayerController));
                         return;
                       }
                       plPlayerController.enterPip();
@@ -2808,20 +2817,21 @@ class HeaderControlState extends State<HeaderControl>
                     ),
                   ),
                 ),
-              SizedBox(
-                width: btnWidth,
-                height: btnHeight,
-                child: IconButton(
-                  tooltip: l10n.playerMoreSettings,
-                  style: btnStyle,
-                  onPressed: showSettingSheet,
-                  icon: const Icon(
-                    Icons.more_vert_outlined,
-                    size: 19,
-                    color: Colors.white,
+              if (!hasDesktopControls)
+                SizedBox(
+                  width: btnWidth,
+                  height: btnHeight,
+                  child: IconButton(
+                    tooltip: l10n.playerMoreSettings,
+                    style: btnStyle,
+                    onPressed: showSettingSheet,
+                    icon: const Icon(
+                      Icons.more_vert_outlined,
+                      size: 19,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           if (showFSActionItem)

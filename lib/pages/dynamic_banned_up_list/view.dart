@@ -5,9 +5,9 @@ import 'package:ex_piliplus/models/common/image_type.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DynamicBannedUpListPage extends StatefulWidget {
   const DynamicBannedUpListPage({super.key});
@@ -59,6 +59,7 @@ class _DynamicBannedUpListPageState extends State<DynamicBannedUpListPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -67,22 +68,24 @@ class _DynamicBannedUpListPageState extends State<DynamicBannedUpListPage> {
       ),
       body: _items.isEmpty
           ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.visibility_off_outlined,
-                    size: 48,
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.dynamicBlockedUpListEmpty,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.outline,
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.visibility_off_outlined,
+                      size: 48,
+                      color: theme.colorScheme.outline,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.dynamicBlockedUpListEmpty,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: theme.colorScheme.outline),
+                    ),
+                  ],
+                ),
               ),
             )
           : ListView.separated(

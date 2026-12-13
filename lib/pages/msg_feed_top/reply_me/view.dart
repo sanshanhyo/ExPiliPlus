@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/skeleton/msg_feed_top.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -6,8 +7,6 @@ import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pbenum.dart'
     show IMSettingType;
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/image_type.dart';
 import 'package:ex_piliplus/models_new/msg/msg_reply/item.dart';
@@ -33,9 +32,11 @@ class _ReplyMePageState extends State<ReplyMePage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
+        leading: panel?.leading(context),
         title: Text(context.l10n.messagesRepliesToMe),
         actions: [
           IconButton(
@@ -60,7 +61,9 @@ class _ReplyMePageState extends State<ReplyMePage> {
           slivers: [
             SliverPadding(
               padding: EdgeInsets.only(
-                bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+                bottom:
+                    MediaQuery.viewPaddingOf(context).bottom +
+                    (panel != null ? 12 : 100),
               ),
               sliver: Obx(
                 () => _buildBody(theme, _replyMeController.loadingState.value),

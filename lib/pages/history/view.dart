@@ -1,4 +1,6 @@
+import 'package:ex_piliplus/common/skeleton/video_card_h.dart';
 import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/page/tabs.dart';
 import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -11,8 +13,10 @@ import 'package:ex_piliplus/models_new/history/list.dart';
 import 'package:ex_piliplus/pages/history/base_controller.dart';
 import 'package:ex_piliplus/pages/history/controller.dart';
 import 'package:ex_piliplus/pages/history/widgets/item.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
+import 'package:ex_piliplus/pages/history_search/view.dart';
+import 'package:ex_piliplus/pages/history_stats/view.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
 import 'package:ex_piliplus/utils/grid.dart';
 import 'package:material_ui/material_ui.dart' hide TabBarView;
 import 'package:get/get.dart';
@@ -29,6 +33,7 @@ class HistoryPage extends StatefulWidget {
 class _HistoryPageState extends State<HistoryPage>
     with AutomaticKeepAliveClientMixin, GridMixin {
   late final HistoryController _historyController;
+  bool _inPanel = false;
 
   @override
   void initState() {
@@ -37,6 +42,12 @@ class _HistoryPageState extends State<HistoryPage>
       HistoryController(widget.type),
       tag: widget.type ?? 'all',
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _inPanel = DesktopSidePanelScope.maybeOf(context) != null;
   }
 
   HistoryController currCtr([int? index]) {
@@ -53,7 +64,9 @@ class _HistoryPageState extends State<HistoryPage>
 
   @override
   void dispose() {
-    Get.delete<HistoryBaseController>();
+    if (!_inPanel || widget.type == null) {
+      Get.delete<HistoryBaseController>();
+    }
     super.dispose();
   }
 
@@ -61,6 +74,7 @@ class _HistoryPageState extends State<HistoryPage>
   Widget build(BuildContext context) {
     super.build(context);
     final padding = MediaQuery.viewPaddingOf(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
     Widget child = refreshIndicator(
       onRefresh: _historyController.onRefresh,
       child: CustomScrollView(
@@ -70,7 +84,7 @@ class _HistoryPageState extends State<HistoryPage>
           SliverPadding(
             padding: EdgeInsets.only(
               top: 7,
-              bottom: padding.bottom + 100,
+              bottom: padding.bottom + (panel != null ? 12 : 100),
             ),
             sliver: Obx(
               () => _buildBody(_historyController.loadingState.value),
@@ -88,6 +102,7 @@ class _HistoryPageState extends State<HistoryPage>
             _historyController.baseCtr.enableMultiSelect.value;
         return popScope(
           canPop: !enableMultiSelect,
+          useLocalRoute: panel != null,
           onPopInvokedWithResult: (didPop, result) {
             if (enableMultiSelect) {
               currCtr().handleSelect();
@@ -98,7 +113,7 @@ class _HistoryPageState extends State<HistoryPage>
             appBar: MultiSelectAppBarWidget(
               visible: enableMultiSelect,
               ctr: currCtr(),
-              child: _buildAppBar,
+              child: _buildAppBar(panel),
             ),
             body: Padding(
               padding: EdgeInsets.only(
@@ -115,6 +130,8 @@ class _HistoryPageState extends State<HistoryPage>
                   children: [
                     TabBar(
                       controller: _historyController.tabController,
+                      isScrollable: panel != null,
+                      tabAlignment: panel != null ? TabAlignment.start : null,
                       onTap: (index) {
                         if (!_historyController
                             .tabController!
@@ -157,22 +174,38 @@ class _HistoryPageState extends State<HistoryPage>
     );
   }
 
-  AppBar get _buildAppBar => AppBar(
+  AppBar _buildAppBar(DesktopSidePanelScope? panel) => AppBar(
+    automaticallyImplyLeading: panel == null,
     title: Text(context.l10n.historyTitle),
     bottom: _buildPauseTip,
     actions: [
       IconButton(
         tooltip: context.l10n.statisticsTitle,
-        onPressed: () => Get.toNamed('/historyStats'),
+        onPressed: panel == null
+            ? () => Get.toNamed('/historyStats')
+            : () => panel.push<void>(
+                (_) => const HistoryStatisticsPage(),
+                name: '/historyPanel/statistics',
+              ),
         icon: const Icon(Icons.insights_outlined),
       ),
       IconButton(
         tooltip: context.l10n.commonSearch,
-        onPressed: () => Get.toNamed('/historySearch'),
+        onPressed: panel == null
+            ? () => Get.toNamed('/historySearch')
+            : () => panel.push<void>(
+                (_) => const HistorySearchPage(),
+                name: '/historyPanel/search',
+              ),
         icon: const Icon(Icons.search_outlined),
       ),
       PopupMenuButton(
         itemBuilder: (_) => [
+          if (panel != null)
+            PopupMenuItem(
+              onTap: () => currCtr().onReload(),
+              child: Text(context.l10n.commonRefresh),
+            ),
           PopupMenuItem(
             onTap: () => _historyController.baseCtr.onPauseHistory(context),
             child: Text(
@@ -207,37 +240,57 @@ class _HistoryPageState extends State<HistoryPage>
           ),
         ],
       ),
+      if (panel != null) panel.leading(context),
       const SizedBox(width: 6),
     ],
   );
 
   Widget _buildBody(LoadingState<List<HistoryItemModel>?> loadingState) {
     return switch (loadingState) {
-      Loading() => gridSkeleton,
+      Loading() =>
+        _inPanel
+            ? SliverFixedExtentList.builder(
+                itemExtent: 88,
+                itemBuilder: (_, _) => const VideoCardHSkeleton(),
+                itemCount: 9,
+              )
+            : gridSkeleton,
       Success(:final response) =>
         response != null && response.isNotEmpty
-            ? SliverGrid.builder(
-                gridDelegate: gridDelegate,
-                itemBuilder: (context, index) {
-                  if (index == response.length - 1) {
-                    _historyController.onLoadMore();
-                  }
-                  final item = response[index];
-                  return HistoryItem(
-                    item: item,
-                    ctr: _historyController,
-                    onDelete: (kid, business) =>
-                        _historyController.delHistory(item),
-                  );
-                },
-                itemCount: response.length,
-              )
+            ? _historyEntries(response)
             : HttpError(onReload: _historyController.onReload),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
         onReload: _historyController.onReload,
       ),
     };
+  }
+
+  Widget _historyEntries(List<HistoryItemModel> entries) {
+    Widget itemBuilder(BuildContext context, int index) {
+      if (index == entries.length - 1) {
+        _historyController.onLoadMore();
+      }
+      final item = entries[index];
+      return HistoryItem(
+        item: item,
+        ctr: _historyController,
+        compact: _inPanel,
+        onDelete: (kid, business) => _historyController.delHistory(item),
+      );
+    }
+
+    if (_inPanel) {
+      return SliverList.builder(
+        itemBuilder: itemBuilder,
+        itemCount: entries.length,
+      );
+    }
+    return SliverGrid.builder(
+      gridDelegate: gridDelegate,
+      itemBuilder: itemBuilder,
+      itemCount: entries.length,
+    );
   }
 
   PreferredSizeWidget? get _buildPauseTip {

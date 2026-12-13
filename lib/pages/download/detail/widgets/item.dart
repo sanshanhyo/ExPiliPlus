@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -89,6 +90,7 @@ class DetailItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
     final outline = theme.colorScheme.outline;
     final cid = entry.source?.cid ?? entry.pageData?.cid;
     final canDel = onDelete != null;
@@ -175,7 +177,11 @@ class DetailItem extends StatelessWidget {
       child: InkWell(
         onTap: () async {
           if (!canDel) {
-            Get.to(const DownloadingPage());
+            if (panel == null) {
+              Get.to(const DownloadingPage());
+            } else {
+              panel.push<void>((_) => const DownloadingPage());
+            }
             return;
           }
           if (enableMultiSelect) {
@@ -393,9 +399,14 @@ class DetailItem extends StatelessWidget {
                     if (entry.isCompleted) ...[
                       Positioned(
                         left: 0,
+                        right: panel == null ? null : 32,
                         bottom: 0,
                         child: Text(
                           '${entry.totalBytes.formatSize}${entry.ownerName != null ? '  ${entry.ownerName}' : ''}',
+                          maxLines: panel == null ? null : 1,
+                          overflow: panel == null
+                              ? null
+                              : TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12,
                             height: 1.6,
@@ -485,24 +496,36 @@ class DetailItem extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
+          spacing: 6,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              statusMsg,
-              style: TextStyle(
-                fontSize: 12,
-                height: 1,
-                color: color,
+            Expanded(
+              flex: 3,
+              child: Text(
+                statusMsg,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1,
+                  color: color,
+                ),
               ),
             ),
-            Text(
-              progressStr,
-              style: TextStyle(
-                fontSize: 12,
-                height: 1,
-                color: color,
+            if (progressStr.isNotEmpty)
+              Flexible(
+                flex: 2,
+                child: Text(
+                  progressStr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1,
+                    color: color,
+                  ),
+                ),
               ),
-            ),
           ],
         ),
         LinearProgressIndicator(

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 List<SettingsModel> commentAuthorFilterSettings(BuildContext context) => [
   NormalModel(
+    desktopId: 'replyMinLevel',
     title: context.l10n.settingsReplyMinLevel,
     getSubtitle: () {
       final level = Pref.replyMinLevel;
@@ -21,6 +22,7 @@ List<SettingsModel> commentAuthorFilterSettings(BuildContext context) => [
     onTap: _showMinLevelDialog,
   ),
   NormalModel(
+    desktopId: 'replyUsernameFilterList',
     title: context.l10n.settingsReplyUsernameFilterList,
     getSubtitle: () {
       final words = Pref.replyUsernameFilterList;
@@ -30,6 +32,7 @@ List<SettingsModel> commentAuthorFilterSettings(BuildContext context) => [
     onTap: _showUsernameFilterDialog,
   ),
   NormalModel(
+    desktopId: 'replyUidLengthLimit',
     title: context.l10n.settingsReplyUidLengthLimit,
     getSubtitle: () {
       final limit = Pref.replyUidLengthLimit;
