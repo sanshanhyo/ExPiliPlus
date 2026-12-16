@@ -227,7 +227,7 @@ class Routes {
     // 弹幕屏蔽管理
     GetPage(name: '/danmakuBlock', page: () => const DanmakuBlockPage()),
     GetPage(name: '/smartSkip', page: () => const SmartSkipPage()),
-    GetPage(name: '/sponsorBlock', page: () => const SmartSkipPage()),
+    GetPage(name: '/sponsorBlock', page: () => const SponsorBlockPage()),
     GetPage(name: '/createFav', page: () => const CreateFavPage()),
     GetPage(name: '/editProfile', page: () => const EditProfilePage()),
     GetPage(name: '/settingsSearch', page: () => const SettingsSearchPage()),

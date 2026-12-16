@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -97,6 +99,57 @@ abstract final class ConfigArchive {
     }
     zip.endEncode();
     return;
+  }
+
+  /// Snapshot live settings before doing file hashing and compression off the UI.
+  static Future<Uint8List> exportBytes() {
+    final fontFiles = AppFontManager.settingsArchiveFiles(
+      verifyChecksum: false,
+    );
+    final reply = _exportReply();
+    final jsonFiles = <String, String>{
+      settingFileName: GStorage.exportAllSettings(),
+      accountFileName: _exportAccount(),
+      blacklistFileName: _exportBlacklist(),
+      replyFileName: ?reply,
+      searchFileName: _exportSearch(),
+      metaFileName: _buildMeta(fontFiles.keys),
+    };
+    final paths = {
+      for (final entry in fontFiles.entries) entry.key: entry.value.path,
+      if (FontUtils.fontFile.existsSync())
+        fontFileName: FontUtils.fontFile.path,
+    };
+    return Isolate.run(() => _encodeExportSnapshot(jsonFiles, paths));
+  }
+
+  static Uint8List _encodeExportSnapshot(
+    Map<String, String> jsonFiles,
+    Map<String, String> paths,
+  ) {
+    var totalBytes = jsonFiles.values.fold<int>(
+      0,
+      (sum, value) => sum + utf8.encode(value).length,
+    );
+    for (final path in paths.values) {
+      totalBytes += File(path).lengthSync();
+    }
+    if (totalBytes > _maxTotalBytes) {
+      throw const FormatException('Archive exceeds the size limit');
+    }
+    final files = {
+      for (final entry in paths.entries)
+        entry.key: File(entry.value).readAsBytesSync(),
+    };
+    AppFontManager.validateSettingsArchiveFiles(files);
+    final archive = Archive();
+    for (final entry in jsonFiles.entries) {
+      archive.addFile(ArchiveFile.string(entry.key, entry.value));
+    }
+    for (final entry in files.entries) {
+      archive.addFile(ArchiveFile.bytes(entry.key, entry.value));
+    }
+    return Uint8List.fromList(ZipEncoder().encode(archive));
   }
 
   static Future<ImportResult?> import(
@@ -209,7 +262,7 @@ abstract final class ConfigArchive {
           () => _importBlacklist(data[blacklistFileName]),
         );
       }
-      if (data.containsKey(replyFileName) && GStorage.reply != null) {
+      if (data.containsKey(replyFileName)) {
         await apply(replyFileName, () => _importReply(data[replyFileName]));
       }
       if (data.containsKey(searchFileName)) {
@@ -379,9 +432,14 @@ abstract final class ConfigArchive {
   }
 
   static Future<void> _importReply(List<dynamic> list) async {
-    final box = GStorage.reply;
-    if (box == null) return;
-    await box.putAll(MyReply.json2ReplyProto(list));
+    final existing = GStorage.reply;
+    final box = existing ?? await GStorage.openReplyBox();
+    if (Pref.saveReply) GStorage.reply = box;
+    try {
+      await box.putAll(MyReply.json2ReplyProto(list));
+    } finally {
+      if (existing == null && GStorage.reply != box) await box.close();
+    }
   }
 
   static Future<void> _importSearch(List<dynamic> list) async {

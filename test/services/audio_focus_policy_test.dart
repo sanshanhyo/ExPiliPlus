@@ -37,6 +37,27 @@ void main() {
       );
     });
 
+    test('headphone removal restores ducked volume before pausing', () {
+      policy.handleInterruption(
+        begin: true,
+        kind: AudioFocusInterruptionKind.duck,
+        isPlaying: true,
+      );
+      expect(policy.handleBecomingNoisy(), [
+        AudioFocusAction.unduck,
+        AudioFocusAction.pauseAndDeactivate,
+      ]);
+      expect(policy.deactivateManually(), isEmpty);
+      expect(
+        policy.handleInterruption(
+          begin: false,
+          kind: AudioFocusInterruptionKind.duck,
+          isPlaying: false,
+        ),
+        isEmpty,
+      );
+    });
+
     test('resumes only a transient interruption pause', () {
       expect(
         policy.handleInterruption(

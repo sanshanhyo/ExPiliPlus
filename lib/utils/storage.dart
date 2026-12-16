@@ -11,19 +11,22 @@ import 'package:ex_piliplus/utils/accounts/cookie_jar_adapter.dart';
 import 'package:ex_piliplus/utils/path_utils.dart';
 import 'package:ex_piliplus/utils/set_int_adapter.dart';
 import 'package:ex_piliplus/utils/settings_backup.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:path/path.dart' as path;
 
 abstract final class GStorage {
+  static final importRevision = ValueNotifier(0);
   static late final Box<UserInfoData> userInfo;
   static late final Box<dynamic> historyWord;
   static late final Box<dynamic> localCache;
   static late final Box<dynamic> setting;
   static late final Box<dynamic> video;
   static late final Box<int> watchProgress;
-  static late final Box<Uint8List>? reply;
+  static Box<Uint8List>? reply;
 
   static Future<void> init() async {
     Hive.init(path.join(appSupportDirPath, 'hive'));
@@ -65,18 +68,22 @@ abstract final class GStorage {
       ).then((res) => watchProgress = res),
     ]);
 
-    if (Pref.saveReply) {
-      reply = await Hive.openBox<Uint8List>(
-        'reply',
-        keyComparator: _intStrDescKeyComparator,
-        compactionStrategy: (entries, deletedEntries) {
-          return deletedEntries > 10;
-        },
-      );
-    } else {
-      reply = null;
-    }
+    final skipUpgrade = SettingsBackup.skipSourceUpgrade(
+      setting.toMap(),
+      hasLegacyDesktopSettings: localCache.containsKey(
+        LocalCacheKey.desktopLastSettingsCategory,
+      ),
+    );
+    if (skipUpgrade.isNotEmpty) await setting.putAll(skipUpgrade);
+
+    reply = Pref.saveReply ? await openReplyBox() : null;
   }
+
+  static Future<Box<Uint8List>> openReplyBox() => Hive.openBox<Uint8List>(
+    'reply',
+    keyComparator: _intStrDescKeyComparator,
+    compactionStrategy: (entries, deletedEntries) => deletedEntries > 10,
+  );
 
   static String exportAllSettings() {
     final settingData = setting.toMap();
@@ -117,7 +124,10 @@ abstract final class GStorage {
         ? null
         : SettingsBackup.prepareExPiliPlusLocalCacheForImport(exPiliPlus);
     return Future.wait([
-      setting.clear().then((_) => setting.putAll(importedSetting)),
+      setting.clear().then((_) async {
+        await setting.putAll(importedSetting);
+        importRevision.value++;
+      }),
       video.clear().then(
         (_) => video.putAll(videoSource as Map<dynamic, dynamic>? ?? const {}),
       ),

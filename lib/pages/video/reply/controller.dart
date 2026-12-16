@@ -35,6 +35,9 @@ class VideoReplyController extends ReplyController<MainListReply>
   @override
   int get replyType => videoCtr.videoType.replyType;
 
+  @override
+  bool get scanAiComments => true;
+
   final String heroTag;
   late final videoCtr = Get.find<VideoDetailController>(tag: heroTag);
   void Function(ReplyInfo replyItem, int? id)? openDesktopThread;
@@ -171,5 +174,6 @@ class VideoReplyController extends ReplyController<MainListReply>
     type: replyType,
     mode: mode,
     offset: nextOffset,
+    scanAi: scanAiComments,
   );
 }

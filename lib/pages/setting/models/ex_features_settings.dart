@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/setting/models/bili_smart_skip_settings.dart';
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
@@ -7,7 +8,9 @@ import 'package:ex_piliplus/pages/dynamics/controller.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
 import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
+import 'package:ex_piliplus/pages/setting/models/up_follower_filter_settings.dart';
 import 'package:ex_piliplus/pages/setting/pages/comment_plus_one_uploader_list.dart';
+import 'package:ex_piliplus/pages/setting/pages/ai_comment_filter.dart';
 import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
 import 'package:ex_piliplus/pages/setting/widgets/app_font_family_dialog.dart';
 import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
@@ -16,6 +19,7 @@ import 'package:ex_piliplus/services/app_locale_controller.dart';
 import 'package:ex_piliplus/services/app_font_manager.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/services/ojinjinnet_nano.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -35,6 +39,8 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       leading: const Icon(Icons.language_outlined),
       onTap: _showAppLanguageDialog,
     ),
+    biliSmartSkipSetting(context),
+    if (OjinjinNano.isSupported) aiCommentFilterSetting(context),
     NormalModel(
       desktopId: 'syncPlay',
       getTitle: () => l10n.syncPlayTitle,
@@ -44,26 +50,60 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       onTap: (context, _) => Get.toNamed('/syncPlay'),
     ),
     NormalModel(
-      desktopId: 'onboarding',
-      getTitle: () => l10n.settingsOpenOnboarding,
-      getSubtitle: () => l10n.settingsOpenOnboardingDescription,
-      leading: const Icon(Icons.auto_awesome_outlined),
-      onTap: (context, _) => Get.toNamed('/onboarding'),
-    ),
-    NormalModel(
-      desktopId: 'historyStats',
-      getTitle: () => l10n.statisticsTitle,
-      leading: const Icon(Icons.insights_outlined),
-      getTrailing: (_) => const Icon(Icons.chevron_right),
-      onTap: (context, _) => Get.toNamed('/historyStats'),
-    ),
-    NormalModel(
       desktopId: 'prediction',
       getTitle: () => l10n.predictionSquareTitle,
       getSubtitle: () => l10n.predictionSquareNativeSubtitle,
       leading: const Icon(Icons.poll_outlined),
       getTrailing: (_) => const Icon(Icons.chevron_right),
       onTap: (context, _) => Get.toNamed('/prediction'),
+    ),
+    NormalModel(
+      desktopId: 'appFont',
+      getTitle: () => l10n.settingsAppFont,
+      getSubtitle: () => l10n.settingsCurrentValue(
+        Pref.appFontFamily.localizedLabel(l10n),
+      ),
+      leading: const Icon(Icons.font_download_outlined),
+      onTap: _showAppFontFamilyDialog,
+    ),
+    NormalModel(
+      desktopId: 'appFontWeight',
+      getTitle: () => l10n.settingsAppFontWeight,
+      getSubtitle: () => l10n.settingsTapToConfigure,
+      leading: const Icon(Icons.text_fields),
+      onTap: (context, _) => _showFontWeightDialog(context),
+    ),
+    SwitchModel(
+      getTitle: () => l10n.settingsEnablePermanentDynamicBlock,
+      getSubtitle: () => l10n.settingsEnablePermanentDynamicBlockDescription,
+      leading: const Icon(Icons.visibility_off_outlined),
+      setKey: SettingBoxKey.enablePermanentDynamicBlock,
+      defaultVal: false,
+      onChanged: (_) {
+        if (Get.isRegistered<DynamicsController>()) {
+          Get.find<DynamicsController>().reloadDynamicTabs();
+        }
+      },
+    ),
+    NormalModel(
+      desktopId: 'dynamicBlockedUps',
+      getTitle: () => l10n.settingsDynamicBlockedUpList,
+      getSubtitle: () => l10n.settingsDynamicBlockedUpCount(
+        Pref.dynamicBannedMids.length,
+      ),
+      leading: const Icon(Icons.manage_accounts_outlined),
+      getTrailing: (_) => const Icon(Icons.chevron_right),
+      onTap: (context, setState) {
+        final settings = DesktopSettingsNavigator.maybeOf(context);
+        final page = settings == null
+            ? Get.to<void>(() => const DynamicBannedUpListPage())
+            : settings.push<void>(
+                l10n.settingsDynamicBlockedUpList,
+                (_) => const DynamicBannedUpListPage(),
+                hasOwnTitle: true,
+              );
+        page?.whenComplete(setState);
+      },
     ),
     NormalModel(
       desktopId: 'commentPlusOneMode',
@@ -124,90 +164,8 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
         page?.whenComplete(setState);
       },
     ),
+    upFollowerFilterSetting(context),
     ...commentAuthorFilterSettings(context),
-    SwitchModel(
-      getTitle: () => l10n.settingsEnableGifRecord,
-      leading: const Icon(Icons.gif_box_outlined),
-      setKey: SettingBoxKey.showFsGifBtn,
-      defaultVal: true,
-    ),
-    SwitchModel(
-      getTitle: () => l10n.settingsEnablePermanentDynamicBlock,
-      getSubtitle: () => l10n.settingsEnablePermanentDynamicBlockDescription,
-      leading: const Icon(Icons.visibility_off_outlined),
-      setKey: SettingBoxKey.enablePermanentDynamicBlock,
-      defaultVal: false,
-      onChanged: (_) {
-        if (Get.isRegistered<DynamicsController>()) {
-          Get.find<DynamicsController>().reloadDynamicTabs();
-        }
-      },
-    ),
-    NormalModel(
-      desktopId: 'dynamicBlockedUps',
-      getTitle: () => l10n.settingsDynamicBlockedUpList,
-      getSubtitle: () => l10n.settingsDynamicBlockedUpCount(
-        Pref.dynamicBannedMids.length,
-      ),
-      leading: const Icon(Icons.manage_accounts_outlined),
-      getTrailing: (_) => const Icon(Icons.chevron_right),
-      onTap: (context, setState) {
-        final settings = DesktopSettingsNavigator.maybeOf(context);
-        final page = settings == null
-            ? Get.to<void>(() => const DynamicBannedUpListPage())
-            : settings.push<void>(
-                l10n.settingsDynamicBlockedUpList,
-                (_) => const DynamicBannedUpListPage(),
-                hasOwnTitle: true,
-              );
-        page?.whenComplete(setState);
-      },
-    ),
-    NormalModel(
-      desktopId: 'customThemeColor',
-      getTitle: () => l10n.settingsCustomThemeColor,
-      getSubtitle: () {
-        final color = Pref.customThemeColor;
-        if (color == null) {
-          return l10n.settingsCustomThemeColorDisabled;
-        }
-        return Pref.dynamicColor
-            ? l10n.settingsCustomThemeColorSavedOverridden(_colorHex(color))
-            : l10n.settingsCurrentValue(_colorHex(color));
-      },
-      getTrailing: (theme) {
-        final color = Pref.customThemeColor;
-        return color == null
-            ? const Icon(Icons.colorize_outlined)
-            : Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: theme.colorScheme.outline),
-                ),
-              );
-      },
-      leading: const Icon(Icons.palette_outlined),
-      onTap: _showCustomThemeColorDialog,
-    ),
-    NormalModel(
-      desktopId: 'appFont',
-      getTitle: () => l10n.settingsAppFont,
-      getSubtitle: () => l10n.settingsCurrentValue(
-        Pref.appFontFamily.localizedLabel(l10n),
-      ),
-      leading: const Icon(Icons.font_download_outlined),
-      onTap: _showAppFontFamilyDialog,
-    ),
-    NormalModel(
-      desktopId: 'appFontWeight',
-      getTitle: () => l10n.settingsAppFontWeight,
-      getSubtitle: () => l10n.settingsTapToConfigure,
-      leading: const Icon(Icons.text_fields),
-      onTap: (context, _) => _showFontWeightDialog(context),
-    ),
     SwitchModel(
       getTitle: () => l10n.settingsUploaderProfileShuffle,
       leading: const Icon(Icons.shuffle),
@@ -221,7 +179,68 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       setKey: SettingBoxKey.autoLikeOpenedVideo,
       defaultVal: false,
     ),
+    SwitchModel(
+      getTitle: () => l10n.settingsEnableGifRecord,
+      leading: const Icon(Icons.gif_box_outlined),
+      setKey: SettingBoxKey.showFsGifBtn,
+      defaultVal: true,
+    ),
+    SwitchModel(
+      title: l10n.settingsHomeSearchButton,
+      subtitle: l10n.settingsHomeSearchButtonDescription,
+      leading: const Icon(Icons.search_outlined),
+      setKey: SettingBoxKey.showHomeSearchButton,
+      defaultVal: false,
+    ),
+    NormalModel(
+      desktopId: 'historyStats',
+      getTitle: () => l10n.statisticsTitle,
+      leading: const Icon(Icons.insights_outlined),
+      getTrailing: (_) => const Icon(Icons.chevron_right),
+      onTap: (context, _) => Get.toNamed('/historyStats'),
+    ),
+    NormalModel(
+      desktopId: 'onboarding',
+      getTitle: () => l10n.settingsOpenOnboarding,
+      getSubtitle: () => l10n.settingsOpenOnboardingDescription,
+      leading: const Icon(Icons.auto_awesome_outlined),
+      onTap: (context, _) => Get.toNamed('/onboarding'),
+    ),
+    customThemeColorSetting(context),
   ];
+}
+
+NormalModel customThemeColorSetting(BuildContext context) {
+  final l10n = context.l10n;
+  return NormalModel(
+    desktopId: 'customThemeColor',
+    getTitle: () => l10n.settingsCustomThemeColor,
+    getSubtitle: () {
+      final color = Pref.customThemeColor;
+      if (color == null) {
+        return l10n.settingsCustomThemeColorDisabled;
+      }
+      return Pref.dynamicColor
+          ? l10n.settingsCustomThemeColorSavedOverridden(_colorHex(color))
+          : l10n.settingsCurrentValue(_colorHex(color));
+    },
+    getTrailing: (theme) {
+      final color = Pref.customThemeColor;
+      return color == null
+          ? const Icon(Icons.colorize_outlined)
+          : Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(color: theme.colorScheme.outline),
+              ),
+            );
+    },
+    leading: const Icon(Icons.palette_outlined),
+    onTap: _showCustomThemeColorDialog,
+  );
 }
 
 String _colorHex(Color color) =>

@@ -75,8 +75,8 @@ abstract final class WbiSign {
   }
 
   static Future<String> _getWbiKeys() async {
-    final resp = await Request().get(Api.userInfo);
     try {
+      final resp = await Request().get(Api.userInfo);
       final wbiUrls = resp.data['data']['wbi_img'];
 
       final mixinKey = getMixinKey(
@@ -84,7 +84,11 @@ abstract final class WbiSign {
             Utils.getFileName(wbiUrls['sub_url'], fileExt: false),
       );
 
-      _localCache.put(LocalCacheKey.mixinKey, mixinKey);
+      await _localCache.put(LocalCacheKey.mixinKey, mixinKey);
+      await _localCache.put(
+        LocalCacheKey.timeStamp,
+        DateTime.now().millisecondsSinceEpoch,
+      );
 
       return mixinKey;
     } catch (_) {
@@ -93,18 +97,26 @@ abstract final class WbiSign {
   }
 
   static FutureOr<String> getWbiKeys() {
-    final nowDate = DateTime.now();
-    if (DateTime.fromMillisecondsSinceEpoch(
-          _localCache.get(LocalCacheKey.timeStamp, defaultValue: 0) as int,
-        ).day ==
-        nowDate.day) {
-      final String? mixinKey = _localCache.get(LocalCacheKey.mixinKey);
-      if (mixinKey != null) return mixinKey;
-      return _future ??= _getWbiKeys();
-    } else {
-      return _future = _localCache
-          .put(LocalCacheKey.timeStamp, nowDate.millisecondsSinceEpoch)
-          .then((_) => _getWbiKeys());
+    final now = DateTime.now();
+    final cachedAt = DateTime.fromMillisecondsSinceEpoch(
+      _localCache.get(LocalCacheKey.timeStamp, defaultValue: 0) as int,
+    );
+    final String? mixinKey = _localCache.get(LocalCacheKey.mixinKey);
+    if (cachedAt.year == now.year &&
+        cachedAt.month == now.month &&
+        cachedAt.day == now.day &&
+        mixinKey != null &&
+        mixinKey.isNotEmpty) {
+      return mixinKey;
+    }
+    return _future ??= _fetchWbiKeys();
+  }
+
+  static Future<String> _fetchWbiKeys() async {
+    try {
+      return await _getWbiKeys();
+    } finally {
+      _future = null;
     }
   }
 

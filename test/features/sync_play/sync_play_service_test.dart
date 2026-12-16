@@ -122,6 +122,47 @@ Future<void> _flush() => Future<void>.delayed(Duration.zero);
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test(
+    'leave invalidates an unfinished connection and closes its socket',
+    () async {
+      final pending = Completer<SyncPlaySocket>();
+      final socket = _FakeSocket();
+      final service = SyncPlayService(socketFactory: (_, _) => pending.future);
+      final opening = service.createRoom(_settings);
+      await _flush();
+      await service.leaveRoom();
+      pending.complete(socket);
+      await opening;
+      expect(service.status, SyncPlayConnectionStatus.disconnected);
+      expect(socket.controller.isClosed, isTrue);
+      expect(socket.sent, isEmpty);
+      service.dispose();
+    },
+  );
+
+  test(
+    'an older failed connection cannot replace a newer connection',
+    () async {
+      final old = Completer<SyncPlaySocket>();
+      final socket = _FakeSocket();
+      var attempts = 0;
+      final service = SyncPlayService(
+        socketFactory: (_, _) {
+          return attempts++ == 0 ? old.future : Future.value(socket);
+        },
+      );
+      final opening = service.createRoom(_settings);
+      await _flush();
+      await service.createRoom(_settings);
+      old.completeError(StateError('old failed'));
+      await opening;
+      expect(service.status, SyncPlayConnectionStatus.connected);
+      expect(service.lastErrorCode, isNull);
+      await service.leaveRoom();
+      service.dispose();
+    },
+  );
+
   group('SyncPlay connection configuration', () {
     test('derives WSS endpoint and HTTPS Origin from one server address', () {
       final bare = SyncPlayServerAddress.tryParse('sync.example.test:9443/ws');

@@ -61,7 +61,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsExPiliPlusTitle => 'ExPiliPlus 设置';
 
   @override
-  String get settingsExPiliPlusSummary => '语言、自定义主题色、字体、随机播放和自动点赞等';
+  String get settingsExPiliPlusSummary => '语言、字体、随机播放和自动点赞等';
 
   @override
   String get settingsWebDavTitle => 'WebDAV 设置';
@@ -130,11 +130,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsUploaderProfileShuffle => 'UP 主页显示随机播放按钮';
 
   @override
-  String get settingsAutoLikeOpenedVideos => '自动点赞点开的视频';
+  String get settingsAutoLikeOpenedVideos => '自动点赞视频';
 
   @override
-  String get settingsAutoLikeOpenedVideosDescription =>
-      '进入视频详情后自动点赞一次，已点赞的视频会跳过';
+  String get settingsAutoLikeOpenedVideosDescription => '进入视频详情后自动点赞一次';
 
   @override
   String get settingsEnableGifRecord => '启用 GIF 截取按钮';
@@ -1273,6 +1272,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get playerCastingNotSupported => '不支持投屏';
 
   @override
+  String get playerSubmitSegment => '提交片段';
+
+  @override
   String get playerSegmentInfo => '分段信息';
 
   @override
@@ -1893,6 +1895,31 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get sponsorBlockUpvote => '赞成票';
+
+  @override
+  String get sponsorBlockDownvote => '反对票';
+
+  @override
+  String get sponsorBlockChangeCategory => '更改类别';
+
+  @override
+  String get sponsorBlockVoteSucceeded => '投票成功';
+
+  @override
+  String sponsorBlockVoteFailed(String error) {
+    return '投票失败：$error';
+  }
+
+  @override
+  String get sponsorBlockCategoryChangeSucceeded => '类别更改成功';
+
+  @override
+  String sponsorBlockCategoryChangeFailed(String error) {
+    return '类别更改失败：$error';
+  }
+
+  @override
   String sponsorBlockSegmentRange(String start, String end) {
     return '$start 至 $end';
   }
@@ -1970,6 +1997,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoInteractive => '互动视频';
+
+  @override
+  String get videoSponsorBlockSourceSync => '同步 SponsorBlock 视频来源';
+
+  @override
+  String videoSponsorBlockAlreadyLinked(String videoId) {
+    return '已关联 YouTube 视频 $videoId';
+  }
+
+  @override
+  String videoSponsorBlockConfirmLink(String videoId) {
+    return '确认将本视频关联到 YouTube 视频 $videoId？';
+  }
+
+  @override
+  String get videoSponsorBlockLinkSucceeded => '来源关联成功';
+
+  @override
+  String videoSponsorBlockLinkFailed(String error) {
+    return '来源关联失败：$error';
+  }
 
   @override
   String get videoAiSummaryNotSupported => '当前视频暂不支持 AI 总结';
@@ -2087,6 +2135,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoSegmentVideoEnd => '视频结尾';
+
+  @override
+  String get videoSegmentAdd => '添加片段';
+
+  @override
+  String get videoSegmentConfirmBeforeSubmit => '确认无误后再提交';
+
+  @override
+  String get videoSegmentConfirmSubmit => '确定提交';
+
+  @override
+  String get videoSegmentCategory => '分类';
+
+  @override
+  String get videoSegmentAction => '行为类别';
 
   @override
   String get videoSegmentProgressBar => '分段进度条';
@@ -2533,6 +2596,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dynamicBlockedUpListEmpty => '名单中暂无 UP';
+
+  @override
+  String get dynamicBlockedUpAdd => '添加 UP';
+
+  @override
+  String get dynamicBlockedUpEnterUid => '输入要屏蔽动态的 UP 主 UID';
+
+  @override
+  String get dynamicBlockedUpAlreadyAdded => '该 UP 主已在动态屏蔽名单中';
 
   @override
   String dynamicBlockedUpUnknownName(String id) {
@@ -3251,6 +3323,12 @@ class AppLocalizationsZh extends AppLocalizations {
       'Material You 设计规范底栏，关闭后可变窄';
 
   @override
+  String get settingsHomeSearchButton => '主页添加搜索按钮';
+
+  @override
+  String get settingsHomeSearchButtonDescription => '在主页导航栏最左侧显示搜索按钮，点击打开搜索页面';
+
+  @override
   String get settingsFloatingBottomBar => '悬浮底栏';
 
   @override
@@ -3498,7 +3576,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCachePath => '缓存路径';
 
   @override
-  String get settingsSponsorBlock => 'BiliSmartSkip';
+  String get settingsBiliSmartSkip => 'BiliSmartSkip 本地识别';
+
+  @override
+  String get settingsBiliSmartSkipDescription => '实验性功能，当你无法启动空降助手的时候可以一试';
+
+  @override
+  String get settingsBiliSmartSkipConfigure => 'BiliSmartSkip 识别设置';
+
+  @override
+  String get sponsorBlockServerAddressValidation =>
+      '请输入完整的 HTTP 或 HTTPS 地址，勿包含账号、查询参数或片段';
+
+  @override
+  String get settingsSponsorBlock => '空降助手';
 
   @override
   String get settingsAnimeIntroOutroSkip => '番剧片头／片尾跳过类型';
@@ -4501,7 +4592,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get webDavBackupNotFound => '未找到备份文件';
 
   @override
-  String get sponsorBlockTitle => 'BiliSmartSkip';
+  String get sponsorBlockTitle => '空降助手';
 
   @override
   String get sponsorBlockMinimumDuration => '最短片段时长';
@@ -4513,10 +4604,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sponsorBlockAbout => '关于 BiliSmartSkip';
 
   @override
+  String get sponsorBlockUserId => '用户 ID';
+
+  @override
+  String get sponsorBlockUserIdValidation => '用户 ID 要求至少为 30 个字符长度的纯字母数字字符串';
+
+  @override
   String get sponsorBlockRandom => '随机';
 
   @override
   String get sponsorBlockShowSkipToast => '显示跳过提示';
+
+  @override
+  String get sponsorBlockTrackSkips => '跳过次数统计跟踪';
+
+  @override
+  String get sponsorBlockTrackSkipsDescription =>
+      '此功能会报告您跳过的片段，让提交者知道帮助了多少人；点赞结果也会用于避免垃圾信息污染数据库。每次跳过片段时都会向服务器发送消息，开启后可让统计更准确。';
+
+  @override
+  String get sponsorBlockYourInformation => '您的信息';
+
+  @override
+  String sponsorBlockUserInformation(
+    Object minutes,
+    Object segments,
+    Object views,
+  ) {
+    return '您提交了 $segments 个片段\n您的片段已帮助观众 $views 次\n（节省 $minutes 分钟）';
+  }
+
+  @override
+  String get sponsorBlockServerError => '服务器错误';
+
+  @override
+  String get sponsorBlockServerAddress => '服务器或镜像地址';
+
+  @override
+  String get sponsorBlockServerStatus => '服务器状态';
+
+  @override
+  String get sponsorBlockServerNormal => '正常';
+
+  @override
+  String get sponsorBlockServerUnavailable => '错误';
 
   @override
   String sponsorBlockColorPickerTitle(Object category) {
@@ -7395,7 +7526,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsCommentPlusOneModeSelectedUploaders => '指定 UP 主开启';
 
   @override
-  String get settingsCommentPlusOneUploaderList => '管理指定 UP 主';
+  String get settingsCommentPlusOneUploaderList => '+1 功能 UP 主管理';
 
   @override
   String get commentPlusOneUploaderListTitle => '指定 UP 主名单';
@@ -7807,6 +7938,25 @@ class AppLocalizationsZh extends AppLocalizations {
       '使用 | 分隔多个屏蔽词，忽略大小写。保存后自动隐藏用户名含任一屏蔽词的评论，清空后关闭。';
 
   @override
+  String get settingsReplyFollowedUploaderFilter => '按作者关注的 UP 主过滤评论';
+
+  @override
+  String get settingsReplyFollowedUploaderFilterHelp =>
+      '隐藏关注名单中任一 UP 主的作者及其下方的整串回复。空名单关闭。加载时最多检查每位作者的 100 个可见关注，未登录、关注隐藏、超时或结果未知时保留评论。';
+
+  @override
+  String get settingsReplyFollowedUploaderDebug => '显示过滤统计（调试）';
+
+  @override
+  String get settingsReplyFollowedUploaderDebugHelp =>
+      '打开评论区后提示本次加载中已隐藏的评论数量，包含连带隐藏的回复，不计入尚未加载的评论。';
+
+  @override
+  String replyFollowedUploaderDebugSummary(int count) {
+    return '已隐藏 $count 条评论';
+  }
+
+  @override
   String get settingsReplyUidLengthLimit => '按 UID 长度屏蔽评论';
 
   @override
@@ -7819,6 +7969,79 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsReplyUidLengthLimitInvalid => '请输入非负整数';
+
+  @override
+  String get replyNanoScoreAction => 'Nano 评论评分';
+
+  @override
+  String get replyNanoScoreTitle => 'Nano 分数（0–1）';
+
+  @override
+  String get replyNanoScoreFailed => '评分失败，请稍后重试。';
+
+  @override
+  String get aiCommentFilterTitle => '屏蔽 AI 评论';
+
+  @override
+  String get aiCommentFilterDownload => '下载模型';
+
+  @override
+  String get aiCommentFilterModelReady => 'Nano 模型已下载';
+
+  @override
+  String get aiCommentFilterModelMissing => '下载后可启用，约 2.1 MB';
+
+  @override
+  String get aiCommentFilterDownloading => '正在下载模型';
+
+  @override
+  String get aiCommentFilterDownloadError => '下载失败，点击重试';
+
+  @override
+  String get aiCommentFilterUnsupported => '当前仅支持 iOS';
+
+  @override
+  String get aiCommentFilterEnabled => '启用模型';
+
+  @override
+  String get aiCommentFilterThreshold => '隐藏分数阈值';
+
+  @override
+  String get aiCommentFilterThresholdDescription => 'Nano 分数高于此值时隐藏评论';
+
+  @override
+  String get aiCommentFilterScanReplies => '扫描楼中楼内容';
+
+  @override
+  String get aiCommentFilterStatistics => '统计';
+
+  @override
+  String aiCommentFilterHiddenCount(int count) {
+    return '已隐藏 $count 条评论';
+  }
+
+  @override
+  String get aiCommentFilterLoadNext => '加载下一页评论';
+
+  @override
+  String get aiCommentFilterPageHidden => '本页评论已被屏蔽';
+
+  @override
+  String get settingsMinUpFollowers => '推荐流设定最低 UP 粉丝数';
+
+  @override
+  String settingsMinUpFollowersEnabled(int count) {
+    return '隐藏粉丝数低于 $count 的 UP 主视频';
+  }
+
+  @override
+  String get settingsMinUpFollowersInvalid => '请输入非负整数';
+
+  @override
+  String get recommendFollowerFilterEmpty => '本批推荐没有符合粉丝数条件的视频';
+
+  @override
+  String get recommendFollowerFilterLoadNext => '加载下一批推荐';
 
   @override
   String get settingsIntroDownloadButton => '简介页显示下载按钮';
@@ -8348,6 +8571,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get desktopSettingsAllDynamics => '查看全部动态';
+
+  @override
+  String get sponsorBlockExtraServers => '额外独立服务器';
+
+  @override
+  String get sponsorBlockExtraServersEmpty => '未添加额外服务器';
+
+  @override
+  String get sponsorBlockQueryServers => '当前查询服务器';
+
+  @override
+  String get sponsorBlockExtraServersDescription =>
+      '每行填写一个兼容的服务器地址。它们会参与并发查询，并接收你提交的片段及空降助手用户 ID。内置镜像共用上游，投稿只发送一次。不会发送 B 站登录信息。';
+
+  @override
+  String get sponsorBlockServersEmpty => '暂无服务器';
+
+  @override
+  String get sponsorBlockRestoreServers => '恢复预置服务器';
+
+  @override
+  String get sponsorBlockAddServer => '添加服务器';
+
+  @override
+  String get sponsorBlockServerAlreadyAdded => '该服务器地址已添加';
+
+  @override
+  String get sponsorBlockServerTimeout => '超时';
+
+  @override
+  String get sponsorBlockMeasuringServer => '测速中';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -8406,7 +8660,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsExPiliPlusTitle => 'ExPiliPlus 設定';
 
   @override
-  String get settingsExPiliPlusSummary => '語言、自訂主題色、字型、隨機播放和自動按讚等';
+  String get settingsExPiliPlusSummary => '語言、字型、隨機播放和自動按讚等';
 
   @override
   String get settingsWebDavTitle => 'WebDAV 設定';
@@ -8475,11 +8729,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsUploaderProfileShuffle => 'UP 主頁顯示隨機播放按鈕';
 
   @override
-  String get settingsAutoLikeOpenedVideos => '自動按讚已開啟的影片';
+  String get settingsAutoLikeOpenedVideos => '自動按讚影片';
 
   @override
-  String get settingsAutoLikeOpenedVideosDescription =>
-      '進入影片詳細資料後自動按讚一次，已按讚的影片會略過';
+  String get settingsAutoLikeOpenedVideosDescription => '進入影片詳細資料後自動按讚一次';
 
   @override
   String get settingsEnableGifRecord => '啟用 GIF 截取按鈕';
@@ -9618,6 +9871,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get playerCastingNotSupported => '不支援投放';
 
   @override
+  String get playerSubmitSegment => '提交片段';
+
+  @override
   String get playerSegmentInfo => '片段資訊';
 
   @override
@@ -10238,6 +10494,31 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get sponsorBlockUpvote => '贊成票';
+
+  @override
+  String get sponsorBlockDownvote => '反對票';
+
+  @override
+  String get sponsorBlockChangeCategory => '變更類別';
+
+  @override
+  String get sponsorBlockVoteSucceeded => '投票成功';
+
+  @override
+  String sponsorBlockVoteFailed(String error) {
+    return '投票失敗：$error';
+  }
+
+  @override
+  String get sponsorBlockCategoryChangeSucceeded => '類別變更成功';
+
+  @override
+  String sponsorBlockCategoryChangeFailed(String error) {
+    return '類別變更失敗：$error';
+  }
+
+  @override
   String sponsorBlockSegmentRange(String start, String end) {
     return '$start 至 $end';
   }
@@ -10315,6 +10596,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get videoInteractive => '互動影片';
+
+  @override
+  String get videoSponsorBlockSourceSync => '同步 SponsorBlock 影片來源';
+
+  @override
+  String videoSponsorBlockAlreadyLinked(String videoId) {
+    return '已連結 YouTube 影片 $videoId';
+  }
+
+  @override
+  String videoSponsorBlockConfirmLink(String videoId) {
+    return '確定將此影片連結至 YouTube 影片 $videoId？';
+  }
+
+  @override
+  String get videoSponsorBlockLinkSucceeded => '來源連結成功';
+
+  @override
+  String videoSponsorBlockLinkFailed(String error) {
+    return '來源連結失敗：$error';
+  }
 
   @override
   String get videoAiSummaryNotSupported => '目前影片暫不支援 AI 摘要';
@@ -10432,6 +10734,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get videoSegmentVideoEnd => '影片結尾';
+
+  @override
+  String get videoSegmentAdd => '新增片段';
+
+  @override
+  String get videoSegmentConfirmBeforeSubmit => '確認無誤後再提交';
+
+  @override
+  String get videoSegmentConfirmSubmit => '確定提交';
+
+  @override
+  String get videoSegmentCategory => '分類';
+
+  @override
+  String get videoSegmentAction => '動作類別';
 
   @override
   String get videoSegmentProgressBar => '片段進度條';
@@ -10878,6 +11195,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dynamicBlockedUpListEmpty => '名單中暫無 UP';
+
+  @override
+  String get dynamicBlockedUpAdd => '新增 UP';
+
+  @override
+  String get dynamicBlockedUpEnterUid => '輸入要隱藏動態的 UP 主 UID';
+
+  @override
+  String get dynamicBlockedUpAlreadyAdded => '此 UP 主已在動態隱藏名單中';
 
   @override
   String dynamicBlockedUpUnknownName(String id) {
@@ -11597,6 +11923,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       'Material You 設計規範底欄，關閉後可變窄';
 
   @override
+  String get settingsHomeSearchButton => '首頁新增搜尋按鈕';
+
+  @override
+  String get settingsHomeSearchButtonDescription => '在首頁導覽列最左側顯示搜尋按鈕，點擊開啟搜尋頁面';
+
+  @override
   String get settingsFloatingBottomBar => '懸浮底欄';
 
   @override
@@ -11844,7 +12176,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsCachePath => '快取路徑';
 
   @override
-  String get settingsSponsorBlock => 'BiliSmartSkip';
+  String get settingsBiliSmartSkip => 'BiliSmartSkip 本機辨識';
+
+  @override
+  String get settingsBiliSmartSkipDescription => '實驗性功能，當你無法啟動空降助手的時候可以一試';
+
+  @override
+  String get settingsBiliSmartSkipConfigure => 'BiliSmartSkip 辨識設定';
+
+  @override
+  String get sponsorBlockServerAddressValidation =>
+      '請輸入完整的 HTTP 或 HTTPS 位址，勿包含帳號、查詢參數或片段';
+
+  @override
+  String get settingsSponsorBlock => '空降助手';
 
   @override
   String get settingsAnimeIntroOutroSkip => '番劇片頭／片尾跳過類型';
@@ -12847,7 +13192,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get webDavBackupNotFound => '找不到備份檔案';
 
   @override
-  String get sponsorBlockTitle => 'BiliSmartSkip';
+  String get sponsorBlockTitle => '空降助手';
 
   @override
   String get sponsorBlockMinimumDuration => '最短片段時長';
@@ -12859,10 +13204,50 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sponsorBlockAbout => '關於 BiliSmartSkip';
 
   @override
+  String get sponsorBlockUserId => '使用者 ID';
+
+  @override
+  String get sponsorBlockUserIdValidation => '使用者 ID 必須是至少 30 個字元的英數字串';
+
+  @override
   String get sponsorBlockRandom => '隨機';
 
   @override
   String get sponsorBlockShowSkipToast => '顯示跳過提示';
+
+  @override
+  String get sponsorBlockTrackSkips => '追蹤跳過次數統計';
+
+  @override
+  String get sponsorBlockTrackSkipsDescription =>
+      '此功能會回報您跳過的片段，讓提交者知道幫助了多少人；按讚結果也會用於避免垃圾資訊污染資料庫。每次跳過片段時都會向伺服器傳送訊息，開啟後可讓統計更準確。';
+
+  @override
+  String get sponsorBlockYourInformation => '您的資訊';
+
+  @override
+  String sponsorBlockUserInformation(
+    Object minutes,
+    Object segments,
+    Object views,
+  ) {
+    return '您提交了 $segments 個片段\n您的片段已幫助觀眾 $views 次\n（節省 $minutes 分鐘）';
+  }
+
+  @override
+  String get sponsorBlockServerError => '伺服器錯誤';
+
+  @override
+  String get sponsorBlockServerAddress => '伺服器或鏡像位址';
+
+  @override
+  String get sponsorBlockServerStatus => '伺服器狀態';
+
+  @override
+  String get sponsorBlockServerNormal => '正常';
+
+  @override
+  String get sponsorBlockServerUnavailable => '錯誤';
 
   @override
   String sponsorBlockColorPickerTitle(Object category) {
@@ -15742,7 +16127,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsCommentPlusOneModeSelectedUploaders => '指定 UP 主開啟';
 
   @override
-  String get settingsCommentPlusOneUploaderList => '管理指定 UP 主';
+  String get settingsCommentPlusOneUploaderList => '+1 功能 UP 主管理';
 
   @override
   String get commentPlusOneUploaderListTitle => '指定 UP 主名單';
@@ -16154,6 +16539,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '使用 | 分隔多個封鎖詞，忽略大小寫。儲存後自動隱藏使用者名稱含任一封鎖詞的評論，清空後關閉。';
 
   @override
+  String get settingsReplyFollowedUploaderFilter => '依作者關注的 UP 主過濾評論';
+
+  @override
+  String get settingsReplyFollowedUploaderFilterHelp =>
+      '隱藏關注名單中任一 UP 主的作者及其下方的整串回覆。空名單關閉。載入時最多檢查每位作者的 100 個可見關注，未登入、關注隱藏、逾時或結果未知時保留評論。';
+
+  @override
+  String get settingsReplyFollowedUploaderDebug => '顯示過濾統計（偵錯）';
+
+  @override
+  String get settingsReplyFollowedUploaderDebugHelp =>
+      '開啟評論區後提示本次載入中已隱藏的評論數量，包含連帶隱藏的回覆，不計入尚未載入的評論。';
+
+  @override
+  String replyFollowedUploaderDebugSummary(int count) {
+    return '已隱藏 $count 則評論';
+  }
+
+  @override
   String get settingsReplyUidLengthLimit => '依 UID 長度封鎖評論';
 
   @override
@@ -16166,6 +16570,79 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsReplyUidLengthLimitInvalid => '請輸入非負整數';
+
+  @override
+  String get replyNanoScoreAction => 'Nano 留言評分';
+
+  @override
+  String get replyNanoScoreTitle => 'Nano 分數（0–1）';
+
+  @override
+  String get replyNanoScoreFailed => '評分失敗，請稍後再試。';
+
+  @override
+  String get aiCommentFilterTitle => '封鎖 AI 評論';
+
+  @override
+  String get aiCommentFilterDownload => '下載模型';
+
+  @override
+  String get aiCommentFilterModelReady => 'Nano 模型已下載';
+
+  @override
+  String get aiCommentFilterModelMissing => '下載後可啟用，約 2.1 MB';
+
+  @override
+  String get aiCommentFilterDownloading => '正在下載模型';
+
+  @override
+  String get aiCommentFilterDownloadError => '下載失敗，點選重試';
+
+  @override
+  String get aiCommentFilterUnsupported => '目前僅支援 iOS';
+
+  @override
+  String get aiCommentFilterEnabled => '啟用模型';
+
+  @override
+  String get aiCommentFilterThreshold => '隱藏分數門檻';
+
+  @override
+  String get aiCommentFilterThresholdDescription => 'Nano 分數高於此值時隱藏評論';
+
+  @override
+  String get aiCommentFilterScanReplies => '掃描樓中樓內容';
+
+  @override
+  String get aiCommentFilterStatistics => '統計';
+
+  @override
+  String aiCommentFilterHiddenCount(int count) {
+    return '已隱藏 $count 則評論';
+  }
+
+  @override
+  String get aiCommentFilterLoadNext => '載入下一頁評論';
+
+  @override
+  String get aiCommentFilterPageHidden => '本頁評論已被封鎖';
+
+  @override
+  String get settingsMinUpFollowers => '推薦動態設定最低 UP 粉絲數';
+
+  @override
+  String settingsMinUpFollowersEnabled(int count) {
+    return '隱藏粉絲數低於 $count 的 UP 主影片';
+  }
+
+  @override
+  String get settingsMinUpFollowersInvalid => '請輸入非負整數';
+
+  @override
+  String get recommendFollowerFilterEmpty => '這批推薦沒有符合粉絲數條件的影片';
+
+  @override
+  String get recommendFollowerFilterLoadNext => '載入下一批推薦';
 
   @override
   String get settingsIntroDownloadButton => '簡介頁顯示下載按鈕';
@@ -16695,4 +17172,35 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get desktopSettingsAllDynamics => '查看全部動態';
+
+  @override
+  String get sponsorBlockExtraServers => '額外獨立伺服器';
+
+  @override
+  String get sponsorBlockExtraServersEmpty => '未新增額外伺服器';
+
+  @override
+  String get sponsorBlockQueryServers => '目前查詢伺服器';
+
+  @override
+  String get sponsorBlockExtraServersDescription =>
+      '每行填寫一個相容的伺服器位址。它們會參與並行查詢，並接收你提交的片段及空降助手使用者 ID。內建鏡像共用上游，投稿只傳送一次。不會傳送 B 站登入資訊。';
+
+  @override
+  String get sponsorBlockServersEmpty => '暫無伺服器';
+
+  @override
+  String get sponsorBlockRestoreServers => '恢復預設伺服器';
+
+  @override
+  String get sponsorBlockAddServer => '新增伺服器';
+
+  @override
+  String get sponsorBlockServerAlreadyAdded => '此伺服器位址已新增';
+
+  @override
+  String get sponsorBlockServerTimeout => '逾時';
+
+  @override
+  String get sponsorBlockMeasuringServer => '測速中';
 }

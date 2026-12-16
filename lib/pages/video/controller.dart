@@ -5,6 +5,7 @@ import 'dart:math' show min;
 import 'dart:ui';
 
 import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/pair.dart';
 import 'package:ex_piliplus/common/widgets/progress_bar/segment_progress_bar.dart';
 import 'package:ex_piliplus/grpc/bilibili/app/listener/v1.pbenum.dart'
     show PlaylistSource;
@@ -15,7 +16,10 @@ import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/user.dart';
 import 'package:ex_piliplus/http/video.dart';
 import 'package:ex_piliplus/models/common/account_type.dart';
+import 'package:ex_piliplus/models/common/sponsor_block/action_type.dart';
+import 'package:ex_piliplus/models/common/sponsor_block/post_segment_model.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_model.dart';
+import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 import 'package:ex_piliplus/models/common/video/base_quality.dart';
 import 'package:ex_piliplus/models/common/video/source_type.dart';
 import 'package:ex_piliplus/models/common/video/video_decode_type.dart';
@@ -24,6 +28,7 @@ import 'package:ex_piliplus/models/video/play/url.dart';
 import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
 import 'package:ex_piliplus/models_new/media_list/media_list.dart';
 import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
+import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/episode.dart' as ugc;
 import 'package:ex_piliplus/models_new/video/video_pbp/data.dart';
@@ -39,6 +44,7 @@ import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
 import 'package:ex_piliplus/pages/video/medialist/view.dart';
 import 'package:ex_piliplus/pages/video/note/view.dart';
 import 'package:ex_piliplus/pages/video/playback_request.dart';
+import 'package:ex_piliplus/pages/video/post_panel/view.dart';
 import 'package:ex_piliplus/pages/video/send_danmaku/submission.dart';
 import 'package:ex_piliplus/pages/video/send_danmaku/view.dart';
 import 'package:ex_piliplus/pages/video/widgets/header_control.dart';
@@ -49,6 +55,7 @@ import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
 import 'package:ex_piliplus/services/download/download_service.dart';
 import 'package:ex_piliplus/services/smart_skip/detector.dart';
 import 'package:ex_piliplus/services/smart_skip/download_detector.dart';
+import 'package:ex_piliplus/services/smart_skip/fallback.dart';
 import 'package:ex_piliplus/services/smart_skip/service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/connectivity_utils.dart';
@@ -92,8 +99,8 @@ class VideoDetailController extends GetxController
     with GetTickerProviderStateMixin, BlockMixin {
   /// 路由传参
   late final Map args;
-  late final RxString _bvid;
-  late final RxInt _aid;
+  final RxString _bvid = ''.obs;
+  final RxInt _aid = 0.obs;
   String get bvid => _bvid.rawValue;
   set bvid(String value) => _bvid.value = value;
   int get aid => _aid.rawValue;
@@ -161,6 +168,10 @@ class VideoDetailController extends GetxController
   int _sourceRevision = 0;
   int _openedRevision = -1;
   int _episodeSelection = 0;
+  int _subtitleRequestGeneration = 0;
+
+  bool _isCurrentEpisode(int revision) =>
+      !isClosed && _sourceRevision == revision;
 
   /// Multiple clicks may need to resolve a CID before they can load a source.
   int beginEpisodeSelection() => ++_episodeSelection;
@@ -382,33 +393,54 @@ class VideoDetailController extends GetxController
     final request = ++_localSkipRequest;
     resetBlock();
     final localEntry = entry;
-    final ugc = localEntry.pageData != null;
-    if (ugc
-        ? !plPlayerController.enableSponsorBlock
-        : !plPlayerController.enablePgcSkip) {
+    final cached = localEntry.segments ?? const <SegmentItemModel>[];
+    if (localEntry.pageData == null) {
+      if (plPlayerController.enablePgcSkip && cached.isNotEmpty) {
+        handleSBData(cached);
+      }
       return;
     }
-    final cached = localEntry.segments;
-    final localSegments = cached
-        ?.where((item) => item.isCurrentSmartSkip)
-        .toList();
-    final list = ugc
-        ? (localSegments != null && localSegments.isNotEmpty
-              ? localSegments
-              : await SmartSkipDownloadDetector.detect(localEntry))
-        : cached;
-    if (isClosed ||
-        request != _localSkipRequest ||
-        !identical(entry, localEntry)) {
+
+    final community = cached.where((item) => !item.isLocal).toList();
+    final local = cached.where((item) => item.isCurrentSmartSkip).toList();
+    final enabledCommunityCategories = plPlayerController.enableSponsorBlock
+        ? plPlayerController.enableList
+        : const <String>{};
+    final hasCommunityAds = SmartSkipFallback.hasAdResult(
+      community,
+      enabledCommunityCategories: enabledCommunityCategories,
+    );
+    handleSBData([...community, ...local]);
+    if (!plPlayerController.enableBiliSmartSkip ||
+        hasCommunityAds ||
+        local.isNotEmpty) {
       return;
     }
-    if (list != null && list.isNotEmpty) handleSBData(list);
+    try {
+      final detected = await SmartSkipDownloadDetector.detect(localEntry);
+      if (isClosed ||
+          request != _localSkipRequest ||
+          !identical(entry, localEntry) ||
+          !plPlayerController.enableBiliSmartSkip) {
+        return;
+      }
+      handleSBData(
+        SmartSkipFallback.merge(
+          community,
+          detected,
+          enabledCommunityCategories: plPlayerController.enableSponsorBlock
+              ? plPlayerController.enableList
+              : const <String>{},
+        ),
+        replace: true,
+      );
+    } catch (error) {
+      if (kDebugMode) debugPrint('offline skip detection unavailable: $error');
+    }
   }
 
   void initFileSource(BiliDownloadEntryInfo entry) {
     this.entry = entry;
-    // block
-    _initLocalSkipIfNeeded();
     // viewPoint
     if (plPlayerController.showViewPoints) {
       final viewPoints = entry.viewPoints;
@@ -447,6 +479,7 @@ class VideoDetailController extends GetxController
       defaultST = Duration.zero;
     }
     data = PlayUrlModel(timeLength: entry.totalTimeMilli);
+    unawaited(_initLocalSkipIfNeeded());
     _setVideoHeight();
   }
 
@@ -461,8 +494,8 @@ class VideoDetailController extends GetxController
       }
     }
 
-    _bvid = RxString(args['bvid']);
-    _aid = RxInt(args['aid']);
+    _bvid.value = args['bvid'];
+    _aid.value = args['aid'];
     cid = RxInt(args['cid']);
     epId = args['epId'];
     seasonId = args['seasonId'];
@@ -628,6 +661,8 @@ class VideoDetailController extends GetxController
   int? get timeLength => data.timeLength;
   @override
   BlockConfigMixin get blockConfig => plPlayerController;
+  @override
+  bool get blockMediaReady => hasCurrentPlaybackSource;
   @override
   Player? get player => plPlayerController.videoPlayerController;
   @override
@@ -1005,7 +1040,13 @@ class VideoDetailController extends GetxController
     bool Function() isCurrent,
   ) async {
     if (!isCurrent()) return;
-    if (!fromReset && plPlayerController.enableBlock) resetBlock();
+    if (!fromReset) {
+      if (isUgc) {
+        unawaited(querySponsorBlock(bvid: target.bvid, cid: target.cid));
+      } else {
+        resetBlock();
+      }
+    }
     if (PlatformUtils.isMobile || Platform.isLinux) {
       final isWiFi = await ConnectivityUtils.isWiFi;
       if (!isCurrent()) return;
@@ -1156,6 +1197,50 @@ class VideoDetailController extends GetxController
     }
   }
 
+  late final List<PostSegmentModel> postList = <PostSegmentModel>[];
+  void onBlock(BuildContext context) {
+    if (!isUgc ||
+        isFileSource ||
+        !hasCurrentPlaybackSource ||
+        !plPlayerController.enableSponsorBlock) {
+      return;
+    }
+    if (postList.isEmpty) {
+      postList.add(
+        PostSegmentModel(
+          segment: Pair(
+            first: 0,
+            second: plPlayerController.positionInMilliseconds / 1000,
+          ),
+          category: SegmentType.sponsor,
+          actionType: ActionType.skip,
+        ),
+      );
+    }
+    if (plPlayerController.isFullScreen.value || showVideoSheet) {
+      final child = PostPanel(
+        enableSlide: false,
+        videoDetailController: this,
+        plPlayerController: plPlayerController,
+      );
+      PageUtils.showVideoBottomSheet(
+        context,
+        child: plPlayerController.darkVideoPage
+            ? Theme(data: ThemeUtils.darkTheme, child: child)
+            : child,
+      );
+    } else {
+      childKey.currentState?.showBottomSheet(
+        backgroundColor: Colors.transparent,
+        constraints: const BoxConstraints(),
+        (context) => PostPanel(
+          videoDetailController: this,
+          plPlayerController: plPlayerController,
+        ),
+      );
+    }
+  }
+
   late final showVP = true.obs;
   late final viewPointList = <ViewPointSegment>[].obs;
 
@@ -1167,22 +1252,23 @@ class VideoDetailController extends GetxController
     required String fileName,
   }) async {
     SubtitleData? data;
+    final generation = _sourceRevision;
     final length = subtitles.length;
     if (SubtitleUtils.isJson(fileName)) {
       final file = File(path);
       final stream = file.openRead().transform(utf8.decoder);
       final buffer = StringBuffer();
       await for (final chunk in stream) {
-        if (isClosed) return null;
+        if (!_isCurrentEpisode(generation)) return null;
         buffer.write(chunk);
       }
-      if (isClosed) return null;
+      if (!_isCurrentEpisode(generation)) return null;
       String sub = buffer.toString();
       sub = await compute<List, String>(
         SubtitleUtils.json2Vtt,
         jsonDecode(sub)['body'],
       );
-      if (isClosed) return null;
+      if (!_isCurrentEpisode(generation)) return null;
       data = (isData: true, id: sub);
       vttSubtitles[length] = data;
     } else {
@@ -1194,20 +1280,19 @@ class VideoDetailController extends GetxController
 
   // 设定字幕轨道
   Future<void> setSubtitle(int index) async {
+    final revision = _sourceRevision;
+    final selection = ++_subtitleRequestGeneration;
+    bool isCurrent() =>
+        _isCurrentEpisode(revision) && selection == _subtitleRequestGeneration;
     if (index <= 0) {
       await plPlayerController.videoPlayerController?.setSubtitleTrack(.no());
-      vttSubtitlesIndex.value = index;
+      if (isCurrent()) vttSubtitlesIndex.value = index;
       return;
     }
-
     if (index > subtitles.length) return;
-    final requestedCid = cid.value;
-    final requestedBvid = bvid;
     final rawSub = subtitles[index - 1];
-    bool isCurrent() =>
-        !isClosed &&
-        cid.value == requestedCid &&
-        bvid == requestedBvid &&
+    bool isSameSubtitle() =>
+        isCurrent() &&
         index <= subtitles.length &&
         identical(subtitles[index - 1], rawSub);
     var subtitle = vttSubtitles[index - 1];
@@ -1225,40 +1310,26 @@ class VideoDetailController extends GetxController
           if (kDebugMode) debugPrint('subtitle unavailable: $error');
           return;
         }
-        if (!isCurrent()) return;
-        final result = cues.isEmpty
-            ? null
-            : await compute<List, String>(SubtitleUtils.json2Vtt, [
-                for (final cue in cues)
-                  {
-                    'from': cue.startMs / 1000,
-                    'to': (cue.endMs ?? cue.startMs) / 1000,
-                    'content': cue.text,
-                  },
-              ]);
-        if (isCurrent() && result != null) {
-          subtitle = (isData: true, id: result);
-          vttSubtitles[index - 1] = subtitle;
-        } else {
-          return;
-        }
+        if (!isSameSubtitle() || cues.isEmpty) return;
+        final result = await compute<List, String>(SubtitleUtils.json2Vtt, [
+          for (final cue in cues)
+            {
+              'from': cue.startMs / 1000,
+              'to': (cue.endMs ?? cue.startMs) / 1000,
+              'content': cue.text,
+            },
+        ]);
+        subtitle = (isData: true, id: result);
       }
+      if (!isSameSubtitle() || subtitle == null) return;
+      vttSubtitles[index - 1] = subtitle;
     }
-    if (subtitle == null || !isCurrent()) return;
-    await _setSub(index, subtitle);
-  }
-
-  Future<void> _setSub(int index, SubtitleData subtitle) async {
-    final sub = subtitles[index - 1];
-
-    String subUri = subtitle.id;
-    if (subtitle.isData) {
-      subUri = 'memory://$subUri';
-    }
+    if (!isSameSubtitle()) return;
+    final subUri = subtitle.isData ? 'memory://${subtitle.id}' : subtitle.id;
     await plPlayerController.videoPlayerController?.setSubtitleTrack(
-      SubtitleTrack(subUri, sub.lanDoc, sub.lan, uri: true),
+      SubtitleTrack(subUri, rawSub.lanDoc, rawSub.lan, uri: true),
     );
-    vttSubtitlesIndex.value = index;
+    if (isSameSubtitle()) vttSubtitlesIndex.value = index;
   }
 
   // interactive video
@@ -1292,34 +1363,20 @@ class VideoDetailController extends GetxController
   late bool continuePlayingPart = Pref.continuePlayingPart;
 
   Future<void> _queryPlayInfo() async {
-    final requestedBvid = bvid;
-    final requestedCid = cid.value;
-    bool isCurrent() =>
-        !isClosed && bvid == requestedBvid && cid.value == requestedCid;
-    var smartSkipChapters = <SmartSkipCue>[];
-    List<Subtitle> smartSkipSubtitles = const [];
+    final generation = _sourceRevision;
     vttSubtitles.clear();
     vttSubtitlesIndex.value = 0;
     if (plPlayerController.showViewPoints) {
       viewPointList.clear();
     }
     final res = await VideoHttp.playInfo(
-      bvid: requestedBvid,
-      cid: requestedCid,
+      bvid: bvid,
+      cid: cid.value,
       seasonId: seasonId,
       epId: epId,
     );
-    if (!isCurrent()) return;
+    if (!_isCurrentEpisode(generation)) return;
     if (res case Success(:final response)) {
-      smartSkipChapters = [
-        for (final point in response.viewPoints ?? [])
-          if (point.from != null && point.to != null && point.content != null)
-            SmartSkipCue(
-              startMs: point.from! * 1000,
-              endMs: point.to == null ? null : point.to! * 1000,
-              text: point.content!,
-            ),
-      ];
       // interactive video
       if (isUgc && graphVersion == null) {
         try {
@@ -1359,15 +1416,13 @@ class VideoDetailController extends GetxController
       }
 
       if (response.subtitle?.subtitles case final sub? when (sub.isNotEmpty)) {
-        smartSkipSubtitles = sub;
         _setSubtitle(sub);
       } else if (!Accounts.main.isLogin) {
-        final res = await DmGrpc.dmView(aid, requestedCid);
-        if (!isCurrent()) return;
+        final res = await DmGrpc.dmView(aid, cid.value);
+        if (!_isCurrentEpisode(generation)) return;
         if (res case Success(:final response)) {
           if (DmGrpc.dmViewToSubtitle(response) case final sub?
               when (sub.isNotEmpty)) {
-            smartSkipSubtitles = sub;
             _setSubtitle(sub);
           }
         } else {
@@ -1375,33 +1430,10 @@ class VideoDetailController extends GetxController
         }
       }
     }
-    if (isCurrent() && isUgc && plPlayerController.enableSponsorBlock) {
-      var title = '';
-      var description = '';
-      try {
-        title = ugcIntroCtr.videoDetail.value.title ?? '';
-        description = ugcIntroCtr.videoDetail.value.desc ?? '';
-      } catch (_) {}
-      unawaited(
-        querySmartSkip(
-          aid: aid,
-          bvid: requestedBvid,
-          cid: requestedCid,
-          durationMs: data.timeLength ?? 0,
-          title: title,
-          description: description,
-          chapters: smartSkipChapters,
-          subtitles: smartSkipSubtitles,
-          metadataLoaded: true,
-          metadataComplete: res.isSuccess && title.isNotEmpty,
-        ),
-      );
-    }
   }
 
   Future<void> _setSubtitle(List<Subtitle> sub) async {
-    final requestedCid = cid.value;
-    final requestedBvid = bvid;
+    final generation = _sourceRevision;
     subtitles.value = sub;
     final idx = switch (Pref.subtitlePreferenceV2) {
       .off => 0,
@@ -1414,7 +1446,10 @@ class VideoDetailController extends GetxController
             ? 1
             : 0,
     };
-    if (isClosed || cid.value != requestedCid || bvid != requestedBvid) return;
+    if (!_isCurrentEpisode(generation) ||
+        !identical(subtitles.firstOrNull, sub.firstOrNull)) {
+      return;
+    }
     await setSubtitle(idx);
   }
 
@@ -1500,9 +1535,8 @@ class VideoDetailController extends GetxController
     vttSubtitles.clear();
 
     // sponsor block
-    if (blockConfig.enableBlock) {
-      resetBlock();
-    }
+    postList.clear();
+    resetBlock();
 
     // view point
     if (plPlayerController.showViewPoints) {
@@ -1536,23 +1570,37 @@ class VideoDetailController extends GetxController
   late final RxBool showDmTrendChart = true.obs;
 
   Future<void> _getDmTrend() async {
+    final generation = _sourceRevision;
     dmTrend.value = LoadingState<List<double>>.loading();
     try {
       final res = await Request().get(
         'https://bvc.bilivideo.com/pbp/data',
         queryParameters: {
+          'aid': aid,
           'bvid': bvid,
           'cid': cid.value,
+          'r': 'loader',
         },
       );
-      PbpData data = PbpData.fromJson(res.data);
-      int stepSec = data.stepSec ?? 0;
-      if (stepSec != 0 && data.events?.eDefault?.isNotEmpty == true) {
-        dmTrend.value = Success(data.events!.eDefault!);
-        return;
+      if (!_isCurrentEpisode(generation)) return;
+      if (res.data case {'modules': List modules}) {
+        for (final module in modules) {
+          if (module case {
+            'load_mode': 'pbp',
+            'params': {'data': Map<String, dynamic> json},
+          }) {
+            final data = PbpData.fromJson(json);
+            if ((data.stepSec ?? 0) > 0 &&
+                data.events?.eDefault?.isNotEmpty == true) {
+              dmTrend.value = Success(data.events!.eDefault!);
+              return;
+            }
+          }
+        }
       }
       dmTrend.value = const Error(null);
     } catch (e) {
+      if (!_isCurrentEpisode(generation)) return;
       dmTrend.value = const Error(null);
       if (kDebugMode) debugPrint('_getDmTrend: $e');
     }

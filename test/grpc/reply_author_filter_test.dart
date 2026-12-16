@@ -11,7 +11,6 @@ import 'package:ex_piliplus/pages/video/reply_reply/tree.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -165,14 +164,16 @@ void main() {
   );
 
   test(
-    'saved terms apply even with the historical switch set to false',
+    'legacy disabled flag does not suppress configured username terms',
     () async {
-      await GStorage.setting.put('replyUsernameFilter', false);
-      await GStorage.setting.put(SettingBoxKey.replyUsernameFilterList, '4');
-      ReplyGrpc.replyUsernameFilterList = Pref.replyUsernameFilterList;
+      await GStorage.setting.put(SettingBoxKey.replyUsernameFilter, false);
+      ReplyGrpc.replyUsernameFilterList = 'blocked';
 
-      expect(ReplyGrpc.needRemoveGrpc(_reply(name: '12345')), true);
-      expect(Pref.replyUsernameFilterList, '4');
+      expect(ReplyGrpc.needRemoveGrpc(_reply(name: 'Blocked user')), true);
+      expect(GStorage.setting.get(SettingBoxKey.replyUsernameFilter), false);
+
+      ReplyGrpc.replyUsernameFilterList = '';
+      expect(ReplyGrpc.needRemoveGrpc(_reply(name: 'Blocked user')), false);
     },
   );
 

@@ -360,6 +360,7 @@ class DesktopSettingsCatalog {
           ]),
           section('recommendationFilter', l10n.desktopSettingsContentFilters, [
             SettingBoxKey.minLikeRatioForRecommend,
+            SettingBoxKey.minUpFollowerCountForRecommend,
             SettingBoxKey.banWordForRecommend,
             SettingBoxKey.banWordForZone,
             SettingBoxKey.minDurationForRcmd,
@@ -537,6 +538,8 @@ class DesktopSettingsCatalog {
             'replyMinLevel',
             'replyUsernameFilterList',
             'replyUidLengthLimit',
+            'replyFollowedUploaderFilter',
+            'aiCommentFilter',
           ]),
         ]),
       ),
@@ -556,8 +559,12 @@ class DesktopSettingsCatalog {
             SettingBoxKey.autoLikeOpenedVideo,
             SettingBoxKey.showMedal,
           ]),
-          section('smartSkip', l10n.settingsSponsorBlock, [
+          section('sponsorBlock', l10n.settingsSponsorBlock, [
             SettingBoxKey.enableSponsorBlock,
+          ]),
+          section('smartSkip', l10n.settingsBiliSmartSkip, [
+            SettingBoxKey.enableBiliSmartSkip,
+            'biliSmartSkipDetails',
             'pgcSkipType',
           ]),
           section(
@@ -732,6 +739,7 @@ const _desktopHiddenIds = {
   SettingBoxKey.hideSideBarLabel,
   SettingBoxKey.hideTopBar,
   SettingBoxKey.hideBottomBar,
+  SettingBoxKey.showHomeSearchButton,
   SettingBoxKey.feedBackEnable,
   SettingBoxKey.showNetworkType,
   SettingBoxKey.setSystemBrightness,

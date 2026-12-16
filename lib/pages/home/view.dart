@@ -424,7 +424,7 @@ Widget userAvatar({
 Widget msgBadge(
   MainController mainController,
   AppLocalizations l10n, {
-  VoidCallback? onOpen,
+  Future<void> Function()? onOpen,
 }) {
   return Obx(
     () {
@@ -433,16 +433,7 @@ Widget msgBadge(
         final isNumBadge = mainController.msgBadgeMode == .number;
         return IconButton(
           tooltip: l10n.navigationMessages,
-          onPressed: () {
-            mainController
-              ..clearUnreadMsg()
-              ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
-            if (onOpen case final open?) {
-              open();
-            } else {
-              Get.toNamed('/whisper');
-            }
-          },
+          onPressed: () => mainController.openMessages(open: onOpen),
           icon: Badge(
             isLabelVisible:
                 mainController.msgBadgeMode != .hidden && count != null,

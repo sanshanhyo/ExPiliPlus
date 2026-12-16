@@ -231,7 +231,9 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
     );
   }
 
-  ReplyInfo? get firstFloor => widget.firstFloor ?? controller.firstFloor.value;
+  ReplyInfo? get firstFloor => controller.aiRootHidden.value
+      ? null
+      : widget.firstFloor ?? controller.firstFloor.value;
 
   void _desktopReplyTo(ReplyInfo item) {
     setState(() => _desktopReplyTarget = item);
@@ -289,17 +291,10 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           if (!isDialogue) ...[
-            if ((widget.firstFloor ?? controller.firstFloor.value)
-                case final firstFloor?)
-              _header(firstFloor)
-            else
-              Obx(() {
-                final firstFloor = controller.firstFloor.value;
-                if (firstFloor == null) {
-                  return const SliverToBoxAdapter();
-                }
-                return _header(firstFloor);
-              }),
+            Obx(() {
+              final root = firstFloor;
+              return root == null ? const SliverToBoxAdapter() : _header(root);
+            }),
             _sortWidget(theme.colorScheme),
           ],
           Obx(

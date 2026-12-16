@@ -224,10 +224,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
           );
         }
 
-        final child = HttpError(
-          errMsg: context.l10n.replyNoCommentsYet,
-          onReload: controller.onReload,
-        );
+        final child = emptyWidget();
         if (controller.voteCard case final voteCard?) {
           return SliverMainAxisGroup(
             slivers: [

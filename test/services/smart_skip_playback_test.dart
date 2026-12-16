@@ -8,8 +8,10 @@ import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
 import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
 import 'package:ex_piliplus/pages/sponsor_block/block_mixin.dart';
+import 'package:ex_piliplus/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 
@@ -23,17 +25,31 @@ class _Config with BlockConfigMixin {
   @override
   final enablePgcSkip = false;
   @override
-  final enableSponsorBlock = true;
+  final enableSponsorBlock = false;
+  @override
+  final enableBiliSmartSkip = true;
   @override
   final enableBlock = true;
   @override
-  final blockLimit = 0;
+  final double blockLimit = 0;
+  @override
+  double get smartSkipLimit => blockLimit;
   @override
   final List<Pair<SegmentType, SkipType>> blockSettings;
   @override
+  List<Pair<SegmentType, SkipType>> get smartSkipSettings => blockSettings;
+  @override
   final blockColor = List<Color>.filled(SegmentType.values.length, Colors.blue);
   @override
-  final enableList = {SegmentType.sponsor.name};
+  List<Color> get smartSkipColor => blockColor;
+}
+
+class _SettingsBox implements Box<dynamic> {
+  @override
+  Stream<BoxEvent> watch({dynamic key}) => const Stream.empty();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Controller extends GetxController with BlockMixin {
@@ -88,6 +104,8 @@ SegmentItemModel _segment({bool automatic = true}) =>
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() => GStorage.setting = _SettingsBox());
 
   test(
     'window updates preserve skip-once state and avoid duplicate progress',

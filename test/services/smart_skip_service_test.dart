@@ -132,6 +132,34 @@ void main() {
     expect(source.requestedSegments, isEmpty);
   });
 
+  test('local fallback can resume with a known playback duration', () async {
+    final source = _Source()
+      ..metadata = const SmartSkipMetadata(
+        chapters: _chapters,
+        complete: false,
+      );
+    final session = SmartSkipSession();
+    int? playbackDuration;
+
+    Future<List<SegmentItemModel>> scan() => SmartSkipService.detectFallback(
+      bvid: 'BV1TfkWzgE9z',
+      cid: 84,
+      session: session,
+      playbackDurationMs: () => playbackDuration,
+      dataSource: source,
+    );
+
+    expect(await scan(), isEmpty);
+    expect(session.waitingForMediaDuration, isTrue);
+    expect(source.requestedSegments, isEmpty);
+
+    playbackDuration = 600000;
+    final result = await scan();
+    expect(session.waitingForMediaDuration, isFalse);
+    expect(result.single.segment, [60000, 120000]);
+    expect(result.single.autoEligible, isFalse);
+  });
+
   test(
     'media cancellation discards a pending subtitle and stops scheduling',
     () async {

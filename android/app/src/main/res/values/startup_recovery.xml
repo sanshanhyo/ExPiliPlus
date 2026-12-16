@@ -1,0 +1,17 @@
+<resources>
+    <item name="startup_recovery_title" type="id" />
+    <item name="startup_recovery_message" type="id" />
+    <item name="startup_recovery_retry" type="id" />
+    <item name="startup_recovery_wait" type="id" />
+    <item name="startup_recovery_close" type="id" />
+    <string name="startup_timeout_title">Startup is taking longer than expected</string>
+    <string name="startup_timeout_message">You can keep waiting or reopen with the last working startup settings. Recovery preserves accounts, downloads and history.</string>
+    <string name="startup_recovery_title">Starting safely…</string>
+    <string name="startup_recovery_message">Reopening the app with its saved recovery settings.</string>
+    <string name="startup_retry_safely">Retry safe startup</string>
+    <string name="startup_open_again">Open app again</string>
+    <string name="startup_keep_waiting">Keep waiting</string>
+    <string name="startup_close">Close app</string>
+    <string name="startup_restart_failed">The app could not be reopened. You can try again or close it.</string>
+    <string name="startup_save_failed">Recovery could not be prepared. Check available storage and try again.</string>
+</resources>

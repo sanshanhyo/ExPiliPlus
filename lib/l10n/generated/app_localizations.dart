@@ -204,7 +204,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsExPiliPlusSummary.
   ///
   /// In zh, this message translates to:
-  /// **'语言、自定义主题色、字体、随机播放和自动点赞等'**
+  /// **'语言、字体、随机播放和自动点赞等'**
   String get settingsExPiliPlusSummary;
 
   /// No description provided for @settingsWebDavTitle.
@@ -330,13 +330,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAutoLikeOpenedVideos.
   ///
   /// In zh, this message translates to:
-  /// **'自动点赞点开的视频'**
+  /// **'自动点赞视频'**
   String get settingsAutoLikeOpenedVideos;
 
   /// No description provided for @settingsAutoLikeOpenedVideosDescription.
   ///
   /// In zh, this message translates to:
-  /// **'进入视频详情后自动点赞一次，已点赞的视频会跳过'**
+  /// **'进入视频详情后自动点赞一次'**
   String get settingsAutoLikeOpenedVideosDescription;
 
   /// No description provided for @settingsEnableGifRecord.
@@ -2331,6 +2331,12 @@ abstract class AppLocalizations {
   /// **'不支持投屏'**
   String get playerCastingNotSupported;
 
+  /// No description provided for @playerSubmitSegment.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交片段'**
+  String get playerSubmitSegment;
+
   /// No description provided for @playerSegmentInfo.
   ///
   /// In zh, this message translates to:
@@ -3441,6 +3447,48 @@ abstract class AppLocalizations {
   /// **'{segment}片段跳过失败'**
   String sponsorBlockSkipFailed(String segment);
 
+  /// No description provided for @sponsorBlockUpvote.
+  ///
+  /// In zh, this message translates to:
+  /// **'赞成票'**
+  String get sponsorBlockUpvote;
+
+  /// No description provided for @sponsorBlockDownvote.
+  ///
+  /// In zh, this message translates to:
+  /// **'反对票'**
+  String get sponsorBlockDownvote;
+
+  /// No description provided for @sponsorBlockChangeCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'更改类别'**
+  String get sponsorBlockChangeCategory;
+
+  /// No description provided for @sponsorBlockVoteSucceeded.
+  ///
+  /// In zh, this message translates to:
+  /// **'投票成功'**
+  String get sponsorBlockVoteSucceeded;
+
+  /// No description provided for @sponsorBlockVoteFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'投票失败：{error}'**
+  String sponsorBlockVoteFailed(String error);
+
+  /// No description provided for @sponsorBlockCategoryChangeSucceeded.
+  ///
+  /// In zh, this message translates to:
+  /// **'类别更改成功'**
+  String get sponsorBlockCategoryChangeSucceeded;
+
+  /// No description provided for @sponsorBlockCategoryChangeFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'类别更改失败：{error}'**
+  String sponsorBlockCategoryChangeFailed(String error);
+
   /// No description provided for @sponsorBlockSegmentRange.
   ///
   /// In zh, this message translates to:
@@ -3590,6 +3638,36 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'互动视频'**
   String get videoInteractive;
+
+  /// No description provided for @videoSponsorBlockSourceSync.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步 SponsorBlock 视频来源'**
+  String get videoSponsorBlockSourceSync;
+
+  /// No description provided for @videoSponsorBlockAlreadyLinked.
+  ///
+  /// In zh, this message translates to:
+  /// **'已关联 YouTube 视频 {videoId}'**
+  String videoSponsorBlockAlreadyLinked(String videoId);
+
+  /// No description provided for @videoSponsorBlockConfirmLink.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认将本视频关联到 YouTube 视频 {videoId}？'**
+  String videoSponsorBlockConfirmLink(String videoId);
+
+  /// No description provided for @videoSponsorBlockLinkSucceeded.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源关联成功'**
+  String get videoSponsorBlockLinkSucceeded;
+
+  /// No description provided for @videoSponsorBlockLinkFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源关联失败：{error}'**
+  String videoSponsorBlockLinkFailed(String error);
 
   /// No description provided for @videoAiSummaryNotSupported.
   ///
@@ -3788,6 +3866,36 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'视频结尾'**
   String get videoSegmentVideoEnd;
+
+  /// No description provided for @videoSegmentAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加片段'**
+  String get videoSegmentAdd;
+
+  /// No description provided for @videoSegmentConfirmBeforeSubmit.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认无误后再提交'**
+  String get videoSegmentConfirmBeforeSubmit;
+
+  /// No description provided for @videoSegmentConfirmSubmit.
+  ///
+  /// In zh, this message translates to:
+  /// **'确定提交'**
+  String get videoSegmentConfirmSubmit;
+
+  /// No description provided for @videoSegmentCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'分类'**
+  String get videoSegmentCategory;
+
+  /// No description provided for @videoSegmentAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'行为类别'**
+  String get videoSegmentAction;
 
   /// No description provided for @videoSegmentProgressBar.
   ///
@@ -4496,6 +4604,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'名单中暂无 UP'**
   String get dynamicBlockedUpListEmpty;
+
+  /// No description provided for @dynamicBlockedUpAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加 UP'**
+  String get dynamicBlockedUpAdd;
+
+  /// No description provided for @dynamicBlockedUpEnterUid.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入要屏蔽动态的 UP 主 UID'**
+  String get dynamicBlockedUpEnterUid;
+
+  /// No description provided for @dynamicBlockedUpAlreadyAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'该 UP 主已在动态屏蔽名单中'**
+  String get dynamicBlockedUpAlreadyAdded;
 
   /// No description provided for @dynamicBlockedUpUnknownName.
   ///
@@ -5793,6 +5919,18 @@ abstract class AppLocalizations {
   /// **'Material You 设计规范底栏，关闭后可变窄'**
   String get settingsMaterialYouBottomBarDescription;
 
+  /// No description provided for @settingsHomeSearchButton.
+  ///
+  /// In zh, this message translates to:
+  /// **'主页添加搜索按钮'**
+  String get settingsHomeSearchButton;
+
+  /// No description provided for @settingsHomeSearchButtonDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'在主页导航栏最左侧显示搜索按钮，点击打开搜索页面'**
+  String get settingsHomeSearchButtonDescription;
+
   /// No description provided for @settingsFloatingBottomBar.
   ///
   /// In zh, this message translates to:
@@ -6255,10 +6393,34 @@ abstract class AppLocalizations {
   /// **'缓存路径'**
   String get settingsCachePath;
 
+  /// No description provided for @settingsBiliSmartSkip.
+  ///
+  /// In zh, this message translates to:
+  /// **'BiliSmartSkip 本地识别'**
+  String get settingsBiliSmartSkip;
+
+  /// No description provided for @settingsBiliSmartSkipDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'实验性功能，当你无法启动空降助手的时候可以一试'**
+  String get settingsBiliSmartSkipDescription;
+
+  /// No description provided for @settingsBiliSmartSkipConfigure.
+  ///
+  /// In zh, this message translates to:
+  /// **'BiliSmartSkip 识别设置'**
+  String get settingsBiliSmartSkipConfigure;
+
+  /// No description provided for @sponsorBlockServerAddressValidation.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入完整的 HTTP 或 HTTPS 地址，勿包含账号、查询参数或片段'**
+  String get sponsorBlockServerAddressValidation;
+
   /// No description provided for @settingsSponsorBlock.
   ///
   /// In zh, this message translates to:
-  /// **'BiliSmartSkip'**
+  /// **'空降助手'**
   String get settingsSponsorBlock;
 
   /// No description provided for @settingsAnimeIntroOutroSkip.
@@ -8118,7 +8280,7 @@ abstract class AppLocalizations {
   /// No description provided for @sponsorBlockTitle.
   ///
   /// In zh, this message translates to:
-  /// **'BiliSmartSkip'**
+  /// **'空降助手'**
   String get sponsorBlockTitle;
 
   /// No description provided for @sponsorBlockMinimumDuration.
@@ -8139,6 +8301,18 @@ abstract class AppLocalizations {
   /// **'关于 BiliSmartSkip'**
   String get sponsorBlockAbout;
 
+  /// No description provided for @sponsorBlockUserId.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户 ID'**
+  String get sponsorBlockUserId;
+
+  /// No description provided for @sponsorBlockUserIdValidation.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户 ID 要求至少为 30 个字符长度的纯字母数字字符串'**
+  String get sponsorBlockUserIdValidation;
+
   /// No description provided for @sponsorBlockRandom.
   ///
   /// In zh, this message translates to:
@@ -8150,6 +8324,64 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'显示跳过提示'**
   String get sponsorBlockShowSkipToast;
+
+  /// No description provided for @sponsorBlockTrackSkips.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过次数统计跟踪'**
+  String get sponsorBlockTrackSkips;
+
+  /// No description provided for @sponsorBlockTrackSkipsDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'此功能会报告您跳过的片段，让提交者知道帮助了多少人；点赞结果也会用于避免垃圾信息污染数据库。每次跳过片段时都会向服务器发送消息，开启后可让统计更准确。'**
+  String get sponsorBlockTrackSkipsDescription;
+
+  /// No description provided for @sponsorBlockYourInformation.
+  ///
+  /// In zh, this message translates to:
+  /// **'您的信息'**
+  String get sponsorBlockYourInformation;
+
+  /// No description provided for @sponsorBlockUserInformation.
+  ///
+  /// In zh, this message translates to:
+  /// **'您提交了 {segments} 个片段\n您的片段已帮助观众 {views} 次\n（节省 {minutes} 分钟）'**
+  String sponsorBlockUserInformation(
+    Object minutes,
+    Object segments,
+    Object views,
+  );
+
+  /// No description provided for @sponsorBlockServerError.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务器错误'**
+  String get sponsorBlockServerError;
+
+  /// No description provided for @sponsorBlockServerAddress.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务器或镜像地址'**
+  String get sponsorBlockServerAddress;
+
+  /// No description provided for @sponsorBlockServerStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务器状态'**
+  String get sponsorBlockServerStatus;
+
+  /// No description provided for @sponsorBlockServerNormal.
+  ///
+  /// In zh, this message translates to:
+  /// **'正常'**
+  String get sponsorBlockServerNormal;
+
+  /// No description provided for @sponsorBlockServerUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'错误'**
+  String get sponsorBlockServerUnavailable;
 
   /// No description provided for @sponsorBlockColorPickerTitle.
   ///
@@ -13354,7 +13586,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsCommentPlusOneUploaderList.
   ///
   /// In zh, this message translates to:
-  /// **'管理指定 UP 主'**
+  /// **'+1 功能 UP 主管理'**
   String get settingsCommentPlusOneUploaderList;
 
   /// No description provided for @commentPlusOneUploaderListTitle.
@@ -14107,6 +14339,36 @@ abstract class AppLocalizations {
   /// **'使用 | 分隔多个屏蔽词，忽略大小写。保存后自动隐藏用户名含任一屏蔽词的评论，清空后关闭。'**
   String get settingsReplyUsernameFilterHelp;
 
+  /// No description provided for @settingsReplyFollowedUploaderFilter.
+  ///
+  /// In zh, this message translates to:
+  /// **'按作者关注的 UP 主过滤评论'**
+  String get settingsReplyFollowedUploaderFilter;
+
+  /// No description provided for @settingsReplyFollowedUploaderFilterHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏关注名单中任一 UP 主的作者及其下方的整串回复。空名单关闭。加载时最多检查每位作者的 100 个可见关注，未登录、关注隐藏、超时或结果未知时保留评论。'**
+  String get settingsReplyFollowedUploaderFilterHelp;
+
+  /// No description provided for @settingsReplyFollowedUploaderDebug.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示过滤统计（调试）'**
+  String get settingsReplyFollowedUploaderDebug;
+
+  /// No description provided for @settingsReplyFollowedUploaderDebugHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开评论区后提示本次加载中已隐藏的评论数量，包含连带隐藏的回复，不计入尚未加载的评论。'**
+  String get settingsReplyFollowedUploaderDebugHelp;
+
+  /// No description provided for @replyFollowedUploaderDebugSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'已隐藏 {count} 条评论'**
+  String replyFollowedUploaderDebugSummary(int count);
+
   /// No description provided for @settingsReplyUidLengthLimit.
   ///
   /// In zh, this message translates to:
@@ -14130,6 +14392,144 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'请输入非负整数'**
   String get settingsReplyUidLengthLimitInvalid;
+
+  /// No description provided for @replyNanoScoreAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'Nano 评论评分'**
+  String get replyNanoScoreAction;
+
+  /// No description provided for @replyNanoScoreTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Nano 分数（0–1）'**
+  String get replyNanoScoreTitle;
+
+  /// No description provided for @replyNanoScoreFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'评分失败，请稍后重试。'**
+  String get replyNanoScoreFailed;
+
+  /// No description provided for @aiCommentFilterTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'屏蔽 AI 评论'**
+  String get aiCommentFilterTitle;
+
+  /// No description provided for @aiCommentFilterDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载模型'**
+  String get aiCommentFilterDownload;
+
+  /// No description provided for @aiCommentFilterModelReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'Nano 模型已下载'**
+  String get aiCommentFilterModelReady;
+
+  /// No description provided for @aiCommentFilterModelMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载后可启用，约 2.1 MB'**
+  String get aiCommentFilterModelMissing;
+
+  /// No description provided for @aiCommentFilterDownloading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载模型'**
+  String get aiCommentFilterDownloading;
+
+  /// No description provided for @aiCommentFilterDownloadError.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载失败，点击重试'**
+  String get aiCommentFilterDownloadError;
+
+  /// No description provided for @aiCommentFilterUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前仅支持 iOS'**
+  String get aiCommentFilterUnsupported;
+
+  /// No description provided for @aiCommentFilterEnabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'启用模型'**
+  String get aiCommentFilterEnabled;
+
+  /// No description provided for @aiCommentFilterThreshold.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏分数阈值'**
+  String get aiCommentFilterThreshold;
+
+  /// No description provided for @aiCommentFilterThresholdDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'Nano 分数高于此值时隐藏评论'**
+  String get aiCommentFilterThresholdDescription;
+
+  /// No description provided for @aiCommentFilterScanReplies.
+  ///
+  /// In zh, this message translates to:
+  /// **'扫描楼中楼内容'**
+  String get aiCommentFilterScanReplies;
+
+  /// No description provided for @aiCommentFilterStatistics.
+  ///
+  /// In zh, this message translates to:
+  /// **'统计'**
+  String get aiCommentFilterStatistics;
+
+  /// No description provided for @aiCommentFilterHiddenCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已隐藏 {count} 条评论'**
+  String aiCommentFilterHiddenCount(int count);
+
+  /// No description provided for @aiCommentFilterLoadNext.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载下一页评论'**
+  String get aiCommentFilterLoadNext;
+
+  /// No description provided for @aiCommentFilterPageHidden.
+  ///
+  /// In zh, this message translates to:
+  /// **'本页评论已被屏蔽'**
+  String get aiCommentFilterPageHidden;
+
+  /// No description provided for @settingsMinUpFollowers.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐流设定最低 UP 粉丝数'**
+  String get settingsMinUpFollowers;
+
+  /// No description provided for @settingsMinUpFollowersEnabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏粉丝数低于 {count} 的 UP 主视频'**
+  String settingsMinUpFollowersEnabled(int count);
+
+  /// No description provided for @settingsMinUpFollowersInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入非负整数'**
+  String get settingsMinUpFollowersInvalid;
+
+  /// No description provided for @recommendFollowerFilterEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'本批推荐没有符合粉丝数条件的视频'**
+  String get recommendFollowerFilterEmpty;
+
+  /// No description provided for @recommendFollowerFilterLoadNext.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载下一批推荐'**
+  String get recommendFollowerFilterLoadNext;
 
   /// No description provided for @settingsIntroDownloadButton.
   ///
@@ -15132,6 +15532,66 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'查看全部动态'**
   String get desktopSettingsAllDynamics;
+
+  /// No description provided for @sponsorBlockExtraServers.
+  ///
+  /// In zh, this message translates to:
+  /// **'额外独立服务器'**
+  String get sponsorBlockExtraServers;
+
+  /// No description provided for @sponsorBlockExtraServersEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'未添加额外服务器'**
+  String get sponsorBlockExtraServersEmpty;
+
+  /// No description provided for @sponsorBlockQueryServers.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前查询服务器'**
+  String get sponsorBlockQueryServers;
+
+  /// No description provided for @sponsorBlockExtraServersDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'每行填写一个兼容的服务器地址。它们会参与并发查询，并接收你提交的片段及空降助手用户 ID。内置镜像共用上游，投稿只发送一次。不会发送 B 站登录信息。'**
+  String get sponsorBlockExtraServersDescription;
+
+  /// No description provided for @sponsorBlockServersEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无服务器'**
+  String get sponsorBlockServersEmpty;
+
+  /// No description provided for @sponsorBlockRestoreServers.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复预置服务器'**
+  String get sponsorBlockRestoreServers;
+
+  /// No description provided for @sponsorBlockAddServer.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加服务器'**
+  String get sponsorBlockAddServer;
+
+  /// No description provided for @sponsorBlockServerAlreadyAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'该服务器地址已添加'**
+  String get sponsorBlockServerAlreadyAdded;
+
+  /// No description provided for @sponsorBlockServerTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'超时'**
+  String get sponsorBlockServerTimeout;
+
+  /// No description provided for @sponsorBlockMeasuringServer.
+  ///
+  /// In zh, this message translates to:
+  /// **'测速中'**
+  String get sponsorBlockMeasuringServer;
 }
 
 class _AppLocalizationsDelegate

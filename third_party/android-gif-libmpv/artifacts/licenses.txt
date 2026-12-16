@@ -1,4 +1,5 @@
 LICENSE
+android-media-kit-event-loop/LICENSE
 buildscripts/deps/dav1d/COPYING
 buildscripts/deps/ffmpeg/COPYING.GPLv2
 buildscripts/deps/ffmpeg/COPYING.GPLv3

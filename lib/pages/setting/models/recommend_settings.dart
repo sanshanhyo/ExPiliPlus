@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/setting/models/up_follower_filter_settings.dart';
 import 'package:ex_piliplus/http/video.dart';
 import 'package:ex_piliplus/models/common/rcmd_source.dart';
 import 'package:ex_piliplus/pages/rcmd/controller.dart';
@@ -15,6 +16,7 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 
 List<SettingsModel> recommendSettings(BuildContext context) => [
+  upFollowerFilterSetting(context),
   NormalModel(
     desktopId: 'rcmdSource',
     title: context.l10n.settingsHomeRecommendationSource,

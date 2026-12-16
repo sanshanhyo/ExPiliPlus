@@ -1,6 +1,7 @@
 import 'package:ex_piliplus/pages/main/view.dart';
 import 'package:ex_piliplus/pages/onboarding/view.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:ex_piliplus/services/startup_recovery.dart';
 import 'package:flutter/material.dart';
 
 class RootPage extends StatefulWidget {
@@ -22,8 +23,12 @@ class _RootPageState extends State<RootPage> {
 
   @override
   Widget build(BuildContext context) {
-    return _onboardingVersion >= 1
+    final page = _onboardingVersion >= 1
         ? const MainApp()
         : OnboardingPage(onFinished: _handleOnboardingFinished);
+    final startup = startupRecoveryController;
+    return startup == null
+        ? page
+        : StartupReady(controller: startup, child: page);
   }
 }

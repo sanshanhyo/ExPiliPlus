@@ -178,6 +178,12 @@ Future<void> showDesktopPlaybackContextMenu(
             player: nativePlayer,
           ),
         ),
+        if (detail.isUgc && !detail.isFileSource && player.enableSponsorBlock)
+          item(
+            l10n.playerSubmitSegment,
+            Icons.upload_outlined,
+            () => detail.onBlock(context),
+          ),
       ],
     );
     if (context.mounted && isCurrentSource()) chosen?.call();

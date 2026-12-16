@@ -5,6 +5,7 @@ import 'package:ex_piliplus/models/common/image_type.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +34,26 @@ class _DynamicBannedUpListPageState extends State<DynamicBannedUpListPage> {
         final bName = b.name.isEmpty ? b.mid.toString() : b.name;
         return aName.compareTo(bName);
       });
+  }
+
+  Future<void> _add() async {
+    final mid = await showDialog<int>(
+      context: context,
+      builder: (_) => const _AddDynamicBannedUpDialog(),
+    );
+    if (mid == null || !mounted) return;
+    if (Pref.dynamicBannedUps.any((item) => item.mid == mid)) {
+      SmartDialog.showToast(context.l10n.dynamicBlockedUpAlreadyAdded);
+      return;
+    }
+
+    await Pref.setDynamicAuthorPermanentlyBlocked(mid, true);
+    if (Get.isRegistered<DynamicsController>()) {
+      Get.find<DynamicsController>().reloadDynamicTabs();
+    }
+    if (mounted) {
+      setState(_loadItems);
+    }
   }
 
   Future<void> _remove(DynamicBannedUp item) async {
@@ -65,6 +86,13 @@ class _DynamicBannedUpListPageState extends State<DynamicBannedUpListPage> {
         title: Text(
           l10n.dynamicBlockedUpListTitle(_items.length),
         ),
+        actions: [
+          IconButton(
+            onPressed: _add,
+            tooltip: l10n.dynamicBlockedUpAdd,
+            icon: const Icon(Icons.person_add_alt_1),
+          ),
+        ],
       ),
       body: _items.isEmpty
           ? Center(
@@ -121,6 +149,67 @@ class _DynamicBannedUpListPageState extends State<DynamicBannedUpListPage> {
                 );
               },
             ),
+    );
+  }
+}
+
+class _AddDynamicBannedUpDialog extends StatefulWidget {
+  const _AddDynamicBannedUpDialog();
+
+  @override
+  State<_AddDynamicBannedUpDialog> createState() =>
+      _AddDynamicBannedUpDialogState();
+}
+
+class _AddDynamicBannedUpDialogState extends State<_AddDynamicBannedUpDialog> {
+  final _controller = TextEditingController();
+  bool _invalid = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _confirm() {
+    final mid = int.tryParse(_controller.text);
+    if (mid == null || mid <= 0) {
+      setState(() => _invalid = true);
+      return;
+    }
+    Navigator.of(context).pop(mid);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.dynamicBlockedUpAdd),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        decoration: InputDecoration(
+          labelText: l10n.commentPlusOneUploaderUid,
+          hintText: l10n.dynamicBlockedUpEnterUid,
+          errorText: _invalid ? l10n.commentPlusOneInvalidUid : null,
+        ),
+        onChanged: (_) {
+          if (_invalid) setState(() => _invalid = false);
+        },
+        onSubmitted: (_) => _confirm(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          onPressed: _confirm,
+          child: Text(l10n.commonConfirm),
+        ),
+      ],
     );
   }
 }

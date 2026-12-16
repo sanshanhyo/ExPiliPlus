@@ -1,40 +1,92 @@
 import 'package:ex_piliplus/common/widgets/pair.dart';
+import 'package:ex_piliplus/http/loading_state.dart';
+import 'package:ex_piliplus/http/sponsor_block.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
+import 'package:ex_piliplus/models_new/sponsor_block/user_info.dart';
 import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
+import 'package:ex_piliplus/pages/sponsor_block/server_list_page.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/filtering_text.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:ex_piliplus/utils/utils.dart';
+import 'package:crypto/crypto.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
-class SmartSkipPage extends StatefulWidget {
+class SponsorBlockPage extends StatelessWidget {
+  const SponsorBlockPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _SkipSettingsPage(local: false);
+}
+
+class SmartSkipPage extends StatelessWidget {
   const SmartSkipPage({super.key});
 
   @override
-  State<SmartSkipPage> createState() => _SmartSkipPageState();
+  Widget build(BuildContext context) => const _SkipSettingsPage(local: true);
 }
 
-class _SmartSkipPageState extends State<SmartSkipPage> {
-  final _url = 'https://github.com/wzy403/BiliSmartSkip';
-  final _textController = TextEditingController();
-  double _blockLimit = Pref.blockLimit;
-  final _blockSettings = Pref.blockSettings;
-  final List<Color> _blockColor = Pref.blockColor;
-  bool _blockToast = Pref.blockToast;
+class _SkipSettingsPage extends StatefulWidget {
+  const _SkipSettingsPage({required this.local});
 
-  Box setting = GStorage.setting;
+  final bool local;
+
+  @override
+  State<_SkipSettingsPage> createState() => _SkipSettingsPageState();
+}
+
+class _SkipSettingsPageState extends State<_SkipSettingsPage> {
+  String get _url => widget.local
+      ? 'https://github.com/wzy403/BiliSmartSkip'
+      : 'https://github.com/BilibiliSponsorBlock/plugin';
+  final _textController = TextEditingController();
+  late double _blockLimit = widget.local
+      ? Pref.smartSkipLimit
+      : Pref.blockLimit;
+  late final _blockSettings = widget.local
+      ? Pref.smartSkipSettings
+      : Pref.blockSettings;
+  late final List<Color> _blockColor = widget.local
+      ? Pref.smartSkipColor
+      : Pref.blockColor;
+  late String _userId = Pref.blockUserID;
+  late bool _blockToast = widget.local ? Pref.smartSkipToast : Pref.blockToast;
+  late bool _blockTrack = Pref.blockTrack;
+  final _userInfo = Rxn<LoadingState<UserInfo>>();
+  int _statsRequest = 0;
+
+  final Box setting = GStorage.setting;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.local && Pref.enableSponsorBlock) _getUserInfo();
+  }
 
   @override
   void dispose() {
     _textController.dispose();
     super.dispose();
+  }
+
+  Future<void> _getUserInfo() async {
+    final request = ++_statsRequest;
+    _userInfo.value = LoadingState.loading();
+    final result = await SponsorBlock.userInfo(const [
+      'viewCount',
+      'minutesSaved',
+      'segmentCount',
+    ], userId: _userId);
+    if (mounted && request == _statsRequest) _userInfo.value = result;
   }
 
   Widget _blockLimitItem(
@@ -74,7 +126,12 @@ class _SmartSkipPageState extends State<SmartSkipPage> {
                       if (!value.isFinite || value < 0) return;
                       _blockLimit = value;
                       Get.back();
-                      setting.put(SettingBoxKey.blockLimit, _blockLimit);
+                      setting.put(
+                        widget.local
+                            ? SettingBoxKey.smartSkipLimit
+                            : SettingBoxKey.blockLimit,
+                        _blockLimit,
+                      );
                       (context as Element).markNeedsBuild();
                     } catch (e) {
                       SmartDialog.showToast(e.toString());
@@ -110,12 +167,96 @@ class _SmartSkipPageState extends State<SmartSkipPage> {
     onTap: () => PageUtils.launchURL(_url),
   );
 
+  Widget _userIdItem(
+    ThemeData theme,
+    TextStyle titleStyle,
+    TextStyle subTitleStyle,
+  ) => Builder(
+    builder: (context) {
+      final l10n = context.l10n;
+      return ListTile(
+        dense: true,
+        title: Text(l10n.sponsorBlockUserId, style: titleStyle),
+        subtitle: Text(_userId, style: subTitleStyle),
+        onTap: () {
+          final key = GlobalKey<FormFieldState<String>>();
+          _textController.text = _userId;
+          showDialog(
+            context: context,
+            builder: (_) {
+              return AlertDialog(
+                title: Text(l10n.sponsorBlockUserId, style: titleStyle),
+                content: TextFormField(
+                  key: key,
+                  minLines: 1,
+                  maxLines: 4,
+                  autofocus: true,
+                  controller: _textController,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\d]+')),
+                  ],
+                  decoration: const InputDecoration(errorMaxLines: 2),
+                  validator: (value) {
+                    if ((value?.length ?? -1) < 30) {
+                      return l10n.sponsorBlockUserIdValidation;
+                    }
+                    return null;
+                  },
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Get.back();
+                      _userId = Digest(
+                        List.generate(16, (_) => Utils.random.nextInt(256)),
+                      ).toString();
+                      setting.put(SettingBoxKey.blockUserID, _userId);
+                      if (Pref.enableSponsorBlock) _getUserInfo();
+                      (context as Element).markNeedsBuild();
+                    },
+                    child: Text(l10n.sponsorBlockRandom),
+                  ),
+                  TextButton(
+                    onPressed: Get.back,
+                    child: Text(
+                      l10n.commonCancel,
+                      style: TextStyle(
+                        color: theme.colorScheme.outline,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      if (key.currentState?.validate() == true) {
+                        Get.back();
+                        _userId = _textController.text;
+                        setting.put(SettingBoxKey.blockUserID, _userId);
+                        if (Pref.enableSponsorBlock) _getUserInfo();
+                        (context as Element).markNeedsBuild();
+                      }
+                    },
+                    child: Text(l10n.commonConfirm),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      );
+    },
+  );
+
   Widget _blockToastItem(TextStyle titleStyle) => Builder(
     builder: (context) {
       final l10n = context.l10n;
       void update() {
         _blockToast = !_blockToast;
-        setting.put(SettingBoxKey.blockToast, _blockToast);
+        setting.put(
+          widget.local
+              ? SettingBoxKey.smartSkipToast
+              : SettingBoxKey.blockToast,
+          _blockToast,
+        );
         (context as Element).markNeedsBuild();
       }
 
@@ -137,6 +278,86 @@ class _SmartSkipPageState extends State<SmartSkipPage> {
       );
     },
   );
+
+  Widget _blockTrackItem(
+    TextStyle titleStyle,
+    TextStyle subTitleStyle,
+  ) => Builder(
+    builder: (context) {
+      final l10n = context.l10n;
+      void update() {
+        _blockTrack = !_blockTrack;
+        setting.put(SettingBoxKey.blockTrack, _blockTrack);
+        (context as Element).markNeedsBuild();
+      }
+
+      return ListTile(
+        dense: true,
+        onTap: update,
+        title: Text(
+          l10n.sponsorBlockTrackSkips,
+          style: titleStyle,
+        ),
+        subtitle: Text(
+          l10n.sponsorBlockTrackSkipsDescription,
+          style: subTitleStyle,
+        ),
+        trailing: Transform.scale(
+          alignment: Alignment.centerRight,
+          scale: 0.8,
+          child: Switch(
+            value: _blockTrack,
+            onChanged: (val) => update(),
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget _blockUserInfo(
+    ThemeData theme,
+    TextStyle titleStyle,
+    TextStyle subTitleStyle,
+  ) => Obx(
+    () {
+      final l10n = context.l10n;
+      return ListTile(
+        dense: true,
+        onTap: _getUserInfo,
+        title: Text(
+          l10n.sponsorBlockYourInformation,
+          style: titleStyle,
+        ),
+        subtitle: switch (_userInfo.value) {
+          Loading() || null => const SizedBox.shrink(),
+          Success<UserInfo>(:final response) => Text(
+            response.localizedSummary(l10n),
+            style: subTitleStyle,
+          ),
+          Error(:final errMsg) => Text(
+            errMsg ?? l10n.sponsorBlockServerError,
+            style: subTitleStyle.copyWith(color: theme.colorScheme.error),
+          ),
+        },
+      );
+    },
+  );
+
+  Widget _blockServerItem(TextStyle titleStyle) {
+    final l10n = context.l10n;
+    return ListTile(
+      dense: true,
+      title: Text(l10n.sponsorBlockServerAddress, style: titleStyle),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () async {
+        await Navigator.of(context).push<void>(
+          GetPageRoute(page: () => const SponsorBlockServerListPage()),
+        );
+        if (!mounted || !Pref.enableSponsorBlock) return;
+        _getUserInfo();
+      },
+    );
+  }
 
   void onSelectColor(
     BuildContext context,
@@ -179,7 +400,9 @@ class _SmartSkipPageState extends State<SmartSkipPage> {
           onChanged: (Color? color) {
             _blockColor[index] = color ?? item.first.color;
             setting.put(
-              SettingBoxKey.blockColor,
+              widget.local
+                  ? SettingBoxKey.smartSkipColor
+                  : SettingBoxKey.blockColor,
               _blockColor
                   .map((item) => item.toARGB32().toRadixString(16).substring(2))
                   .toList(),
@@ -219,34 +442,63 @@ class _SmartSkipPageState extends State<SmartSkipPage> {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text(l10n.sponsorBlockTitle)),
+      appBar: AppBar(
+        title: Text(
+          widget.local ? l10n.settingsBiliSmartSkip : l10n.sponsorBlockTitle,
+        ),
+      ),
       body: CustomScrollView(
         slivers: [
           dividerL,
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Text(l10n.smartSkipDescription, style: subTitleStyle),
+          if (widget.local)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Text(l10n.smartSkipDescription, style: subTitleStyle),
+              ),
             ),
-          ),
-          dividerL,
           SliverToBoxAdapter(
             child: _blockLimitItem(theme, titleStyle, subTitleStyle),
           ),
           sliverDivider,
           SliverToBoxAdapter(child: _blockToastItem(titleStyle)),
-          sliverDivider,
+          if (!widget.local) ...[
+            sliverDivider,
+            SliverToBoxAdapter(
+              child: _blockTrackItem(titleStyle, subTitleStyle),
+            ),
+            sliverDivider,
+            SliverToBoxAdapter(
+              child: _blockUserInfo(theme, titleStyle, subTitleStyle),
+            ),
+          ],
           dividerL,
           SliverList.separated(
-            itemCount: 1,
-            itemBuilder: (context, index) => _buildItem(
-              theme,
-              SegmentType.sponsor.index,
-              _blockSettings[SegmentType.sponsor.index],
-            ),
+            itemCount: widget.local ? 1 : _blockSettings.length,
+            itemBuilder: (context, index) {
+              final policyIndex = widget.local
+                  ? SegmentType.sponsor.index
+                  : index;
+              return _buildItem(
+                theme,
+                policyIndex,
+                _blockSettings[policyIndex],
+              );
+            },
             separatorBuilder: (context, index) => divider,
           ),
           dividerL,
+          if (!widget.local) ...[
+            SliverToBoxAdapter(
+              child: _userIdItem(theme, titleStyle, subTitleStyle),
+            ),
+            sliverDivider,
+            SliverToBoxAdapter(child: _blockServerItem(titleStyle)),
+            dividerL,
+          ],
           SliverToBoxAdapter(
             child: _aboutItem(context, titleStyle, subTitleStyle),
           ),
@@ -308,7 +560,9 @@ class _SmartSkipPageState extends State<SmartSkipPage> {
                       final updateItem = isDisable || e == SkipType.disable;
                       item.second = e;
                       setting.put(
-                        SettingBoxKey.smartSkipSettings,
+                        widget.local
+                            ? SettingBoxKey.smartSkipSettings
+                            : SettingBoxKey.blockSettings,
                         _blockSettings.map((e) => e.second.index).toList(),
                       );
                       if (updateItem) {

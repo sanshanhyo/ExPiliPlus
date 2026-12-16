@@ -92,6 +92,26 @@ void main() {
   });
 
   test(
+    'continuing an empty new batch advances beyond its filtered pages',
+    () async {
+      final requests = <int>[];
+      final session = createSession((page) async {
+        requests.add(page);
+        return page < 2 ? [] : [page];
+      })..minimumItemCount = 1;
+
+      await session.refresh(keepHistory: false);
+      expect(session.items, isEmpty);
+      expect(session.pausedOnEmpty, isTrue);
+
+      await session.retry(keepHistory: false, targetCount: 1);
+      expect(requests, [0, 1, 2]);
+      expect(session.items, [2]);
+      expect(session.pausedOnEmpty, isFalse);
+    },
+  );
+
+  test(
     'keeps visible items after paging fails and retries the failed page',
     () async {
       var failing = true;

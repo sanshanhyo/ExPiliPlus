@@ -23,6 +23,8 @@ import 'package:ex_piliplus/models/common/theme/theme_type.dart';
 import 'package:ex_piliplus/pages/main/controller.dart';
 import 'package:ex_piliplus/pages/mine/controller.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:ex_piliplus/pages/setting/models/ex_features_settings.dart'
+    show customThemeColorSetting;
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/setting/pages/bar_set.dart';
 import 'package:ex_piliplus/pages/setting/pages/color_select.dart';
@@ -134,6 +136,13 @@ List<SettingsModel> styleSettings(BuildContext context) {
       setKey: SettingBoxKey.enableMYBar,
       defaultVal: true,
       needReboot: true,
+    ),
+    SwitchModel(
+      title: l10n.settingsHomeSearchButton,
+      subtitle: l10n.settingsHomeSearchButtonDescription,
+      leading: const Icon(Icons.search_outlined),
+      setKey: SettingBoxKey.showHomeSearchButton,
+      defaultVal: false,
     ),
     SwitchModel(
       title: l10n.settingsFloatingBottomBar,
@@ -370,6 +379,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
               ),
             ),
     ),
+    customThemeColorSetting(context),
     NormalModel(
       desktopId: 'defaultHomePage',
       leading: const Icon(Icons.home_outlined),
@@ -1031,9 +1041,7 @@ Future<void> _showDefHomeDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final pages = PlatformUtils.isDesktop
-      ? Pref.navigationBars
-      : NavigationBarType.values;
+  final pages = Pref.navigationBars;
   final res = await showDialog<NavigationBarType>(
     context: context,
     builder: (context) => SelectDialog<NavigationBarType>(

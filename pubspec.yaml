@@ -18,7 +18,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # of the product and file versions while build-number is used as the build suffix.
 # ExPiliPlus follows its own semantic version. The tracked PiliPlus version is
 # stored separately in UPSTREAM_VERSION.
-version: 1.0.0+1
+version: 1.0.3+1
 
 environment:
   sdk: ">=3.13.0"
@@ -67,6 +67,7 @@ dependencies:
       url: https://github.com/My-Responsitories/catcher_2.git
       ref: dev
   characters: ^1.4.1
+  code_assets: ^2.2.0
   chat_bottom_container:
     git:
       url: https://github.com/bggRGjQaUbCoE/flutter_chat_packages.git
@@ -124,6 +125,7 @@ dependencies:
       url: https://github.com/bggRGjQaUbCoE/getx.git
       ref: dev
   hive_ce: ^2.19.3
+  hooks: ^2.2.0
   html: ^0.15.4
   http2: ^2.3.1
   image: ^4.13.0
@@ -173,6 +175,7 @@ dependencies:
       ref: mod
   synchronized: ^3.3.0
   tray_manager: ^0.8.0
+  unorm_dart: ^0.3.4
   url_launcher: ^6.3.1
   uuid: ^4.5.1
   vector_math: ^2.2.0
@@ -203,10 +206,7 @@ dependency_overrides:
       path: flutter_inappwebview_windows
       ref: v6.1.5
   media_kit:
-    git:
-      url: https://github.com/My-Responsitories/media-kit.git
-      path: media_kit
-      ref: native
+    path: third_party/media_kit
   # The local Android build enables ExPiliPlus GIF recording.
   media_kit_libs_android_video:
     path: third_party/media_kit_libs_android_video
@@ -287,6 +287,8 @@ flutter:
     - path: assets/images/share_ticket/
     - path: assets/shaders/
     - path: assets/fonts/licenses/
+    - path: assets/licenses/onnxruntime.txt
+      platforms: [android, macos, windows, linux]
 
   fonts:
     - family: digital_id_num

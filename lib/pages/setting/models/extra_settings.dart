@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
+import 'package:ex_piliplus/pages/setting/models/bili_smart_skip_settings.dart';
 import 'package:ex_piliplus/utils/desktop/window_controller.dart';
 
 import 'dart:io' show Platform, Directory;
@@ -46,7 +47,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
 import 'package:flutter/services.dart';
-import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -93,12 +93,14 @@ List<SettingsModel> extraSettings(BuildContext context) {
         setKey: SettingBoxKey.enableSponsorBlock,
         onTap: (context) => openNamedSettingsDetail<void>(
           context,
-          route: '/smartSkip',
+          route: '/sponsorBlock',
           title: l10n.settingsSponsorBlock,
-          builder: (_) => const SmartSkipPage(),
+          builder: (_) => const SponsorBlockPage(),
         ),
       ),
     ),
+    biliSmartSkipSetting(context),
+    biliSmartSkipDetailSetting(context),
     PopupModel<SkipType>(
       desktopId: 'pgcSkipType',
       title: l10n.settingsAnimeIntroOutroSkip,

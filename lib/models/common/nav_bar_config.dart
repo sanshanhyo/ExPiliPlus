@@ -52,7 +52,8 @@ enum NavigationBarType implements EnumWithLabel {
       final type = values[index];
       if (available.contains(type)) enabled.add(type);
     }
-    return enabled.isEmpty ? const [home] : enabled.toList(growable: false);
+    if (enabled.isEmpty) return desktop ? const [home] : available;
+    return enabled.toList(growable: false);
   }
 
   static int resolveStartIndex(

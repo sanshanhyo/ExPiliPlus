@@ -67,7 +67,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsExPiliPlusSummary =>
-      'Language, custom theme color, fonts, shuffle, and auto-like';
+      'Language, fonts, shuffle, and auto-like';
 
   @override
   String get settingsWebDavTitle => 'WebDAV';
@@ -138,11 +138,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show shuffle on uploader profiles';
 
   @override
-  String get settingsAutoLikeOpenedVideos => 'Auto-like opened videos';
+  String get settingsAutoLikeOpenedVideos => 'Auto-like videos';
 
   @override
   String get settingsAutoLikeOpenedVideosDescription =>
-      'Automatically likes a video once when you open its details; videos you already liked are skipped';
+      'Automatically likes a video once when you open its details';
 
   @override
   String get settingsEnableGifRecord => 'Enable GIF capture button';
@@ -1295,6 +1295,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerCastingNotSupported => 'Casting isn\'t supported';
 
   @override
+  String get playerSubmitSegment => 'Submit segment';
+
+  @override
   String get playerSegmentInfo => 'Segment info';
 
   @override
@@ -1927,6 +1930,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sponsorBlockUpvote => 'Upvote';
+
+  @override
+  String get sponsorBlockDownvote => 'Downvote';
+
+  @override
+  String get sponsorBlockChangeCategory => 'Change category';
+
+  @override
+  String get sponsorBlockVoteSucceeded => 'Vote submitted';
+
+  @override
+  String sponsorBlockVoteFailed(String error) {
+    return 'Couldn\'t vote: $error';
+  }
+
+  @override
+  String get sponsorBlockCategoryChangeSucceeded => 'Category changed';
+
+  @override
+  String sponsorBlockCategoryChangeFailed(String error) {
+    return 'Couldn\'t change category: $error';
+  }
+
+  @override
   String sponsorBlockSegmentRange(String start, String end) {
     return '$start to $end';
   }
@@ -2005,6 +2033,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoInteractive => 'Interactive video';
+
+  @override
+  String get videoSponsorBlockSourceSync => 'Sync SponsorBlock video source';
+
+  @override
+  String videoSponsorBlockAlreadyLinked(String videoId) {
+    return 'Linked to YouTube video $videoId';
+  }
+
+  @override
+  String videoSponsorBlockConfirmLink(String videoId) {
+    return 'Link this video to YouTube video $videoId?';
+  }
+
+  @override
+  String get videoSponsorBlockLinkSucceeded => 'Video source linked';
+
+  @override
+  String videoSponsorBlockLinkFailed(String error) {
+    return 'Couldn\'t link video source: $error';
+  }
 
   @override
   String get videoAiSummaryNotSupported =>
@@ -2125,6 +2174,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoSegmentVideoEnd => 'End of video';
+
+  @override
+  String get videoSegmentAdd => 'Add segment';
+
+  @override
+  String get videoSegmentConfirmBeforeSubmit => 'Review before submitting';
+
+  @override
+  String get videoSegmentConfirmSubmit => 'Submit';
+
+  @override
+  String get videoSegmentCategory => 'Category';
+
+  @override
+  String get videoSegmentAction => 'Action';
 
   @override
   String get videoSegmentProgressBar => 'Segment progress bar';
@@ -2590,6 +2654,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dynamicBlockedUpListEmpty =>
       'No uploaders are permanently filtered';
+
+  @override
+  String get dynamicBlockedUpAdd => 'Add uploader';
+
+  @override
+  String get dynamicBlockedUpEnterUid =>
+      'Enter the UID of the uploader whose posts you want to filter';
+
+  @override
+  String get dynamicBlockedUpAlreadyAdded =>
+      'This uploader is already in the dynamic filter list';
 
   @override
   String dynamicBlockedUpUnknownName(String id) {
@@ -3352,6 +3427,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use the Material You bottom bar; turn off for a narrower bar';
 
   @override
+  String get settingsHomeSearchButton => 'Add search button to home';
+
+  @override
+  String get settingsHomeSearchButtonDescription =>
+      'Show a search button at the far left of the home navigation bar to open search';
+
+  @override
   String get settingsFloatingBottomBar => 'Floating bottom bar';
 
   @override
@@ -3610,7 +3692,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCachePath => 'Cache location';
 
   @override
-  String get settingsSponsorBlock => 'BiliSmartSkip';
+  String get settingsBiliSmartSkip => 'BiliSmartSkip local detection';
+
+  @override
+  String get settingsBiliSmartSkipDescription =>
+      'Experimental feature. Give it a try when you cannot enable SponsorBlock.';
+
+  @override
+  String get settingsBiliSmartSkipConfigure => 'BiliSmartSkip settings';
+
+  @override
+  String get sponsorBlockServerAddressValidation =>
+      'Enter a full HTTP or HTTPS address without credentials, query parameters, or fragments';
+
+  @override
+  String get settingsSponsorBlock => 'SponsorBlock';
 
   @override
   String get settingsAnimeIntroOutroSkip => 'Anime intro and outro skipping';
@@ -4668,7 +4764,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webDavBackupNotFound => 'No settings backup was found';
 
   @override
-  String get sponsorBlockTitle => 'BiliSmartSkip';
+  String get sponsorBlockTitle => 'SponsorBlock';
 
   @override
   String get sponsorBlockMinimumDuration => 'Minimum segment duration';
@@ -4681,10 +4777,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sponsorBlockAbout => 'About BiliSmartSkip';
 
   @override
+  String get sponsorBlockUserId => 'User ID';
+
+  @override
+  String get sponsorBlockUserIdValidation =>
+      'The User ID must be an alphanumeric string of at least 30 characters';
+
+  @override
   String get sponsorBlockRandom => 'Random';
 
   @override
   String get sponsorBlockShowSkipToast => 'Show a toast after skipping';
+
+  @override
+  String get sponsorBlockTrackSkips => 'Track skip statistics';
+
+  @override
+  String get sponsorBlockTrackSkipsDescription =>
+      'This reports skipped segments so contributors can see how many people they helped. Votes are also used to keep spam out of the database. A message is sent to the server whenever a segment is skipped. Enabling this improves the accuracy of the statistics.';
+
+  @override
+  String get sponsorBlockYourInformation => 'Your information';
+
+  @override
+  String sponsorBlockUserInformation(
+    Object minutes,
+    Object segments,
+    Object views,
+  ) {
+    return 'You submitted $segments segments\nYour segments have helped viewers $views times\n($minutes minutes saved)';
+  }
+
+  @override
+  String get sponsorBlockServerError => 'Server error';
+
+  @override
+  String get sponsorBlockServerAddress => 'Server or mirror address';
+
+  @override
+  String get sponsorBlockServerStatus => 'Server status';
+
+  @override
+  String get sponsorBlockServerNormal => 'Available';
+
+  @override
+  String get sponsorBlockServerUnavailable => 'Unavailable';
 
   @override
   String sponsorBlockColorPickerTitle(Object category) {
@@ -7643,7 +7780,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Selected uploaders';
 
   @override
-  String get settingsCommentPlusOneUploaderList => 'Manage selected uploaders';
+  String get settingsCommentPlusOneUploaderList => 'Manage +1 uploaders';
 
   @override
   String get commentPlusOneUploaderListTitle => 'Selected uploaders';
@@ -8086,6 +8223,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Separate terms with |. Matching ignores case. Saving automatically hides comments when the username contains any term. Clear all terms to disable.';
 
   @override
+  String get settingsReplyFollowedUploaderFilter =>
+      'Filter comments by followed uploaders';
+
+  @override
+  String get settingsReplyFollowedUploaderFilterHelp =>
+      'Hide comments from authors who follow any uploader in this list, together with their entire reply threads. An empty list disables filtering. Up to 100 visible followings per author are checked during loading. Comments remain visible when signed out or when followings are private, timed out or unknown.';
+
+  @override
+  String get settingsReplyFollowedUploaderDebug =>
+      'Show filtering count (debug)';
+
+  @override
+  String get settingsReplyFollowedUploaderDebugHelp =>
+      'Show how many loaded comments were hidden when opening comments, including replies hidden with their parent. Unloaded comments are not counted.';
+
+  @override
+  String replyFollowedUploaderDebugSummary(int count) {
+    return 'Hidden $count comments';
+  }
+
+  @override
   String get settingsReplyUidLengthLimit => 'Block comments by UID length';
 
   @override
@@ -8100,6 +8258,83 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsReplyUidLengthLimitInvalid =>
       'Enter a nonnegative integer';
+
+  @override
+  String get replyNanoScoreAction => 'Nano comment score';
+
+  @override
+  String get replyNanoScoreTitle => 'Nano score (0–1)';
+
+  @override
+  String get replyNanoScoreFailed =>
+      'Couldn’t calculate the score. Please try again.';
+
+  @override
+  String get aiCommentFilterTitle => 'Block AI comments';
+
+  @override
+  String get aiCommentFilterDownload => 'Download model';
+
+  @override
+  String get aiCommentFilterModelReady => 'Nano model downloaded';
+
+  @override
+  String get aiCommentFilterModelMissing => 'Download to enable, about 2.1 MB';
+
+  @override
+  String get aiCommentFilterDownloading => 'Downloading model';
+
+  @override
+  String get aiCommentFilterDownloadError => 'Download failed. Tap to retry';
+
+  @override
+  String get aiCommentFilterUnsupported => 'Currently available on iOS';
+
+  @override
+  String get aiCommentFilterEnabled => 'Enable model';
+
+  @override
+  String get aiCommentFilterThreshold => 'Score threshold';
+
+  @override
+  String get aiCommentFilterThresholdDescription =>
+      'Hide comments with a Nano score above this value';
+
+  @override
+  String get aiCommentFilterScanReplies => 'Scan nested replies';
+
+  @override
+  String get aiCommentFilterStatistics => 'Statistics';
+
+  @override
+  String aiCommentFilterHiddenCount(int count) {
+    return '$count comments hidden';
+  }
+
+  @override
+  String get aiCommentFilterLoadNext => 'Load next comments page';
+
+  @override
+  String get aiCommentFilterPageHidden => 'Comments on this page were hidden';
+
+  @override
+  String get settingsMinUpFollowers =>
+      'Minimum uploader followers in recommendations';
+
+  @override
+  String settingsMinUpFollowersEnabled(int count) {
+    return 'Hide videos from creators with fewer than $count followers';
+  }
+
+  @override
+  String get settingsMinUpFollowersInvalid => 'Enter a non-negative integer';
+
+  @override
+  String get recommendFollowerFilterEmpty =>
+      'No videos in this batch meet the follower requirement';
+
+  @override
+  String get recommendFollowerFilterLoadNext => 'Load more recommendations';
 
   @override
   String get settingsIntroDownloadButton =>
@@ -8664,4 +8899,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get desktopSettingsAllDynamics => 'Show all updates';
+
+  @override
+  String get sponsorBlockExtraServers => 'Additional independent servers';
+
+  @override
+  String get sponsorBlockExtraServersEmpty => 'No additional servers';
+
+  @override
+  String get sponsorBlockQueryServers => 'Current query servers';
+
+  @override
+  String get sponsorBlockExtraServersDescription =>
+      'Enter one compatible server per line. These servers take part in concurrent lookups and receive your submitted segments and SponsorBlock user ID. Built-in mirrors share an upstream and receive one submission per upstream. Your Bilibili login information is never sent.';
+
+  @override
+  String get sponsorBlockServersEmpty => 'No servers';
+
+  @override
+  String get sponsorBlockRestoreServers => 'Restore default servers';
+
+  @override
+  String get sponsorBlockAddServer => 'Add server';
+
+  @override
+  String get sponsorBlockServerAlreadyAdded =>
+      'This server address has already been added';
+
+  @override
+  String get sponsorBlockServerTimeout => 'Timeout';
+
+  @override
+  String get sponsorBlockMeasuringServer => 'Testing';
 }

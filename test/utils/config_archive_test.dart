@@ -91,6 +91,52 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
+  test('restores replies when the imported settings enable saving', () async {
+    expect(GStorage.reply, isNull);
+    await GStorage.setting.put(SettingBoxKey.saveReply, false);
+    final result = await _import(
+      _archive({
+        'setting.json': {
+          'setting': {SettingBoxKey.saveReply: true},
+          'video': {},
+        },
+        'reply.json': [
+          {
+            'id': '123',
+            'content': {'message': 'saved comment'},
+          },
+        ],
+      }),
+    );
+    expect(Pref.saveReply, isTrue);
+    expect(result!.appliedFiles, contains('reply.json'));
+    expect(result.message, isNull);
+    expect(GStorage.reply!.containsKey('123'), isTrue);
+    await GStorage.reply!.close();
+    GStorage.reply = null;
+  });
+
+  test('restores reply data without enabling comment saving', () async {
+    await GStorage.setting.put(SettingBoxKey.saveReply, false);
+    final result = await _import(
+      _archive({
+        'reply.json': [
+          {
+            'id': '456',
+            'content': {'message': 'archived comment'},
+          },
+        ],
+      }),
+    );
+    expect(Pref.saveReply, isFalse);
+    expect(GStorage.reply, isNull);
+    expect(result!.appliedFiles, contains('reply.json'));
+    expect(result.message, isNull);
+    final box = await GStorage.openReplyBox();
+    expect(box.containsKey('456'), isTrue);
+    await box.close();
+  });
+
   test(
     'ZIP round-trips ExP settings, SyncPlay, filters and uploader lists',
     () async {

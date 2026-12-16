@@ -23,7 +23,6 @@ import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
-import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart' show Clipboard;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -229,46 +228,51 @@ void importFromInput<T>(
   );
 }
 
+bool _archiveExportInProgress = false;
+
 Future<void> _exportAllDataToArchive(BuildContext context) async {
-  final l10n = context.l10n;
-  final name =
-      'ExPiliPlus_data_'
-      '${DateFormatUtils.only0_9.format(DateTime.now())}.zip';
-  if (PlatformUtils.isDesktop) {
-    final path = await FilePicker.saveFile(
-      fileName: name,
-      bytes: Uint8List(0),
-    );
-    if (path == null) {
-      SmartDialog.showToast(l10n.commonSaveCanceled);
-      return;
+  if (_archiveExportInProgress) return;
+  _archiveExportInProgress = true;
+  try {
+    final l10n = context.l10n;
+    final name =
+        'ExPiliPlus_data_'
+        '${DateFormatUtils.only0_9.format(DateTime.now())}.zip';
+    if (PlatformUtils.isDesktop) {
+      final path = await FilePicker.saveFile(
+        fileName: name,
+        bytes: Uint8List(0),
+      );
+      if (path == null) {
+        SmartDialog.showToast(l10n.commonSaveCanceled);
+        return;
+      }
+      try {
+        final bytes = await ConfigArchive.exportBytes();
+        await File.fromUri(path).writeAsBytes(bytes, flush: true);
+      } catch (e) {
+        SmartDialog.showToast(l10n.exportFailed(e.toString()));
+        File.fromUri(path).tryDel();
+        return;
+      }
+    } else {
+      final Uint8List bytes;
+      try {
+        bytes = await ConfigArchive.exportBytes();
+      } catch (e) {
+        SmartDialog.showToast(l10n.exportFailed(e.toString()));
+        return;
+      }
+      final path = await FilePicker.saveFile(
+        fileName: name,
+        bytes: bytes,
+      );
+      if (path == null) {
+        SmartDialog.showToast(l10n.commonSaveCanceled);
+      }
     }
-    try {
-      final out = OutputFileStream(path.toFilePath());
-      ConfigArchive.export(out);
-      await out.close();
-    } catch (e) {
-      SmartDialog.showToast(l10n.exportFailed(e.toString()));
-      File.fromUri(path).tryDel();
-      return;
-    }
-  } else {
-    final out = OutputMemoryStream();
-    try {
-      ConfigArchive.export(out);
-    } catch (e) {
-      out.closeSync();
-      SmartDialog.showToast(l10n.exportFailed(e.toString()));
-      return;
-    }
-    final path = await FilePicker.saveFile(
-      fileName: name,
-      bytes: out.getBytes(),
-    );
-    out.closeSync();
-    if (path == null) {
-      SmartDialog.showToast(l10n.commonSaveCanceled);
-    }
+  } finally {
+    _archiveExportInProgress = false;
   }
 }
 

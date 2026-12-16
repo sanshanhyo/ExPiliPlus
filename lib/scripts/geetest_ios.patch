@@ -1,6 +1,6 @@
 diff --git a/lib/pages/login/geetest/geetest_plugin.dart b/lib/pages/login/geetest/geetest_plugin.dart
 new file mode 100644
-index 0000000..6817d9c
+index 0000000000000000000000000000000000000000..6817d9c859f32961c97bec92897185b8f7bec5ee
 --- /dev/null
 +++ b/lib/pages/login/geetest/geetest_plugin.dart
 @@ -0,0 +1,110 @@
@@ -115,18 +115,18 @@ index 0000000..6817d9c
 +  }
 +}
 diff --git a/lib/pages/login/geetest/geetest_webview_dialog.dart b/lib/pages/login/geetest/geetest_webview_dialog.dart
-index fc65c5e..ffdf600 100644
+index 5388a683326d3d5f29a744d0d9feaec211372785..c71dec89f7dae5d576a4a9ad217c45bb3e689fe1 100644
 --- a/lib/pages/login/geetest/geetest_webview_dialog.dart
 +++ b/lib/pages/login/geetest/geetest_webview_dialog.dart
-@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
- 
+@@ -5,6 +5,7 @@ import 'dart:io' show Platform;
  import 'package:ex_piliplus/http/browser_ua.dart';
+ import 'package:ex_piliplus/pages/login/geetest/geetest_html.dart';
  import 'package:ex_piliplus/main.dart';
 +import 'package:ex_piliplus/pages/login/geetest/geetest_plugin.dart';
  import 'package:ex_piliplus/plugin/linux_webview.dart';
  import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
- import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-@@ -19,6 +20,9 @@ class GeetestWebviewDialog extends StatefulWidget {
+ import 'package:flutter/foundation.dart';
+@@ -22,6 +23,9 @@ class GeetestWebviewDialog extends StatefulWidget {
    State<GeetestWebviewDialog> createState() => _GeetestWebviewDialogState();
  
    static Future<Map<String, dynamic>?> geetest(String gt, String challenge) {
@@ -137,7 +137,7 @@ index fc65c5e..ffdf600 100644
        context: Get.context!,
        builder: (context) => GeetestWebviewDialog(gt, challenge),
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 696c63a..a7fd564 100644
+index edf29e1767ceb5af73ca388d30db9fb61f378438..94623f477ce99234d16c6ea51b8edf05c7635268 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -36,6 +36,8 @@ dependencies:

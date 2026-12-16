@@ -11,6 +11,11 @@ FFmpeg selections are:
 - `--enable-muxer=gif`
 - `--enable-encoder=gif`
 
+The bundled media_kit event-loop library is rebuilt from the pinned source in
+`third_party/android-media-kit-event-loop`, matching the Dart dependency lock.
+Its MIT license is included in the native artifact inventory. Other JAR entries,
+including the GIF-enabled libmpv library, are preserved by that rebuild step.
+
 The build retains `--disable-gpl`, `--disable-nonfree`, and
 `--enable-version3`. It does not enable x264, all encoders, or all muxers.
 The upstream source license and every dependency license remain applicable to

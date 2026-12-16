@@ -17,16 +17,22 @@ mixin BaseReplyFoldMixin<R> on ReplyController<R> {
   }
 
   Future<void> loadFoldList({bool toast = true}) async {
-    if (isLoading) return;
+    final fold = foldCard;
+    if (isLoading || fold == null) return;
     isLoading = true;
     final requestedOid = oid;
+    final generation = requestGeneration;
     try {
       final res = await ReplyGrpc.foldList(
         oid: requestedOid,
         type: replyType,
-        pagination: foldCard!.foldPagination,
+        scanAi: scanAiComments,
+        nested: aiRepliesAreNested,
+        pagination: fold.foldPagination,
       );
-      if (isClosed || oid != requestedOid) return;
+      if (isClosed || generation != requestGeneration || oid != requestedOid) {
+        return;
+      }
       if (res case Success(:final response)) {
         foldCard = null;
         count.value += response.replies.length;
@@ -40,10 +46,13 @@ mixin BaseReplyFoldMixin<R> on ReplyController<R> {
         res.toast();
       }
     } catch (e) {
+      if (isClosed || generation != requestGeneration || oid != requestedOid) {
+        return;
+      }
       if (kDebugMode) rethrow;
       SmartDialog.showToast(e.toString());
     } finally {
-      isLoading = false;
+      if (generation == requestGeneration) isLoading = false;
     }
   }
 

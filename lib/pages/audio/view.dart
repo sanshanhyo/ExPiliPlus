@@ -108,7 +108,7 @@ class _AudioPageState extends State<AudioPage> {
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
         actions: [
-          if (_controller.isUgc && _controller.enableSponsorBlock)
+          if (_controller.isUgc)
             Obx(() {
               if (_controller.segmentProgressList.isNotEmpty) {
                 return IconButton(
@@ -818,7 +818,7 @@ class _AudioPageState extends State<AudioPage> {
         onSeek: _onSeek,
       ),
     );
-    if (_controller.isUgc && _controller.enableSponsorBlock) {
+    if (_controller.isUgc) {
       child = Stack(
         children: [
           child,

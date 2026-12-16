@@ -14,11 +14,87 @@ import 'package:hive_ce/hive.dart';
 void main() {
   group('SettingsBackup', () {
     test(
+      'migrates an enabled local-only preview without opting into requests',
+      () {
+        final source = {
+          SettingBoxKey.enableSponsorBlock: true,
+          SettingBoxKey.smartSkipSettings: [1, 2],
+          SettingBoxKey.blockServer: 'https://old.example',
+          SettingBoxKey.blockLimit: 3.5,
+          SettingBoxKey.blockColor: ['123456'],
+          SettingBoxKey.blockToast: false,
+        };
+        final imported = SettingsBackup.prepareForImport(source);
+
+        expect(imported[SettingBoxKey.enableSponsorBlock], isFalse);
+        expect(imported[SettingBoxKey.enableBiliSmartSkip], isTrue);
+        expect(imported[SettingBoxKey.blockServers], ['https://old.example']);
+        expect(imported[SettingBoxKey.smartSkipSettings], [1, 2]);
+        expect(imported[SettingBoxKey.smartSkipLimit], 3.5);
+        expect(imported[SettingBoxKey.smartSkipColor], ['123456']);
+        expect(imported[SettingBoxKey.smartSkipToast], isFalse);
+        expect(SettingsBackup.skipSourceUpgrade(imported), isEmpty);
+      },
+    );
+
+    test(
+      'legacy community settings keep their configured server and opt-in',
+      () {
+        final imported = SettingsBackup.prepareForImport({
+          SettingBoxKey.enableSponsorBlock: true,
+          SettingBoxKey.blockServer: 'https://community.example',
+          SettingBoxKey.blockSettings: [2, 1],
+        });
+
+        expect(imported[SettingBoxKey.enableSponsorBlock], isTrue);
+        expect(imported[SettingBoxKey.enableBiliSmartSkip], isFalse);
+        expect(imported[SettingBoxKey.blockServers], [
+          'https://community.example',
+        ]);
+        expect(imported[SettingBoxKey.blockSettings], [2, 1]);
+      },
+    );
+
+    test('an ambiguous legacy opt-in only enables the local engine', () {
+      final imported = SettingsBackup.prepareForImport({
+        SettingBoxKey.enableSponsorBlock: true,
+      });
+      expect(imported[SettingBoxKey.enableSponsorBlock], isFalse);
+      expect(imported[SettingBoxKey.enableBiliSmartSkip], isTrue);
+    });
+
+    test('an explicit pair of opt-ins and preview settings round-trip', () {
+      final settings = {
+        SettingBoxKey.enableSponsorBlock: true,
+        SettingBoxKey.enableBiliSmartSkip: false,
+        SettingBoxKey.smartSkipSettings: [1, 2],
+        SettingBoxKey.smartSkipToast: false,
+        SettingBoxKey.replyFollowedUploaderMids: [20, 10],
+        SettingBoxKey.minUpFollowerCountForRecommend: 320,
+      };
+      final exported = SettingsBackup.prepareExPiliPlusForExport(
+        settings,
+        const {},
+      );
+      final imported = SettingsBackup.prepareForImport(
+        const {},
+        exPiliPlus: exported,
+      );
+      expect(imported[SettingBoxKey.enableSponsorBlock], isTrue);
+      expect(imported[SettingBoxKey.enableBiliSmartSkip], isFalse);
+      expect(imported[SettingBoxKey.smartSkipSettings], [1, 2]);
+      expect(imported[SettingBoxKey.smartSkipToast], isFalse);
+      expect(imported[SettingBoxKey.replyFollowedUploaderMids], [10, 20]);
+      expect(imported[SettingBoxKey.minUpFollowerCountForRecommend], 320);
+    });
+
+    test(
       'comment author filters round-trip through the ExPiliplus section',
       () {
         const usernameKeywords = '4|test.user|测试';
         final exported = SettingsBackup.prepareExPiliPlusForExport(
           {
+            SettingBoxKey.replyUsernameFilter: false,
             SettingBoxKey.replyUsernameFilterList: usernameKeywords,
             SettingBoxKey.replyUidLengthLimit: 12,
             SettingBoxKey.replyMinLevel: 3,
@@ -26,6 +102,7 @@ void main() {
           const {},
         );
 
+        expect(exported[SettingBoxKey.replyUsernameFilter], isTrue);
         expect(
           exported[SettingBoxKey.replyUsernameFilterList],
           usernameKeywords,
@@ -36,11 +113,13 @@ void main() {
 
         final imported = SettingsBackup.prepareForImport(
           {
+            SettingBoxKey.replyUsernameFilter: false,
             SettingBoxKey.replyUsernameFilterList: 'older filter',
             SettingBoxKey.replyUidLengthLimit: 0,
           },
           exPiliPlus: exported,
         );
+        expect(imported[SettingBoxKey.replyUsernameFilter], isTrue);
         expect(
           imported[SettingBoxKey.replyUsernameFilterList],
           usernameKeywords,
@@ -58,55 +137,38 @@ void main() {
       );
 
       for (final exported in [setting, exPiliPlus]) {
-        expect(exported, isNot(contains('replyUsernameFilter')));
+        expect(exported[SettingBoxKey.replyUsernameFilter], isFalse);
         expect(exported[SettingBoxKey.replyUsernameFilterList], isEmpty);
         expect(exported[SettingBoxKey.replyUidLengthLimit], 0);
         expect(exported[SettingBoxKey.replyMinLevel], 0);
       }
     });
 
-    test('omits the retired username switch from new archives', () {
-      for (final enabled in [true, false]) {
-        final source = {
-          'replyUsernameFilter': enabled,
-          SettingBoxKey.replyUsernameFilterList: '4|测试',
-          SettingBoxKey.replyUidLengthLimit: 12,
-        };
-        final setting = SettingsBackup.prepareForExport(source);
-        final exPiliPlus = SettingsBackup.prepareExPiliPlusForExport(
-          source,
+    test('empty username terms disable filtering in older backup readers', () {
+      for (final terms in ['', ' |  | ']) {
+        final exported = SettingsBackup.prepareExPiliPlusForExport(
+          {
+            SettingBoxKey.replyUsernameFilter: true,
+            SettingBoxKey.replyUsernameFilterList: terms,
+          },
           const {},
         );
 
-        for (final exported in [setting, exPiliPlus]) {
-          expect(exported, isNot(contains('replyUsernameFilter')));
-          expect(exported[SettingBoxKey.replyUsernameFilterList], '4|测试');
-          expect(exported[SettingBoxKey.replyUidLengthLimit], 12);
-        }
-        expect(source['replyUsernameFilter'], enabled);
+        expect(exported[SettingBoxKey.replyUsernameFilter], isFalse);
+        expect(exported[SettingBoxKey.replyUsernameFilterList], terms);
       }
     });
 
-    test('imports older author filters while ignoring the retired switch', () {
-      for (final enabled in [true, false]) {
-        final legacy = {
-          'replyUsernameFilter': enabled,
-          SettingBoxKey.replyUsernameFilterList: '4|测试',
-          SettingBoxKey.replyUidLengthLimit: 12,
-        };
-        final setting = SettingsBackup.prepareForImport(legacy);
-        final exPiliPlus = SettingsBackup.prepareForImport(
-          const {'replyUsernameFilter': true},
-          exPiliPlus: legacy,
-        );
+    test('legacy backup retains username terms even when its flag was off', () {
+      final imported = SettingsBackup.prepareForImport(
+        const {},
+        exPiliPlus: {
+          SettingBoxKey.replyUsernameFilter: false,
+          SettingBoxKey.replyUsernameFilterList: 'blocked|测试',
+        },
+      );
 
-        for (final imported in [setting, exPiliPlus]) {
-          expect(imported, isNot(contains('replyUsernameFilter')));
-          expect(imported[SettingBoxKey.replyUsernameFilterList], '4|测试');
-          expect(imported[SettingBoxKey.replyUidLengthLimit], 12);
-        }
-        expect(legacy['replyUsernameFilter'], enabled);
-      }
+      expect(imported[SettingBoxKey.replyUsernameFilterList], 'blocked|测试');
     });
 
     test(
@@ -120,7 +182,7 @@ void main() {
           {
             LocalCacheKey.blackMids: <int>{999},
             LocalCacheKey.dynamicBannedMids: <int>{888},
-            LocalCacheKey.commentPlusOneUpMids: <int>{1002, 1001, 1002},
+            LocalCacheKey.commentPlusOneUpMids: <int>[1002, 1001, 1002],
           },
         );
 
@@ -164,6 +226,7 @@ void main() {
           SettingBoxKey.enablePermanentDynamicBlock: true,
           SettingBoxKey.customThemeColor: 0xFF123456,
           SettingBoxKey.showRandomVideoButton: true,
+          SettingBoxKey.showHomeSearchButton: true,
           SettingBoxKey.autoLikeOpenedVideo: true,
           SettingBoxKey.showFsGifBtn: false,
         },
@@ -187,6 +250,7 @@ void main() {
       expect(result[SettingBoxKey.enablePermanentDynamicBlock], isTrue);
       expect(result[SettingBoxKey.customThemeColor], 0xFF123456);
       expect(result[SettingBoxKey.showRandomVideoButton], isTrue);
+      expect(result[SettingBoxKey.showHomeSearchButton], isTrue);
       expect(result[SettingBoxKey.autoLikeOpenedVideo], isTrue);
       expect(result[SettingBoxKey.showFsGifBtn], isFalse);
       expect(result[LocalCacheKey.dynamicBannedMids], [1001, 1002]);
@@ -203,6 +267,7 @@ void main() {
         SettingBoxKey.enablePermanentDynamicBlock: true,
         SettingBoxKey.customThemeColor: 0xFFABCDEF,
         SettingBoxKey.showRandomVideoButton: true,
+        SettingBoxKey.showHomeSearchButton: true,
         SettingBoxKey.autoLikeOpenedVideo: true,
         SettingBoxKey.showFsGifBtn: false,
         LocalCacheKey.dynamicBannedMids: [1001],
@@ -225,6 +290,7 @@ void main() {
       expect(setting[SettingBoxKey.enablePermanentDynamicBlock], isTrue);
       expect(setting[SettingBoxKey.customThemeColor], 0xFFABCDEF);
       expect(setting[SettingBoxKey.showRandomVideoButton], isTrue);
+      expect(setting[SettingBoxKey.showHomeSearchButton], isTrue);
       expect(setting[SettingBoxKey.autoLikeOpenedVideo], isTrue);
       expect(setting[SettingBoxKey.showFsGifBtn], isFalse);
       expect(localCache[LocalCacheKey.dynamicBannedMids], <int>{1001});
@@ -250,6 +316,7 @@ void main() {
       );
       expect(result[SettingBoxKey.enablePermanentDynamicBlock], isFalse);
       expect(result[SettingBoxKey.showRandomVideoButton], isFalse);
+      expect(result[SettingBoxKey.showHomeSearchButton], isFalse);
       expect(result[SettingBoxKey.autoLikeOpenedVideo], isFalse);
       expect(result[SettingBoxKey.showFsGifBtn], isTrue);
     });

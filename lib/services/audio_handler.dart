@@ -16,6 +16,7 @@ import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
+import 'package:ex_piliplus/services/logger.dart';
 import 'package:ex_piliplus/utils/android/bindings.g.dart';
 import 'package:ex_piliplus/utils/device_utils.dart';
 import 'package:ex_piliplus/utils/image_utils.dart';
@@ -31,7 +32,9 @@ import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:jni/jni.dart' show JStringExtension;
 import 'package:path/path.dart' as path;
 
-Future<VideoPlayerServiceHandler> initAudioService() {
+Future<VideoPlayerServiceHandler> initAudioService(
+  VideoPlayerServiceHandler handler,
+) {
   if (Platform.isLinux) {
     AudioServiceMpris.init(
       dBusName: 'com.example.piliplus.audio',
@@ -45,7 +48,7 @@ Future<VideoPlayerServiceHandler> initAudioService() {
     );
   }
   return AudioService.init(
-    builder: VideoPlayerServiceHandler.new,
+    builder: () => handler,
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'com.example.piliplus.audio',
       androidNotificationChannelName: 'Audio Service ${Constants.appName}',
@@ -71,18 +74,26 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
     // Android 14 dispatches volume keys from the activity straight to the
     // session without checking canHandleVolumeKey(), so a FIXED remote
     // session swallows them there. Only verified to fall back on Android 16.
-    if (Platform.isAndroid && DeviceUtils.sdkInt >= 36) {
-      final jStr = AndroidHelper.manufacturer();
-      if (jStr != null &&
-          jStr.toDartString(releaseOriginal: true).toLowerCase() == 'vivo') {
-        androidPlaybackInfo.add(
-          RemoteAndroidPlaybackInfo(
-            volumeControlType: .fixed,
-            maxVolume: 100,
-            volume: 50,
-          ),
-        );
+    try {
+      if (Platform.isAndroid && DeviceUtils.sdkInt >= 36) {
+        final jStr = AndroidHelper.manufacturer();
+        if (jStr != null &&
+            jStr.toDartString(releaseOriginal: true).toLowerCase() == 'vivo') {
+          androidPlaybackInfo.add(
+            RemoteAndroidPlaybackInfo(
+              volumeControlType: .fixed,
+              maxVolume: 100,
+              volume: 50,
+            ),
+          );
+        }
       }
+    } catch (error, stackTrace) {
+      LoggerUtils.reportWarning(
+        'Could not configure Android media volume controls',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
   }
 

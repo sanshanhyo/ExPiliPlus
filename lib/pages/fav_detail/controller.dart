@@ -42,11 +42,21 @@ mixin BaseFavController
       delIds: mediaId.toString(),
     );
     if (res.isSuccess) {
-      loadingState
-        ..value.data!.removeAt(index)
-        ..refresh();
-      updateCount?.call(1);
-      SmartDialog.showToast(Get.context!.l10n.favoriteRemoved);
+      if (isClosed) return;
+      final items = loadingState.value.dataOrNull;
+      final currentIndex =
+          items?.indexWhere(
+            (item) => item.id == id && item.type == type,
+          ) ??
+          -1;
+      if (currentIndex != -1) {
+        items!.removeAt(currentIndex);
+        loadingState.refresh();
+        updateCount?.call(1);
+      }
+      if (Get.context case final context? when context.mounted) {
+        SmartDialog.showToast(context.l10n.favoriteRemoved);
+      }
     } else {
       res.toast();
     }

@@ -1,0 +1,82 @@
+{
+  "modelSha256": "7a40d136af558352492f955b992f34e7618c1e003b259c6b96253d1cda4bd12a",
+  "referenceRuntime": "1.19.2",
+  "fixtures": [
+    {
+      "text": "",
+      "score": 0.02695628222964306
+    },
+    {
+      "text": "这波属实难绷，看完直接笑出声",
+      "score": 0.17952314563076158
+    },
+    {
+      "text": "不得不说这个视角确实很独特，从底层逻辑剖析了问题本质，值得深思。",
+      "score": 0.08785144512602285
+    },
+    {
+      "text": "Hello世界123😂😂，Café NAÏVE Über test",
+      "score": 0.029453750764723223
+    },
+    {
+      "text": "ab\u0000cd\u001fef\ngh\r\nijk\ttuv  xyz",
+      "score": 0.029453750764723223
+    },
+    {
+      "text": "，。！？；：、“”‘’（）《》【】—…·",
+      "score": 0.054330201303100276
+    },
+    {
+      "text": "𠀀𠀁𠀂汉字test",
+      "score": 0.030335077274163423
+    },
+    {
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "score": 0.029453750764723223
+    },
+    {
+      "text": "哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈",
+      "score": 0.02617048279828472
+    },
+    {
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "score": 0.02617048279828472
+    },
+    {
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "score": 0.029453750764723223
+    },
+    {
+      "text": "ＡＢＣ１２３",
+      "score": 0.029453750764723223
+    },
+    {
+      "text": "İstanbul ΣΟΣ ẞstraße",
+      "score": 0.02859728757747299
+    },
+    {
+      "text": "Café İK Σς 👨‍👩‍👧‍👦 é 𠀀 [doge]",
+      "score": 0.027765009938356434
+    },
+    {
+      "text": "怕的不是工具变强，是判断力变懒——这才是隐形成本。",
+      "score": 0.9678250368209083
+    },
+    {
+      "text": "",
+      "score": 0.02695628222964306
+    },
+    {
+      "text": "This video explains the process clearly, and I tested it twice.",
+      "score": 0.080814582047857
+    },
+    {
+      "text": "你好 world! Café, İstanbul, ΣΟΣ。",
+      "score": 0.045687645441318765
+    },
+    {
+      "text": "不错，我明天照着试试。",
+      "score": 0.06449711418971023
+    }
+  ]
+}

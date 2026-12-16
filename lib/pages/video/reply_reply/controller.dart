@@ -48,8 +48,22 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
   @override
   int replyType;
 
+  @override
+  bool get scanAiComments => replyType == 1 || replyType == 33;
+
+  @override
+  bool get aiRepliesAreNested => true;
+
   bool hasRoot = false;
   final firstFloor = Rxn<ReplyInfo>();
+  ReplyInfo? _followedUploaderDebugRoot;
+
+  @override
+  Iterable<ReplyInfo> get followedUploaderDebugReplies => [
+    ?_followedUploaderDebugRoot,
+    ...super.followedUploaderDebugReplies,
+  ];
+  final aiRootHidden = false.obs;
 
   final index = RxnInt();
 
@@ -105,6 +119,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
 
     // reply2Reply // isDialogue.not
     if (data is DetailListReply) {
+      _followedUploaderDebugRoot = data.root;
       count.value = data.root.count.toInt();
       if (isRefresh && !hasRoot) {
         firstFloor.value ??= data.root;
@@ -175,23 +190,33 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
   }
 
   @override
-  Future<LoadingState<GeneratedMessage>> customGetData() async => dialog != null
-      ? await ReplyGrpc.dialogList(
-          type: replyType,
-          oid: oid,
-          root: rpid,
-          dialog: dialog!,
-          offset: nextOffset,
-        )
-      : await ReplyGrpc.detailList(
-          type: replyType,
-          oid: oid,
-          root: rpid,
-          rpid: id ?? 0,
-          mode: mode,
-          offset: nextOffset,
-          removed: removedReply,
-        );
+  Future<LoadingState<GeneratedMessage>> customGetData() async {
+    final generation = requestGeneration;
+    return dialog != null
+        ? await ReplyGrpc.dialogList(
+            type: replyType,
+            oid: oid,
+            root: rpid,
+            dialog: dialog!,
+            offset: nextOffset,
+            scanAi: scanAiComments,
+          )
+        : await ReplyGrpc.detailList(
+            type: replyType,
+            oid: oid,
+            root: rpid,
+            rpid: id ?? 0,
+            mode: mode,
+            offset: nextOffset,
+            scanAi: scanAiComments,
+            removed: removedReply,
+            onAiRootHidden: (hidden) {
+              if (!isClosed && generation == requestGeneration) {
+                aiRootHidden.value = hidden;
+              }
+            },
+          );
+  }
 
   @override
   Future<void> onReload() {

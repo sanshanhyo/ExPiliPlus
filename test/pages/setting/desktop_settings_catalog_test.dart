@@ -126,6 +126,12 @@ void main() {
           SettingBoxKey.desktopCoverWatchProgress,
           SettingBoxKey.enableSlideVolumeBrightness,
           SettingBoxKey.enableSlideFS,
+          SettingBoxKey.enableSponsorBlock,
+          SettingBoxKey.enableBiliSmartSkip,
+          'biliSmartSkipDetails',
+          'aiCommentFilter',
+          'replyFollowedUploaderFilter',
+          SettingBoxKey.minUpFollowerCountForRecommend,
         ]),
       );
       expect(ids, isNot(contains(SettingBoxKey.feedBackEnable)));

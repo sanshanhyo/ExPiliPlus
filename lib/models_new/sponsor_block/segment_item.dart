@@ -13,10 +13,13 @@ class SegmentItemModel {
   int? votes;
   bool autoEligible;
   String? source;
+  String? server;
   int? detectorVersion;
 
+  bool get isLocal => source == 'biliSmartSkip';
+
   bool get isCurrentSmartSkip =>
-      source == 'biliSmartSkip' && detectorVersion == smartSkipDetectorVersion;
+      isLocal && detectorVersion == smartSkipDetectorVersion;
 
   SegmentItemModel({
     this.cid,
@@ -28,6 +31,7 @@ class SegmentItemModel {
     this.votes,
     this.autoEligible = true,
     this.source,
+    this.server,
     this.detectorVersion,
   });
 
@@ -40,8 +44,9 @@ class SegmentItemModel {
   }) => SegmentItemModel(
     cid: cid.toString(),
     category: SegmentType.sponsor.name,
+    actionType: 'skip',
     segment: [startMs, endMs],
-    uuid: 'smart-skip:$cid:$startMs:$endMs',
+    uuid: 'local:$cid:$startMs:$endMs',
     videoDuration: durationMs,
     autoEligible: autoEligible,
     source: 'biliSmartSkip',
@@ -90,6 +95,7 @@ class SegmentItemModel {
     'votes': ?votes,
     'autoEligible': autoEligible,
     'source': ?source,
+    'server': ?server,
     'detectorVersion': ?detectorVersion,
   };
 
@@ -102,8 +108,13 @@ class SegmentItemModel {
         uuid: json["UUID"],
         videoDuration: json["videoDuration"],
         votes: json["votes"],
-        autoEligible: json['autoEligible'] as bool? ?? true,
+        autoEligible:
+            json['source'] == 'biliSmartSkip' &&
+                json['detectorVersion'] != smartSkipDetectorVersion
+            ? false
+            : json['autoEligible'] as bool? ?? true,
         source: json['source'] as String?,
+        server: json['server'] as String?,
         detectorVersion: json['detectorVersion'] as int?,
       );
 

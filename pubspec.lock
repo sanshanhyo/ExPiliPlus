@@ -322,7 +322,7 @@ packages:
     source: hosted
     version: "0.5.10"
   code_assets:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: code_assets
       sha256: "1ef22a0be3af9370bd9481ac76db114db92bfe75d5ca2b2d7bc911764478a4d9"
@@ -881,7 +881,7 @@ packages:
     source: hosted
     version: "2.23.3"
   hooks:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: hooks
       sha256: eaac480a35ec0814146c2c48d96aaa829e0e44a7662c88ae84c9edf4bc35651f
@@ -1209,11 +1209,9 @@ packages:
   media_kit:
     dependency: "direct main"
     description:
-      path: media_kit
-      ref: native
-      resolved-ref: "73771ec38176be2d984a3049c28177bce23b54a0"
-      url: "https://github.com/My-Responsitories/media-kit.git"
-    source: git
+      path: "third_party/media_kit"
+      relative: true
+    source: path
     version: "1.1.11"
   media_kit_libs_android_video:
     dependency: "direct overridden"
@@ -1827,6 +1825,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.1"
+  unorm_dart:
+    dependency: "direct main"
+    description:
+      name: unorm_dart
+      sha256: aed23e9145c2998dfeafc2a0aa6d8d4a44e97427a826db80b587a2d6688f69a8
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.4"
   upower:
     dependency: transitive
     description:

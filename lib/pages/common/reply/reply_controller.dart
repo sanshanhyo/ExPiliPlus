@@ -8,6 +8,8 @@ import 'package:ex_piliplus/models/common/reply/reply_sort_type.dart';
 import 'package:ex_piliplus/pages/common/common_list_controller.dart';
 import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
 import 'package:ex_piliplus/pages/video/reply_new/view.dart';
+import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
+import 'package:ex_piliplus/services/followed_uploader_filter_debug.dart';
 import 'package:ex_piliplus/utils/feed_back.dart';
 import 'package:ex_piliplus/utils/reply_scheme_helper.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -103,6 +105,30 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
   int get oid;
   int get replyType;
 
+  bool get scanAiComments => false;
+  bool get aiRepliesAreNested => false;
+
+  late final followedUploaderDebug = FollowedUploaderFilterDebug(
+    enabled: () => Pref.replyFollowedUploaderDebug,
+  );
+
+  Iterable<ReplyInfo> get followedUploaderDebugReplies =>
+      loadingState.value.dataOrNull ?? const [];
+
+  @override
+  Future<void> queryData([bool isRefresh = true]) async {
+    final generation = requestGeneration + 1;
+    await super.queryData(isRefresh);
+    if (isClosed || generation != requestGeneration) return;
+    if (loadingState.value is Success) {
+      followedUploaderDebug.completeInitialPage(
+        () => FollowedUploaderCommentSettings.replyFilter
+            .hiddenReplyIds(followedUploaderDebugReplies)
+            .map((id) => id.toInt()),
+      );
+    }
+  }
+
   Int64? rootRpId;
   late final RxInt count;
 
@@ -115,6 +141,8 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
   String? nextOffset;
   SubjectControl? subjectControl;
   late bool hasUpTop = false;
+  bool _loadMorePaused = false;
+  bool get loadMorePaused => _loadMorePaused;
 
   @override
   bool get hasFooter => true;
@@ -180,9 +208,20 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
     );
 
     _removeIntro(data);
+    // An empty filtered batch can still have a valid server cursor. Pause the
+    // footer until the user chooses to continue so it cannot refill endlessly.
+    _loadMorePaused = data.replies.isEmpty && !isEnd;
 
     return false;
   }
+
+  @override
+  Future<void> onLoadMore() {
+    if (_loadMorePaused) return Future.value();
+    return super.onLoadMore();
+  }
+
+  Future<void> loadNextCommentsPage() => queryData(false);
 
   void handlePagination({required CursorReply cursor, required String offset}) {
     if (cursor.isEnd || offset.isEmpty || nextOffset == offset) isEnd = true;
@@ -196,6 +235,7 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
 
   @override
   Future<void> onRefresh() {
+    _loadMorePaused = false;
     nextOffset = null;
     subjectControl = null;
     return super.onRefresh();
@@ -375,6 +415,7 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
 
   @override
   void onClose() {
+    followedUploaderDebug.dispose();
     savedReplies.clear();
     super.onClose();
   }

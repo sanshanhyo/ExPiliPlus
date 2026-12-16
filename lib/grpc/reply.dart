@@ -4,6 +4,8 @@ import 'package:ex_piliplus/grpc/bilibili/pagination.pb.dart';
 import 'package:ex_piliplus/grpc/grpc_req.dart';
 import 'package:ex_piliplus/grpc/url.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
+import 'package:ex_piliplus/services/ai_comment_scanner.dart';
+import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
 
@@ -61,11 +63,17 @@ abstract final class ReplyGrpc {
       }
     }
 
-    if (replyUidLengthLimit <= 0) return false;
+    final mid = authorMid(reply);
+    return replyUidLengthLimit > 0 &&
+        mid > 0 &&
+        mid.toString().length > replyUidLengthLimit;
+  }
+
+  static int authorMid(ReplyInfo reply) {
     var mid = reply.mid;
     if (mid <= Int64.ZERO) mid = reply.member.mid;
     if (mid <= Int64.ZERO) mid = reply.memberV2.basic.mid;
-    return mid > Int64.ZERO && mid.toString().length > replyUidLengthLimit;
+    return mid.toInt();
   }
 
   // static Future replyInfo({required int rpid}) {
@@ -161,58 +169,71 @@ abstract final class ReplyGrpc {
     Int64? rpid,
     required Mode mode,
     required String? offset,
+    bool scanAi = false,
     // Int64? cursorNext,
   }) async {
-    final res = await GrpcReq.request(
-      GrpcUrl.mainList,
-      MainListReq(
-        oid: Int64(oid),
-        type: Int64(type),
-        rpid: rpid,
-        // cursor: CursorReq(
-        //   mode: mode,
-        //   next: cursorNext,
-        // ),
-        mode: mode,
-        pagination: offset == null ? null : FeedPagination(offset: offset),
-      ),
-      MainListReply.fromBuffer,
-    );
-    if (res case Success(:final response)) {
-      // keyword filter
-      if (response.hasUpTop()) {
-        final topReply = response.upTop;
-        if (needRemoveGrpc(topReply)) {
-          response.clearUpTop();
-        } else {
-          topReply.replies.removeWhere(needRemoveGrpc);
-        }
-      }
-
-      if (response.replies.isNotEmpty) {
-        response.replies.removeWhere((item) {
-          final hasMatch = needRemoveGrpc(item);
-          if (!hasMatch && item.replies.isNotEmpty) {
-            item.replies.removeWhere(needRemoveGrpc);
+    var remainingRequests = 3;
+    var pageOffset = offset;
+    final visitedOffsets = <String>{};
+    while (true) {
+      visitedOffsets.add(pageOffset ?? '');
+      final res = await GrpcReq.request(
+        GrpcUrl.mainList,
+        MainListReq(
+          oid: Int64(oid),
+          type: Int64(type),
+          rpid: rpid,
+          mode: mode,
+          pagination: pageOffset == null
+              ? null
+              : FeedPagination(offset: pageOffset),
+        ),
+        MainListReply.fromBuffer,
+      );
+      remainingRequests--;
+      if (res case Success(:final response)) {
+        // keyword filter
+        if (response.hasUpTop()) {
+          final topReply = response.upTop;
+          if (needRemoveGrpc(topReply)) {
+            response.clearUpTop();
+          } else {
+            topReply.replies.removeWhere(needRemoveGrpc);
           }
-          return hasMatch;
-        });
-      }
-
-      if (response.replies.isEmpty && !response.hasUpTop()) {
-        final offset = response.paginationReply.nextOffset;
-        if (offset.isNotEmpty && !response.cursor.isEnd) {
-          return mainList(
-            type: type,
-            oid: oid,
-            rpid: rpid,
-            mode: mode,
-            offset: offset,
-          );
         }
+
+        if (response.replies.isNotEmpty) {
+          response.replies.removeWhere((item) {
+            final hasMatch = needRemoveGrpc(item);
+            if (!hasMatch && item.replies.isNotEmpty) {
+              item.replies.removeWhere(needRemoveGrpc);
+            }
+            return hasMatch;
+          });
+        }
+
+        final nextOffset = response.paginationReply.nextOffset;
+        if (response.replies.isEmpty &&
+            !response.hasUpTop() &&
+            !response.cursor.isEnd &&
+            nextOffset.isNotEmpty) {
+          if (visitedOffsets.contains(nextOffset)) {
+            response.cursor.isEnd = true;
+          } else if (remainingRequests > 0) {
+            pageOffset = nextOffset;
+            continue;
+          }
+          // An advancing cursor survives the request cap for explicit loading
+          // of the next batch. Repeated cursors are terminal to avoid loops.
+        }
+        if (scanAi) await AiCommentScanner.instance.filterMain(response);
+        await FollowedUploaderCommentSettings.replyFilter.prepare([
+          if (response.hasUpTop()) response.upTop,
+          ...response.replies,
+        ]);
       }
+      return res;
     }
-    return res;
   }
 
   static Future<LoadingState<DetailListReply>> detailList({
@@ -223,6 +244,8 @@ abstract final class ReplyGrpc {
     required Mode mode,
     required String? offset,
     Map<Int64, ReplyInfo>? removed,
+    bool scanAi = false,
+    void Function(bool)? onAiRootHidden,
   }) async {
     final res = await GrpcReq.request(
       GrpcUrl.detailList,
@@ -237,22 +260,36 @@ abstract final class ReplyGrpc {
       ),
       DetailListReply.fromBuffer,
     );
-    return res
-      ..dataOrNull?.root.replies.removeWhere(
-        removed == null
-            ? needRemoveGrpc
-            : (i) {
-                final flag = needRemoveGrpc(i);
-                if (flag) removed[i.id] = i;
-                return flag;
-              },
+    res.dataOrNull?.root.replies.removeWhere(
+      removed == null
+          ? needRemoveGrpc
+          : (i) {
+              final flag = needRemoveGrpc(i);
+              if (flag) removed[i.id] = i;
+              return flag;
+            },
+    );
+    if (res.dataOrNull case final response?) {
+      await FollowedUploaderCommentSettings.replyFilter.prepare([
+        response.root,
+      ]);
+    }
+    if (res.dataOrNull case final response? when scanAi) {
+      final hidden = await AiCommentScanner.instance.filterDetail(
+        response.root,
+        removed: removed,
       );
+      onAiRootHidden?.call(hidden);
+    }
+    return res;
   }
 
   static Future<LoadingState<FoldListResp>> foldList({
     required int type,
     required int oid,
     required FeedPagination pagination,
+    bool scanAi = false,
+    bool nested = false,
   }) async {
     final res = await GrpcReq.request(
       GrpcUrl.foldList,
@@ -263,7 +300,19 @@ abstract final class ReplyGrpc {
       ),
       FoldListResp.fromBuffer,
     );
-    return res..dataOrNull?.replies.removeWhere(needRemoveGrpc);
+    res.dataOrNull?.replies.removeWhere(needRemoveGrpc);
+    if (res.dataOrNull case final response?) {
+      await FollowedUploaderCommentSettings.replyFilter.prepare(
+        response.replies,
+      );
+    }
+    if (res.dataOrNull case final response? when scanAi) {
+      await AiCommentScanner.instance.filterReplies(
+        response.replies,
+        nested: nested,
+      );
+    }
+    return res;
   }
 
   static Future<LoadingState<DialogListReply>> dialogList({
@@ -272,6 +321,7 @@ abstract final class ReplyGrpc {
     required int root,
     required int dialog,
     required String? offset,
+    bool scanAi = false,
   }) async {
     final res = await GrpcReq.request(
       GrpcUrl.dialogList,
@@ -284,7 +334,19 @@ abstract final class ReplyGrpc {
       ),
       DialogListReply.fromBuffer,
     );
-    return res..dataOrNull?.replies.removeWhere(needRemoveGrpc);
+    res.dataOrNull?.replies.removeWhere(needRemoveGrpc);
+    if (res.dataOrNull case final response?) {
+      await FollowedUploaderCommentSettings.replyFilter.prepare(
+        response.replies,
+      );
+    }
+    if (res.dataOrNull case final response? when scanAi) {
+      await AiCommentScanner.instance.filterReplies(
+        response.replies,
+        nested: true,
+      );
+    }
+    return res;
   }
 
   static Future<LoadingState<SearchItemReply>> searchItem({

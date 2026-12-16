@@ -52,6 +52,7 @@ jobs:
         if: ${{ github.event_name == 'pull_request' || github.event.inputs.build_android == 'true' }}
         name: Release Android
         runs-on: ubuntu-latest
+        timeout-minutes: 75
         permissions:
             contents: write
 
@@ -70,6 +71,26 @@ jobs:
                   cache-dependency-path: |
                       android/*.gradle*
                       android/**/gradle-wrapper.properties
+
+            - name: Setup Android SDK command-line tools
+              uses: android-actions/setup-android@v3
+              with:
+                  cmdline-tools-version: '14742923'
+                  packages: 'platform-tools build-tools;36.0.0'
+                  log-accepted-android-sdk-licenses: false
+
+            - name: Check startup acceptance tools and acceleration
+              run: |
+                  command -v sdkmanager
+                  test -x "$ANDROID_HOME/build-tools/36.0.0/aapt"
+                  test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+                  test -c /dev/kvm
+                  sudo chmod a+rw /dev/kvm
+                  ls -l /dev/kvm
+                  if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+                    echo "::error::The runner cannot access the KVM device"
+                    exit 1
+                  fi
 
             - name: 安装Flutter
               uses: subosito/flutter-action@v2
@@ -126,6 +147,37 @@ jobs:
               run: |
                   flutter build apk --release --split-per-abi --android-project-arg dev=1 --dart-define-from-file=pili_release.json --pub
 
+            - name: Verify packaged Android player libraries
+              run: >-
+                  python3 lib/scripts/android_media_kit_native.py
+                  --apk build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+                  --apk build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+                  --apk build/app/outputs/flutter-apk/app-x86_64-release.apk
+
+            # Use a current Google APIs image for ARM64 native translation.
+            # The legacy API 30 bridge cannot execute this Flutter engine's
+            # ARM64 instructions even though it advertises the ABI.
+            # The script requires ARM64 in the guest ABI list and the installed
+            # package ABI, then runs the SAME arm64-only APK that Release uploads.
+            - name: Accept release ARM64 startup and packaged playback
+              uses: ./.github/actions/android-playback-self-test
+              env:
+                  STARTUP_RELEASE_TAG: ${{ github.event.inputs.tag }}
+              with:
+                  apk: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+                  startup: 'true'
+                  focused-tests: 'true'
+                  artifact-name: android-arm64-playback
+
+            - name: Save Android startup acceptance evidence
+              if: always()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: android-arm64-startup-${{ github.run_id }}-${{ github.run_attempt }}
+                  path: build/startup-acceptance/
+                  if-no-files-found: warn
+                  retention-days: 14
+
             - name: Rename
               run: |
                   for file in build/app/outputs/flutter-apk/app-*-release.apk; do
@@ -134,11 +186,30 @@ jobs:
                   done
               shell: bash
 
+            - name: Verify the accepted APK before publication
+              run: |
+                  python3 .github/scripts/android_startup_acceptance.py \
+                    --apk "ExPiliplus_android_${{ env.version }}_arm64-v8a.apk" \
+                    --commit "${{ github.sha }}" \
+                    --verify-report build/startup-acceptance/acceptance.json
+                  /usr/bin/python3 .github/scripts/android_playback_acceptance.py \
+                    --apk "ExPiliplus_android_${{ env.version }}_arm64-v8a.apk" \
+                    --commit "${{ github.sha }}" \
+                    --verify-report build/playback-acceptance/acceptance.json
+
+            - name: Verify release source
+              if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '' }}
+              shell: bash
+              env:
+                  RELEASE_TAG: ${{ github.event.inputs.tag }}
+              run: python3 .github/scripts/verify_release_tag.py
+
             - name: Release
               if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '' }}
               uses: softprops/action-gh-release@v3
               with:
                   tag_name: ${{ github.event.inputs.tag }}
+                  target_commitish: ${{ github.sha }}
                   name: ${{ github.event.inputs.tag }}
                   prerelease: ${{ fromJSON(env.is_prerelease) }}
                   make_latest: ${{ env.is_prerelease == 'true' && 'false' || 'true' }}

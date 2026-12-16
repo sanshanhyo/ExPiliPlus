@@ -11,7 +11,9 @@ class SegmentModel implements Comparable<SegmentModel> {
     required this.segment,
     required this.skipType,
     this.requiresConfirmation = false,
-    this.isSmartSkip = false,
+    this.isLocal = false,
+    this.canSeek = true,
+    this.server,
     this.members = const [],
   });
   final String uuid;
@@ -19,7 +21,9 @@ class SegmentModel implements Comparable<SegmentModel> {
   final (int, int) segment;
   final SkipType skipType;
   final bool requiresConfirmation;
-  final bool isSmartSkip;
+  final bool isLocal;
+  final bool canSeek;
+  final String? server;
   final List<SegmentModel> members;
   bool hasSkipped = false;
 
@@ -31,9 +35,13 @@ class SegmentModel implements Comparable<SegmentModel> {
     final segment = (model.segment[0], model.segment[1]);
     SkipType skipType;
     if (config != null) {
-      skipType = config.blockSettings[segmentType.index].second;
-      if (skipType != SkipType.showOnly) {
-        if (segment.isEq || segment.length < config.blockLimit) {
+      final settings = model.isLocal
+          ? config.smartSkipSettings
+          : config.blockSettings;
+      final limit = model.isLocal ? config.smartSkipLimit : config.blockLimit;
+      skipType = settings[segmentType.index].second;
+      if (skipType != SkipType.disable && skipType != SkipType.showOnly) {
+        if (segment.isEq || segment.length < limit) {
           skipType = SkipType.showOnly;
         }
       }
@@ -41,18 +49,24 @@ class SegmentModel implements Comparable<SegmentModel> {
       skipType = Pref.pgcSkipType;
     }
 
-    if (!model.autoEligible &&
+    if (model.actionType == 'mute' && skipType != SkipType.disable) {
+      skipType = SkipType.showOnly;
+    } else if (!model.autoEligible &&
         (skipType == SkipType.alwaysSkip || skipType == SkipType.skipOnce)) {
       skipType = SkipType.skipManually;
     }
 
     return SegmentModel(
-      uuid: model.uuid,
+      uuid: model.uuid.isEmpty
+          ? '${model.category}:${segment.$1}:${segment.$2}'
+          : model.uuid,
       segmentType: segmentType,
       segment: segment,
       skipType: skipType,
       requiresConfirmation: !model.autoEligible,
-      isSmartSkip: model.source == 'biliSmartSkip',
+      isLocal: model.isLocal,
+      canSeek: model.actionType != 'mute',
+      server: model.server,
     );
   }
 

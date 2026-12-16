@@ -184,6 +184,7 @@ class AudioController extends GetxController
     final String? audioUrl = args['audioUrl'];
     final hasAudioUrl = audioUrl != null;
     if (hasAudioUrl) {
+      _querySponsorBlock();
       _onOpenMedia(
         audioUrl,
         ua: BrowserUa.pc,
@@ -306,47 +307,35 @@ class AudioController extends GetxController
     }
   }
 
-  String? _smartSkipMedia;
-  bool _audioReadyForSmartSkip = false;
-  int _audioRequest = 0;
-
-  void _querySmartSkip(Duration mediaDuration) {
-    if (!isUgc || !enableSponsorBlock || mediaDuration <= Duration.zero) return;
-    final cid = subId.firstOrNull?.toInt();
-    if (cid == null) return;
-    final key = '$oid:$cid';
-    if (_smartSkipMedia == key) return;
-    _smartSkipMedia = key;
-    var title = '';
-    var description = '';
-    final item = audioItem.value;
-    if (item != null && item.item.oid == oid) {
-      title = item.arc.title;
-      description = item.arc.desc;
+  @pragma('vm:notify-debugger-on-exception')
+  void _querySponsorBlock() {
+    resetBlock();
+    if (isUgc) {
+      try {
+        final bvid = IdUtils.av2bv(oid.toInt());
+        final cid = subId.first.toInt();
+        unawaited(querySponsorBlock(bvid: bvid, cid: cid));
+      } catch (_) {}
     }
-    unawaited(
-      querySmartSkip(
-        aid: oid.toInt(),
-        bvid: IdUtils.av2bv(oid.toInt()),
-        cid: cid,
-        durationMs: mediaDuration.inMilliseconds,
-        title: title,
-        description: description,
-      ),
-    );
   }
 
+  int _audioRequestGeneration = 0;
+  int? _openedBlockCid;
+
+  @override
+  bool get blockMediaReady =>
+      _openedBlockCid != null && _openedBlockCid == subId.firstOrNull?.toInt();
+
   Future<bool> _queryPlayUrl() async {
-    final request = ++_audioRequest;
-    _audioReadyForSmartSkip = false;
-    _smartSkipMedia = null;
-    resetBlock();
+    final generation = ++_audioRequestGeneration;
+    _openedBlockCid = null;
+    _querySponsorBlock();
     final res = await AudioGrpc.audioPlayUrl(
       itemType: itemType,
       oid: oid,
       subId: subId,
     );
-    if (isClosed || request != _audioRequest) return false;
+    if (isClosed || generation != _audioRequestGeneration) return false;
     if (res case Success(:final response)) {
       _onPlay(response);
       return true;
@@ -400,17 +389,16 @@ class AudioController extends GetxController
     String? referer,
     http_model.Volume? volume,
   }) async {
-    final requestedOid = oid;
-    final requestedCid = subId.firstOrNull;
+    final generation = _audioRequestGeneration;
+    final mediaOid = oid;
+    final mediaCid = subId.firstOrNull?.toInt();
+    bool isCurrent() =>
+        !isClosed &&
+        generation == _audioRequestGeneration &&
+        oid == mediaOid &&
+        subId.firstOrNull?.toInt() == mediaCid;
     await _initPlayerIfNeeded();
-    if (isClosed ||
-        player == null ||
-        oid != requestedOid ||
-        subId.firstOrNull != requestedCid) {
-      return;
-    }
-    _audioReadyForSmartSkip = false;
-    _smartSkipMedia = null;
+    if (!isCurrent() || player == null) return;
     player!.setMediaHeader(
       userAgent: ua,
       // mpv cannot clear referer option
@@ -420,11 +408,9 @@ class AudioController extends GetxController
       Media(url, start: _start, extras: audioFilterExtras(volume)),
       play: false,
     );
-    if (isClosed || oid != requestedOid || subId.firstOrNull != requestedCid) {
-      return;
-    }
-    _audioReadyForSmartSkip = true;
-    _querySmartSkip(player!.state.duration);
+    if (!isCurrent()) return;
+    _openedBlockCid = mediaCid;
+    if (enableBlock) initSkip();
     await onPlay();
     _start = null;
   }
@@ -478,7 +464,7 @@ class AudioController extends GetxController
       }),
       stream.duration.listen((duration) {
         this.duration.value = duration.inSeconds;
-        if (_audioReadyForSmartSkip) _querySmartSkip(duration);
+        if (enableBlock && duration > Duration.zero) initSkip();
       }),
       stream.playing.listen((playing) {
         if (playing) {
@@ -891,8 +877,8 @@ class AudioController extends GetxController
 
   @override
   void onClose() {
-    _audioRequest++;
-    _audioReadyForSmartSkip = false;
+    _audioRequestGeneration++;
+    _openedBlockCid = null;
     _stopStatusTimer();
     shutdownTimerService
       ..onPause = null

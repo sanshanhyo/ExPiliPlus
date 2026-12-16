@@ -14,6 +14,7 @@ class DesktopRecommendationSession<T> {
     required this.fetchPage,
     required this.itemKey,
     required this.onChanged,
+    this.onFillStarted,
     this.historyLimit = 5,
     this.requestLimit = 12,
     this.requestSpacing = const Duration(milliseconds: 250),
@@ -23,6 +24,7 @@ class DesktopRecommendationSession<T> {
   final Future<List<T>> Function(int page) fetchPage;
   final String? Function(T item) itemKey;
   final void Function() onChanged;
+  final void Function()? onFillStarted;
   final int historyLimit;
   final int requestLimit;
   final Duration requestSpacing;
@@ -41,6 +43,7 @@ class DesktopRecommendationSession<T> {
   Future<void>? _operation;
   DateTime? _lastRequestAt;
   bool _retryRefresh = false;
+  DesktopRecommendationBatch<T>? _pendingContinuation;
 
   Object? error;
   bool pausedOnEmpty = false;
@@ -80,7 +83,9 @@ class DesktopRecommendationSession<T> {
   }
 
   Future<void> fillTo(int targetCount) {
-    if (error != null || pausedOnEmpty) return Future.value();
+    if (error != null || pausedOnEmpty || _pendingContinuation != null) {
+      return Future.value();
+    }
     final current = active;
     if (current == null) return Future.value();
     return _startFill(current, targetCount: targetCount);
@@ -88,6 +93,14 @@ class DesktopRecommendationSession<T> {
 
   Future<void> retry({required bool keepHistory, required int targetCount}) {
     if (_loading || _disposed) return Future.value();
+    if (_pendingContinuation case final batch?) {
+      return _startFill(
+        batch,
+        targetCount: targetCount,
+        newBatch: true,
+        keepHistory: keepHistory,
+      );
+    }
     final refreshAgain = _retryRefresh || active == null;
     error = null;
     pausedOnEmpty = false;
@@ -141,6 +154,7 @@ class DesktopRecommendationSession<T> {
     _loading = true;
     _refreshing = newBatch;
     _clearFailure();
+    onFillStarted?.call();
     _operation = _fill(
       batch,
       targetCount: targetCount,
@@ -205,7 +219,10 @@ class DesktopRecommendationSession<T> {
     } catch (exception) {
       if (_isCurrent(revision)) error = exception;
     } finally {
-      if (_isCurrent(revision)) _retryRefresh = newBatch && !committed;
+      if (_isCurrent(revision) && newBatch && !committed) {
+        _retryRefresh = true;
+        if (pausedOnEmpty || pausedOnLimit) _pendingContinuation = batch;
+      }
       _loading = false;
       _refreshing = false;
       _operation = null;
@@ -234,6 +251,7 @@ class DesktopRecommendationSession<T> {
     pausedOnEmpty = false;
     pausedOnLimit = false;
     _retryRefresh = false;
+    _pendingContinuation = null;
   }
 
   bool _isCurrent(int revision) => !_disposed && revision == _revision;

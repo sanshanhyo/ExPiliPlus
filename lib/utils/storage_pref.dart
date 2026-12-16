@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:crypto/crypto.dart' show Digest;
 import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart'
     show deviceTouchSlop;
 import 'package:ex_piliplus/common/widgets/pair.dart';
+import 'package:ex_piliplus/http/sponsor_block_servers.dart';
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
@@ -45,8 +47,10 @@ import 'package:ex_piliplus/utils/login_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:ex_piliplus/utils/utils.dart';
 import 'package:flex_seed_scheme/flex_seed_scheme.dart' show FlexSchemeVariant;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -54,6 +58,9 @@ abstract final class Pref {
   static final Box _setting = GStorage.setting;
   static final Box _video = GStorage.video;
   static final Box _localCache = GStorage.localCache;
+
+  static bool get replyFollowedUploaderDebug =>
+      _setting.get(SettingBoxKey.replyFollowedUploaderDebug) == true;
 
   static UserInfoData? get userInfoCache =>
       GStorage.userInfo.get('userInfoCache');
@@ -209,31 +216,43 @@ abstract final class Pref {
     ),
   );
 
-  static List<Pair<SegmentType, SkipType>> get blockSettings {
-    final stored = _setting.get(SettingBoxKey.smartSkipSettings);
+  static List<Pair<SegmentType, SkipType>> get blockSettings =>
+      _segmentSettings(SettingBoxKey.blockSettings, SkipType.skipOnce);
+
+  static List<Pair<SegmentType, SkipType>> get smartSkipSettings =>
+      _segmentSettings(SettingBoxKey.smartSkipSettings, SkipType.skipManually);
+
+  static List<Pair<SegmentType, SkipType>> _segmentSettings(
+    String key,
+    SkipType defaultSkipType,
+  ) {
+    final stored = _setting.get(key);
     final list = stored is List ? stored : const [];
     return SegmentType.values.map((item) {
       final value = item.index < list.length ? list[item.index] : null;
       final skipType =
           value is int && value >= 0 && value < SkipType.values.length
           ? SkipType.values[value]
-          : SkipType.skipManually;
+          : defaultSkipType;
       return Pair(first: item, second: skipType);
     }).toList();
   }
 
-  static List<Color> get blockColor {
-    final list = _setting.get(SettingBoxKey.blockColor) as List?;
-    if (list == null || list.length != SegmentType.values.length) {
-      return SegmentType.values.map((i) => i.color).toList();
-    }
-    return SegmentType.values.map(
-      (item) {
-        final String e = list[item.index];
-        final color = e.isNotEmpty ? int.tryParse('FF$e', radix: 16) : null;
-        return color != null ? Color(color) : item.color;
-      },
-    ).toList();
+  static List<Color> get blockColor => _segmentColors(SettingBoxKey.blockColor);
+
+  static List<Color> get smartSkipColor =>
+      _segmentColors(SettingBoxKey.smartSkipColor);
+
+  static List<Color> _segmentColors(String key) {
+    final stored = _setting.get(key);
+    final list = stored is List ? stored : const [];
+    return SegmentType.values.map((item) {
+      final entry = item.index < list.length ? list[item.index] : null;
+      final color = entry is String && entry.isNotEmpty
+          ? int.tryParse('FF$entry', radix: 16)
+          : null;
+      return color != null ? Color(color) : item.color;
+    }).toList();
   }
 
   static bool get feedBackEnable =>
@@ -261,9 +280,15 @@ abstract final class Pref {
       MsgUnReadType.values.toSet();
 
   static List<NavigationBarType> get navigationBars =>
+      navigationBarsFor(desktop: PlatformUtils.isDesktop);
+
+  static List<NavigationBarType> navigationBarsFor({required bool desktop}) =>
       NavigationBarType.resolveOrder(
-        _setting.get(SettingBoxKey.navBarSort) as List?,
-        desktop: PlatformUtils.isDesktop,
+        switch (_setting.get(SettingBoxKey.navBarSort)) {
+          final List order => order,
+          _ => null,
+        },
+        desktop: desktop,
       );
 
   static NavigationBarType get defaultHomePage {
@@ -275,10 +300,12 @@ abstract final class Pref {
     return enabled[index];
   }
 
-  static int get defaultHomePageIndex => _setting.get(
-    SettingBoxKey.defaultHomePage,
-    defaultValue: NavigationBarType.home.index,
-  );
+  static int get defaultHomePageIndex {
+    final value = _setting.get(SettingBoxKey.defaultHomePage);
+    return value is int && value >= 0 && value < NavigationBarType.values.length
+        ? value
+        : NavigationBarType.home.index;
+  }
 
   static int get previewQ =>
       _setting.get(SettingBoxKey.previewQuality, defaultValue: 100);
@@ -436,6 +463,11 @@ abstract final class Pref {
   static double get blockLimit =>
       _setting.get(SettingBoxKey.blockLimit, defaultValue: 0.0);
 
+  static double get smartSkipLimit {
+    final value = _setting.get(SettingBoxKey.smartSkipLimit);
+    return value is num && value.isFinite ? value.toDouble() : 0.0;
+  }
+
   static double get refreshDragPercentage =>
       _setting.get(SettingBoxKey.refreshDragPercentage, defaultValue: 0.25);
 
@@ -444,8 +476,46 @@ abstract final class Pref {
     defaultValue: PlatformUtils.isMobile ? 20.0 : 40.0,
   );
 
+  static String get blockUserID {
+    final current = _setting.get(SettingBoxKey.blockUserID);
+    if (current is String && current.isNotEmpty) return current;
+    final id = Digest(
+      List.generate(16, (_) => Utils.random.nextInt(256)),
+    ).toString();
+    _setting.put(SettingBoxKey.blockUserID, id);
+    return id;
+  }
+
   static bool get blockToast =>
       _setting.get(SettingBoxKey.blockToast, defaultValue: true);
+
+  static bool get smartSkipToast =>
+      _setting.get(SettingBoxKey.smartSkipToast) != false;
+
+  static List<String> get blockServers {
+    final legacyServer = _setting.get(SettingBoxKey.blockServer);
+    return SponsorBlockServers.resolveConfigured(
+      _setting.get(SettingBoxKey.blockServers),
+      legacyServer: legacyServer is String ? legacyServer : null,
+      legacyAdditional: blockExtraServers,
+    );
+  }
+
+  static String get blockServer => blockServers.firstOrNull ?? '';
+
+  static List<String> get blockExtraServers {
+    final value = _setting.get(SettingBoxKey.blockExtraServers);
+    return value is List ? value.whereType<String>().toList() : const [];
+  }
+
+  static String resolveBlockServer(String? value) =>
+      SponsorBlockServers.resolveLegacyServer(value);
+
+  static bool isValidBlockServer(String value) =>
+      SponsorBlockServers.normalize(value) != null;
+
+  static bool get blockTrack =>
+      _setting.get(SettingBoxKey.blockTrack, defaultValue: !kDebugMode);
 
   static bool get checkDynamic =>
       _setting.get(SettingBoxKey.checkDynamic, defaultValue: true);
@@ -762,6 +832,11 @@ abstract final class Pref {
   static int get minPlayForRcmd =>
       _setting.get(SettingBoxKey.minPlayForRcmd, defaultValue: 0);
 
+  static int get minUpFollowerCountForRecommend {
+    final value = _setting.get(SettingBoxKey.minUpFollowerCountForRecommend);
+    return value is int && value >= 0 ? value : 0;
+  }
+
   static int get minLikeRatioForRecommend =>
       _setting.get(SettingBoxKey.minLikeRatioForRecommend, defaultValue: 0);
 
@@ -908,8 +983,11 @@ abstract final class Pref {
   static bool get autoPiP =>
       _setting.get(SettingBoxKey.autoPiP, defaultValue: false);
 
+  static bool get enableBiliSmartSkip =>
+      _setting.get(SettingBoxKey.enableBiliSmartSkip) == true;
+
   static bool get enableSponsorBlock =>
-      _setting.get(SettingBoxKey.enableSponsorBlock, defaultValue: false);
+      _setting.get(SettingBoxKey.enableSponsorBlock) == true;
 
   static bool get enableHA =>
       _setting.get(SettingBoxKey.enableHA, defaultValue: true);
@@ -1092,6 +1170,9 @@ abstract final class Pref {
 
   static bool get showMemberShop =>
       _setting.get(SettingBoxKey.showMemberShop, defaultValue: false);
+
+  static bool get showHomeSearchButton =>
+      _setting.get(SettingBoxKey.showHomeSearchButton, defaultValue: false);
 
   static bool get showRandomVideoButton =>
       _setting.get(SettingBoxKey.showRandomVideoButton, defaultValue: false);

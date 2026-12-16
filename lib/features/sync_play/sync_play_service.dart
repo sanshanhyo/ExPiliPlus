@@ -267,6 +267,7 @@ class SyncPlayService extends ChangeNotifier with WidgetsBindingObserver {
   int _playbackSequence = 0;
   Duration _roomSnapshotReceivedAt = Duration.zero;
   bool _disposed = false;
+  int _connectionGeneration = 0;
   bool _intentionalClose = false;
   bool _createOnConnect = false;
   String? _pendingInvite;
@@ -284,7 +285,8 @@ class SyncPlayService extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> createRoom(SyncPlayConnectionSettings value) async {
     final parsed = _validateSettings(value);
     if (parsed == null) return;
-    await _resetConnection(clearCredentials: true);
+    final generation = await _resetConnection(clearCredentials: true);
+    if (_disposed || generation != _connectionGeneration) return;
     settings = parsed;
     _createOnConnect = true;
     _pendingInvite = null;
@@ -306,7 +308,8 @@ class SyncPlayService extends ChangeNotifier with WidgetsBindingObserver {
       notifyListeners();
       return;
     }
-    await _resetConnection(clearCredentials: true);
+    final generation = await _resetConnection(clearCredentials: true);
+    if (_disposed || generation != _connectionGeneration) return;
     settings = parsed;
     _pendingInvite = invite.invite;
     _createOnConnect = false;
@@ -368,12 +371,13 @@ class SyncPlayService extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _openSocket() async {
     final config = settings;
     if (config == null || _disposed) return;
+    final generation = ++_connectionGeneration;
     try {
       final socket = await _socketFactory(
         Uri.parse(config.endpoint),
         config.origin,
       );
-      if (_disposed) {
+      if (_disposed || generation != _connectionGeneration) {
         await socket.close();
         return;
       }
@@ -382,7 +386,9 @@ class SyncPlayService extends ChangeNotifier with WidgetsBindingObserver {
       status = SyncPlayConnectionStatus.connected;
       lastErrorCode = null;
       _subscription = socket.stream.listen(
-        _handleFrame,
+        (frame) {
+          if (generation == _connectionGeneration) _handleFrame(frame);
+        },
         onError: (Object _) => _handleSocketClosed(socket),
         onDone: () => _handleSocketClosed(socket),
         cancelOnError: true,
@@ -403,6 +409,7 @@ class SyncPlayService extends ChangeNotifier with WidgetsBindingObserver {
       }
       notifyListeners();
     } catch (_) {
+      if (_disposed || generation != _connectionGeneration) return;
       status = credentials != null && _reconnectEnabled
           ? SyncPlayConnectionStatus.reconnecting
           : SyncPlayConnectionStatus.disconnected;
@@ -758,20 +765,21 @@ class SyncPlayService extends ChangeNotifier with WidgetsBindingObserver {
     _pendingInvite = null;
     _createOnConnect = false;
     _reconnectTimer?.cancel();
-    await _resetConnection(clearCredentials: false);
+    final generation = await _resetConnection(clearCredentials: false);
+    if (_disposed || generation != _connectionGeneration) return;
     status = SyncPlayConnectionStatus.disconnected;
     lastErrorCode = null;
     notifyListeners();
   }
 
-  Future<void> _resetConnection({required bool clearCredentials}) async {
+  Future<int> _resetConnection({required bool clearCredentials}) async {
+    final generation = ++_connectionGeneration;
     _intentionalClose = true;
     _reconnectTimer?.cancel();
-    await _subscription?.cancel();
-    await _socket?.close();
-    _subscription = null;
+    final socket = _socket;
     _socket = null;
-    _intentionalClose = false;
+    final cancellation = _subscription?.cancel();
+    _subscription = null;
     if (clearCredentials) {
       _playerBinding?.dispose();
       _playerBinding = null;
@@ -779,6 +787,10 @@ class SyncPlayService extends ChangeNotifier with WidgetsBindingObserver {
       credentials = null;
       memberId = null;
     }
+    await cancellation;
+    await socket?.close();
+    if (generation == _connectionGeneration) _intentionalClose = false;
+    return generation;
   }
 
   @override
@@ -787,7 +799,7 @@ class SyncPlayService extends ChangeNotifier with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _reconnectTimer?.cancel();
     _playerBinding?.dispose();
-    unawaited(_resetConnection(clearCredentials: true));
+    unawaited(_resetConnection(clearCredentials: true).then((_) {}));
     super.dispose();
   }
 }

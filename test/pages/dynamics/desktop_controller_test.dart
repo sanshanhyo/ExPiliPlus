@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/dynamics/result.dart';
 import 'package:ex_piliplus/pages/dynamics/desktop_controller.dart';
+import 'package:ex_piliplus/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
 
 DynamicsDataModel _page(
   List<String> ids, {
@@ -29,6 +32,14 @@ DesktopDynamicsController _controller(DesktopDynamicsLoader loader) =>
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    GStorage.setting = await Hive.openBox<dynamic>(
+      'setting',
+      bytes: Uint8List(0),
+    );
+  });
+  tearDownAll(Hive.close);
 
   test(
     'all updates and pagination retain server order and remove repeats',

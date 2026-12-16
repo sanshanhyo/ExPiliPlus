@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
@@ -8,6 +9,7 @@ import 'package:ex_piliplus/pages/setting/common_setting.dart';
 import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/models/common/setting_type.dart';
+import 'package:ex_piliplus/utils/path_utils.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
@@ -25,8 +27,12 @@ void main() {
     tempDirectory = await Directory.systemTemp.createTemp(
       'expiliplus-setting-view-test-',
     );
+    appSupportDirPath = tempDirectory.path;
     Hive.init(tempDirectory.path);
-    GStorage.setting = await Hive.openBox<dynamic>('setting');
+    GStorage.setting = await Hive.openBox<dynamic>(
+      'setting',
+      bytes: Uint8List(0),
+    );
     GStorage.video = await Hive.openBox<dynamic>('video');
     GStorage.localCache = await Hive.openBox<dynamic>('localCache');
     Accounts.account = await Hive.openBox<LoginAccount>('account');
@@ -37,18 +43,13 @@ void main() {
     await tempDirectory.delete(recursive: true);
   });
 
-  testWidgets('both setting sections share author comment filters', (
+  testWidgets('home search switches share persisted state across sections', (
     tester,
   ) async {
     await tester.runAsync(
-      () => GStorage.setting.putAll({
-        SettingBoxKey.replyUsernameFilterList: '4|test.user',
-        SettingBoxKey.replyUidLengthLimit: 8,
-        SettingBoxKey.replyMinLevel: 3,
-      }),
+      () => GStorage.setting.delete(SettingBoxKey.showHomeSearchButton),
     );
-    late List<List<SettingsModel>> sections;
-    late List<SettingsModel> authorFilters;
+    expect(Pref.showHomeSearchButton, isFalse);
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('zh'),
@@ -56,7 +57,144 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) {
-            authorFilters = commentAuthorFilterSettings(context);
+            final switches =
+                [
+                  SettingType.styleSetting,
+                  SettingType.exPiliPlusSetting,
+                ].map(
+                  (type) => type
+                      .settings(context)
+                      .whereType<SwitchModel>()
+                      .singleWhere(
+                        (setting) =>
+                            setting.setKey ==
+                            SettingBoxKey.showHomeSearchButton,
+                      ),
+                );
+            return Scaffold(
+              body: Column(
+                children: switches.map((setting) {
+                  expect(setting.effectiveTitle, '主页添加搜索按钮');
+                  expect(setting.defaultVal, isFalse);
+                  expect(setting.needReboot, isFalse);
+                  return setting.widget;
+                }).toList(),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    void expectSwitches(bool value) {
+      expect(find.byType(Switch), findsNWidgets(2));
+      expect(
+        tester
+            .widgetList<Switch>(find.byType(Switch))
+            .map((item) => item.value),
+        everyElement(value),
+      );
+    }
+
+    expectSwitches(false);
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(Pref.showHomeSearchButton, isTrue);
+    expectSwitches(true);
+
+    await tester.tap(find.byType(Switch).last);
+    await tester.pumpAndSettle();
+    expect(Pref.showHomeSearchButton, isFalse);
+    expectSwitches(false);
+
+    await tester.runAsync(
+      () => GStorage.setting.put(SettingBoxKey.showHomeSearchButton, true),
+    );
+    await tester.pumpAndSettle();
+    expectSwitches(true);
+    await tester.runAsync(
+      () => GStorage.setting.delete(SettingBoxKey.showHomeSearchButton),
+    );
+    await tester.pumpAndSettle();
+    expectSwitches(false);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ExPiliPlus settings expose AI and keep requested order', (
+    tester,
+  ) async {
+    late List<String> featureTitles;
+    late List<String> replyTitles;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) {
+            featureTitles = SettingType.exPiliPlusSetting
+                .settings(context)
+                .map((setting) => setting.effectiveTitle)
+                .toList();
+            replyTitles = SettingType.replySetting
+                .settings(context)
+                .map((setting) => setting.effectiveTitle)
+                .toList();
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(featureTitles, [
+      '应用语言',
+      'BiliSmartSkip 本地识别',
+      '屏蔽 AI 评论',
+      'Bili-SyncPlay',
+      '预测广场',
+      '应用字体',
+      '应用字体字重',
+      '启用永久动态屏蔽',
+      '动态屏蔽 UP 名单',
+      '评论 +1',
+      '+1 功能 UP 主管理',
+      '推荐流设定最低 UP 粉丝数',
+      '按用户等级屏蔽评论',
+      '用户名屏蔽词',
+      '按 UID 长度屏蔽评论',
+      '按作者关注的 UP 主过滤评论',
+      'UP 主页显示随机播放按钮',
+      '自动点赞视频',
+      '启用 GIF 截取按钮',
+      '主页添加搜索按钮',
+      '数据统计',
+      '重新打开欢迎引导',
+      '自定义主题色',
+    ]);
+    expect(replyTitles.first, '屏蔽 AI 评论');
+  });
+
+  testWidgets('both setting sections share author comment filters', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => GStorage.setting.putAll({
+        SettingBoxKey.replyUsernameFilter: false,
+        SettingBoxKey.replyUsernameFilterList: '4|test.user',
+        SettingBoxKey.replyUidLengthLimit: 8,
+        SettingBoxKey.replyMinLevel: 3,
+      }),
+    );
+    late List<List<SettingsModel>> sections;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) {
             sections = [
               SettingType.replySetting.settings(context),
               SettingType.exPiliPlusSetting.settings(context),
@@ -68,12 +206,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(GStorage.setting.get(SettingBoxKey.replyUsernameFilter), isFalse);
     expect(Pref.replyUsernameFilterList, '4|test.user');
     expect(Pref.replyUidLengthLimit, 8);
     expect(Pref.replyMinLevel, 3);
-    expect(authorFilters, hasLength(3));
-    expect(authorFilters, everyElement(isA<NormalModel>()));
     for (final settings in sections) {
+      expect(
+        settings.whereType<NormalModel>().map((entry) => entry.desktopId),
+        contains('replyFollowedUploaderFilter'),
+      );
+      expect(
+        settings.whereType<SwitchModel>().where(
+          (setting) => setting.setKey == SettingBoxKey.replyUsernameFilter,
+        ),
+        isEmpty,
+      );
       expect(
         settings
             .singleWhere(
@@ -101,6 +248,7 @@ void main() {
     }
     await tester.runAsync(
       () => GStorage.setting.deleteAll([
+        SettingBoxKey.replyUsernameFilter,
         SettingBoxKey.replyUsernameFilterList,
         SettingBoxKey.replyUidLengthLimit,
         SettingBoxKey.replyMinLevel,
@@ -173,7 +321,6 @@ void main() {
     testWidgets('ExPiliPlus settings render with saved font weight $value', (
       tester,
     ) async {
-      // Hive persists to disk, so keep its I/O outside the fake-async zone.
       await tester.runAsync(
         () => GStorage.setting.put(SettingBoxKey.appFontWeight, value),
       );

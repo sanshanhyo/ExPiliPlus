@@ -17,7 +17,7 @@
   "settingsGeneralTitle": "其它设置",
   "settingsGeneralSummary": "震动、搜索、收藏、AI、评论、动态、代理和更新等",
   "settingsExPiliPlusTitle": "ExPiliPlus 设置",
-  "settingsExPiliPlusSummary": "语言、自定义主题色、字体、随机播放和自动点赞等",
+  "settingsExPiliPlusSummary": "语言、字体、随机播放和自动点赞等",
   "settingsWebDavTitle": "WebDAV 设置",
   "settingsAboutTitle": "关于",
   "settingsSwitchAccount": "切换账号",
@@ -59,8 +59,8 @@
   "settingsAppFontWeight": "应用字体字重",
   "settingsTapToConfigure": "点击设置",
   "settingsUploaderProfileShuffle": "UP 主页显示随机播放按钮",
-  "settingsAutoLikeOpenedVideos": "自动点赞点开的视频",
-  "settingsAutoLikeOpenedVideosDescription": "进入视频详情后自动点赞一次，已点赞的视频会跳过",
+  "settingsAutoLikeOpenedVideos": "自动点赞视频",
+  "settingsAutoLikeOpenedVideosDescription": "进入视频详情后自动点赞一次",
   "settingsEnableGifRecord": "启用 GIF 截取按钮",
   "settingsPiliPlusThemeRestored": "已恢复 PiliPlus 主题色",
   "settingsThemeColorSet": "主题色已设为 {color}",
@@ -748,6 +748,7 @@
   },
   "playerCast": "投屏",
   "playerCastingNotSupported": "不支持投屏",
+  "playerSubmitSegment": "提交片段",
   "playerSegmentInfo": "分段信息",
   "playerTurnOffDanmaku": "关闭弹幕",
   "playerTurnOnDanmaku": "打开弹幕",
@@ -1101,6 +1102,27 @@
       }
     }
   },
+  "sponsorBlockUpvote": "赞成票",
+  "sponsorBlockDownvote": "反对票",
+  "sponsorBlockChangeCategory": "更改类别",
+  "sponsorBlockVoteSucceeded": "投票成功",
+  "sponsorBlockVoteFailed": "投票失败：{error}",
+  "@sponsorBlockVoteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sponsorBlockCategoryChangeSucceeded": "类别更改成功",
+  "sponsorBlockCategoryChangeFailed": "类别更改失败：{error}",
+  "@sponsorBlockCategoryChangeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "sponsorBlockSegmentRange": "{start} 至 {end}",
   "@sponsorBlockSegmentRange": {
     "placeholders": {
@@ -1143,6 +1165,32 @@
   "videoCoin": "投币",
   "videoSupporterOnly": "充电专属",
   "videoInteractive": "互动视频",
+  "videoSponsorBlockSourceSync": "同步 SponsorBlock 视频来源",
+  "videoSponsorBlockAlreadyLinked": "已关联 YouTube 视频 {videoId}",
+  "@videoSponsorBlockAlreadyLinked": {
+    "placeholders": {
+      "videoId": {
+        "type": "String"
+      }
+    }
+  },
+  "videoSponsorBlockConfirmLink": "确认将本视频关联到 YouTube 视频 {videoId}？",
+  "@videoSponsorBlockConfirmLink": {
+    "placeholders": {
+      "videoId": {
+        "type": "String"
+      }
+    }
+  },
+  "videoSponsorBlockLinkSucceeded": "来源关联成功",
+  "videoSponsorBlockLinkFailed": "来源关联失败：{error}",
+  "@videoSponsorBlockLinkFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "videoAiSummaryNotSupported": "当前视频暂不支持 AI 总结",
   "videoAiSummary": "AI 总结",
   "videoBgmPrefix": "BGM：{content}",
@@ -1245,6 +1293,11 @@
   "videoSegmentSetCurrent": "设为当前",
   "videoSegmentVideoStart": "视频开头",
   "videoSegmentVideoEnd": "视频结尾",
+  "videoSegmentAdd": "添加片段",
+  "videoSegmentConfirmBeforeSubmit": "确认无误后再提交",
+  "videoSegmentConfirmSubmit": "确定提交",
+  "videoSegmentCategory": "分类",
+  "videoSegmentAction": "行为类别",
   "videoSegmentProgressBar": "分段进度条",
   "videoResumeAtPart": "上次看到第 {part}P，点击跳转",
   "@videoResumeAtPart": {
@@ -1665,6 +1718,9 @@
     }
   },
   "dynamicBlockedUpListEmpty": "名单中暂无 UP",
+  "dynamicBlockedUpAdd": "添加 UP",
+  "dynamicBlockedUpEnterUid": "输入要屏蔽动态的 UP 主 UID",
+  "dynamicBlockedUpAlreadyAdded": "该 UP 主已在动态屏蔽名单中",
   "dynamicBlockedUpUnknownName": "UP {id}",
   "@dynamicBlockedUpUnknownName": {
     "placeholders": {
@@ -2088,6 +2144,8 @@
   "settingsOptimizeTabletNavigation": "优化平板导航栏",
   "settingsMaterialYouBottomBar": "MD3 样式底栏",
   "settingsMaterialYouBottomBarDescription": "Material You 设计规范底栏，关闭后可变窄",
+  "settingsHomeSearchButton": "主页添加搜索按钮",
+  "settingsHomeSearchButtonDescription": "在主页导航栏最左侧显示搜索按钮，点击打开搜索页面",
   "settingsFloatingBottomBar": "悬浮底栏",
   "settingsListWidthLimit": "列表宽度（dp）限制",
   "settingsListWidthDescription": "当前：主页 {home} dp，其他 {other} dp，屏幕宽度 {screen} dp。宽度越小，列数越多。",
@@ -2220,7 +2278,11 @@
   "settingsBarCollapseSynchronized": "同步",
   "settingsMinimizeOnExit": "退出时最小化",
   "settingsCachePath": "缓存路径",
-  "settingsSponsorBlock": "BiliSmartSkip",
+  "settingsBiliSmartSkip": "BiliSmartSkip 本地识别",
+  "settingsBiliSmartSkipDescription": "实验性功能，当你无法启动空降助手的时候可以一试",
+  "settingsBiliSmartSkipConfigure": "BiliSmartSkip 识别设置",
+  "sponsorBlockServerAddressValidation": "请输入完整的 HTTP 或 HTTPS 地址，勿包含账号、查询参数或片段",
+  "settingsSponsorBlock": "空降助手",
   "settingsAnimeIntroOutroSkip": "番剧片头／片尾跳过类型",
   "settingsCheckUnreadFeed": "检查未读动态",
   "settingsCheckUnreadFeedDescription": "点击设置检查周期（分钟）",
@@ -2659,12 +2721,23 @@
   "webDavRestoreFailed": "恢复失败：{error}",
   "webDavCheckConfiguration": "请检查配置：{error}",
   "webDavBackupNotFound": "未找到备份文件",
-  "sponsorBlockTitle": "BiliSmartSkip",
+  "sponsorBlockTitle": "空降助手",
   "sponsorBlockMinimumDuration": "最短片段时长",
   "sponsorBlockMinimumDurationDescription": "忽略短于此时长的片段",
   "sponsorBlockAbout": "关于 BiliSmartSkip",
+  "sponsorBlockUserId": "用户 ID",
+  "sponsorBlockUserIdValidation": "用户 ID 要求至少为 30 个字符长度的纯字母数字字符串",
   "sponsorBlockRandom": "随机",
   "sponsorBlockShowSkipToast": "显示跳过提示",
+  "sponsorBlockTrackSkips": "跳过次数统计跟踪",
+  "sponsorBlockTrackSkipsDescription": "此功能会报告您跳过的片段，让提交者知道帮助了多少人；点赞结果也会用于避免垃圾信息污染数据库。每次跳过片段时都会向服务器发送消息，开启后可让统计更准确。",
+  "sponsorBlockYourInformation": "您的信息",
+  "sponsorBlockUserInformation": "您提交了 {segments} 个片段\n您的片段已帮助观众 {views} 次\n（节省 {minutes} 分钟）",
+  "sponsorBlockServerError": "服务器错误",
+  "sponsorBlockServerAddress": "服务器或镜像地址",
+  "sponsorBlockServerStatus": "服务器状态",
+  "sponsorBlockServerNormal": "正常",
+  "sponsorBlockServerUnavailable": "错误",
   "sponsorBlockColorPickerTitle": "{category}的颜色",
   "sponsorBlockDescriptionSponsor": "付费推广、赞助和直接广告，不包含无偿提及。",
   "sponsorBlockDescriptionSelfPromotion": "无偿或自我推广，包括商品、捐赠或合作者信息。",
@@ -4008,7 +4081,7 @@
   "settingsCommentPlusOneModeOff": "关闭",
   "settingsCommentPlusOneModeAll": "全部视频开启",
   "settingsCommentPlusOneModeSelectedUploaders": "指定 UP 主开启",
-  "settingsCommentPlusOneUploaderList": "管理指定 UP 主",
+  "settingsCommentPlusOneUploaderList": "+1 功能 UP 主管理",
   "commentPlusOneUploaderListTitle": "指定 UP 主名单",
   "commentPlusOneUploaderListEmpty": "名单为空，点击右上角添加 UP 主",
   "commentPlusOneAddUploader": "添加 UP 主",
@@ -4225,6 +4298,16 @@
   },
   "settingsReplyUsernameFilterList": "用户名屏蔽词",
   "settingsReplyUsernameFilterHelp": "使用 | 分隔多个屏蔽词，忽略大小写。保存后自动隐藏用户名含任一屏蔽词的评论，清空后关闭。",
+  "settingsReplyFollowedUploaderFilter": "按作者关注的 UP 主过滤评论",
+  "settingsReplyFollowedUploaderFilterHelp": "隐藏关注名单中任一 UP 主的作者及其下方的整串回复。空名单关闭。加载时最多检查每位作者的 100 个可见关注，未登录、关注隐藏、超时或结果未知时保留评论。",
+  "settingsReplyFollowedUploaderDebug": "显示过滤统计（调试）",
+  "settingsReplyFollowedUploaderDebugHelp": "打开评论区后提示本次加载中已隐藏的评论数量，包含连带隐藏的回复，不计入尚未加载的评论。",
+  "replyFollowedUploaderDebugSummary": "已隐藏 {count} 条评论",
+  "@replyFollowedUploaderDebugSummary": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "settingsReplyUidLengthLimit": "按 UID 长度屏蔽评论",
   "settingsReplyUidLengthLimitEnabled": "隐藏 UID 长度大于 {length} 位的用户评论",
   "settingsReplyUidLengthLimitHelp": "隐藏 UID 位数大于设定值的用户评论，设为 0 时关闭",
@@ -4236,6 +4319,43 @@
       }
     }
   },
+  "replyNanoScoreAction": "Nano 评论评分",
+  "replyNanoScoreTitle": "Nano 分数（0–1）",
+  "replyNanoScoreFailed": "评分失败，请稍后重试。",
+  "aiCommentFilterTitle": "屏蔽 AI 评论",
+  "aiCommentFilterDownload": "下载模型",
+  "aiCommentFilterModelReady": "Nano 模型已下载",
+  "aiCommentFilterModelMissing": "下载后可启用，约 2.1 MB",
+  "aiCommentFilterDownloading": "正在下载模型",
+  "aiCommentFilterDownloadError": "下载失败，点击重试",
+  "aiCommentFilterUnsupported": "当前仅支持 iOS",
+  "aiCommentFilterEnabled": "启用模型",
+  "aiCommentFilterThreshold": "隐藏分数阈值",
+  "aiCommentFilterThresholdDescription": "Nano 分数高于此值时隐藏评论",
+  "aiCommentFilterScanReplies": "扫描楼中楼内容",
+  "aiCommentFilterStatistics": "统计",
+  "aiCommentFilterHiddenCount": "已隐藏 {count} 条评论",
+  "@aiCommentFilterHiddenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiCommentFilterLoadNext": "加载下一页评论",
+  "aiCommentFilterPageHidden": "本页评论已被屏蔽",
+  "settingsMinUpFollowers": "推荐流设定最低 UP 粉丝数",
+  "settingsMinUpFollowersEnabled": "隐藏粉丝数低于 {count} 的 UP 主视频",
+  "@settingsMinUpFollowersEnabled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMinUpFollowersInvalid": "请输入非负整数",
+  "recommendFollowerFilterEmpty": "本批推荐没有符合粉丝数条件的视频",
+  "recommendFollowerFilterLoadNext": "加载下一批推荐",
   "settingsIntroDownloadButton": "简介页显示下载按钮",
   "settingsIntroWatchLaterButton": "简介页显示稍后再看按钮",
   "settingsShowReplyThreadButton": "显示线程化展示按钮",
@@ -4412,5 +4532,15 @@
   "desktopSettingsFollowRailDescription": "在动态左侧显示关注的 UP 主和直播。",
   "desktopSettingsCollapseFollowRail": "折叠关注栏",
   "desktopSettingsCollapseFollowRailDescription": "只显示头像。窄窗口仍会自动折叠。",
-  "desktopSettingsAllDynamics": "查看全部动态"
+  "desktopSettingsAllDynamics": "查看全部动态",
+  "sponsorBlockExtraServers": "额外独立服务器",
+  "sponsorBlockExtraServersEmpty": "未添加额外服务器",
+  "sponsorBlockQueryServers": "当前查询服务器",
+  "sponsorBlockExtraServersDescription": "每行填写一个兼容的服务器地址。它们会参与并发查询，并接收你提交的片段及空降助手用户 ID。内置镜像共用上游，投稿只发送一次。不会发送 B 站登录信息。",
+  "sponsorBlockServersEmpty": "暂无服务器",
+  "sponsorBlockRestoreServers": "恢复预置服务器",
+  "sponsorBlockAddServer": "添加服务器",
+  "sponsorBlockServerAlreadyAdded": "该服务器地址已添加",
+  "sponsorBlockServerTimeout": "超时",
+  "sponsorBlockMeasuringServer": "测速中"
 }

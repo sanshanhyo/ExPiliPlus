@@ -1,5 +1,3 @@
-import 'dart:async' show unawaited;
-
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/pages/home/view.dart' show msgBadge, userAvatar;
@@ -104,12 +102,10 @@ class _DesktopMainSidebarState extends State<DesktopMainSidebar> {
             msgBadge(
               controller,
               l10n,
-              onOpen: () => unawaited(
-                showDesktopSidePanel(
-                  context,
-                  routeName: '/whisperPanel',
-                  builder: (_) => const WhisperPage(),
-                ),
+              onOpen: () => showDesktopSidePanel(
+                context,
+                routeName: '/whisperPanel',
+                builder: (_) => const WhisperPage(),
               ),
             ),
             const SizedBox(height: 8),

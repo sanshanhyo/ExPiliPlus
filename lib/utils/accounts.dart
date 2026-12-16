@@ -7,8 +7,10 @@ import 'package:ex_piliplus/utils/login_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 
 abstract final class Accounts {
+  static final mainRevision = ValueNotifier(0);
   static late final Box<LoginAccount> account;
   static final List<Account> accountMode = List.filled(
     AccountType.values.length,
@@ -51,6 +53,7 @@ abstract final class Accounts {
       }
     }
     _watchHistoryAccountChanged();
+    mainRevision.value++;
     return Future.wait(
       (accountMode.toSet()..removeWhere((i) => i.activated)).map(
         Request.buvidActive,
@@ -64,6 +67,7 @@ abstract final class Accounts {
       accountMode[i] = AnonymousAccount();
     }
     _watchHistoryAccountChanged();
+    mainRevision.value++;
     await AnonymousAccount().delete();
     Request.buvidActive(AnonymousAccount());
   }
@@ -76,6 +80,7 @@ abstract final class Accounts {
       }
     }
     _watchHistoryAccountChanged();
+    mainRevision.value++;
     await Future.wait(accounts.map((i) => i.delete()));
     if (isLoginMain && !Accounts.main.isLogin) {
       await LoginUtils.onLogoutMain();
@@ -94,6 +99,7 @@ abstract final class Accounts {
     if (key == AccountType.main || key == AccountType.heartbeat) {
       _watchHistoryAccountChanged();
     }
+    if (key == AccountType.main) mainRevision.value++;
     await Future.wait([?account.onChange(), ?oldAccount.onChange()]);
     if (!account.activated) await Request.buvidActive(account);
     switch (key) {

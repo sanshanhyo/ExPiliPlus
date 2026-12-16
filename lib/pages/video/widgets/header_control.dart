@@ -1459,10 +1459,11 @@ class HeaderControlState extends State<HeaderControl>
                         final path = file.path;
                         final name = file.name;
                         final length = videoDetailCtr.subtitles.length;
-                        await videoDetailCtr.loadFileSubtitle(
+                        final loaded = await videoDetailCtr.loadFileSubtitle(
                           path: path,
                           fileName: name,
                         );
+                        if (loaded == null || videoDetailCtr.isClosed) return;
                         videoDetailCtr.subtitles.add(
                           Subtitle(
                             id: null,
@@ -2612,21 +2613,22 @@ class HeaderControlState extends State<HeaderControl>
           const SizedBox(height: 11),
           Row(
             children: [
-              if (!hasDesktopChrome) SizedBox(
-                width: btnWidth,
-                height: btnHeight,
-                child: IconButton(
-                  tooltip: l10n.commonBack,
-                  style: btnStyle,
-                  icon: const Icon(
-                    FontAwesomeIcons.arrowLeft,
-                    size: 15,
-                    color: Colors.white,
+              if (!hasDesktopChrome)
+                SizedBox(
+                  width: btnWidth,
+                  height: btnHeight,
+                  child: IconButton(
+                    tooltip: l10n.commonBack,
+                    style: btnStyle,
+                    icon: const Icon(
+                      FontAwesomeIcons.arrowLeft,
+                      size: 15,
+                      color: Colors.white,
+                    ),
+                    onPressed: () =>
+                        plPlayerController.onPopInvokedWithResult(false, null),
                   ),
-                  onPressed: () =>
-                      plPlayerController.onPopInvokedWithResult(false, null),
                 ),
-              ),
               if (!hasDesktopChrome &&
                   !plPlayerController.isDesktopPip &&
                   (!isFullScreen || !isPortrait))
@@ -2706,6 +2708,23 @@ class HeaderControlState extends State<HeaderControl>
                     ),
                   ),
                 ],
+                if (!PlatformUtils.isDesktop &&
+                    videoDetailCtr.isUgc &&
+                    plPlayerController.enableSponsorBlock)
+                  SizedBox(
+                    width: btnWidth,
+                    height: btnHeight,
+                    child: IconButton(
+                      tooltip: l10n.playerSubmitSegment,
+                      style: btnStyle,
+                      onPressed: () => videoDetailCtr.onBlock(context),
+                      icon: const Icon(
+                        CustomIcons.shield_play_arrow,
+                        size: 20,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
                 Obx(
                   () => videoDetailCtr.segmentProgressList.isNotEmpty
                       ? SizedBox(

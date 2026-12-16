@@ -65,9 +65,13 @@ class AudioFocusPolicy {
   }
 
   List<AudioFocusAction> handleBecomingNoisy() {
+    final actions = <AudioFocusAction>[
+      if (_ducked) AudioFocusAction.unduck,
+      AudioFocusAction.pauseAndDeactivate,
+    ];
     _ducked = false;
     _pausedByInterruption = false;
-    return const [AudioFocusAction.pauseAndDeactivate];
+    return actions;
   }
 
   List<AudioFocusAction> handleInterruption({

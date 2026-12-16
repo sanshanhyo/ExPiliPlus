@@ -120,7 +120,11 @@ abstract final class DownloadHttp {
           userAgent: userAgent,
         );
       } else {
-        final first = response.durl!.first;
+        final segments = response.durl;
+        if (segments == null || segments.length != 1) {
+          throw UnsupportedError('Multi-segment downloads are not supported');
+        }
+        final first = segments.single;
         final List<Type1Segment> segmentList = [
           Type1Segment(
             backupUrls: [],

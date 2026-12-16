@@ -8,6 +8,8 @@ mixin _LiveDMStreamMixin
         _LiveDMMixin,
         _LiveBlockMixin {
   LiveMessageStream? _msgStream;
+  int _dmGeneration = 0;
+  bool _dmTokenPending = false;
   LiveMessageStream? get msgStream => _msgStream;
 
   late final headerKey = GlobalKey<TimeBatteryMixin>();
@@ -28,26 +30,35 @@ mixin _LiveDMStreamMixin
   });
 
   void startLiveMsgStream() {
+    if (isClosed || _msgStream != null || _dmTokenPending) return;
     if (messages.isEmpty) {
       prefetchDM();
       if (showSuperChat) getSuperChatMsg();
-    }
-    if (_msgStream != null) {
-      return;
     }
     if (dmInfo != null) {
       initDm(dmInfo!);
       return;
     }
-    LiveHttp.liveRoomGetDanmakuToken(roomId: roomId).then((res) {
-      if (res case Success(:final response)) {
-        initDm(dmInfo = response);
-      }
-    });
+    final generation = _dmGeneration;
+    _dmTokenPending = true;
+    LiveHttp.liveRoomGetDanmakuToken(roomId: roomId)
+        .then((res) {
+          if (!isClosed && generation == _dmGeneration) {
+            if (res case Success(:final response)) {
+              initDm(dmInfo = response);
+            }
+          }
+        })
+        .catchError((Object error, StackTrace stack) {
+          if (kDebugMode) Utils.reportError(error, stack);
+        })
+        .whenComplete(() {
+          if (generation == _dmGeneration) _dmTokenPending = false;
+        });
   }
 
-  Future<void> initDm(LiveDmInfoData info) async {
-    if (info.hostList.isEmpty) return;
+  void initDm(LiveDmInfoData info) {
+    if (isClosed || _msgStream != null || info.hostList.isEmpty) return;
     _msgStream =
         LiveMessageStream(
             streamToken: info.token,
@@ -211,6 +222,8 @@ mixin _LiveDMStreamMixin
   }
 
   void stopLiveMsgStream() {
+    _dmGeneration++;
+    _dmTokenPending = false;
     _msgStream?.close();
     _msgStream = null;
   }

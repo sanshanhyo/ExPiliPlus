@@ -10,6 +10,7 @@ import 'package:ex_piliplus/utils/accounts/api_type.dart';
 import 'package:ex_piliplus/utils/app_sign.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/string_ext.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,8 @@ final _setCookieReg = RegExp('(?<=)(,)(?=[^;]+?=)');
 
 class AccountManager extends Interceptor {
   AccountManager();
+
+  static String get blockServer => Pref.blockServer;
 
   static String getCookies(List<Cookie> cookies) {
     // Sort cookies by path (longer path first).
@@ -169,9 +172,11 @@ class AccountManager extends Interceptor {
       'biliimg.com',
       'site/getCoin',
     ];
-    String url = err.requestOptions.uri.toString();
+    final uri = err.requestOptions.uri;
+    String url = uri.toString();
     if (kDebugMode) debugPrint('🌹🌹ApiInterceptor: $url\n$err');
-    if (skipShow.any(url.contains) ||
+    if ((uri.host == 'bvc.bilivideo.com' && uri.path == '/pbp/data') ||
+        skipShow.any(url.contains) ||
         (url.contains('skipSegments') && err.requestOptions.method == 'GET')) {
       // skip
     } else {
@@ -212,7 +217,9 @@ class AccountManager extends Interceptor {
   }
 
   static bool _skipCookie(String path) {
-    return path.contains('hdslb.com') || path.contains('biliimg.com');
+    return (blockServer.isNotEmpty && path.startsWith(blockServer)) ||
+        path.contains('hdslb.com') ||
+        path.contains('biliimg.com');
   }
 
   static Account _findAccount(String path) => ApiType.loginApi.contains(path)

@@ -12,6 +12,7 @@ import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
 import 'package:ex_piliplus/models_new/video/video_play_info/data.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
 import 'package:ex_piliplus/services/smart_skip/detector.dart';
+import 'package:ex_piliplus/utils/id_utils.dart';
 import 'package:flutter/foundation.dart' show compute;
 
 class SmartSkipMetadata {
@@ -21,6 +22,7 @@ class SmartSkipMetadata {
     this.title = '',
     this.description = '',
     this.complete = true,
+    this.durationMs = 0,
   });
 
   final List<SmartSkipCue> chapters;
@@ -28,6 +30,7 @@ class SmartSkipMetadata {
   final String title;
   final String description;
   final bool complete;
+  final int durationMs;
 }
 
 /// Keeps the current input window bounded while retaining detected ranges.
@@ -35,6 +38,9 @@ class SmartSkipSession {
   final _danmakuBySegment = <int, List<SmartSkipCue>>{};
   final _rangesByWindow = <int, List<SegmentItemModel>>{};
   SmartSkipMetadata? _metadata;
+  bool _waitingForMediaDuration = false;
+
+  bool get waitingForMediaDuration => _waitingForMediaDuration;
 
   int get retainedDanmakuSegmentCount => _danmakuBySegment.length;
   int get retainedDanmakuCount =>
@@ -102,6 +108,7 @@ class SmartSkipDataSource {
     List<Subtitle> subtitles = const [];
     var title = '';
     var description = '';
+    var durationMs = 0;
     var complete = results.every((result) => result.isSuccess);
     if (results[0] case Success<PlayInfoData>(:final response)) {
       chapters.addAll([
@@ -118,6 +125,12 @@ class SmartSkipDataSource {
     if (results[1] case Success<VideoDetailData>(:final response)) {
       title = response.title ?? '';
       description = response.desc ?? '';
+      final page = response.pages?.where((page) => page.cid == cid).firstOrNull;
+      durationMs =
+          (page?.duration ??
+              (response.cid == cid ? response.duration : null) ??
+              0) *
+          1000;
     }
     if (subtitles.isEmpty && cancelled?.call() != true) {
       final result = await DmGrpc.dmView(aid, cid);
@@ -132,7 +145,8 @@ class SmartSkipDataSource {
       subtitles: subtitles,
       title: title,
       description: description,
-      complete: complete,
+      complete: complete && title.isNotEmpty && durationMs > 0,
+      durationMs: durationMs,
     );
   }
 
@@ -177,9 +191,69 @@ abstract final class SmartSkipService {
       <String, Future<LoadingState<DmSegMobileReply>>>{};
   static final _subtitleCache = <String, Future<List<SmartSkipCue>>>{};
 
+  static Future<List<SegmentItemModel>> detectFallback({
+    required String bvid,
+    required int cid,
+    int positionMs = 0,
+    SmartSkipSession? session,
+    bool Function()? cancelled,
+    void Function(List<SegmentItemModel>)? onUpdate,
+    int? Function()? playbackDurationMs,
+    SmartSkipDataSource dataSource = const SmartSkipDataSource(),
+  }) async {
+    if (cancelled?.call() == true) return const [];
+    final aid = IdUtils.bv2av(bvid);
+    final state = session ?? SmartSkipSession();
+    state._waitingForMediaDuration = false;
+    SmartSkipMetadata metadata;
+    try {
+      metadata =
+          state._metadata ??
+          await dataSource
+              .loadMetadata(
+                aid: aid,
+                bvid: bvid,
+                cid: cid,
+                cancelled: cancelled,
+              )
+              .timeout(_requestTimeout);
+    } catch (_) {
+      metadata = const SmartSkipMetadata(complete: false);
+    }
+    if (cancelled?.call() == true) return const [];
+    final playbackDuration = playbackDurationMs?.call() ?? 0;
+    final duration = playbackDuration > 0
+        ? playbackDuration
+        : metadata.durationMs;
+    if (duration <= 0) {
+      state._waitingForMediaDuration = true;
+      return const [];
+    }
+    if (metadata.complete) state._metadata = metadata;
+    return detectVideo(
+      aid: aid,
+      bvid: bvid,
+      cid: cid,
+      durationMs: duration,
+      positionMs: positionMs,
+      session: state,
+      title: metadata.title,
+      description: metadata.description,
+      chapters: metadata.chapters,
+      subtitles: metadata.subtitles,
+      metadataLoaded: true,
+      metadataComplete: metadata.complete,
+      cancelled: cancelled,
+      onUpdate: onUpdate,
+      dataSource: dataSource,
+    );
+  }
+
   static Future<List<SmartSkipCue>> subtitleCues(Subtitle subtitle) {
     final url = subtitle.subtitleUrl;
-    if (url == null || url.isEmpty) return Future.value(const []);
+    if (url == null || url.isEmpty) {
+      return Future.error(StateError('Subtitle URL unavailable'));
+    }
     final cached = _subtitleCache.remove(url);
     if (cached != null) {
       _subtitleCache[url] = cached;

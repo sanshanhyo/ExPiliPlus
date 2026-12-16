@@ -77,11 +77,12 @@ abstract final class AppFontManager {
   }
 
   /// Only the selected font is part of settings; other downloads remain cache.
-  static Map<String, File> settingsArchiveFiles() {
+  static Map<String, File> settingsArchiveFiles({bool verifyChecksum = true}) {
     final selected = Pref.appFontFamily;
     if (selected.isSystem || !isDownloaded(selected)) return const {};
     final file = _fontFile(selected);
-    if (sha256.convert(file.readAsBytesSync()).toString() != selected.sha256) {
+    if (verifyChecksum &&
+        sha256.convert(file.readAsBytesSync()).toString() != selected.sha256) {
       throw const AppFontDownloadException(.checksumMismatch);
     }
     final license = _fontLicenseFile(selected);
