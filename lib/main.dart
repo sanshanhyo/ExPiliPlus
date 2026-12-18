@@ -15,6 +15,8 @@ import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/models/common/theme/theme_color_type.dart';
 import 'package:ex_piliplus/pages/home/widgets/desktop_search_bar.dart';
 import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:ex_piliplus/pages/onboarding/entry.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_composer.dart';
 import 'package:ex_piliplus/pages/video/widgets/desktop_mini_player.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/desktop_system_pip.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/fullscreen.dart';
@@ -126,6 +128,7 @@ KeyEventResult _onKeyEvent(KeyEvent event) {
         SmartDialog.checkExist() || Get.routing.route is PopupRoute<dynamic>;
     if (!hasModalOverlay) {
       if (DesktopSearchBar.handleEscape() case final result?) return result;
+      if (DesktopReplyComposer.handleEscape() case final result?) return result;
       if (isEditingDesktopText) {
         FocusManager.instance.primaryFocus?.unfocus();
         return KeyEventResult.handled;
@@ -263,6 +266,7 @@ Future<void> _initializeApp({
   await startup?.stage('storage');
   try {
     await GStorage.init();
+    await OnboardingEntry.prepare();
   } catch (e, stackTrace) {
     if (kDebugMode) {
       debugPrint('GStorage init error: $e');

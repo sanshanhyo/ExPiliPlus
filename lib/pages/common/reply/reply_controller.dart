@@ -175,7 +175,7 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
     }
   }
 
-  late final _filterIntro = Pref.filterIntro;
+  bool get _filterIntro => Pref.filterIntro;
   String? intro;
   @pragma('vm:prefer-inline')
   void _removeIntro(MainListReply data) {

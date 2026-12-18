@@ -13,6 +13,7 @@ import 'package:ex_piliplus/pages/rcmd/desktop_recommendation_session.dart';
 import 'package:ex_piliplus/services/up_follower_lookup.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/utils/recommend_filter.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:get/get.dart';
@@ -416,6 +417,33 @@ class RcmdController
     await _activeRequest;
     if (_closed || generation != _generation) return;
     await queryData();
+  }
+
+  Future<void> reloadAfterSetup() {
+    if (_closed || !useDesktopFeed) return Future.value();
+    rcmdSource = Pref.rcmdSource;
+    _minUpFollowerCount = Pref.minUpFollowerCountForRecommend;
+    enableSaveLastData = Pref.enableSaveLastData;
+    RecommendFilter.minDurationForRcmd = Pref.minDurationForRcmd;
+    RecommendFilter.minPlayForRcmd = Pref.minPlayForRcmd;
+    RecommendFilter.minLikeRatioForRecommend = Pref.minLikeRatioForRecommend;
+    RecommendFilter.exemptFilterForFollowed = Pref.exemptFilterForFollowed;
+    RecommendFilter.applyFilterToRelatedVideos =
+        Pref.applyFilterToRelatedVideos;
+    RecommendFilter.rcmdRegExp = _importedPattern(Pref.banWordForRecommend);
+    RecommendFilter.enableFilter =
+        RecommendFilter.rcmdRegExp.pattern.isNotEmpty;
+    VideoHttp.zoneRegExp = _importedPattern(Pref.banWordForZone);
+    VideoHttp.enableFilter = VideoHttp.zoneRegExp.pattern.isNotEmpty;
+    return onReload();
+  }
+
+  static RegExp _importedPattern(String pattern) {
+    try {
+      return RegExp(pattern, caseSensitive: false);
+    } on FormatException {
+      return RegExp(RegExp.escape(pattern), caseSensitive: false);
+    }
   }
 
   Future<void> applyFollowerThreshold(int value) async {

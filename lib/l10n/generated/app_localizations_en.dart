@@ -339,13 +339,92 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get onboardingAiCredit => 'Thanks to LiJiaHua1024 / OjinjinNet';
+
+  @override
+  String get onboardingSyncCredit => 'Thanks to sky1wu / Bili-SyncPlay';
+
+  @override
+  String get onboardingMoreFeatures => 'More features';
+
+  @override
+  String get onboardingOtherLogin => 'Other sign-in options';
+
+  @override
+  String get onboardingImportAccountLink => 'Import account JSON';
+
+  @override
+  String get onboardingImportBackup => 'Import backup';
+
+  @override
+  String get onboardingImportFileHint =>
+      'Choose a settings JSON file or a ZIP archive';
+
+  @override
+  String get onboardingSkipGuide => 'Skip setup';
+
+  @override
+  String get onboardingStepPreferences => 'Features';
+
+  @override
+  String get onboardingWelcomeLanguageHint =>
+      'Choose a language or use your system language.';
+
+  @override
+  String get onboardingKeepSettings => 'Keep current settings';
+
+  @override
+  String get onboardingKeepSettingsHint =>
+      'Continue with your current preferences without importing a backup.';
+
+  @override
+  String get onboardingPreferencesTitle => 'Choose your features';
+
+  @override
+  String get onboardingPreferencesDescription =>
+      'Select a feature to configure it now, or adjust it later in Settings.';
+
+  @override
+  String get onboardingKeepAccount => 'Continue with this account';
+
+  @override
+  String get onboardingAccountActive =>
+      'You’re signed in. Continue to keep using this account.';
+
+  @override
+  String get onboardingFinishSummary => 'Current settings saved';
+
+  @override
+  String get onboardingDesktopExportPath =>
+      'In ExPiliPlus for desktop, select your avatar in the bottom left, then open Settings › Data and sync to export a backup.';
+
+  @override
+  String get onboardingExportTitle => 'How to export a backup';
+
+  @override
+  String get onboardingStatusOn => 'On';
+
+  @override
+  String get onboardingStatusOff => 'Off';
+
+  @override
+  String get onboardingAiTitle => 'AI comment filter';
+
+  @override
+  String get onboardingAiDownload => 'Download';
+
+  @override
+  String get onboardingAiNotSupported =>
+      'This device doesn’t support the local model.';
+
+  @override
   String get onboardingStepWelcome => 'Welcome';
 
   @override
-  String get onboardingStepImport => 'Import';
+  String get onboardingStepImport => 'Data transfer';
 
   @override
-  String get onboardingStepAppearance => 'Appearance';
+  String get onboardingStepAppearance => 'Personalize';
 
   @override
   String get onboardingStepAccount => 'Account';
@@ -358,7 +437,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingWelcomeSubtitle =>
-      'Built on PiliPlus, with more personalization and experimental features (｡･∀･)ﾉﾞ';
+      'Choose your look and features,\nor restore a backup.';
 
   @override
   String get onboardingWelcomeMigrateSettings => 'Move your existing settings';
@@ -372,11 +451,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in or import a local account backup';
 
   @override
-  String get onboardingImportTitle => 'Import';
+  String get onboardingImportTitle => 'Transfer your data';
 
   @override
   String get onboardingImportSubtitle =>
-      'Move from a PiliPlus / ExPiliPlus archive, settings JSON, or WebDAV backup, or start fresh.';
+      'Restore a backup from PiliPlus or ExPiliPlus, or continue without one.';
 
   @override
   String get onboardingImportLocal => 'Import from a local file';
@@ -425,14 +504,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingAppearanceTitle => 'Appearance';
 
   @override
-  String get onboardingAppearanceDescription =>
-      'Choose a comfortable viewing experience. You can change it later in Settings.';
-
-  @override
-  String get onboardingAppearanceImportedDescription =>
-      'Your imported settings are applied. You can fine-tune them here.';
-
-  @override
   String get onboardingFontSize => 'Font size';
 
   @override
@@ -443,7 +514,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use navigation designed for tablets and landscape screens';
 
   @override
-  String get onboardingAccountTitle => 'Account';
+  String get onboardingAccountTitle => 'Connect your account';
 
   @override
   String get onboardingAccountDescription =>
@@ -470,10 +541,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open the app now and sign in at any time';
 
   @override
-  String get onboardingReadyTitle => 'You\'re all set';
+  String get onboardingReadyTitle => 'You’re all set';
 
   @override
-  String get onboardingReadyDescription => 'Welcome to ExPiliPlus.';
+  String get onboardingReadyDescription =>
+      'Your settings are saved. Enjoy ExPiliPlus!';
 
   @override
   String get onboardingUsingDefaultSettings => 'Using default settings';
@@ -642,7 +714,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsOpenOnboardingDescription =>
-      'Review language, theme, and data migration without clearing your current settings';
+      'Review your language, appearance and features, or import a backup.';
 
   @override
   String get settingsEnablePermanentDynamicBlock =>
@@ -8931,4 +9003,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sponsorBlockMeasuringServer => 'Testing';
+
+  @override
+  String get desktopReplyInputHint => 'Enter a comment';
+
+  @override
+  String get desktopImageCopy => 'Copy image';
+
+  @override
+  String get desktopImageCopied => 'Image copied';
+
+  @override
+  String get desktopImageCopyFailed => 'Could not copy image';
+
+  @override
+  String replyDesktopExpandCount(int count) {
+    return 'All $count replies';
+  }
+
+  @override
+  String get replyDesktopCollapse => 'Hide replies';
+
+  @override
+  String get replyDesktopLoadMore => 'Load more replies';
+
+  @override
+  String get desktopReplyOnlyUploader => 'Uploader only';
+
+  @override
+  String desktopReplyFilteredCount(int count) {
+    return 'Top-level comments filtered: $count';
+  }
+
+  @override
+  String get desktopReplyMoreSettings => 'More settings';
+
+  @override
+  String get desktopReplyKeywords => 'Keyword filter';
+
+  @override
+  String get desktopReplyLevel => 'Minimum user level';
+
+  @override
+  String get desktopReplyEmptyUploader => 'No comments from the uploader here';
+
+  @override
+  String get desktopReplyBadPattern =>
+      'Check the keywords or regular expression';
+
+  @override
+  String get replyDesktopUploaderLiked => 'Liked by creator';
 }

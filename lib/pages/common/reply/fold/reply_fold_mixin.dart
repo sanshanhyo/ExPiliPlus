@@ -4,11 +4,14 @@ import 'package:ex_piliplus/grpc/reply.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/pages/common/reply/reply_controller.dart';
 import 'package:collection/collection.dart';
+import 'package:fixnum/fixnum.dart' show Int64;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
 mixin BaseReplyFoldMixin<R> on ReplyController<R> {
   FoldCard? foldCard;
+
+  Set<Int64>? get receivedFoldRootIds => null;
 
   void getFoldCard(List<MixedCard> mixedCards) {
     if (mixedCards.isNotEmpty) {
@@ -23,7 +26,9 @@ mixin BaseReplyFoldMixin<R> on ReplyController<R> {
     final requestedOid = oid;
     final generation = requestGeneration;
     try {
+      final roots = receivedFoldRootIds == null ? null : <Int64>{};
       final res = await ReplyGrpc.foldList(
+        receivedRootIds: roots,
         oid: requestedOid,
         type: replyType,
         scanAi: scanAiComments,
@@ -34,6 +39,7 @@ mixin BaseReplyFoldMixin<R> on ReplyController<R> {
         return;
       }
       if (res case Success(:final response)) {
+        if (roots != null) receivedFoldRootIds?.addAll(roots);
         foldCard = null;
         count.value += response.replies.length;
         loadingState

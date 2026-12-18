@@ -30,12 +30,14 @@ Future<void> showDesktopSidePanel(
   BuildContext context, {
   required String routeName,
   required WidgetBuilder builder,
+  bool halfWidth = false,
 }) async {
   final navigator = Navigator.of(context, rootNavigator: true);
   final action = await navigator.push(
     _DesktopSidePanelRoute(
       settings: RouteSettings(name: routeName),
       builder: builder,
+      halfWidth: halfWidth,
       themes: InheritedTheme.capture(from: context, to: navigator.context),
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       barrierColor: Theme.of(context).colorScheme.scrim.withValues(alpha: .30),
@@ -97,6 +99,7 @@ class _DesktopSidePanelRoute extends PopupRoute<VoidCallback>
   _DesktopSidePanelRoute({
     required super.settings,
     required this.builder,
+    required this.halfWidth,
     required this.themes,
     required this.barrierLabel,
     required this.barrierColor,
@@ -105,6 +108,7 @@ class _DesktopSidePanelRoute extends PopupRoute<VoidCallback>
   });
 
   final WidgetBuilder builder;
+  final bool halfWidth;
   final CapturedThemes themes;
   final double topInset;
   final bool reducedMotion;
@@ -219,7 +223,9 @@ class _DesktopSidePanelRoute extends PopupRoute<VoidCallback>
             child: SafeArea(
               left: false,
               child: SizedBox(
-                width: desktopSidePanelWidth,
+                width: halfWidth
+                    ? MediaQuery.widthOf(context) / 2
+                    : desktopSidePanelWidth,
                 height: double.infinity,
                 child: LayoutBuilder(
                   builder: (context, constraints) {

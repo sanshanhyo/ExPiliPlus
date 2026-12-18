@@ -681,6 +681,150 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{共 0 条视频 · {visibility}} =1{共 1 条视频 · {visibility}} other{共 {count} 条视频 · {visibility}}}'**
   String favoriteFolderSummary(int count, String visibility);
 
+  /// No description provided for @onboardingAiCredit.
+  ///
+  /// In zh, this message translates to:
+  /// **'鸣谢 LiJiaHua1024 / OjinjinNet'**
+  String get onboardingAiCredit;
+
+  /// No description provided for @onboardingSyncCredit.
+  ///
+  /// In zh, this message translates to:
+  /// **'鸣谢 sky1wu / Bili-SyncPlay'**
+  String get onboardingSyncCredit;
+
+  /// No description provided for @onboardingMoreFeatures.
+  ///
+  /// In zh, this message translates to:
+  /// **'更多功能'**
+  String get onboardingMoreFeatures;
+
+  /// No description provided for @onboardingOtherLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'其他登录方式'**
+  String get onboardingOtherLogin;
+
+  /// No description provided for @onboardingImportAccountLink.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入账号 JSON'**
+  String get onboardingImportAccountLink;
+
+  /// No description provided for @onboardingImportBackup.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入备份'**
+  String get onboardingImportBackup;
+
+  /// No description provided for @onboardingImportFileHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择设置 JSON 或 ZIP 备份'**
+  String get onboardingImportFileHint;
+
+  /// No description provided for @onboardingSkipGuide.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过引导'**
+  String get onboardingSkipGuide;
+
+  /// No description provided for @onboardingStepPreferences.
+  ///
+  /// In zh, this message translates to:
+  /// **'功能偏好'**
+  String get onboardingStepPreferences;
+
+  /// No description provided for @onboardingWelcomeLanguageHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择界面语言，或跟随系统。'**
+  String get onboardingWelcomeLanguageHint;
+
+  /// No description provided for @onboardingKeepSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'保留当前设置'**
+  String get onboardingKeepSettings;
+
+  /// No description provided for @onboardingKeepSettingsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'不导入备份，继续使用当前配置。'**
+  String get onboardingKeepSettingsHint;
+
+  /// No description provided for @onboardingPreferencesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择常用功能'**
+  String get onboardingPreferencesTitle;
+
+  /// No description provided for @onboardingPreferencesDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击功能进行配置，你也可以稍后在设置里调整。'**
+  String get onboardingPreferencesDescription;
+
+  /// No description provided for @onboardingKeepAccount.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续使用当前账号'**
+  String get onboardingKeepAccount;
+
+  /// No description provided for @onboardingAccountActive.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前账号已登录，继续即可保留。'**
+  String get onboardingAccountActive;
+
+  /// No description provided for @onboardingFinishSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存当前设置'**
+  String get onboardingFinishSummary;
+
+  /// No description provided for @onboardingDesktopExportPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'在 ExPiliPlus 桌面端，点击左下角头像，进入「设置 › 数据与同步」导出备份。'**
+  String get onboardingDesktopExportPath;
+
+  /// No description provided for @onboardingExportTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'如何导出备份'**
+  String get onboardingExportTitle;
+
+  /// No description provided for @onboardingStatusOn.
+  ///
+  /// In zh, this message translates to:
+  /// **'已开启'**
+  String get onboardingStatusOn;
+
+  /// No description provided for @onboardingStatusOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'未开启'**
+  String get onboardingStatusOff;
+
+  /// No description provided for @onboardingAiTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI 评论过滤'**
+  String get onboardingAiTitle;
+
+  /// No description provided for @onboardingAiDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载'**
+  String get onboardingAiDownload;
+
+  /// No description provided for @onboardingAiNotSupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前设备不支持本地模型。'**
+  String get onboardingAiNotSupported;
+
   /// No description provided for @onboardingStepWelcome.
   ///
   /// In zh, this message translates to:
@@ -690,19 +834,19 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingStepImport.
   ///
   /// In zh, this message translates to:
-  /// **'导入'**
+  /// **'数据迁移'**
   String get onboardingStepImport;
 
   /// No description provided for @onboardingStepAppearance.
   ///
   /// In zh, this message translates to:
-  /// **'外观'**
+  /// **'个性化'**
   String get onboardingStepAppearance;
 
   /// No description provided for @onboardingStepAccount.
   ///
   /// In zh, this message translates to:
-  /// **'账户'**
+  /// **'账号'**
   String get onboardingStepAccount;
 
   /// No description provided for @onboardingStepFinish.
@@ -720,7 +864,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingWelcomeSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'基于 PiliPlus 二次开发，探索更多个性化与实验性功能(｡･∀･)ﾉﾞ'**
+  /// **'选择外观和常用功能，\n也可以直接导入备份。'**
   String get onboardingWelcomeSubtitle;
 
   /// No description provided for @onboardingWelcomeMigrateSettings.
@@ -744,13 +888,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingImportTitle.
   ///
   /// In zh, this message translates to:
-  /// **'导入'**
+  /// **'迁移你的数据'**
   String get onboardingImportTitle;
 
   /// No description provided for @onboardingImportSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'从 PiliPlus / ExPiliPlus 的压缩包、设置 JSON 或 WebDAV 备份迁移，也可以全新开始。'**
+  /// **'可从 PiliPlus 或 ExPiliPlus 恢复备份。没有备份也可以直接继续。'**
   String get onboardingImportSubtitle;
 
   /// No description provided for @onboardingImportLocal.
@@ -831,18 +975,6 @@ abstract class AppLocalizations {
   /// **'外观'**
   String get onboardingAppearanceTitle;
 
-  /// No description provided for @onboardingAppearanceDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'先选一个舒服的阅读环境，之后也可以在设置里继续调整。'**
-  String get onboardingAppearanceDescription;
-
-  /// No description provided for @onboardingAppearanceImportedDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'已应用导入的设置，可以在这里顺手微调。'**
-  String get onboardingAppearanceImportedDescription;
-
   /// No description provided for @onboardingFontSize.
   ///
   /// In zh, this message translates to:
@@ -864,7 +996,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingAccountTitle.
   ///
   /// In zh, this message translates to:
-  /// **'账户'**
+  /// **'连接你的账号'**
   String get onboardingAccountTitle;
 
   /// No description provided for @onboardingAccountDescription.
@@ -912,13 +1044,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingReadyTitle.
   ///
   /// In zh, this message translates to:
-  /// **'准备好了'**
+  /// **'一切就绪'**
   String get onboardingReadyTitle;
 
   /// No description provided for @onboardingReadyDescription.
   ///
   /// In zh, this message translates to:
-  /// **'欢迎来到 ExPiliPlus。'**
+  /// **'设置已保存，开始探索 ExPiliPlus 吧。'**
   String get onboardingReadyDescription;
 
   /// No description provided for @onboardingUsingDefaultSettings.
@@ -1176,7 +1308,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsOpenOnboardingDescription.
   ///
   /// In zh, this message translates to:
-  /// **'再次查看语言、主题和数据迁移引导，不会清除现有设置'**
+  /// **'重新选择语言、外观和常用功能，也可以导入备份。'**
   String get settingsOpenOnboardingDescription;
 
   /// No description provided for @settingsEnablePermanentDynamicBlock.
@@ -15592,6 +15724,96 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'测速中'**
   String get sponsorBlockMeasuringServer;
+
+  /// No description provided for @desktopReplyInputHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入评论内容'**
+  String get desktopReplyInputHint;
+
+  /// No description provided for @desktopImageCopy.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制图片'**
+  String get desktopImageCopy;
+
+  /// No description provided for @desktopImageCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片已复制'**
+  String get desktopImageCopied;
+
+  /// No description provided for @desktopImageCopyFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制图片失败'**
+  String get desktopImageCopyFailed;
+
+  /// No description provided for @replyDesktopExpandCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部 {count} 条回复'**
+  String replyDesktopExpandCount(int count);
+
+  /// No description provided for @replyDesktopCollapse.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起回复'**
+  String get replyDesktopCollapse;
+
+  /// No description provided for @replyDesktopLoadMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载更多回复'**
+  String get replyDesktopLoadMore;
+
+  /// No description provided for @desktopReplyOnlyUploader.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅看 UP 主'**
+  String get desktopReplyOnlyUploader;
+
+  /// No description provided for @desktopReplyFilteredCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已过滤 {count} 条主评论'**
+  String desktopReplyFilteredCount(int count);
+
+  /// No description provided for @desktopReplyMoreSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'更多设置'**
+  String get desktopReplyMoreSettings;
+
+  /// No description provided for @desktopReplyKeywords.
+  ///
+  /// In zh, this message translates to:
+  /// **'关键词过滤'**
+  String get desktopReplyKeywords;
+
+  /// No description provided for @desktopReplyLevel.
+  ///
+  /// In zh, this message translates to:
+  /// **'最低用户等级'**
+  String get desktopReplyLevel;
+
+  /// No description provided for @desktopReplyEmptyUploader.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前未找到 UP 主发表的评论'**
+  String get desktopReplyEmptyUploader;
+
+  /// No description provided for @desktopReplyBadPattern.
+  ///
+  /// In zh, this message translates to:
+  /// **'请检查关键词或正则表达式'**
+  String get desktopReplyBadPattern;
+
+  /// No description provided for @replyDesktopUploaderLiked.
+  ///
+  /// In zh, this message translates to:
+  /// **'UP主觉得很赞'**
+  String get replyDesktopUploaderLiked;
 }
 
 class _AppLocalizationsDelegate

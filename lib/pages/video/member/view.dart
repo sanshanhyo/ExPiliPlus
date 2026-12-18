@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
+import 'package:ex_piliplus/http/member.dart';
+import 'package:ex_piliplus/pages/video/member/desktop_uploads.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/common/skeleton/video_card_h.dart';
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
@@ -41,9 +44,11 @@ class HorizontalMemberPage extends StatefulWidget {
     required this.mid,
     required this.videoDetailController,
     required this.ugcIntroController,
+    this.desktop = false,
   });
 
   final dynamic mid;
+  final bool desktop;
   final VideoDetailController videoDetailController;
   final UgcIntroController ugcIntroController;
 
@@ -64,11 +69,15 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
     _controller = Get.put(
       HorizontalMemberPageController(
         mid: widget.mid,
+        loadArchive: !widget.desktop,
         currAid: widget.videoDetailController.aid.toString(),
       ),
-      tag: widget.videoDetailController.heroTag,
+      tag: widget.desktop
+          ? Utils.makeHeroTag(widget.mid)
+          : widget.videoDetailController.heroTag,
     );
     _bvid = widget.videoDetailController.bvid;
+    if (widget.desktop) return;
     if (_controller.loadingState.value
         case Success<List<SpaceArchiveItem>?> res) {
       final index = res.response?.indexWhere((e) => e.bvid == _bvid) ?? -1;
@@ -88,11 +97,101 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.desktop) return _desktopPanel();
     return Material(
       child: Obx(
         () => _buildUserPage(_controller.userState.value),
       ),
     );
+  }
+
+  Widget _desktopPanel() {
+    final panel = DesktopSidePanelScope.maybeOf(context)!;
+    final details = widget.ugcIntroController.videoDetail.value;
+    final owner = details.owner;
+    final staff = details.staff
+        ?.where((s) => '${s.mid}' == '${widget.mid}')
+        .firstOrNull;
+    final name = staff?.name ?? owner?.name;
+    return Material(
+      child: Column(
+        children: [
+          Obx(() {
+            final info = _controller.userState.value.dataOrNull;
+            if (info != null) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _buildUserInfo(info)),
+                  panel.leading(context),
+                ],
+              );
+            }
+            // A failed profile request must not hide the independent upload list.
+            return ListTile(
+              title: Text(
+                name ?? context.l10n.memberTabUploads,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(context.l10n.memberViewProfile),
+              onTap: _openProfile,
+              trailing: panel.leading(context),
+            );
+          }),
+          const Divider(height: 1),
+          Expanded(
+            child: DesktopUploaderArchive(
+              aid: _controller.currAid!,
+              bvid: _bvid,
+              load: (order, {aid, newer = false, inclusive = false}) =>
+                  MemberHttp.spaceArchive(
+                    type: .video,
+                    mid: widget.mid,
+                    aid: aid,
+                    order: order,
+                    sort: newer ? .asc : null,
+                    includeCursor: inclusive ? true : null,
+                  ),
+              buildRow: (item, current) => VideoCardHMemberVideo(
+                videoItem: item,
+                bvid: _bvid,
+                desktopPanel: true,
+                onTap: () {
+                  if (item.bvid == null) return;
+                  if (item.bvid == widget.videoDetailController.bvid) {
+                    panel.close();
+                    return;
+                  }
+                  final intro = widget.ugcIntroController;
+                  panel.close(() {
+                    if (!intro.isClosed) {
+                      intro.onChangeEpisode(
+                        BaseEpisodeItem(
+                          bvid: item.bvid,
+                          cid: item.cid,
+                          cover: item.cover,
+                        ),
+                      );
+                    }
+                  });
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openProfile() {
+    void open() => Get.toNamed('/member?mid=${widget.mid}');
+    final panel = DesktopSidePanelScope.maybeOf(context);
+    if (panel == null) {
+      open();
+    } else {
+      panel.close(open);
+    }
   }
 
   Future<void> _loadPrevAndKeepPos() async {
@@ -275,7 +374,9 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
       child: Row(
         spacing: 10,
         children: [
-          _buildAvatar(memberInfoModel.face!),
+          if (memberInfoModel.face != null &&
+              (!widget.desktop || MediaQuery.widthOf(context) >= 460))
+            _buildAvatar(memberInfoModel.face!),
           Expanded(child: _buildInfo(memberInfoModel)),
         ],
       ),
@@ -288,53 +389,62 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
     children: [
       Row(
         children: [
-          GestureDetector(
-            onTap: () => Utils.copyText(memberInfoModel.name ?? ''),
-            child: Text(
-              memberInfoModel.name ?? '',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color:
-                    (memberInfoModel.vip?.status ?? -1) > 0 &&
-                        memberInfoModel.vip?.type == 2
-                    ? colorScheme.vipColor
-                    : null,
+          Flexible(
+            child: GestureDetector(
+              onTap: () => Utils.copyText(memberInfoModel.name ?? ''),
+              child: Text(
+                memberInfoModel.name ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color:
+                      (memberInfoModel.vip?.status ?? -1) > 0 &&
+                          memberInfoModel.vip?.type == 2
+                      ? colorScheme.vipColor
+                      : null,
+                ),
               ),
             ),
           ),
           const SizedBox(width: 8),
-          BiliUtils.levelPicture(
-            memberInfoModel.level!,
-            isSeniorMember: memberInfoModel.isSeniorMember == 1,
-            height: 11,
-          ),
+          if (memberInfoModel.level case final level?)
+            BiliUtils.levelPicture(
+              level,
+              isSeniorMember: memberInfoModel.isSeniorMember == 1,
+              height: 11,
+            ),
         ],
       ),
       const SizedBox(height: 4),
       Obx(
-        () => Row(
-          children: UserInfoType.values
-              .map(
-                (e) => _buildChildInfo(
-                  type: e,
-                  userStat: _controller.userStat,
-                  memberInfoModel: memberInfoModel,
-                ),
-              )
-              .expand((child) sync* {
-                yield SizedBox(
-                  height: 10,
-                  width: 20,
-                  child: VerticalDivider(
-                    width: 1,
-                    color: colorScheme.outline,
+        () => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: UserInfoType.values
+                .map(
+                  (e) => _buildChildInfo(
+                    type: e,
+                    userStat: _controller.userStat,
+                    memberInfoModel: memberInfoModel,
                   ),
-                );
-                yield child;
-              })
-              .skip(1)
-              .toList(),
+                )
+                .expand((child) sync* {
+                  yield SizedBox(
+                    height: 10,
+                    width: 20,
+                    child: VerticalDivider(
+                      width: 1,
+                      color: colorScheme.outline,
+                    ),
+                  );
+                  yield child;
+                })
+                .skip(1)
+                .toList(),
+          ),
         ),
       ),
       const SizedBox(height: 8),
@@ -367,6 +477,15 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
                     mid: widget.mid,
                     isFollow: memberInfoModel.isFollowed ?? false,
                     afterMod: (attribute) {
+                      if (_controller.isClosed) return;
+                      final intro = widget.ugcIntroController;
+                      if (widget.desktop &&
+                          !intro.isClosed &&
+                          intro.videoDetail.value.owner?.mid == widget.mid) {
+                        intro.followStatus
+                          ..value.attribute = attribute
+                          ..refresh();
+                      }
                       _controller
                         ..userState.value.data.isFollowed = attribute != 0
                         ..userState.refresh();
@@ -392,11 +511,11 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
                 tapTargetSize: .shrinkWrap,
                 visualDensity: const VisualDensity(vertical: -2),
               ),
-              onPressed: () => Get.toNamed('/member?mid=${widget.mid}'),
+              onPressed: _openProfile,
               child: Text(
                 context.l10n.memberViewProfile,
                 maxLines: 1,
-                style: TextStyle(fontSize: 14),
+                style: const TextStyle(fontSize: 14),
               ),
             ),
           ),
@@ -411,6 +530,7 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
     required MemberInfoModel memberInfoModel,
   }) {
     dynamic num;
+    final panel = DesktopSidePanelScope.maybeOf(context);
     VoidCallback? onTap;
     switch (type) {
       case UserInfoType.fan:
@@ -421,12 +541,24 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
           mid: widget.mid,
           name: memberInfoModel.name,
         );
+        if (panel != null) {
+          onTap = () => panel.push<void>(
+            (_) => FansPage(mid: widget.mid),
+            name: '/video/uploader/fans',
+          );
+        }
       case UserInfoType.follow:
         num = userStat['following'] ?? '';
         onTap = () => FollowPage.toFollowPage(
           mid: widget.mid,
           name: memberInfoModel.name,
         );
+        if (panel != null) {
+          onTap = () => panel.push<void>(
+            (_) => FollowPage(mid: widget.mid),
+            name: '/video/uploader/follow',
+          );
+        }
       case UserInfoType.like:
         num = userStat['likes'] != null
             ? NumUtils.numFormat(userStat['likes'])

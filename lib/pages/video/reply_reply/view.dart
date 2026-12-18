@@ -251,22 +251,12 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
       replyTo: target == null
           ? null
           : '${context.l10n.commonReply} @${target.member.name}',
-      hint: control?.rootText.isNotEmpty == true ? control!.rootText : null,
       onCancelReply: target == null
           ? null
           : () => setState(() => _desktopReplyTarget = null),
-      onOpenEditor: () {
-        final item = target ?? root ?? state.dataOrNull?.firstOrNull;
-        if (item == null) return;
-        final index = state.dataOrNull?.indexOf(item) ?? -1;
-        if (index != -1 || item.root == item.id) {
-          controller.onReply(item, index: index);
-        }
-      },
-      onSend: (message) => postDesktopReply(
-        context,
+      destination: DesktopReplyDestination(
         controller: controller,
-        message: message,
+        target: target ?? root,
         root: widget.rpid,
         parent: target?.id.toInt() ?? widget.rpid,
         onPublished: (reply) {

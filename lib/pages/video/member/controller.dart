@@ -11,7 +11,13 @@ import 'package:get/get.dart';
 
 class HorizontalMemberPageController
     extends CommonListController<SpaceArchiveData, SpaceArchiveItem> {
-  HorizontalMemberPageController({this.mid, required this.currAid});
+  HorizontalMemberPageController({
+    this.mid,
+    required this.currAid,
+    this.loadArchive = true,
+  });
+
+  final bool loadArchive;
 
   dynamic mid;
 
@@ -23,7 +29,7 @@ class HorizontalMemberPageController
   void onInit() {
     super.onInit();
     getUserInfo();
-    queryData();
+    if (loadArchive) queryData();
   }
 
   Future<void> getUserInfo() async {

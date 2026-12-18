@@ -23,14 +23,48 @@ import 'package:pretty_qr_code/pretty_qr_code.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key}) : onSignedIn = null, loadQr = true;
+
+  const LoginPage.inGuide({
+    super.key,
+    required VoidCallback this.onSignedIn,
+    this.loadQr = true,
+  });
+
+  final VoidCallback? onSignedIn;
+  final bool loadQr;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final LoginPageController _loginPageCtr = Get.put(LoginPageController());
+  late final LoginPageController _loginPageCtr;
+  bool get _inGuide => widget.onSignedIn != null;
+  ModalRoute<dynamic>? _route;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_inGuide) {
+      _loginPageCtr = LoginPageController(
+        isLoginStepActive: () => mounted && (_route?.isCurrent ?? false),
+        onSignedIn: widget.onSignedIn,
+        loadQr: widget.loadQr,
+      )..onStart();
+      // The guide already presents the password and QR fields side by side.
+      _loginPageCtr.tabController.index = 1;
+    } else {
+      _loginPageCtr = Get.put(LoginPageController());
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_inGuide) _loginPageCtr.onDelete();
+    super.dispose();
+  }
+
   // 二维码生成时间
   bool showPassword = false;
   GlobalKey globalKey = GlobalKey();
@@ -41,6 +75,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _route = ModalRoute.of(context);
     _loginPageCtr.didChangeDependencies(context);
     theme = Theme.of(context);
     isPortrait = MediaQuery.isPortraitOf(context);
@@ -65,16 +100,18 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ),
         const SizedBox(height: 5),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
           children: [
             TextButton.icon(
-              onPressed: _loginPageCtr.refreshQRCode,
+              onPressed: widget.loadQr ? _loginPageCtr.refreshQRCode : null,
               icon: const Icon(Icons.refresh),
               label: Text(context.l10n.loginRefreshQr),
             ),
             TextButton.icon(
               onPressed: () async {
+                final code = _loginPageCtr.codeInfo.value.dataOrNull;
+                if (code == null) return;
                 SmartDialog.showLoading(
                   msg: context.l10n.loginGeneratingScreenshot,
                 );
@@ -87,7 +124,7 @@ class _LoginPageState extends State<LoginPage> {
                 image.dispose();
                 SmartDialog.dismiss();
                 final picName =
-                    "${Constants.appName}_loginQRCode_${_loginPageCtr.codeInfo.value.data.authCode.hashCode.toUnsigned(32).toRadixString(16)}";
+                    "${Constants.appName}_loginQRCode_${code.authCode.hashCode.toUnsigned(32).toRadixString(16)}";
                 ImageUtils.saveByteImg(bytes: pngBytes, fileName: picName);
               },
               icon: const Icon(Icons.save),
@@ -95,10 +132,14 @@ class _LoginPageState extends State<LoginPage> {
             ),
             if (kDebugMode || PlatformUtils.isMobile)
               TextButton.icon(
-                onPressed: () => PageUtils.launchURL(
-                  'bilibili://browser?url=${Uri.encodeComponent(_loginPageCtr.codeInfo.value.data.url)}',
-                  mode: LaunchMode.externalNonBrowserApplication,
-                ),
+                onPressed: () {
+                  final code = _loginPageCtr.codeInfo.value.dataOrNull;
+                  if (code == null) return;
+                  PageUtils.launchURL(
+                    'bilibili://browser?url=${Uri.encodeComponent(code.url)}',
+                    mode: LaunchMode.externalNonBrowserApplication,
+                  );
+                },
                 icon: const Icon(Icons.open_in_browser_outlined),
                 label: Text(context.l10n.loginOpenInAnotherApp),
               ),
@@ -108,6 +149,7 @@ class _LoginPageState extends State<LoginPage> {
           key: globalKey,
           child: Obx(
             () => switch (_loginPageCtr.codeInfo.value) {
+              Loading() when !widget.loadQr => const Icon(Icons.qr_code_2),
               Loading() => const SizedBox(
                 height: 200,
                 width: 200,
@@ -142,29 +184,30 @@ class _LoginPageState extends State<LoginPage> {
             style: TextStyle(color: theme.colorScheme.secondaryFixedDim),
           ),
         ),
-        Obx(
-          () {
-            final url = _loginPageCtr.codeInfo.value.dataOrNull?.url ?? '';
-            return GestureDetector(
-              onTap: () => Utils.copyText(
-                url,
-                toastText: context.l10n.loginQrCopiedHint,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 20,
-                ),
-                child: Text(
+        if (!_inGuide)
+          Obx(
+            () {
+              final url = _loginPageCtr.codeInfo.value.dataOrNull?.url ?? '';
+              return GestureDetector(
+                onTap: () => Utils.copyText(
                   url,
-                  style: theme.textTheme.labelSmall!.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                  toastText: context.l10n.loginQrCopiedHint,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 20,
+                  ),
+                  child: Text(
+                    url,
+                    style: theme.textTheme.labelSmall!.copyWith(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
-        ),
+              );
+            },
+          ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Text(
@@ -276,15 +319,20 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
         ),
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const SizedBox(width: 10),
-            Checkbox(
-              value: showPassword,
-              onChanged: (value) => setState(() => showPassword = value!),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Checkbox(
+                  value: showPassword,
+                  onChanged: (value) => setState(() => showPassword = value!),
+                ),
+                Flexible(child: Text(context.l10n.loginShowPassword)),
+              ],
             ),
-            Text(context.l10n.loginShowPassword),
-            const Spacer(),
             TextButton(
               onPressed: () {
                 //https://passport.bilibili.com/h5-app/passport/login/findPassword
@@ -347,7 +395,6 @@ class _LoginPageState extends State<LoginPage> {
               },
               child: Text(context.l10n.loginForgotPasswordQuestion),
             ),
-            const SizedBox(width: 20),
           ],
         ),
         OutlinedButton.icon(
@@ -369,6 +416,27 @@ class _LoginPageState extends State<LoginPage> {
       ],
     );
   }
+
+  bool get _compactSms =>
+      _inGuide &&
+      (MediaQuery.sizeOf(context).width < 500 ||
+          MediaQuery.textScalerOf(context).scale(14) > 18);
+
+  Widget _smsButton() => Obx(
+    () => TextButton.icon(
+      onPressed: _loginPageCtr.smsSendCooldown > 0
+          ? null
+          : _loginPageCtr.sendSmsCode,
+      icon: const Icon(Icons.send),
+      label: Text(
+        _loginPageCtr.smsSendCooldown > 0
+            ? context.l10n.loginWaitSeconds(
+                _loginPageCtr.smsSendCooldown,
+              )
+            : context.l10n.loginGetVerificationCode,
+      ),
+    ),
+  );
 
   Widget loginBySmS() {
     return Column(
@@ -414,8 +482,7 @@ class _LoginPageState extends State<LoginPage> {
                           value: item,
                           child: Row(
                             children: [
-                              Text(countryName(item)),
-                              const Spacer(),
+                              Expanded(child: Text(countryName(item))),
                               Text("+${item.countryId}"),
                             ],
                           ),
@@ -489,25 +556,12 @@ class _LoginPageState extends State<LoginPage> {
                     ],
                   ),
                 ),
-                Obx(
-                  () => TextButton.icon(
-                    onPressed: _loginPageCtr.smsSendCooldown > 0
-                        ? null
-                        : _loginPageCtr.sendSmsCode,
-                    icon: const Icon(Icons.send),
-                    label: Text(
-                      _loginPageCtr.smsSendCooldown > 0
-                          ? context.l10n.loginWaitSeconds(
-                              _loginPageCtr.smsSendCooldown,
-                            )
-                          : context.l10n.loginGetVerificationCode,
-                    ),
-                  ),
-                ),
+                if (!_compactSms) _smsButton(),
               ],
             ),
           ),
         ),
+        if (_compactSms) _smsButton(),
         const SizedBox(height: 20),
         OutlinedButton.icon(
           onPressed: _loginPageCtr.loginBySmsCode,
@@ -529,8 +583,49 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  Widget _guideContent() {
+    final l10n = context.l10n;
+    final tabs = _loginPageCtr.tabController;
+    return Obx(
+      () => AbsorbPointer(
+        absorbing: _loginPageCtr.submitting.value,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TabBar(
+              key: const ValueKey('guide-login-tabs'),
+              controller: tabs,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              onTap: (_) => FocusScope.of(context).unfocus(),
+              tabs: [
+                Tab(text: l10n.loginPasswordTab),
+                Tab(text: l10n.loginSmsTab),
+                Tab(text: l10n.loginQrTab),
+                const Tab(text: 'Cookie'),
+              ],
+            ),
+            ListenableBuilder(
+              listenable: tabs,
+              builder: (context, _) => KeyedSubtree(
+                key: ValueKey(tabs.index),
+                child: switch (tabs.index) {
+                  0 => loginByPassword(),
+                  1 => loginBySmS(),
+                  2 => loginByQRCode(),
+                  _ => loginByCookie(),
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_inGuide) return _guideContent();
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(

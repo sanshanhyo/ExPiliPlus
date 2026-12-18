@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/common/reply/desktop_reply_owner.dart';
+import 'package:fixnum/fixnum.dart' show Int64;
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show MainListReply, ReplyInfo;
 import 'package:ex_piliplus/grpc/reply.dart';
@@ -23,7 +25,8 @@ class VideoReplyController extends ReplyController<MainListReply>
         MainReplyLocateMixin,
         BaseReplyFoldMixin<MainListReply>,
         ReplyFoldMixin,
-        CommentPlusOneReplyMixin<MainListReply> {
+        CommentPlusOneReplyMixin<MainListReply>,
+        DesktopReplyOwner {
   VideoReplyController({
     required this.heroTag,
   });
@@ -42,7 +45,26 @@ class VideoReplyController extends ReplyController<MainListReply>
   late final videoCtr = Get.find<VideoDetailController>(tag: heroTag);
   void Function(ReplyInfo replyItem, int? id)? openDesktopThread;
   int? _desktopQueryOid;
+  bool _pendingDesktopRefresh = false;
 
+  @override
+  Set<Int64>? get receivedFoldRootIds =>
+      openDesktopThread == null ? null : desktopFilters.received;
+
+  /// A filter change must also take effect if pagination was already in flight.
+  @override
+  Future<void> refreshDesktopComments() async {
+    if (isClosed) return;
+    if (isLoading) {
+      _pendingDesktopRefresh = true;
+      return;
+    }
+    _pendingDesktopRefresh = false;
+    if (scrollController.hasClients) scrollController.jumpTo(0);
+    await onReload();
+  }
+
+  @override
   MentionItem? get mentionItem {
     if (videoCtr.isUgc) {
       try {
@@ -89,24 +111,6 @@ class VideoReplyController extends ReplyController<MainListReply>
     );
   }
 
-  void addDesktopComment(ReplyInfo? reply) {
-    if (reply == null) {
-      onReload();
-      return;
-    }
-    final data = loadingState.value.dataOrNull;
-    if (data == null) {
-      loadingState.value = Success([reply]);
-    } else if (data.every((item) => item.id != reply.id)) {
-      data.insert(hasUpTop && data.isNotEmpty ? 1 : 0, reply);
-      loadingState.refresh();
-    } else {
-      return;
-    }
-    if (count.value >= 0) count.value++;
-    if (enableCommAntifraud) onCheckReply(reply, isManual: false);
-  }
-
   /// A part change can arrive while a previous comment page is still loading.
   /// Retry from the first page if the response belongs to another video.
   @override
@@ -117,6 +121,9 @@ class VideoReplyController extends ReplyController<MainListReply>
     do {
       final currentOid = oid;
       if (_desktopQueryOid != null && _desktopQueryOid != currentOid) {
+        desktopFilters.onlyUploader.value = false;
+        upMid = null;
+        _pendingDesktopRefresh = false;
         isRefresh = true;
         nextOffset = null;
         subjectControl = null;
@@ -133,9 +140,11 @@ class VideoReplyController extends ReplyController<MainListReply>
         if (scrollController.hasClients) scrollController.jumpTo(0);
         loadingState.value = LoadingState.loading();
       }
+      if (isRefresh) desktopFilters.received.clear();
       _desktopQueryOid = currentOid;
       await super.queryData(isRefresh);
     } while (!isClosed && oid != _desktopQueryOid);
+    if (_pendingDesktopRefresh && !isClosed) await refreshDesktopComments();
   }
 
   @override
@@ -153,7 +162,9 @@ class VideoReplyController extends ReplyController<MainListReply>
     if (isLoading || foldCard == null) return;
     final requestedOid = oid;
     await super.loadFoldList(toast: toast);
-    if (!isClosed && oid != requestedOid) await onReload();
+    if (!isClosed && (oid != requestedOid || _pendingDesktopRefresh)) {
+      await refreshDesktopComments();
+    }
   }
 
   bool get _staleDesktopResponse =>
@@ -168,12 +179,20 @@ class VideoReplyController extends ReplyController<MainListReply>
       _staleDesktopResponse || super.handleError(errMsg);
 
   @override
-  Future<LoadingState<MainListReply>> customGetData() => ReplyGrpc.mainList(
-    oid: oid,
-    rpid: rootRpId,
-    type: replyType,
-    mode: mode,
-    offset: nextOffset,
-    scanAi: scanAiComments,
-  );
+  Future<LoadingState<MainListReply>> customGetData() async {
+    final roots = openDesktopThread == null ? null : <Int64>{};
+    final result = await ReplyGrpc.mainList(
+      receivedRootIds: roots,
+      oid: oid,
+      rpid: rootRpId,
+      type: replyType,
+      mode: mode,
+      offset: nextOffset,
+      scanAi: scanAiComments,
+    );
+    if (roots != null && result is Success && !_staleDesktopResponse) {
+      desktopFilters.received.addAll(roots);
+    }
+    return result;
+  }
 }

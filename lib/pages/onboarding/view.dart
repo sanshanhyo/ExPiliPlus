@@ -1,48 +1,100 @@
-import 'dart:convert' show jsonDecode;
+import 'dart:async' show unawaited;
+import 'dart:convert' show jsonDecode, utf8;
+import 'dart:typed_data' show Uint8List;
 
 import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/dialog/export_import.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/app_font_family.dart';
-import 'package:ex_piliplus/models/common/theme/theme_type.dart';
+import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/pages/login/controller.dart';
+import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
 import 'package:ex_piliplus/pages/mine/controller.dart';
-import 'package:ex_piliplus/pages/setting/widgets/app_font_family_dialog.dart';
+import 'package:ex_piliplus/pages/onboarding/account_step.dart';
+import 'package:ex_piliplus/pages/onboarding/entry.dart';
+import 'package:ex_piliplus/pages/onboarding/guide_popup.dart';
+import 'package:ex_piliplus/pages/onboarding/guide_shell.dart';
+import 'package:ex_piliplus/pages/onboarding/preferences.dart';
+import 'package:ex_piliplus/pages/rcmd/controller.dart';
 import 'package:ex_piliplus/pages/webdav/webdav.dart';
-import 'package:ex_piliplus/services/app_font_manager.dart';
+import 'package:ex_piliplus/services/app_locale_controller.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/config_archive.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
+import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/login_utils.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/settings_backup.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/theme_utils.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart' show KeyDownEvent, KeyEvent;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+
+/// Keep the real main screen mounted under both first-run and replay guides.
+class OnboardingRoute extends PopupRoute<dynamic> {
+  OnboardingRoute({required super.settings, this.firstRun = false});
+
+  final bool firstRun;
+
+  @override
+  bool get barrierDismissible => false;
+
+  @override
+  Color get barrierColor => Colors.black.withValues(alpha: .26);
+
+  @override
+  String? get barrierLabel => null;
+
+  @override
+  Duration get transitionDuration => firstRun ? Duration.zero : _duration;
+
+  Duration get _duration => navigator == null
+      ? DesktopMotion.enter
+      : DesktopMotion.durationOf(navigator!.context);
+
+  @override
+  Duration get reverseTransitionDuration => _duration;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => DesktopMotion.transition(
+    context,
+    animation,
+    const OnboardingPage(overlay: true),
+    scale: .96,
+  );
+}
 
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({
     super.key,
     this.onFinished,
-    this.archiveImporter = importAllDataFromArchive,
+    this.overlay = false,
+    this.loadQr = true,
+    this.pickBackup,
+    this.archiveImporter,
   });
 
   final VoidCallback? onFinished;
-  final Future<ImportResult?> Function(BuildContext context) archiveImporter;
+  final bool overlay;
+  final bool loadQr;
+  final Future<Uint8List?> Function()? pickBackup;
+  final Future<ImportResult?> Function(BuildContext, Uint8List)?
+  archiveImporter;
 
   @override
   State<OnboardingPage> createState() => _OnboardingPageState();
 }
 
 class _OnboardingPageState extends State<OnboardingPage> {
-  static const _onboardingVersion = 1;
   static const _webDavAppNames = [
     Constants.appName,
     'ExPiliPlus',
@@ -53,21 +105,19 @@ class _OnboardingPageState extends State<OnboardingPage> {
   int _step = 0;
   bool _busy = false;
   bool _finishing = false;
-  String? _settingsStatus;
+  final _accountStep = GlobalKey<OnboardingAccountStepState>();
   String? _accountStatus;
 
-  late ThemeType _themeType;
-  late AppFontFamily _appFontFamily;
-  late double _fontWeightValue;
-  late double _textScale;
-  late bool _optTabletNav;
+  String? get _currentAccount => Accounts.main.isLogin
+      ? context.l10n.onboardingSignedInMid(Accounts.main.mid)
+      : _accountStatus;
 
   List<String> get _steps {
     final l10n = context.l10n;
     return [
       l10n.onboardingStepWelcome,
-      l10n.onboardingStepImport,
       l10n.onboardingStepAppearance,
+      l10n.onboardingStepPreferences,
       l10n.onboardingStepAccount,
       l10n.onboardingStepFinish,
     ];
@@ -76,406 +126,248 @@ class _OnboardingPageState extends State<OnboardingPage> {
   @override
   void initState() {
     super.initState();
-    _syncAppearanceFromPref();
+    if (PlatformUtils.isDesktop) {
+      FocusManager.instance.addEarlyKeyEventHandler(_onAdvanceKey);
+    }
   }
 
-  void _syncAppearanceFromPref() {
-    _themeType = Pref.themeType;
-    _appFontFamily = Pref.appFontFamily;
-    _fontWeightValue = (Pref.appFontWeight + 1)
-        .clamp(0, FontWeight.values.length)
-        .toDouble();
-    _textScale = Pref.defaultTextScale.clamp(0.8, 1.4).toDouble();
-    _optTabletNav = Pref.optTabletNav;
+  @override
+  void dispose() {
+    if (PlatformUtils.isDesktop) {
+      FocusManager.instance.removeEarlyKeyEventHandler(_onAdvanceKey);
+    }
+    super.dispose();
+  }
+
+  KeyEventResult _onAdvanceKey(KeyEvent event) {
+    // Keep Enter inside the current editor, login form or secondary menu.
+    // The player's configurable Enter binding must not change setup behavior.
+    if (!DesktopShortcut.enter.matches(event, useDefault: true, repeat: true) ||
+        !mounted ||
+        DesktopShortcutBindings.isRecording ||
+        isEditingDesktopText ||
+        isComposingDesktopText ||
+        !isDesktopShortcutRouteCurrent(context)) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent) _handlePrimary();
+    // Consume repeats so holding Return never activates the next button.
+    return KeyEventResult.handled;
   }
 
   @override
   Widget build(BuildContext context) {
-    final padding = MediaQuery.viewPaddingOf(context);
     return PopScope(
-      canPop: _step == 0 || _finishing,
+      canPop: _finishing || (!_busy && _step == 0 && !widget.overlay),
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _step > 0 && !_busy) _previous();
+        if (didPop || _busy || _finishing) return;
+        if (_step > 0) {
+          _previous();
+        } else if (widget.overlay) {
+          unawaited(_finish());
+        }
       },
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(context),
-              Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 220),
-                      child: SingleChildScrollView(
-                        key: ValueKey(_step),
-                        padding: EdgeInsets.fromLTRB(
-                          20 + padding.left,
-                          14,
-                          20 + padding.right,
-                          20,
-                        ),
-                        child: _buildStep(context),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              _buildFooter(context, padding),
-            ],
-          ),
-        ),
+      child: GuideShell(
+        steps: _steps,
+        overlay: widget.overlay,
+        importActions: _step == 0 ? _importActions(context) : null,
+        step: _step,
+        content: _buildStep(context),
+        primaryLabel: _primaryLabel(context.l10n),
+        onContinue: _handlePrimary,
+        onBack: _previous,
+        onSkip: _finish,
+        busy: _busy || _finishing,
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildStep(BuildContext context) {
+    final l10n = context.l10n;
+    return switch (_step) {
+      0 => _buildWelcomeStep(context),
+      1 => _StepSection(
+        title: l10n.onboardingAppearanceTitle,
+        children: const [OnboardingAppearance()],
+      ),
+      2 => _StepSection(
+        title: l10n.onboardingPreferencesTitle,
+        subtitle: l10n.onboardingPreferencesDescription,
+        children: const [OnboardingFeatures()],
+      ),
+      3 => _StepSection(
+        title: l10n.onboardingAccountTitle,
+        subtitle: Accounts.main.isLogin ? l10n.onboardingAccountActive : null,
+        children: [
+          OnboardingAccountStep(
+            key: _accountStep,
+            busy: _busy || _finishing,
+            isActive: () => mounted && _step == 3 && !_finishing,
+            accountStatus: _currentAccount,
+            onImport: _importAccountFromLocal,
+            onSignedIn: _signedIn,
+            loadQr: widget.loadQr,
+          ),
+        ],
+      ),
+      _ => const GuideEmblem(complete: true),
+    };
+  }
+
+  Widget _buildWelcomeStep(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
+    final colors = theme.colorScheme;
+    final selected = Pref.appLanguage;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const GuideEmblem(),
+        const SizedBox(height: 10),
+        Text(
+          l10n.onboardingWelcomeTitle,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            letterSpacing: -.6,
+          ),
+        ),
+        const SizedBox(height: 10),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 418),
+          child: Text(
+            l10n.onboardingWelcomeSubtitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: colors.onSurfaceVariant,
+              height: 1.5,
+            ),
+          ),
+        ),
+        const SizedBox(height: 28),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 408),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Text(
-                    _steps[_step],
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: colorScheme.primary,
-                    ),
+                  Icon(
+                    Icons.language_rounded,
+                    color: colors.onSurfaceVariant,
+                    size: 18,
                   ),
-                  const Spacer(),
-                  Text(
-                    '${_step + 1}/${_steps.length}',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colorScheme.outline,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.settingsAppLanguage,
+                      style: theme.textTheme.titleSmall,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(99)),
-                child: LinearProgressIndicator(
-                  minHeight: 6,
-                  value: (_step + 1) / _steps.length,
-                ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final pair =
+                      constraints.maxWidth >= 300 &&
+                      MediaQuery.textScalerOf(context).scale(14) <= 18;
+                  return Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final language in AppLanguage.values)
+                        SizedBox(
+                          width: pair
+                              ? (constraints.maxWidth - 8) / 2
+                              : constraints.maxWidth,
+                          child: _LanguageOption(
+                            language: language,
+                            selected: language == selected,
+                            onTap: () async {
+                              if (language == selected) return;
+                              await AppLocaleController.setLanguage(language);
+                              if (mounted) setState(() {});
+                            },
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildStep(BuildContext context) => switch (_step) {
-    0 => _buildWelcomeStep(context),
-    1 => _buildImportStep(context),
-    2 => _buildAppearanceStep(context),
-    3 => _buildAccountStep(context),
-    _ => _buildFinishStep(context),
-  };
-
-  Widget _buildWelcomeStep(BuildContext context) {
-    final l10n = context.l10n;
-    return _StepSection(
-      icon: Icons.auto_awesome_outlined,
-      title: l10n.onboardingWelcomeTitle,
-      subtitle: l10n.onboardingWelcomeSubtitle,
-      children: [
-        _InfoLine(
-          icon: Icons.folder_copy_outlined,
-          text: l10n.onboardingWelcomeMigrateSettings,
-        ),
-        _InfoLine(
-          icon: Icons.palette_outlined,
-          text: l10n.onboardingWelcomeAppearance,
-        ),
-        _InfoLine(
-          icon: Icons.account_circle_outlined,
-          text: l10n.onboardingWelcomeAccount,
-        ),
       ],
     );
   }
 
-  Widget _buildImportStep(BuildContext context) {
+  Widget _importActions(BuildContext context) {
     final l10n = context.l10n;
-    return _StepSection(
-      icon: Icons.import_export_outlined,
-      title: l10n.onboardingImportTitle,
-      subtitle: l10n.onboardingImportSubtitle,
-      children: [
-        if (_settingsStatus != null) _StatusLine(text: _settingsStatus!),
-        _ActionTile(
-          icon: Icons.folder_zip_outlined,
-          title: l10n.onboardingImportArchive,
-          subtitle: l10n.onboardingImportArchiveDescription,
-          onTap: _busy ? null : _importFromArchive,
-        ),
-        Row(
-          children: [
-            Expanded(
-              child: _ActionTile(
-                icon: Icons.description_outlined,
-                title: l10n.onboardingImportLocal,
-                subtitle: l10n.onboardingImportLocalDescription,
-                onTap: _busy ? null : _importSettingsFromLocal,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Tooltip(
-              message: l10n.onboardingImportHelp,
-              child: IconButton.filledTonal(
-                onPressed: _busy ? null : _showImportHelpDialog,
-                icon: const Icon(Icons.help_outline),
-              ),
-            ),
-          ],
-        ),
-        _ActionTile(
-          icon: Icons.cloud_download_outlined,
-          title: l10n.onboardingImportWebDav,
-          subtitle: l10n.onboardingImportWebDavDescription,
-          onTap: _busy ? null : _importSettingsFromWebDav,
-        ),
-        _ActionTile(
-          icon: Icons.arrow_forward_outlined,
-          title: l10n.onboardingStartFresh,
-          subtitle: l10n.onboardingStartFreshDescription,
-          onTap: _busy ? null : _skipSettingsImport,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAppearanceStep(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final l10n = context.l10n;
-    return _StepSection(
-      icon: Icons.palette_outlined,
-      title: l10n.onboardingAppearanceTitle,
-      subtitle: _settingsStatus == null
-          ? l10n.onboardingAppearanceDescription
-          : l10n.onboardingAppearanceImportedDescription,
+    final disabled = _busy || _finishing;
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      alignment: WrapAlignment.end,
       children: [
-        SegmentedButton<ThemeType>(
-          showSelectedIcon: false,
-          segments: ThemeType.values
-              .map(
-                (item) => ButtonSegment<ThemeType>(
-                  value: item,
-                  icon: item.icon,
-                  label: Text(item.localizedLabel(l10n)),
-                ),
-              )
-              .toList(growable: false),
-          selected: {_themeType},
-          onSelectionChanged: (values) => _setThemeType(values.single),
+        IconButton(
+          key: const ValueKey('guide-transfer-help'),
+          tooltip: l10n.onboardingImportHelp,
+          onPressed: disabled ? null : _showImportHelpDialog,
+          icon: const Icon(Icons.help_outline_rounded, size: 17),
+          color: theme.colorScheme.onSurfaceVariant,
         ),
-        _ActionTile(
-          icon: Icons.font_download_outlined,
-          title: l10n.settingsAppFont,
-          subtitle: _appFontFamily.isSystem
-              ? l10n.settingsSystemDefaultFont
-              : _appFontFamily.label,
-          onTap: _busy ? null : _selectAppFontFamily,
-        ),
-        _SliderPanel(
-          title: l10n.onboardingFontSize,
-          valueLabel: _textScale == 1.0
-              ? l10n.commonDefault
-              : _textScale.toStringAsFixed(1),
-          value: _textScale,
-          min: 0.8,
-          max: 1.4,
-          divisions: 6,
-          onChanged: _setTextScale,
-        ),
-        _SliderPanel(
-          title: l10n.settingsAppFontWeight,
-          valueLabel: _fontWeightLabel(l10n),
-          value: _fontWeightValue,
-          min: 0,
-          max: FontWeight.values.length.toDouble(),
-          divisions: FontWeight.values.length,
-          onChanged: _setFontWeight,
-        ),
-        Material(
-          color: colorScheme.surfaceContainer,
-          borderRadius: Style.mdRadius,
-          clipBehavior: Clip.hardEdge,
-          child: SwitchListTile(
-            title: Text(
-              l10n.onboardingLargeScreenOptimization,
-              style: theme.textTheme.titleMedium,
+        Tooltip(
+          message: l10n.onboardingImportFileHint,
+          child: TextButton(
+            key: const ValueKey('guide-transfer'),
+            onPressed: disabled ? null : _importBackup,
+            style: TextButton.styleFrom(
+              textStyle: theme.textTheme.labelLarge,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
             ),
-            subtitle: Text(
-              l10n.onboardingLargeScreenOptimizationDescription,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.outline,
-              ),
-            ),
-            secondary: const Icon(Icons.splitscreen_outlined),
-            value: _optTabletNav,
-            onChanged: _setOptTabletNav,
+            child: Text(l10n.onboardingImportBackup),
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildAccountStep(BuildContext context) {
-    final l10n = context.l10n;
-    return _StepSection(
-      icon: Icons.account_circle_outlined,
-      title: l10n.onboardingAccountTitle,
-      subtitle: l10n.onboardingAccountDescription,
-      children: [
-        if (_accountStatus != null) _StatusLine(text: _accountStatus!),
-        _ActionTile(
-          icon: Icons.login_outlined,
-          title: l10n.onboardingSignIn,
-          subtitle: l10n.onboardingSignInDescription,
-          onTap: _busy ? null : _loginNow,
-        ),
-        _ActionTile(
-          icon: Icons.key_outlined,
-          title: l10n.onboardingImportAccount,
-          subtitle: l10n.onboardingImportAccountDescription,
-          onTap: _busy ? null : _importAccountFromLocal,
-        ),
-        _ActionTile(
-          icon: Icons.arrow_forward_outlined,
-          title: l10n.onboardingSkipSignIn,
-          subtitle: l10n.onboardingSkipSignInDescription,
-          onTap: _busy ? null : _skipAccount,
+        IconButton(
+          key: const ValueKey('guide-webdav'),
+          tooltip: l10n.onboardingImportWebDav,
+          onPressed: disabled ? null : _importSettingsFromWebDav,
+          icon: const Icon(Icons.cloud_download_outlined, size: 18),
+          color: theme.colorScheme.primary,
         ),
       ],
-    );
-  }
-
-  Widget _buildFinishStep(BuildContext context) {
-    final l10n = context.l10n;
-    return _StepSection(
-      icon: Icons.check_circle_outline,
-      title: l10n.onboardingReadyTitle,
-      subtitle: l10n.onboardingReadyDescription,
-      children: [
-        _InfoLine(
-          icon: Icons.settings_outlined,
-          text: _settingsStatus ?? l10n.onboardingUsingDefaultSettings,
-        ),
-        _InfoLine(
-          icon: Icons.account_circle_outlined,
-          text: _accountStatus ?? l10n.onboardingNotSignedIn,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFooter(BuildContext context, EdgeInsets padding) {
-    final colorScheme = ColorScheme.of(context);
-    final l10n = context.l10n;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        border: Border(top: BorderSide(color: colorScheme.outlineVariant)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          20 + padding.left,
-          12,
-          20 + padding.right,
-          12 + padding.bottom,
-        ),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final compact = constraints.maxWidth < 340;
-                final onPrevious = _busy ? null : _previous;
-                final onPrimary = _busy ? null : _handlePrimary;
-                final previousButton = compact
-                    ? TextButton(
-                        onPressed: onPrevious,
-                        child: Text(l10n.commonPrevious),
-                      )
-                    : TextButton.icon(
-                        onPressed: onPrevious,
-                        icon: const Icon(Icons.arrow_back),
-                        label: Text(l10n.commonPrevious),
-                      );
-                final primaryIcon = _busy
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Icon(
-                        _step == _steps.length - 1
-                            ? Icons.rocket_launch_outlined
-                            : Icons.arrow_forward,
-                      );
-                final primaryButton = compact && !_busy
-                    ? FilledButton(
-                        onPressed: onPrimary,
-                        child: Text(_primaryLabel(l10n)),
-                      )
-                    : FilledButton.icon(
-                        onPressed: onPrimary,
-                        icon: primaryIcon,
-                        label: Text(_primaryLabel(l10n)),
-                      );
-                return Row(
-                  children: [
-                    if (_step > 0) previousButton else const Spacer(),
-                    const Spacer(),
-                    primaryButton,
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
-      ),
     );
   }
 
   String _primaryLabel(AppLocalizations l10n) => switch (_step) {
     0 => l10n.onboardingGetStarted,
-    1 => _settingsStatus == null ? l10n.onboardingStartFresh : l10n.commonNext,
+    3 when Accounts.main.isLogin => l10n.onboardingKeepAccount,
     3 => _accountStatus == null ? l10n.onboardingSkipSignIn : l10n.commonNext,
-    4 => l10n.onboardingStartUsing,
+    4 => l10n.commonDone,
     _ => l10n.commonNext,
   };
 
-  String _fontWeightLabel(AppLocalizations l10n) {
-    final index = _fontWeightValue.round() - 1;
-    if (index < 0) return l10n.commonDefault;
-    return FontWeight.values[index].value.toString();
+  void _handlePrimary() {
+    if (_busy || _finishing || _accountStep.currentState?.busy == true) return;
+    if (_step == _steps.length - 1) {
+      _finish();
+    } else {
+      _next();
+    }
   }
 
-  Future<void> _handlePrimary() async {
-    switch (_step) {
-      case 1:
-        _skipSettingsImport();
-        break;
-      case 3:
-        _skipAccount();
-        break;
-      case 4:
-        await _finish();
-        break;
-      default:
-        _next();
+  // Recommendation requests can already have started anonymously underneath
+  // the guide. A login or import must invalidate those pages and their history.
+  void _refreshBackground() {
+    if (PlatformUtils.isDesktop && Get.isRegistered<RcmdController>()) {
+      unawaited(Get.find<RcmdController>().reloadAfterSetup());
     }
+  }
+
+  void _signedIn() {
+    _refreshBackground();
+    _next();
   }
 
   void _next() {
@@ -484,54 +376,64 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 
   void _previous() {
-    if (_step <= 0) return;
+    if (_step <= 0 || _finishing) return;
     setState(() => _step--);
   }
 
-  void _skipSettingsImport() {
-    _settingsStatus ??= context.l10n.onboardingUsingDefaultSettings;
-    _next();
-  }
-
-  void _skipAccount() {
-    _accountStatus ??= context.l10n.onboardingNotSignedIn;
-    _next();
-  }
-
-  Future<void> _importSettingsFromLocal() async {
-    final l10n = context.l10n;
-    final data = await _pickJsonText();
-    if (data == null) return;
-    await _prepareSettingsImport(
-      data,
-      source: l10n.onboardingSourceLocalFile,
+  Future<Uint8List?> _pickBackup() async {
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const ['zip', 'json', 'txt'],
     );
+    return file?.readAsBytes();
   }
 
-  Future<void> _showImportHelpDialog() => showDialog<void>(
-    context: context,
-    builder: (context) => const _ImportHelpDialog(),
+  Future<void> _importBackup() => _runBusy(() async {
+    final l10n = context.l10n;
+    try {
+      final bytes = await (widget.pickBackup ?? _pickBackup)();
+      if (!mounted || bytes == null) return;
+      // Inspect the signature instead of trusting the extension. The importer
+      // verifies archive contents and still requires explicit confirmation.
+      if (bytes.length >= 4 &&
+          bytes[0] == 0x50 &&
+          bytes[1] == 0x4b &&
+          ((bytes[2] == 3 && bytes[3] == 4) ||
+              (bytes[2] == 5 && bytes[3] == 6) ||
+              (bytes[2] == 7 && bytes[3] == 8))) {
+        await _importFromArchive(bytes);
+      } else {
+        await _prepareSettingsImport(
+          utf8.decode(bytes),
+          source: l10n.onboardingSourceLocalFile,
+        );
+      }
+    } catch (error) {
+      if (mounted) SmartDialog.showToast(l10n.importFailed(error.toString()));
+    }
+  });
+
+  Future<void> _showImportHelpDialog() => showGuidePopup<void>(
+    context,
+    title: context.l10n.onboardingExportTitle,
+    builder: (_) => const _ImportHelpDialog(),
   );
 
-  Future<void> _importSettingsFromWebDav() async {
+  Future<void> _importSettingsFromWebDav() => _runBusy(() async {
     final l10n = context.l10n;
-    if (!await _ensureWebDavConfig()) return;
-    setState(() => _busy = true);
-    String? data;
+    if (!await _ensureWebDavConfig() || !mounted) return;
     try {
-      data = await WebDav().readSettingsBackup(appNames: _webDavAppNames);
+      final data = await WebDav().readSettingsBackup(appNames: _webDavAppNames);
+      if (mounted) {
+        await _prepareSettingsImport(
+          data,
+          source: l10n.onboardingSourceWebDavBackup,
+        );
+      }
     } catch (e) {
-      SmartDialog.showToast(l10n.onboardingWebDavReadFailed('$e'));
-    } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) SmartDialog.showToast(l10n.onboardingWebDavReadFailed('$e'));
     }
-    if (data != null) {
-      await _prepareSettingsImport(
-        data,
-        source: l10n.onboardingSourceWebDavBackup,
-      );
-    }
-  }
+  });
 
   Future<void> _prepareSettingsImport(
     String data, {
@@ -544,24 +446,28 @@ class _OnboardingPageState extends State<OnboardingPage> {
         context.l10n,
       );
     } catch (e) {
-      SmartDialog.showToast(context.l10n.onboardingSettingsParseFailed('$e'));
+      await showGuidePopup<void>(
+        context,
+        title: context.l10n.onboardingImportBackup,
+        builder: (context) => Text(
+          context.l10n.onboardingSettingsParseFailed(
+            e is FormatException
+                ? e.message
+                : context.l10n.onboardingErrorNoSettingsData,
+          ),
+        ),
+      );
       return;
     }
     if (!mounted) return;
     final confirm = await _showSettingsConfirmDialog(context, draft, source);
     if (confirm != true) return;
-    await _runBusy(() async {
-      await _applySettingsDraft(draft);
-      if (!mounted) return;
-      setState(() {
-        _settingsStatus = context.l10n.onboardingSettingsImported(
-          draft.totalCount,
-          draft.categoryLabel(context.l10n),
-        );
-      });
-      SmartDialog.showToast(context.l10n.onboardingSettingsImportSucceeded);
-      _next();
-    });
+    if (!mounted) return;
+    await _applySettingsDraft(draft);
+    if (!mounted) return;
+    SmartDialog.showToast(context.l10n.onboardingSettingsImportSucceeded);
+    _refreshBackground();
+    _next();
   }
 
   Future<void> _applySettingsDraft(_SettingsImportDraft draft) async {
@@ -574,23 +480,26 @@ class _OnboardingPageState extends State<OnboardingPage> {
         GStorage.localCache.putAll(draft.localCache),
     ]);
     await refreshImportedSettings();
-    _syncAppearanceFromPref();
   }
 
-  Future<void> _importFromArchive() => _runBusy(() async {
-    final result = await widget.archiveImporter(context);
+  Future<void> _importFromArchive(Uint8List bytes) async {
+    final result = widget.archiveImporter != null
+        ? await widget.archiveImporter!(context, bytes)
+        : await importArchiveBytes(
+            context,
+            bytes,
+            onConfirm: (title, message) async {
+              if (!mounted) return false;
+              return await _confirmImport(title, [Text(message)]) ?? false;
+            },
+          );
     if (!mounted || result == null || !result.hasAppliedData) return;
-    setState(() {
-      if (result.settingsApplied) {
-        _syncAppearanceFromPref();
-        _settingsStatus = context.l10n.onboardingArchiveSettingsImported;
-      }
-      if (result.accountsApplied) {
-        _accountStatus = context.l10n.onboardingArchiveAccountsImported;
-      }
-    });
+    if (result.accountsApplied) {
+      _accountStatus = context.l10n.onboardingArchiveAccountsImported;
+    }
+    _refreshBackground();
     _next();
-  });
+  }
 
   Future<void> _importAccountFromLocal() async {
     final l10n = context.l10n;
@@ -618,7 +527,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             : l10n.onboardingAccountsImported(draft.accounts.length);
       });
       SmartDialog.showToast(l10n.onboardingAccountImportSucceeded);
-      _next();
+      _signedIn();
     });
   }
 
@@ -634,85 +543,28 @@ class _OnboardingPageState extends State<OnboardingPage> {
     }
   }
 
-  Future<void> _loginNow() async {
-    await Get.toNamed('/loginPage');
-    if (!mounted) return;
-    if (Accounts.main.isLogin) {
-      setState(
-        () => _accountStatus = context.l10n.onboardingSignedInMid(
-          Accounts.main.mid,
-        ),
-      );
-      _next();
-    }
-  }
-
-  Future<void> _setThemeType(ThemeType value) async {
-    setState(() => _themeType = value);
-    await GStorage.setting.put(SettingBoxKey.themeMode, value.index);
-    Get.changeThemeMode(ThemeUtils.themeMode = value.toThemeMode);
-  }
-
-  Future<void> _selectAppFontFamily() async {
-    final current = Pref.appFontFamily;
-    final res = await showDialog<AppFontFamily>(
-      context: context,
-      builder: (context) => AppFontFamilyDialog(value: current),
-    );
-    if (res == null || res == current) return;
-    await _runBusy(() async {
-      if (!res.isSystem) {
-        try {
-          await AppFontManager.load(res);
-        } catch (e) {
-          SmartDialog.showToast(e.toString());
-          return;
+  Future<void> _finish() async {
+    if (_busy || _finishing) return;
+    setState(() => _finishing = true);
+    try {
+      await OnboardingEntry.complete();
+      if (!mounted) return;
+      if (widget.onFinished case final finish?) {
+        finish();
+        if (mounted) setState(() => _finishing = false);
+      } else {
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted) return;
+        final navigator = Navigator.of(context);
+        if (navigator.canPop()) {
+          navigator.pop();
+        } else {
+          Get.offAllNamed('/');
         }
       }
-      await GStorage.setting.put(SettingBoxKey.appFontFamily, res.name);
-      if (!mounted) return;
-      setState(() => _appFontFamily = res);
-      Get.updateMyAppTheme();
-    });
-  }
-
-  Future<void> _setTextScale(double value) async {
-    setState(() => _textScale = value);
-    await GStorage.setting.put(SettingBoxKey.defaultTextScale, value);
-    Get.updateMyAppTheme();
-  }
-
-  Future<void> _setFontWeight(double value) async {
-    final rounded = value.roundToDouble();
-    setState(() => _fontWeightValue = rounded);
-    await GStorage.setting.put(
-      SettingBoxKey.appFontWeight,
-      rounded.toInt() - 1,
-    );
-    Get.updateMyAppTheme();
-  }
-
-  Future<void> _setOptTabletNav(bool value) async {
-    setState(() => _optTabletNav = value);
-    await GStorage.setting.put(SettingBoxKey.optTabletNav, value);
-  }
-
-  Future<void> _finish() async {
-    final previousRoute = Get.previousRoute;
-    await GStorage.localCache.put(
-      LocalCacheKey.onboardingVersion,
-      _onboardingVersion,
-    );
-    if (!mounted) return;
-    if (widget.onFinished != null) {
-      widget.onFinished!();
-    } else if (previousRoute.isNotEmpty) {
-      setState(() => _finishing = true);
-      await WidgetsBinding.instance.endOfFrame;
-      if (!mounted) return;
-      Navigator.of(context).pop();
-    } else {
-      Get.offAllNamed('/');
+    } catch (_) {
+      if (mounted) setState(() => _finishing = false);
+      rethrow;
     }
   }
 
@@ -744,12 +596,42 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   Future<bool> _ensureWebDavConfig() async {
     if (Pref.webdavUri.isNotEmpty) return true;
-    return await showDialog<bool>(
-          context: context,
+    return await showGuidePopup<bool>(
+          context,
+          title: context.l10n.settingsWebDavTitle,
           builder: (context) => const _WebDavConfigDialog(),
         ) ??
         false;
   }
+
+  Future<bool?> _confirmImport(String title, List<Widget> details) =>
+      showGuidePopup<bool>(
+        context,
+        title: title,
+        builder: (context) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ...details,
+            const SizedBox(height: 20),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Wrap(
+                spacing: 10,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: Text(context.l10n.commonCancel),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: Text(context.l10n.commonImport),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
 
   Future<bool?> _showSettingsConfirmDialog(
     BuildContext context,
@@ -757,43 +639,24 @@ class _OnboardingPageState extends State<OnboardingPage> {
     String source,
   ) {
     final l10n = context.l10n;
-    return showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.onboardingConfirmSettingsImport(source)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _SummaryRow(
-              label: l10n.onboardingSettingsFields,
-              value: l10n.commonItemCount(draft.setting.length),
-            ),
-            _SummaryRow(
-              label: l10n.onboardingPlaybackFields,
-              value: l10n.commonItemCount(draft.video.length),
-            ),
-            _SummaryRow(
-              label: l10n.onboardingCategory,
-              value: draft.categoryLabel(l10n),
-            ),
-            _SummaryRow(
-              label: l10n.onboardingExtraTopLevelFields,
-              value: l10n.commonItemCount(draft.extraTopLevelCount),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.commonImport),
-          ),
-        ],
+    return _confirmImport(l10n.onboardingConfirmSettingsImport(source), [
+      _SummaryRow(
+        label: l10n.onboardingSettingsFields,
+        value: l10n.commonItemCount(draft.setting.length),
       ),
-    );
+      _SummaryRow(
+        label: l10n.onboardingPlaybackFields,
+        value: l10n.commonItemCount(draft.video.length),
+      ),
+      _SummaryRow(
+        label: l10n.onboardingCategory,
+        value: draft.categoryLabel(l10n),
+      ),
+      _SummaryRow(
+        label: l10n.onboardingExtraTopLevelFields,
+        value: l10n.commonItemCount(draft.extraTopLevelCount),
+      ),
+    ]);
   }
 
   Future<bool?> _showAccountConfirmDialog(
@@ -801,48 +664,29 @@ class _OnboardingPageState extends State<OnboardingPage> {
     _AccountImportDraft draft,
   ) {
     final l10n = context.l10n;
-    return showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.onboardingConfirmAccountImport),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _SummaryRow(
-              label: l10n.onboardingAccountCount,
-              value: l10n.commonItemCount(draft.accounts.length),
-            ),
-            _SummaryRow(label: 'mid', value: draft.midLabel(l10n)),
-            _SummaryRow(
-              label: l10n.onboardingContainsCookie,
-              value: l10n.commonItemCount(draft.cookieCount),
-            ),
-            _SummaryRow(
-              label: l10n.onboardingContainsAccessKey,
-              value: l10n.commonItemCount(draft.accessKeyCount),
-            ),
-            _SummaryRow(
-              label: l10n.onboardingContainsRefresh,
-              value: l10n.commonItemCount(draft.refreshCount),
-            ),
-            _SummaryRow(
-              label: l10n.onboardingWillOverwrite,
-              value: l10n.commonItemCount(draft.overwriteCount),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.commonImport),
-          ),
-        ],
+    return _confirmImport(l10n.onboardingConfirmAccountImport, [
+      _SummaryRow(
+        label: l10n.onboardingAccountCount,
+        value: l10n.commonItemCount(draft.accounts.length),
       ),
-    );
+      _SummaryRow(label: 'mid', value: draft.midLabel(l10n)),
+      _SummaryRow(
+        label: l10n.onboardingContainsCookie,
+        value: l10n.commonItemCount(draft.cookieCount),
+      ),
+      _SummaryRow(
+        label: l10n.onboardingContainsAccessKey,
+        value: l10n.commonItemCount(draft.accessKeyCount),
+      ),
+      _SummaryRow(
+        label: l10n.onboardingContainsRefresh,
+        value: l10n.commonItemCount(draft.refreshCount),
+      ),
+      _SummaryRow(
+        label: l10n.onboardingWillOverwrite,
+        value: l10n.commonItemCount(draft.overwriteCount),
+      ),
+    ]);
   }
 }
 
@@ -854,48 +698,40 @@ class _ImportHelpDialog extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return AlertDialog(
-      icon: const Icon(Icons.help_outline),
-      title: Text(l10n.onboardingImportHelpTitle),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.onboardingImportHelpIntro),
-            const SizedBox(height: 20),
-            _ImportHelpItem(
-              icon: Icons.folder_zip_outlined,
-              title: l10n.importExportAllData,
-              path: l10n.onboardingImportHelpArchivePath,
-            ),
-            const SizedBox(height: 16),
-            _ImportHelpItem(
-              icon: Icons.settings_outlined,
-              title: l10n.aboutSettingsData,
-              path: l10n.onboardingImportHelpSettingsPath,
-            ),
-            const SizedBox(height: 16),
-            _ImportHelpItem(
-              icon: Icons.key_outlined,
-              title: l10n.aboutLoginData,
-              path: l10n.onboardingImportHelpLoginPath,
-            ),
-            const SizedBox(height: 20),
-            Text(
-              l10n.onboardingImportHelpExportHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                height: 1.4,
-              ),
-            ),
-          ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (PlatformUtils.isDesktop) ...[
+          Text(l10n.onboardingDesktopExportPath),
+          const SizedBox(height: 14),
+        ],
+        Text(l10n.onboardingImportHelpIntro),
+        const SizedBox(height: 20),
+        _ImportHelpItem(
+          icon: Icons.folder_zip_outlined,
+          title: l10n.importExportAllData,
+          path: l10n.onboardingImportHelpArchivePath,
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonClose),
+        const SizedBox(height: 16),
+        _ImportHelpItem(
+          icon: Icons.settings_outlined,
+          title: l10n.aboutSettingsData,
+          path: l10n.onboardingImportHelpSettingsPath,
+        ),
+        const SizedBox(height: 16),
+        _ImportHelpItem(
+          icon: Icons.key_outlined,
+          title: l10n.aboutLoginData,
+          path: l10n.onboardingImportHelpLoginPath,
+        ),
+        const SizedBox(height: 20),
+        Text(
+          l10n.onboardingImportHelpExportHint,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+            height: 1.4,
+          ),
         ),
       ],
     );
@@ -970,100 +806,95 @@ class _WebDavConfigDialogState extends State<_WebDavConfigDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.settingsWebDavTitle),
-      constraints: Style.dialogFixedConstraints,
-      content: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+    return Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextFormField(
+            controller: _uriCtr,
+            decoration: InputDecoration(
+              labelText: l10n.onboardingWebDavAddress,
+              border: const OutlineInputBorder(),
+            ),
+            validator: (value) => value?.isNotEmpty == true
+                ? null
+                : l10n.onboardingWebDavAddressRequired,
+          ),
+          const SizedBox(height: 14),
+          TextFormField(
+            controller: _usernameCtr,
+            decoration: InputDecoration(
+              labelText: l10n.onboardingWebDavUser,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextFormField(
+            controller: _passwordCtr,
+            autofillHints: const [AutofillHints.password],
+            decoration: InputDecoration(
+              labelText: l10n.onboardingWebDavPassword,
+              border: const OutlineInputBorder(),
+              suffixIcon: IconButton(
+                onPressed: () => setState(() => _obscureText = !_obscureText),
+                icon: Icon(
+                  _obscureText
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
+              ),
+            ),
+            obscureText: _obscureText,
+          ),
+          const SizedBox(height: 14),
+          TextFormField(
+            controller: _directoryCtr,
+            decoration: InputDecoration(
+              labelText: l10n.onboardingWebDavPath,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              TextFormField(
-                controller: _uriCtr,
-                decoration: InputDecoration(
-                  labelText: l10n.onboardingWebDavAddress,
-                  border: const OutlineInputBorder(),
-                ),
-                validator: (value) => value?.isNotEmpty == true
-                    ? null
-                    : l10n.onboardingWebDavAddressRequired,
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(l10n.commonCancel),
               ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _usernameCtr,
-                decoration: InputDecoration(
-                  labelText: l10n.onboardingWebDavUser,
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _passwordCtr,
-                autofillHints: const [AutofillHints.password],
-                decoration: InputDecoration(
-                  labelText: l10n.onboardingWebDavPassword,
-                  border: const OutlineInputBorder(),
-                  suffixIcon: IconButton(
-                    onPressed: () =>
-                        setState(() => _obscureText = !_obscureText),
-                    icon: Icon(
-                      _obscureText
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                    ),
-                  ),
-                ),
-                obscureText: _obscureText,
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _directoryCtr,
-                decoration: InputDecoration(
-                  labelText: l10n.onboardingWebDavPath,
-                  border: const OutlineInputBorder(),
-                ),
+              FilledButton(
+                onPressed: () async {
+                  if (_formKey.currentState?.validate() != true) return;
+                  await GStorage.setting.putAll({
+                    SettingBoxKey.webdavUri: _uriCtr.text,
+                    SettingBoxKey.webdavUsername: _usernameCtr.text,
+                    SettingBoxKey.webdavPassword: _passwordCtr.text,
+                    SettingBoxKey.webdavDirectory: _directoryCtr.text.isEmpty
+                        ? '/'
+                        : _directoryCtr.text,
+                  });
+                  if (context.mounted) Navigator.of(context).pop(true);
+                },
+                child: Text(l10n.commonContinue),
               ),
             ],
           ),
-        ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          onPressed: () async {
-            if (_formKey.currentState?.validate() != true) return;
-            await GStorage.setting.putAll({
-              SettingBoxKey.webdavUri: _uriCtr.text,
-              SettingBoxKey.webdavUsername: _usernameCtr.text,
-              SettingBoxKey.webdavPassword: _passwordCtr.text,
-              SettingBoxKey.webdavDirectory: _directoryCtr.text.isEmpty
-                  ? '/'
-                  : _directoryCtr.text,
-            });
-            if (context.mounted) Navigator.of(context).pop(true);
-          },
-          child: Text(l10n.commonContinue),
-        ),
-      ],
     );
   }
 }
 
 class _StepSection extends StatelessWidget {
   const _StepSection({
-    required this.icon,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.children,
   });
 
-  final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final List<Widget> children;
 
   @override
@@ -1073,183 +904,88 @@ class _StepSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 42, color: colorScheme.primary),
-        const SizedBox(height: 18),
         Text(
           title,
           style: theme.textTheme.headlineMedium?.copyWith(
             fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: 10),
-        Text(
-          subtitle,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-            height: 1.4,
+        if (subtitle case final description?) ...[
+          const SizedBox(height: 10),
+          Text(
+            description,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              height: 1.4,
+            ),
           ),
-        ),
-        const SizedBox(height: 28),
+        ],
+        const SizedBox(height: 20),
         ...children.expand((child) => [child, const SizedBox(height: 12)]),
       ],
     );
   }
 }
 
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
+class _LanguageOption extends StatelessWidget {
+  const _LanguageOption({
+    required this.language,
+    required this.selected,
     required this.onTap,
   });
 
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback? onTap;
+  final AppLanguage language;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Material(
-      color: colorScheme.surfaceContainer,
-      borderRadius: Style.mdRadius,
-      clipBehavior: Clip.hardEdge,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Icon(icon, color: colorScheme.primary),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.outline,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Icon(Icons.chevron_right, size: 18, color: colorScheme.outline),
-            ],
+    final colors = theme.colorScheme;
+    final locale = language.locale;
+    final label = language.localizedName(
+      locale == null ? context.l10n : lookupAppLocalizations(locale),
+    );
+    return Semantics(
+      selected: selected,
+      child: Material(
+        color: selected ? colors.primaryContainer : colors.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(13),
+          side: BorderSide(
+            color: selected
+                ? colors.primary
+                : colors.outlineVariant.withValues(alpha: .6),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _SliderPanel extends StatelessWidget {
-  const _SliderPanel({
-    required this.title,
-    required this.valueLabel,
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.divisions,
-    required this.onChanged,
-  });
-
-  final String title;
-  final String valueLabel;
-  final double value;
-  final double min;
-  final double max;
-  final int divisions;
-  final ValueChanged<double> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Material(
-      color: colorScheme.surfaceContainer,
-      borderRadius: Style.mdRadius,
-      clipBehavior: Clip.hardEdge,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-        child: Column(
-          children: [
-            Row(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: ValueKey('guide-language-${language.name}'),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
               children: [
-                Text(title, style: theme.textTheme.titleMedium),
-                const Spacer(),
-                Text(
-                  valueLabel,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: colorScheme.primary,
+                Expanded(
+                  child: Text(
+                    label,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: selected
+                          ? colors.onPrimaryContainer
+                          : colors.onSurface,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    ),
                   ),
                 ),
+                if (selected)
+                  Icon(
+                    Icons.check_rounded,
+                    size: 18,
+                    color: colors.onPrimaryContainer,
+                  ),
               ],
             ),
-            Slider(
-              value: value,
-              min: min,
-              max: max,
-              divisions: divisions,
-              onChanged: onChanged,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoLine extends StatelessWidget {
-  const _InfoLine({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: colorScheme.primary),
-        const SizedBox(width: 12),
-        Expanded(child: Text(text)),
-      ],
-    );
-  }
-}
-
-class _StatusLine extends StatelessWidget {
-  const _StatusLine({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
-    return Material(
-      color: colorScheme.primaryContainer,
-      borderRadius: Style.mdRadius,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            Icon(Icons.check_circle_outline, color: colorScheme.primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyle(color: colorScheme.onPrimaryContainer),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -1270,7 +1006,12 @@ class _SummaryRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          Text(label, style: TextStyle(color: colorScheme.outline)),
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(color: colorScheme.onSurfaceVariant),
+            ),
+          ),
           const SizedBox(width: 16),
           Expanded(
             child: Text(
@@ -1353,17 +1094,24 @@ final class _SettingsImportDraft {
             SettingsBackup.exPiliPlusSection,
             l10n,
           );
-    final setting = SettingsBackup.prepareForImport(
-      _asStringMap(json[GStorage.setting.name], 'setting', l10n),
-      exPiliPlus: exPiliPlusMap,
+    final rawSetting = _asStringMap(
+      json[GStorage.setting.name],
+      'setting',
+      l10n,
     );
     final video = _asStringMap(json[GStorage.video.name], 'video', l10n);
+    // Normalization seeds defaults even for an empty map. Reject unrelated
+    // JSON (including account-only exports) before defaults can mask it.
+    if (rawSetting.isEmpty && video.isEmpty) {
+      throw FormatException(l10n.onboardingErrorNoSettingsData);
+    }
+    final setting = SettingsBackup.prepareForImport(
+      rawSetting,
+      exPiliPlus: exPiliPlusMap,
+    );
     final localCache = exPiliPlusMap == null
         ? <String, dynamic>{}
         : SettingsBackup.prepareExPiliPlusLocalCacheForImport(exPiliPlusMap);
-    if (setting.isEmpty && video.isEmpty) {
-      throw FormatException(l10n.onboardingErrorNoSettingsData);
-    }
     return _SettingsImportDraft(
       setting: setting,
       video: video,

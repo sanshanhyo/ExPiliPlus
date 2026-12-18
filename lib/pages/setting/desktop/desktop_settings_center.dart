@@ -266,6 +266,18 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
     );
   }
 
+  void _replaceWindow(String name) {
+    final route = ModalRoute.of(context);
+    if (route == null || !route.isCurrent) return;
+    final navigator = route.navigator!;
+    _searchFocus.unfocus();
+    // Do not pop the nested editor or let a search query intercept Back.
+    // Removing the outer popup before the next push also prevents the old
+    // settings surface from showing through the guide during its entrance.
+    navigator.removeRoute(route);
+    unawaited(navigator.pushNamed<void>(name));
+  }
+
   void _focusSearch() {
     _navigator.currentState?.popUntil((route) => route.isFirst);
     focusDesktopSearch(_searchFocus, _search);
@@ -372,6 +384,7 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
       onFocusSearch: _focusSearch,
       child: DesktopSettingsNavigator(
         openPage: _openPage,
+        replaceWindow: _replaceWindow,
         child: Semantics(
           namesRoute: true,
           scopesRoute: true,

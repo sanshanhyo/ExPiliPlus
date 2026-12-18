@@ -9,6 +9,7 @@ import 'dart:math';
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/keep_alive_wrapper.dart';
@@ -2472,6 +2473,22 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   void onShowMemberPage(int? mid) {
+    if (PlatformUtils.isDesktop && mid != null) {
+      unawaited(
+        showDesktopSidePanel(
+          context,
+          routeName: '/video/uploader',
+          halfWidth: true,
+          builder: (_) => HorizontalMemberPage(
+            mid: mid,
+            videoDetailController: videoDetailController,
+            ugcIntroController: ugcIntroController,
+            desktop: true,
+          ),
+        ),
+      );
+      return;
+    }
     videoDetailController.childKey.currentState?.showBottomSheet(
       shape: const RoundedRectangleBorder(),
       constraints: const BoxConstraints(),

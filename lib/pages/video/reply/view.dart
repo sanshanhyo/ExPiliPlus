@@ -13,7 +13,8 @@ import 'package:ex_piliplus/pages/common/fab_mixin.dart';
 import 'package:ex_piliplus/pages/common/reply/reply_footer_mixin.dart';
 import 'package:ex_piliplus/pages/common/reply/vote/reply_vote_item.dart';
 import 'package:ex_piliplus/pages/video/reply/controller.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_composer.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_toolbar.dart';
+import 'package:ex_piliplus/pages/common/reply/desktop_reply_section.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:ex_piliplus/utils/feed_back.dart';
 import 'package:get/get.dart';
@@ -43,13 +44,19 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
         SingleTickerProviderStateMixin,
         BaseFabMixin,
         FabMixin,
-        ReplyFooterMixin<VideoReplyPanel, MainListReply> {
+        ReplyFooterMixin<VideoReplyPanel, MainListReply>,
+        DesktopReplySection<VideoReplyPanel> {
   @override
   late ColorScheme colorScheme;
   @override
   late VideoReplyController controller;
 
   String get heroTag => widget.heroTag;
+  @override
+  String get desktopVideoTag => heroTag;
+  @override
+  void openDesktopReplyDetail(ReplyInfo root, int? id) =>
+      controller.replyReply(root, id);
 
   @override
   bool get wantKeepAlive => true;
@@ -78,46 +85,48 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
       physics: const AlwaysScrollableScrollPhysics(),
       key: const PageStorageKey(_VideoReplyPanelState),
       slivers: [
-        SliverFloatingHeaderWidget(
-          backgroundColor: colorScheme.surface,
-          child: Padding(
-            padding: const .fromLTRB(12, 2.5, 6, 2.5),
-            child: Obx(() {
-              final sortType = controller.sortType.value;
-              return Row(
-                mainAxisAlignment: .spaceBetween,
-                children: [
-                  Text(
-                    sortType.desc,
-                    style: const TextStyle(fontSize: 13),
-                  ),
-                  TextButton.icon(
-                    style: Style.buttonStyle,
-                    onPressed: controller.queryBySort,
-                    icon: Icon(
-                      Icons.sort,
-                      size: 16,
-                      color: colorScheme.secondary,
+        if (!widget.desktopSidebar)
+          SliverFloatingHeaderWidget(
+            backgroundColor: colorScheme.surface,
+            child: Padding(
+              padding: const .fromLTRB(12, 2.5, 6, 2.5),
+              child: Obx(() {
+                final sortType = controller.sortType.value;
+                return Row(
+                  mainAxisAlignment: .spaceBetween,
+                  children: [
+                    Text(
+                      sortType.desc,
+                      style: const TextStyle(fontSize: 13),
                     ),
-                    label: Text(
-                      sortType.descShort,
-                      style: TextStyle(
-                        fontSize: 13,
+                    TextButton.icon(
+                      style: Style.buttonStyle,
+                      onPressed: controller.queryBySort,
+                      icon: Icon(
+                        Icons.sort,
+                        size: 16,
                         color: colorScheme.secondary,
                       ),
+                      label: Text(
+                        sortType.descShort,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: colorScheme.secondary,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              );
-            }),
+                  ],
+                );
+              }),
+            ),
           ),
-        ),
         Obx(() => _buildBody(controller.loadingState.value)),
       ],
     );
     if (widget.desktopSidebar) {
       return Column(
         children: [
+          DesktopReplyToolbar(controller: controller),
           Expanded(
             child: refreshIndicator(
               onRefresh: controller.onRefresh,
@@ -125,27 +134,7 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
               child: scroll,
             ),
           ),
-          Obx(() {
-            final disabled = switch (controller.loadingState.value) {
-              Error(code: 12061 || 12002) => true,
-              _ => controller.subjectControl?.inputDisable ?? false,
-            };
-            final control = controller.subjectControl;
-            return DesktopReplyComposer(
-              key: ValueKey(controller.oid),
-              enabled: !disabled,
-              hint: control?.rootText.isNotEmpty == true
-                  ? control!.rootText
-                  : null,
-              onOpenEditor: _openEditor,
-              onSend: (message) => postDesktopReply(
-                context,
-                controller: controller,
-                message: message,
-                onPublished: controller.addDesktopComment,
-              ),
-            );
-          }),
+          desktopReplyComposer(),
         ],
       );
     }
@@ -195,7 +184,13 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
             child: VideoReplySkeleton(),
           ),
         );
-      case Success(:final response):
+      case Success(response: final original):
+        final response = widget.desktopSidebar
+            ? controller.desktopFilters.visible(original, controller.upMid)
+            : original;
+        final onlyUploader =
+            widget.desktopSidebar &&
+            controller.desktopFilters.onlyUploader.value;
         if (response != null && response.isNotEmpty) {
           var count = response.length + 1;
           final voteCard = controller.voteCard;
@@ -204,6 +199,15 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
             count++;
           }
           return SliverList.builder(
+            findChildIndexCallback: widget.desktopSidebar
+                ? (key) {
+                    if (key is! ObjectKey) return null;
+                    final index = response.indexWhere(
+                      (item) => identical(item, key.value),
+                    );
+                    return index < 0 ? null : index + (hasVote ? 1 : 0);
+                  }
+                : null,
             itemBuilder: (context, index) {
               if (hasVote) {
                 if (index == 0) {
@@ -213,9 +217,21 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
                 }
               }
               if (index == response.length) {
+                if (onlyUploader && !controller.isEnd) {
+                  return buildDesktopUploaderFooter(controller);
+                }
                 return buildFooter();
               } else {
                 final item = response[index];
+                if (widget.desktopSidebar) {
+                  final thread = desktopThread(item);
+                  return KeyedSubtree(
+                    key: ObjectKey(item),
+                    child: item.id == controller.targetRootRpId
+                        ? controller.colorAnimWrapper(colorScheme, thread)
+                        : thread,
+                  );
+                }
                 final child = ReplyItemGrpc(
                   replyItem: item,
                   onCommentPlusOne: controller.onCommentPlusOne,
@@ -248,6 +264,11 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
           );
         }
 
+        if (onlyUploader) {
+          return SliverToBoxAdapter(
+            child: buildDesktopUploaderFooter(controller),
+          );
+        }
         final child = emptyWidget();
         if (controller.voteCard case final voteCard?) {
           return SliverMainAxisGroup(

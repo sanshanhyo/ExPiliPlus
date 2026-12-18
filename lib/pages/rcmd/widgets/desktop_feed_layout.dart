@@ -42,10 +42,15 @@ class DesktopFeedLayout extends ValueNotifier<double> {
         : Pref.recommendCardWidth;
   }
 
-  DesktopFeedDensity get density => DesktopFeedDensity.values.reduce(
-    (a, b) =>
-        (a.cardWidth - value).abs() <= (b.cardWidth - value).abs() ? a : b,
-  );
+  void reload() => value = _readWidth();
+
+  DesktopFeedDensity get density => nearestDensity(value);
+
+  static DesktopFeedDensity nearestDensity(double value) =>
+      DesktopFeedDensity.values.reduce(
+        (a, b) =>
+            (a.cardWidth - value).abs() <= (b.cardWidth - value).abs() ? a : b,
+      );
 
   void select(DesktopFeedDensity density) {
     value = density.cardWidth;

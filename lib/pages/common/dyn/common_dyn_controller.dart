@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/pages/common/reply/desktop_reply_owner.dart';
+import 'package:ex_piliplus/pages/video/reply/comment_plus_one_reply_mixin.dart';
+import 'package:fixnum/fixnum.dart' show Int64;
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
 import 'package:ex_piliplus/grpc/reply.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -26,9 +29,15 @@ mixin DynReplyLocateMixin on MainReplyLocateMixin {
 }
 
 abstract class CommonDynController extends ReplyController<MainListReply>
-    with ReplyVoteMixin, BaseReplyFoldMixin<MainListReply>, ReplyFoldMixin {
+    with
+        ReplyVoteMixin,
+        BaseReplyFoldMixin<MainListReply>,
+        ReplyFoldMixin,
+        CommentPlusOneReplyMixin<MainListReply>,
+        DesktopReplyOwner {
   CommonDynController({super.count});
 
+  @override
   MentionItem? get mentionItem => null;
 
   late final RxBool showTitle = false.obs;
@@ -38,12 +47,59 @@ abstract class CommonDynController extends ReplyController<MainListReply>
 
   late final showDynActionBar = Pref.showDynActionBar;
 
+  // Match/music also inherit this base and retain their existing mobile UI.
+  bool get desktopReplies => false;
+  late final _subjectReady = false.obs;
+  void markReplySubjectReady() {
+    if (desktopReplies) _subjectReady.value = true;
+  }
+
   @override
-  Future<LoadingState<MainListReply>> customGetData() => ReplyGrpc.mainList(
-    type: replyType,
-    oid: oid,
-    rpid: rootRpId,
-    mode: mode,
-    offset: nextOffset,
-  );
+  bool get desktopSubjectReady => _subjectReady.value;
+
+  @override
+  bool get scanAiComments => desktopReplies;
+
+  @override
+  Set<Int64>? get receivedFoldRootIds =>
+      desktopReplies ? desktopFilters.received : null;
+
+  @override
+  Future<void> refreshDesktopComments() async {
+    if (!desktopSubjectReady || isClosed) return;
+    if (scrollController.hasClients) scrollController.jumpTo(0);
+    await onReload();
+  }
+
+  @override
+  Future<void> queryData([bool isRefresh = true]) {
+    // For an opus, metadata (including comment ID) can arrive after layout.
+    if (desktopReplies) {
+      if (!desktopSubjectReady) return Future.value();
+      if (isRefresh) desktopFilters.received.clear();
+    }
+    return super.queryData(isRefresh);
+  }
+
+  @override
+  Future<LoadingState<MainListReply>> customGetData() async {
+    final generation = requestGeneration;
+    final roots = desktopReplies ? <Int64>{} : null;
+    final result = await ReplyGrpc.mainList(
+      type: replyType,
+      oid: oid,
+      rpid: rootRpId,
+      mode: mode,
+      offset: nextOffset,
+      receivedRootIds: roots,
+      scanAi: scanAiComments,
+    );
+    if (roots != null &&
+        result is Success &&
+        !isClosed &&
+        generation == requestGeneration) {
+      desktopFilters.received.addAll(roots);
+    }
+    return result;
+  }
 }

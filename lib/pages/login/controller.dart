@@ -25,6 +25,33 @@ import 'package:get/get.dart';
 
 class LoginPageController extends GetxController
     with GetSingleTickerProviderStateMixin {
+  LoginPageController({
+    this.isLoginStepActive,
+    this.onSignedIn,
+    this.inlineQr = false,
+    this.loadQr = true,
+  });
+
+  // Embedded login owns its own lifetime and must never pop its parent route.
+  final bool Function()? isLoginStepActive;
+  final VoidCallback? onSignedIn;
+  final bool inlineQr;
+  final bool loadQr;
+  final submitting = false.obs;
+  bool get _active => !isClosed && (isLoginStepActive?.call() ?? true);
+  int _qrGeneration = 0;
+  int _passwordAttempt = 0;
+
+  void _finishLogin() {
+    if (!_active) return;
+    final callback = onSignedIn;
+    if (callback == null) {
+      Get.back();
+    } else if (Accounts.main.isLogin) {
+      callback();
+    }
+  }
+
   final TextEditingController telTextController = TextEditingController();
   final TextEditingController usernameTextController = TextEditingController();
   final TextEditingController passwordTextController = TextEditingController();
@@ -74,45 +101,90 @@ class LoginPageController extends GetxController
     super.onClose();
   }
 
-  Future<void> refreshQRCode() async {
-    final res = await LoginHttp.getHDcode();
-    if (res case Success(:final response)) {
-      qrCodeTimer?.cancel();
-      codeInfo.value = res;
-      qrCodeTimer = Timer.periodic(const Duration(milliseconds: 1000), (t) {
-        final left = 180 - t.tick;
-        if (left <= 0) {
-          t.cancel();
-          statusQRCode.value = Get.context!.l10n.loginQrExpired;
-          qrCodeLeftTime.value = 0;
-          return;
-        }
-        qrCodeLeftTime.value = left;
-        if (_isReq || tabController.index != 2) return;
+  void stopQRCode() {
+    _qrGeneration++;
+    qrCodeTimer?.cancel();
+  }
 
-        _isReq = true;
-        LoginHttp.codePoll(response.authCode).then((value) async {
-          _isReq = false;
-          if (value['status']) {
-            t.cancel();
-            statusQRCode.value = Get.context!.l10n.loginQrSucceeded;
-            await setAccount(
-              value['data'],
-              value['data']['cookie_info']['cookies'],
-            );
-            Get.back();
-          } else if (value['code'] == 86038) {
-            t.cancel();
-            qrCodeLeftTime.value = 0;
-          } else {
-            statusQRCode.value = value['msg'];
+  Future<void> refreshQRCode({
+    Future<LoadingState<({String authCode, String url})>> Function() request =
+        LoginHttp.getHDcode,
+    Future<dynamic> Function(String) poll = LoginHttp.codePoll,
+  }) async {
+    if (!loadQr || !_active || submitting.value) return;
+    stopQRCode();
+    final generation = _qrGeneration;
+    codeInfo.value = LoadingState.loading();
+    statusQRCode.value = '';
+    qrCodeLeftTime.value = 180;
+    bool current() => !isClosed && generation == _qrGeneration;
+    try {
+      final result = await request();
+      if (!current()) return;
+      codeInfo.value = result;
+      if (result case Success(:final response)) {
+        qrCodeTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
+          final left = 180 - timer.tick;
+          qrCodeLeftTime.value = left;
+          if (left <= 0) {
+            timer.cancel();
+            statusQRCode.value = Get.context!.l10n.loginQrExpired;
+            return;
+          }
+          bool canPoll() =>
+              current() &&
+              timer.isActive &&
+              _active &&
+              !submitting.value &&
+              (inlineQr || tabController.index == 2);
+          if (_isReq || !canPoll()) return;
+          _isReq = true;
+          final passwordAttempt = _passwordAttempt;
+          try {
+            final value = await poll(response.authCode);
+            if (passwordAttempt != _passwordAttempt || !canPoll()) return;
+            if (value['status'] == true) {
+              timer.cancel();
+              submitting.value = true;
+              try {
+                statusQRCode.value = Get.context!.l10n.loginQrSucceeded;
+                await setAccount(
+                  value['data'],
+                  value['data']['cookie_info']['cookies'],
+                );
+                _finishLogin();
+              } finally {
+                if (!isClosed) submitting.value = false;
+              }
+            } else if (value['code'] == 86038) {
+              timer.cancel();
+              qrCodeLeftTime.value = 0;
+              statusQRCode.value = Get.context!.l10n.loginQrExpired;
+            } else {
+              statusQRCode.value = value['msg'] ?? '';
+            }
+          } catch (_) {
+            if (current() && !timer.isActive) {
+              codeInfo.value = Error(Get.context!.l10n.loginUserInfoFailed);
+            }
+          } finally {
+            _isReq = false;
           }
         });
-      });
+      }
+    } catch (_) {
+      if (current()) {
+        codeInfo.value = Error(Get.context!.l10n.commonResourceLoadFailed);
+      }
     }
   }
 
   void _handleTabChange() {
+    if (!loadQr) return;
+    if (onSignedIn != null && !inlineQr && tabController.index != 2) {
+      stopQRCode();
+      return;
+    }
     if (tabController.index == 2) {
       if (qrCodeTimer == null || !qrCodeTimer!.isActive) {
         refreshQRCode();
@@ -124,7 +196,7 @@ class LoginPageController extends GetxController
   Future<void> getCaptcha(
     String geeGt,
     String geeChallenge,
-    VoidCallback onSuccess, {
+    FutureOr<void> Function() onSuccess, {
     bool canRefreshRegistration = false,
   }) async {
     if (_isVerifyingCaptcha || isClosed) return;
@@ -192,7 +264,7 @@ class LoginPageController extends GetxController
     } finally {
       _isVerifyingCaptcha = false;
     }
-    if (succeeded && !isClosed) onSuccess();
+    if (succeeded && !isClosed) await onSuccess();
   }
 
   static String validateCookie(String cookie) {
@@ -210,7 +282,19 @@ class LoginPageController extends GetxController
   }
 
   // cookie登录
-  Future<void> loginByCookie() async {
+  Future<void> loginByCookie() => _submitAlternative(_loginByCookie);
+
+  Future<void> _submitAlternative(Future<void> Function() submit) async {
+    if (!_active || submitting.value) return;
+    submitting.value = true;
+    try {
+      await submit();
+    } finally {
+      if (!isClosed) submitting.value = false;
+    }
+  }
+
+  Future<void> _loginByCookie() async {
     final l10n = Get.context!.l10n;
     if (cookieTextController.text.isEmpty) {
       SmartDialog.showToast(l10n.loginCookieRequired);
@@ -226,6 +310,7 @@ class LoginPageController extends GetxController
           extra: {'account': AnonymousAccount()},
         ),
       );
+      if (!_active) return;
       if (result.data['code'] == 0) {
         try {
           await LoginAccount(
@@ -240,9 +325,10 @@ class LoginPageController extends GetxController
             null,
             null,
           ).onChange();
+          if (!_active) return;
           if (!Accounts.main.isLogin) await switchAccountDialog(Get.context!);
           SmartDialog.showToast(l10n.loginSucceeded);
-          Get.back();
+          _finishLogin();
         } catch (e) {
           SmartDialog.showToast(l10n.loginFailedWithError(e.toString()));
         }
@@ -256,6 +342,22 @@ class LoginPageController extends GetxController
 
   // app端密码登录
   Future<void> loginByPassword() async {
+    if (!_active || submitting.value) return;
+    _passwordAttempt++;
+    submitting.value = true;
+    try {
+      await _loginByPassword();
+    } on DioException {
+      if (_active) {
+        SmartDialog.showToast(Get.context!.l10n.commonResourceLoadFailed);
+      }
+    } finally {
+      if (!isClosed) submitting.value = false;
+    }
+  }
+
+  Future<void> _loginByPassword() async {
+    if (!_active) return;
     final l10n = Get.context!.l10n;
     String username = usernameTextController.text;
     String password = passwordTextController.text;
@@ -265,6 +367,7 @@ class LoginPageController extends GetxController
     }
     // if ((passwordFormKey.currentState as FormState).validate()) {
     final webKeyRes = await LoginHttp.getWebKey();
+    if (!_active) return;
     if (!webKeyRes['status']) {
       SmartDialog.showToast(webKeyRes['msg']);
       return;
@@ -281,6 +384,7 @@ class LoginPageController extends GetxController
       geeChallenge: captchaData.geetest?.challenge,
       recaptchaToken: captchaData.token,
     );
+    if (!_active) return;
     if (res['status']) {
       final data = res['data'];
       if (data == null) {
@@ -299,6 +403,7 @@ class LoginPageController extends GetxController
           tmpCode: currentUri.queryParameters['tmp_token']!,
         );
         //{"code":0,"message":"0","ttl":1,"data":{"account_info":{"hide_tel":"111*****111","hide_mail":"aaa*****aaaa.aaa","bind_mail":true,"bind_tel":true,"tel_verify":true,"mail_verify":true,"unneeded_check":false,"bind_safe_question":false,"mid":1111111},"member_info":{"nickname":"xxxxxxx","face":"https://i0.hdslb.com/bfs/face/xxxxxxx.jpg","realname_status":false},"sns_info":{"bind_google":false,"bind_fb":false,"bind_apple":false,"bind_qq":true,"bind_weibo":true,"bind_wechat":false},"account_safe":{"score":80}}}
+        if (!_active) return;
         if (!safeCenterRes['status']) {
           SmartDialog.showToast(
             l10n.loginTryAnotherMethod(
@@ -318,7 +423,8 @@ class LoginPageController extends GetxController
 
         TextEditingController textFieldController = TextEditingController();
         String captchaKey = '';
-        showDialog(
+        var verifying = false;
+        final confirmed = await showDialog<Map>(
           context: Get.context!,
           builder: (context) => AlertDialog(
             titlePadding: const .only(left: 16, top: 18, right: 16, bottom: 12),
@@ -425,71 +531,81 @@ class LoginPageController extends GetxController
               ),
               TextButton(
                 onPressed: () async {
-                  String? code = textFieldController.text;
-                  if (code.isEmpty) {
-                    SmartDialog.showToast(
-                      l10n.loginEnterVerificationCode,
-                    );
-                    return;
-                  }
-                  final safeCenterSmsVerifyRes =
-                      await LoginHttp.safeCenterSmsVerify(
-                        code: code,
-                        tmpCode: currentUri.queryParameters['tmp_token']!,
-                        requestId: currentUri.queryParameters['request_id']!,
-                        source: currentUri.queryParameters['source']!,
-                        captchaKey: captchaKey,
-                        refererUrl: url,
+                  if (verifying) return;
+                  verifying = true;
+                  try {
+                    String? code = textFieldController.text;
+                    if (code.isEmpty) {
+                      SmartDialog.showToast(
+                        l10n.loginEnterVerificationCode,
                       );
-                  if (!safeCenterSmsVerifyRes['status']) {
-                    SmartDialog.showToast(
-                      l10n.loginTryAnotherMethod(
-                        '(${safeCenterSmsVerifyRes['code']}) '
-                        '${safeCenterSmsVerifyRes['msg']}',
-                      ),
-                    );
-                    return;
-                  }
-                  SmartDialog.showToast(
-                    l10n.loginVerifyingAndSigningIn,
-                  );
-                  final oauth2AccessTokenRes =
-                      await LoginHttp.oauth2AccessToken(
-                        code: safeCenterSmsVerifyRes['data']['code'],
+                      return;
+                    }
+                    final safeCenterSmsVerifyRes =
+                        await LoginHttp.safeCenterSmsVerify(
+                          code: code,
+                          tmpCode: currentUri.queryParameters['tmp_token']!,
+                          requestId: currentUri.queryParameters['request_id']!,
+                          source: currentUri.queryParameters['source']!,
+                          captchaKey: captchaKey,
+                          refererUrl: url,
+                        );
+                    if (!context.mounted || isClosed) return;
+                    if (!safeCenterSmsVerifyRes['status']) {
+                      SmartDialog.showToast(
+                        l10n.loginTryAnotherMethod(
+                          '(${safeCenterSmsVerifyRes['code']}) '
+                          '${safeCenterSmsVerifyRes['msg']}',
+                        ),
                       );
-                  if (!oauth2AccessTokenRes['status']) {
+                      return;
+                    }
                     SmartDialog.showToast(
-                      l10n.loginTryAnotherMethod(
-                        '(${oauth2AccessTokenRes['code']}) '
-                        '${oauth2AccessTokenRes['msg']}',
-                      ),
+                      l10n.loginVerifyingAndSigningIn,
                     );
-                    return;
+                    final oauth2AccessTokenRes =
+                        await LoginHttp.oauth2AccessToken(
+                          code: safeCenterSmsVerifyRes['data']['code'],
+                        );
+                    if (!context.mounted || isClosed) return;
+                    if (!oauth2AccessTokenRes['status']) {
+                      SmartDialog.showToast(
+                        l10n.loginTryAnotherMethod(
+                          '(${oauth2AccessTokenRes['code']}) '
+                          '${oauth2AccessTokenRes['msg']}',
+                        ),
+                      );
+                      return;
+                    }
+                    final data = oauth2AccessTokenRes['data'];
+                    if (data['token_info'] == null ||
+                        data['cookie_info'] == null) {
+                      SmartDialog.showToast(
+                        l10n.loginMissingIdentity(
+                          '${oauth2AccessTokenRes["msg"]}\n$data',
+                        ),
+                      );
+                      return;
+                    }
+                    Navigator.of(context).pop(data);
+                  } finally {
+                    verifying = false;
                   }
-                  final data = oauth2AccessTokenRes['data'];
-                  if (data['token_info'] == null ||
-                      data['cookie_info'] == null) {
-                    SmartDialog.showToast(
-                      l10n.loginMissingIdentity(
-                        '${oauth2AccessTokenRes["msg"]}\n$data',
-                      ),
-                    );
-                    return;
-                  }
-                  Get.back();
-                  SmartDialog.showToast(l10n.loginSavingIdentity);
-                  TextInput.finishAutofillContext();
-                  await setAccount(
-                    data['token_info'],
-                    data['cookie_info']['cookies'],
-                  );
-                  Get.back();
                 },
                 child: Text(l10n.commonConfirm),
               ),
             ],
           ),
         ).whenComplete(textFieldController.dispose);
+        if (confirmed != null && _active) {
+          SmartDialog.showToast(l10n.loginSavingIdentity);
+          TextInput.finishAutofillContext();
+          await setAccount(
+            confirmed['token_info'],
+            confirmed['cookie_info']['cookies'],
+          );
+          _finishLogin();
+        }
 
         return;
       }
@@ -502,7 +618,7 @@ class LoginPageController extends GetxController
       SmartDialog.showToast(l10n.loginSavingIdentity);
       TextInput.finishAutofillContext();
       await setAccount(data['token_info'], data['cookie_info']['cookies']);
-      Get.back();
+      _finishLogin();
     } else {
       // handle login result
       switch (res['code']) {
@@ -516,7 +632,7 @@ class LoginPageController extends GetxController
           String geeGt = captureUri.queryParameters['gee_gt']!;
           String geeChallenge = captureUri.queryParameters['gee_challenge']!;
 
-          getCaptcha(geeGt, geeChallenge, loginByPassword);
+          await getCaptcha(geeGt, geeChallenge, _loginByPassword);
           break;
         default:
           SmartDialog.showToast(res['msg']);
@@ -528,7 +644,9 @@ class LoginPageController extends GetxController
   }
 
   // 短信验证码登录
-  Future<void> loginBySmsCode() async {
+  Future<void> loginBySmsCode() => _submitAlternative(_loginBySmsCode);
+
+  Future<void> _loginBySmsCode() async {
     final l10n = Get.context!.l10n;
     if (telTextController.text.isEmpty) {
       SmartDialog.showToast(l10n.loginPhoneRequired);
@@ -548,6 +666,7 @@ class LoginPageController extends GetxController
       return;
     }
     final webKeyRes = await LoginHttp.getWebKey();
+    if (!_active) return;
     if (!webKeyRes['status']) {
       SmartDialog.showToast(webKeyRes['msg']);
       return;
@@ -560,11 +679,12 @@ class LoginPageController extends GetxController
       cid: selectedCountryCodeId.countryId,
       key: key,
     );
+    if (!_active) return;
     if (res['status']) {
       SmartDialog.showToast(l10n.loginSucceeded);
       final data = res['data'];
       await setAccount(data['token_info'], data['cookie_info']['cookies']);
-      Get.back();
+      _finishLogin();
     } else {
       SmartDialog.showToast(res['msg']);
     }
@@ -572,6 +692,7 @@ class LoginPageController extends GetxController
 
   // app端验证码
   Future<void> sendSmsCode() async {
+    if (!_active || submitting.value) return;
     final l10n = Get.context!.l10n;
     if (telTextController.text.isEmpty) {
       SmartDialog.showToast(l10n.loginPhoneRequired);
@@ -628,6 +749,7 @@ class LoginPageController extends GetxController
       geeChallenge: captchaData.geetest?.challenge,
       recaptchaToken: captchaData.token,
     );
+    if (!_active) return;
     if (res['status']) {
       SmartDialog.showToast(l10n.loginVerificationCodeSent);
       smsSendTimestamp = DateTime.now().millisecondsSinceEpoch;
@@ -665,6 +787,7 @@ class LoginPageController extends GetxController
               );
             }
             final preCaptureRes = await LoginHttp.preCapture();
+            if (!_active) return;
             if (!preCaptureRes['status'] || preCaptureRes['data'] == null) {
               SmartDialog.showToast(
                 l10n.loginTryAnotherMethod(

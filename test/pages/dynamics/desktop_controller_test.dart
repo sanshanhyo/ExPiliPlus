@@ -166,6 +166,35 @@ void main() {
   );
 
   test(
+    'stalled pages wait for manual retry using the last valid cursor',
+    () async {
+      final offsets = <String?>[];
+      final controller = _controller((mid, offset, banned) async {
+        offsets.add(offset);
+        return switch (offsets.length) {
+          1 => Success(_page(['a'], offset: 'next', hasMore: true)),
+          2 => Success(_page([], offset: 'next', hasMore: true)),
+          3 => Success(_page([], hasMore: true)),
+          _ => Success(_page(['a', 'b'])),
+        };
+      });
+      addTearDown(controller.onClose);
+      await controller.queryData();
+      await controller.onLoadMore();
+      expect(controller.desktopCursorStalled, isTrue);
+      await controller.onLoadMore();
+      expect(offsets, [null, 'next']);
+      await controller.desktopRetry();
+      expect(controller.desktopCursorStalled, isTrue);
+      await controller.desktopRetry();
+      expect(offsets, [null, 'next', 'next', 'next']);
+      expect(_ids(controller), ['a', 'b']);
+      expect(controller.desktopCursorStalled, isFalse);
+      expect(controller.isEnd, isTrue);
+    },
+  );
+
+  test(
     'account changes return to the mixed feed and discard scoped content',
     () async {
       final controller = _controller((mid, offset, banned) async {

@@ -14,15 +14,18 @@ class ZanButtonGrpc extends StatelessWidget {
   const ZanButtonGrpc({
     super.key,
     required this.replyItem,
+    this.desktopHeader,
   });
 
   final ReplyInfo replyItem;
+  final Widget Function(Widget like, Widget dislike)? desktopHeader;
 
   Future<void> onHateReply(
     BuildContext context, {
     required bool isLike,
     required bool isDislike,
   }) async {
+    final l10n = context.l10n;
     feedBack();
     final int oid = replyItem.oid.toInt();
     final int rpid = replyItem.id.toInt();
@@ -37,8 +40,8 @@ class ZanButtonGrpc extends StatelessWidget {
     if (res.isSuccess) {
       SmartDialog.showToast(
         isDislike
-            ? context.l10n.replyRemoveDislikeSucceeded
-            : context.l10n.replyDislikeSucceeded,
+            ? l10n.replyRemoveDislikeSucceeded
+            : l10n.replyDislikeSucceeded,
       );
       if (isDislike) {
         replyItem.replyControl.action = $fixnum.Int64.ZERO;
@@ -60,6 +63,7 @@ class ZanButtonGrpc extends StatelessWidget {
     required bool isLike,
     required bool isDislike,
   }) async {
+    final l10n = context.l10n;
     feedBack();
     final int oid = replyItem.oid.toInt();
     final int rpid = replyItem.id.toInt();
@@ -73,9 +77,7 @@ class ZanButtonGrpc extends StatelessWidget {
     );
     if (res.isSuccess) {
       SmartDialog.showToast(
-        isLike
-            ? context.l10n.replyUnlikeSucceeded
-            : context.l10n.replyLikeSucceeded,
+        isLike ? l10n.replyUnlikeSucceeded : l10n.replyLikeSucceeded,
       );
       if (isLike) {
         replyItem
@@ -129,65 +131,119 @@ class ZanButtonGrpc extends StatelessWidget {
       isProcessing = false;
     }
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          height: 32,
-          child: TextButton(
-            style: const ButtonStyle(
-              visualDensity: .compact,
-              tapTargetSize: .shrinkWrap,
-              padding: WidgetStatePropertyAll(.zero),
-              minimumSize: WidgetStatePropertyAll(.square(40)),
-            ),
-            onPressed: isLogin
-                ? () => wrapProcessing(onHateReply)
-                : () => _toastNotLogin(context),
-            child: Icon(
-              isDislike
-                  ? FontAwesomeIcons.solidThumbsDown
-                  : FontAwesomeIcons.thumbsDown,
-              size: 16,
-              color: isDislike ? primary : outline,
-              semanticLabel: isDislike
-                  ? context.l10n.commonDisliked
-                  : context.l10n.commonDislike,
-            ),
+    if (desktopHeader case final builder?) {
+      return builder(
+        TextButton(
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            minimumSize: const Size(28, 22),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            foregroundColor: isLike ? primary : outline,
           ),
-        ),
-        SizedBox(
-          height: 32,
-          child: TextButton(
-            style: style,
-            onPressed: isLogin
-                ? () => wrapProcessing(onLikeReply)
-                : () => _toastNotLogin(context),
+          onPressed: isLogin
+              ? () => wrapProcessing(onLikeReply)
+              : () => _toastNotLogin(context),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
             child: Row(
-              spacing: 4,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 5,
               children: [
                 Icon(
-                  isLike
-                      ? FontAwesomeIcons.solidThumbsUp
-                      : FontAwesomeIcons.thumbsUp,
-                  size: 16,
-                  color: isLike ? primary : outline,
+                  Icons.thumb_up_rounded,
+                  size: 15,
+                  color: isLike ? primary : outline.withValues(alpha: .8),
                   semanticLabel: isLike
                       ? context.l10n.commonLiked
                       : context.l10n.commonLike,
                 ),
                 Text(
                   NumUtils.numFormat(replyItem.like.toInt()),
-                  style: TextStyle(
-                    color: isLike ? primary : outline,
-                    fontSize: theme.textTheme.labelSmall!.fontSize,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
             ),
           ),
         ),
-      ],
+        IconButton(
+          tooltip: isDislike
+              ? context.l10n.commonDisliked
+              : context.l10n.commonDislike,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 27, height: 22),
+          icon: Icon(
+            isDislike ? Icons.thumb_down_rounded : Icons.thumb_down_outlined,
+            size: 14,
+            color: isDislike ? primary : theme.colorScheme.onSurfaceVariant,
+          ),
+          onPressed: isLogin
+              ? () => wrapProcessing(onHateReply)
+              : () => _toastNotLogin(context),
+        ),
+      );
+    }
+    final dislike = SizedBox(
+      height: 32,
+      child: TextButton(
+        style: const ButtonStyle(
+          visualDensity: .compact,
+          tapTargetSize: .shrinkWrap,
+          padding: WidgetStatePropertyAll(.zero),
+          minimumSize: WidgetStatePropertyAll(.square(40)),
+        ),
+        onPressed: isLogin
+            ? () => wrapProcessing(onHateReply)
+            : () => _toastNotLogin(context),
+        child: Icon(
+          isDislike
+              ? FontAwesomeIcons.solidThumbsDown
+              : FontAwesomeIcons.thumbsDown,
+          size: 16,
+          color: isDislike ? primary : outline,
+          semanticLabel: isDislike
+              ? context.l10n.commonDisliked
+              : context.l10n.commonDislike,
+        ),
+      ),
+    );
+    final like = SizedBox(
+      height: 32,
+      child: TextButton(
+        style: style,
+        onPressed: isLogin
+            ? () => wrapProcessing(onLikeReply)
+            : () => _toastNotLogin(context),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            Icon(
+              isLike
+                  ? FontAwesomeIcons.solidThumbsUp
+                  : FontAwesomeIcons.thumbsUp,
+              size: 16,
+              color: isLike ? primary : outline,
+              semanticLabel: isLike
+                  ? context.l10n.commonLiked
+                  : context.l10n.commonLike,
+            ),
+            Text(
+              NumUtils.numFormat(replyItem.like.toInt()),
+              style: TextStyle(
+                color: isLike ? primary : outline,
+                fontSize: theme.textTheme.labelSmall!.fontSize,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [dislike, like],
     );
   }
 }

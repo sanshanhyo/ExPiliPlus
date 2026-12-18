@@ -332,16 +332,89 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get onboardingAiCredit => '鸣谢 LiJiaHua1024 / OjinjinNet';
+
+  @override
+  String get onboardingSyncCredit => '鸣谢 sky1wu / Bili-SyncPlay';
+
+  @override
+  String get onboardingMoreFeatures => '更多功能';
+
+  @override
+  String get onboardingOtherLogin => '其他登录方式';
+
+  @override
+  String get onboardingImportAccountLink => '导入账号 JSON';
+
+  @override
+  String get onboardingImportBackup => '导入备份';
+
+  @override
+  String get onboardingImportFileHint => '选择设置 JSON 或 ZIP 备份';
+
+  @override
+  String get onboardingSkipGuide => '跳过引导';
+
+  @override
+  String get onboardingStepPreferences => '功能偏好';
+
+  @override
+  String get onboardingWelcomeLanguageHint => '选择界面语言，或跟随系统。';
+
+  @override
+  String get onboardingKeepSettings => '保留当前设置';
+
+  @override
+  String get onboardingKeepSettingsHint => '不导入备份，继续使用当前配置。';
+
+  @override
+  String get onboardingPreferencesTitle => '选择常用功能';
+
+  @override
+  String get onboardingPreferencesDescription => '点击功能进行配置，你也可以稍后在设置里调整。';
+
+  @override
+  String get onboardingKeepAccount => '继续使用当前账号';
+
+  @override
+  String get onboardingAccountActive => '当前账号已登录，继续即可保留。';
+
+  @override
+  String get onboardingFinishSummary => '已保存当前设置';
+
+  @override
+  String get onboardingDesktopExportPath =>
+      '在 ExPiliPlus 桌面端，点击左下角头像，进入「设置 › 数据与同步」导出备份。';
+
+  @override
+  String get onboardingExportTitle => '如何导出备份';
+
+  @override
+  String get onboardingStatusOn => '已开启';
+
+  @override
+  String get onboardingStatusOff => '未开启';
+
+  @override
+  String get onboardingAiTitle => 'AI 评论过滤';
+
+  @override
+  String get onboardingAiDownload => '下载';
+
+  @override
+  String get onboardingAiNotSupported => '当前设备不支持本地模型。';
+
+  @override
   String get onboardingStepWelcome => '欢迎';
 
   @override
-  String get onboardingStepImport => '导入';
+  String get onboardingStepImport => '数据迁移';
 
   @override
-  String get onboardingStepAppearance => '外观';
+  String get onboardingStepAppearance => '个性化';
 
   @override
-  String get onboardingStepAccount => '账户';
+  String get onboardingStepAccount => '账号';
 
   @override
   String get onboardingStepFinish => '完成';
@@ -350,8 +423,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingWelcomeTitle => '欢迎使用 ExPiliPlus';
 
   @override
-  String get onboardingWelcomeSubtitle =>
-      '基于 PiliPlus 二次开发，探索更多个性化与实验性功能(｡･∀･)ﾉﾞ';
+  String get onboardingWelcomeSubtitle => '选择外观和常用功能，\n也可以直接导入备份。';
 
   @override
   String get onboardingWelcomeMigrateSettings => '迁移既有设置';
@@ -363,11 +435,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingWelcomeAccount => '登录或导入本地账号备份';
 
   @override
-  String get onboardingImportTitle => '导入';
+  String get onboardingImportTitle => '迁移你的数据';
 
   @override
   String get onboardingImportSubtitle =>
-      '从 PiliPlus / ExPiliPlus 的压缩包、设置 JSON 或 WebDAV 备份迁移，也可以全新开始。';
+      '可从 PiliPlus 或 ExPiliPlus 恢复备份。没有备份也可以直接继续。';
 
   @override
   String get onboardingImportLocal => '从本地文件导入';
@@ -410,12 +482,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingAppearanceTitle => '外观';
 
   @override
-  String get onboardingAppearanceDescription => '先选一个舒服的阅读环境，之后也可以在设置里继续调整。';
-
-  @override
-  String get onboardingAppearanceImportedDescription => '已应用导入的设置，可以在这里顺手微调。';
-
-  @override
   String get onboardingFontSize => '字体大小';
 
   @override
@@ -426,7 +492,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '平板和横屏设备优先使用更适合大屏的导航布局';
 
   @override
-  String get onboardingAccountTitle => '账户';
+  String get onboardingAccountTitle => '连接你的账号';
 
   @override
   String get onboardingAccountDescription =>
@@ -451,10 +517,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingSkipSignInDescription => '先进入应用，之后随时可以登录';
 
   @override
-  String get onboardingReadyTitle => '准备好了';
+  String get onboardingReadyTitle => '一切就绪';
 
   @override
-  String get onboardingReadyDescription => '欢迎来到 ExPiliPlus。';
+  String get onboardingReadyDescription => '设置已保存，开始探索 ExPiliPlus 吧。';
 
   @override
   String get onboardingUsingDefaultSettings => '使用默认设置';
@@ -624,7 +690,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsOpenOnboarding => '重新打开欢迎引导';
 
   @override
-  String get settingsOpenOnboardingDescription => '再次查看语言、主题和数据迁移引导，不会清除现有设置';
+  String get settingsOpenOnboardingDescription => '重新选择语言、外观和常用功能，也可以导入备份。';
 
   @override
   String get settingsEnablePermanentDynamicBlock => '启用永久动态屏蔽';
@@ -8602,6 +8668,55 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sponsorBlockMeasuringServer => '测速中';
+
+  @override
+  String get desktopReplyInputHint => '输入评论内容';
+
+  @override
+  String get desktopImageCopy => '复制图片';
+
+  @override
+  String get desktopImageCopied => '图片已复制';
+
+  @override
+  String get desktopImageCopyFailed => '复制图片失败';
+
+  @override
+  String replyDesktopExpandCount(int count) {
+    return '全部 $count 条回复';
+  }
+
+  @override
+  String get replyDesktopCollapse => '收起回复';
+
+  @override
+  String get replyDesktopLoadMore => '加载更多回复';
+
+  @override
+  String get desktopReplyOnlyUploader => '仅看 UP 主';
+
+  @override
+  String desktopReplyFilteredCount(int count) {
+    return '已过滤 $count 条主评论';
+  }
+
+  @override
+  String get desktopReplyMoreSettings => '更多设置';
+
+  @override
+  String get desktopReplyKeywords => '关键词过滤';
+
+  @override
+  String get desktopReplyLevel => '最低用户等级';
+
+  @override
+  String get desktopReplyEmptyUploader => '当前未找到 UP 主发表的评论';
+
+  @override
+  String get desktopReplyBadPattern => '请检查关键词或正则表达式';
+
+  @override
+  String get replyDesktopUploaderLiked => 'UP主觉得很赞';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -8931,13 +9046,86 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get onboardingAiCredit => '鳴謝 LiJiaHua1024 / OjinjinNet';
+
+  @override
+  String get onboardingSyncCredit => '鳴謝 sky1wu / Bili-SyncPlay';
+
+  @override
+  String get onboardingMoreFeatures => '更多功能';
+
+  @override
+  String get onboardingOtherLogin => '其他登入方式';
+
+  @override
+  String get onboardingImportAccountLink => '匯入帳號 JSON';
+
+  @override
+  String get onboardingImportBackup => '匯入備份';
+
+  @override
+  String get onboardingImportFileHint => '選擇設定 JSON 或 ZIP 備份';
+
+  @override
+  String get onboardingSkipGuide => '略過引導';
+
+  @override
+  String get onboardingStepPreferences => '功能偏好';
+
+  @override
+  String get onboardingWelcomeLanguageHint => '選擇介面語言，或跟隨系統。';
+
+  @override
+  String get onboardingKeepSettings => '保留目前設定';
+
+  @override
+  String get onboardingKeepSettingsHint => '不匯入備份，繼續使用目前設定。';
+
+  @override
+  String get onboardingPreferencesTitle => '選擇常用功能';
+
+  @override
+  String get onboardingPreferencesDescription => '點選功能進行設定，也可以稍後在設定中調整。';
+
+  @override
+  String get onboardingKeepAccount => '繼續使用目前帳號';
+
+  @override
+  String get onboardingAccountActive => '目前帳號已登入，繼續即可保留。';
+
+  @override
+  String get onboardingFinishSummary => '已儲存目前設定';
+
+  @override
+  String get onboardingDesktopExportPath =>
+      '在 ExPiliPlus 桌面版，點選左下角頭像，進入「設定 › 資料與同步」匯出備份。';
+
+  @override
+  String get onboardingExportTitle => '如何匯出備份';
+
+  @override
+  String get onboardingStatusOn => '已開啟';
+
+  @override
+  String get onboardingStatusOff => '未開啟';
+
+  @override
+  String get onboardingAiTitle => 'AI 留言過濾';
+
+  @override
+  String get onboardingAiDownload => '下載';
+
+  @override
+  String get onboardingAiNotSupported => '目前裝置不支援本機模型。';
+
+  @override
   String get onboardingStepWelcome => '歡迎';
 
   @override
-  String get onboardingStepImport => '匯入';
+  String get onboardingStepImport => '資料移轉';
 
   @override
-  String get onboardingStepAppearance => '外觀';
+  String get onboardingStepAppearance => '個人化';
 
   @override
   String get onboardingStepAccount => '帳號';
@@ -8949,8 +9137,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get onboardingWelcomeTitle => '歡迎使用 ExPiliPlus';
 
   @override
-  String get onboardingWelcomeSubtitle =>
-      '基於 PiliPlus 二次開發，探索更多個人化與實驗性功能(｡･∀･)ﾉﾞ';
+  String get onboardingWelcomeSubtitle => '選擇外觀和常用功能，\n也可以直接匯入備份。';
 
   @override
   String get onboardingWelcomeMigrateSettings => '移轉現有設定';
@@ -8962,11 +9149,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get onboardingWelcomeAccount => '登入或匯入本機帳號備份';
 
   @override
-  String get onboardingImportTitle => '匯入';
+  String get onboardingImportTitle => '移轉你的資料';
 
   @override
   String get onboardingImportSubtitle =>
-      '從 PiliPlus / ExPiliPlus 的壓縮檔、設定 JSON 或 WebDAV 備份移轉，也可以全新開始。';
+      '可從 PiliPlus 或 ExPiliPlus 還原備份。沒有備份也可以直接繼續。';
 
   @override
   String get onboardingImportLocal => '從本機檔案匯入';
@@ -9009,12 +9196,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get onboardingAppearanceTitle => '外觀';
 
   @override
-  String get onboardingAppearanceDescription => '先選擇舒適的閱讀環境，之後也可以在設定中繼續調整。';
-
-  @override
-  String get onboardingAppearanceImportedDescription => '已套用匯入的設定，可以在這裡順手微調。';
-
-  @override
   String get onboardingFontSize => '字型大小';
 
   @override
@@ -9025,7 +9206,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '平板和橫向裝置優先使用更適合大螢幕的導覽版面';
 
   @override
-  String get onboardingAccountTitle => '帳號';
+  String get onboardingAccountTitle => '連結你的帳號';
 
   @override
   String get onboardingAccountDescription =>
@@ -9050,10 +9231,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get onboardingSkipSignInDescription => '先進入應用程式，之後隨時可以登入';
 
   @override
-  String get onboardingReadyTitle => '準備好了';
+  String get onboardingReadyTitle => '一切就緒';
 
   @override
-  String get onboardingReadyDescription => '歡迎來到 ExPiliPlus。';
+  String get onboardingReadyDescription => '設定已儲存，開始探索 ExPiliPlus 吧。';
 
   @override
   String get onboardingUsingDefaultSettings => '使用預設設定';
@@ -9223,7 +9404,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsOpenOnboarding => '重新開啟歡迎引導';
 
   @override
-  String get settingsOpenOnboardingDescription => '再次查看語言、主題與資料遷移引導，不會清除現有設定';
+  String get settingsOpenOnboardingDescription => '重新選擇語言、外觀與常用功能，或匯入備份。';
 
   @override
   String get settingsEnablePermanentDynamicBlock => '啟用永久動態隱藏';
@@ -17203,4 +17384,53 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sponsorBlockMeasuringServer => '測速中';
+
+  @override
+  String get desktopReplyInputHint => '輸入留言內容';
+
+  @override
+  String get desktopImageCopy => '複製圖片';
+
+  @override
+  String get desktopImageCopied => '圖片已複製';
+
+  @override
+  String get desktopImageCopyFailed => '複製圖片失敗';
+
+  @override
+  String replyDesktopExpandCount(int count) {
+    return '全部 $count 則回覆';
+  }
+
+  @override
+  String get replyDesktopCollapse => '收起回覆';
+
+  @override
+  String get replyDesktopLoadMore => '載入更多回覆';
+
+  @override
+  String get desktopReplyOnlyUploader => '只看 UP 主';
+
+  @override
+  String desktopReplyFilteredCount(int count) {
+    return '已過濾 $count 則主留言';
+  }
+
+  @override
+  String get desktopReplyMoreSettings => '更多設定';
+
+  @override
+  String get desktopReplyKeywords => '關鍵字過濾';
+
+  @override
+  String get desktopReplyLevel => '最低使用者等級';
+
+  @override
+  String get desktopReplyEmptyUploader => '目前沒有 UP 主發表的留言';
+
+  @override
+  String get desktopReplyBadPattern => '請檢查關鍵字或正規表示式';
+
+  @override
+  String get replyDesktopUploaderLiked => 'UP主覺得很讚';
 }

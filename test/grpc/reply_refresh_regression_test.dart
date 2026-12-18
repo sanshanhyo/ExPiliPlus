@@ -149,6 +149,33 @@ void main() {
     GlobalData().blackMids.clear();
   });
 
+  test(
+    'desktop filter statistics collect unique fetched roots across refills',
+    () async {
+      _configure(_Filters.both);
+      final repeated = _reply(1, blockedName: true);
+      final withChildren = _reply(2)..replies.add(_reply(3));
+      Request.dio.httpClientAdapter = _ReplyAdapter({
+        '': _page(
+          [_reply(0, blockedUid: true)],
+          upTop: repeated,
+          nextOffset: 'next',
+        ),
+        'next': _page([withChildren], upTop: repeated, isEnd: true),
+      });
+      final received = <Int64>{};
+      final response = await ReplyGrpc.mainList(
+        type: 1,
+        oid: 1001,
+        mode: Mode.MAIN_LIST_HOT,
+        offset: null,
+        receivedRootIds: received,
+      );
+      expect(received, {Int64(1), Int64(2), Int64(3)});
+      expect(response.data.replies.single.id, Int64(3));
+    },
+  );
+
   for (final filters in _Filters.values) {
     test(
       '${filters.name} preserves visible comments and pagination in one request',
@@ -299,6 +326,6 @@ void main() {
     expect(result.isSuccess, isTrue);
     expect(result.data.replies, isEmpty);
     expect(result.data.paginationReply.nextOffset, 'stuck-cursor');
-      expect(result.data.cursor.isEnd, isTrue);
+    expect(result.data.cursor.isEnd, isTrue);
   });
 }

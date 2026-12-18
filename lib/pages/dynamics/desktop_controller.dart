@@ -51,6 +51,7 @@ class DesktopDynamicsController extends DynamicsTabController {
   Future<void>? _pending;
   bool _closed = false;
   bool _retryRefresh = true;
+  bool desktopCursorStalled = false;
   int? _explicitRefreshGeneration;
 
   int get _accountMid => accountMid?.call() ?? Accounts.main.mid;
@@ -95,6 +96,9 @@ class DesktopDynamicsController extends DynamicsTabController {
           hostMid: mid == -1 ? null : mid,
           offset: offset,
           bannedMids: banned,
+          // Count filtered pages against the feed's bounded prefetch budget.
+          // Recursive HTTP refills otherwise bypass repeated-cursor detection.
+          skipFilteredPages: false,
         );
   }
 
@@ -315,6 +319,10 @@ class DesktopDynamicsController extends DynamicsTabController {
   }
 
   Future<void> desktopRetry() {
+    if (desktopCursorStalled && desktopError.value == null) {
+      isEnd = false;
+      return offset == null ? onRefresh() : queryData(false);
+    }
     desktopError.value = null;
     if (_retryRefresh && desktopRestoreAnchor.value != null) {
       return queryData();
@@ -356,19 +364,27 @@ class DesktopDynamicsController extends DynamicsTabController {
       if (res case Success(:final response)) {
         final items = response.items ?? <DynamicItemModel>[];
         final previousOffset = offset;
-        offset = response.offset;
-        isEnd =
-            response.hasMore != true ||
-            offset == null ||
-            offset!.isEmpty ||
-            offset == previousOffset;
+        final nextOffset = response.offset;
+        desktopCursorStalled =
+            response.hasMore == true &&
+            (nextOffset == null ||
+                nextOffset.isEmpty ||
+                nextOffset == previousOffset);
+        // A stuck cursor stops automatic loading, but leaves the last valid
+        // request available for a user-initiated retry.
+        offset = desktopCursorStalled ? previousOffset : nextOffset;
+        isEnd = response.hasMore != true || desktopCursorStalled;
         if (isRefresh) {
           final unique = _filterItems(items);
           _trackFirstPage(unique, generation);
           loadingState.value = Success(unique);
         } else {
           final previous = loadingState.value.dataOrNull ?? [];
-          loadingState.value = Success(_filterItems([...previous, ...items]));
+          final combined = _filterItems([...previous, ...items]);
+          if (_displayedHead == null && combined.isNotEmpty) {
+            _trackFirstPage(combined, generation);
+          }
+          loadingState.value = Success(combined);
         }
         page++;
         _markRead();

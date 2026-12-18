@@ -553,6 +553,10 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         selected();
       },
       itemBuilder: (_) => [
+        if (_videoHeader case final header?) ...[
+          header.desktopQuickActions(),
+          const PopupMenuDivider(),
+        ],
         heading(
           desktopPlaybackText(context, '画面和音频', '畫面與音訊', 'Picture and sound'),
         ),
@@ -1209,7 +1213,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           progressWidget(.time),
         ],
         options: [
-          if (isNotFileSource)
+          // The regular and fullscreen composer both own the danmaku toggle.
+          if (isNotFileSource && !Pref.showDesktopDanmakuBar)
             Obx(() {
               final enabled = plPlayerController.enableShowDanmaku.value;
               return DesktopPlaybackButton(

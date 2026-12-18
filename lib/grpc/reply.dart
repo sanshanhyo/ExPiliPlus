@@ -170,7 +170,7 @@ abstract final class ReplyGrpc {
     required Mode mode,
     required String? offset,
     bool scanAi = false,
-    // Int64? cursorNext,
+    Set<Int64>? receivedRootIds,
   }) async {
     var remainingRequests = 3;
     var pageOffset = offset;
@@ -192,6 +192,12 @@ abstract final class ReplyGrpc {
       );
       remainingRequests--;
       if (res case Success(:final response)) {
+        // Include refilled pages and pinned duplicates, but never count child
+        // previews or estimate a hidden total from the server's comment count.
+        if (receivedRootIds != null) {
+          if (response.hasUpTop()) receivedRootIds.add(response.upTop.id);
+          receivedRootIds.addAll(response.replies.map((reply) => reply.id));
+        }
         // keyword filter
         if (response.hasUpTop()) {
           final topReply = response.upTop;
@@ -290,6 +296,7 @@ abstract final class ReplyGrpc {
     required FeedPagination pagination,
     bool scanAi = false,
     bool nested = false,
+    Set<Int64>? receivedRootIds,
   }) async {
     final res = await GrpcReq.request(
       GrpcUrl.foldList,
@@ -300,6 +307,10 @@ abstract final class ReplyGrpc {
       ),
       FoldListResp.fromBuffer,
     );
+    final responsePage = res.dataOrNull;
+    if (receivedRootIds != null && responsePage != null) {
+      receivedRootIds.addAll(responsePage.replies.map((reply) => reply.id));
+    }
     res.dataOrNull?.replies.removeWhere(needRemoveGrpc);
     if (res.dataOrNull case final response?) {
       await FollowedUploaderCommentSettings.replyFilter.prepare(

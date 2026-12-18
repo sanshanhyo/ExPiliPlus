@@ -32,7 +32,9 @@ import 'package:nativeapi/nativeapi.dart' as nativeapi;
 import 'package:window_manager/window_manager.dart' show WindowCaption;
 
 class MainApp extends StatefulWidget {
-  const MainApp({super.key});
+  const MainApp({super.key, this.deferStartupActions = false});
+
+  final bool deferStartupActions;
 
   @override
   State<MainApp> createState() => _MainAppState();
@@ -40,7 +42,7 @@ class MainApp extends StatefulWidget {
 
 class _MainAppState extends PopScopeState<MainApp>
     with RouteAware, RouteAwareMixin, WidgetsBindingObserver {
-  final _mainController = Get.put(MainController());
+  late final MainController _mainController;
   late EdgeInsets _padding;
   late ThemeData theme;
   Brightness? _brightness;
@@ -51,6 +53,9 @@ class _MainAppState extends PopScopeState<MainApp>
   @override
   void initState() {
     super.initState();
+    _mainController = Get.put(
+      MainController(deferStartupActions: widget.deferStartupActions),
+    );
     if (PlatformUtils.isDesktop) {
       WidgetsBinding.instance.addObserver(this);
     }
@@ -65,8 +70,20 @@ class _MainAppState extends PopScopeState<MainApp>
       TrayController.instance.init();
       unawaited(DesktopWatchHistory.instance.refresh());
     }
-    if (!Platform.isMacOS) {
+    if (!widget.deferStartupActions && !Platform.isMacOS) {
       PiliScheme.init();
+    }
+  }
+
+  @override
+  void didUpdateWidget(MainApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.deferStartupActions && !widget.deferStartupActions) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _mainController.checkStartupUpdate();
+        if (!Platform.isMacOS) PiliScheme.init();
+      });
     }
   }
 

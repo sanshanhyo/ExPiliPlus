@@ -1,5 +1,6 @@
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_center.dart';
+import 'package:ex_piliplus/pages/onboarding/view.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +33,9 @@ class AppMaterialApp extends GetMaterialApp {
     final route = super.generator(settings);
     if (!PlatformUtils.isDesktop || route is! GetPageRoute<dynamic>) {
       return route;
+    }
+    if (Uri.tryParse(route.settings.name ?? '')?.path == '/onboarding') {
+      return OnboardingRoute(settings: route.settings);
     }
     if (DesktopSettingsRoute.matches(route.settings.name)) {
       return DesktopSettingsRoute(settings: route.settings);

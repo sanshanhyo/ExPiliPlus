@@ -161,6 +161,10 @@ class AccountManager extends Interceptor {
   }
 
   static void toast(DioException err) {
+    // Disposing a preview or superseding a request is expected control flow.
+    // Keep propagating the cancellation to the caller, without a global toast.
+    if (CancelToken.isCancel(err)) return;
+
     const skipShow = [
       'heartbeat',
       'history/report',

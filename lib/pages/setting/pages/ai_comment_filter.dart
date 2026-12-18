@@ -31,7 +31,14 @@ NormalModel aiCommentFilterSetting(BuildContext context) => NormalModel(
 );
 
 class AiCommentFilterPage extends StatefulWidget {
-  const AiCommentFilterPage({super.key, this.model, this.hiddenCount});
+  const AiCommentFilterPage({
+    super.key,
+    this.model,
+    this.hiddenCount,
+    this.embedded = false,
+  });
+
+  final bool embedded;
 
   final OjinjinNanoModel? model;
   final ValueListenable<int>? hiddenCount;
@@ -76,7 +83,9 @@ class _AiCommentFilterPageState extends State<AiCommentFilterPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.aiCommentFilterTitle)),
+    appBar: widget.embedded
+        ? null
+        : AppBar(title: Text(context.l10n.aiCommentFilterTitle)),
     body: AnimatedBuilder(
       animation: _changes,
       builder: (context, _) {

@@ -31,6 +31,7 @@ import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/action_item.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/menu_row.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_player_quick_actions.dart';
 import 'package:ex_piliplus/pages/video/widgets/header_mixin.dart';
 import 'package:ex_piliplus/pages/video/widgets/player_quick_action_editor_actions.dart';
 import 'package:ex_piliplus/pages/video/widgets/shutdown_timer_indicators.dart';
@@ -590,6 +591,32 @@ class HeaderControlState extends State<HeaderControl>
     _ => false,
   };
 
+  DesktopPlayerQuickActions desktopQuickActions() {
+    final available = {
+      for (final item in _quickActions(context)) item.id: item,
+    };
+    return DesktopPlayerQuickActions(
+      actions: [
+        for (final id in Pref.playerQuickActionIds)
+          if (available[id] case final item?)
+            (
+              id: id,
+              title: item.title,
+              icon: item.icon,
+              active: _isQuickActionActive(id),
+              run: item.available
+                  ? () {
+                      if (mounted) _runQuickAction(id, menuAlreadyClosed: true);
+                    }
+                  : null,
+            ),
+      ],
+      onEdit: () {
+        if (mounted) _showQuickActionEditor();
+      },
+    );
+  }
+
   Widget _buildQuickActions(BuildContext context) {
     return Obx(
       () {
@@ -625,95 +652,106 @@ class HeaderControlState extends State<HeaderControl>
                     constraints.maxWidth,
                     actionCount: actions.length,
                   );
-                  final displayIds = selected.take(capacity).toList();
-                  final itemWidth = constraints.maxWidth / displayIds.length;
+                  final desktop = PlatformUtils.isDesktop;
+                  final displayIds = desktop
+                      ? selected
+                      : selected.take(capacity).toList();
+                  final columns = desktop
+                      ? (constraints.maxWidth / 80).floor().clamp(
+                          1,
+                          displayIds.length,
+                        )
+                      : displayIds.length;
+                  final itemWidth = constraints.maxWidth / columns;
                   final iconSize = (itemWidth * 0.22)
                       .clamp(26.0, 32.0)
                       .toDouble();
                   final labelFontSize = (itemWidth * 0.08)
                       .clamp(12.0, 14.0)
                       .toDouble();
+                  final buttons = displayIds.map((id) {
+                    final action = actions.firstWhere(
+                      (item) => item.id == id,
+                    );
+                    final active = _isQuickActionActive(id);
+                    final onPressed = action.available
+                        ? () {
+                            _runQuickAction(id);
+                            (context as Element).markNeedsBuild();
+                          }
+                        : null;
+                    final child = id == PlayerQuickActionId.sleepTimer
+                        ? ShutdownTimerQuickActionContent(
+                            countdown: shutdownTimerService.countdown,
+                            idleLabel: action.title,
+                            iconSize: iconSize,
+                            labelFontSize: labelFontSize,
+                            onPressed: onPressed,
+                          )
+                        : id == PlayerQuickActionId.syncPlay
+                        ? SyncPlayPlayerMenuAction(
+                            title: action.title,
+                            icon: action.icon,
+                            iconSize: iconSize,
+                            labelFontSize: labelFontSize,
+                            available: action.available,
+                            active: active,
+                            onPressed: onPressed,
+                          )
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                iconSize: iconSize,
+                                constraints: BoxConstraints.tightFor(
+                                  width: iconSize + 16,
+                                  height: iconSize + 16,
+                                ),
+                                padding: const EdgeInsets.all(8),
+                                onPressed: onPressed,
+                                icon: Icon(action.icon),
+                                style: IconButton.styleFrom(
+                                  shape: const CircleBorder(),
+                                  backgroundColor: active
+                                      ? theme.colorScheme.secondaryContainer
+                                      : theme
+                                            .colorScheme
+                                            .surfaceContainerHighest,
+                                  foregroundColor: active
+                                      ? theme.colorScheme.onSecondaryContainer
+                                      : theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Flexible(
+                                child: Text(
+                                  action.title,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    fontSize: labelFontSize,
+                                    height: 1.15,
+                                    color: action.available
+                                        ? null
+                                        : theme.colorScheme.outline,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                    final padded = Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: child,
+                    );
+                    return desktop
+                        ? SizedBox(width: itemWidth, child: padded)
+                        : Expanded(child: padded);
+                  }).toList();
+                  if (desktop) return Wrap(runSpacing: 12, children: buttons);
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: displayIds.map((id) {
-                      final action = actions.firstWhere(
-                        (item) => item.id == id,
-                      );
-                      final active = _isQuickActionActive(id);
-                      final onPressed = action.available
-                          ? () {
-                              _runQuickAction(id);
-                              (context as Element).markNeedsBuild();
-                            }
-                          : null;
-                      final child = id == PlayerQuickActionId.sleepTimer
-                          ? ShutdownTimerQuickActionContent(
-                              countdown: shutdownTimerService.countdown,
-                              idleLabel: action.title,
-                              iconSize: iconSize,
-                              labelFontSize: labelFontSize,
-                              onPressed: onPressed,
-                            )
-                          : id == PlayerQuickActionId.syncPlay
-                          ? SyncPlayPlayerMenuAction(
-                              title: action.title,
-                              icon: action.icon,
-                              iconSize: iconSize,
-                              labelFontSize: labelFontSize,
-                              available: action.available,
-                              active: active,
-                              onPressed: onPressed,
-                            )
-                          : Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  iconSize: iconSize,
-                                  constraints: BoxConstraints.tightFor(
-                                    width: iconSize + 16,
-                                    height: iconSize + 16,
-                                  ),
-                                  padding: const EdgeInsets.all(8),
-                                  onPressed: onPressed,
-                                  icon: Icon(action.icon),
-                                  style: IconButton.styleFrom(
-                                    shape: const CircleBorder(),
-                                    backgroundColor: active
-                                        ? theme.colorScheme.secondaryContainer
-                                        : theme
-                                              .colorScheme
-                                              .surfaceContainerHighest,
-                                    foregroundColor: active
-                                        ? theme.colorScheme.onSecondaryContainer
-                                        : theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Flexible(
-                                  child: Text(
-                                    action.title,
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.labelMedium
-                                        ?.copyWith(
-                                          fontSize: labelFontSize,
-                                          height: 1.15,
-                                          color: action.available
-                                              ? null
-                                              : theme.colorScheme.outline,
-                                        ),
-                                  ),
-                                ),
-                              ],
-                            );
-                      return Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: child,
-                        ),
-                      );
-                    }).toList(),
+                    children: buttons,
                   );
                 },
               ),
@@ -810,7 +848,10 @@ class HeaderControlState extends State<HeaderControl>
                       onCancel: Get.back,
                       onSave: () async {
                         await Pref.setPlayerQuickActionIds(selected);
-                        Get.back();
+                        if (context.mounted &&
+                            ModalRoute.of(context)?.isCurrent == true) {
+                          Navigator.of(context).pop();
+                        }
                       },
                       saveEnabled: true,
                     ),
@@ -875,7 +916,8 @@ class HeaderControlState extends State<HeaderControl>
                             onChanged: (_) {
                               if (selected.contains(action.id)) {
                                 selected.remove(action.id);
-                              } else if (selected.length < capacity) {
+                              } else if (PlatformUtils.isDesktop ||
+                                  selected.length < capacity) {
                                 selected.add(action.id);
                               }
                               setState(() {});
@@ -927,26 +969,30 @@ class HeaderControlState extends State<HeaderControl>
     }
   }
 
-  void _runQuickAction(String id) {
+  void _runQuickAction(String id, {bool menuAlreadyClosed = false}) {
+    void closeMenu() {
+      if (!menuAlreadyClosed) Get.back<void>();
+    }
+
     switch (id) {
       case PlayerQuickActionId.watchLater:
-        Get.back();
+        closeMenu();
         introController.viewLater();
         return;
       case PlayerQuickActionId.notes:
-        Get.back();
+        closeMenu();
         videoDetailCtr.showNoteList(context);
         return;
       case PlayerQuickActionId.downloads:
-        Get.back();
+        closeMenu();
         videoDetailCtr.onDownload(context);
         return;
       case PlayerQuickActionId.saveCover:
-        Get.back();
+        closeMenu();
         ImageUtils.downloadImg([videoDetailCtr.cover.value]);
         return;
       case PlayerQuickActionId.sleepTimer:
-        Get.back();
+        closeMenu();
         shutdownTimerService.showScheduleExitDialog(
           context,
           isFullScreen: isFullScreen,
@@ -979,22 +1025,22 @@ class HeaderControlState extends State<HeaderControl>
         unawaited(
           _syncPlayPanelLauncher.openFromPlayerMenu(
             playerContext: context,
-            closeMenu: () => Get.back<void>(),
+            closeMenu: closeMenu,
             launchContext: launchContext,
             panelTheme: theme,
           ),
         );
         return;
       case PlayerQuickActionId.playbackUrl:
-        Get.back();
+        closeMenu();
         videoDetailCtr.editPlayUrl();
         return;
       case PlayerQuickActionId.reloadVideo:
-        Get.back();
+        closeMenu();
         videoDetailCtr.queryVideoUrl(fromReset: true);
         return;
       case PlayerQuickActionId.superResolution:
-        Get.back();
+        closeMenu();
         showDialog<SuperResolutionType>(
           context: context,
           builder: (context) => SelectDialog(
@@ -1019,7 +1065,7 @@ class HeaderControlState extends State<HeaderControl>
         }
         return;
       case PlayerQuickActionId.cdnSettings:
-        Get.back();
+        closeMenu();
         _showCdnSettings();
         return;
       case PlayerQuickActionId.flipHorizontal:
@@ -1035,19 +1081,19 @@ class HeaderControlState extends State<HeaderControl>
         plPlayerController.setContinuePlayInBackground();
         return;
       case PlayerQuickActionId.videoQuality:
-        Get.back();
+        closeMenu();
         showSetVideoQa();
         return;
       case PlayerQuickActionId.audioQuality:
-        Get.back();
+        closeMenu();
         showSetAudioQa();
         return;
       case PlayerQuickActionId.codec:
-        Get.back();
+        closeMenu();
         showSetDecodeFormats();
         return;
       case PlayerQuickActionId.playbackOrder:
-        Get.back();
+        closeMenu();
         showDialog<PlayRepeat>(
           context: context,
           builder: (context) => SelectDialog(
@@ -1062,27 +1108,27 @@ class HeaderControlState extends State<HeaderControl>
         });
         return;
       case PlayerQuickActionId.danmakuList:
-        Get.back();
+        closeMenu();
         showDanmakuPool();
         return;
       case PlayerQuickActionId.danmakuSettings:
-        Get.back();
+        closeMenu();
         showSetDanmaku();
         return;
       case PlayerQuickActionId.subtitleSettings:
-        Get.back();
+        closeMenu();
         showSetSubtitle();
         return;
       case PlayerQuickActionId.loadSubtitles:
-        Get.back();
+        closeMenu();
         _loadSubtitles();
         return;
       case PlayerQuickActionId.saveSubtitles:
-        Get.back();
+        closeMenu();
         onExportSubtitle();
         return;
       case PlayerQuickActionId.playbackInfo:
-        Get.back();
+        closeMenu();
         if (plPlayerController.videoPlayerController case final player?) {
           showPlayerInfo(context, player: player);
         }
@@ -1091,7 +1137,7 @@ class HeaderControlState extends State<HeaderControl>
         if (!Accounts.main.isLogin) {
           SmartDialog.showToast(context.l10n.accountPleaseSignIn);
         } else {
-          Get.back();
+          closeMenu();
           PageUtils.reportVideo(videoDetailCtr.aid);
         }
         return;

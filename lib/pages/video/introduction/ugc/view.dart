@@ -855,7 +855,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                 () {
                   if (mid != null) {
                     feedBack();
-                    if (!isPortrait && introController.horizontalMemberPage) {
+                    if (widget.desktop ||
+                        (!isPortrait && introController.horizontalMemberPage)) {
                       widget.onShowMemberPage(mid);
                     } else {
                       Get.toNamed(
@@ -892,10 +893,13 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     void onTap() => Get.toNamed(
       '/member?mid=${item.mid}&from_view_aid=${videoDetailCtr.aid}',
     );
+    final mid = int.tryParse('${item.mid}');
     final child = GestureDetector(
       behavior: .opaque,
       onTap: () {
-        if (item.mid == ownerMid &&
+        if (widget.desktop && mid != null && mid > 0) {
+          widget.onShowMemberPage(mid);
+        } else if (item.mid == ownerMid &&
             !isPortrait &&
             introController.horizontalMemberPage) {
           widget.onShowMemberPage(ownerMid);
@@ -904,7 +908,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         }
       },
       onSecondaryTap:
-          PlatformUtils.isDesktop && introController.horizontalMemberPage
+          widget.desktop ||
+              (PlatformUtils.isDesktop && introController.horizontalMemberPage)
           ? onTap
           : null,
       child: Row(
@@ -1008,7 +1013,6 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         ],
       ),
     );
-    final mid = int.tryParse('${item.mid}');
     return widget.desktop && mid != null && mid > 0
         ? DesktopAuthorHoverCard(
             mid: mid,
@@ -1057,7 +1061,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
       onTap: onPushMember,
       behavior: .opaque,
       onSecondaryTap:
-          PlatformUtils.isDesktop && introController.horizontalMemberPage
+          widget.desktop ||
+              (PlatformUtils.isDesktop && introController.horizontalMemberPage)
           ? () => Get.toNamed(
               '/member?mid=${owner?.mid ?? card?.mid}&from_view_aid=${videoDetailCtr.aid}',
             )

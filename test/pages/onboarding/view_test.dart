@@ -1,14 +1,20 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/pages/onboarding/view.dart';
+import 'package:ex_piliplus/router/desktop_page_route.dart';
+import 'package:ex_piliplus/models/common/account_type.dart';
 import 'package:ex_piliplus/models/common/theme/theme_type.dart';
+import 'package:ex_piliplus/utils/accounts.dart';
+import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/config_archive.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
@@ -18,6 +24,10 @@ void main() {
     // Keep widget state tests independent of filesystem scheduling.
     GStorage.setting = await Hive.openBox<dynamic>(
       'setting',
+      bytes: Uint8List(0),
+    );
+    GStorage.video = await Hive.openBox<dynamic>(
+      'video',
       bytes: Uint8List(0),
     );
     GStorage.localCache = await Hive.openBox<dynamic>(
@@ -47,15 +57,17 @@ void main() {
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: OnboardingPage(
-          archiveImporter: importer,
+          loadQr: false,
+          pickBackup: () async => Uint8List.fromList([0x50, 0x4b, 3, 4]),
+          archiveImporter: (context, _) => importer(context),
           onFinished: onFinished,
         ),
       ),
     );
-    await tester.tap(find.text(l10n.onboardingGetStarted));
     await tester.pumpAndSettle();
     if (beforeImport != null) await beforeImport();
-    await tester.tap(find.text(l10n.onboardingImportArchive));
+    await tester.ensureVisible(find.text(l10n.onboardingImportBackup));
+    await tester.tap(find.text(l10n.onboardingImportBackup));
     if (settle) {
       await tester.pumpAndSettle();
     } else {
@@ -83,9 +95,158 @@ void main() {
     Get.reset();
   }
 
+  testWidgets('Enter and numpad Enter advance once per press and finish', (
+    tester,
+  ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    var finished = 0;
+    await tester.pumpWidget(
+      GetMaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: OnboardingPage(loadQr: false, onFinished: () => finished++),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.onboardingWelcomeTitle), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('guide-transfer-help')));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.onboardingWelcomeTitle), findsOneWidget);
+    expect(find.byKey(const ValueKey('guide-popup')), findsOneWidget);
+    await tester.tap(find.byTooltip(l10n.commonClose));
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.onboardingAppearanceTitle), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.numpadEnter);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.onboardingPreferencesTitle), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.onboardingAccountTitle), findsOneWidget);
+    final input = find.byType(TextField).first;
+    await tester.tap(input);
+    await tester.pump();
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'abc',
+        composing: TextRange(start: 0, end: 3),
+      ),
+    );
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(find.text(l10n.onboardingAccountTitle), findsOneWidget);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    expect(finished, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.numpadEnter);
+    await tester.pumpAndSettle();
+    expect(finished, 1);
+    await closePage(tester);
+  });
+
+  test('each welcome subtitle has two balanced, intentional lines', () async {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = await AppLocalizations.delegate.load(locale);
+      final lines = l10n.onboardingWelcomeSubtitle.split('\n');
+      expect(lines, hasLength(2));
+      expect(lines.every((line) => line.trim().length >= 8), isTrue);
+    }
+  });
+
+  testWidgets('welcome skips setup without applying defaults', (tester) async {
+    await GStorage.setting.put(SettingBoxKey.themeMode, ThemeType.dark.index);
+    var finished = 0;
+    await tester.pumpWidget(
+      GetMaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: OnboardingPage(onFinished: () => finished++),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('guide-skip')));
+    await tester.pumpAndSettle();
+    expect(finished, 1);
+    expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), 1);
+    expect(GStorage.setting.toMap(), {
+      SettingBoxKey.themeMode: ThemeType.dark.index,
+    });
+    await closePage(tester);
+  });
+
+  testWidgets(
+    'skip midway works on narrow screens and respects current choices',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      var finished = false;
+      final l10n = await showArchiveImport(
+        tester,
+        (_) async => null,
+        onFinished: () => finished = true,
+      );
+      await tapPrimary(tester, l10n.onboardingGetStarted);
+      await tapPrimary(tester, l10n.commonNext);
+      expect(find.text(l10n.onboardingPreferencesTitle), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('guide-skip')));
+      await tester.pumpAndSettle();
+      expect(finished, isTrue);
+      expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), 1);
+      expect(GStorage.setting.isEmpty, isTrue);
+      await closePage(tester);
+    },
+  );
+
+  testWidgets(
+    'replay reports the active account and leaves newer markers untouched',
+    (tester) async {
+      await GStorage.localCache.put(LocalCacheKey.onboardingVersion, 7);
+      final old = Accounts.main;
+      Accounts.accountMode[AccountType.main.index] = LoginAccount(
+        BiliCookieJar.fromJson({'DedeUserID': '123', 'bili_jct': 'test-only'}),
+        null,
+        null,
+      );
+      addTearDown(() => Accounts.accountMode[AccountType.main.index] = old);
+      final l10n = await showArchiveImport(
+        tester,
+        (_) async => null,
+        onFinished: () {},
+      );
+      await tapPrimary(tester, l10n.onboardingGetStarted);
+      await tapPrimary(tester, l10n.commonNext);
+      await tapPrimary(tester, l10n.commonNext);
+      expect(find.text(l10n.onboardingSignedInMid(123)), findsOneWidget);
+      await tapPrimary(tester, l10n.onboardingKeepAccount);
+      expect(find.text(l10n.onboardingNotSignedIn), findsNothing);
+      expect(find.text(l10n.onboardingSignedInMid(123)), findsNothing);
+      await tapPrimary(tester, l10n.commonDone);
+      expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), 7);
+      await closePage(tester);
+    },
+  );
+
   testWidgets('canceling archive import stays on import step', (tester) async {
     final l10n = await showArchiveImport(tester, (_) async => null);
-    expect(find.text(l10n.onboardingImportArchive), findsOneWidget);
+    expect(find.text(l10n.onboardingImportBackup), findsOneWidget);
     expect(find.text(l10n.onboardingAppearanceTitle), findsNothing);
     expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), isNull);
     await closePage(tester);
@@ -101,7 +262,7 @@ void main() {
         message: 'setting.json could not be restored',
       ),
     );
-    expect(find.text(l10n.onboardingImportArchive), findsOneWidget);
+    expect(find.text(l10n.onboardingImportBackup), findsOneWidget);
     expect(find.text(l10n.onboardingAppearanceTitle), findsNothing);
     await closePage(tester);
   });
@@ -116,9 +277,12 @@ void main() {
       settle: false,
     );
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(find.text(l10n.onboardingAppearanceTitle), findsNothing);
     final startFresh = find.descendant(
       of: find.byType(FilledButton),
-      matching: find.text(l10n.onboardingStartFresh),
+      matching: find.text(l10n.onboardingGetStarted),
     );
     final button = find.ancestor(
       of: startFresh,
@@ -128,7 +292,7 @@ void main() {
     completer.complete(null);
     await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.text(l10n.onboardingImportArchive), findsOneWidget);
+    expect(find.text(l10n.onboardingImportBackup), findsOneWidget);
     await closePage(tester);
   });
 
@@ -153,21 +317,26 @@ void main() {
     expect(find.text(l10n.onboardingAppearanceTitle), findsWidgets);
     expect(
       tester
-          .widget<SegmentedButton<ThemeType>>(
-            find.byType(SegmentedButton<ThemeType>),
+          .widget<Semantics>(
+            find.byKey(const ValueKey('theme-choice-dark')),
           )
+          .properties
           .selected,
-      {ThemeType.dark},
+      isTrue,
     );
     expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), isNull);
     await tapPrimary(tester, l10n.commonNext);
+    expect(find.text(l10n.onboardingPreferencesTitle), findsOneWidget);
+    await tapPrimary(tester, l10n.commonNext);
     expect(find.text(l10n.onboardingArchiveAccountsImported), findsOneWidget);
     await tapPrimary(tester, l10n.commonNext);
-    expect(find.text(l10n.onboardingArchiveSettingsImported), findsOneWidget);
-    expect(find.text(l10n.onboardingArchiveAccountsImported), findsOneWidget);
+    expect(find.text(l10n.onboardingArchiveSettingsImported), findsNothing);
+    expect(find.text(l10n.onboardingArchiveAccountsImported), findsNothing);
+    expect(find.text(l10n.onboardingReadyDescription), findsNothing);
+    expect(find.byType(FilledButton), findsOneWidget);
     expect(finished.isCompleted, isFalse);
     expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), isNull);
-    await tapPrimary(tester, l10n.onboardingStartUsing);
+    await tapPrimary(tester, l10n.commonDone);
     expect(finished.isCompleted, isTrue);
     expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), 1);
     await closePage(tester);
@@ -183,17 +352,133 @@ void main() {
         message: 'setting.json could not be restored',
       ),
     );
-    expect(find.text(l10n.onboardingAppearanceDescription), findsOneWidget);
-    expect(
-      find.text(l10n.onboardingAppearanceImportedDescription),
-      findsNothing,
-    );
+    expect(find.text(l10n.onboardingAppearanceTitle), findsOneWidget);
+    expect(find.byKey(const ValueKey('theme-choice-light')), findsOneWidget);
+    await tapPrimary(tester, l10n.commonNext);
+    expect(find.text(l10n.onboardingPreferencesTitle), findsOneWidget);
     await tapPrimary(tester, l10n.commonNext);
     expect(find.text(l10n.onboardingArchiveAccountsImported), findsOneWidget);
     await tapPrimary(tester, l10n.commonNext);
-    expect(find.text(l10n.onboardingUsingDefaultSettings), findsOneWidget);
+    expect(find.text(l10n.onboardingFinishSummary), findsNothing);
     expect(find.text(l10n.onboardingArchiveSettingsImported), findsNothing);
-    expect(find.text(l10n.onboardingArchiveAccountsImported), findsOneWidget);
+    expect(find.text(l10n.onboardingArchiveAccountsImported), findsNothing);
+    await closePage(tester);
+  });
+
+  testWidgets(
+    'settings JSON uses one picker and does not write before confirmation',
+    (tester) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final original = {SettingBoxKey.themeMode: ThemeType.light.index};
+      await GStorage.setting.putAll(original);
+      await tester.pumpWidget(
+        GetMaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: OnboardingPage(
+            loadQr: false,
+            pickBackup: () async => Uint8List.fromList(
+              utf8.encode(
+                jsonEncode({
+                  GStorage.setting.name: {
+                    SettingBoxKey.themeMode: ThemeType.dark.index,
+                  },
+                }),
+              ),
+            ),
+            archiveImporter: (_, _) async =>
+                fail('JSON must not use the ZIP importer'),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('guide-transfer')));
+      // The underlying picker remains busy until its confirmation closes.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 550));
+      expect(
+        find.text(
+          l10n.onboardingConfirmSettingsImport(l10n.onboardingSourceLocalFile),
+        ),
+        findsOneWidget,
+      );
+      expect(GStorage.setting.toMap(), original);
+      await tester.tap(find.text(l10n.commonCancel));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.onboardingWelcomeTitle), findsOneWidget);
+      expect(GStorage.setting.toMap(), original);
+      await closePage(tester);
+    },
+  );
+
+  testWidgets(
+    'account-only JSON cannot replace settings with normalized defaults',
+    (tester) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final original = {SettingBoxKey.themeMode: ThemeType.dark.index};
+      await GStorage.setting.putAll(original);
+      await tester.pumpWidget(
+        GetMaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: OnboardingPage(
+            loadQr: false,
+            pickBackup: () async =>
+                Uint8List.fromList(utf8.encode('{"123":{}}')),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('guide-transfer')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 550));
+      expect(
+        find.textContaining(l10n.onboardingErrorNoSettingsData),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.commonImport), findsNothing);
+      expect(GStorage.setting.toMap(), original);
+      await tester.tap(find.byTooltip(l10n.commonClose));
+      await tester.pumpAndSettle();
+      await closePage(tester);
+    },
+  );
+
+  testWidgets('desktop guide is a popup over the previous screen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      AppMaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        initialRoute: '/',
+        getPages: [
+          GetPage<void>(
+            name: '/',
+            page: () => Scaffold(
+              body: TextButton(
+                onPressed: () => Get.toNamed<void>('/onboarding'),
+                child: const Text('Open setup'),
+              ),
+            ),
+          ),
+          GetPage<void>(
+            name: '/onboarding',
+            page: () => const OnboardingPage(),
+          ),
+        ],
+      ),
+    );
+    await tester.tap(find.text('Open setup'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open setup'), findsOneWidget);
+    final guide = tester.element(find.byType(OnboardingPage));
+    expect(ModalRoute.of(guide), isA<OnboardingRoute>());
+    await tester.tap(find.byKey(const ValueKey('guide-skip')));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingPage), findsNothing);
+    expect(find.text('Open setup'), findsOneWidget);
     await closePage(tester);
   });
 
@@ -212,20 +497,20 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text(l10n.onboardingGetStarted));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byTooltip(l10n.onboardingImportHelp));
     await tester.tap(find.byTooltip(l10n.onboardingImportHelp));
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.onboardingImportHelpTitle), findsOneWidget);
+    expect(find.text(l10n.onboardingExportTitle), findsOneWidget);
+    expect(find.text(l10n.onboardingDesktopExportPath), findsOneWidget);
     expect(find.text(l10n.onboardingImportHelpSettingsPath), findsOneWidget);
     expect(find.text(l10n.onboardingImportHelpLoginPath), findsOneWidget);
     expect(find.text(l10n.onboardingImportHelpExportHint), findsOneWidget);
 
-    await tester.tap(find.text(l10n.commonClose));
+    await tester.tap(find.byTooltip(l10n.commonClose));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.onboardingImportHelpTitle), findsNothing);
+    expect(find.text(l10n.onboardingExportTitle), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -254,7 +539,7 @@ void main() {
           ),
           GetPage<void>(
             name: '/onboarding',
-            page: () => const OnboardingPage(),
+            page: () => const OnboardingPage(loadQr: false),
           ),
         ],
       ),
@@ -275,12 +560,12 @@ void main() {
     }
 
     await tapPrimary(l10n.onboardingGetStarted);
-    await tapPrimary(l10n.onboardingStartFresh);
+    await tapPrimary(l10n.commonNext);
     await tapPrimary(l10n.commonNext);
     await tapPrimary(l10n.onboardingSkipSignIn);
     expect(Get.currentRoute, '/onboarding');
     expect(Get.previousRoute, '/settings');
-    await tapPrimary(l10n.onboardingStartUsing);
+    await tapPrimary(l10n.commonDone);
 
     expect(
       GStorage.localCache.get(LocalCacheKey.onboardingVersion),

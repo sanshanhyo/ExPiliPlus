@@ -563,36 +563,43 @@ class _DesktopDynamicsFeedState extends State<DesktopDynamicsFeed> {
                 }
               },
             );
-            if (marker == null ||
-                marker != item.idStr?.toString() ||
-                item.idStr == null ||
-                item.visible == false) {
-              return panel;
-            }
+            // Masonry retains per-column offsets on its direct children.
+            // Replacing a keyed tile with a marker wrapper loses the lane's
+            // first offset, leaving a gap and pinning scroll at the cache edge.
+            // Keep the slot stable; the keyed panel owns the actual post state.
             return Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      const Expanded(child: Divider()),
-                      Text(
-                        Localizations.localeOf(context).languageCode == 'zh'
-                            ? '上次看到这里'
-                            : 'Where you left off',
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                      const Expanded(child: Divider()),
-                    ],
+                if (marker != null &&
+                    marker == item.idStr?.toString() &&
+                    item.visible != false)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      spacing: 8,
+                      children: [
+                        const Expanded(child: Divider()),
+                        Text(
+                          Localizations.localeOf(context).languageCode == 'zh'
+                              ? '上次看到这里'
+                              : 'Where you left off',
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
                   ),
-                ),
                 panel,
               ],
             );
           },
         ),
+      // Keep the continuation or retry button in view if the entire first
+      // batch was filtered. A full-height empty state would push it offscreen.
+      Success()
+          when !controller.isEnd || _desktop?.desktopCursorStalled == true =>
+        const SliverToBoxAdapter(child: SizedBox.shrink()),
       Success() => SliverFillRemaining(
         hasScrollBody: false,
         child: Center(
@@ -662,6 +669,11 @@ class _DesktopDynamicsFeedState extends State<DesktopDynamicsFeed> {
                     label: Text(context.l10n.commonTapToRetry),
                   ),
                 ],
+              )
+            : _desktop?.desktopCursorStalled == true
+            ? TextButton(
+                onPressed: _retry,
+                child: Text(context.l10n.commonTapToRetry),
               )
             : controller.isEnd
             ? Text(

@@ -7,6 +7,7 @@ class DesktopSettingsNavigator extends InheritedWidget {
   const DesktopSettingsNavigator({
     super.key,
     required this.openPage,
+    required this.replaceWindow,
     required super.child,
   });
 
@@ -16,6 +17,9 @@ class DesktopSettingsNavigator extends InheritedWidget {
     required bool hasOwnTitle,
   })
   openPage;
+
+  /// Open a standalone route over the original page, outside the inner panel.
+  final ValueChanged<String> replaceWindow;
 
   static DesktopSettingsNavigator? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<DesktopSettingsNavigator>();
@@ -30,7 +34,8 @@ class DesktopSettingsNavigator extends InheritedWidget {
 
   @override
   bool updateShouldNotify(DesktopSettingsNavigator oldWidget) =>
-      openPage != oldWidget.openPage;
+      openPage != oldWidget.openPage ||
+      replaceWindow != oldWidget.replaceWindow;
 }
 
 /// Keeps an existing named destination working when entered outside settings.

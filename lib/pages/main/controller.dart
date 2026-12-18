@@ -28,10 +28,18 @@ import 'package:get/get.dart';
 
 class MainController extends GetxController
     with GetSingleTickerProviderStateMixin, AccountMixin {
-  MainController({bool? useDesktopNavigation})
+  MainController({bool? useDesktopNavigation, this.deferStartupActions = false})
     : useDesktopNavigation = useDesktopNavigation ?? PlatformUtils.isDesktop;
 
   final bool useDesktopNavigation;
+  final bool deferStartupActions;
+  bool _checkedUpdate = false;
+
+  void checkStartupUpdate() {
+    if (_checkedUpdate || isClosed) return;
+    _checkedUpdate = true;
+    if (Pref.autoUpdate) unawaited(Update.checkUpdate());
+  }
 
   @override
   final AccountService accountService = Get.find<AccountService>();
@@ -82,9 +90,7 @@ class MainController extends GetxController
   @override
   void onInit() {
     super.onInit();
-    if (Pref.autoUpdate) {
-      Update.checkUpdate();
-    }
+    if (!deferStartupActions) checkStartupUpdate();
 
     setNavBarConfig();
     _homeSearchButtonSubscription = GStorage.setting

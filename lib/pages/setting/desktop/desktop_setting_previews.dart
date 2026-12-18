@@ -84,8 +84,8 @@ Widget? desktopSettingPreference({
   ValueChanged<double?>? onPreview,
 }) {
   return switch (id) {
-    SettingBoxKey.themeMode => const _ThemeChoices(),
-    SettingBoxKey.customColor => _AccentChoices(onMore: onOpenLegacy),
+    SettingBoxKey.themeMode => const SettingsThemeChoices(),
+    SettingBoxKey.customColor => SettingsAccentChoices(onMore: onOpenLegacy),
     SettingBoxKey.defaultTextScale => DesktopSettingNumber(
       label: title,
       min: .85,
@@ -252,8 +252,8 @@ class _PreviewSurface extends StatelessWidget {
   }
 }
 
-class _ThemeChoices extends StatelessWidget {
-  const _ThemeChoices();
+class SettingsThemeChoices extends StatelessWidget {
+  const SettingsThemeChoices({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -268,6 +268,7 @@ class _ThemeChoices extends StatelessWidget {
           children: [
             for (final type in ThemeType.values)
               Semantics(
+                key: ValueKey('theme-choice-${type.name}'),
                 selected: type == active,
                 child: SizedBox(
                   width: width,
@@ -409,8 +410,18 @@ class _ThemeSampleFrame extends StatelessWidget {
   }
 }
 
-class _AccentChoices extends StatelessWidget {
-  const _AccentChoices({this.onMore});
+class SettingsAccentChoices extends StatelessWidget {
+  const SettingsAccentChoices({super.key, this.onMore, this.onCustom});
+  final VoidCallback? onCustom;
+
+  static Future<void> applyCustomColor(Color? value) async {
+    if (value == null) return;
+    await GStorage.setting.putAll({
+      SettingBoxKey.dynamicColor: false,
+      SettingBoxKey.customThemeColor: value.toARGB32(),
+    });
+    Get.updateMyAppTheme();
+  }
 
   final VoidCallback? onMore;
 
@@ -434,14 +445,7 @@ class _AccentChoices extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         content: SlideColorPicker(
           color: Pref.customThemeColor ?? ColorScheme.of(context).primary,
-          onChanged: (value) async {
-            if (value == null) return;
-            await GStorage.setting.putAll({
-              SettingBoxKey.dynamicColor: false,
-              SettingBoxKey.customThemeColor: value.toARGB32(),
-            });
-            Get.updateMyAppTheme();
-          },
+          onChanged: applyCustomColor,
         ),
       ),
     );
@@ -477,7 +481,7 @@ class _AccentChoices extends StatelessWidget {
             ),
           ),
         IconButton.outlined(
-          onPressed: () => _pick(context),
+          onPressed: onCustom ?? () => _pick(context),
           tooltip: l10n.settingsCustomThemeColor,
           visualDensity: VisualDensity.compact,
           icon: Icon(
@@ -574,7 +578,7 @@ class _DensityChoices extends StatelessWidget {
               ),
             ],
           ),
-        _DensitySample(density: density, isList: isList),
+        SettingsDensitySample(density: density, isList: isList),
         DesktopSettingChoice<DesktopFeedDensity>(
           items: [
             for (final value in DesktopFeedDensity.values)
@@ -588,8 +592,12 @@ class _DensityChoices extends StatelessWidget {
   }
 }
 
-class _DensitySample extends StatelessWidget {
-  const _DensitySample({required this.density, required this.isList});
+class SettingsDensitySample extends StatelessWidget {
+  const SettingsDensitySample({
+    super.key,
+    required this.density,
+    required this.isList,
+  });
 
   final DesktopFeedDensity density;
   final bool isList;

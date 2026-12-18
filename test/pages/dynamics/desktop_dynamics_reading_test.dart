@@ -239,6 +239,86 @@ void main() {
   );
 
   testWidgets(
+    'replacing a first-row card with the reading marker keeps all lanes flush',
+    (tester) async {
+      tester.view.physicalSize = const Size(1220, 520);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final controller = _controller(
+        _ReadingStore(),
+        (mid, offset, banned) async =>
+            Success(_page(List.generate(90, (index) => 200 - index))),
+      );
+      addTearDown(controller.onClose);
+      await controller.queryData();
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('zh'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: DesktopDynamicsFeed(controller: controller)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final first = find.byKey(const ValueKey<dynamic>('200'));
+      final middle = find.byKey(const ValueKey<dynamic>('199'));
+      final last = find.byKey(const ValueKey<dynamic>('198'));
+      final original = tester.getTopLeft(middle);
+      expect(original.dy, tester.getTopLeft(first).dy);
+      expect(original.dy, tester.getTopLeft(last).dy);
+      controller.desktopReadingMarker.value = '199';
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(middle).dx, original.dx);
+      expect(
+        tester.getTopLeft(find.text('上次看到这里')).dy,
+        lessThan(original.dy + 20),
+      );
+      expect(tester.getTopLeft(last).dy, original.dy);
+      for (final y in [550.0, 950.0, 1700.0, 3200.0, 0.0]) {
+        controller.scrollController.jumpTo(y);
+        await tester.pumpAndSettle();
+        expect(controller.scrollController.offset, closeTo(y, 1));
+      }
+      expect(tester.getTopLeft(middle).dx, original.dx);
+      expect(tester.getTopLeft(last).dy, original.dy);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'filtered pages pause with continuation visible and save the first real post',
+    (tester) async {
+      final store = _ReadingStore();
+      final offsets = <String?>[];
+      final controller = _controller(store, (mid, offset, banned) async {
+        offsets.add(offset);
+        if (offset == '3') return Success(_page([97]));
+        return Success(_page([], next: '${offsets.length}')..loadNext = true);
+      });
+      addTearDown(controller.onClose);
+      await controller.queryData();
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('zh'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: DesktopDynamicsFeed(controller: controller)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(offsets, [null, '1', '2']);
+      await tester.tap(find.text('继续加载').hitTestable());
+      await tester.pumpAndSettle();
+      expect(offsets, [null, '1', '2', '3']);
+      expect(_ids(controller), ['97']);
+      expect(store.read(1, -1)?.headId, '97');
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
     'restores a saved post beyond the initial batch and returns to latest',
     (
       tester,

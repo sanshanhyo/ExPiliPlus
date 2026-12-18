@@ -440,7 +440,6 @@ class DesktopSettingsCatalog {
             SettingBoxKey.alwaysExpandIntroPanel,
             SettingBoxKey.expandIntroPanelH,
             SettingBoxKey.horizontalSeasonPanel,
-            SettingBoxKey.horizontalMemberPage,
             SettingBoxKey.reverseFromFirst,
             SettingBoxKey.enableOnlineTotal,
             SettingBoxKey.enableLongShowControl,
@@ -731,6 +730,7 @@ DesktopSettingsEntry _createEntry(
 /// Platform controls hidden from the desktop catalog. Existing mobile editors
 /// continue to read and write these original preferences.
 const _desktopHiddenIds = {
+  SettingBoxKey.horizontalMemberPage,
   SettingBoxKey.horizontalScreen,
   SettingBoxKey.optTabletNav,
   SettingBoxKey.enableMYBar,

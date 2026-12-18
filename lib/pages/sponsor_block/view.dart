@@ -22,10 +22,13 @@ import 'package:hive_ce/hive.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
 class SponsorBlockPage extends StatelessWidget {
-  const SponsorBlockPage({super.key});
+  const SponsorBlockPage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
-  Widget build(BuildContext context) => const _SkipSettingsPage(local: false);
+  Widget build(BuildContext context) =>
+      _SkipSettingsPage(local: false, embedded: embedded);
 }
 
 class SmartSkipPage extends StatelessWidget {
@@ -36,7 +39,8 @@ class SmartSkipPage extends StatelessWidget {
 }
 
 class _SkipSettingsPage extends StatefulWidget {
-  const _SkipSettingsPage({required this.local});
+  const _SkipSettingsPage({required this.local, this.embedded = false});
+  final bool embedded;
 
   final bool local;
 
@@ -69,7 +73,9 @@ class _SkipSettingsPageState extends State<_SkipSettingsPage> {
   @override
   void initState() {
     super.initState();
-    if (!widget.local && Pref.enableSponsorBlock) _getUserInfo();
+    if (!widget.local && !widget.embedded && Pref.enableSponsorBlock) {
+      _getUserInfo();
+    }
   }
 
   @override
@@ -442,14 +448,18 @@ class _SkipSettingsPageState extends State<_SkipSettingsPage> {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        title: Text(
-          widget.local ? l10n.settingsBiliSmartSkip : l10n.sponsorBlockTitle,
-        ),
-      ),
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              title: Text(
+                widget.local
+                    ? l10n.settingsBiliSmartSkip
+                    : l10n.sponsorBlockTitle,
+              ),
+            ),
       body: CustomScrollView(
         slivers: [
-          dividerL,
+          if (!widget.embedded) dividerL,
           if (widget.local)
             SliverToBoxAdapter(
               child: Padding(
@@ -527,8 +537,10 @@ class _SkipSettingsPageState extends State<_SkipSettingsPage> {
           dense: true,
           enabled: item.second != SkipType.disable,
           onTap: () => onSelectColor(context, index, color, item),
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          title: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
             children: [
               Text.rich(
                 TextSpan(

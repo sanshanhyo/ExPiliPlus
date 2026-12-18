@@ -40,6 +40,7 @@ abstract final class DynamicsHttp {
     String? offset,
     Set<int>? bannedMids,
     DynamicsTabType type = .all,
+    bool skipFilteredPages = true,
   }) async {
     Map<String, dynamic> data = {
       if (type == .up) 'host_mid': hostMid else 'type': type.name,
@@ -55,7 +56,7 @@ abstract final class DynamicsHttp {
           type: type,
           bannedMids: bannedMids,
         );
-        if (data.loadNext == true) {
+        if (skipFilteredPages && data.loadNext == true) {
           return await followDynamic(
             type: type,
             offset: data.offset,

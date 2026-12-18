@@ -64,7 +64,7 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
         Pref.appFontFamily.localizedLabel(l10n),
       ),
       leading: const Icon(Icons.font_download_outlined),
-      onTap: _showAppFontFamilyDialog,
+      onTap: showSettingsAppFontFamilyDialog,
     ),
     NormalModel(
       desktopId: 'appFontWeight',
@@ -204,7 +204,14 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       getTitle: () => l10n.settingsOpenOnboarding,
       getSubtitle: () => l10n.settingsOpenOnboardingDescription,
       leading: const Icon(Icons.auto_awesome_outlined),
-      onTap: (context, _) => Get.toNamed('/onboarding'),
+      onTap: (context, _) {
+        final window = DesktopSettingsNavigator.maybeOf(context);
+        if (window == null) {
+          Get.toNamed<void>('/onboarding');
+        } else {
+          window.replaceWindow('/onboarding');
+        }
+      },
     ),
     customThemeColorSetting(context),
   ];
@@ -326,16 +333,19 @@ Future<void> _showFontWeightDialog(BuildContext context) async {
   }
 }
 
-Future<void> _showAppFontFamilyDialog(
+Future<void> showSettingsAppFontFamilyDialog(
   BuildContext context,
-  VoidCallback setState,
-) async {
+  VoidCallback setState, {
+  Future<AppFontFamily?> Function(AppFontFamily current)? pickFont,
+}) async {
   final l10n = context.l10n;
   final current = Pref.appFontFamily;
-  final res = await showDialog<AppFontFamily>(
-    context: context,
-    builder: (context) => AppFontFamilyDialog(value: current),
-  );
+  final res = pickFont != null
+      ? await pickFont(current)
+      : await showDialog<AppFontFamily>(
+          context: context,
+          builder: (context) => AppFontFamilyDialog(value: current),
+        );
   if (res != null && res != current) {
     if (!res.isSystem) {
       SmartDialog.showLoading(msg: l10n.settingsLoadingFont);
