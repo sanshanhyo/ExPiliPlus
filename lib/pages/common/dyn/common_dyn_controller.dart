@@ -83,7 +83,7 @@ abstract class CommonDynController extends ReplyController<MainListReply>
 
   @override
   Future<LoadingState<MainListReply>> customGetData() async {
-    final generation = requestGeneration;
+    final isCurrent = captureReplyRequest();
     final roots = desktopReplies ? <Int64>{} : null;
     final result = await ReplyGrpc.mainList(
       type: replyType,
@@ -92,12 +92,10 @@ abstract class CommonDynController extends ReplyController<MainListReply>
       mode: mode,
       offset: nextOffset,
       receivedRootIds: roots,
+      isCurrent: isCurrent,
       scanAi: scanAiComments,
     );
-    if (roots != null &&
-        result is Success &&
-        !isClosed &&
-        generation == requestGeneration) {
+    if (roots != null && result is Success && isCurrent()) {
       desktopFilters.received.addAll(roots);
     }
     return result;

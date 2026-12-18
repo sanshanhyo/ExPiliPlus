@@ -53,7 +53,6 @@ class MineController extends GetxController with AccountMixin {
   static RxBool anonymity =
       (Accounts.account.isNotEmpty && !Accounts.heartbeat.isLogin).obs;
   static final _desktopIncognitoNotice = DesktopIncognitoNotice();
-  static Account? _heartbeatBeforeDesktopIncognito;
 
   List<({IconData icon, String title, VoidCallback onTap})> actions(
     AppLocalizations l10n,
@@ -268,7 +267,7 @@ class MineController extends GetxController with AccountMixin {
             : Accounts.useAnonymousHeartbeatForSession();
       });
     } else {
-      Accounts.set(AccountType.heartbeat, Accounts.main);
+      unawaited(Accounts.leaveAnonymousHeartbeat());
       SmartDialog.dismiss(result: false);
       SmartDialog.show(
         clickMaskDismiss: false,
@@ -305,9 +304,7 @@ class MineController extends GetxController with AccountMixin {
 
   static void _changeDesktopAnonymity(BuildContext context, bool enabled) {
     if (enabled) {
-      final previousHeartbeat = Accounts.heartbeat;
       final mainAccount = Accounts.main;
-      _heartbeatBeforeDesktopIncognito = previousHeartbeat;
       Accounts.useAnonymousHeartbeatForSession();
       _desktopIncognitoNotice.showEntered(
         context,
@@ -317,30 +314,13 @@ class MineController extends GetxController with AccountMixin {
               Accounts.heartbeat.isLogin) {
             return false;
           }
-          _heartbeatBeforeDesktopIncognito = null;
-          unawaited(
-            Accounts.set(
-              AccountType.heartbeat,
-              AnonymousAccount(),
-              previousAccount: previousHeartbeat,
-            ),
-          );
+          unawaited(Accounts.set(AccountType.heartbeat, AnonymousAccount()));
           return true;
         },
       );
       return;
     }
-    final previousHeartbeat = Accounts.heartbeat.isLogin
-        ? null
-        : _heartbeatBeforeDesktopIncognito;
-    _heartbeatBeforeDesktopIncognito = null;
-    unawaited(
-      Accounts.set(
-        AccountType.heartbeat,
-        Accounts.main,
-        previousAccount: previousHeartbeat,
-      ),
-    );
+    unawaited(Accounts.leaveAnonymousHeartbeat());
     _desktopIncognitoNotice.showExited(context);
   }
 

@@ -191,9 +191,10 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
 
   @override
   Future<LoadingState<GeneratedMessage>> customGetData() async {
-    final generation = requestGeneration;
+    final isCurrent = captureReplyRequest();
     return dialog != null
         ? await ReplyGrpc.dialogList(
+            isCurrent: isCurrent,
             type: replyType,
             oid: oid,
             root: rpid,
@@ -202,6 +203,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
             scanAi: scanAiComments,
           )
         : await ReplyGrpc.detailList(
+            isCurrent: isCurrent,
             type: replyType,
             oid: oid,
             root: rpid,
@@ -211,11 +213,25 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
             scanAi: scanAiComments,
             removed: removedReply,
             onAiRootHidden: (hidden) {
-              if (!isClosed && generation == requestGeneration) {
+              if (isCurrent()) {
                 aiRootHidden.value = hidden;
               }
             },
           );
+  }
+
+  @override
+  void onAccountChanged() {
+    _treeEpoch++;
+    _cancelReplyTimer();
+    _inflightReply = null;
+    replyTree.value = null;
+    showReplyTree = false;
+    removedReply.clear();
+    _followedUploaderDebugRoot = null;
+    firstFloor.value = null;
+    aiRootHidden.value = false;
+    super.onAccountChanged();
   }
 
   @override
@@ -309,6 +325,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
     if (enableCommAntifraud) onCheckReply(reply, isManual: false);
   }
 
+  int _treeEpoch = 0;
   Timer? _replyTimer;
   Future<void>? _inflightReply;
   final progress = RxDouble(0);
@@ -330,6 +347,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
   }
 
   Future<void> _fetchNextReply() async {
+    final epoch = _treeEpoch;
     try {
       if (isEnd && foldCard != null) {
         await loadFoldList(toast: false);
@@ -337,9 +355,9 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
         await queryData(false);
       }
     } finally {
-      _inflightReply = null;
+      if (epoch == _treeEpoch) _inflightReply = null;
     }
-    if (!isClosed) {
+    if (!isClosed && epoch == _treeEpoch) {
       if (isEnd && foldCard == null) {
         buildTree();
       } else {

@@ -26,8 +26,6 @@ import 'package:ex_piliplus/common/widgets/image_grid/image_grid_builder.dart';
 import 'package:ex_piliplus/models/common/image_preview_type.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/size_ext.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
 import 'package:ex_piliplus/utils/image_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
@@ -257,6 +255,7 @@ class ImageGridView extends StatelessWidget {
                   borderRadius: borderRadius,
                   alignment: item.isLongPic ? .topCenter : .center,
                   cacheWidth: item.width <= item.height,
+                  sourceAspectRatio: item.width / item.height,
                   getPlaceHolder: () => placeHolder,
                 ),
                 if (item.isLivePhoto)

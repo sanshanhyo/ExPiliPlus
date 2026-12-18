@@ -56,7 +56,6 @@ import 'package:path/path.dart' as path;
 
 List<SettingsModel> styleSettings(BuildContext context) {
   final l10n = context.l10n;
-  final locale = Localizations.localeOf(context);
   return [
     if (PlatformUtils.isDesktop) ...[
       SwitchModel(
@@ -74,11 +73,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
         needReboot: true,
       ),
       SwitchModel(
-        title: switch ((locale.languageCode, locale.scriptCode)) {
-          ('zh', 'Hant') => '在側邊欄顯示稍後觀看',
-          ('zh', _) => '在侧边栏显示稍后再看',
-          _ => 'Show Watch Later in the sidebar',
-        },
+        title: l10n.desktopSettingsWatchLaterShortcut,
         leading: const Icon(Icons.watch_later_outlined),
         setKey: SettingBoxKey.showDesktopWatchLaterShortcut,
         defaultVal: true,

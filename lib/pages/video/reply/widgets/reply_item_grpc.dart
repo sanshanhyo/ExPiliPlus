@@ -1482,6 +1482,37 @@ class ReplyItemGrpc extends StatelessWidget {
     return TextSpan(children: spanChildren);
   }
 
+  Widget _savedReply(ReplyInfo reply, [bool divider = true]) => ReplyItemGrpc(
+    replyItem: reply,
+    replyLevel: 0,
+    upMid: upMid,
+    needDivider: divider,
+  );
+
+  void _saveChain() {
+    final chain = getReplyChain!().toList(growable: false);
+    if (chain.isEmpty) return;
+    SavePanel.show(
+      item: chain,
+      content: Builder(
+        builder: (context) => Column(
+          children: [
+            if (chain.first.parent == .ZERO) ...[
+              _savedReply(chain.first, false),
+              Divider(
+                height: 20,
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+                thickness: 3.5,
+              ),
+              ...chain.skip(1).map(_savedReply),
+            ] else
+              ...chain.map(_savedReply),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _morePanel({
     required BuildContext context,
     required ReplyInfo item,
@@ -1746,7 +1777,7 @@ class ReplyItemGrpc extends StatelessWidget {
         ListTile(
           onTap: () {
             Get.back();
-            SavePanel.toSavePanel(upMid: upMid, item: item);
+            SavePanel.show(item: item, content: _savedReply(item, false));
           },
           minLeadingWidth: 0,
           leading: const Icon(Icons.save_alt, size: 19),
@@ -1756,7 +1787,7 @@ class ReplyItemGrpc extends StatelessWidget {
           ListTile(
             onTap: () {
               Get.back();
-              SavePanel.toSavePanel(upMid: upMid, item: getReplyChain!());
+              _saveChain();
             },
             minLeadingWidth: 0,
             leading: const Icon(Icons.save_alt, size: 19),

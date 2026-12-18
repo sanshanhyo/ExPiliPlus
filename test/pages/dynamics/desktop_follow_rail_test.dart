@@ -197,6 +197,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('an empty first page fills the viewport without scrolling', (
+    tester,
+  ) async {
+    var requests = 0;
+    final data = _data(authorCount: 0);
+    await _pumpRail(tester, data: data, onLoadMore: () => requests++);
+    expect(requests, 1);
+    for (var i = 0; i < 5; i++) {
+      await _pumpRail(tester, data: data, onLoadMore: () => requests++);
+    }
+    expect(requests, 3, reason: 'duplicate or filtered pages are bounded');
+    await tester.tap(find.byKey(const ValueKey('follow-rail-continue')));
+    expect(requests, 4);
+  });
+
   testWidgets('scrolling near the end requests more authors', (tester) async {
     var loadCount = 0;
     await _pumpRail(

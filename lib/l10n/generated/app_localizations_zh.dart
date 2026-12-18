@@ -8717,6 +8717,114 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get replyDesktopUploaderLiked => 'UP主觉得很赞';
+
+  @override
+  String get desktopPlayerRestore => '回到播放页';
+
+  @override
+  String get desktopPlayerPictureAndSound => '画面和音频';
+
+  @override
+  String get desktopPlayerContentTimeline => '内容和时间线';
+
+  @override
+  String get desktopPlayerHideChapters => '隐藏进度条章节';
+
+  @override
+  String get desktopPlayerShowChapters => '显示进度条章节';
+
+  @override
+  String get desktopPlayerExitWide => '退出宽屏';
+
+  @override
+  String get desktopPlayerWide => '宽屏模式';
+
+  @override
+  String get desktopPlayerMini => '迷你播放器';
+
+  @override
+  String get desktopPlayerCopyTimedLink => '复制当前时间链接';
+
+  @override
+  String get desktopPlayerCopyBv => '复制 BV 号';
+
+  @override
+  String get desktopPlayerCopyAv => '复制 AV 号';
+
+  @override
+  String desktopDynamicsUpdatesCount(int count) {
+    return '有 $count 条新动态 · 回到最新';
+  }
+
+  @override
+  String get desktopDynamicsNewUpdates => '有新动态 · 回到最新';
+
+  @override
+  String get desktopDynamicsKeepLooking => '继续查找上次阅读位置';
+
+  @override
+  String get desktopDynamicsReadMarker => '上次看到这里';
+
+  @override
+  String get desktopDynamicsContinue => '继续加载';
+
+  @override
+  String get desktopDynamicsLoadMore => '加载更多';
+
+  @override
+  String get desktopFollowingList => '关注列表';
+
+  @override
+  String get desktopFollowingExpand => '展开关注列表';
+
+  @override
+  String get desktopFollowingCollapse => '收起关注列表';
+
+  @override
+  String get desktopFollowingReload => '重新加载关注列表';
+
+  @override
+  String get desktopFollowingRecent => '最近更新';
+
+  @override
+  String get desktopFeedFailed => '请求推荐失败，请重试';
+
+  @override
+  String get desktopFeedContinue => '继续加载更多推荐';
+
+  @override
+  String get desktopFeedComfortable => '宽松';
+
+  @override
+  String get desktopFeedCompact => '紧凑';
+
+  @override
+  String get desktopFeedDense => '高密度';
+
+  @override
+  String get desktopFeedPrevious => '上一批推荐';
+
+  @override
+  String get desktopFeedNext => '下一批推荐';
+
+  @override
+  String get desktopFeedDensity => '信息密度';
+
+  @override
+  String get desktopFeedControls => '推荐浏览与信息密度';
+
+  @override
+  String get desktopSettingsDanmakuBar => '显示桌面弹幕输入栏';
+
+  @override
+  String get desktopSettingsRecommendationHistory => '保留推荐浏览历史';
+
+  @override
+  String get desktopSettingsRecommendationHistoryDescription =>
+      '在本次使用期间保留最近 5 批推荐及滚动位置，可通过上一批、下一批切换';
+
+  @override
+  String get desktopSettingsWatchLaterShortcut => '在侧边栏显示稍后再看';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -17433,4 +17541,112 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get replyDesktopUploaderLiked => 'UP主覺得很讚';
+
+  @override
+  String get desktopPlayerRestore => '回到播放頁面';
+
+  @override
+  String get desktopPlayerPictureAndSound => '畫面與音訊';
+
+  @override
+  String get desktopPlayerContentTimeline => '內容與時間軸';
+
+  @override
+  String get desktopPlayerHideChapters => '隱藏進度條章節';
+
+  @override
+  String get desktopPlayerShowChapters => '顯示進度條章節';
+
+  @override
+  String get desktopPlayerExitWide => '退出寬螢幕';
+
+  @override
+  String get desktopPlayerWide => '寬螢幕模式';
+
+  @override
+  String get desktopPlayerMini => '迷你播放器';
+
+  @override
+  String get desktopPlayerCopyTimedLink => '複製目前時間的連結';
+
+  @override
+  String get desktopPlayerCopyBv => '複製 BV 號';
+
+  @override
+  String get desktopPlayerCopyAv => '複製 AV 號';
+
+  @override
+  String desktopDynamicsUpdatesCount(int count) {
+    return '有 $count 則新動態 · 回到最新';
+  }
+
+  @override
+  String get desktopDynamicsNewUpdates => '有新動態 · 回到最新';
+
+  @override
+  String get desktopDynamicsKeepLooking => '繼續尋找上次閱讀位置';
+
+  @override
+  String get desktopDynamicsReadMarker => '上次看到這裡';
+
+  @override
+  String get desktopDynamicsContinue => '繼續載入';
+
+  @override
+  String get desktopDynamicsLoadMore => '載入更多';
+
+  @override
+  String get desktopFollowingList => '關注清單';
+
+  @override
+  String get desktopFollowingExpand => '展開關注清單';
+
+  @override
+  String get desktopFollowingCollapse => '收起關注清單';
+
+  @override
+  String get desktopFollowingReload => '重新載入關注清單';
+
+  @override
+  String get desktopFollowingRecent => '最近更新';
+
+  @override
+  String get desktopFeedFailed => '無法取得推薦，請重試';
+
+  @override
+  String get desktopFeedContinue => '繼續載入更多推薦';
+
+  @override
+  String get desktopFeedComfortable => '寬鬆';
+
+  @override
+  String get desktopFeedCompact => '精簡';
+
+  @override
+  String get desktopFeedDense => '高密度';
+
+  @override
+  String get desktopFeedPrevious => '上一批推薦';
+
+  @override
+  String get desktopFeedNext => '下一批推薦';
+
+  @override
+  String get desktopFeedDensity => '資訊密度';
+
+  @override
+  String get desktopFeedControls => '推薦瀏覽與資訊密度';
+
+  @override
+  String get desktopSettingsDanmakuBar => '顯示桌面彈幕輸入列';
+
+  @override
+  String get desktopSettingsRecommendationHistory => '保留推薦瀏覽記錄';
+
+  @override
+  String get desktopSettingsRecommendationHistoryDescription =>
+      '在本次使用期間保留最近 5 批推薦及捲動位置，可透過上一批、下一批切換';
+
+  @override
+  String get desktopSettingsWatchLaterShortcut => '在側邊欄顯示稍後觀看';
 }

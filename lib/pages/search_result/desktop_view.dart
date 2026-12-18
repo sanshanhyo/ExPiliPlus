@@ -126,7 +126,7 @@ class _DesktopSearchResultPageState extends State<DesktopSearchResultPage>
       _scrollActiveCategoryToTop();
       return;
     }
-    setState(() => query.selectCategory(category));
+    setState(() => query.category = category);
     widget.onCategoryChanged?.call(category);
   }
 
@@ -361,20 +361,14 @@ class _DesktopSearchResultPageState extends State<DesktopSearchResultPage>
 class _DesktopSearchQuery {
   _DesktopSearchQuery(String keyword, SearchType initialCategory)
     : controller = SearchResultController(keyword: keyword, desktop: true),
-      category = initialCategory,
-      visitedCategories = [initialCategory];
+      category = initialCategory;
 
   static int _nextTag = 0;
   final String tag = 'desktop-search-${_nextTag++}';
   final SearchResultController controller;
   SearchType category;
-  final List<SearchType> visitedCategories;
+  final storage = PageStorageBucket();
   String get keyword => controller.keyword;
-
-  void selectCategory(SearchType value) {
-    category = value;
-    if (!visitedCategories.contains(value)) visitedCategories.add(value);
-  }
 }
 
 class _DesktopSearchQueryBody extends StatefulWidget {
@@ -415,25 +409,26 @@ class _DesktopSearchQueryBodyState extends State<_DesktopSearchQueryBody> {
   @override
   Widget build(BuildContext context) {
     final query = widget.query;
-    return IndexedStack(
-      index: query.visitedCategories.indexOf(query.category),
-      sizing: StackFit.expand,
-      children: [
-        for (final category in query.visitedCategories)
-          TickerMode(
-            key: ValueKey(category),
-            enabled: widget.active && category == query.category,
-            child: ExcludeFocus(
-              excluding: !widget.active || category != query.category,
-              child: widget.panelBuilder(
-                category,
-                query.keyword,
-                query.tag,
-                desktop: true,
-              ),
+    // Preserve per-category data and scroll offsets, not seven complete
+    // widget trees for every history entry.
+    query.controller.activeCategory = widget.active ? query.category : null;
+    return PageStorage(
+      bucket: query.storage,
+      child: TickerMode(
+        enabled: widget.active,
+        child: ExcludeFocus(
+          excluding: !widget.active,
+          child: KeyedSubtree(
+            key: ValueKey(query.category),
+            child: widget.panelBuilder(
+              query.category,
+              query.keyword,
+              query.tag,
+              desktop: true,
             ),
           ),
-      ],
+        ),
+      ),
     );
   }
 }

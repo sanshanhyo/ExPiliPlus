@@ -5,8 +5,6 @@ import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
 import 'package:ex_piliplus/models/dynamics/result.dart';
 import 'package:ex_piliplus/pages/common/common_controller.dart';
 import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/pages/dynamics/controller.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
 import 'package:ex_piliplus/services/account_service.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -16,13 +14,19 @@ import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 class DynamicsTabController
     extends CommonListController<DynamicsDataModel, DynamicItemModel>
     with AccountMixin, RefreshImplMixin {
-  DynamicsTabController({required this.dynamicsType});
+  DynamicsTabController({
+    required this.dynamicsType,
+    required this.bannedMids,
+    required this.clearUnread,
+    this.hostMid,
+  });
+
+  final Set<int> Function() bannedMids;
+  final void Function() clearUnread;
+  final int Function()? hostMid;
   final DynamicsTabType dynamicsType;
 
   String? offset;
-
-  late final mainController = Get.find<MainController>();
-  late final dynamicsController = Get.find<DynamicsController>();
 
   @override
   void onInit() {
@@ -33,7 +37,7 @@ class DynamicsTabController
   @override
   Future<void> onRefresh() {
     if (dynamicsType == .all) {
-      mainController.setDynCount();
+      clearUnread();
     }
     offset = null;
     return super.onRefresh();
@@ -50,8 +54,8 @@ class DynamicsTabController
       DynamicsHttp.followDynamic(
         offset: offset,
         type: dynamicsType,
-        hostMid: dynamicsController.hostMid,
-        bannedMids: dynamicsController.bannedMids,
+        hostMid: hostMid?.call(),
+        bannedMids: bannedMids(),
       );
 
   Future<void> onRemove(int index, dynamic dynamicId) async {

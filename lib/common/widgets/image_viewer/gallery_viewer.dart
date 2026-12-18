@@ -27,7 +27,6 @@ import 'package:ex_piliplus/common/widgets/image_viewer/image.dart';
 import 'package:ex_piliplus/common/widgets/image_viewer/loading_indicator.dart';
 import 'package:ex_piliplus/common/widgets/image_viewer/viewer.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/main.dart' show tmpPadding;
 import 'package:ex_piliplus/models/common/image_preview_type.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/fullscreen.dart';
 import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
@@ -240,10 +239,10 @@ class _GalleryViewerState extends State<GalleryViewer>
       _padding = padding;
       _initHideSystemBar();
       if (_hideSystemBar) {
-        tmpPadding = padding;
+        systemBarTransitionPadding = padding;
         hideSystemBar()!.whenComplete(
           () => WidgetsBinding.instance.addPostFrameCallback(
-            (_) => tmpPadding = null,
+            (_) => systemBarTransitionPadding = null,
           ),
         );
       }

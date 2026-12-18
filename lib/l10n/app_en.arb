@@ -3192,5 +3192,47 @@
   "desktopReplyLevel": "Minimum user level",
   "desktopReplyEmptyUploader": "No comments from the uploader here",
   "desktopReplyBadPattern": "Check the keywords or regular expression",
-  "replyDesktopUploaderLiked": "Liked by creator"
+  "replyDesktopUploaderLiked": "Liked by creator",
+  "desktopPlayerRestore": "Return to video page",
+  "desktopPlayerPictureAndSound": "Picture and sound",
+  "desktopPlayerContentTimeline": "Content and timeline",
+  "desktopPlayerHideChapters": "Hide timeline chapters",
+  "desktopPlayerShowChapters": "Show timeline chapters",
+  "desktopPlayerExitWide": "Exit theater mode",
+  "desktopPlayerWide": "Theater mode",
+  "desktopPlayerMini": "Mini player",
+  "desktopPlayerCopyTimedLink": "Copy link at current time",
+  "desktopPlayerCopyBv": "Copy BV ID",
+  "desktopPlayerCopyAv": "Copy AV ID",
+  "desktopDynamicsUpdatesCount": "{count, plural, =1{1 new update · Jump to latest} other{{count} new updates · Jump to latest}}",
+  "@desktopDynamicsUpdatesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "desktopDynamicsNewUpdates": "New updates · Jump to latest",
+  "desktopDynamicsKeepLooking": "Keep looking for your place",
+  "desktopDynamicsReadMarker": "Where you left off",
+  "desktopDynamicsContinue": "Continue loading",
+  "desktopDynamicsLoadMore": "Load more",
+  "desktopFollowingList": "Following list",
+  "desktopFollowingExpand": "Expand following list",
+  "desktopFollowingCollapse": "Collapse following list",
+  "desktopFollowingReload": "Reload following list",
+  "desktopFollowingRecent": "Recent updates",
+  "desktopFeedFailed": "Could not load recommendations. Try again.",
+  "desktopFeedContinue": "Continue loading recommendations",
+  "desktopFeedComfortable": "Comfortable",
+  "desktopFeedCompact": "Compact",
+  "desktopFeedDense": "Dense",
+  "desktopFeedPrevious": "Previous recommendations",
+  "desktopFeedNext": "Next recommendations",
+  "desktopFeedDensity": "Display density",
+  "desktopFeedControls": "Recommendations and display density",
+  "desktopSettingsDanmakuBar": "Show desktop Danmaku input bar",
+  "desktopSettingsRecommendationHistory": "Keep recommendation browsing history",
+  "desktopSettingsRecommendationHistoryDescription": "Keep the last 5 recommendation batches and scroll positions in this session. Use Back and Forward to revisit them.",
+  "desktopSettingsWatchLaterShortcut": "Show Watch Later in the sidebar"
 }

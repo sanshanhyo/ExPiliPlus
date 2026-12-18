@@ -9,6 +9,7 @@ import 'package:ex_piliplus/common/widgets/route_aware_mixin.dart';
 import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:ex_piliplus/common/widgets/video_card/video_card_v.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
+import 'package:ex_piliplus/pages/common/browsing_activity.dart';
 import 'package:ex_piliplus/pages/rcmd/controller.dart';
 import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_layout.dart';
 import 'package:ex_piliplus/pages/rcmd/widgets/desktop_video_card.dart';
@@ -126,7 +127,16 @@ class _RcmdPageState extends State<RcmdPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    if (controller.useDesktopFeed) return _buildDesktop(context);
+    if (controller.useDesktopFeed) {
+      return BrowsingActivity(
+        builder: (context, active) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) controller.setDesktopPrefetchEnabled(active);
+          });
+          return _buildDesktop(context);
+        },
+      );
+    }
     final colorScheme = ColorScheme.of(context);
     final child = Container(
       clipBehavior: .hardEdge,
@@ -274,10 +284,7 @@ class _RcmdPageState extends State<RcmdPage>
                   },
                   child: FloatingActionButton.small(
                     heroTag: 'desktop-recommendation-top',
-                    tooltip:
-                        Localizations.localeOf(context).languageCode == 'zh'
-                        ? '返回顶部'
-                        : 'Back to top',
+                    tooltip: context.l10n.desktopShortcutBackToTop,
                     onPressed: controller.animateToTop,
                     child: const Icon(Icons.arrow_upward),
                   ),
@@ -339,7 +346,7 @@ class _RcmdPageState extends State<RcmdPage>
     final state = controller.loadingState.value;
     final hasContent = state.dataOrNull?.isNotEmpty == true;
     final busy = controller.desktopLoading.value;
-    final error = controller.desktopError.value;
+    final error = controller.desktopErrorText(context.l10n.desktopFeedFailed);
     final paused = controller.desktopPausedOnEmpty.value;
     final pausedOnLimit = controller.desktopPausedOnLimit.value;
     final followerFilterPaused = controller.desktopFollowerFilterPaused;
@@ -380,9 +387,7 @@ class _RcmdPageState extends State<RcmdPage>
                     : paused && hasContent
                     ? context.l10n.commonNoMore
                     : pausedOnLimit
-                    ? Localizations.localeOf(context).languageCode == 'zh'
-                          ? '继续加载更多推荐'
-                          : 'Continue loading recommendations'
+                    ? context.l10n.desktopFeedContinue
                     : state is Error
                     ? state.errMsg ?? context.l10n.commonNoData
                     : context.l10n.commonNoData,

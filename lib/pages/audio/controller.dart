@@ -34,7 +34,7 @@ import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
 import 'package:ex_piliplus/services/service_locator.dart';
 import 'package:ex_piliplus/services/shutdown_timer_service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/connectivity_utils.dart';
+import 'package:ex_piliplus/plugin/pl_player/utils/playback_quality.dart';
 import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -192,8 +192,9 @@ class AudioController extends GetxController
         volume: _videoDetailController?.volume,
       );
     }
-    ConnectivityUtils.isWiFi.then((isWiFi) {
-      cacheAudioQa = isWiFi ? Pref.defaultAudioQa : Pref.defaultAudioQaCellular;
+    PlaybackQuality.current().then((quality) {
+      if (isClosed) return;
+      cacheAudioQa = quality.audio;
       if (!hasAudioUrl) {
         _queryPlayUrl();
       }

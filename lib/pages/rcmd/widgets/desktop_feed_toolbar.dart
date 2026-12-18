@@ -20,18 +20,6 @@ class DesktopFeedToolbar extends StatelessWidget {
 
   static const width = 128.0;
 
-  bool _isChinese(BuildContext context) =>
-      Localizations.localeOf(context).languageCode == 'zh';
-
-  String _previousLabel(BuildContext context) =>
-      _isChinese(context) ? '上一批推荐' : 'Previous recommendations';
-
-  String _nextLabel(BuildContext context) =>
-      _isChinese(context) ? '下一批推荐' : 'Next recommendations';
-
-  String _densityLabel(BuildContext context) =>
-      _isChinese(context) ? '信息密度' : 'Display density';
-
   void _onSelected(Object action) {
     switch (action) {
       case _FeedAction.previous:
@@ -82,7 +70,7 @@ class DesktopFeedToolbar extends StatelessWidget {
     return Obx(() {
       final busy = controller.desktopLoading.value;
       final refreshing = controller.desktopRefreshing.value;
-      final error = controller.desktopError.value;
+      final error = controller.desktopErrorText(context.l10n.desktopFeedFailed);
       final canGoBack = controller.desktopCanGoBack.value && !busy;
       final canGoForward = controller.desktopCanGoForward.value && !busy;
       if (compact) {
@@ -91,9 +79,7 @@ class DesktopFeedToolbar extends StatelessWidget {
           height: 36,
           child: PopupMenuButton<Object>(
             popUpAnimationStyle: desktopPopupAnimationStyle(context),
-            tooltip: _isChinese(context)
-                ? '推荐浏览与信息密度'
-                : 'Recommendations and display density',
+            tooltip: context.l10n.desktopFeedControls,
             padding: EdgeInsets.zero,
             iconSize: 20,
             icon: refreshing
@@ -104,12 +90,12 @@ class DesktopFeedToolbar extends StatelessWidget {
               PopupMenuItem(
                 value: _FeedAction.previous,
                 enabled: canGoBack,
-                child: Text(_previousLabel(context)),
+                child: Text(context.l10n.desktopFeedPrevious),
               ),
               PopupMenuItem(
                 value: _FeedAction.next,
                 enabled: canGoForward,
-                child: Text(_nextLabel(context)),
+                child: Text(context.l10n.desktopFeedNext),
               ),
               PopupMenuItem(
                 value: error.isNotEmpty
@@ -133,12 +119,12 @@ class DesktopFeedToolbar extends StatelessWidget {
         children: [
           _button(
             icon: Icons.chevron_left,
-            tooltip: _previousLabel(context),
+            tooltip: context.l10n.desktopFeedPrevious,
             onPressed: canGoBack ? controller.desktopPrevious : null,
           ),
           _button(
             icon: Icons.chevron_right,
-            tooltip: _nextLabel(context),
+            tooltip: context.l10n.desktopFeedNext,
             onPressed: canGoForward ? controller.desktopNext : null,
           ),
           _button(
@@ -157,7 +143,7 @@ class DesktopFeedToolbar extends StatelessWidget {
             width: 32,
             height: 36,
             child: PopupMenuButton<Object>(
-              tooltip: _densityLabel(context),
+              tooltip: context.l10n.desktopFeedDensity,
               popUpAnimationStyle: desktopPopupAnimationStyle(context),
               padding: EdgeInsets.zero,
               icon: const Icon(Icons.grid_view_outlined, size: 19),

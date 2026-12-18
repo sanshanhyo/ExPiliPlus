@@ -23,19 +23,20 @@ mixin BaseReplyFoldMixin<R> on ReplyController<R> {
     final fold = foldCard;
     if (isLoading || fold == null) return;
     isLoading = true;
-    final requestedOid = oid;
+    final isCurrent = captureReplyRequest();
     final generation = requestGeneration;
     try {
       final roots = receivedFoldRootIds == null ? null : <Int64>{};
       final res = await ReplyGrpc.foldList(
         receivedRootIds: roots,
-        oid: requestedOid,
+        oid: oid,
+        isCurrent: isCurrent,
         type: replyType,
         scanAi: scanAiComments,
         nested: aiRepliesAreNested,
         pagination: fold.foldPagination,
       );
-      if (isClosed || generation != requestGeneration || oid != requestedOid) {
+      if (!isCurrent()) {
         return;
       }
       if (res case Success(:final response)) {
@@ -52,7 +53,7 @@ mixin BaseReplyFoldMixin<R> on ReplyController<R> {
         res.toast();
       }
     } catch (e) {
-      if (isClosed || generation != requestGeneration || oid != requestedOid) {
+      if (!isCurrent()) {
         return;
       }
       if (kDebugMode) rethrow;

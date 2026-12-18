@@ -4,6 +4,7 @@ import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/rcmd_source.dart';
 import 'package:ex_piliplus/models/model_video.dart';
 import 'package:ex_piliplus/pages/rcmd/controller.dart';
+import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Owner extends BaseOwner {
@@ -52,6 +53,47 @@ void main() {
       .dataOrNull!
       .map((item) => item.owner.mid)
       .toList();
+
+  testWidgets(
+    'recommendation identity change discards history and a late page',
+    (tester) async {
+      var account = 1;
+      var calls = 0;
+      final pending = Completer<LoadingState<List<BaseVideoItemModel>>>();
+      final value = RcmdController(
+        useDesktopFeed: true,
+        source: RcmdSource.app,
+        minUpFollowerCount: 0,
+        fetchPage: (_, page) async {
+          calls++;
+          if (calls == 3) return pending.future;
+          return Success(List.generate(30, (index) => _Video(account)));
+        },
+      )..enableSaveLastData = true;
+      addTearDown(value.onClose);
+      value.onInit();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final another = value.onRefresh();
+      await tester.pump(const Duration(milliseconds: 300));
+      await another;
+      expect(value.desktopCanGoBack.value, isTrue);
+      final old = value.onRefresh();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(calls, 3);
+      account = 2;
+      Accounts.recommendRevision.value++;
+      expect(value.desktopCanGoBack.value, isFalse);
+      expect(value.loadingState.value.dataOrNull, isNull);
+      pending.complete(Success([_Video(1)]));
+      await old;
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(value.desktopCanGoBack.value, isFalse);
+      expect(mids(value), everyElement(2));
+      expect(value.page, 1);
+    },
+  );
 
   for (final source in RcmdSource.values) {
     test(

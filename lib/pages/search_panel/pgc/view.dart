@@ -35,7 +35,7 @@ class _SearchPgcPanelState
   void initState() {
     super.initState();
     controller = registerController(
-      SearchPanelController<SearchPgcData, SearchPgcItemModel>(
+      () => SearchPanelController<SearchPgcData, SearchPgcItemModel>(
         keyword: widget.keyword,
         searchType: widget.searchType,
         tag: widget.tag,

@@ -182,14 +182,7 @@ List<SettingsModel> playSettings(BuildContext context) {
       ),
     if (PlatformUtils.isDesktop)
       SwitchModel(
-        title: switch ((
-          Localizations.localeOf(context).languageCode,
-          Localizations.localeOf(context).scriptCode,
-        )) {
-          ('zh', 'Hant') => '顯示桌面彈幕輸入列',
-          ('zh', _) => '显示桌面弹幕输入栏',
-          _ => 'Show desktop Danmaku input bar',
-        },
+        title: l10n.desktopSettingsDanmakuBar,
         leading: const Icon(Icons.chat_bubble_outline_rounded),
         setKey: SettingBoxKey.showDesktopDanmakuBar,
         defaultVal: true,

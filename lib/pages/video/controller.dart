@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert' show utf8, jsonDecode;
-import 'dart:io' show Platform, File;
-import 'dart:math' show min;
+import 'dart:io' show File;
 import 'dart:ui';
 
 import 'package:ex_piliplus/common/style.dart';
@@ -27,10 +26,7 @@ import 'package:ex_piliplus/models/common/video/video_type.dart';
 import 'package:ex_piliplus/models/video/play/url.dart';
 import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
 import 'package:ex_piliplus/models_new/media_list/media_list.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
 import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/episode.dart' as ugc;
 import 'package:ex_piliplus/models_new/video/video_pbp/data.dart';
 import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
 import 'package:ex_piliplus/models_new/video/video_stein_edgeinfo/data.dart';
@@ -38,7 +34,6 @@ import 'package:ex_piliplus/pages/audio/view.dart';
 import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
 import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
 import 'package:ex_piliplus/pages/sponsor_block/block_mixin.dart';
-import 'package:ex_piliplus/pages/video/download_panel/view.dart';
 import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
 import 'package:ex_piliplus/pages/video/medialist/view.dart';
@@ -47,18 +42,18 @@ import 'package:ex_piliplus/pages/video/playback_request.dart';
 import 'package:ex_piliplus/pages/video/post_panel/view.dart';
 import 'package:ex_piliplus/pages/video/send_danmaku/submission.dart';
 import 'package:ex_piliplus/pages/video/send_danmaku/view.dart';
-import 'package:ex_piliplus/pages/video/widgets/header_control.dart';
+import 'package:ex_piliplus/pages/video/widgets/time_battery_mixin.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
+import 'package:ex_piliplus/plugin/pl_player/utils/playback_session.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/heart_beat_type.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
-import 'package:ex_piliplus/services/download/download_service.dart';
 import 'package:ex_piliplus/services/smart_skip/detector.dart';
 import 'package:ex_piliplus/services/smart_skip/download_detector.dart';
 import 'package:ex_piliplus/services/smart_skip/fallback.dart';
 import 'package:ex_piliplus/services/smart_skip/service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/connectivity_utils.dart';
+import 'package:ex_piliplus/plugin/pl_player/utils/playback_quality.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/nested_scroll_ext.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
@@ -165,6 +160,25 @@ class VideoDetailController extends GetxController
   Duration? defaultST;
   Duration? playedTime;
   final _playUrlRequest = PlaybackRequest<_PlayUrlTarget>();
+  bool _resumePendingRequest = false;
+  late final playbackSession = PlaybackSession(
+    onRevoke: () {
+      _resumePendingRequest = _playUrlRequest.isPending;
+      _playUrlRequest.invalidate();
+      _subtitleRequestGeneration++;
+    },
+  );
+
+  /// An underlying playback page may be restored before its first URL resolved.
+  bool resumePendingRequest() {
+    if (!_resumePendingRequest || isClosed || !playbackSession.active) {
+      return false;
+    }
+    _resumePendingRequest = false;
+    unawaited(queryVideoUrl(fromReset: videoUrl != null));
+    return true;
+  }
+
   int _sourceRevision = 0;
   int _openedRevision = -1;
   int _episodeSelection = 0;
@@ -181,6 +195,7 @@ class VideoDetailController extends GetxController
 
   bool get hasCurrentPlaybackSource =>
       !isClosed &&
+      playbackSession.active &&
       _openedRevision == _sourceRevision &&
       plPlayerController.matchesPlaybackSource(bvid, cid.value);
 
@@ -210,7 +225,8 @@ class VideoDetailController extends GetxController
   Box setting = GStorage.setting;
 
   // 预设的解码格式
-  late List<VideoDecodeFormatType> preferCodecs = Pref.preferCodecs;
+  late List<VideoDecodeFormatType> preferCodecs =
+      PlaybackQuality.standard.codecs;
 
   bool get showReply => isFileSource
       ? false
@@ -380,7 +396,8 @@ class VideoDetailController extends GetxController
 
   late final watchProgress = GStorage.watchProgress;
   void cacheLocalProgress() {
-    if (plPlayerController.playerStatus.isCompleted) {
+    if (plPlayerController.cid == cid.value &&
+        plPlayerController.playerStatus.isCompleted) {
       watchProgress.put(cid.value.toString(), entry.totalTimeMilli);
     } else if (playedTime case final playedTime?) {
       watchProgress.put(cid.value.toString(), playedTime.inMilliseconds);
@@ -619,9 +636,11 @@ class VideoDetailController extends GetxController
                   );
                   if (res.isSuccess) {
                     mediaList.removeAt(index);
-                    SmartDialog.showToast(
-                      context.l10n.videoRemovedFromFavorites,
-                    );
+                    if (context.mounted) {
+                      SmartDialog.showToast(
+                        context.l10n.videoRemovedFromFavorites,
+                      );
+                    }
                   } else {
                     res.toast();
                   }
@@ -747,10 +766,12 @@ class VideoDetailController extends GetxController
 
   /// 发送弹幕
   Future<void> showShootDanmakuSheet() async {
+    final ownsPlayer = playbackSession.capture();
     final requestRevision = _sourceRevision;
     final targetBvid = bvid;
     final targetCid = cid.value;
     bool canSend() =>
+        ownsPlayer() &&
         !isClosed &&
         _sourceRevision == requestRevision &&
         bvid == targetBvid &&
@@ -886,10 +907,12 @@ class VideoDetailController extends GetxController
     bool autoFullScreenFlag = false,
     bool Function()? isCurrent,
   }) async {
+    final ownsPlayer = playbackSession.capture();
     final revision = _sourceRevision;
     final targetBvid = bvid;
     final targetCid = cid.value;
     bool canOpen() =>
+        ownsPlayer() &&
         !isClosed &&
         revision == _sourceRevision &&
         bvid == targetBvid &&
@@ -1008,7 +1031,7 @@ class VideoDetailController extends GetxController
     bool fromReset = false,
     bool autoFullScreenFlag = false,
   }) async {
-    if (isClosed) return;
+    if (isClosed || !playbackSession.active) return;
     if (isFileSource) {
       return initPlayerIfNeeded(autoFullScreenFlag);
     }
@@ -1047,19 +1070,15 @@ class VideoDetailController extends GetxController
         resetBlock();
       }
     }
-    if (PlatformUtils.isMobile || Platform.isLinux) {
-      final isWiFi = await ConnectivityUtils.isWiFi;
+    if (PlaybackQuality.networkAware) {
+      final quality = await PlaybackQuality.current();
       if (!isCurrent()) return;
       if (plPlayerController.cacheVideoQa == null) {
         plPlayerController
-          ..cacheVideoQa = isWiFi
-              ? Pref.defaultVideoQa
-              : Pref.defaultVideoQaCellular
-          ..cacheAudioQa = isWiFi
-              ? Pref.defaultAudioQa
-              : Pref.defaultAudioQaCellular;
+          ..cacheVideoQa = quality.video
+          ..cacheAudioQa = quality.audio;
       }
-      preferCodecs = isWiFi ? Pref.preferCodecs : Pref.preferCodecsCellular;
+      preferCodecs = quality.codecs;
     }
 
     final result = await _getVideoUrl(target, VideoQuality.hdrVivid.code);
@@ -1281,6 +1300,7 @@ class VideoDetailController extends GetxController
   // 设定字幕轨道
   Future<void> setSubtitle(int index) async {
     final revision = _sourceRevision;
+    if (!playbackSession.active) return;
     final selection = ++_subtitleRequestGeneration;
     bool isCurrent() =>
         _isCurrentEpisode(revision) && selection == _subtitleRequestGeneration;
@@ -1448,6 +1468,12 @@ class VideoDetailController extends GetxController
     };
     if (!_isCurrentEpisode(generation) ||
         !identical(subtitles.firstOrNull, sub.firstOrNull)) {
+      return;
+    }
+    // Metadata may arrive after this route is covered. Remember the track for
+    // resume without setting it on the new route's native player.
+    if (!playbackSession.active) {
+      vttSubtitlesIndex.value = idx;
       return;
     }
     await setSubtitle(idx);
@@ -1683,87 +1709,6 @@ class VideoDetailController extends GetxController
       audioUrl: audioUrl,
       extraId: extraId,
     );
-  }
-
-  Future<void> onDownload(BuildContext context) async {
-    VideoDetailData? videoDetail;
-    List<ugc.BaseEpisodeItem>? episodes;
-    PgcInfoModel? pgcItem;
-    if (isUgc) {
-      try {
-        videoDetail = ugcIntroCtr.videoDetail.value;
-        if (videoDetail.ugcSeason?.sections case final sections?) {
-          episodes = <ugc.BaseEpisodeItem>[];
-          for (final i in sections) {
-            if (i.episodes case final e?) {
-              episodes.addAll(e);
-            }
-          }
-        } else {
-          episodes = videoDetail.pages;
-        }
-      } catch (e, s) {
-        if (kDebugMode) {
-          debugPrint('download ugc: $e\n\n$s');
-        }
-      }
-    } else {
-      try {
-        pgcItem = pgcIntroCtr.pgcItem;
-        episodes = pgcItem.episodes;
-      } catch (e, s) {
-        if (kDebugMode) {
-          debugPrint('download pgc: $e\n\n$s');
-        }
-      }
-    }
-    if (episodes != null && episodes.isNotEmpty) {
-      final downloadService = Get.find<DownloadService>();
-      await downloadService.waitForInitialization;
-      if (!context.mounted) {
-        return;
-      }
-      final Set<int> cidSet = downloadService.downloadList
-          .followedBy(downloadService.waitDownloadQueue)
-          .map((e) => e.cid)
-          .toSet();
-      final targetCid = isUgc ? ugcIntroCtr.seasonCid ?? cid.value : cid.value;
-      final index = episodes.indexWhere((e) => e.cid == targetCid);
-
-      showModalBottomSheet(
-        context: context,
-        useSafeArea: true,
-        isScrollControlled: true,
-        constraints: BoxConstraints(
-          maxWidth: min(640, MediaQuery.shortestSideOf(context)),
-        ),
-        builder: (context) {
-          final maxChildSize =
-              PlatformUtils.isMobile && !MediaQuery.isPortraitOf(context)
-              ? 1.0
-              : 0.7;
-          return DraggableScrollableSheet(
-            snap: true,
-            expand: false,
-            minChildSize: 0,
-            snapSizes: [maxChildSize],
-            maxChildSize: maxChildSize,
-            initialChildSize: maxChildSize,
-            builder: (context, scrollController) => DownloadPanel(
-              index: index,
-              videoDetail: videoDetail,
-              pgcItem: pgcItem,
-              episodes: episodes!,
-              scrollController: scrollController,
-              videoDetailController: this,
-              heroTag: heroTag,
-              ugcIntroController: isUgc ? ugcIntroCtr : null,
-              cidSet: cidSet,
-            ),
-          );
-        },
-      );
-    }
   }
 
   void editPlayUrl() {

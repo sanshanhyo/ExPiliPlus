@@ -3192,5 +3192,47 @@
   "desktopReplyLevel": "最低使用者等級",
   "desktopReplyEmptyUploader": "目前沒有 UP 主發表的留言",
   "desktopReplyBadPattern": "請檢查關鍵字或正規表示式",
-  "replyDesktopUploaderLiked": "UP主覺得很讚"
+  "replyDesktopUploaderLiked": "UP主覺得很讚",
+  "desktopPlayerRestore": "回到播放頁面",
+  "desktopPlayerPictureAndSound": "畫面與音訊",
+  "desktopPlayerContentTimeline": "內容與時間軸",
+  "desktopPlayerHideChapters": "隱藏進度條章節",
+  "desktopPlayerShowChapters": "顯示進度條章節",
+  "desktopPlayerExitWide": "退出寬螢幕",
+  "desktopPlayerWide": "寬螢幕模式",
+  "desktopPlayerMini": "迷你播放器",
+  "desktopPlayerCopyTimedLink": "複製目前時間的連結",
+  "desktopPlayerCopyBv": "複製 BV 號",
+  "desktopPlayerCopyAv": "複製 AV 號",
+  "desktopDynamicsUpdatesCount": "有 {count} 則新動態 · 回到最新",
+  "@desktopDynamicsUpdatesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "desktopDynamicsNewUpdates": "有新動態 · 回到最新",
+  "desktopDynamicsKeepLooking": "繼續尋找上次閱讀位置",
+  "desktopDynamicsReadMarker": "上次看到這裡",
+  "desktopDynamicsContinue": "繼續載入",
+  "desktopDynamicsLoadMore": "載入更多",
+  "desktopFollowingList": "關注清單",
+  "desktopFollowingExpand": "展開關注清單",
+  "desktopFollowingCollapse": "收起關注清單",
+  "desktopFollowingReload": "重新載入關注清單",
+  "desktopFollowingRecent": "最近更新",
+  "desktopFeedFailed": "無法取得推薦，請重試",
+  "desktopFeedContinue": "繼續載入更多推薦",
+  "desktopFeedComfortable": "寬鬆",
+  "desktopFeedCompact": "精簡",
+  "desktopFeedDense": "高密度",
+  "desktopFeedPrevious": "上一批推薦",
+  "desktopFeedNext": "下一批推薦",
+  "desktopFeedDensity": "資訊密度",
+  "desktopFeedControls": "推薦瀏覽與資訊密度",
+  "desktopSettingsDanmakuBar": "顯示桌面彈幕輸入列",
+  "desktopSettingsRecommendationHistory": "保留推薦瀏覽記錄",
+  "desktopSettingsRecommendationHistoryDescription": "在本次使用期間保留最近 5 批推薦及捲動位置，可透過上一批、下一批切換",
+  "desktopSettingsWatchLaterShortcut": "在側邊欄顯示稍後觀看"
 }

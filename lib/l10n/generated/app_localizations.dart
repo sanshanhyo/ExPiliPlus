@@ -15814,6 +15814,216 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'UP主觉得很赞'**
   String get replyDesktopUploaderLiked;
+
+  /// No description provided for @desktopPlayerRestore.
+  ///
+  /// In zh, this message translates to:
+  /// **'回到播放页'**
+  String get desktopPlayerRestore;
+
+  /// No description provided for @desktopPlayerPictureAndSound.
+  ///
+  /// In zh, this message translates to:
+  /// **'画面和音频'**
+  String get desktopPlayerPictureAndSound;
+
+  /// No description provided for @desktopPlayerContentTimeline.
+  ///
+  /// In zh, this message translates to:
+  /// **'内容和时间线'**
+  String get desktopPlayerContentTimeline;
+
+  /// No description provided for @desktopPlayerHideChapters.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏进度条章节'**
+  String get desktopPlayerHideChapters;
+
+  /// No description provided for @desktopPlayerShowChapters.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示进度条章节'**
+  String get desktopPlayerShowChapters;
+
+  /// No description provided for @desktopPlayerExitWide.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出宽屏'**
+  String get desktopPlayerExitWide;
+
+  /// No description provided for @desktopPlayerWide.
+  ///
+  /// In zh, this message translates to:
+  /// **'宽屏模式'**
+  String get desktopPlayerWide;
+
+  /// No description provided for @desktopPlayerMini.
+  ///
+  /// In zh, this message translates to:
+  /// **'迷你播放器'**
+  String get desktopPlayerMini;
+
+  /// No description provided for @desktopPlayerCopyTimedLink.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制当前时间链接'**
+  String get desktopPlayerCopyTimedLink;
+
+  /// No description provided for @desktopPlayerCopyBv.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制 BV 号'**
+  String get desktopPlayerCopyBv;
+
+  /// No description provided for @desktopPlayerCopyAv.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制 AV 号'**
+  String get desktopPlayerCopyAv;
+
+  /// No description provided for @desktopDynamicsUpdatesCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'有 {count} 条新动态 · 回到最新'**
+  String desktopDynamicsUpdatesCount(int count);
+
+  /// No description provided for @desktopDynamicsNewUpdates.
+  ///
+  /// In zh, this message translates to:
+  /// **'有新动态 · 回到最新'**
+  String get desktopDynamicsNewUpdates;
+
+  /// No description provided for @desktopDynamicsKeepLooking.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续查找上次阅读位置'**
+  String get desktopDynamicsKeepLooking;
+
+  /// No description provided for @desktopDynamicsReadMarker.
+  ///
+  /// In zh, this message translates to:
+  /// **'上次看到这里'**
+  String get desktopDynamicsReadMarker;
+
+  /// No description provided for @desktopDynamicsContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续加载'**
+  String get desktopDynamicsContinue;
+
+  /// No description provided for @desktopDynamicsLoadMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载更多'**
+  String get desktopDynamicsLoadMore;
+
+  /// No description provided for @desktopFollowingList.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注列表'**
+  String get desktopFollowingList;
+
+  /// No description provided for @desktopFollowingExpand.
+  ///
+  /// In zh, this message translates to:
+  /// **'展开关注列表'**
+  String get desktopFollowingExpand;
+
+  /// No description provided for @desktopFollowingCollapse.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起关注列表'**
+  String get desktopFollowingCollapse;
+
+  /// No description provided for @desktopFollowingReload.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新加载关注列表'**
+  String get desktopFollowingReload;
+
+  /// No description provided for @desktopFollowingRecent.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近更新'**
+  String get desktopFollowingRecent;
+
+  /// No description provided for @desktopFeedFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求推荐失败，请重试'**
+  String get desktopFeedFailed;
+
+  /// No description provided for @desktopFeedContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续加载更多推荐'**
+  String get desktopFeedContinue;
+
+  /// No description provided for @desktopFeedComfortable.
+  ///
+  /// In zh, this message translates to:
+  /// **'宽松'**
+  String get desktopFeedComfortable;
+
+  /// No description provided for @desktopFeedCompact.
+  ///
+  /// In zh, this message translates to:
+  /// **'紧凑'**
+  String get desktopFeedCompact;
+
+  /// No description provided for @desktopFeedDense.
+  ///
+  /// In zh, this message translates to:
+  /// **'高密度'**
+  String get desktopFeedDense;
+
+  /// No description provided for @desktopFeedPrevious.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一批推荐'**
+  String get desktopFeedPrevious;
+
+  /// No description provided for @desktopFeedNext.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一批推荐'**
+  String get desktopFeedNext;
+
+  /// No description provided for @desktopFeedDensity.
+  ///
+  /// In zh, this message translates to:
+  /// **'信息密度'**
+  String get desktopFeedDensity;
+
+  /// No description provided for @desktopFeedControls.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐浏览与信息密度'**
+  String get desktopFeedControls;
+
+  /// No description provided for @desktopSettingsDanmakuBar.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示桌面弹幕输入栏'**
+  String get desktopSettingsDanmakuBar;
+
+  /// No description provided for @desktopSettingsRecommendationHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'保留推荐浏览历史'**
+  String get desktopSettingsRecommendationHistory;
+
+  /// No description provided for @desktopSettingsRecommendationHistoryDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'在本次使用期间保留最近 5 批推荐及滚动位置，可通过上一批、下一批切换'**
+  String get desktopSettingsRecommendationHistoryDescription;
+
+  /// No description provided for @desktopSettingsWatchLaterShortcut.
+  ///
+  /// In zh, this message translates to:
+  /// **'在侧边栏显示稍后再看'**
+  String get desktopSettingsWatchLaterShortcut;
 }
 
 class _AppLocalizationsDelegate

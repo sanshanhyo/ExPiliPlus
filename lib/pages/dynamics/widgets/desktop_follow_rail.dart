@@ -27,6 +27,7 @@ class DesktopFollowRail extends StatefulWidget {
     this.hasError = false,
     this.forceCollapsed = false,
     this.accountMid,
+    this.active = true,
   });
 
   static const collapsedSettingKey = SettingBoxKey.desktopDynamicsRailCollapsed;
@@ -46,6 +47,7 @@ class DesktopFollowRail extends StatefulWidget {
   final bool hasError;
   final bool forceCollapsed;
   final int? accountMid;
+  final bool active;
 
   @override
   State<DesktopFollowRail> createState() => _DesktopFollowRailState();
@@ -56,12 +58,45 @@ class _DesktopFollowRailState extends State<DesktopFollowRail> {
   late List<UpItem> _pinned;
   late bool _collapsed = DesktopBrowsingPreferences.followRailCollapsed;
 
+  late final _localScroll = ScrollController();
+  ScrollController get _scroll => widget.scrollController ?? _localScroll;
+  int _autoPages = 0;
+  bool _checkQueued = false;
+
+  bool get _canPage =>
+      widget.active &&
+      !widget.isLoading &&
+      !widget.hasError &&
+      widget.data != null &&
+      widget.onLoadMore != null;
+
+  // A short first batch cannot cause a ScrollUpdate, so measure on layout.
+  // Bound automatic attempts even when every page contains duplicate authors.
+  void _queueFill() {
+    if (!_canPage || _checkQueued || _autoPages >= 3) return;
+    _checkQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkQueued = false;
+      if (!mounted ||
+          !_canPage ||
+          !_scroll.hasClients ||
+          !_scroll.position.hasContentDimensions ||
+          _scroll.position.extentAfter >= 160 ||
+          _autoPages >= 3) {
+        return;
+      }
+      _autoPages++;
+      widget.onLoadMore!();
+    });
+  }
+
   bool get _isCollapsed => widget.forceCollapsed || _collapsed;
 
   @override
   void initState() {
     super.initState();
     _loadPins();
+    _queueFill();
     DesktopBrowsingPreferences.revision.addListener(_readCollapsedPreference);
   }
 
@@ -75,6 +110,7 @@ class _DesktopFollowRailState extends State<DesktopFollowRail> {
     DesktopBrowsingPreferences.revision.removeListener(
       _readCollapsedPreference,
     );
+    _localScroll.dispose();
     super.dispose();
   }
 
@@ -82,6 +118,10 @@ class _DesktopFollowRailState extends State<DesktopFollowRail> {
   void didUpdateWidget(DesktopFollowRail oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_pinOwner != (widget.accountMid ?? Accounts.main.mid)) _loadPins();
+    if (!identical(oldWidget.data, widget.data) || !oldWidget.active) {
+      _autoPages = 0;
+    }
+    _queueFill();
   }
 
   void _loadPins() {
@@ -232,7 +272,7 @@ class _DesktopFollowRailState extends State<DesktopFollowRail> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: Text(
-                          '关注',
+                          context.l10n.mineFollowing,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelLarge?.copyWith(
@@ -244,10 +284,10 @@ class _DesktopFollowRailState extends State<DesktopFollowRail> {
                       const Spacer(),
                     IconButton(
                       tooltip: widget.forceCollapsed
-                          ? '关注列表'
+                          ? context.l10n.desktopFollowingList
                           : collapsed
-                          ? '展开关注列表'
-                          : '收起关注列表',
+                          ? context.l10n.desktopFollowingExpand
+                          : context.l10n.desktopFollowingCollapse,
                       onPressed: widget.forceCollapsed
                           ? null
                           : _toggleCollapsed,
@@ -264,113 +304,135 @@ class _DesktopFollowRailState extends State<DesktopFollowRail> {
                 ),
               ),
               Expanded(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (notification) {
-                    if (notification.depth == 0 &&
-                        notification.metrics.extentAfter < 160 &&
-                        notification is ScrollUpdateNotification) {
-                      widget.onLoadMore?.call();
-                    }
+                child: NotificationListener<ScrollMetricsNotification>(
+                  onNotification: (event) {
+                    if (event.depth == 0) _queueFill();
                     return false;
                   },
-                  child: CustomScrollView(
-                    key: const PageStorageKey('desktop-follow-rail'),
-                    controller: widget.scrollController,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: _allUpdates(context, collapsed),
-                      ),
-                      if (_pinned.isNotEmpty) ...[
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: (notification) {
+                      if (notification.depth == 0 &&
+                          notification.metrics.extentAfter < 160 &&
+                          notification is ScrollUpdateNotification &&
+                          _canPage) {
+                        if ((notification.scrollDelta ?? 0) > 0) _autoPages = 0;
+                        _queueFill();
+                      }
+                      return false;
+                    },
+                    child: CustomScrollView(
+                      key: const PageStorageKey('desktop-follow-rail'),
+                      controller: _scroll,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      slivers: [
                         SliverToBoxAdapter(
-                          child: _sectionTitle(
-                            context,
-                            context.l10n.commonPin,
-                            null,
-                            collapsed,
-                            leading: Icons.push_pin_outlined,
-                          ),
+                          child: _allUpdates(context, collapsed),
                         ),
-                        SliverReorderableList(
-                          key: ValueKey(_pinOwner),
-                          itemCount: _pinned.length,
-                          onReorderItem: _reorderPins,
-                          itemBuilder: (context, index) {
-                            final saved = _pinned[index];
-                            return _author(
+                        if (_pinned.isNotEmpty) ...[
+                          SliverToBoxAdapter(
+                            child: _sectionTitle(
                               context,
-                              currentAuthors[saved.mid] ?? saved,
+                              context.l10n.commonPin,
+                              null,
                               collapsed,
-                              key: ValueKey(saved.mid),
-                              pinIndex: index,
-                            );
-                          },
-                        ),
-                      ],
-                      if (liveItems.isNotEmpty) ...[
-                        SliverToBoxAdapter(
-                          child: _sectionTitle(
-                            context,
-                            '直播中',
-                            liveItems.length,
-                            collapsed,
-                            leading: Icons.sensors,
+                              leading: Icons.push_pin_outlined,
+                            ),
                           ),
-                        ),
-                        SliverList.builder(
-                          itemCount: liveItems.length,
-                          itemBuilder: (context, index) => _author(
-                            context,
-                            liveItems[index],
-                            collapsed,
-                            isLive: true,
+                          SliverReorderableList(
+                            key: ValueKey(_pinOwner),
+                            itemCount: _pinned.length,
+                            onReorderItem: _reorderPins,
+                            itemBuilder: (context, index) {
+                              final saved = _pinned[index];
+                              return _author(
+                                context,
+                                currentAuthors[saved.mid] ?? saved,
+                                collapsed,
+                                key: ValueKey(saved.mid),
+                                pinIndex: index,
+                              );
+                            },
                           ),
-                        ),
-                      ],
-                      if (upItems.isNotEmpty) ...[
-                        SliverToBoxAdapter(
-                          child: _sectionTitle(
-                            context,
-                            '最近更新',
-                            null,
-                            collapsed,
+                        ],
+                        if (liveItems.isNotEmpty) ...[
+                          SliverToBoxAdapter(
+                            child: _sectionTitle(
+                              context,
+                              context.l10n.liveNow,
+                              liveItems.length,
+                              collapsed,
+                              leading: Icons.sensors,
+                            ),
                           ),
-                        ),
-                        SliverList.builder(
-                          itemCount: upItems.length,
-                          itemBuilder: (context, index) =>
-                              _author(context, upItems[index], collapsed),
-                        ),
-                      ],
-                      if (widget.isLoading)
-                        const SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.all(16),
-                            child: Center(
-                              child: SizedBox.square(
-                                dimension: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
+                          SliverList.builder(
+                            itemCount: liveItems.length,
+                            itemBuilder: (context, index) => _author(
+                              context,
+                              liveItems[index],
+                              collapsed,
+                              isLive: true,
+                            ),
+                          ),
+                        ],
+                        if (upItems.isNotEmpty) ...[
+                          SliverToBoxAdapter(
+                            child: _sectionTitle(
+                              context,
+                              context.l10n.desktopFollowingRecent,
+                              null,
+                              collapsed,
+                            ),
+                          ),
+                          SliverList.builder(
+                            itemCount: upItems.length,
+                            itemBuilder: (context, index) =>
+                                _author(context, upItems[index], collapsed),
+                          ),
+                        ],
+                        if (widget.isLoading)
+                          const SliverToBoxAdapter(
+                            child: Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Center(
+                                child: SizedBox.square(
+                                  dimension: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      if (widget.hasError)
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            child: Center(
-                              child: IconButton(
-                                tooltip: '重新加载关注列表',
-                                onPressed: widget.onRetry,
-                                icon: const Icon(Icons.refresh, size: 20),
+                        if (widget.hasError)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Center(
+                                child: IconButton(
+                                  tooltip: context.l10n.desktopFollowingReload,
+                                  onPressed: widget.onRetry,
+                                  icon: const Icon(Icons.refresh, size: 20),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 16)),
-                    ],
+                        if (_canPage)
+                          SliverToBoxAdapter(
+                            child: Center(
+                              child: IconButton(
+                                key: const ValueKey('follow-rail-continue'),
+                                tooltip: context.l10n.commonContinue,
+                                onPressed: () {
+                                  _autoPages = 0;
+                                  widget.onLoadMore?.call();
+                                },
+                                icon: const Icon(Icons.expand_more),
+                              ),
+                            ),
+                          ),
+                        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                      ],
+                    ),
                   ),
                 ),
               ),

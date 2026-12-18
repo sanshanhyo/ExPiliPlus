@@ -1,30 +1,27 @@
 import 'dart:math' as math;
 
 import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum DesktopFeedDensity {
-  comfortable(320, '宽松', 'Comfortable'),
-  standard(270, '标准', 'Standard'),
-  compact(230, '紧凑', 'Compact'),
-  dense(190, '高密度', 'Dense');
+  comfortable(320),
+  standard(270),
+  compact(230),
+  dense(190);
 
-  const DesktopFeedDensity(
-    this.cardWidth,
-    this.chineseLabel,
-    this.englishLabel,
-  );
+  const DesktopFeedDensity(this.cardWidth);
 
   final double cardWidth;
-  final String chineseLabel;
-  final String englishLabel;
 
-  String label(BuildContext context) =>
-      Localizations.localeOf(context).languageCode == 'zh'
-      ? chineseLabel
-      : englishLabel;
+  String label(BuildContext context) => switch (this) {
+    .comfortable => context.l10n.desktopFeedComfortable,
+    .standard => context.l10n.commonStandard,
+    .compact => context.l10n.desktopFeedCompact,
+    .dense => context.l10n.desktopFeedDense,
+  };
 }
 
 /// Desktop density is separate from the mobile card width preference.

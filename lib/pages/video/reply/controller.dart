@@ -44,8 +44,7 @@ class VideoReplyController extends ReplyController<MainListReply>
   final String heroTag;
   late final videoCtr = Get.find<VideoDetailController>(tag: heroTag);
   void Function(ReplyInfo replyItem, int? id)? openDesktopThread;
-  int? _desktopQueryOid;
-  bool _pendingDesktopRefresh = false;
+  int? _requestedOid;
 
   @override
   Set<Int64>? get receivedFoldRootIds =>
@@ -55,11 +54,6 @@ class VideoReplyController extends ReplyController<MainListReply>
   @override
   Future<void> refreshDesktopComments() async {
     if (isClosed) return;
-    if (isLoading) {
-      _pendingDesktopRefresh = true;
-      return;
-    }
-    _pendingDesktopRefresh = false;
     if (scrollController.hasClients) scrollController.jumpTo(0);
     await onReload();
   }
@@ -111,64 +105,49 @@ class VideoReplyController extends ReplyController<MainListReply>
     );
   }
 
-  /// A part change can arrive while a previous comment page is still loading.
-  /// Retry from the first page if the response belongs to another video.
+  /// Do not fetch for an unopened tab. If the old first page is still
+  /// loading, its generation must be superseded without waiting for it.
+  void reloadForSubjectChange() {
+    if (!isClosed && _requestedOid != null && _requestedOid != oid) {
+      onReload();
+    }
+  }
+
   @override
   Future<void> queryData([bool isRefresh = true]) async {
-    if (openDesktopThread == null) return super.queryData(isRefresh);
-    if (isLoading) return;
-
-    do {
-      final currentOid = oid;
-      if (_desktopQueryOid != null && _desktopQueryOid != currentOid) {
-        desktopFilters.onlyUploader.value = false;
-        upMid = null;
-        _pendingDesktopRefresh = false;
-        isRefresh = true;
-        nextOffset = null;
-        subjectControl = null;
-        hasUpTop = false;
-        voteCard = null;
-        foldCard = null;
-        isEnd = false;
-        page = 1;
-        rootRpId = null;
-        targetRootRpId = null;
-        if (args.containsKey(rootRpIdKey)) args.remove(rootRpIdKey);
-        // The old thread reference must not jump the next video's list.
-        if (args.containsKey(secondRpIdKey)) args.remove(secondRpIdKey);
-        if (scrollController.hasClients) scrollController.jumpTo(0);
-        loadingState.value = LoadingState.loading();
-      }
-      if (isRefresh) desktopFilters.received.clear();
-      _desktopQueryOid = currentOid;
-      await super.queryData(isRefresh);
-    } while (!isClosed && oid != _desktopQueryOid);
-    if (_pendingDesktopRefresh && !isClosed) await refreshDesktopComments();
-  }
-
-  @override
-  Future<void> onReload() {
-    if (openDesktopThread != null && isLoading && _desktopQueryOid != oid) {
-      // The active request will trigger a first-page reload for the new video.
-      return Future.value();
+    if (isClosed) return;
+    final currentOid = oid;
+    if (_requestedOid != null && _requestedOid != currentOid) {
+      desktopFilters.onlyUploader.value = false;
+      upMid = null;
+      isRefresh = true;
+      nextOffset = null;
+      subjectControl = null;
+      hasUpTop = false;
+      voteCard = null;
+      foldCard = null;
+      isEnd = false;
+      page = 1;
+      rootRpId = null;
+      targetRootRpId = null;
+      if (args.containsKey(rootRpIdKey)) args.remove(rootRpIdKey);
+      if (args.containsKey(secondRpIdKey)) args.remove(secondRpIdKey);
+      if (scrollController.hasClients) scrollController.jumpTo(0);
+      loadingState.value = LoadingState.loading();
     }
-    return super.onReload();
-  }
-
-  @override
-  Future<void> loadFoldList({bool toast = true}) async {
-    if (openDesktopThread == null) return super.loadFoldList(toast: toast);
-    if (isLoading || foldCard == null) return;
-    final requestedOid = oid;
-    await super.loadFoldList(toast: toast);
-    if (!isClosed && (oid != requestedOid || _pendingDesktopRefresh)) {
-      await refreshDesktopComments();
+    if (isRefresh && openDesktopThread != null) desktopFilters.received.clear();
+    _requestedOid = currentOid;
+    final generation = requestGeneration + 1;
+    await super.queryData(isRefresh);
+    // Fall back for callers that changed subjects without explicitly notifying
+    // this controller. A new request in the meantime already owns the list.
+    if (!isClosed && generation == requestGeneration && currentOid != oid) {
+      await onReload();
     }
   }
 
   bool get _staleDesktopResponse =>
-      _desktopQueryOid != null && (isClosed || _desktopQueryOid != oid);
+      _requestedOid != null && (isClosed || _requestedOid != oid);
 
   @override
   bool customHandleResponse(bool isRefresh, Success<MainListReply> response) =>
@@ -180,8 +159,10 @@ class VideoReplyController extends ReplyController<MainListReply>
 
   @override
   Future<LoadingState<MainListReply>> customGetData() async {
+    final isCurrent = captureReplyRequest();
     final roots = openDesktopThread == null ? null : <Int64>{};
     final result = await ReplyGrpc.mainList(
+      isCurrent: isCurrent,
       receivedRootIds: roots,
       oid: oid,
       rpid: rootRpId,
@@ -190,7 +171,7 @@ class VideoReplyController extends ReplyController<MainListReply>
       offset: nextOffset,
       scanAi: scanAiComments,
     );
-    if (roots != null && result is Success && !_staleDesktopResponse) {
+    if (roots != null && result is Success && isCurrent()) {
       desktopFilters.received.addAll(roots);
     }
     return result;

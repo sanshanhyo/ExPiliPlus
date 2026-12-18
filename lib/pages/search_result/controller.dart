@@ -7,6 +7,13 @@ class SearchResultController extends GetxController {
 
   final String keyword;
   final bool desktop;
+  SearchType? activeCategory;
+  final _releasePanels = <SearchType, void Function()>{};
+
+  /// Controllers own the query data even when their list is unmounted.
+  void retainPanel(SearchType category, void Function() release) {
+    _releasePanels[category] = release;
+  }
 
   final RxList<int> count = List.filled(SearchType.values.length, -1).obs;
   final RxInt toTopIndex = (-1).obs;
@@ -14,6 +21,10 @@ class SearchResultController extends GetxController {
 
   @override
   void onClose() {
+    for (final release in _releasePanels.values) {
+      release();
+    }
+    _releasePanels.clear();
     toTopIndex.close();
     refreshIndex.close();
     super.onClose();

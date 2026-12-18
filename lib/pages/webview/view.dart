@@ -2,7 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:ex_piliplus/common/widgets/selection_text.dart';
 import 'package:ex_piliplus/http/browser_ua.dart';
-import 'package:ex_piliplus/main.dart';
+import 'package:ex_piliplus/services/app_webview_environment.dart';
 import 'package:ex_piliplus/models/common/webview_menu_type.dart';
 import 'package:ex_piliplus/pages/webview/prediction_navigation.dart';
 import 'package:ex_piliplus/utils/app_scheme.dart';
@@ -11,7 +11,6 @@ import 'package:ex_piliplus/utils/login_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/prediction_square.dart';
 import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/main.dart' show webViewEnvironment;
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -339,7 +338,7 @@ class _WebviewPageState extends State<WebviewPage> {
               ),
             Expanded(
               child: InAppWebView(
-                webViewEnvironment: webViewEnvironment,
+                webViewEnvironment: AppWebViewEnvironment.current,
                 headlessWebView: widget.headlessWebView,
                 initialSettings: InAppWebViewSettings(
                   clearCache: true,

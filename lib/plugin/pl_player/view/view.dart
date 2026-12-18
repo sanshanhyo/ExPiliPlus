@@ -4,9 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/cropped_image.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
@@ -34,6 +32,7 @@ import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
 import 'package:ex_piliplus/pages/video/widgets/desktop_danmaku_bar.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/popup_menu_text.dart';
 import 'package:ex_piliplus/pages/video/widgets/header_control.dart';
+import 'package:ex_piliplus/pages/video/widgets/time_battery_mixin.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/bottom_control_type.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/data_status.dart';
@@ -57,8 +56,8 @@ import 'package:ex_piliplus/plugin/pl_player/widgets/mpv_convert_webp.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/play_pause_btn.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/video_time_range_editor.dart';
 import 'package:ex_piliplus/utils/android/bindings.g.dart';
-import 'package:ex_piliplus/utils/cache_manager.dart';
-import 'package:ex_piliplus/utils/connectivity_utils.dart';
+import 'package:ex_piliplus/plugin/pl_player/utils/playback_quality.dart';
+import 'package:ex_piliplus/plugin/pl_player/widgets/video_shot_image.dart';
 import 'package:ex_piliplus/utils/desktop/window_controller.dart';
 import 'package:ex_piliplus/utils/duration_utils.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
@@ -84,7 +83,6 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart'
     show RenderProxyBox, SemanticsConfiguration;
-import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_volume_controller/flutter_volume_controller.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -558,7 +556,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           const PopupMenuDivider(),
         ],
         heading(
-          desktopPlaybackText(context, '画面和音频', '畫面與音訊', 'Picture and sound'),
+          l10n.desktopPlayerPictureAndSound,
         ),
         action(
           l10n.playerAspectRatio,
@@ -603,12 +601,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           ),
         const PopupMenuDivider(),
         heading(
-          desktopPlaybackText(
-            context,
-            '内容和时间线',
-            '內容與時間軸',
-            'Content and timeline',
-          ),
+          l10n.desktopPlayerContentTimeline,
         ),
         if (!detail.isFileSource && !Pref.showDesktopDanmakuBar)
           action(
@@ -652,18 +645,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         if (detail.viewPointList.isNotEmpty)
           action(
             detail.showVP.value
-                ? desktopPlaybackText(
-                    context,
-                    '隐藏进度条章节',
-                    '隱藏進度條章節',
-                    'Hide timeline chapters',
-                  )
-                : desktopPlaybackText(
-                    context,
-                    '显示进度条章节',
-                    '顯示進度條章節',
-                    'Show timeline chapters',
-                  ),
+                ? l10n.desktopPlayerHideChapters
+                : l10n.desktopPlayerShowChapters,
             Icons.timeline,
             detail.showVP.toggle,
           ),
@@ -1147,9 +1130,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                       // update
                       if (!plPlayerController.tempPlayerConf) {
                         GStorage.setting.put(
-                          await ConnectivityUtils.isWiFi
-                              ? SettingBoxKey.defaultVideoQa
-                              : SettingBoxKey.defaultVideoQaCellular,
+                          (await PlaybackQuality.current()).videoKey,
                           quality,
                         );
                       }
@@ -1251,30 +1232,15 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     ? Icons.view_sidebar_outlined
                     : Icons.width_full_outlined,
                 tooltip: wide
-                    ? desktopPlaybackText(
-                        context,
-                        '退出宽屏',
-                        '退出寬螢幕',
-                        'Exit theater mode',
-                      )
-                    : desktopPlaybackText(
-                        context,
-                        '宽屏模式',
-                        '寬螢幕模式',
-                        'Theater mode',
-                      ),
+                    ? l10n.desktopPlayerExitWide
+                    : l10n.desktopPlayerWide,
                 onPressed: videoDetailController.toggleDesktopWideMode,
               );
             }),
           if (!isFullScreen && widget.onMinimize != null)
             DesktopPlaybackButton(
               icon: Icons.picture_in_picture_alt_outlined,
-              tooltip: desktopPlaybackText(
-                context,
-                '迷你播放器',
-                '迷你播放器',
-                'Mini player',
-              ),
+              tooltip: l10n.desktopPlayerMini,
               onPressed: widget.onMinimize,
             ),
           DesktopPlaybackButton(
@@ -3121,14 +3087,10 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     Icons.gps_fixed_outlined,
                     color: Colors.white,
                   ),
-                  onTap: () {
-                    unawaited(
-                      plPlayerController.seekToFromUser(
-                        Duration(seconds: seekOffset),
-                        isSeek: false,
-                      ),
-                    );
-                  },
+                  onTap: () => plPlayerController.seekToFromUser(
+                    Duration(seconds: seekOffset),
+                    isSeek: false,
+                  ),
                 ),
             ],
             LiveDanmaku() => [

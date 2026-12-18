@@ -10,6 +10,7 @@ import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/models/common/video/base_quality.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
+import 'package:ex_piliplus/plugin/pl_player/utils/playback_session.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
 import 'package:ex_piliplus/models/common/video/video_type.dart';
 import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
@@ -256,6 +257,34 @@ void main() {
       );
     }
   }
+
+  test(
+    'two routes cannot apply the older response to the newer player',
+    () async {
+      final owner = PlaybackOwnership();
+      final first = createController();
+      final second = createController()..cid.value = 2;
+      responses['1'] = Completer();
+      responses['2'] = Completer();
+      owner.activate(first.playbackSession);
+      final a = first.queryVideoUrl();
+      await Future<void>.delayed(Duration.zero);
+      owner.activate(second.playbackSession);
+      final b = second.queryVideoUrl();
+      responses['2']!.complete(videoResponse(2));
+      await b;
+      responses['1']!.complete(videoResponse(1));
+      await a;
+      expect(first.appliedUrls, isEmpty);
+      expect(first.videoUrl, isNull);
+      expect(second.appliedUrls, ['https://example.com/2.mp4']);
+      owner.activate(first.playbackSession);
+      expect(first.resumePendingRequest(), isTrue);
+      await first.queryVideoUrl();
+      expect(first.appliedUrls, ['https://example.com/1.mp4']);
+      expect(first.resumePendingRequest(), isFalse);
+    },
+  );
 
   test('new episode request supersedes pending old playback URL', () async {
     responses['1'] = Completer();

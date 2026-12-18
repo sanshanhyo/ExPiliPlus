@@ -19,6 +19,30 @@ DesktopRecommendationSession<int> createSession(
 
 void main() {
   test(
+    'backgrounding suspends only speculative pages and resumes in order',
+    () async {
+      final requests = <int>[];
+      final session = createSession((page) async {
+        requests.add(page);
+        return [page * 2, page * 2 + 1];
+      });
+      await session.setPrefetchEnabled(false);
+      await session.refresh(keepHistory: true);
+      expect(requests, [0]);
+      expect(session.items, [0, 1]);
+      await session.setPrefetchEnabled(true);
+      expect(requests, [0, 1, 2]);
+      expect(session.items, [0, 1, 2, 3, 4, 5]);
+      await session.setPrefetchEnabled(false);
+      await session.fillTo(9);
+      await session.reset();
+      await session.setPrefetchEnabled(true);
+      expect(requests, [0, 1, 2]);
+      expect(session.items, isEmpty);
+    },
+  );
+
+  test(
     'fills multiple pages in order and publishes the first response early',
     () async {
       final requests = <int>[];

@@ -23,6 +23,7 @@ import 'package:ex_piliplus/pages/dynamics/widgets/desktop_author_hover_card.dar
 import 'package:ex_piliplus/pages/mine/controller.dart';
 import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
+import 'package:ex_piliplus/pages/video/download_panel/presenter.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/action_item.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/page.dart';

@@ -102,7 +102,7 @@ Future<void> showDesktopPlaybackContextMenu(
         ),
         if (minimize != null && !fullScreen && !player.isDesktopPip)
           item(
-            desktopPlaybackText(context, '迷你播放器', '迷你播放器', 'Mini player'),
+            l10n.desktopPlayerMini,
             Icons.picture_in_picture_alt_outlined,
             minimize,
           ),
@@ -114,14 +114,7 @@ Future<void> showDesktopPlaybackContextMenu(
         ),
         if (toggleWide != null && !fullScreen && !player.isDesktopPip)
           item(
-            wide
-                ? desktopPlaybackText(
-                    context,
-                    '退出宽屏',
-                    '退出寬螢幕',
-                    'Exit theater mode',
-                  )
-                : desktopPlaybackText(context, '宽屏模式', '寬螢幕模式', 'Theater mode'),
+            wide ? l10n.desktopPlayerExitWide : l10n.desktopPlayerWide,
             wide ? Icons.view_sidebar_outlined : Icons.width_full_outlined,
             toggleWide,
             shortcut: DesktopShortcut.wideMode.label(),
@@ -141,24 +134,19 @@ Future<void> showDesktopPlaybackContextMenu(
             () => copyLink(atPosition: false),
           ),
           item(
-            desktopPlaybackText(
-              context,
-              '复制当前时间链接',
-              '複製目前時間的連結',
-              'Copy link at current time',
-            ),
+            l10n.desktopPlayerCopyTimedLink,
             Icons.link,
             () => copyLink(atPosition: true),
           ),
           if (sourceBvid.isNotEmpty)
             item(
-              desktopPlaybackText(context, '复制 BV 号', '複製 BV 號', 'Copy BV ID'),
+              l10n.desktopPlayerCopyBv,
               Icons.copy_all_outlined,
               () => unawaited(Utils.copyText(sourceBvid)),
             ),
           if (aid > 0)
             item(
-              desktopPlaybackText(context, '复制 AV 号', '複製 AV 號', 'Copy AV ID'),
+              l10n.desktopPlayerCopyAv,
               Icons.copy_all_outlined,
               () => unawaited(Utils.copyText('av$aid')),
             ),

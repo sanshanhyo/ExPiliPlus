@@ -9053,4 +9053,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replyDesktopUploaderLiked => 'Liked by creator';
+
+  @override
+  String get desktopPlayerRestore => 'Return to video page';
+
+  @override
+  String get desktopPlayerPictureAndSound => 'Picture and sound';
+
+  @override
+  String get desktopPlayerContentTimeline => 'Content and timeline';
+
+  @override
+  String get desktopPlayerHideChapters => 'Hide timeline chapters';
+
+  @override
+  String get desktopPlayerShowChapters => 'Show timeline chapters';
+
+  @override
+  String get desktopPlayerExitWide => 'Exit theater mode';
+
+  @override
+  String get desktopPlayerWide => 'Theater mode';
+
+  @override
+  String get desktopPlayerMini => 'Mini player';
+
+  @override
+  String get desktopPlayerCopyTimedLink => 'Copy link at current time';
+
+  @override
+  String get desktopPlayerCopyBv => 'Copy BV ID';
+
+  @override
+  String get desktopPlayerCopyAv => 'Copy AV ID';
+
+  @override
+  String desktopDynamicsUpdatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new updates · Jump to latest',
+      one: '1 new update · Jump to latest',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get desktopDynamicsNewUpdates => 'New updates · Jump to latest';
+
+  @override
+  String get desktopDynamicsKeepLooking => 'Keep looking for your place';
+
+  @override
+  String get desktopDynamicsReadMarker => 'Where you left off';
+
+  @override
+  String get desktopDynamicsContinue => 'Continue loading';
+
+  @override
+  String get desktopDynamicsLoadMore => 'Load more';
+
+  @override
+  String get desktopFollowingList => 'Following list';
+
+  @override
+  String get desktopFollowingExpand => 'Expand following list';
+
+  @override
+  String get desktopFollowingCollapse => 'Collapse following list';
+
+  @override
+  String get desktopFollowingReload => 'Reload following list';
+
+  @override
+  String get desktopFollowingRecent => 'Recent updates';
+
+  @override
+  String get desktopFeedFailed => 'Could not load recommendations. Try again.';
+
+  @override
+  String get desktopFeedContinue => 'Continue loading recommendations';
+
+  @override
+  String get desktopFeedComfortable => 'Comfortable';
+
+  @override
+  String get desktopFeedCompact => 'Compact';
+
+  @override
+  String get desktopFeedDense => 'Dense';
+
+  @override
+  String get desktopFeedPrevious => 'Previous recommendations';
+
+  @override
+  String get desktopFeedNext => 'Next recommendations';
+
+  @override
+  String get desktopFeedDensity => 'Display density';
+
+  @override
+  String get desktopFeedControls => 'Recommendations and display density';
+
+  @override
+  String get desktopSettingsDanmakuBar => 'Show desktop Danmaku input bar';
+
+  @override
+  String get desktopSettingsRecommendationHistory =>
+      'Keep recommendation browsing history';
+
+  @override
+  String get desktopSettingsRecommendationHistoryDescription =>
+      'Keep the last 5 recommendation batches and scroll positions in this session. Use Back and Forward to revisit them.';
+
+  @override
+  String get desktopSettingsWatchLaterShortcut =>
+      'Show Watch Later in the sidebar';
 }

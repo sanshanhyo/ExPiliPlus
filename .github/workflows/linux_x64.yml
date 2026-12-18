@@ -39,7 +39,6 @@ jobs:
         with:
           channel: stable
           flutter-version-file: pubspec.yaml
-          cache: true
 
       - name: Set and Extract version
         shell: pwsh
@@ -47,7 +46,7 @@ jobs:
 
       - name: Apply Patch
         shell: pwsh
-        run: lib/scripts/patch.ps1 Linux
+        run: lib/scripts/patch.ps1 Linux -HostedRunner
 
         #TODO: deb and rpm packages need to be build
       - name: Build Linux

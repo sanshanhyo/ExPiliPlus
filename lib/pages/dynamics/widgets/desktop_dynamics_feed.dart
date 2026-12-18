@@ -457,9 +457,7 @@ class _DesktopDynamicsFeedState extends State<DesktopDynamicsFeed> {
               right: 24,
               child: FloatingActionButton.small(
                 heroTag: 'desktop-dynamics-top',
-                tooltip: Localizations.localeOf(context).languageCode == 'zh'
-                    ? '返回顶部'
-                    : 'Back to top',
+                tooltip: context.l10n.desktopShortcutBackToTop,
                 onPressed: () {
                   _desktop?.cancelReadingRestore();
                   controller.animateToTop();
@@ -482,7 +480,7 @@ class _DesktopDynamicsFeedState extends State<DesktopDynamicsFeed> {
   Widget _notices(DesktopDynamicsController desktop) {
     final update = desktop.desktopNewUpdates.value;
     final restoring = desktop.desktopRestoreAnchor.value != null;
-    final isChinese = Localizations.localeOf(context).languageCode == 'zh';
+    final l10n = context.l10n;
     return Column(
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
@@ -492,20 +490,15 @@ class _DesktopDynamicsFeedState extends State<DesktopDynamicsFeed> {
             key: const ValueKey('desktop-dynamics-new-updates'),
             icon: Icons.arrow_upward_rounded,
             message: switch (update.count) {
-              final count? when isChinese => '有 $count 条新动态 · 回到最新',
-              final count? =>
-                count == 1
-                    ? '1 new update · Jump to latest'
-                    : '$count new updates · Jump to latest',
-              _ when isChinese => '有新动态 · 回到最新',
-              _ => 'New updates · Jump to latest',
+              final count? => l10n.desktopDynamicsUpdatesCount(count),
+              null => l10n.desktopDynamicsNewUpdates,
             },
             onTap: _refresh,
           ),
         if (_restorePaused && restoring)
           FloatingNotice(
             icon: Icons.bookmark_outline_rounded,
-            message: isChinese ? '继续查找上次阅读位置' : 'Keep looking for your place',
+            message: l10n.desktopDynamicsKeepLooking,
             onTap: () {
               setState(() {
                 _resetRestoreSearch();
@@ -581,9 +574,7 @@ class _DesktopDynamicsFeedState extends State<DesktopDynamicsFeed> {
                       children: [
                         const Expanded(child: Divider()),
                         Text(
-                          Localizations.localeOf(context).languageCode == 'zh'
-                              ? '上次看到这里'
-                              : 'Where you left off',
+                          context.l10n.desktopDynamicsReadMarker,
                           style: Theme.of(context).textTheme.labelSmall,
                         ),
                         const Expanded(child: Divider()),
@@ -684,7 +675,11 @@ class _DesktopDynamicsFeedState extends State<DesktopDynamicsFeed> {
               )
             : TextButton(
                 onPressed: () => _loadMore(retry: true),
-                child: Text(paused ? '继续加载' : '加载更多'),
+                child: Text(
+                  paused
+                      ? context.l10n.desktopDynamicsContinue
+                      : context.l10n.desktopDynamicsLoadMore,
+                ),
               ),
       ),
     );

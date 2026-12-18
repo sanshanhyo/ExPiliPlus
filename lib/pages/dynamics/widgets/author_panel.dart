@@ -14,7 +14,6 @@ import 'package:ex_piliplus/http/video.dart';
 import 'package:ex_piliplus/models/dynamics/result.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/desktop_author_hover_card.dart';
-import 'package:ex_piliplus/pages/save_panel/view.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/bili_utils.dart';
 import 'package:ex_piliplus/utils/color_utils.dart';
@@ -40,6 +39,7 @@ import 'package:get/get.dart';
 
 class AuthorPanel extends StatelessWidget {
   final DynamicItemModel item;
+  final ValueChanged<DynamicItemModel> onSave;
   final bool isSave;
   final bool compact;
   final bool isDetail;
@@ -54,6 +54,7 @@ class AuthorPanel extends StatelessWidget {
   const AuthorPanel({
     super.key,
     required this.item,
+    required this.onSave,
     this.isDetail = false,
     this.compact = false,
     this.onRemove,
@@ -344,7 +345,7 @@ class AuthorPanel extends StatelessWidget {
               ListTile(
                 onTap: () {
                   Get.back();
-                  SavePanel.toSavePanel(item: item);
+                  onSave(item);
                 },
                 minLeadingWidth: 0,
                 leading: const Icon(Icons.save_alt, size: 19),

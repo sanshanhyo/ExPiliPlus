@@ -12,7 +12,6 @@ import 'package:ex_piliplus/common/widgets/scroll_behavior.dart';
 import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/theme/theme_color_type.dart';
 import 'package:ex_piliplus/pages/home/widgets/desktop_search_bar.dart';
 import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
 import 'package:ex_piliplus/pages/onboarding/entry.dart';
@@ -25,6 +24,8 @@ import 'package:ex_piliplus/router/desktop_page_route.dart';
 import 'package:ex_piliplus/services/account_service.dart';
 import 'package:ex_piliplus/services/app_locale_controller.dart';
 import 'package:ex_piliplus/services/app_font_manager.dart';
+import 'package:ex_piliplus/services/app_theme.dart';
+import 'package:ex_piliplus/services/app_webview_environment.dart';
 import 'package:ex_piliplus/services/download/download_service.dart';
 import 'package:ex_piliplus/services/logger.dart';
 import 'package:ex_piliplus/services/service_locator.dart';
@@ -39,9 +40,6 @@ import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
 import 'package:ex_piliplus/utils/desktop_window_size.dart';
 import 'package:nativeapi/nativeapi.dart' as nativeapi show Size;
 import 'package:ex_piliplus/utils/desktop/calc_window_position.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/utils/extension/core_palettes_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/json_file_handler.dart';
 import 'package:ex_piliplus/utils/max_screen_size.dart';
 import 'package:ex_piliplus/utils/path_utils.dart';
@@ -56,12 +54,10 @@ import 'package:ex_piliplus/utils/ios/pip_helper.dart';
 
 import 'package:catcher_2/catcher_2.dart';
 import 'package:collection/collection.dart';
-import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
@@ -70,10 +66,6 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
 import 'package:window_manager/window_manager.dart';
-
-WebViewEnvironment? webViewEnvironment;
-
-EdgeInsets? tmpPadding;
 
 Future<void> _initDownPath() async {
   if (PlatformUtils.isDesktop) {
@@ -306,13 +298,7 @@ Future<void> _initializeApp({
       if (Platform.isIOS) IOSPipHelper.init(),
     ]);
   } else if (Platform.isWindows) {
-    if (await WebViewEnvironment.getAvailableVersion() != null) {
-      webViewEnvironment = await WebViewEnvironment.create(
-        settings: WebViewEnvironmentSettings(
-          userDataFolder: path.join(appSupportDirPath, 'flutter_inappwebview'),
-        ),
-      );
-    }
+    await AppWebViewEnvironment.initialize(appSupportDirPath);
   } else if (Platform.isMacOS || Platform.isLinux) {
     setupServiceLocator();
   }
@@ -356,7 +342,7 @@ Future<void> _initializeApp({
 
   await startup?.stage('theme');
   if (Pref.dynamicColor) {
-    await MyApp.initPlatformState();
+    await AppTheme.loadPlatformColors();
   }
 
   await startup?.stage('interface');
@@ -431,8 +417,6 @@ Future<void> _initializeApp({
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  static ColorScheme? _light, _dark;
-
   static void _onBack() {
     if (SmartDialog.checkExist()) {
       SmartDialog.dismiss();
@@ -459,36 +443,9 @@ class MyApp extends StatelessWidget {
     }
   }
 
-  static (ThemeData, ThemeData) getAllTheme() {
-    final dynamicColor = _light != null && _dark != null && Pref.dynamicColor;
-    final ColorScheme lightScheme;
-    final ColorScheme darkScheme;
-    if (dynamicColor) {
-      lightScheme = _light!;
-      darkScheme = _dark!;
-    } else {
-      final brandColor =
-          Pref.customThemeColor ?? colorThemeTypes[Pref.customColor].color;
-      final variant = Pref.schemeVariant;
-      lightScheme = brandColor.asColorSchemeSeed(variant, .light);
-      darkScheme = brandColor.asColorSchemeSeed(variant, .dark);
-    }
-    return (
-      ThemeUtils.lightTheme = ThemeUtils.getThemeData(
-        colorScheme: lightScheme,
-        isDynamic: dynamicColor,
-      ),
-      ThemeUtils.darkTheme = ThemeUtils.getThemeData(
-        isDark: true,
-        colorScheme: darkScheme,
-        isDynamic: dynamicColor,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final (light, dark) = getAllTheme();
+    final (light, dark) = AppTheme.resolve();
     return ValueListenableBuilder<Locale?>(
       valueListenable: AppLocaleController.locale,
       builder: (_, locale, _) => AppMaterialApp(
@@ -541,9 +498,10 @@ class MyApp extends StatelessWidget {
         data: mediaQuery.copyWith(
           textScaler: textScaler,
           size: mediaQuery.size / uiScale,
-          padding: tmpPadding ?? mediaQuery.padding / uiScale,
+          padding: systemBarTransitionPadding ?? mediaQuery.padding / uiScale,
           viewInsets: mediaQuery.viewInsets / uiScale,
-          viewPadding: tmpPadding ?? mediaQuery.viewPadding / uiScale,
+          viewPadding:
+              systemBarTransitionPadding ?? mediaQuery.viewPadding / uiScale,
           devicePixelRatio: mediaQuery.devicePixelRatio * uiScale,
         ),
         child: child!,
@@ -552,8 +510,8 @@ class MyApp extends StatelessWidget {
       child = MediaQuery(
         data: mediaQuery.copyWith(
           textScaler: textScaler,
-          padding: tmpPadding,
-          viewPadding: tmpPadding,
+          padding: systemBarTransitionPadding,
+          viewPadding: systemBarTransitionPadding,
         ),
         child: child!,
       );
@@ -575,51 +533,6 @@ class MyApp extends StatelessWidget {
       );
     }
     return child;
-  }
-
-  /// from [DynamicColorBuilderState.initPlatformState]
-  static Future<bool> initPlatformState() async {
-    if (_light != null || _dark != null) return true;
-    // Platform messages may fail, so we use a try/catch PlatformException.
-    try {
-      final corePalette = await DynamicColorPlugin.getCorePalette();
-
-      if (corePalette != null) {
-        if (kDebugMode) {
-          debugPrint('dynamic_color: Core palette detected.');
-        }
-        _light = corePalette.toColorScheme();
-        _dark = corePalette.toColorScheme(brightness: Brightness.dark);
-        return true;
-      }
-    } on PlatformException {
-      if (kDebugMode) {
-        debugPrint('dynamic_color: Failed to obtain core palette.');
-      }
-    }
-
-    try {
-      final Color? accentColor = await DynamicColorPlugin.getAccentColor();
-
-      if (accentColor != null) {
-        if (kDebugMode) {
-          debugPrint('dynamic_color: Accent color detected.');
-        }
-        final variant = Pref.schemeVariant;
-        _light = accentColor.asColorSchemeSeed(variant, .light);
-        _dark = accentColor.asColorSchemeSeed(variant, .dark);
-        return true;
-      }
-    } on PlatformException {
-      if (kDebugMode) {
-        debugPrint('dynamic_color: Failed to obtain accent color.');
-      }
-    }
-    if (kDebugMode) {
-      debugPrint('dynamic_color: Dynamic color not detected on this device.');
-    }
-    GStorage.setting.put(SettingBoxKey.dynamicColor, false);
-    return false;
   }
 }
 

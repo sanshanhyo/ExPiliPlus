@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/main.dart' show webViewEnvironment;
+import 'package:ex_piliplus/services/app_webview_environment.dart';
 import 'package:ex_piliplus/pages/article/view.dart';
 import 'package:ex_piliplus/pages/article_list/view.dart';
 import 'package:ex_piliplus/pages/audio/view.dart';
@@ -105,9 +105,11 @@ class Routes {
             requested != null && PredictionSquare.isOfficialUrl(requested)
             ? requested
             : Uri.parse(PredictionSquare.url);
-        final loader = PredictionLoader(webViewEnvironment: webViewEnvironment);
+        final loader = PredictionLoader(
+          webViewEnvironment: AppWebViewEnvironment.current,
+        );
         final participation = PredictionParticipationService(
-          webViewEnvironment: webViewEnvironment,
+          webViewEnvironment: AppWebViewEnvironment.current,
         );
         return PredictionPage(
           source: source,

@@ -7,6 +7,7 @@ import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show FoldCard, Mode, ReplyInfo;
 import 'package:ex_piliplus/grpc/reply.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
+import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:fixnum/fixnum.dart';
@@ -22,6 +23,7 @@ Future<DesktopThreadPage> _fetchReplies(
   ReplyInfo root,
   String? offset,
   FoldCard? fold,
+  bool Function() isCurrent,
 ) async {
   final type = root.type.toInt();
   final oid = root.oid.toInt();
@@ -31,6 +33,7 @@ Future<DesktopThreadPage> _fetchReplies(
       type: type,
       oid: oid,
       pagination: fold.foldPagination,
+      isCurrent: isCurrent,
       nested: true,
       scanAi: true,
     )).data;
@@ -40,6 +43,7 @@ Future<DesktopThreadPage> _fetchReplies(
     type: type,
     oid: oid,
     root: root.id.toInt(),
+    isCurrent: isCurrent,
     rpid: 0,
     mode: Pref.reply2SortType == .time
         ? Mode.MAIN_LIST_TIME
@@ -70,7 +74,7 @@ class DesktopReplyThread extends StatefulWidget {
     required this.onToggleTop,
     required this.onCheckReply,
     required this.onCommentPlusOne,
-    this.fetch = _fetchReplies,
+    this.fetch,
   });
 
   final ReplyInfo root;
@@ -83,7 +87,8 @@ class DesktopReplyThread extends StatefulWidget {
   final ValueChanged<ReplyInfo> onToggleTop;
   final ValueChanged<ReplyInfo> onCheckReply;
   final Future<void> Function(ReplyInfo) onCommentPlusOne;
-  final Future<DesktopThreadPage> Function(ReplyInfo, String?, FoldCard?) fetch;
+  final Future<DesktopThreadPage> Function(ReplyInfo, String?, FoldCard?)?
+  fetch;
 
   @override
   State<DesktopReplyThread> createState() => _DesktopReplyThreadState();
@@ -91,6 +96,7 @@ class DesktopReplyThread extends StatefulWidget {
 
 class _DesktopReplyThreadState extends State<DesktopReplyThread>
     with AutomaticKeepAliveClientMixin {
+  int _revision = 0;
   bool _expanded = false;
   bool _loaded = false;
   bool _loading = false;
@@ -108,6 +114,7 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
   void didUpdateWidget(DesktopReplyThread oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (identical(oldWidget.root, widget.root)) return;
+    _revision++;
     _expanded = _loaded = _loading = _failed = false;
     _next = null;
     _fold = null;
@@ -118,7 +125,13 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
   }
 
   void _toggle() {
-    if (_expanded) _restoreAnchor();
+    if (_expanded) {
+      _restoreAnchor();
+      if (_loading) {
+        _revision++;
+        _loading = false;
+      }
+    }
     setState(() => _expanded = !_expanded);
     updateKeepAlive();
     if (_expanded && !_loaded) _load();
@@ -154,6 +167,13 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
   Future<void> _load({bool folded = false}) async {
     if (_loading) return;
     final source = widget.root;
+    final revision = ++_revision;
+    final account = Accounts.mainRevision.value;
+    bool isCurrent() =>
+        mounted &&
+        _revision == revision &&
+        Accounts.mainRevision.value == account &&
+        identical(source, widget.root);
     final offset = _next;
     final fold = folded ? _fold : null;
     setState(() {
@@ -161,8 +181,10 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
       _failed = false;
     });
     try {
-      final page = await widget.fetch(source, offset, fold);
-      if (!mounted || !identical(source, widget.root)) return;
+      final page =
+          await (widget.fetch?.call(source, offset, fold) ??
+              _fetchReplies(source, offset, fold, isCurrent));
+      if (!isCurrent()) return;
       setState(() {
         _loaded = true;
         if (fold != null) {
@@ -179,11 +201,11 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
         }
       });
     } catch (_) {
-      if (mounted && identical(source, widget.root)) {
+      if (isCurrent()) {
         setState(() => _failed = true);
       }
     } finally {
-      if (mounted && identical(source, widget.root)) {
+      if (isCurrent()) {
         setState(() => _loading = false);
       }
     }

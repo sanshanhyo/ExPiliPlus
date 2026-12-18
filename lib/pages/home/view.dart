@@ -163,7 +163,21 @@ class _HomePageState extends CommonPageState<HomePage>
                   ),
                   child: tabBarView(
                     controller: _homeController.tabController,
-                    children: _homeController.tabs.map((e) => e.page).toList(),
+                    children: [
+                      for (final (index, tab) in _homeController.tabs.indexed)
+                        if (tab == HomeTabType.rcmd)
+                          ListenableBuilder(
+                            listenable: _homeController.tabController,
+                            builder: (context, child) => TickerMode(
+                              enabled:
+                                  _homeController.tabController.index == index,
+                              child: child!,
+                            ),
+                            child: tab.page,
+                          )
+                        else
+                          tab.page,
+                    ],
                     switchImmediately: true,
                   ),
                 )

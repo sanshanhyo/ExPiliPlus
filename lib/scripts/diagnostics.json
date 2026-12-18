@@ -1,0 +1,366 @@
+{
+  "integration_test/syncplay_media_kit_linux_test.dart": {
+    "INFO/AVOID_PRINT": 1,
+    "INFO/AVOID_SLOW_ASYNC_IO": 1,
+    "INFO/UNNECESSARY_ASYNC": 1,
+    "INFO/UNNECESSARY_LAMBDAS": 2,
+    "WARNING/UNNECESSARY_NON_NULL_ASSERTION": 1
+  },
+  "lib/common/widgets/dialog/report.dart": {
+    "INFO/USE_BUILD_CONTEXT_SYNCHRONOUSLY": 2
+  },
+  "lib/common/widgets/emote_span.dart": {
+    "INFO/OVERRIDDEN_FIELDS": 1
+  },
+  "lib/common/widgets/flutter/chat_list_view.dart": {
+    "INFO/CASCADE_INVOCATIONS": 5
+  },
+  "lib/common/widgets/flutter/draggable_scrollable_sheet.dart": {
+    "INFO/CASCADE_INVOCATIONS": 1
+  },
+  "lib/common/widgets/flutter/list_tile.dart": {
+    "INFO/CASCADE_INVOCATIONS": 1,
+    "INFO/DEPRECATED_MEMBER_USE": 2
+  },
+  "lib/common/widgets/flutter/live_list_view.dart": {
+    "INFO/CASCADE_INVOCATIONS": 4
+  },
+  "lib/common/widgets/flutter/page/scrollable.dart": {
+    "INFO/CASCADE_INVOCATIONS": 1
+  },
+  "lib/common/widgets/flutter/text_field/editable.dart": {
+    "INFO/DEPRECATED_MEMBER_USE": 1
+  },
+  "lib/common/widgets/flutter/text_field/editable_text.dart": {
+    "INFO/CONSTANT_IDENTIFIER_NAMES": 1,
+    "INFO/DEPRECATED_MEMBER_USE": 18
+  },
+  "lib/common/widgets/flutter/text_field/text_selection.dart": {
+    "INFO/CASCADE_INVOCATIONS": 1,
+    "INFO/DEPRECATED_MEMBER_USE": 1
+  },
+  "lib/common/widgets/flutter/vertical_slider.dart": {
+    "INFO/DEPRECATED_MEMBER_USE": 1
+  },
+  "lib/common/widgets/image/network_img_layer.dart": {
+    "INFO/DEPRECATED_MEMBER_USE": 1
+  },
+  "lib/common/widgets/image_grid/image_grid_view.dart": {
+    "WARNING/UNUSED_IMPORT": 2
+  },
+  "lib/common/widgets/player_bar.dart": {
+    "WARNING/UNUSED_SHOWN_NAME": 3
+  },
+  "lib/common/widgets/sliver/sliver_reverse.dart": {
+    "INFO/DEPRECATED_MEMBER_USE": 1
+  },
+  "lib/features/sync_play/sync_play_player_binding.dart": {
+    "INFO/ALWAYS_USE_PACKAGE_IMPORTS": 2,
+    "INFO/PREFER_INITIALIZING_FORMALS": 1
+  },
+  "lib/features/sync_play/sync_play_service.dart": {
+    "INFO/ALWAYS_USE_PACKAGE_IMPORTS": 2,
+    "INFO/PREFER_INITIALIZING_FORMALS": 1,
+    "INFO/UNNECESSARY_IMPORT": 1
+  },
+  "lib/http/login.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/http/search.dart": {
+    "WARNING/UNUSED_IMPORT": 2
+  },
+  "lib/http/video.dart": {
+    "WARNING/UNUSED_ELEMENT": 1,
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/main.dart": {
+    "WARNING/UNUSED_IMPORT": 2
+  },
+  "lib/models/common/comment_plus_one_request.dart": {
+    "INFO/PREFER_IS_NOT_EMPTY": 1
+  },
+  "lib/models/search/result.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/models/search/search_esports.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/blacklist/controller.dart": {
+    "INFO/USE_BUILD_CONTEXT_SYNCHRONOUSLY": 1,
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/common/dyn/repost_list/view.dart": {
+    "WARNING/UNUSED_IMPORT": 4
+  },
+  "lib/pages/contact/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/dynamics/widgets/content_panel.dart": {
+    "WARNING/UNUSED_IMPORT": 2
+  },
+  "lib/pages/dynamics/widgets/vote_decoration.dart": {
+    "INFO/DEPRECATED_MEMBER_USE": 1
+  },
+  "lib/pages/dynamics_mention/widgets/item.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/dynamics_repost/view.dart": {
+    "INFO/USE_BUILD_CONTEXT_SYNCHRONOUSLY": 1
+  },
+  "lib/pages/dynamics_tab/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/dynamics_topic/view.dart": {
+    "WARNING/UNUSED_IMPORT": 2
+  },
+  "lib/pages/dynamics_topic_rcmd/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/emote/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/episode_panel/view.dart": {
+    "INFO/UNNECESSARY_IMPORT": 1,
+    "INFO/USE_BUILD_CONTEXT_SYNCHRONOUSLY": 2
+  },
+  "lib/pages/fav_panel/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1,
+    "WARNING/UNUSED_LOCAL_VARIABLE": 1
+  },
+  "lib/pages/follow_type/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/history/controller.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/live/widgets/live_item_app.dart": {
+    "INFO/USE_BUILD_CONTEXT_SYNCHRONOUSLY": 1
+  },
+  "lib/pages/live_emote/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/live_follow/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/live_room/send_danmaku/view.dart": {
+    "INFO/PREFER_CONST_CONSTRUCTORS": 1,
+    "INFO/USE_BUILD_CONTEXT_SYNCHRONOUSLY": 1
+  },
+  "lib/pages/log_table/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/login/view.dart": {
+    "INFO/PREFER_CONST_CONSTRUCTORS": 5
+  },
+  "lib/pages/member_coin_arc/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/member_contribute/controller.dart": {
+    "WARNING/UNNECESSARY_NON_NULL_ASSERTION": 1,
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/member_dynamics/view.dart": {
+    "WARNING/UNUSED_IMPORT": 2
+  },
+  "lib/pages/member_like_arc/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/member_search/child/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/member_search/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/member_season_series/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/member_shop/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/member_video_web/base/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/mine/widgets/history_item.dart": {
+    "WARNING/INVALID_NULL_AWARE_OPERATOR": 1
+  },
+  "lib/pages/mine/widgets/later_item.dart": {
+    "WARNING/INVALID_NULL_AWARE_OPERATOR": 1
+  },
+  "lib/pages/onboarding/guide_shell.dart": {
+    "INFO/PREFER_CONST_CONSTRUCTORS": 1
+  },
+  "lib/pages/pgc/view.dart": {
+    "WARNING/UNUSED_IMPORT": 2
+  },
+  "lib/pages/pgc_review/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/search_panel/all/widgets/esports.dart": {
+    "WARNING/UNUSED_IMPORT": 4
+  },
+  "lib/pages/setting/models/dm_settings.dart": {
+    "INFO/PREFER_CONST_CONSTRUCTORS": 4
+  },
+  "lib/pages/setting/models/dyn_settings.dart": {
+    "INFO/PREFER_CONST_CONSTRUCTORS": 4
+  },
+  "lib/pages/setting/models/extra_settings.dart": {
+    "INFO/PREFER_CONST_CONSTRUCTORS": 1
+  },
+  "lib/pages/setting/models/play_settings.dart": {
+    "INFO/UNNECESSARY_LAMBDAS": 1
+  },
+  "lib/pages/setting/models/privacy_settings.dart": {
+    "INFO/PREFER_CONST_CONSTRUCTORS": 1
+  },
+  "lib/pages/setting/models/reply_settings.dart": {
+    "INFO/PREFER_CONST_CONSTRUCTORS": 9
+  },
+  "lib/pages/setting/models/style_settings.dart": {
+    "INFO/USE_BUILD_CONTEXT_SYNCHRONOUSLY": 9
+  },
+  "lib/pages/setting/models/video_settings.dart": {
+    "WARNING/INVALID_NULL_AWARE_OPERATOR": 2
+  },
+  "lib/pages/setting/pages/color_select.dart": {
+    "INFO/USE_BUILD_CONTEXT_SYNCHRONOUSLY": 1,
+    "WARNING/UNUSED_ELEMENT": 1
+  },
+  "lib/pages/setting/pages/display_mode.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/setting/view.dart": {
+    "WARNING/UNREACHABLE_SWITCH_CASE": 1
+  },
+  "lib/pages/space_setting/view.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/pages/video/controller.dart": {
+    "INFO/USE_BUILD_CONTEXT_SYNCHRONOUSLY": 1
+  },
+  "lib/pages/video/introduction/pgc/controller.dart": {
+    "WARNING/UNNECESSARY_NON_NULL_ASSERTION": 1
+  },
+  "lib/pages/video/related/controller.dart": {
+    "INFO/PREFER_INITIALIZING_FORMALS": 1
+  },
+  "lib/pages/video/view_point/view.dart": {
+    "INFO/PREFER_CONST_CONSTRUCTORS": 2
+  },
+  "lib/pages/video/widgets/header_control.dart": {
+    "INFO/DEPRECATED_MEMBER_USE": 1
+  },
+  "lib/plugin/pl_player/controller.dart": {
+    "WARNING/UNUSED_LOCAL_VARIABLE": 1
+  },
+  "lib/plugin/pl_player/view/view.dart": {
+    "INFO/PREFER_CONST_CONSTRUCTORS": 1,
+    "WARNING/BODY_MIGHT_COMPLETE_NORMALLY_NULLABLE": 1
+  },
+  "lib/plugin/pl_player/widgets/gif_source_cache.dart": {
+    "INFO/AVOID_SLOW_ASYNC_IO": 1,
+    "INFO/CASCADE_INVOCATIONS": 1
+  },
+  "lib/plugin/pl_player/widgets/mpv_convert_gif.dart": {
+    "WARNING/UNAWAITED_RETURN_IN_TRY_BLOCK": 1
+  },
+  "lib/services/comment_plus_one_service.dart": {
+    "INFO/PREFER_INITIALIZING_FORMALS": 1
+  },
+  "lib/services/native_startup.dart": {
+    "INFO/AVOID_SLOW_ASYNC_IO": 1
+  },
+  "lib/services/network_type_service.dart": {
+    "INFO/UNNECESSARY_UNDERSCORES": 1
+  },
+  "lib/services/shutdown_timer_service.dart": {
+    "WARNING/UNUSED_IMPORT": 3
+  },
+  "lib/services/smart_skip/service.dart": {
+    "INFO/CASCADE_INVOCATIONS": 1
+  },
+  "lib/services/up_follower_lookup.dart": {
+    "INFO/CASCADE_INVOCATIONS": 1,
+    "INFO/PREFER_COLLECTION_LITERALS": 1
+  },
+  "lib/utils/android/android_helper.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/utils/desktop/calc_window_position.dart": {
+    "INFO/DEPEND_ON_REFERENCED_PACKAGES": 1
+  },
+  "lib/utils/image_utils.dart": {
+    "WARNING/DEAD_CODE": 1
+  },
+  "lib/utils/linux_cookie_manager.dart": {
+    "WARNING/UNUSED_IMPORT": 2
+  },
+  "lib/utils/page_utils.dart": {
+    "WARNING/UNUSED_IMPORT": 2
+  },
+  "lib/utils/request_utils.dart": {
+    "WARNING/UNUSED_IMPORT": 1
+  },
+  "lib/utils/waterfall.dart": {
+    "WARNING/UNUSED_IMPORT": 2
+  },
+  "test/features/sync_play/sync_play_service_test.dart": {
+    "INFO/CASCADE_INVOCATIONS": 3,
+    "INFO/PREFER_CONST_DECLARATIONS": 1,
+    "INFO/UNNECESSARY_UNDERSCORES": 9
+  },
+  "test/features/sync_play/sync_play_upstream_integration_test.dart": {
+    "INFO/PREFER_CONST_CONSTRUCTORS": 1,
+    "INFO/UNNECESSARY_ASYNC": 1
+  },
+  "test/pages/dynamics/desktop_dynamics_reading_test.dart": {
+    "INFO/UNNECESSARY_LAMBDAS": 1
+  },
+  "test/pages/history_stats/view_test.dart": {
+    "INFO/PREFER_CONST_CONSTRUCTORS": 1,
+    "WARNING/MUST_CALL_SUPER": 1
+  },
+  "test/pages/login/geetest/geetest_webview_dialog_test.dart": {
+    "INFO/UNNECESSARY_IMPORT": 1
+  },
+  "test/pages/main/navigation_config_test.dart": {
+    "WARNING/MUST_CALL_SUPER": 1
+  },
+  "test/pages/search_panel/desktop_search_results_test.dart": {
+    "INFO/CASCADE_INVOCATIONS": 1
+  },
+  "test/pages/sync_play/sync_play_render_test.dart": {
+    "INFO/CASCADE_INVOCATIONS": 2,
+    "INFO/UNNECESSARY_ASYNC": 1,
+    "INFO/UNNECESSARY_LAMBDAS": 1,
+    "INFO/UNNECESSARY_UNDERSCORES": 4
+  },
+  "test/pages/video/playback_request_test.dart": {
+    "INFO/UNNECESSARY_ASYNC": 1
+  },
+  "test/plugin/pl_player/widgets/gif_source_cache_test.dart": {
+    "INFO/AVOID_SLOW_ASYNC_IO": 1
+  },
+  "test/plugin/pl_player/widgets/ios_gif_converter_test.dart": {
+    "INFO/AVOID_SLOW_ASYNC_IO": 1,
+    "INFO/UNNECESSARY_ASYNC": 5
+  },
+  "test/services/audio_service_startup_test.dart": {
+    "INFO/CASCADE_INVOCATIONS": 1
+  },
+  "test/services/native_startup_test.dart": {
+    "INFO/AVOID_SLOW_ASYNC_IO": 1
+  },
+  "test/services/service_locator_test.dart": {
+    "INFO/CASCADE_INVOCATIONS": 3
+  },
+  "test/services/smart_skip_playback_test.dart": {
+    "INFO/CASCADE_INVOCATIONS": 12
+  },
+  "test/services/startup_recovery_probe_test.dart": {
+    "INFO/UNNECESSARY_ASYNC": 1
+  },
+  "test/support/render_test_fonts.dart": {
+    "INFO/UNNECESSARY_IMPORT": 1
+  }
+}

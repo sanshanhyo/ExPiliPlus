@@ -1,4 +1,4 @@
-import 'dart:async' show Timer, unawaited;
+import 'dart:async' show unawaited;
 import 'dart:convert' show jsonDecode, utf8;
 import 'dart:io' show Platform, File;
 import 'dart:typed_data' show Uint8List;
@@ -26,6 +26,7 @@ import 'package:ex_piliplus/pages/setting/models/play_settings.dart'
 import 'package:ex_piliplus/pages/setting/widgets/popup_item.dart';
 import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
+import 'package:ex_piliplus/pages/video/download_panel/presenter.dart';
 import 'package:ex_piliplus/pages/video/introduction/local/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
@@ -33,6 +34,7 @@ import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/action_item.dar
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/menu_row.dart';
 import 'package:ex_piliplus/pages/video/widgets/desktop_player_quick_actions.dart';
 import 'package:ex_piliplus/pages/video/widgets/header_mixin.dart';
+import 'package:ex_piliplus/pages/video/widgets/time_battery_mixin.dart';
 import 'package:ex_piliplus/pages/video/widgets/player_quick_action_editor_actions.dart';
 import 'package:ex_piliplus/pages/video/widgets/shutdown_timer_indicators.dart';
 import 'package:ex_piliplus/features/sync_play/sync_play_protocol.dart';
@@ -46,10 +48,9 @@ import 'package:ex_piliplus/plugin/pl_player/models/play_repeat.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/desktop_playback_actions.dart';
 import 'package:ex_piliplus/services/shutdown_timer_service.dart'
     show shutdownTimerService;
-import 'package:ex_piliplus/services/network_type_service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/android/bindings.g.dart';
-import 'package:ex_piliplus/utils/connectivity_utils.dart';
+import 'package:ex_piliplus/plugin/pl_player/utils/playback_quality.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/string_ext.dart';
@@ -65,10 +66,8 @@ import 'package:ex_piliplus/utils/subtitle_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:ex_piliplus/utils/video_utils.dart';
 import 'package:ex_piliplus/pages/video/widgets/player_quick_actions.dart';
-import 'package:battery_plus/battery_plus.dart';
 import 'package:canvas_danmaku/canvas_danmaku.dart';
 import 'package:collection/collection.dart';
-import 'package:easy_debounce/easy_throttle.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:material_ui/material_ui.dart' hide showBottomSheet;
@@ -76,136 +75,8 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:media_kit/media_kit.dart' show NativePlayer;
-
-mixin TimeBatteryMixin<T extends StatefulWidget> on State<T> {
-  PlPlayerController get plPlayerController;
-  late final titleKey = GlobalKey();
-  ContextSingleTicker? provider;
-  ContextSingleTicker get effectiveProvider => provider ??= ContextSingleTicker(
-    context,
-    autoStart: () =>
-        plPlayerController.showControls.value &&
-        !plPlayerController.controlsLock.value,
-  );
-
-  bool get isPortrait;
-  bool get isFullScreen;
-  bool get horizontalScreen;
-
-  Timer? _clock;
-  RxString now = ''.obs;
-
-  static final _format = DateFormat('HH:mm');
-
-  @override
-  void dispose() {
-    stopClock();
-    super.dispose();
-  }
-
-  void startClock() {
-    if (!_showCurrTime) return;
-    if (_clock == null) {
-      now.value = _format.format(DateTime.now());
-      _clock ??= Timer.periodic(const Duration(seconds: 1), (Timer t) {
-        if (!mounted) {
-          stopClock();
-          return;
-        }
-        now.value = _format.format(DateTime.now());
-      });
-    }
-  }
-
-  void stopClock() {
-    _clock?.cancel();
-    _clock = null;
-  }
-
-  bool _showCurrTime = false;
-  void showCurrTimeIfNeeded(bool isFullScreen) {
-    _showCurrTime = !isPortrait && (isFullScreen || !horizontalScreen);
-    if (!_showCurrTime) {
-      stopClock();
-    }
-  }
-
-  late final _battery = Battery();
-  late final RxnInt _batteryLevel = RxnInt();
-  late final _showBatteryLevel = Pref.showBatteryLevel;
-  void getBatteryLevelIfNeeded() {
-    if (!_showCurrTime || !_showBatteryLevel) return;
-    EasyThrottle.throttle(
-      'getBatteryLevel$hashCode',
-      const Duration(seconds: 30),
-      () async {
-        try {
-          _batteryLevel.value = await _battery.batteryLevel;
-        } catch (_) {}
-      },
-    );
-  }
-
-  List<Widget>? get timeBatteryWidgets {
-    if (_showCurrTime) {
-      return [
-        if (_showBatteryLevel) ...[
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Obx(
-                () {
-                  final batteryLevel = _batteryLevel.value;
-                  if (batteryLevel == null) {
-                    return const SizedBox.shrink();
-                  }
-                  return Text(
-                    '$batteryLevel%',
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                  );
-                },
-              ),
-              if (PlatformUtils.isMobile && Pref.showNetworkType)
-                Obx(
-                  () => Text(
-                    NetworkTypeService.label(NetworkTypeService.current.value),
-                    style: const TextStyle(color: Colors.white, fontSize: 11),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(width: 10),
-        ],
-        if (!_showBatteryLevel &&
-            PlatformUtils.isMobile &&
-            Pref.showNetworkType)
-          Obx(
-            () => Text(
-              NetworkTypeService.label(NetworkTypeService.current.value),
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-            ),
-          ),
-        if (!_showBatteryLevel &&
-            PlatformUtils.isMobile &&
-            Pref.showNetworkType)
-          const SizedBox(width: 10),
-        Obx(
-          () => Text(
-            now.value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-            ),
-          ),
-        ),
-      ];
-    }
-    return null;
-  }
-}
 
 class _PlayerQuickAction {
   const _PlayerQuickAction({
@@ -1754,9 +1625,7 @@ class HeaderControlState extends State<HeaderControl>
                         // update
                         if (!plPlayerController.tempPlayerConf) {
                           setting.put(
-                            await ConnectivityUtils.isWiFi
-                                ? SettingBoxKey.defaultVideoQa
-                                : SettingBoxKey.defaultVideoQaCellular,
+                            (await PlaybackQuality.current()).videoKey,
                             quality,
                           );
                         }
@@ -1847,9 +1716,7 @@ class HeaderControlState extends State<HeaderControl>
                         // update
                         if (!plPlayerController.tempPlayerConf) {
                           setting.put(
-                            await ConnectivityUtils.isWiFi
-                                ? SettingBoxKey.defaultAudioQa
-                                : SettingBoxKey.defaultAudioQaCellular,
+                            (await PlaybackQuality.current()).audioKey,
                             quality,
                           );
                         }

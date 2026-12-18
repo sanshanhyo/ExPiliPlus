@@ -40,6 +40,21 @@ class DesktopRecommendationSession<T> {
   bool _loading = false;
   bool _refreshing = false;
   bool _historyEnabled = true;
+  bool _prefetchEnabled = true;
+  int? _resumeTarget;
+
+  /// Explicit refreshes may still produce their first batch. Only speculative
+  /// pages are deferred while the tab is hidden or the display is asleep.
+  Future<void> setPrefetchEnabled(bool enabled) {
+    _prefetchEnabled = enabled;
+    final target = _resumeTarget;
+    if (enabled && target != null && !_disposed && !_loading) {
+      _resumeTarget = null;
+      return fillTo(target);
+    }
+    return Future.value();
+  }
+
   Future<void>? _operation;
   DateTime? _lastRequestAt;
   bool _retryRefresh = false;
@@ -187,6 +202,10 @@ class DesktopRecommendationSession<T> {
           if (remaining > Duration.zero) await Future<void>.delayed(remaining);
         }
         if (!_isCurrent(revision)) return;
+        if (!_prefetchEnabled && committed) {
+          _resumeTarget = targetCount;
+          return;
+        }
         _lastRequestAt = DateTime.now();
         final response = await fetchPage(batch.nextPage);
         if (!_isCurrent(revision)) return;
@@ -252,6 +271,7 @@ class DesktopRecommendationSession<T> {
     pausedOnLimit = false;
     _retryRefresh = false;
     _pendingContinuation = null;
+    _resumeTarget = null;
   }
 
   bool _isCurrent(int revision) => !_disposed && revision == _revision;

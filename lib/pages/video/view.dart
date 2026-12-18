@@ -29,6 +29,7 @@ import 'package:ex_piliplus/pages/danmaku/view.dart';
 import 'package:ex_piliplus/pages/episode_panel/view.dart';
 import 'package:ex_piliplus/pages/video/ai_conclusion/view.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
+import 'package:ex_piliplus/pages/video/download_panel/presenter.dart';
 import 'package:ex_piliplus/features/sync_play/sync_play_player_binding.dart'
     show PlPlayerSyncPort;
 import 'package:ex_piliplus/features/sync_play/sync_play_protocol.dart';
@@ -272,7 +273,16 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   void _onPlayerPop(bool didPop, Object? result) {
     final player = videoDetailController.plPlayerController;
-    if (didPop && DesktopMiniPlayerCoordinator.instance.owns(player)) return;
+    if (didPop &&
+        (!videoDetailController.playbackSession.active ||
+            DesktopMiniPlayerCoordinator.instance.owns(player))) {
+      return;
+    }
+    // Commit the last position before releasing ownership. At disposal the
+    // shared player may already belong to a different route.
+    if (didPop && plPlayerController != null) {
+      videoDetailController.makeHeartBeat();
+    }
     player.onPopInvokedWithResult(didPop, result);
   }
 
@@ -348,6 +358,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     PlPlayerController.setPlayCallBack(
       playCallBack,
       playOwner: (tag: heroTag, type: introController.runtimeType),
+      session: videoDetailController.playbackSession,
     );
   }
 
@@ -649,6 +660,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     plPlayerController
       ?..addStatusLister(playerListener)
       ..addPositionListener(positionListener);
+    if (videoDetailController.resumePendingRequest()) return;
     if (videoDetailController.autoPlay) {
       videoDetailController
           .playerInit(

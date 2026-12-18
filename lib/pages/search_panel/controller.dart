@@ -100,6 +100,18 @@ class SearchPanelController<R extends SearchNumData<T>, T>
     return false;
   }
 
+  bool get isActivePanel {
+    final result = searchResultController;
+    return !isClosed &&
+        (result == null ||
+            !result.desktop ||
+            (!result.isClosed && result.activeCategory == searchType));
+  }
+
+  @override
+  Future<void> onLoadMore() =>
+      isActivePanel ? super.onLoadMore() : Future.value();
+
   String? gaiaVtoken;
 
   Timer? _timer;
@@ -128,7 +140,7 @@ class SearchPanelController<R extends SearchNumData<T>, T>
   );
 
   void _onSuccess(String gaiaVtoken) {
-    if (isClosed) return;
+    if (!isActivePanel) return;
     this.gaiaVtoken = gaiaVtoken;
     SmartDialog.showLoading(onDismiss: _stopTimer);
     _timer = Timer(const Duration(milliseconds: 500), _onRequery);
@@ -137,7 +149,7 @@ class SearchPanelController<R extends SearchNumData<T>, T>
   void _onRequery() {
     _stopTimer();
     SmartDialog.dismiss(status: .loading);
-    if (!isClosed) queryData(page == 1);
+    if (isActivePanel) queryData(page == 1);
   }
 
   @override

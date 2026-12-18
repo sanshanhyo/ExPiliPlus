@@ -36,6 +36,7 @@ import 'package:ex_piliplus/utils/id_utils.dart';
 import 'package:ex_piliplus/utils/recommend_filter.dart';
 import 'package:ex_piliplus/utils/request_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/imported_preference.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/subtitle_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
@@ -48,8 +49,17 @@ import 'package:protobuf/protobuf.dart';
 
 /// view层根据 status 判断渲染逻辑
 abstract final class VideoHttp {
-  static RegExp zoneRegExp = RegExp(Pref.banWordForZone, caseSensitive: false);
-  static bool enableFilter = zoneRegExp.pattern.isNotEmpty;
+  static final _zoneRegExp = ImportedPreference<RegExp>(
+    () => RegExp(Pref.banWordForZone, caseSensitive: false),
+  );
+  static RegExp get zoneRegExp => _zoneRegExp.value;
+  static set zoneRegExp(RegExp value) => _zoneRegExp.value = value;
+
+  static final _enableFilter = ImportedPreference<bool>(
+    () => zoneRegExp.pattern.isNotEmpty,
+  );
+  static bool get enableFilter => _enableFilter.value;
+  static set enableFilter(bool value) => _enableFilter.value = value;
 
   // 首页推荐视频
   //

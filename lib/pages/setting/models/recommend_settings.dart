@@ -26,10 +26,10 @@ List<SettingsModel> recommendSettings(BuildContext context) => [
   ),
   SwitchModel(
     title: PlatformUtils.isDesktop
-        ? _desktopHistoryLabels(context).$1
+        ? context.l10n.desktopSettingsRecommendationHistory
         : context.l10n.settingsKeepPreviousRecommendations,
     subtitle: PlatformUtils.isDesktop
-        ? _desktopHistoryLabels(context).$2
+        ? context.l10n.desktopSettingsRecommendationHistoryDescription
         : context.l10n.settingsKeepPreviousRecommendationsDescription,
     leading: const Icon(Icons.refresh),
     setKey: SettingBoxKey.enableSaveLastData,
@@ -119,27 +119,6 @@ List<SettingsModel> recommendSettings(BuildContext context) => [
     onChanged: (value) => RecommendFilter.applyFilterToRelatedVideos = value,
   ),
 ];
-
-(String, String) _desktopHistoryLabels(BuildContext context) {
-  final locale = Localizations.localeOf(context);
-  if (locale.languageCode != 'zh') {
-    return (
-      'Keep recommendation browsing history',
-      'Keep the last 5 recommendation batches and scroll positions in this session. Use Back and Forward to revisit them.',
-    );
-  }
-  if (locale.scriptCode == 'Hant' ||
-      const {'TW', 'HK', 'MO'}.contains(locale.countryCode)) {
-    return (
-      '保留推薦瀏覽記錄',
-      '在本次使用期間保留最近 5 批推薦及捲動位置，可透過上一批、下一批切換',
-    );
-  }
-  return (
-    '保留推荐浏览历史',
-    '在本次使用期间保留最近 5 批推荐及滚动位置，可通过上一批、下一批切换',
-  );
-}
 
 Future<void> _showRcmdSourceDialog(
   BuildContext context,

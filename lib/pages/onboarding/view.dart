@@ -26,6 +26,7 @@ import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/login_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/settings_backup.dart';
+import 'package:ex_piliplus/utils/settings_import.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -471,14 +472,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 
   Future<void> _applySettingsDraft(_SettingsImportDraft draft) async {
-    await Future.wait([
-      GStorage.setting.clear().then(
-        (_) => GStorage.setting.putAll(draft.setting),
-      ),
-      GStorage.video.clear().then((_) => GStorage.video.putAll(draft.video)),
-      if (draft.localCache.isNotEmpty)
-        GStorage.localCache.putAll(draft.localCache),
-    ]);
+    await GStorage.applySettingsImport(draft.plan);
     await refreshImportedSettings();
   }
 
@@ -1029,16 +1023,12 @@ class _SummaryRow extends StatelessWidget {
 }
 
 final class _SettingsImportDraft {
-  _SettingsImportDraft({
-    required this.setting,
-    required this.video,
-    required this.localCache,
-    required this.extraTopLevelCount,
-  });
+  _SettingsImportDraft({required this.plan, required this.extraTopLevelCount});
 
-  final Map<String, dynamic> setting;
-  final Map<String, dynamic> video;
-  final Map<String, dynamic> localCache;
+  final SettingsImportPlan plan;
+  Map<String, dynamic> get setting => plan.settings ?? const {};
+  Map<String, dynamic> get video => plan.video ?? const {};
+  Map<String, dynamic> get localCache => plan.localCache;
   final int extraTopLevelCount;
 
   int get totalCount => setting.length + video.length + localCache.length;
@@ -1086,41 +1076,20 @@ final class _SettingsImportDraft {
     Map<String, dynamic> json,
     AppLocalizations l10n,
   ) {
-    final exPiliPlus = json[SettingsBackup.exPiliPlusSection];
-    final exPiliPlusMap = exPiliPlus == null
-        ? null
-        : _asStringMap(
-            exPiliPlus,
-            SettingsBackup.exPiliPlusSection,
-            l10n,
-          );
-    final rawSetting = _asStringMap(
-      json[GStorage.setting.name],
-      'setting',
-      l10n,
-    );
-    final video = _asStringMap(json[GStorage.video.name], 'video', l10n);
-    // Normalization seeds defaults even for an empty map. Reject unrelated
-    // JSON (including account-only exports) before defaults can mask it.
-    if (rawSetting.isEmpty && video.isEmpty) {
+    final SettingsImportPlan plan;
+    try {
+      plan = GStorage.prepareSettingsImport(json);
+    } on FormatException {
       throw FormatException(l10n.onboardingErrorNoSettingsData);
     }
-    final setting = SettingsBackup.prepareForImport(
-      rawSetting,
-      exPiliPlus: exPiliPlusMap,
-    );
-    final localCache = exPiliPlusMap == null
-        ? <String, dynamic>{}
-        : SettingsBackup.prepareExPiliPlusLocalCacheForImport(exPiliPlusMap);
     return _SettingsImportDraft(
-      setting: setting,
-      video: video,
-      localCache: localCache,
+      plan: plan,
       extraTopLevelCount: json.keys
           .where(
             (key) =>
                 key != GStorage.setting.name &&
                 key != GStorage.video.name &&
+                key != SettingsImportPlan.versionKey &&
                 key != SettingsBackup.exPiliPlusSection,
           )
           .length,
@@ -1129,18 +1098,6 @@ final class _SettingsImportDraft {
 
   static bool _containsAny(Map<String, dynamic> map, Set<String> keys) {
     return keys.any(map.containsKey);
-  }
-
-  static Map<String, dynamic> _asStringMap(
-    Object? value,
-    String name,
-    AppLocalizations l10n,
-  ) {
-    if (value == null) return {};
-    if (value is! Map) {
-      throw FormatException(l10n.onboardingErrorValueMustBeObject(name));
-    }
-    return value.map((key, value) => MapEntry(key.toString(), value));
   }
 }
 

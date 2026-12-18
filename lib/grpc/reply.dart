@@ -6,33 +6,66 @@ import 'package:ex_piliplus/grpc/url.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/services/ai_comment_scanner.dart';
 import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
+import 'package:ex_piliplus/utils/imported_preference.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
 
 import 'package:fixnum/fixnum.dart';
 
 abstract final class ReplyGrpc {
-  static bool antiGoodsReply = Pref.antiGoodsReply;
-  static var blockAtOnlyReply = Pref.blockAtOnlyReply;
-  static var blockReplyAtCount = Pref.blockReplyAtCount;
-  static RegExp replyRegExp = RegExp(
-    Pref.banWordForReply,
-    caseSensitive: false,
+  static final _antiGoodsReply = ImportedPreference<bool>(
+    () => Pref.antiGoodsReply,
   );
-  static bool enableFilter = replyRegExp.pattern.isNotEmpty;
-  static String _replyUsernameFilterList = Pref.replyUsernameFilterList;
-  static List<String> _replyUsernameFilterTerms = _usernameTerms(
-    _replyUsernameFilterList,
+  static bool get antiGoodsReply => _antiGoodsReply.value;
+  static set antiGoodsReply(bool value) => _antiGoodsReply.value = value;
+
+  static final _blockAtOnlyReplyCache = ImportedPreference<bool>(
+    () => Pref.blockAtOnlyReply,
   );
-  static int replyUidLengthLimit = Pref.replyUidLengthLimit;
-  static int replyMinLevel = Pref.replyMinLevel;
+  static bool get blockAtOnlyReply => _blockAtOnlyReplyCache.value;
+  static set blockAtOnlyReply(bool value) =>
+      _blockAtOnlyReplyCache.value = value;
 
-  static String get replyUsernameFilterList => _replyUsernameFilterList;
+  static final _blockReplyAtCountCache = ImportedPreference<int?>(
+    () => Pref.blockReplyAtCount,
+  );
+  static int? get blockReplyAtCount => _blockReplyAtCountCache.value;
+  static set blockReplyAtCount(int? value) =>
+      _blockReplyAtCountCache.value = value;
 
-  static set replyUsernameFilterList(String value) {
-    _replyUsernameFilterList = value;
-    _replyUsernameFilterTerms = _usernameTerms(value);
-  }
+  static final _replyRegExp = ImportedPreference<RegExp>(
+    () => RegExp(Pref.banWordForReply, caseSensitive: false),
+  );
+  static RegExp get replyRegExp => _replyRegExp.value;
+  static set replyRegExp(RegExp value) => _replyRegExp.value = value;
+
+  static final _enableFilter = ImportedPreference<bool>(
+    () => replyRegExp.pattern.isNotEmpty,
+  );
+  static bool get enableFilter => _enableFilter.value;
+  static set enableFilter(bool value) => _enableFilter.value = value;
+
+  static final _replyUidLengthLimit = ImportedPreference<int>(
+    () => Pref.replyUidLengthLimit,
+  );
+  static int get replyUidLengthLimit => _replyUidLengthLimit.value;
+  static set replyUidLengthLimit(int value) =>
+      _replyUidLengthLimit.value = value;
+
+  static final _replyMinLevel = ImportedPreference<int>(
+    () => Pref.replyMinLevel,
+  );
+  static int get replyMinLevel => _replyMinLevel.value;
+  static set replyMinLevel(int value) => _replyMinLevel.value = value;
+
+  static final _usernames = ImportedPreference(
+    () => _parseUsernames(Pref.replyUsernameFilterList),
+  );
+  static (String, List<String>) _parseUsernames(String value) =>
+      (value, _usernameTerms(value));
+  static String get replyUsernameFilterList => _usernames.value.$1;
+  static set replyUsernameFilterList(String value) =>
+      _usernames.value = _parseUsernames(value);
 
   static List<String> _usernameTerms(String value) => value
       .split('|')
@@ -54,11 +87,12 @@ abstract final class ReplyGrpc {
       }
     }
 
-    if (_replyUsernameFilterTerms.isNotEmpty) {
+    final terms = _usernames.value.$2;
+    if (terms.isNotEmpty) {
       final name = reply.member.name.isNotEmpty
           ? reply.member.name
           : reply.memberV2.basic.name;
-      if (_replyUsernameFilterTerms.any(name.toLowerCase().contains)) {
+      if (terms.any(name.toLowerCase().contains)) {
         return true;
       }
     }
@@ -170,6 +204,7 @@ abstract final class ReplyGrpc {
     required Mode mode,
     required String? offset,
     bool scanAi = false,
+    bool Function()? isCurrent,
     Set<Int64>? receivedRootIds,
   }) async {
     var remainingRequests = 3;
@@ -190,6 +225,7 @@ abstract final class ReplyGrpc {
         ),
         MainListReply.fromBuffer,
       );
+      if (isCurrent?.call() == false) return const Error(null);
       remainingRequests--;
       if (res case Success(:final response)) {
         // Include refilled pages and pinned duplicates, but never count child
@@ -232,7 +268,15 @@ abstract final class ReplyGrpc {
           // An advancing cursor survives the request cap for explicit loading
           // of the next batch. Repeated cursors are terminal to avoid loops.
         }
-        if (scanAi) await AiCommentScanner.instance.filterMain(response);
+        // Prepare only authors that survived the scan. Starting both operations
+        // at once would spend the eight-author budget on already hidden rows.
+        if (scanAi) {
+          await AiCommentScanner.instance.filterMain(
+            response,
+            isCurrent: isCurrent,
+          );
+          if (isCurrent?.call() == false) return const Error(null);
+        }
         await FollowedUploaderCommentSettings.replyFilter.prepare([
           if (response.hasUpTop()) response.upTop,
           ...response.replies,
@@ -251,6 +295,7 @@ abstract final class ReplyGrpc {
     required String? offset,
     Map<Int64, ReplyInfo>? removed,
     bool scanAi = false,
+    bool Function()? isCurrent,
     void Function(bool)? onAiRootHidden,
   }) async {
     final res = await GrpcReq.request(
@@ -266,6 +311,7 @@ abstract final class ReplyGrpc {
       ),
       DetailListReply.fromBuffer,
     );
+    if (isCurrent?.call() == false) return const Error(null);
     res.dataOrNull?.root.replies.removeWhere(
       removed == null
           ? needRemoveGrpc
@@ -284,8 +330,9 @@ abstract final class ReplyGrpc {
       final hidden = await AiCommentScanner.instance.filterDetail(
         response.root,
         removed: removed,
+        isCurrent: isCurrent,
       );
-      onAiRootHidden?.call(hidden);
+      if (isCurrent?.call() != false) onAiRootHidden?.call(hidden);
     }
     return res;
   }
@@ -295,6 +342,7 @@ abstract final class ReplyGrpc {
     required int oid,
     required FeedPagination pagination,
     bool scanAi = false,
+    bool Function()? isCurrent,
     bool nested = false,
     Set<Int64>? receivedRootIds,
   }) async {
@@ -307,6 +355,7 @@ abstract final class ReplyGrpc {
       ),
       FoldListResp.fromBuffer,
     );
+    if (isCurrent?.call() == false) return const Error(null);
     final responsePage = res.dataOrNull;
     if (receivedRootIds != null && responsePage != null) {
       receivedRootIds.addAll(responsePage.replies.map((reply) => reply.id));
@@ -320,6 +369,7 @@ abstract final class ReplyGrpc {
     if (res.dataOrNull case final response? when scanAi) {
       await AiCommentScanner.instance.filterReplies(
         response.replies,
+        isCurrent: isCurrent,
         nested: nested,
       );
     }
@@ -333,6 +383,7 @@ abstract final class ReplyGrpc {
     required int dialog,
     required String? offset,
     bool scanAi = false,
+    bool Function()? isCurrent,
   }) async {
     final res = await GrpcReq.request(
       GrpcUrl.dialogList,
@@ -345,6 +396,7 @@ abstract final class ReplyGrpc {
       ),
       DialogListReply.fromBuffer,
     );
+    if (isCurrent?.call() == false) return const Error(null);
     res.dataOrNull?.replies.removeWhere(needRemoveGrpc);
     if (res.dataOrNull case final response?) {
       await FollowedUploaderCommentSettings.replyFilter.prepare(
@@ -354,6 +406,7 @@ abstract final class ReplyGrpc {
     if (res.dataOrNull case final response? when scanAi) {
       await AiCommentScanner.instance.filterReplies(
         response.replies,
+        isCurrent: isCurrent,
         nested: true,
       );
     }

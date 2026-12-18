@@ -50,12 +50,14 @@ class _SearchController extends SearchVideoController {
         desktop: true,
       );
 
+  final pages = <int>[];
   final requests =
       <({String order, int? begin, int? end, int? duration, int? zone})>[];
   Completer<LoadingState<SearchVideoData>>? pendingPage;
 
   @override
   Future<LoadingState<SearchVideoData>> customGetData() {
+    pages.add(page);
     requests.add((
       order: order,
       begin: pubBegin,
@@ -119,6 +121,32 @@ void main() {
       DateTime(2026, 10, 18).millisecondsSinceEpoch ~/ 1000,
     );
     expect(custom.copyWith(time: .all).range, isNull);
+  });
+
+  testWidgets('keyboard reload during page two queues a real first page', (
+    tester,
+  ) async {
+    final controller = _SearchController();
+    addTearDown(controller.onClose);
+    final first = Completer<LoadingState<SearchVideoData>>();
+    controller
+      ..pendingPage = first
+      ..onInit();
+    first.complete(Success(SearchVideoData(list: [_video()])));
+    await tester.pump();
+    final second = Completer<LoadingState<SearchVideoData>>();
+    controller.pendingPage = second;
+    final loading = controller.onLoadMore();
+    final reload = controller.onReload();
+    final duplicateReload = controller.onReload();
+    expect(controller.loadingState.value, isA<Success>());
+    expect(controller.pages, [1, 2]);
+    second.complete(Success(SearchVideoData(list: [_video()])));
+    await Future.wait([loading, reload, duplicateReload]);
+    expect(controller.pages, [1, 2, 1]);
+    expect(controller.loadingState.value, isA<Success>());
+    expect(controller.loadingState.value.data, isEmpty);
+    expect(controller.isLoading, isFalse);
   });
 
   testWidgets(
@@ -220,8 +248,9 @@ void main() {
     (tester) async {
       final preferences = DesktopSearchPreferences.instance;
       addTearDown(() {
-        preferences.selectLayout(false);
-        preferences.selectDensity(.standard);
+        preferences
+          ..selectLayout(false)
+          ..selectDensity(.standard);
       });
       final item = _video();
       await tester.pumpWidget(

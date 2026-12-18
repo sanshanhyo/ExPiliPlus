@@ -25,7 +25,7 @@ mixin SearchVideoMixin on SearchVideoController {
 
   @override
   bool customHandleResponse(bool isRefresh, Success<SearchVideoData> response) {
-    if (isRefresh && !_hasJump2Video) {
+    if (isRefresh && !_hasJump2Video && isActivePanel) {
       _hasJump2Video = true;
       _onPushDetail(response.response.list);
     }
@@ -116,7 +116,9 @@ class SearchVideoController
 
   Future<void> _reloadDesktop() async {
     do {
-      await _desktopRequest;
+      while (_desktopRequest != null) {
+        await _desktopRequest;
+      }
       if (isClosed) return;
       _desktopReloadPending = false;
       final sort = selectedType.value;
@@ -127,13 +129,19 @@ class SearchVideoController
       final (from, to) = filters.queryRange(DateTime.now());
       pubBegin = from;
       pubEnd = to;
-      await onReload();
+      await super.onReload();
     } while (_desktopReloadPending);
   }
 
+  // Never clear the list while the outstanding request can only append.
+  // Keyboard refresh, filter and sort changes share one queued first page.
+  @override
+  Future<void> onReload() =>
+      desktop ? _requestDesktopReload() : super.onReload();
+
   @override
   Future<void> onRefresh() {
-    if (desktop && _desktopRequest != null) return _desktopRequest!;
+    if (desktop && _desktopRequest != null) return _requestDesktopReload();
     return super.onRefresh();
   }
 

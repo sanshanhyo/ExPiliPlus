@@ -18,6 +18,7 @@ import 'package:ex_piliplus/models_new/video/video_tag/data.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/desktop_author_hover_card.dart';
 import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
+import 'package:ex_piliplus/pages/video/download_panel/presenter.dart';
 import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/pgc/widgets/episode.dart';
 import 'package:ex_piliplus/pages/video/introduction/pgc/widgets/season.dart';

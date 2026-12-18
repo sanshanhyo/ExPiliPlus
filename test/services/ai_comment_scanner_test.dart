@@ -24,6 +24,100 @@ void main() {
     revision: 0,
   );
 
+  testWidgets(
+    'rapid subject changes skip queued pages after the active native batch',
+    (tester) async {
+      Future<int> simulate({required bool guarded}) async {
+        var generation = 0;
+        var batches = 0;
+        var waitingBatches = -1;
+        final scanner = AiCommentScanner(
+          options: () => active,
+          available: () => true,
+          scores: (texts) async {
+            if (texts.first == 'latest') waitingBatches = batches;
+            batches++;
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            return List.filled(texts.length, .9);
+          },
+        );
+        final obsolete = <MainListReply>[];
+        final tasks = <Future<void>>[];
+        for (var page = 0; page < 3; page++) {
+          final epoch = ++generation;
+          final data = MainListReply(
+            replies: [for (var i = 0; i < 128; i++) reply(i + 1, 'p$page-$i')],
+          );
+          obsolete.add(data);
+          tasks.add(
+            scanner.filterMain(
+              data,
+              isCurrent: guarded ? () => generation == epoch : null,
+            ),
+          );
+          await tester.pump();
+        }
+        expect(batches, 1);
+        generation++;
+        final latest = MainListReply(replies: [reply(999, 'latest')]);
+        tasks.add(scanner.filterMain(latest));
+        for (var i = 0; i < 16; i++) {
+          await tester.pump(const Duration(milliseconds: 10));
+          await tester.pump();
+        }
+        await Future.wait(tasks);
+        expect(latest.replies, isEmpty);
+        if (guarded) {
+          expect(scanner.hiddenCount.value, 1);
+          for (final page in obsolete) {
+            expect(page.replies, hasLength(128));
+          }
+        }
+        return waitingBatches;
+      }
+
+      // Identical synthetic latency and input. The reference queue completes
+      // 3 × 4 obsolete batches before starting inference on the last video.
+      expect(await simulate(guarded: false), 12);
+      expect(await simulate(guarded: true), 1);
+    },
+  );
+
+  test('stale nested scans preserve children and removed ancestry', () async {
+    final entered = Completer<void>();
+    final response = Completer<List<double>>();
+    var current = true;
+    final scanner = AiCommentScanner(
+      options: () => active,
+      available: () => true,
+      scores: (_) {
+        entered.complete();
+        return response.future;
+      },
+    );
+    final data = reply(1, 'root', [reply(2, 'child')]);
+    final removed = <Int64, ReplyInfo>{};
+    final work = scanner.filterDetail(
+      data,
+      isCurrent: () => current,
+      removed: removed,
+    );
+    await entered.future;
+    final queued = scanner.filterReplies(
+      data.replies,
+      nested: true,
+      isCurrent: () => current,
+      removed: removed,
+    );
+    current = false;
+    response.complete([.9, .9]);
+    expect(await work, isFalse);
+    await queued;
+    expect(data.replies, hasLength(1));
+    expect(removed, isEmpty);
+    expect(scanner.hiddenCount.value, 0);
+  });
+
   test('only strictly higher scores hide roots and inline replies', () async {
     final scanner = AiCommentScanner(
       options: () => active,

@@ -111,7 +111,7 @@ class PgcIntroController extends CommonIntroController {
   // 获取点赞/投币/收藏状态
   Future<void> queryPgcLikeCoinFav() async {
     final targetBvid = bvid;
-    final targetEpId = epId!;
+    final targetEpId = epId;
     final result = await VideoHttp.pgcLikeCoinFav(epId: targetEpId);
     if (isClosed || targetBvid != bvid || targetEpId != epId) {
       return;
@@ -347,9 +347,7 @@ class PgcIntroController extends CommonIntroController {
       // 重新请求评论
       if (videoDetailCtr.showReply) {
         try {
-          if (_replyCtr.loadingState.value is! Loading) {
-            _replyCtr.onReload();
-          }
+          _replyCtr.reloadForSubjectChange();
         } catch (_) {}
       }
 

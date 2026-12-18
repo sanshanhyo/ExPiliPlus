@@ -35,7 +35,7 @@ class _SearchLivePanelState
   void initState() {
     super.initState();
     controller = registerController(
-      SearchPanelController<SearchLiveData, SearchLiveItemModel>(
+      () => SearchPanelController<SearchLiveData, SearchLiveItemModel>(
         keyword: widget.keyword,
         searchType: widget.searchType,
         tag: widget.tag,

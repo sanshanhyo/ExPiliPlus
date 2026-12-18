@@ -25,15 +25,13 @@ typedef DesktopDynamicsLoader =
 class DesktopDynamicsController extends DynamicsTabController {
   DesktopDynamicsController({
     this.loader,
-    this.bannedMids,
-    this.clearUnread,
+    required super.bannedMids,
+    required super.clearUnread,
     this.readingStore = const DesktopDynamicsReadingStore(),
     this.accountMid,
   }) : super(dynamicsType: DynamicsTabType.all);
 
   final DesktopDynamicsLoader? loader;
-  final Set<int> Function()? bannedMids;
-  final void Function()? clearUnread;
   final DesktopDynamicsReadingStore readingStore;
   final int Function()? accountMid;
 
@@ -80,9 +78,7 @@ class DesktopDynamicsController extends DynamicsTabController {
     }
   }
 
-  Set<int> _blockedAuthors(int mid) => mid == -1
-      ? bannedMids?.call() ?? dynamicsController.bannedMids
-      : const <int>{};
+  Set<int> _blockedAuthors(int mid) => mid == -1 ? bannedMids() : const <int>{};
 
   @override
   Future<LoadingState<DynamicsDataModel>> customGetData() =>
@@ -271,11 +267,7 @@ class DesktopDynamicsController extends DynamicsTabController {
 
   void _markRead() {
     if (selectedMid != -1) return;
-    if (clearUnread case final callback?) {
-      callback();
-    } else {
-      mainController.setDynCount();
-    }
+    clearUnread();
   }
 
   Future<void> _refresh({bool clear = false}) async {

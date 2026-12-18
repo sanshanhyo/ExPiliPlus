@@ -8,20 +8,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
-String desktopPlaybackText(
-  BuildContext context,
-  String simplified,
-  String traditional,
-  String english,
-) {
-  final locale = Localizations.localeOf(context);
-  return switch ((locale.languageCode, locale.scriptCode)) {
-    ('zh', 'Hant') => traditional,
-    ('zh', _) => simplified,
-    _ => english,
-  };
-}
-
 String? desktopPlaybackLink({
   required String bvid,
   required int aid,

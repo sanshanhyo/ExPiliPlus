@@ -42,7 +42,7 @@ class _SearchVideoPanelState
   void initState() {
     super.initState();
     controller = registerController(
-      SearchVideoController(
+      () => SearchVideoController(
         keyword: widget.keyword,
         searchType: widget.searchType,
         tag: widget.tag,

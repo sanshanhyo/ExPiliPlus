@@ -7,6 +7,7 @@ import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
 import 'package:ex_piliplus/models/common/dynamic/up_panel_position.dart';
 import 'package:ex_piliplus/models/dynamics/up.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
+import 'package:ex_piliplus/pages/common/browsing_activity.dart';
 import 'package:ex_piliplus/pages/common/common_page.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
 import 'package:ex_piliplus/pages/dynamics/desktop_controller.dart';
@@ -47,7 +48,13 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
   void initState() {
     super.initState();
     if (PlatformUtils.isDesktop) {
-      _desktopFeedController = Get.putOrFind(DesktopDynamicsController.new);
+      final owner = _dynamicsController;
+      _desktopFeedController = Get.putOrFind(
+        () => DesktopDynamicsController(
+          bannedMids: () => owner.bannedMids,
+          clearUnread: () => Get.find<MainController>().setDynCount(),
+        ),
+      );
       _dynamicsController.desktopFeedController = _desktopFeedController;
     }
   }
@@ -193,7 +200,7 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
         onBackToTop: () => _desktopFeedController
           ?..cancelReadingRestore()
           ..animateToTop(),
-        child: _buildDesktop(),
+        child: BrowsingActivity(builder: (_, active) => _buildDesktop(active)),
       );
     }
     final colorScheme = ColorScheme.of(context);
@@ -288,7 +295,7 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
     );
   }
 
-  Widget _buildDesktop() {
+  Widget _buildDesktop(bool foreground) {
     final controller = _desktopFeedController!;
     return ListenableBuilder(
       listenable: DesktopBrowsingPreferences.revision,
@@ -320,7 +327,10 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
                           onSelectUp: _selectDesktopAuthor,
                           onOpenLive: (item) =>
                               PageUtils.toLiveRoom(item.roomId),
-                          onLoadMore: _dynamicsController.onLoadMore,
+                          active: foreground && _isDesktopVisible,
+                          onLoadMore: _dynamicsController.hasMoreAuthors
+                              ? _dynamicsController.onLoadMore
+                              : null,
                           onRetry: _dynamicsController.onReload,
                           scrollController:
                               _dynamicsController.scrollController,
@@ -339,7 +349,7 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
                       key: const ValueKey('desktop-dynamics-feed-slot'),
                       child: Obx(
                         () {
-                          final active = _isDesktopVisible;
+                          final active = foreground && _isDesktopVisible;
                           return DesktopContentMotion(
                             enabled: active,
                             revision: (

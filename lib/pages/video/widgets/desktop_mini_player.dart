@@ -383,12 +383,7 @@ class _DesktopMiniPlayerState extends State<_DesktopMiniPlayer> {
 
   Widget _titleBar(BuildContext context) {
     final l10n = context.l10n;
-    final locale = Localizations.localeOf(context);
-    final restoreText = switch ((locale.languageCode, locale.scriptCode)) {
-      ('zh', 'Hant') => '回到播放頁面',
-      ('zh', _) => '回到播放页',
-      _ => 'Return to video page',
-    };
+    final restoreText = l10n.desktopPlayerRestore;
     return DecoratedBox(
       decoration: const BoxDecoration(
         gradient: LinearGradient(

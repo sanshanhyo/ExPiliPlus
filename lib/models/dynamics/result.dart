@@ -10,6 +10,7 @@ import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:ex_piliplus/utils/parse_bool.dart';
 import 'package:ex_piliplus/utils/parse_int.dart';
 import 'package:ex_piliplus/utils/parse_string.dart';
+import 'package:ex_piliplus/utils/imported_preference.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 
 class DynamicsDataModel {
@@ -39,13 +40,23 @@ class DynamicsDataModel {
     return title ?? '';
   }
 
-  static RegExp banWordForDyn = RegExp(
-    Pref.banWordForDyn,
-    caseSensitive: false,
+  static final _banWordForDyn = ImportedPreference<RegExp>(
+    () => RegExp(Pref.banWordForDyn, caseSensitive: false),
   );
-  static bool enableFilter = banWordForDyn.pattern.isNotEmpty;
+  static RegExp get banWordForDyn => _banWordForDyn.value;
+  static set banWordForDyn(RegExp value) => _banWordForDyn.value = value;
 
-  static bool antiGoodsDyn = Pref.antiGoodsDyn;
+  static final _enableFilter = ImportedPreference<bool>(
+    () => banWordForDyn.pattern.isNotEmpty,
+  );
+  static bool get enableFilter => _enableFilter.value;
+  static set enableFilter(bool value) => _enableFilter.value = value;
+
+  static final _antiGoodsDyn = ImportedPreference<bool>(
+    () => Pref.antiGoodsDyn,
+  );
+  static bool get antiGoodsDyn => _antiGoodsDyn.value;
+  static set antiGoodsDyn(bool value) => _antiGoodsDyn.value = value;
 
   DynamicsDataModel.fromJson(
     Map<String, dynamic> json, {

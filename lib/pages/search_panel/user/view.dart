@@ -37,7 +37,7 @@ class _SearchUserPanelState
   void initState() {
     super.initState();
     controller = registerController(
-      SearchUserController(
+      () => SearchUserController(
         keyword: widget.keyword,
         searchType: widget.searchType,
         tag: widget.tag,

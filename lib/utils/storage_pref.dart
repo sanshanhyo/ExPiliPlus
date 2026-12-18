@@ -45,6 +45,7 @@ import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
 import 'package:ex_piliplus/utils/login_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/utils/preference_policy.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/utils.dart';
@@ -409,24 +410,21 @@ abstract final class Pref {
   }
 
   static String get banWordForRecommend =>
-      _setting.get(SettingBoxKey.banWordForRecommend, defaultValue: '');
+      PreferencePolicy.banWordForRecommend.read(_setting);
 
   static String get banWordForReply =>
-      _setting.get(SettingBoxKey.banWordForReply, defaultValue: '');
+      PreferencePolicy.banWordForReply.read(_setting);
 
   static String get replyUsernameFilterList =>
-      _setting.get(SettingBoxKey.replyUsernameFilterList, defaultValue: '');
+      PreferencePolicy.replyUsernameFilterList.read(_setting);
 
   static int get replyUidLengthLimit =>
-      _setting.get(SettingBoxKey.replyUidLengthLimit, defaultValue: 0);
+      PreferencePolicy.replyUidLengthLimit.read(_setting);
 
-  static int get replyMinLevel {
-    final value = _setting.get(SettingBoxKey.replyMinLevel, defaultValue: 0);
-    return value is int && value >= 0 && value <= 6 ? value : 0;
-  }
+  static int get replyMinLevel => PreferencePolicy.replyMinLevel.read(_setting);
 
   static String get banWordForZone =>
-      _setting.get(SettingBoxKey.banWordForZone, defaultValue: '');
+      PreferencePolicy.banWordForZone.read(_setting);
 
   static bool get appRcmd =>
       _setting.get(SettingBoxKey.appRcmd, defaultValue: true);
@@ -715,7 +713,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.antiGoodsDyn, defaultValue: false);
 
   static bool get antiGoodsReply =>
-      _setting.get(SettingBoxKey.antiGoodsReply, defaultValue: false);
+      PreferencePolicy.antiGoodsReply.read(_setting);
 
   static bool get expandDynLivePanel =>
       _setting.get(SettingBoxKey.expandDynLivePanel, defaultValue: false);
@@ -786,17 +784,16 @@ abstract final class Pref {
   static bool get recordSearchHistory =>
       _setting.get(SettingBoxKey.recordSearchHistory, defaultValue: true);
 
-  static String get webdavUri =>
-      _setting.get(SettingBoxKey.webdavUri, defaultValue: '');
+  static String get webdavUri => PreferencePolicy.webdavUri.read(_setting);
 
   static String get webdavUsername =>
-      _setting.get(SettingBoxKey.webdavUsername, defaultValue: '');
+      PreferencePolicy.webdavUsername.read(_setting);
 
   static String get webdavPassword =>
-      _setting.get(SettingBoxKey.webdavPassword, defaultValue: '');
+      PreferencePolicy.webdavPassword.read(_setting);
 
   static String get webdavDirectory =>
-      _setting.get(SettingBoxKey.webdavDirectory, defaultValue: '/');
+      PreferencePolicy.webdavDirectory.read(_setting);
 
   static bool get showPgcTimeline =>
       _setting.get(SettingBoxKey.showPgcTimeline, defaultValue: true);
@@ -818,7 +815,7 @@ abstract final class Pref {
   }
 
   static String get banWordForDyn =>
-      _setting.get(SettingBoxKey.banWordForDyn, defaultValue: '');
+      PreferencePolicy.banWordForDyn.read(_setting);
 
   static bool get enableLog =>
       _setting.get(SettingBoxKey.enableLog, defaultValue: true);
@@ -827,10 +824,10 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.disableAudioCDN, defaultValue: false);
 
   static int get minDurationForRcmd =>
-      _setting.get(SettingBoxKey.minDurationForRcmd, defaultValue: 0);
+      PreferencePolicy.minDurationForRcmd.read(_setting);
 
   static int get minPlayForRcmd =>
-      _setting.get(SettingBoxKey.minPlayForRcmd, defaultValue: 0);
+      PreferencePolicy.minPlayForRcmd.read(_setting);
 
   static int get minUpFollowerCountForRecommend {
     final value = _setting.get(SettingBoxKey.minUpFollowerCountForRecommend);
@@ -838,15 +835,13 @@ abstract final class Pref {
   }
 
   static int get minLikeRatioForRecommend =>
-      _setting.get(SettingBoxKey.minLikeRatioForRecommend, defaultValue: 0);
+      PreferencePolicy.minLikeRatioForRecommend.read(_setting);
 
   static bool get exemptFilterForFollowed =>
-      _setting.get(SettingBoxKey.exemptFilterForFollowed, defaultValue: true);
+      PreferencePolicy.exemptFilterForFollowed.read(_setting);
 
-  static bool get applyFilterToRelatedVideos => _setting.get(
-    SettingBoxKey.applyFilterToRelatedVideos,
-    defaultValue: true,
-  );
+  static bool get applyFilterToRelatedVideos =>
+      PreferencePolicy.applyFilterToRelatedVideos.read(_setting);
 
   static bool get enableBackgroundPlay =>
       _setting.get(SettingBoxKey.enableBackgroundPlay, defaultValue: true);
@@ -1339,10 +1334,10 @@ abstract final class Pref {
       MineTabType.kDefault;
 
   static bool get blockAtOnlyReply =>
-      _setting.get(SettingBoxKey.blockAtOnlyReply, defaultValue: false);
+      PreferencePolicy.blockAtOnlyReply.read(_setting);
 
   static int? get blockReplyAtCount =>
-      _setting.get(SettingBoxKey.blockReplyAtCount);
+      PreferencePolicy.blockReplyAtCount.read(_setting);
 
   static bool get filterIntro =>
       _setting.get(SettingBoxKey.filterIntro, defaultValue: false);

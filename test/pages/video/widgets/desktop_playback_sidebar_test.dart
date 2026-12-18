@@ -377,6 +377,58 @@ void main() {
   });
 
   test(
+    'switching videos starts the new request before the old one completes',
+    () async {
+      final controller = _DelayedVideoReplies()..onInit();
+      addTearDown(controller.onClose);
+      controller.reloadForSubjectChange();
+      expect(controller.requests, isEmpty);
+      final first = controller.queryData();
+      final old = controller.captureReplyRequest();
+      controller
+        ..videoOid = 20
+        ..reloadForSubjectChange();
+      expect(controller.requests.map((entry) => entry.oid), [10, 20]);
+      expect(old(), isFalse);
+      controller.requests.last.request.complete(
+        _DelayedVideoReplies.response(20),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(controller.loadingState.value.data!.single.oid.toInt(), 20);
+      controller.requests.first.request.complete(
+        _DelayedVideoReplies.response(10),
+      );
+      await first;
+      expect(controller.requests, hasLength(2));
+      expect(controller.loadingState.value.data!.single.oid.toInt(), 20);
+    },
+  );
+
+  test(
+    'account change rejects the previous comment page and its scan',
+    () async {
+      final controller = _DelayedVideoReplies()..onInit();
+      addTearDown(controller.onClose);
+      final oldPage = controller.queryData();
+      final oldScan = controller.captureReplyRequest();
+      Accounts.mainRevision.value++;
+      expect(oldScan(), isFalse);
+      expect(controller.requests, hasLength(2));
+      controller.requests.first.request.complete(
+        _DelayedVideoReplies.response(1),
+      );
+      await oldPage;
+      expect(controller.isLoading, isTrue);
+      expect(controller.loadingState.value, isA<Loading>());
+      controller.requests.last.request.complete(
+        _DelayedVideoReplies.response(2),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(controller.loadingState.value.data!.single.id.toInt(), 2);
+    },
+  );
+
+  test(
     'a late comment response cannot replace the newly selected video',
     () async {
       final controller = _DelayedVideoReplies()..onInit();

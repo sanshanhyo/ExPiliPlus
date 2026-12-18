@@ -202,6 +202,13 @@ void main() {
       expect(accountBox.writes, 0);
       await tester.pump(const Duration(seconds: 3));
 
+      MineController.onChangeAnonymity(context);
+      expect(Accounts.heartbeat, same(historyAccount));
+      expect(mainAccount.type, isNot(contains(AccountType.heartbeat)));
+      expect(accountBox.writes, 0);
+
+      MineController.onChangeAnonymity(context);
+      await tester.pump();
       await tester.tap(find.text('Keep Incognito on'));
       await tester.pump();
       expect(Accounts.heartbeat, isA<AnonymousAccount>());

@@ -11,6 +11,7 @@ import 'package:ex_piliplus/pages/common/common_controller.dart'
 import 'package:ex_piliplus/pages/common/common_list_controller.dart';
 import 'package:ex_piliplus/pages/rcmd/desktop_recommendation_session.dart';
 import 'package:ex_piliplus/services/up_follower_lookup.dart';
+import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/recommend_filter.dart';
@@ -80,7 +81,15 @@ class RcmdController
   final RxBool desktopCanGoForward = false.obs;
   final RxBool desktopLoading = false.obs;
   final RxBool desktopRefreshing = false.obs;
-  final RxString desktopError = ''.obs;
+  final _desktopError = Rxn<Error>();
+
+  String desktopErrorText(String fallback) {
+    final error = _desktopError.value;
+    if (error == null) return '';
+    final message = error.errMsg;
+    return message == null || message.isEmpty ? fallback : message;
+  }
+
   final RxBool desktopPausedOnEmpty = false.obs;
   final RxBool desktopPausedOnLimit = false.obs;
 
@@ -105,8 +114,23 @@ class RcmdController
   @override
   void onInit() {
     super.onInit();
+    Accounts.recommendRevision.addListener(_onRecommendationRoleChanged);
     page = 0;
     queryData();
+  }
+
+  void _onRecommendationRoleChanged() {
+    if (_closed) return;
+    // Reset synchronously so Back cannot expose the previous account while
+    // its HTTP request is being drained.
+    _visibleDesktopItems = null;
+    unawaited(onReload());
+  }
+
+  void setDesktopPrefetchEnabled(bool enabled) {
+    if (!_closed && useDesktopFeed) {
+      unawaited(_desktopSession.setPrefetchEnabled(enabled));
+    }
   }
 
   /// Called with the actual grid dimensions, including the selected density.
@@ -191,10 +215,10 @@ class RcmdController
     desktopCanGoForward.value = session.canGoForward;
     desktopPausedOnEmpty.value = session.pausedOnEmpty;
     desktopPausedOnLimit.value = session.pausedOnLimit;
-    desktopError.value = switch (session.error) {
-      null => '',
-      _DesktopRecommendationError error => error.toString(),
-      _ => '请求推荐失败，请重试',
+    _desktopError.value = switch (session.error) {
+      null => null,
+      final Error error => error,
+      _ => const Error(null),
     };
     if (session.items.isNotEmpty) {
       loadingState
@@ -216,7 +240,7 @@ class RcmdController
         });
       }
     } else if (session.error != null) {
-      loadingState.value = Error(desktopError.value);
+      loadingState.value = _desktopError.value!;
     } else if (session.isLoading) {
       loadingState.value = LoadingState.loading();
     } else {
@@ -236,15 +260,17 @@ class RcmdController
   Future<List<BaseVideoItemModel>> _fetchDesktopPage(int page) async {
     final source = rcmdSource;
     final minimum = _minUpFollowerCount;
+    final revision = _desktopRevision;
     final result = await _fetchPage(source, page);
+    if (_closed || revision != _desktopRevision) return const [];
     return switch (result) {
       Success(:final response) => _filterFollowers(
         response,
         minimum,
         _desktopLookupTime,
       ),
-      Error(:final errMsg) => throw _DesktopRecommendationError(errMsg),
-      _ => throw const _DesktopRecommendationError(null),
+      final Error error => throw error,
+      _ => throw const Error(null),
     };
   }
 
@@ -500,18 +526,10 @@ class RcmdController
 
   @override
   void onClose() {
+    Accounts.recommendRevision.removeListener(_onRecommendationRoleChanged);
     _closed = true;
     _generation++;
     if (useDesktopFeed) _desktopSession.dispose();
     super.onClose();
   }
-}
-
-class _DesktopRecommendationError implements Exception {
-  const _DesktopRecommendationError(this.message);
-
-  final String? message;
-
-  @override
-  String toString() => message?.isNotEmpty == true ? message! : '请求推荐失败，请重试';
 }

@@ -8,6 +8,7 @@ import 'package:ex_piliplus/pages/dynamics/widgets/action_panel.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/author_panel.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/dyn_content.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/interaction.dart';
+import 'package:ex_piliplus/pages/save_panel/view.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
@@ -20,6 +21,11 @@ enum _DynamicMenuAction { copyLink, cover, more }
 typedef _DynamicCover = ({String? title, String? cover, String? bvid});
 
 class DynamicPanel extends StatelessWidget {
+  static void save(DynamicItemModel item) => SavePanel.show(
+    item: item,
+    content: DynamicPanel(item: item, isDetail: true, isSave: true),
+  );
+
   final DynamicItemModel item;
   final bool isDetail;
   final bool desktopFeed;
@@ -57,6 +63,7 @@ class DynamicPanel extends StatelessWidget {
     }
     final theme = Theme.of(context);
     final authorWidget = AuthorPanel(
+      onSave: save,
       item: item,
       compact: desktopFeed,
       isDetail: isDetail,

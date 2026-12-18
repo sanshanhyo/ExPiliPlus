@@ -3,6 +3,7 @@ import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
 import 'package:ex_piliplus/models/user/danmaku_rule.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:ex_piliplus/utils/preference_policy.dart';
 
 abstract final class SettingsBackup {
   static const int defaultThemeColorIndex = 0;
@@ -57,15 +58,17 @@ abstract final class SettingsBackup {
       ..putIfAbsent(SettingBoxKey.showHomeSearchButton, () => false)
       ..putIfAbsent(SettingBoxKey.autoLikeOpenedVideo, () => false)
       ..putIfAbsent(SettingBoxKey.showFsGifBtn, () => true)
-      ..putIfAbsent(SettingBoxKey.replyUsernameFilterList, () => '')
-      ..putIfAbsent(SettingBoxKey.replyUidLengthLimit, () => 0)
-      ..putIfAbsent(SettingBoxKey.replyMinLevel, () => 0)
       ..putIfAbsent(SettingBoxKey.replyFollowedUploaderMids, () => <int>[])
       ..putIfAbsent(SettingBoxKey.replyFollowedUploaderDebug, () => false)
       ..putIfAbsent(
         SettingBoxKey.commentPlusOneMode,
         () => CommentPlusOneMode.disabled.index,
       );
+    for (final field in PreferencePolicy.all) {
+      if (field.exportDefault) {
+        result.putIfAbsent(field.key, () => field.defaultValue);
+      }
+    }
     result[SettingBoxKey.blockServers] = _blockServers(result);
     // Older versions need this flag to apply restored username terms.
     final usernameTerms = result[SettingBoxKey.replyUsernameFilterList];

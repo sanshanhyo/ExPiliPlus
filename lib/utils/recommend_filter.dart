@@ -1,17 +1,53 @@
 import 'package:ex_piliplus/models/model_video.dart';
+import 'package:ex_piliplus/utils/imported_preference.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 
 abstract final class RecommendFilter {
-  static int minDurationForRcmd = Pref.minDurationForRcmd;
-  static int minPlayForRcmd = Pref.minPlayForRcmd;
-  static int minLikeRatioForRecommend = Pref.minLikeRatioForRecommend;
-  static bool exemptFilterForFollowed = Pref.exemptFilterForFollowed;
-  static bool applyFilterToRelatedVideos = Pref.applyFilterToRelatedVideos;
-  static RegExp rcmdRegExp = RegExp(
-    Pref.banWordForRecommend,
-    caseSensitive: false,
+  static final _minDurationForRcmd = ImportedPreference<int>(
+    () => Pref.minDurationForRcmd,
   );
-  static bool enableFilter = rcmdRegExp.pattern.isNotEmpty;
+  static int get minDurationForRcmd => _minDurationForRcmd.value;
+  static set minDurationForRcmd(int value) => _minDurationForRcmd.value = value;
+
+  static final _minPlayForRcmd = ImportedPreference<int>(
+    () => Pref.minPlayForRcmd,
+  );
+  static int get minPlayForRcmd => _minPlayForRcmd.value;
+  static set minPlayForRcmd(int value) => _minPlayForRcmd.value = value;
+
+  static final _minLikeRatioForRecommend = ImportedPreference<int>(
+    () => Pref.minLikeRatioForRecommend,
+  );
+  static int get minLikeRatioForRecommend => _minLikeRatioForRecommend.value;
+  static set minLikeRatioForRecommend(int value) =>
+      _minLikeRatioForRecommend.value = value;
+
+  static final _exemptFilterForFollowed = ImportedPreference<bool>(
+    () => Pref.exemptFilterForFollowed,
+  );
+  static bool get exemptFilterForFollowed => _exemptFilterForFollowed.value;
+  static set exemptFilterForFollowed(bool value) =>
+      _exemptFilterForFollowed.value = value;
+
+  static final _applyFilterToRelatedVideos = ImportedPreference<bool>(
+    () => Pref.applyFilterToRelatedVideos,
+  );
+  static bool get applyFilterToRelatedVideos =>
+      _applyFilterToRelatedVideos.value;
+  static set applyFilterToRelatedVideos(bool value) =>
+      _applyFilterToRelatedVideos.value = value;
+
+  static final _rcmdRegExp = ImportedPreference<RegExp>(
+    () => RegExp(Pref.banWordForRecommend, caseSensitive: false),
+  );
+  static RegExp get rcmdRegExp => _rcmdRegExp.value;
+  static set rcmdRegExp(RegExp value) => _rcmdRegExp.value = value;
+
+  static final _enableFilter = ImportedPreference<bool>(
+    () => rcmdRegExp.pattern.isNotEmpty,
+  );
+  static bool get enableFilter => _enableFilter.value;
+  static set enableFilter(bool value) => _enableFilter.value = value;
 
   // (web/app)rcmd
   static bool filterWithExempt(BaseVideoItemModel videoItem) {

@@ -611,10 +611,8 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
         // 重新请求评论
         if (videoDetailCtr.showReply) {
           try {
-            final replyCtr = Get.find<VideoReplyController>(tag: heroTag);
-            if (replyCtr.loadingState.value is! Loading) {
-              replyCtr.onReload();
-            }
+            Get.find<VideoReplyController>(tag: heroTag)
+                .reloadForSubjectChange();
           } catch (_) {}
         }
 

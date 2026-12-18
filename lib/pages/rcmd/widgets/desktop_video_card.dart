@@ -310,6 +310,7 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
                   height: constraints.maxHeight,
                   type: .emote,
                   desktopMotion: true,
+                  sourceAspectRatio: Style.aspectRatio16x9,
                 ),
                 if (_preview)
                   ValueListenableBuilder<double>(

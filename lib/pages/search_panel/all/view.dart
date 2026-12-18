@@ -39,7 +39,7 @@ class _SearchAllPanelState
   void initState() {
     super.initState();
     controller = registerController(
-      SearchAllController(
+      () => SearchAllController(
         keyword: widget.keyword,
         searchType: widget.searchType,
         tag: widget.tag,
