@@ -5,7 +5,7 @@ import 'dart:math' show max;
 import 'package:ex_piliplus/common/widgets/button/toolbar_icon_button.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/flutter/text_field/controller.dart'
-    show RichTextType;
+    show RichTextType, RichTextItem;
 import 'package:ex_piliplus/common/widgets/flutter/text_field/text_field.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
     show platformClampingPhysics;
@@ -14,7 +14,8 @@ import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart' show FilePicModel;
+import 'package:ex_piliplus/models/dynamics/result.dart'
+    show FilePicModel, PicModel;
 import 'package:ex_piliplus/pages/common/publish/common_rich_text_pub_page.dart';
 import 'package:ex_piliplus/pages/dynamics_mention/controller.dart';
 import 'package:ex_piliplus/pages/emote/controller.dart';
@@ -38,6 +39,10 @@ class ReplyPage extends CommonRichTextPubPage {
   const ReplyPage({
     super.key,
     super.items,
+    super.pics,
+    this.onDesktopDraft,
+    this.onDesktopPublished,
+    this.canSubmitDesktopDraft,
     super.imageLengthLimit,
     super.onSave,
     required this.oid,
@@ -50,6 +55,9 @@ class ReplyPage extends CommonRichTextPubPage {
     this.mentionItem,
   });
 
+  final void Function(List<RichTextItem>, List<PicModel>)? onDesktopDraft;
+  final ValueChanged<ReplyInfo?>? onDesktopPublished;
+  final bool Function()? canSubmitDesktopDraft;
   final int oid;
   final int root;
   final int parent;
@@ -67,6 +75,19 @@ class ReplyPage extends CommonRichTextPubPage {
 class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
   final RxBool _syncToDynamic = false.obs;
   final heroTag = Get.arguments?['heroTag'];
+
+  @override
+  MentionItem? get topMentionItem =>
+      widget.onDesktopDraft == null ? null : widget.mentionItem;
+
+  @override
+  void onSave() {
+    widget.onDesktopDraft?.call(
+      editController.items.toList(),
+      imageList.toList(),
+    );
+    super.onSave();
+  }
 
   @override
   void dispose() {
@@ -382,7 +403,12 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
 
   @override
   Future<void> onCustomPublish({List? pictures}) async {
+    if (!mounted) return;
     final l10n = context.l10n;
+    if (widget.canSubmitDesktopDraft?.call() == false) {
+      SmartDialog.showToast(l10n.commonSaveFailed);
+      return;
+    }
     Map<String, int> atNameToMid = {};
     for (final e in editController.items) {
       if (e.type == RichTextType.at) {
@@ -401,7 +427,9 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
       syncToDynamic: _syncToDynamic.value,
     );
     if (res case Success(:final response)) {
+      if (!mounted) return;
       hasPub = true;
+      widget.onDesktopPublished?.call(response);
       SmartDialog.showToast(l10n.commonSent);
       Get.back(result: response);
     } else {

@@ -37,6 +37,7 @@ class TabBarView<T extends HorizontalDragGestureRecognizer>
     this.dragStartBehavior = DragStartBehavior.start,
     this.viewportFraction = 1.0,
     this.clipBehavior = Clip.hardEdge,
+    this.switchImmediately = false,
     required this.horizontalDragGestureRecognizer,
   });
 
@@ -75,6 +76,9 @@ class TabBarView<T extends HorizontalDragGestureRecognizer>
   ///
   /// Defaults to [Clip.hardEdge].
   final Clip clipBehavior;
+
+  /// Changes tabs immediately when selected, leaving drag navigation intact.
+  final bool switchImmediately;
 
   @override
   State<TabBarView<T>> createState() => _TabBarViewState<T>();
@@ -224,10 +228,13 @@ class _TabBarViewState<T extends HorizontalDragGestureRecognizer>
 
     final adjacentDestination =
         (_currentIndex! - _controller!.previousIndex).abs() == 1;
+    final duration = widget.switchImmediately
+        ? Duration.zero
+        : _controller!.animationDuration;
     if (adjacentDestination) {
-      _warpToAdjacentTab(_controller!.animationDuration);
+      _warpToAdjacentTab(duration);
     } else {
-      _warpToNonAdjacentTab(_controller!.animationDuration);
+      _warpToNonAdjacentTab(duration);
     }
   }
 

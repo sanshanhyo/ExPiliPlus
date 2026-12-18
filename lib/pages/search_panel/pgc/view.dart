@@ -1,5 +1,4 @@
 import 'package:ex_piliplus/common/skeleton/media_bangumi.dart';
-import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/models/search/result.dart';
 import 'package:ex_piliplus/pages/search_panel/controller.dart';
 import 'package:ex_piliplus/pages/search_panel/pgc/widgets/item.dart';
@@ -8,7 +7,6 @@ import 'package:ex_piliplus/utils/grid.dart';
 import 'package:material_ui/material_ui.dart'
     hide SliverGridDelegateWithMaxCrossAxisExtent;
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:get/get.dart';
 
 class SearchPgcPanel extends CommonSearchPanel {
   const SearchPgcPanel({
@@ -36,13 +34,12 @@ class _SearchPgcPanelState
   @override
   void initState() {
     super.initState();
-    controller = Get.put(
-      SearchPanelController<SearchPgcData, SearchPgcItemModel>(
+    controller = registerController(
+      () => SearchPanelController<SearchPgcData, SearchPgcItemModel>(
         keyword: widget.keyword,
         searchType: widget.searchType,
         tag: widget.tag,
       ),
-      tag: widget.searchType.name + widget.tag,
     );
   }
 

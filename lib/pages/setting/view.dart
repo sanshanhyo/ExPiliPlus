@@ -1,19 +1,15 @@
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
 import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/http/login.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/setting_type.dart';
 import 'package:ex_piliplus/pages/about/view.dart';
 import 'package:ex_piliplus/pages/login/controller.dart';
 import 'package:ex_piliplus/pages/setting/common_setting.dart';
-import 'package:ex_piliplus/pages/setting/widgets/multi_select_dialog.dart';
+import 'package:ex_piliplus/pages/setting/models/account_setting_actions.dart';
 import 'package:ex_piliplus/pages/webdav/view.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
@@ -255,77 +251,12 @@ class _SettingPageState extends State<SettingPage> {
     );
   }
 
-  Future<void> _logoutDialog(BuildContext context) async {
-    final result = await showDialog<Set<LoginAccount>>(
-      context: context,
-      builder: (context) => MultiSelectDialog<LoginAccount>(
-        title: context.l10n.settingsChooseAccountsToSignOut,
-        initValues: const Iterable.empty(),
-        values: {
-          for (final i in Accounts.account.values) i: i.mid.toString(),
-        },
-      ),
-    );
-    if (!context.mounted || result == null || result.isEmpty) return;
-    Future<void> logout() {
-      _noAccount.value = result.length == Accounts.account.length;
-      return Accounts.deleteAll(result);
-    }
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AlertDialog(
-          title: Text(context.l10n.commonNotice),
-          content: Text(
-            context.l10n.settingsConfirmSignOutAccounts(
-              result.map((i) => i.mid.toString()).join('\n'),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: Get.back,
-              child: Text(
-                context.l10n.settingsSignOutCancel,
-                style: TextStyle(
-                  color: theme.colorScheme.outline,
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Get.back();
-                logout();
-              },
-              child: Text(
-                context.l10n.settingsSignOutOnly,
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
-            ),
-            TextButton(
-              onPressed: () async {
-                SmartDialog.showLoading();
-                final account = Accounts.main;
-                final LoadingState<void> res = account is LoginAccount
-                    ? await LoginHttp.logout(account)
-                    : Error(context.l10n.accountPleaseSignIn);
-                if (res.isSuccess) {
-                  SmartDialog.dismiss();
-                  logout();
-                  Get.back();
-                } else {
-                  SmartDialog.dismiss();
-                  res.toast();
-                }
-              },
-              child: Text(context.l10n.commonConfirm),
-            ),
-          ],
-        );
-      },
-    );
-  }
+  Future<void> _logoutDialog(BuildContext context) => showSettingsSignOutDialog(
+    context,
+    onSignedOut: () {
+      if (mounted) _noAccount.value = Accounts.account.isEmpty;
+    },
+  );
 
   Widget _buildSearchItem(ThemeData theme) => Padding(
     padding: const EdgeInsets.only(

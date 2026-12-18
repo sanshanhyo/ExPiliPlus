@@ -97,6 +97,9 @@ class LoginAccount extends Account {
 
   bool _hasDelete = false;
 
+  /// Late responses must not write a superseded login back to storage.
+  void retire() => _hasDelete = true;
+
   @override
   Future<void> delete() {
     _hasDelete = true;

@@ -1,5 +1,6 @@
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -46,6 +47,7 @@ class SeasonInfoItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
 
     void onLongPress() => enableMultiSelect
         ? null
@@ -122,12 +124,15 @@ class SeasonInfoItem extends StatelessWidget {
             controller.onSelect(season);
             return;
           }
-          Get.to(
-            DownloadPagePage(
-              seasonInfo: seasonInfo,
-              progress: progress,
-            ),
+          final page = DownloadPagePage(
+            seasonInfo: seasonInfo,
+            progress: progress,
           );
+          if (panel == null) {
+            Get.to(page);
+          } else {
+            panel.push<void>((_) => page);
+          }
         },
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
@@ -183,20 +188,15 @@ class SeasonInfoItem extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Row(
-                      crossAxisAlignment: .end,
-                      mainAxisAlignment: .spaceBetween,
-                      children: [
-                        Text(
-                          seasonInfo.uname,
-                          style: TextStyle(
-                            fontSize: 12,
-                            height: 1.6,
-                            color: colorScheme.outline,
-                          ),
-                        ),
-                        // pageInfo.entries.first.moreBtn(colorScheme),
-                      ],
+                    Text(
+                      seasonInfo.uname,
+                      maxLines: panel == null ? null : 1,
+                      overflow: panel == null ? null : TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.6,
+                        color: colorScheme.outline,
+                      ),
                     ),
                   ],
                 ),

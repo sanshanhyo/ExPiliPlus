@@ -681,6 +681,150 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{共 0 条视频 · {visibility}} =1{共 1 条视频 · {visibility}} other{共 {count} 条视频 · {visibility}}}'**
   String favoriteFolderSummary(int count, String visibility);
 
+  /// No description provided for @onboardingAiCredit.
+  ///
+  /// In zh, this message translates to:
+  /// **'鸣谢 LiJiaHua1024 / OjinjinNet'**
+  String get onboardingAiCredit;
+
+  /// No description provided for @onboardingSyncCredit.
+  ///
+  /// In zh, this message translates to:
+  /// **'鸣谢 sky1wu / Bili-SyncPlay'**
+  String get onboardingSyncCredit;
+
+  /// No description provided for @onboardingMoreFeatures.
+  ///
+  /// In zh, this message translates to:
+  /// **'更多功能'**
+  String get onboardingMoreFeatures;
+
+  /// No description provided for @onboardingOtherLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'其他登录方式'**
+  String get onboardingOtherLogin;
+
+  /// No description provided for @onboardingImportAccountLink.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入账号 JSON'**
+  String get onboardingImportAccountLink;
+
+  /// No description provided for @onboardingImportBackup.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入备份'**
+  String get onboardingImportBackup;
+
+  /// No description provided for @onboardingImportFileHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择设置 JSON 或 ZIP 备份'**
+  String get onboardingImportFileHint;
+
+  /// No description provided for @onboardingSkipGuide.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过引导'**
+  String get onboardingSkipGuide;
+
+  /// No description provided for @onboardingStepPreferences.
+  ///
+  /// In zh, this message translates to:
+  /// **'功能偏好'**
+  String get onboardingStepPreferences;
+
+  /// No description provided for @onboardingWelcomeLanguageHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择界面语言，或跟随系统。'**
+  String get onboardingWelcomeLanguageHint;
+
+  /// No description provided for @onboardingKeepSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'保留当前设置'**
+  String get onboardingKeepSettings;
+
+  /// No description provided for @onboardingKeepSettingsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'不导入备份，继续使用当前配置。'**
+  String get onboardingKeepSettingsHint;
+
+  /// No description provided for @onboardingPreferencesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择常用功能'**
+  String get onboardingPreferencesTitle;
+
+  /// No description provided for @onboardingPreferencesDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击功能进行配置，你也可以稍后在设置里调整。'**
+  String get onboardingPreferencesDescription;
+
+  /// No description provided for @onboardingKeepAccount.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续使用当前账号'**
+  String get onboardingKeepAccount;
+
+  /// No description provided for @onboardingAccountActive.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前账号已登录，继续即可保留。'**
+  String get onboardingAccountActive;
+
+  /// No description provided for @onboardingFinishSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存当前设置'**
+  String get onboardingFinishSummary;
+
+  /// No description provided for @onboardingDesktopExportPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'在 ExPiliPlus 桌面端，点击左下角头像，进入「设置 › 数据与同步」导出备份。'**
+  String get onboardingDesktopExportPath;
+
+  /// No description provided for @onboardingExportTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'如何导出备份'**
+  String get onboardingExportTitle;
+
+  /// No description provided for @onboardingStatusOn.
+  ///
+  /// In zh, this message translates to:
+  /// **'已开启'**
+  String get onboardingStatusOn;
+
+  /// No description provided for @onboardingStatusOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'未开启'**
+  String get onboardingStatusOff;
+
+  /// No description provided for @onboardingAiTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI 评论过滤'**
+  String get onboardingAiTitle;
+
+  /// No description provided for @onboardingAiDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载'**
+  String get onboardingAiDownload;
+
+  /// No description provided for @onboardingAiNotSupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前设备不支持本地模型。'**
+  String get onboardingAiNotSupported;
+
   /// No description provided for @onboardingStepWelcome.
   ///
   /// In zh, this message translates to:
@@ -690,19 +834,19 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingStepImport.
   ///
   /// In zh, this message translates to:
-  /// **'导入'**
+  /// **'数据迁移'**
   String get onboardingStepImport;
 
   /// No description provided for @onboardingStepAppearance.
   ///
   /// In zh, this message translates to:
-  /// **'外观'**
+  /// **'个性化'**
   String get onboardingStepAppearance;
 
   /// No description provided for @onboardingStepAccount.
   ///
   /// In zh, this message translates to:
-  /// **'账户'**
+  /// **'账号'**
   String get onboardingStepAccount;
 
   /// No description provided for @onboardingStepFinish.
@@ -720,7 +864,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingWelcomeSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'基于 PiliPlus 二次开发，探索更多个性化与实验性功能(｡･∀･)ﾉﾞ'**
+  /// **'选择外观和常用功能，\n也可以直接导入备份。'**
   String get onboardingWelcomeSubtitle;
 
   /// No description provided for @onboardingWelcomeMigrateSettings.
@@ -744,13 +888,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingImportTitle.
   ///
   /// In zh, this message translates to:
-  /// **'导入'**
+  /// **'迁移你的数据'**
   String get onboardingImportTitle;
 
   /// No description provided for @onboardingImportSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'从 PiliPlus / ExPiliPlus 的压缩包、设置 JSON 或 WebDAV 备份迁移，也可以全新开始。'**
+  /// **'可从 PiliPlus 或 ExPiliPlus 恢复备份。没有备份也可以直接继续。'**
   String get onboardingImportSubtitle;
 
   /// No description provided for @onboardingImportLocal.
@@ -831,18 +975,6 @@ abstract class AppLocalizations {
   /// **'外观'**
   String get onboardingAppearanceTitle;
 
-  /// No description provided for @onboardingAppearanceDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'先选一个舒服的阅读环境，之后也可以在设置里继续调整。'**
-  String get onboardingAppearanceDescription;
-
-  /// No description provided for @onboardingAppearanceImportedDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'已应用导入的设置，可以在这里顺手微调。'**
-  String get onboardingAppearanceImportedDescription;
-
   /// No description provided for @onboardingFontSize.
   ///
   /// In zh, this message translates to:
@@ -864,7 +996,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingAccountTitle.
   ///
   /// In zh, this message translates to:
-  /// **'账户'**
+  /// **'连接你的账号'**
   String get onboardingAccountTitle;
 
   /// No description provided for @onboardingAccountDescription.
@@ -912,13 +1044,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingReadyTitle.
   ///
   /// In zh, this message translates to:
-  /// **'准备好了'**
+  /// **'一切就绪'**
   String get onboardingReadyTitle;
 
   /// No description provided for @onboardingReadyDescription.
   ///
   /// In zh, this message translates to:
-  /// **'欢迎来到 ExPiliPlus。'**
+  /// **'设置已保存，开始探索 ExPiliPlus 吧。'**
   String get onboardingReadyDescription;
 
   /// No description provided for @onboardingUsingDefaultSettings.
@@ -1176,7 +1308,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsOpenOnboardingDescription.
   ///
   /// In zh, this message translates to:
-  /// **'再次查看语言、主题和数据迁移引导，不会清除现有设置'**
+  /// **'重新选择语言、外观和常用功能，也可以导入备份。'**
   String get settingsOpenOnboardingDescription;
 
   /// No description provided for @settingsEnablePermanentDynamicBlock.
@@ -6405,11 +6537,11 @@ abstract class AppLocalizations {
   /// **'实验性功能，当你无法启动空降助手的时候可以一试'**
   String get settingsBiliSmartSkipDescription;
 
-  /// No description provided for @sponsorBlockServerAddressDescription.
+  /// No description provided for @settingsBiliSmartSkipConfigure.
   ///
   /// In zh, this message translates to:
-  /// **'填写兼容 SponsorBlock API 的服务器或镜像地址'**
-  String get sponsorBlockServerAddressDescription;
+  /// **'BiliSmartSkip 识别设置'**
+  String get settingsBiliSmartSkipConfigure;
 
   /// No description provided for @sponsorBlockServerAddressValidation.
   ///
@@ -8298,7 +8430,7 @@ abstract class AppLocalizations {
   /// No description provided for @sponsorBlockAbout.
   ///
   /// In zh, this message translates to:
-  /// **'关于空降助手'**
+  /// **'关于 BiliSmartSkip'**
   String get sponsorBlockAbout;
 
   /// No description provided for @sponsorBlockUserId.
@@ -14315,6 +14447,18 @@ abstract class AppLocalizations {
   /// **'设置已恢复，部分外观未能立即应用，请重启应用。'**
   String get archiveAppearanceRefreshFailed;
 
+  /// No description provided for @settingsReplyMinLevel.
+  ///
+  /// In zh, this message translates to:
+  /// **'按用户等级屏蔽评论'**
+  String get settingsReplyMinLevel;
+
+  /// No description provided for @settingsReplyMinLevelEnabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏低于 {level} 级的用户评论'**
+  String settingsReplyMinLevelEnabled(int level);
+
   /// No description provided for @settingsReplyUsernameFilterList.
   ///
   /// In zh, this message translates to:
@@ -14326,6 +14470,36 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'使用 | 分隔多个屏蔽词，忽略大小写。保存后自动隐藏用户名含任一屏蔽词的评论，清空后关闭。'**
   String get settingsReplyUsernameFilterHelp;
+
+  /// No description provided for @settingsReplyFollowedUploaderFilter.
+  ///
+  /// In zh, this message translates to:
+  /// **'按作者关注的 UP 主过滤评论'**
+  String get settingsReplyFollowedUploaderFilter;
+
+  /// No description provided for @settingsReplyFollowedUploaderFilterHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏关注名单中任一 UP 主的作者及其下方的整串回复。空名单关闭。加载时最多检查每位作者的 100 个可见关注，未登录、关注隐藏、超时或结果未知时保留评论。'**
+  String get settingsReplyFollowedUploaderFilterHelp;
+
+  /// No description provided for @settingsReplyFollowedUploaderDebug.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示过滤统计（调试）'**
+  String get settingsReplyFollowedUploaderDebug;
+
+  /// No description provided for @settingsReplyFollowedUploaderDebugHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开评论区后提示本次加载中已隐藏的评论数量，包含连带隐藏的回复，不计入尚未加载的评论。'**
+  String get settingsReplyFollowedUploaderDebugHelp;
+
+  /// No description provided for @replyFollowedUploaderDebugSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'已隐藏 {count} 条评论'**
+  String replyFollowedUploaderDebugSummary(int count);
 
   /// No description provided for @settingsReplyUidLengthLimit.
   ///
@@ -14512,6 +14686,1344 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'显示评论加载进度条'**
   String get settingsShowReplyLoadProgress;
+
+  /// No description provided for @smartSkipDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'在设备上结合视频章节、简介、字幕与弹幕识别广告，默认手动确认。自动跳过仅适用于证据充分的区间，识别结果可能遗漏或误判。'**
+  String get smartSkipDescription;
+
+  /// No description provided for @downloadUpdateSkipSegments.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新识别广告片段'**
+  String get downloadUpdateSkipSegments;
+
+  /// No description provided for @downloadUpdateSkipAndVolume.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新跳过片段、音量均衡'**
+  String get downloadUpdateSkipAndVolume;
+
+  /// No description provided for @predictionSquareTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'预测广场'**
+  String get predictionSquareTitle;
+
+  /// No description provided for @predictionSquareWebSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开哔哩哔哩官方预测网页'**
+  String get predictionSquareWebSubtitle;
+
+  /// No description provided for @predictionSquareNativeSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'原生查看题目、奖池与参与信息'**
+  String get predictionSquareNativeSubtitle;
+
+  /// No description provided for @predictionSquareReadOnlyNotice.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击题目查看详情，参与条件以官方页面实际状态为准。部分选项可能折叠。'**
+  String get predictionSquareReadOnlyNotice;
+
+  /// No description provided for @predictionSquareLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法读取预测内容，请刷新或打开官方网页。'**
+  String get predictionSquareLoadFailed;
+
+  /// No description provided for @predictionSquareMoreOptions.
+  ///
+  /// In zh, this message translates to:
+  /// **'还有其他选项，可在官方网页查看'**
+  String get predictionSquareMoreOptions;
+
+  /// No description provided for @predictionSquareOpenQuestion.
+  ///
+  /// In zh, this message translates to:
+  /// **'在官方网页查看此题'**
+  String get predictionSquareOpenQuestion;
+
+  /// No description provided for @predictionSquareResumeAfterLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'请完成网页登录，返回预测列表后，再点右上角的定位按钮打开此题。'**
+  String get predictionSquareResumeAfterLogin;
+
+  /// No description provided for @predictionSquareQuestionNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前页面无法唯一定位此题，请在官方网页手动查找。'**
+  String get predictionSquareQuestionNotFound;
+
+  /// No description provided for @predictionSquareLoadMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载更多题目'**
+  String get predictionSquareLoadMore;
+
+  /// No description provided for @predictionSquareNoMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有更多题目了'**
+  String get predictionSquareNoMore;
+
+  /// No description provided for @predictionSquareMoreFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载更多失败，已加载的题目仍可查看，请重试。'**
+  String get predictionSquareMoreFailed;
+
+  /// No description provided for @predictionSquareParticipateInBrowser.
+  ///
+  /// In zh, this message translates to:
+  /// **'用浏览器参与'**
+  String get predictionSquareParticipateInBrowser;
+
+  /// No description provided for @predictionSquareFindQuestionInBrowser.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开后请按题目标题查找并参与，浏览器登录状态独立于应用。'**
+  String get predictionSquareFindQuestionInBrowser;
+
+  /// No description provided for @qrRecognitionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别二维码'**
+  String get qrRecognitionTitle;
+
+  /// No description provided for @qrRecognitionDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍照或选择图片，在本机识别二维码。结果仅显示类型和网站域名，不会打开链接或发送二维码内容。'**
+  String get qrRecognitionDescription;
+
+  /// No description provided for @qrRecognitionTakePhoto.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍照识别'**
+  String get qrRecognitionTakePhoto;
+
+  /// No description provided for @qrRecognitionChooseImage.
+  ///
+  /// In zh, this message translates to:
+  /// **'从图片识别'**
+  String get qrRecognitionChooseImage;
+
+  /// No description provided for @qrRecognitionPickerFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法访问图片或相机，请检查权限后重试。'**
+  String get qrRecognitionPickerFailed;
+
+  /// No description provided for @qrRecognitionInvalidImage.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取此图片，请使用 PNG、JPEG 或 WebP 图片。'**
+  String get qrRecognitionInvalidImage;
+
+  /// No description provided for @qrRecognitionImageTooLarge.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片过大，请选择小于 20 MB、2400 万像素的图片。'**
+  String get qrRecognitionImageTooLarge;
+
+  /// No description provided for @qrRecognitionNotFound.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有识别到二维码，请选择清晰且包含完整二维码的图片。'**
+  String get qrRecognitionNotFound;
+
+  /// No description provided for @qrRecognitionBiliLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别到哔哩哔哩账号页面二维码。登录授权请使用哔哩哔哩官方 App 扫码并确认，ExPiliPlus 当前不支持授权其他设备登录。'**
+  String get qrRecognitionBiliLogin;
+
+  /// No description provided for @qrRecognitionWebsite.
+  ///
+  /// In zh, this message translates to:
+  /// **'识别到网站二维码，域名为 {host}。'**
+  String qrRecognitionWebsite(String host);
+
+  /// No description provided for @qrRecognitionOther.
+  ///
+  /// In zh, this message translates to:
+  /// **'已识别二维码。为保护其中可能包含的信息，不显示完整内容。'**
+  String get qrRecognitionOther;
+
+  /// No description provided for @predictionFormTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'预测详情'**
+  String get predictionFormTitle;
+
+  /// No description provided for @predictionFormOpenDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看详情与参与'**
+  String get predictionFormOpenDetail;
+
+  /// No description provided for @predictionFormChooseOption.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择预测结果'**
+  String get predictionFormChooseOption;
+
+  /// No description provided for @predictionFormAmount.
+  ///
+  /// In zh, this message translates to:
+  /// **'投入硬币'**
+  String get predictionFormAmount;
+
+  /// No description provided for @predictionFormCoins.
+  ///
+  /// In zh, this message translates to:
+  /// **'硬币'**
+  String get predictionFormCoins;
+
+  /// No description provided for @predictionFormRules.
+  ///
+  /// In zh, this message translates to:
+  /// **'官方参与规则'**
+  String get predictionFormRules;
+
+  /// No description provided for @predictionFormLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在核实官方题目与参与条件…'**
+  String get predictionFormLoading;
+
+  /// No description provided for @predictionFormUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前无法核实官方参与条件，暂时不能提交。'**
+  String get predictionFormUnavailable;
+
+  /// No description provided for @predictionFormInvalidAmount.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入符合官方规则的硬币数量'**
+  String get predictionFormInvalidAmount;
+
+  /// No description provided for @predictionFormReview.
+  ///
+  /// In zh, this message translates to:
+  /// **'核对并参与'**
+  String get predictionFormReview;
+
+  /// No description provided for @predictionFormConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认参与预测'**
+  String get predictionFormConfirmTitle;
+
+  /// No description provided for @predictionFormConfirmNotice.
+  ///
+  /// In zh, this message translates to:
+  /// **'请核对题目、选项和硬币数量。确认后将提交到官方页面，结果以官方回显为准。'**
+  String get predictionFormConfirmNotice;
+
+  /// No description provided for @predictionFormUnknownResult.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未确认是否参与成功，请先查看官方页面或参与记录，避免重复提交。'**
+  String get predictionFormUnknownResult;
+
+  /// No description provided for @predictionFormContinueOfficial.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看官方确认页面'**
+  String get predictionFormContinueOfficial;
+
+  /// No description provided for @predictionFormCoinAmount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{amount} 硬币'**
+  String predictionFormCoinAmount(int amount);
+
+  /// No description provided for @predictionFormConfirmSpend.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认使用 {amount} 硬币'**
+  String predictionFormConfirmSpend(int amount);
+
+  /// No description provided for @predictionFormMinimum.
+  ///
+  /// In zh, this message translates to:
+  /// **'官方最低投入 {amount} 硬币'**
+  String predictionFormMinimum(int amount);
+
+  /// No description provided for @predictionFormMaximum.
+  ///
+  /// In zh, this message translates to:
+  /// **'官方单次上限 {amount} 硬币'**
+  String predictionFormMaximum(int amount);
+
+  /// No description provided for @predictionFormAvailableCoins.
+  ///
+  /// In zh, this message translates to:
+  /// **'本次可投入的整数硬币上限为 {amount}'**
+  String predictionFormAvailableCoins(int amount);
+
+  /// No description provided for @predictionFormSubmit.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交预测'**
+  String get predictionFormSubmit;
+
+  /// No description provided for @predictionFormSubmitAmount.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交预测 · {amount} 硬币'**
+  String predictionFormSubmitAmount(int amount);
+
+  /// No description provided for @predictionFormBalance.
+  ///
+  /// In zh, this message translates to:
+  /// **'硬币余额 {balance}'**
+  String predictionFormBalance(String balance);
+
+  /// No description provided for @desktopSettingsSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索设置…'**
+  String get desktopSettingsSearchHint;
+
+  /// No description provided for @desktopSettingsSearchResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索结果'**
+  String get desktopSettingsSearchResults;
+
+  /// No description provided for @desktopSettingsEmptySearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的设置'**
+  String get desktopSettingsEmptySearch;
+
+  /// No description provided for @desktopSettingsCategories.
+  ///
+  /// In zh, this message translates to:
+  /// **'设置分类'**
+  String get desktopSettingsCategories;
+
+  /// No description provided for @desktopSettingsApplicationGroup.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用设置'**
+  String get desktopSettingsApplicationGroup;
+
+  /// No description provided for @desktopSettingsContentGroup.
+  ///
+  /// In zh, this message translates to:
+  /// **'内容与播放'**
+  String get desktopSettingsContentGroup;
+
+  /// No description provided for @desktopSettingsManagementGroup.
+  ///
+  /// In zh, this message translates to:
+  /// **'扩展与管理'**
+  String get desktopSettingsManagementGroup;
+
+  /// No description provided for @desktopSettingsAccountCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号与隐私'**
+  String get desktopSettingsAccountCategory;
+
+  /// No description provided for @desktopSettingsShortcutsCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷键'**
+  String get desktopSettingsShortcutsCategory;
+
+  /// No description provided for @desktopSettingsHomeCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'首页与推荐'**
+  String get desktopSettingsHomeCategory;
+
+  /// No description provided for @desktopSettingsPlaybackCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频播放'**
+  String get desktopSettingsPlaybackCategory;
+
+  /// No description provided for @desktopSettingsDownloadsCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载与存储'**
+  String get desktopSettingsDownloadsCategory;
+
+  /// No description provided for @desktopSettingsSyncCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'数据与同步'**
+  String get desktopSettingsSyncCategory;
+
+  /// No description provided for @desktopSettingsStartup.
+  ///
+  /// In zh, this message translates to:
+  /// **'启动与语言'**
+  String get desktopSettingsStartup;
+
+  /// No description provided for @desktopSettingsWindow.
+  ///
+  /// In zh, this message translates to:
+  /// **'窗口与导航行为'**
+  String get desktopSettingsWindow;
+
+  /// No description provided for @desktopSettingsNetwork.
+  ///
+  /// In zh, this message translates to:
+  /// **'网络'**
+  String get desktopSettingsNetwork;
+
+  /// No description provided for @desktopSettingsAccount.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号'**
+  String get desktopSettingsAccount;
+
+  /// No description provided for @desktopSettingsAccountIdentifiers.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号标识'**
+  String get desktopSettingsAccountIdentifiers;
+
+  /// No description provided for @desktopSettingsTheme.
+  ///
+  /// In zh, this message translates to:
+  /// **'主题'**
+  String get desktopSettingsTheme;
+
+  /// No description provided for @desktopSettingsTypography.
+  ///
+  /// In zh, this message translates to:
+  /// **'字体与缩放'**
+  String get desktopSettingsTypography;
+
+  /// No description provided for @desktopSettingsNavigation.
+  ///
+  /// In zh, this message translates to:
+  /// **'导航与布局'**
+  String get desktopSettingsNavigation;
+
+  /// No description provided for @desktopSettingsMotion.
+  ///
+  /// In zh, this message translates to:
+  /// **'动画'**
+  String get desktopSettingsMotion;
+
+  /// No description provided for @desktopSettingsImages.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片与提示'**
+  String get desktopSettingsImages;
+
+  /// No description provided for @desktopSettingsContentFilters.
+  ///
+  /// In zh, this message translates to:
+  /// **'内容过滤'**
+  String get desktopSettingsContentFilters;
+
+  /// No description provided for @desktopSettingsReading.
+  ///
+  /// In zh, this message translates to:
+  /// **'浏览与显示'**
+  String get desktopSettingsReading;
+
+  /// No description provided for @desktopSettingsPlaybackBehavior.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放行为'**
+  String get desktopSettingsPlaybackBehavior;
+
+  /// No description provided for @desktopSettingsPlaybackQuality.
+  ///
+  /// In zh, this message translates to:
+  /// **'画质与解码'**
+  String get desktopSettingsPlaybackQuality;
+
+  /// No description provided for @desktopSettingsPlayerLayout.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放界面'**
+  String get desktopSettingsPlayerLayout;
+
+  /// No description provided for @desktopSettingsLive.
+  ///
+  /// In zh, this message translates to:
+  /// **'直播'**
+  String get desktopSettingsLive;
+
+  /// No description provided for @desktopSettingsDesktopAdvancedPlayback.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放器与串流选项'**
+  String get desktopSettingsDesktopAdvancedPlayback;
+
+  /// No description provided for @desktopSettingsDanmakuDisplay.
+  ///
+  /// In zh, this message translates to:
+  /// **'弹幕显示'**
+  String get desktopSettingsDanmakuDisplay;
+
+  /// No description provided for @desktopSettingsRecords.
+  ///
+  /// In zh, this message translates to:
+  /// **'记录与检查'**
+  String get desktopSettingsRecords;
+
+  /// No description provided for @desktopSettingsTools.
+  ///
+  /// In zh, this message translates to:
+  /// **'工具与增强'**
+  String get desktopSettingsTools;
+
+  /// No description provided for @desktopSettingsCommentEnhancement.
+  ///
+  /// In zh, this message translates to:
+  /// **'评论增强'**
+  String get desktopSettingsCommentEnhancement;
+
+  /// No description provided for @desktopSettingsCache.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用缓存'**
+  String get desktopSettingsCache;
+
+  /// No description provided for @desktopSettingsImportExport.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入与导出'**
+  String get desktopSettingsImportExport;
+
+  /// No description provided for @desktopSettingsIncognito.
+  ///
+  /// In zh, this message translates to:
+  /// **'无痕模式'**
+  String get desktopSettingsIncognito;
+
+  /// No description provided for @desktopSettingsCommentHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'评论记录'**
+  String get desktopSettingsCommentHistory;
+
+  /// No description provided for @desktopSettingsOffline.
+  ///
+  /// In zh, this message translates to:
+  /// **'离线缓存'**
+  String get desktopSettingsOffline;
+
+  /// No description provided for @desktopSettingsDanmakuOpacity.
+  ///
+  /// In zh, this message translates to:
+  /// **'弹幕透明度'**
+  String get desktopSettingsDanmakuOpacity;
+
+  /// No description provided for @desktopSettingsDanmakuSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'窗口弹幕字号'**
+  String get desktopSettingsDanmakuSize;
+
+  /// No description provided for @desktopSettingsDanmakuArea.
+  ///
+  /// In zh, this message translates to:
+  /// **'弹幕显示区域'**
+  String get desktopSettingsDanmakuArea;
+
+  /// No description provided for @desktopSettingsDanmakuDuration.
+  ///
+  /// In zh, this message translates to:
+  /// **'弹幕滚动时长'**
+  String get desktopSettingsDanmakuDuration;
+
+  /// No description provided for @desktopSettingsAliasIncognito.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐身|匿名|隐私浏览'**
+  String get desktopSettingsAliasIncognito;
+
+  /// No description provided for @desktopSettingsAliasTheme.
+  ///
+  /// In zh, this message translates to:
+  /// **'夜间|深色|浅色|配色'**
+  String get desktopSettingsAliasTheme;
+
+  /// No description provided for @desktopSettingsAliasSidebar.
+  ///
+  /// In zh, this message translates to:
+  /// **'侧边栏|边栏|工具条'**
+  String get desktopSettingsAliasSidebar;
+
+  /// No description provided for @desktopSettingsAliasMotion.
+  ///
+  /// In zh, this message translates to:
+  /// **'动效|过渡|减少动态效果'**
+  String get desktopSettingsAliasMotion;
+
+  /// No description provided for @desktopSettingsAliasHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放历史|暂停历史|浏览记录'**
+  String get desktopSettingsAliasHistory;
+
+  /// No description provided for @desktopSettingsAliasDownloads.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载|离线|缓存位置'**
+  String get desktopSettingsAliasDownloads;
+
+  /// No description provided for @desktopSettingsAliasSync.
+  ///
+  /// In zh, this message translates to:
+  /// **'备份|还原|云同步'**
+  String get desktopSettingsAliasSync;
+
+  /// No description provided for @desktopSettingsAdvanced.
+  ///
+  /// In zh, this message translates to:
+  /// **'高级设置'**
+  String get desktopSettingsAdvanced;
+
+  /// No description provided for @desktopSettingsRestoreCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复此分类的默认设置'**
+  String get desktopSettingsRestoreCategory;
+
+  /// No description provided for @desktopSettingsRestoreCategoryConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'将恢复此分类中已修改的设置。'**
+  String get desktopSettingsRestoreCategoryConfirm;
+
+  /// No description provided for @desktopSettingsRestoreItem.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复默认值'**
+  String get desktopSettingsRestoreItem;
+
+  /// No description provided for @desktopSettingsAccentColor.
+  ///
+  /// In zh, this message translates to:
+  /// **'强调色'**
+  String get desktopSettingsAccentColor;
+
+  /// No description provided for @desktopSettingsPreviewVideo.
+  ///
+  /// In zh, this message translates to:
+  /// **'视频标题'**
+  String get desktopSettingsPreviewVideo;
+
+  /// No description provided for @desktopSettingsPreviewCreator.
+  ///
+  /// In zh, this message translates to:
+  /// **'UP 主'**
+  String get desktopSettingsPreviewCreator;
+
+  /// No description provided for @desktopSettingsHomeCardDensity.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐卡片密度'**
+  String get desktopSettingsHomeCardDensity;
+
+  /// No description provided for @desktopSettingsSearchCardDensity.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索卡片密度'**
+  String get desktopSettingsSearchCardDensity;
+
+  /// No description provided for @desktopSettingsGridLayout.
+  ///
+  /// In zh, this message translates to:
+  /// **'网格'**
+  String get desktopSettingsGridLayout;
+
+  /// No description provided for @desktopSettingsListLayout.
+  ///
+  /// In zh, this message translates to:
+  /// **'列表'**
+  String get desktopSettingsListLayout;
+
+  /// No description provided for @desktopShortcutFocusSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'聚焦搜索框'**
+  String get desktopShortcutFocusSearch;
+
+  /// No description provided for @desktopShortcutBackToTop.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回顶部'**
+  String get desktopShortcutBackToTop;
+
+  /// No description provided for @desktopShortcutHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示快捷键'**
+  String get desktopShortcutHelp;
+
+  /// No description provided for @desktopShortcutEscape.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回或关闭浮层'**
+  String get desktopShortcutEscape;
+
+  /// No description provided for @desktopShortcutVolumeUp.
+  ///
+  /// In zh, this message translates to:
+  /// **'增大音量'**
+  String get desktopShortcutVolumeUp;
+
+  /// No description provided for @desktopShortcutVolumeDown.
+  ///
+  /// In zh, this message translates to:
+  /// **'减小音量'**
+  String get desktopShortcutVolumeDown;
+
+  /// No description provided for @desktopShortcutSeekBackward.
+  ///
+  /// In zh, this message translates to:
+  /// **'快退'**
+  String get desktopShortcutSeekBackward;
+
+  /// No description provided for @desktopShortcutSeekForward.
+  ///
+  /// In zh, this message translates to:
+  /// **'快进'**
+  String get desktopShortcutSeekForward;
+
+  /// No description provided for @desktopShortcutSkipOrDanmaku.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过片段或输入弹幕'**
+  String get desktopShortcutSkipOrDanmaku;
+
+  /// No description provided for @desktopShortcutPlayPause.
+  ///
+  /// In zh, this message translates to:
+  /// **'播放或暂停'**
+  String get desktopShortcutPlayPause;
+
+  /// No description provided for @desktopShortcutMute.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换静音'**
+  String get desktopShortcutMute;
+
+  /// No description provided for @desktopShortcutFullscreenInWindow.
+  ///
+  /// In zh, this message translates to:
+  /// **'窗口内全屏'**
+  String get desktopShortcutFullscreenInWindow;
+
+  /// No description provided for @desktopShortcutWideMode.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换宽屏'**
+  String get desktopShortcutWideMode;
+
+  /// No description provided for @desktopShortcutDanmaku.
+  ///
+  /// In zh, this message translates to:
+  /// **'开关弹幕'**
+  String get desktopShortcutDanmaku;
+
+  /// No description provided for @desktopShortcutSubtitles.
+  ///
+  /// In zh, this message translates to:
+  /// **'开关字幕'**
+  String get desktopShortcutSubtitles;
+
+  /// No description provided for @desktopShortcutSlowDown.
+  ///
+  /// In zh, this message translates to:
+  /// **'降低倍速'**
+  String get desktopShortcutSlowDown;
+
+  /// No description provided for @desktopShortcutSpeedUp.
+  ///
+  /// In zh, this message translates to:
+  /// **'提高倍速'**
+  String get desktopShortcutSpeedUp;
+
+  /// No description provided for @desktopShortcutPreviousEpisode.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一集'**
+  String get desktopShortcutPreviousEpisode;
+
+  /// No description provided for @desktopShortcutNextEpisode.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一集'**
+  String get desktopShortcutNextEpisode;
+
+  /// No description provided for @desktopShortcutNormalSpeed.
+  ///
+  /// In zh, this message translates to:
+  /// **'设为 1 倍速'**
+  String get desktopShortcutNormalSpeed;
+
+  /// No description provided for @desktopShortcutDoubleSpeed.
+  ///
+  /// In zh, this message translates to:
+  /// **'设为 2 倍速'**
+  String get desktopShortcutDoubleSpeed;
+
+  /// No description provided for @desktopShortcutPreviousFrame.
+  ///
+  /// In zh, this message translates to:
+  /// **'逐帧后退'**
+  String get desktopShortcutPreviousFrame;
+
+  /// No description provided for @desktopShortcutNextFrame.
+  ///
+  /// In zh, this message translates to:
+  /// **'逐帧前进'**
+  String get desktopShortcutNextFrame;
+
+  /// No description provided for @desktopShortcutLockControls.
+  ///
+  /// In zh, this message translates to:
+  /// **'全屏时锁定控件'**
+  String get desktopShortcutLockControls;
+
+  /// No description provided for @desktopShortcutLike.
+  ///
+  /// In zh, this message translates to:
+  /// **'点赞，长按三连'**
+  String get desktopShortcutLike;
+
+  /// No description provided for @desktopShortcutTriple.
+  ///
+  /// In zh, this message translates to:
+  /// **'长按三连'**
+  String get desktopShortcutTriple;
+
+  /// No description provided for @desktopShortcutCoin.
+  ///
+  /// In zh, this message translates to:
+  /// **'投币'**
+  String get desktopShortcutCoin;
+
+  /// No description provided for @desktopShortcutFavorite.
+  ///
+  /// In zh, this message translates to:
+  /// **'快速收藏'**
+  String get desktopShortcutFavorite;
+
+  /// No description provided for @desktopShortcutFollow.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注操作'**
+  String get desktopShortcutFollow;
+
+  /// No description provided for @desktopShortcutPressCombo.
+  ///
+  /// In zh, this message translates to:
+  /// **'按下新的组合键'**
+  String get desktopShortcutPressCombo;
+
+  /// No description provided for @desktopShortcutAssigned.
+  ///
+  /// In zh, this message translates to:
+  /// **'已用于「{name}」'**
+  String desktopShortcutAssigned(String name);
+
+  /// No description provided for @desktopShortcutReserved.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个组合键由系统或界面保留'**
+  String get desktopShortcutReserved;
+
+  /// No description provided for @desktopShortcutSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷键保存失败，请重试'**
+  String get desktopShortcutSaveFailed;
+
+  /// No description provided for @desktopShortcutRestoreTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复默认快捷键'**
+  String get desktopShortcutRestoreTitle;
+
+  /// No description provided for @desktopShortcutRestoreConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'「{names}」正在使用这个组合键。要同时恢复这些快捷键吗？'**
+  String desktopShortcutRestoreConflict(String names);
+
+  /// No description provided for @desktopShortcutPipAliases.
+  ///
+  /// In zh, this message translates to:
+  /// **'小窗|迷你播放器|PiP'**
+  String get desktopShortcutPipAliases;
+
+  /// No description provided for @desktopShortcutWideModeAliases.
+  ///
+  /// In zh, this message translates to:
+  /// **'剧场|影院|theater'**
+  String get desktopShortcutWideModeAliases;
+
+  /// No description provided for @desktopShortcutSearchAliases.
+  ///
+  /// In zh, this message translates to:
+  /// **'查找|查詢|find'**
+  String get desktopShortcutSearchAliases;
+
+  /// No description provided for @desktopSettingsHoverPreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'悬停视频预览'**
+  String get desktopSettingsHoverPreview;
+
+  /// No description provided for @desktopSettingsHoverPreviewDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'鼠标停留在视频封面上时显示预览画面。'**
+  String get desktopSettingsHoverPreviewDescription;
+
+  /// No description provided for @desktopSettingsCoverProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'封面观看进度'**
+  String get desktopSettingsCoverProgress;
+
+  /// No description provided for @desktopSettingsCoverProgressDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'在封面底部显示观看进度，并标记已看完的视频。'**
+  String get desktopSettingsCoverProgressDescription;
+
+  /// No description provided for @desktopSettingsDynamicsReading.
+  ///
+  /// In zh, this message translates to:
+  /// **'记住动态阅读位置'**
+  String get desktopSettingsDynamicsReading;
+
+  /// No description provided for @desktopSettingsDynamicsReadingDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'按账号和 UP 主记住上次读到的动态。'**
+  String get desktopSettingsDynamicsReadingDescription;
+
+  /// No description provided for @desktopSettingsDynamicsUpdates.
+  ///
+  /// In zh, this message translates to:
+  /// **'新动态提示'**
+  String get desktopSettingsDynamicsUpdates;
+
+  /// No description provided for @desktopSettingsDynamicsUpdatesDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'浏览时有新动态，只在右上角显示提示。'**
+  String get desktopSettingsDynamicsUpdatesDescription;
+
+  /// No description provided for @desktopSettingsFollowRailSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注栏'**
+  String get desktopSettingsFollowRailSection;
+
+  /// No description provided for @desktopSettingsFollowRail.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示关注栏'**
+  String get desktopSettingsFollowRail;
+
+  /// No description provided for @desktopSettingsFollowRailDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'在动态左侧显示关注的 UP 主和直播。'**
+  String get desktopSettingsFollowRailDescription;
+
+  /// No description provided for @desktopSettingsCollapseFollowRail.
+  ///
+  /// In zh, this message translates to:
+  /// **'折叠关注栏'**
+  String get desktopSettingsCollapseFollowRail;
+
+  /// No description provided for @desktopSettingsCollapseFollowRailDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'只显示头像。窄窗口仍会自动折叠。'**
+  String get desktopSettingsCollapseFollowRailDescription;
+
+  /// No description provided for @desktopSettingsAllDynamics.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看全部动态'**
+  String get desktopSettingsAllDynamics;
+
+  /// No description provided for @sponsorBlockExtraServers.
+  ///
+  /// In zh, this message translates to:
+  /// **'额外独立服务器'**
+  String get sponsorBlockExtraServers;
+
+  /// No description provided for @sponsorBlockExtraServersEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'未添加额外服务器'**
+  String get sponsorBlockExtraServersEmpty;
+
+  /// No description provided for @sponsorBlockQueryServers.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前查询服务器'**
+  String get sponsorBlockQueryServers;
+
+  /// No description provided for @sponsorBlockExtraServersDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'每行填写一个兼容的服务器地址。它们会参与并发查询，并接收你提交的片段及空降助手用户 ID。内置镜像共用上游，投稿只发送一次。不会发送 B 站登录信息。'**
+  String get sponsorBlockExtraServersDescription;
+
+  /// No description provided for @sponsorBlockServersEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无服务器'**
+  String get sponsorBlockServersEmpty;
+
+  /// No description provided for @sponsorBlockRestoreServers.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复预置服务器'**
+  String get sponsorBlockRestoreServers;
+
+  /// No description provided for @sponsorBlockAddServer.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加服务器'**
+  String get sponsorBlockAddServer;
+
+  /// No description provided for @sponsorBlockServerAlreadyAdded.
+  ///
+  /// In zh, this message translates to:
+  /// **'该服务器地址已添加'**
+  String get sponsorBlockServerAlreadyAdded;
+
+  /// No description provided for @sponsorBlockServerTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'超时'**
+  String get sponsorBlockServerTimeout;
+
+  /// No description provided for @sponsorBlockMeasuringServer.
+  ///
+  /// In zh, this message translates to:
+  /// **'测速中'**
+  String get sponsorBlockMeasuringServer;
+
+  /// No description provided for @desktopReplyInputHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入评论内容'**
+  String get desktopReplyInputHint;
+
+  /// No description provided for @desktopImageCopy.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制图片'**
+  String get desktopImageCopy;
+
+  /// No description provided for @desktopImageCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片已复制'**
+  String get desktopImageCopied;
+
+  /// No description provided for @desktopImageCopyFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制图片失败'**
+  String get desktopImageCopyFailed;
+
+  /// No description provided for @replyDesktopExpandCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部 {count} 条回复'**
+  String replyDesktopExpandCount(int count);
+
+  /// No description provided for @replyDesktopCollapse.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起回复'**
+  String get replyDesktopCollapse;
+
+  /// No description provided for @replyDesktopLoadMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载更多回复'**
+  String get replyDesktopLoadMore;
+
+  /// No description provided for @desktopReplyOnlyUploader.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅看 UP 主'**
+  String get desktopReplyOnlyUploader;
+
+  /// No description provided for @desktopReplyFilteredCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已过滤 {count} 条主评论'**
+  String desktopReplyFilteredCount(int count);
+
+  /// No description provided for @desktopReplyMoreSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'更多设置'**
+  String get desktopReplyMoreSettings;
+
+  /// No description provided for @desktopReplyKeywords.
+  ///
+  /// In zh, this message translates to:
+  /// **'关键词过滤'**
+  String get desktopReplyKeywords;
+
+  /// No description provided for @desktopReplyLevel.
+  ///
+  /// In zh, this message translates to:
+  /// **'最低用户等级'**
+  String get desktopReplyLevel;
+
+  /// No description provided for @desktopReplyEmptyUploader.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前未找到 UP 主发表的评论'**
+  String get desktopReplyEmptyUploader;
+
+  /// No description provided for @desktopReplyBadPattern.
+  ///
+  /// In zh, this message translates to:
+  /// **'请检查关键词或正则表达式'**
+  String get desktopReplyBadPattern;
+
+  /// No description provided for @replyDesktopUploaderLiked.
+  ///
+  /// In zh, this message translates to:
+  /// **'UP主觉得很赞'**
+  String get replyDesktopUploaderLiked;
+
+  /// No description provided for @desktopPlayerRestore.
+  ///
+  /// In zh, this message translates to:
+  /// **'回到播放页'**
+  String get desktopPlayerRestore;
+
+  /// No description provided for @desktopPlayerPictureAndSound.
+  ///
+  /// In zh, this message translates to:
+  /// **'画面和音频'**
+  String get desktopPlayerPictureAndSound;
+
+  /// No description provided for @desktopPlayerContentTimeline.
+  ///
+  /// In zh, this message translates to:
+  /// **'内容和时间线'**
+  String get desktopPlayerContentTimeline;
+
+  /// No description provided for @desktopPlayerHideChapters.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏进度条章节'**
+  String get desktopPlayerHideChapters;
+
+  /// No description provided for @desktopPlayerShowChapters.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示进度条章节'**
+  String get desktopPlayerShowChapters;
+
+  /// No description provided for @desktopPlayerExitWide.
+  ///
+  /// In zh, this message translates to:
+  /// **'退出宽屏'**
+  String get desktopPlayerExitWide;
+
+  /// No description provided for @desktopPlayerWide.
+  ///
+  /// In zh, this message translates to:
+  /// **'宽屏模式'**
+  String get desktopPlayerWide;
+
+  /// No description provided for @desktopPlayerMini.
+  ///
+  /// In zh, this message translates to:
+  /// **'迷你播放器'**
+  String get desktopPlayerMini;
+
+  /// No description provided for @desktopPlayerCopyTimedLink.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制当前时间链接'**
+  String get desktopPlayerCopyTimedLink;
+
+  /// No description provided for @desktopPlayerCopyBv.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制 BV 号'**
+  String get desktopPlayerCopyBv;
+
+  /// No description provided for @desktopPlayerCopyAv.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制 AV 号'**
+  String get desktopPlayerCopyAv;
+
+  /// No description provided for @desktopDynamicsUpdatesCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'有 {count} 条新动态 · 回到最新'**
+  String desktopDynamicsUpdatesCount(int count);
+
+  /// No description provided for @desktopDynamicsNewUpdates.
+  ///
+  /// In zh, this message translates to:
+  /// **'有新动态 · 回到最新'**
+  String get desktopDynamicsNewUpdates;
+
+  /// No description provided for @desktopDynamicsKeepLooking.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续查找上次阅读位置'**
+  String get desktopDynamicsKeepLooking;
+
+  /// No description provided for @desktopDynamicsReadMarker.
+  ///
+  /// In zh, this message translates to:
+  /// **'上次看到这里'**
+  String get desktopDynamicsReadMarker;
+
+  /// No description provided for @desktopDynamicsContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续加载'**
+  String get desktopDynamicsContinue;
+
+  /// No description provided for @desktopDynamicsLoadMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载更多'**
+  String get desktopDynamicsLoadMore;
+
+  /// No description provided for @desktopFollowingList.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注列表'**
+  String get desktopFollowingList;
+
+  /// No description provided for @desktopFollowingExpand.
+  ///
+  /// In zh, this message translates to:
+  /// **'展开关注列表'**
+  String get desktopFollowingExpand;
+
+  /// No description provided for @desktopFollowingCollapse.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起关注列表'**
+  String get desktopFollowingCollapse;
+
+  /// No description provided for @desktopFollowingReload.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新加载关注列表'**
+  String get desktopFollowingReload;
+
+  /// No description provided for @desktopFollowingRecent.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近更新'**
+  String get desktopFollowingRecent;
+
+  /// No description provided for @desktopFeedFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求推荐失败，请重试'**
+  String get desktopFeedFailed;
+
+  /// No description provided for @desktopFeedContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续加载更多推荐'**
+  String get desktopFeedContinue;
+
+  /// No description provided for @desktopFeedComfortable.
+  ///
+  /// In zh, this message translates to:
+  /// **'宽松'**
+  String get desktopFeedComfortable;
+
+  /// No description provided for @desktopFeedCompact.
+  ///
+  /// In zh, this message translates to:
+  /// **'紧凑'**
+  String get desktopFeedCompact;
+
+  /// No description provided for @desktopFeedDense.
+  ///
+  /// In zh, this message translates to:
+  /// **'高密度'**
+  String get desktopFeedDense;
+
+  /// No description provided for @desktopFeedPrevious.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一批推荐'**
+  String get desktopFeedPrevious;
+
+  /// No description provided for @desktopFeedNext.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一批推荐'**
+  String get desktopFeedNext;
+
+  /// No description provided for @desktopFeedDensity.
+  ///
+  /// In zh, this message translates to:
+  /// **'信息密度'**
+  String get desktopFeedDensity;
+
+  /// No description provided for @desktopFeedControls.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐浏览与信息密度'**
+  String get desktopFeedControls;
+
+  /// No description provided for @desktopSettingsDanmakuBar.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示桌面弹幕输入栏'**
+  String get desktopSettingsDanmakuBar;
+
+  /// No description provided for @desktopSettingsRecommendationHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'保留推荐浏览历史'**
+  String get desktopSettingsRecommendationHistory;
+
+  /// No description provided for @desktopSettingsRecommendationHistoryDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'在本次使用期间保留最近 5 批推荐及滚动位置，可通过上一批、下一批切换'**
+  String get desktopSettingsRecommendationHistoryDescription;
+
+  /// No description provided for @desktopSettingsWatchLaterShortcut.
+  ///
+  /// In zh, this message translates to:
+  /// **'在侧边栏显示稍后再看'**
+  String get desktopSettingsWatchLaterShortcut;
 }
 
 class _AppLocalizationsDelegate

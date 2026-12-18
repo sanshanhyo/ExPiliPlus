@@ -2,7 +2,7 @@
 # No Flutter SDK or Pester dependency; invoke the real prebuild in an isolated repo.
 $ErrorActionPreference = 'Stop'
 $buildScript = (Resolve-Path "$PSScriptRoot/../../lib/scripts/build.ps1").Path
-$pwsh = (Get-Process -Id $PID).Path
+$pwsh = (Get-Command pwsh -CommandType Application | Select-Object -First 1).Source
 $fixture = Join-Path ([System.IO.Path]::GetTempPath()) "expiliplus-version-$([guid]::NewGuid())"
 $previousGithubEnv = $env:GITHUB_ENV
 $cases = @(
@@ -53,17 +53,17 @@ try {
         Assert-Equal $status 0 "prebuild exit ($($case.Upstream))"
         $metadata = Get-Content pili_release.json -Raw | ConvertFrom-Json
         $isRelease = $case.Tag -ne ''
-        $display = if ($isRelease) { $case.Version } else { "$($case.Version)+build.1" }
+        $display = if ($isRelease) { $case.Version } else { "$($case.Version)+build.99" }
         Assert-Equal $metadata.'pili.upstream' $case.Upstream 'full upstream provenance'
         Assert-Equal $metadata.'pili.name' $display 'independent ExP display version'
         Assert-Equal $metadata.'pili.release' $isRelease 'release flag'
-        Assert-Equal $metadata.'pili.code' 1 'commit-count build number'
+        Assert-Equal $metadata.'pili.code' 99 'explicit package build number'
         Assert-Equal $metadata.'pili.hash' $hash 'commit provenance'
-        Assert-Equal ((Get-Content pubspec.yaml) -join "`n") "name: version_fixture`nversion: $($case.Version)+1" 'ExP pubspec version'
+        Assert-Equal ((Get-Content pubspec.yaml) -join "`n") "name: version_fixture`nversion: $($case.Version)+99" 'ExP pubspec version'
         $ci = Get-Content $env:GITHUB_ENV
         Assert-Equal ($ci -contains "version=$display") $true 'CI display version'
         Assert-Equal ($ci -contains 'native_version=1.0.0') $true 'three-part native version'
-        Assert-Equal ($ci -contains 'version_code=1') $true 'CI build number'
+        Assert-Equal ($ci -contains 'version_code=99') $true 'CI build number'
         $prerelease = $case.Version.Contains('-').ToString().ToLowerInvariant()
         Assert-Equal ($ci -contains "is_prerelease=$prerelease") $true 'prerelease flag'
     }

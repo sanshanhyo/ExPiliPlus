@@ -49,12 +49,14 @@ class SyncPlayPage extends StatefulWidget {
     super.key,
     this.launchContext,
     this.embedded = false,
+    this.showHeader = true,
     this.onClose,
     this.networkStatusSource,
   });
 
   final SyncPlayLaunchContext? launchContext;
   final bool embedded;
+  final bool showHeader;
   final VoidCallback? onClose;
   final SyncPlayNetworkStatusSource? networkStatusSource;
 
@@ -188,7 +190,8 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
   void initState() {
     super.initState();
     final routeArguments = Get.arguments;
-    launchContext = widget.launchContext ??
+    launchContext =
+        widget.launchContext ??
         (routeArguments is SyncPlayLaunchContext ? routeArguments : null);
     if (!Get.isRegistered<SyncPlayService>()) {
       Get.put(SyncPlayService(), permanent: true);
@@ -236,10 +239,12 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
     _advancedValuesInitialized =
         advancedWebSocketController.text.isNotEmpty ||
         advancedOriginController.text.isNotEmpty;
-    advancedMode = GStorage.setting.get(
-      SyncPlayPreferenceKeys.advancedMode,
-      defaultValue: false,
-    ) == true;
+    advancedMode =
+        GStorage.setting.get(
+          SyncPlayPreferenceKeys.advancedMode,
+          defaultValue: false,
+        ) ==
+        true;
     nameController = TextEditingController(
       text: GStorage.setting.get(
         SyncPlayPreferenceKeys.displayName,
@@ -343,8 +348,7 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
       final derived = SyncPlayServerAddress.tryParse(
         serverAddressController.text,
       );
-      advancedWebSocketController.text =
-          derived?.endpoint.toString() ?? '';
+      advancedWebSocketController.text = derived?.endpoint.toString() ?? '';
       advancedOriginController.text = derived?.origin.toString() ?? '';
       _advancedValuesInitialized = true;
     }
@@ -414,7 +418,9 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
         }
       }
       if (cid == null || cid <= 0) {
-        throw const FormatException('The shared video part could not be resolved');
+        throw const FormatException(
+          'The shared video part could not be resolved',
+        );
       }
       await PageUtils.toVideoPage(
         videoType: VideoType.ugc,
@@ -442,8 +448,8 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
     'connection_failed' || 'connection_lost' => l10n.syncPlayConnectionFailed,
     'origin_not_allowed' => l10n.syncPlayOriginRejected,
     'room_not_found' => l10n.syncPlayRoomNotFound,
-    'join_token_invalid' || 'member_token_invalid' =>
-      l10n.syncPlayInviteRejected,
+    'join_token_invalid' ||
+    'member_token_invalid' => l10n.syncPlayInviteRejected,
     'rate_limited' => l10n.syncPlayRateLimited,
     'room_full' => l10n.syncPlayRoomFull,
     'unsupported_protocol_version' => l10n.syncPlayProtocolUnsupported,
@@ -567,7 +573,8 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
                     ),
                   ),
               ],
-              if (_errorLabel(l10n, service.lastErrorCode) case final error?) ...[
+              if (_errorLabel(l10n, service.lastErrorCode)
+                  case final error?) ...[
                 const SizedBox(height: 8),
                 Text(
                   error,
@@ -581,6 +588,7 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
       ),
     );
 
+    if (widget.embedded && !widget.showHeader) return content;
     if (!widget.embedded) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.syncPlayTitle)),
@@ -792,7 +800,8 @@ Future<void> showSyncPlayPanel(
             builder: (context, constraints) {
               // Reserve a minimum usable width for the form and room controls.
               // Compact landscape windows use the full-width sheet layout too.
-              final landscape = media.size.width > media.size.height &&
+              final landscape =
+                  media.size.width > media.size.height &&
                   constraints.maxWidth * 0.46 >= 400;
               final panelWidth = landscape
                   ? math.min(constraints.maxWidth * 0.46, 440.0)

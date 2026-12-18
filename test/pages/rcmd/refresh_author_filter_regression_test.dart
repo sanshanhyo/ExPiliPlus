@@ -129,6 +129,7 @@ void main() {
           ReplyGrpc.replyUidLengthLimit = filters.uidLimit;
           final controller =
               RcmdController(
+                  useDesktopFeed: false,
                   source: source,
                   minUpFollowerCount: 0,
                   lookupFollowers: (mids, {timeout}) => throw StateError(

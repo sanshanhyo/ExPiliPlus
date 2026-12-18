@@ -7,6 +7,7 @@ import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/image_viewer/hero.dart';
+import 'package:ex_piliplus/common/widgets/selection_text.dart';
 import 'package:ex_piliplus/common/widgets/stat/stat.dart';
 import 'package:ex_piliplus/models/common/image_preview_type.dart';
 import 'package:ex_piliplus/models/common/image_type.dart';
@@ -14,12 +15,17 @@ import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
 import 'package:ex_piliplus/models_new/pgc/pgc_info_model/stat.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/episode.dart';
 import 'package:ex_piliplus/models_new/video/video_tag/data.dart';
+import 'package:ex_piliplus/pages/dynamics/widgets/desktop_author_hover_card.dart';
+import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
+import 'package:ex_piliplus/pages/video/download_panel/presenter.dart';
 import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/pgc/widgets/episode.dart';
 import 'package:ex_piliplus/pages/video/introduction/pgc/widgets/season.dart';
 import 'package:ex_piliplus/pages/video/introduction/pgc/widgets/section.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/action_item.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_video_description.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_video_metadata.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/num_utils.dart';
@@ -39,6 +45,7 @@ class PgcIntroPage extends StatefulWidget {
   showIntroDetail;
   final double maxWidth;
   final bool isPortrait;
+  final bool desktop;
 
   const PgcIntroPage({
     super.key,
@@ -47,6 +54,7 @@ class PgcIntroPage extends StatefulWidget {
     required this.showIntroDetail,
     required this.maxWidth,
     required this.isPortrait,
+    this.desktop = false,
   });
 
   @override
@@ -81,6 +89,24 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.desktop) {
+      return Obx(() {
+        final cid = videoDetailCtr.cid.value;
+        final item = introController.pgcItem;
+        final title =
+            introController.videoDetail.value.title ?? item.title ?? '';
+        final brief = introController.isPgc ? null : _buildBrief(item);
+        return SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 13, 16, 8),
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              SliverToBoxAdapter(child: _desktopDetails(item, title, cid)),
+              ?brief,
+            ],
+          ),
+        );
+      });
+    }
     final item = introController.pgcItem;
     final isPortrait = widget.isPortrait;
     Widget sliver = SliverToBoxAdapter(
@@ -142,6 +168,85 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
         Style.safeSpace + 50,
       ),
       sliver: sliver,
+    );
+  }
+
+  Widget _desktopDetails(PgcInfoModel item, String title, int cid) {
+    final l10n = context.l10n;
+    final ids = videoDetailCtr.activeVideoIds;
+    final description = (item.evaluate ?? item.subtitle)?.trim() ?? '';
+    final tags = introController.videoTags.value;
+    final stat = item.stat;
+    final subtitle = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: colorScheme.outline);
+    return Column(
+      crossAxisAlignment: .start,
+      spacing: 8,
+      children: [
+        SelectionText(
+          title,
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        DesktopVideoMetadata(
+          bvid: ids.bvid,
+          aid: ids.aid,
+          statistics: Wrap(
+            spacing: 10,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (stat != null) StatWidget(type: .play, value: stat.view),
+              if (stat != null) StatWidget(type: .danmaku, value: stat.danmaku),
+              if (item.newEp?.desc case final update? when update.isNotEmpty)
+                Text(update, style: subtitle),
+              if (item.publish?.pubTimeShow case final date?
+                  when date.isNotEmpty)
+                Text(date, style: subtitle),
+            ],
+          ),
+        ),
+        if (!introController.isPgc) _buildPugvOwners(item),
+        Wrap(
+          spacing: 10,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (introController.isPgc) _subscribeButton(),
+            if (introController.isPgc && stat != null)
+              actionGrid(stat, introController),
+            TextButton.icon(
+              onPressed: () => widget.showIntroDetail(item, tags),
+              icon: const Icon(Icons.info_outline_rounded, size: 16),
+              label: Text(l10n.videoDescription),
+              style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+            ),
+          ],
+        ),
+        if (description.isNotEmpty)
+          DesktopVideoDescription(key: ValueKey(cid), text: description),
+        if (tags != null && tags.isNotEmpty)
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final tag in tags)
+                if (tag.tagName case final name? when name.isNotEmpty)
+                  SearchText(
+                    text: name,
+                    fontSize: 11,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    onTap: (keyword) => Get.toNamed(
+                      '/searchResult',
+                      parameters: {'keyword': keyword},
+                    ),
+                  ),
+            ],
+          ),
+      ],
     );
   }
 
@@ -227,53 +332,6 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
 
   Widget _buildInfoPanel(bool isPortrait, PgcInfoModel item) {
     if (introController.isPgc) {
-      Widget subBtn() => Obx(
-        () {
-          final isFollowed = introController.isFollowed.value;
-          final followStatus = introController.followStatus.value;
-          return FilledButton.tonal(
-            style: FilledButton.styleFrom(
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 10,
-              ),
-              visualDensity: VisualDensity.compact,
-              foregroundColor: isFollowed ? colorScheme.outline : null,
-              backgroundColor: isFollowed ? colorScheme.onInverseSurface : null,
-            ),
-            onPressed: followStatus == -1
-                ? null
-                : () {
-                    if (isFollowed) {
-                      showPgcFollowDialog(
-                        context: context,
-                        type: introController.localizedPgcType(context.l10n),
-                        followStatus: followStatus,
-                        onUpdateStatus: (followStatus) {
-                          if (followStatus == -1) {
-                            introController.pgcDel();
-                          } else {
-                            introController.pgcUpdate(
-                              followStatus,
-                            );
-                          }
-                        },
-                      );
-                    } else {
-                      introController.pgcAdd();
-                    }
-                  },
-            child: Text(
-              isFollowed
-                  ? context.l10n.videoAlreadyFollowing(
-                      introController.localizedPgcType(context.l10n),
-                    )
-                  : introController.localizedPgcType(context.l10n),
-            ),
-          );
-        },
-      );
       Widget title() => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 20,
@@ -286,7 +344,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          subBtn(),
+          _subscribeButton(),
         ],
       );
       List<Widget> desc() => [
@@ -344,61 +402,10 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
       );
     }
 
-    // pugv
-    Widget upInfo(int mid, String avatar, String name, {String? role}) =>
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => Get.toNamed('/member?mid=$mid'),
-          child: Row(
-            spacing: 8,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              NetworkImgLayer(
-                src: avatar,
-                width: 35,
-                height: 35,
-                type: ImageType.avatar,
-              ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(name),
-                  if (role != null && role.isNotEmpty)
-                    Text(
-                      role,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colorScheme.outline,
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (item.cooperators?.isNotEmpty == true) ...[
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              spacing: 25,
-              children: item.cooperators!.map((e) {
-                return upInfo(e.mid!, e.avatar!, e.nickName!, role: e.role);
-              }).toList(),
-            ),
-          ),
-          const SizedBox(height: 6),
-        ] else if (item.upInfo?.mid != null) ...[
-          upInfo(
-            item.upInfo!.mid!,
-            item.upInfo!.avatar!,
-            item.upInfo!.uname!,
-          ),
-          const SizedBox(height: 6),
-        ],
+        _buildPugvOwners(item),
         Text(
           item.title!,
           style: const TextStyle(fontSize: 16),
@@ -417,81 +424,201 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
     );
   }
 
-  Widget actionGrid(PgcStat stat, PgcIntroController introController) {
-    return StreamBuilder(
-      stream: _introActionSettings,
-      builder: (context, snapshot) => SizedBox(
-        height: 48,
+  Widget _subscribeButton() => Obx(() {
+    final isFollowed = introController.isFollowed.value;
+    final followStatus = introController.followStatus.value;
+    final l10n = context.l10n;
+    final type = introController.localizedPgcType(l10n);
+    return FilledButton.tonal(
+      style: FilledButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        visualDensity: VisualDensity.compact,
+        foregroundColor: isFollowed ? colorScheme.outline : null,
+        backgroundColor: isFollowed ? colorScheme.onInverseSurface : null,
+      ),
+      onPressed: followStatus == -1
+          ? null
+          : () {
+              if (isFollowed) {
+                showPgcFollowDialog(
+                  context: context,
+                  type: type,
+                  followStatus: followStatus,
+                  onUpdateStatus: (status) {
+                    if (status == -1) {
+                      introController.pgcDel();
+                    } else {
+                      introController.pgcUpdate(status);
+                    }
+                  },
+                );
+              } else {
+                introController.pgcAdd();
+              }
+            },
+      child: Text(isFollowed ? l10n.videoAlreadyFollowing(type) : type),
+    );
+  });
+
+  Widget _buildPugvOwners(PgcInfoModel item) {
+    Widget upInfo(int mid, String avatar, String name, {String? role}) {
+      final child = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Get.toNamed('/member?mid=$mid'),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Obx(
-              () => ActionItem(
-                animation: introController.tripleAnimation,
-                icon: const Icon(FontAwesomeIcons.thumbsUp),
-                selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
-                selectStatus: introController.hasLike.value,
-                semanticsLabel: context.l10n.commonLike,
-                text: NumUtils.numFormat(stat.like),
-                onStartTriple: introController.onStartTriple,
-                onCancelTriple: introController.onCancelTriple,
-              ),
+            NetworkImgLayer(
+              src: avatar,
+              width: 35,
+              height: 35,
+              type: ImageType.avatar,
             ),
-            Obx(
-              () => ActionItem(
-                animation: introController.tripleAnimation,
-                icon: const Icon(FontAwesomeIcons.b),
-                selectIcon: const Icon(FontAwesomeIcons.b),
-                onTap: introController.actionCoinVideo,
-                selectStatus: introController.hasCoin,
-                semanticsLabel: context.l10n.videoCoin,
-                text: NumUtils.numFormat(stat.coin),
-              ),
-            ),
-            Obx(
-              () => ActionItem(
-                animation: introController.tripleAnimation,
-                icon: const Icon(FontAwesomeIcons.star),
-                selectIcon: const Icon(FontAwesomeIcons.solidStar),
-                onTap: () => introController.showFavBottomSheet(context),
-                onLongPress: () => introController.showFavBottomSheet(
-                  context,
-                  isLongPress: true,
-                ),
-                selectStatus: introController.hasFav.value,
-                semanticsLabel: context.l10n.commonAddToFavorites,
-                text: NumUtils.numFormat(stat.favorite),
-              ),
-            ),
-            if (Pref.showIntroDownload)
-              ActionItem(
-                icon: const Icon(CustomIcons.download),
-                onTap: () => videoDetailCtr.onDownload(context),
-                text: context.l10n.videoDownload,
-                semanticsLabel: context.l10n.videoDownload,
-              ),
-            if (Pref.showIntroWatchLater)
-              Obx(
-                () => ActionItem(
-                  icon: const Icon(FontAwesomeIcons.clock),
-                  selectIcon: const Icon(FontAwesomeIcons.solidClock),
-                  onTap: () =>
-                      introController.handleAction(introController.viewLater),
-                  selectStatus: introController.hasLater.value,
-                  semanticsLabel: context.l10n.mineWatchLater,
-                  text: context.l10n.mineWatchLater,
-                ),
-              ),
-            ActionItem(
-              icon: const Icon(FontAwesomeIcons.shareFromSquare),
-              onTap: () => introController.actionShareVideo(context),
-              selectStatus: false,
-              semanticsLabel: context.l10n.commonRepost,
-              text: NumUtils.numFormat(stat.share),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name),
+                if (role != null && role.isNotEmpty)
+                  Text(
+                    role,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colorScheme.outline,
+                    ),
+                  ),
+              ],
             ),
           ],
         ),
-      ),
+      );
+      return widget.desktop && mid > 0
+          ? DesktopAuthorHoverCard(
+              mid: mid,
+              name: name,
+              face: avatar,
+              child: child,
+            )
+          : child;
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (item.cooperators?.isNotEmpty == true) ...[
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: 25,
+              children: item.cooperators!.map((e) {
+                return upInfo(e.mid!, e.avatar!, e.nickName!, role: e.role);
+              }).toList(),
+            ),
+          ),
+          if (!widget.desktop) const SizedBox(height: 6),
+        ] else if (item.upInfo?.mid != null) ...[
+          upInfo(
+            item.upInfo!.mid!,
+            item.upInfo!.avatar!,
+            item.upInfo!.uname!,
+          ),
+          if (!widget.desktop) const SizedBox(height: 6),
+        ],
+      ],
+    );
+  }
+
+  Widget actionGrid(PgcStat stat, PgcIntroController introController) {
+    final desktop = widget.desktop;
+    return StreamBuilder(
+      stream: _introActionSettings,
+      builder: (context, snapshot) {
+        final actions = <Widget>[
+          Obx(
+            () => ActionItem(
+              horizontal: desktop,
+              animation: introController.tripleAnimation,
+              icon: const Icon(FontAwesomeIcons.thumbsUp),
+              selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
+              selectStatus: introController.hasLike.value,
+              semanticsLabel: context.l10n.commonLike,
+              text: NumUtils.numFormat(stat.like),
+              onStartTriple: introController.onStartTriple,
+              onCancelTriple: introController.onCancelTriple,
+            ),
+          ),
+          Obx(
+            () => ActionItem(
+              horizontal: desktop,
+              animation: introController.tripleAnimation,
+              icon: const Icon(FontAwesomeIcons.b),
+              selectIcon: const Icon(FontAwesomeIcons.b),
+              onTap: introController.actionCoinVideo,
+              selectStatus: introController.hasCoin,
+              semanticsLabel: context.l10n.videoCoin,
+              text: NumUtils.numFormat(stat.coin),
+            ),
+          ),
+          Obx(
+            () => ActionItem(
+              horizontal: desktop,
+              animation: introController.tripleAnimation,
+              icon: const Icon(FontAwesomeIcons.star),
+              selectIcon: const Icon(FontAwesomeIcons.solidStar),
+              onTap: () => introController.showFavBottomSheet(context),
+              onLongPress: () => introController.showFavBottomSheet(
+                context,
+                isLongPress: true,
+              ),
+              selectStatus: introController.hasFav.value,
+              semanticsLabel: context.l10n.commonAddToFavorites,
+              text: NumUtils.numFormat(stat.favorite),
+            ),
+          ),
+          if (Pref.showIntroDownload)
+            ActionItem(
+              horizontal: desktop,
+              icon: const Icon(CustomIcons.download),
+              onTap: () => videoDetailCtr.onDownload(context),
+              text: context.l10n.videoDownload,
+              semanticsLabel: context.l10n.videoDownload,
+            ),
+          if (Pref.showIntroWatchLater)
+            Obx(
+              () => ActionItem(
+                horizontal: desktop,
+                icon: const Icon(FontAwesomeIcons.clock),
+                selectIcon: const Icon(FontAwesomeIcons.solidClock),
+                onTap: () =>
+                    introController.handleAction(introController.viewLater),
+                selectStatus: introController.hasLater.value,
+                semanticsLabel: context.l10n.mineWatchLater,
+                text: context.l10n.mineWatchLater,
+              ),
+            ),
+          ActionItem(
+            horizontal: desktop,
+            icon: const Icon(FontAwesomeIcons.shareFromSquare),
+            onTap: () => introController.actionShareVideo(context),
+            selectStatus: false,
+            semanticsLabel: context.l10n.commonRepost,
+            text: NumUtils.numFormat(stat.share),
+          ),
+        ];
+        return desktop
+            ? Wrap(
+                spacing: 4,
+                runSpacing: 3,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: actions,
+              )
+            : SizedBox(
+                height: 48,
+                child: Row(crossAxisAlignment: .start, children: actions),
+              );
+      },
     );
   }
 }

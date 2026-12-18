@@ -40,7 +40,7 @@ jobs:
 
       - name: Apply Patch
         shell: pwsh
-        run: lib/scripts/patch.ps1 macOS
+        run: lib/scripts/patch.ps1 macOS -HostedRunner
 
       - name: Build Mac
         run: >-

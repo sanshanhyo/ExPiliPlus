@@ -6,6 +6,7 @@ import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/sponsor_block_api.dart';
+import 'package:ex_piliplus/http/sponsor_block_servers.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/post_segment_model.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/action_type.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
@@ -20,6 +21,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 /// https://github.com/BilibiliSponsorBlock/server
 abstract final class SponsorBlock {
   static String get blockServer => Pref.blockServer;
+  static (String, DateTime)? _availableOfficialServer;
   static final options = Options(
     followRedirects: true,
     extra: {'account': const NoAccount()},
@@ -58,6 +60,63 @@ abstract final class SponsorBlock {
   static String _api(String url, [String? server]) =>
       '${(server ?? blockServer).replaceFirst(RegExp(r'/+$'), '')}/api/$url';
 
+  static String? _interactionServer(String? server) {
+    if (server == null) return Pref.blockServers.firstOrNull;
+    final normalized = SponsorBlockServers.normalize(server);
+    return Pref.blockServers.contains(normalized) ? normalized : null;
+  }
+
+  /// Measures a public compatibility endpoint without sending user identifiers.
+  /// Older servers support this endpoint even when capabilities are unavailable.
+  static Future<Duration?> measureServer(
+    String server, {
+    CancelToken? cancelToken,
+    Dio? client,
+  }) async {
+    final normalized = SponsorBlockServers.normalize(server);
+    if (normalized == null || cancelToken?.isCancelled == true) return null;
+    final token = cancelToken ?? CancelToken();
+    final stopwatch = Stopwatch()..start();
+    try {
+      final response = await (client ?? Request.dio)
+          .get<String>(
+            _api(SponsorBlockApi.uptimeStatus, normalized),
+            options: options.copyWith(
+              responseType: ResponseType.plain,
+              connectTimeout: const Duration(seconds: 3),
+              sendTimeout: const Duration(seconds: 3),
+              receiveTimeout: const Duration(seconds: 3),
+            ),
+            cancelToken: token,
+          )
+          .timeout(
+            const Duration(seconds: 3),
+            onTimeout: () {
+              token.cancel('SponsorBlock server measurement timed out');
+              throw TimeoutException(
+                'SponsorBlock server measurement timed out',
+              );
+            },
+          );
+      final uptime = num.tryParse(response.data?.trim() ?? '');
+      return !token.isCancelled &&
+              response.statusCode == 200 &&
+              uptime != null &&
+              uptime.isFinite &&
+              uptime >= 0
+          ? stopwatch.elapsed
+          : null;
+    } on DioException {
+      return null;
+    } on TimeoutException {
+      return null;
+    } on FormatException {
+      return null;
+    } finally {
+      stopwatch.stop();
+    }
+  }
+
   static Future<LoadingState<List<SegmentItemModel>>> getSkipSegments({
     required String bvid,
     required int cid,
@@ -66,9 +125,78 @@ abstract final class SponsorBlock {
     String? server,
   }) async {
     if (bvid.isEmpty || cid <= 0) return const Success([]);
-    final cancelToken = CancelToken();
+    final servers = server == null ? Pref.blockServers : [server];
+    final tokens = [for (final _ in servers) CancelToken()];
+    final result = await _firstSuccess([
+      for (var i = 0; i < servers.length; i++)
+        _getSkipSegments(
+          bvid: bvid,
+          cid: cid,
+          durationMs: durationMs,
+          client: client ?? Request.dio,
+          server: servers[i],
+          cancelToken: tokens[i],
+        ),
+    ], accept: (items) => items.isNotEmpty);
+    for (final token in tokens) {
+      if (!token.isCancelled) token.cancel('Another SponsorBlock server won');
+    }
+    return result;
+  }
+
+  /// An empty mirror may lag behind its upstream, so it cannot win a lookup
+  /// while another mirror is still returning actual segments.
+  static Future<LoadingState<T>> _firstSuccess<T>(
+    List<Future<LoadingState<T>>> requests, {
+    bool Function(T)? accept,
+  }) {
+    if (requests.isEmpty) {
+      return Future.value(const Error('No SponsorBlock server configured'));
+    }
+    final result = Completer<LoadingState<T>>();
+    var pending = requests.length;
+    Success<T>? empty;
+    Error? failure;
+    void complete(LoadingState<T> response) {
+      if (result.isCompleted) return;
+      if (response case Success<T>()) {
+        if (accept?.call(response.response) ?? true) {
+          result.complete(response);
+          return;
+        }
+        empty ??= response;
+      } else if (response case Error()) {
+        failure ??= response;
+      }
+      if (--pending == 0) {
+        result.complete(
+          empty ?? failure ?? const Error('SponsorBlock unavailable'),
+        );
+      }
+    }
+
+    for (final request in requests) {
+      unawaited(
+        request.then<void>(
+          complete,
+          onError: (Object _, StackTrace _) =>
+              complete(const Error('SponsorBlock unavailable')),
+        ),
+      );
+    }
+    return result.future;
+  }
+
+  static Future<LoadingState<List<SegmentItemModel>>> _getSkipSegments({
+    required String bvid,
+    required int cid,
+    required int? durationMs,
+    required Dio client,
+    required String server,
+    required CancelToken cancelToken,
+  }) async {
     try {
-      final res = await (client ?? Request.dio)
+      final res = await client
           .get<dynamic>(
             _api(SponsorBlockApi.skipSegments, server),
             queryParameters: {'videoID': bvid, 'cid': cid},
@@ -85,11 +213,21 @@ abstract final class SponsorBlock {
               throw TimeoutException('SponsorBlock lookup timed out');
             },
           );
-      if (res.statusCode == 404) return const Success([]);
+      if (res.statusCode == 404) {
+        _recordAvailable(server);
+        return const Success([]);
+      }
       if (res.statusCode == 200 && res.data is List) {
-        return Success(
-          parseSkipSegments(res.data, cid: cid, durationMs: durationMs),
+        final items = parseSkipSegments(
+          res.data,
+          cid: cid,
+          durationMs: durationMs,
+          server: server,
         );
+        if (items.isNotEmpty || (res.data as List).isEmpty) {
+          _recordAvailable(server);
+        }
+        return Success(items);
       }
       return getErrMsg(res);
     } on DioException catch (error) {
@@ -104,11 +242,18 @@ abstract final class SponsorBlock {
     }
   }
 
+  static void _recordAvailable(String server) {
+    if (SponsorBlockServers.isOfficial(server)) {
+      _availableOfficialServer = (server, DateTime.now());
+    }
+  }
+
   /// Validates remote records independently so one bad row cannot break playback.
   static List<SegmentItemModel> parseSkipSegments(
     dynamic data, {
     required int cid,
     int? durationMs,
+    String? server,
   }) {
     if (data is! List) return const [];
     final segments = <SegmentItemModel>[];
@@ -116,14 +261,10 @@ abstract final class SponsorBlock {
     for (final item in data) {
       if (item is! Map) continue;
       final category = SegmentType.values
-          .where(
-            (type) => type.name == item['category'],
-          )
+          .where((type) => type.name == item['category'])
           .firstOrNull;
       final action = ActionType.values
-          .where(
-            (type) => type.name == (item['actionType'] ?? 'skip'),
-          )
+          .where((type) => type.name == (item['actionType'] ?? 'skip'))
           .firstOrNull;
       final range = item['segment'];
       final uuid = item['UUID'];
@@ -178,6 +319,7 @@ abstract final class SponsorBlock {
           uuid: uuid,
           videoDuration: knownDuration,
           votes: item['votes'] is int ? item['votes'] as int : null,
+          server: server,
         ),
       );
     }
@@ -188,31 +330,46 @@ abstract final class SponsorBlock {
     required String uuid,
     int? type,
     SegmentType? category,
+    String? server,
   }) async {
     assert((type == null) != (category == null));
+    final target = _interactionServer(server);
+    if (target == null) {
+      return const Error('SponsorBlock source is no longer configured');
+    }
     final res = await Request().post(
-      _api(SponsorBlockApi.voteOnSponsorTime),
+      _api(SponsorBlockApi.voteOnSponsorTime, target),
       queryParameters: {
         'UUID': uuid,
         'type': ?type,
         'category': ?category?.name,
         'userID': Pref.blockUserID,
       },
-      options: options,
+      options: options.copyWith(followRedirects: false),
     );
     return res.statusCode == 200 ? const Success(null) : getErrMsg(res);
   }
 
-  static Future<LoadingState<void>> viewedVideoSponsorTime(String uuid) async {
+  static Future<LoadingState<void>> viewedVideoSponsorTime(
+    String uuid, {
+    String? server,
+  }) async {
+    final target = _interactionServer(server);
+    if (target == null) {
+      return const Error('SponsorBlock source is no longer configured');
+    }
     final res = await Request().post(
-      _api(SponsorBlockApi.viewedVideoSponsorTime),
+      _api(SponsorBlockApi.viewedVideoSponsorTime, target),
       data: {'UUID': uuid},
-      options: options,
+      options: options.copyWith(followRedirects: false),
     );
     return res.statusCode == 200 ? const Success(null) : getErrMsg(res);
   }
 
   static Future<LoadingState<void>> uptimeStatus() async {
+    if (blockServer.isEmpty) {
+      return const Error('No SponsorBlock server configured');
+    }
     final res = await Request().get(
       _api(SponsorBlockApi.uptimeStatus),
       options: options,
@@ -229,6 +386,9 @@ abstract final class SponsorBlock {
     List<String> query, {
     String? userId,
   }) async {
+    if (blockServer.isEmpty) {
+      return const Error('No SponsorBlock server configured');
+    }
     final res = await Request().get(
       _api(SponsorBlockApi.userInfo),
       queryParameters: {
@@ -248,36 +408,143 @@ abstract final class SponsorBlock {
     required int cid,
     required double videoDuration,
     required List<PostSegmentModel> segments,
-  }) async {
-    final res = await Request().post(
-      _api(SponsorBlockApi.skipSegments),
-      data: {
-        'videoID': bvid,
-        'cid': cid.toString(),
-        'userID': Pref.blockUserID,
-        'userAgent': kDebugMode
-            ? Constants.userAgent
-            : '${Constants.appName}/${BuildConfig.versionName}',
-        'videoDuration': videoDuration,
-        'segments': segments
-            .map(
-              (item) => {
-                'segment': [item.segment.first, item.segment.second],
-                'category': item.category.name,
-                'actionType': item.actionType.name,
-              },
-            )
-            .toList(),
-      },
-      options: options,
-    );
+    Dio? client,
+    String? server,
+  }) {
+    final queryServers = server == null ? Pref.blockServers : [server];
+    final available = _availableOfficialServer;
+    final servers = SponsorBlockServers.submissionServers([
+      if (available != null &&
+          DateTime.now().difference(available.$2) <
+              const Duration(minutes: 1) &&
+          queryServers.contains(available.$1))
+        available.$1,
+      ...queryServers,
+    ]);
+    // Snapshot before returning to the editor, which clears its segment list on
+    // the first success. Other explicitly configured services finish in the
+    // background and never delay or replace that success.
+    final payload = {
+      'videoID': bvid,
+      'cid': cid.toString(),
+      'userID': Pref.blockUserID,
+      'userAgent': kDebugMode
+          ? Constants.userAgent
+          : '${Constants.appName}/${BuildConfig.versionName}',
+      'videoDuration': videoDuration,
+      'segments': segments
+          .map(
+            (item) => {
+              'segment': [item.segment.first, item.segment.second],
+              'category': item.category.name,
+              'actionType': item.actionType.name,
+            },
+          )
+          .toList(),
+    };
+    return _firstSuccess([
+      for (final target in servers)
+        _postSkipSegments(
+          client: client ?? Request.dio,
+          server: target,
+          payload: payload,
+          cid: cid,
+          durationMs: (videoDuration * 1000).round(),
+          backups: SponsorBlockServers.isOfficial(target)
+              ? queryServers
+                    .where(
+                      (item) =>
+                          item != target &&
+                          SponsorBlockServers.isOfficial(item),
+                    )
+                    .toList()
+              : const [],
+          deadline: DateTime.now().add(const Duration(seconds: 6)),
+        ),
+    ]);
+  }
 
-    if (res.statusCode == 200) {
-      if (res.data case final List list) {
-        return Success(list.map((i) => SegmentItemModel.fromJson(i)).toList());
-      }
+  static Future<LoadingState<List<SegmentItemModel>>> _postSkipSegments({
+    required Dio client,
+    required String server,
+    required Map<String, dynamic> payload,
+    required int cid,
+    required int durationMs,
+    required List<String> backups,
+    required DateTime deadline,
+  }) async {
+    final remaining = deadline.difference(DateTime.now());
+    if (remaining <= Duration.zero) {
+      return const Error('SponsorBlock submission timed out');
     }
-    return getErrMsg(res);
+    final cancelToken = CancelToken();
+    try {
+      final res = await client
+          .post<dynamic>(
+            _api(SponsorBlockApi.skipSegments, server),
+            data: payload,
+            options: options.copyWith(
+              followRedirects: false,
+              connectTimeout: Duration(
+                microseconds: remaining.inMicroseconds ~/ (backups.length + 1),
+              ),
+              sendTimeout: const Duration(seconds: 5),
+              receiveTimeout: const Duration(seconds: 5),
+            ),
+            cancelToken: cancelToken,
+          )
+          .timeout(
+            remaining,
+            onTimeout: () {
+              cancelToken.cancel('SponsorBlock submission timed out');
+              throw TimeoutException('SponsorBlock submission timed out');
+            },
+          );
+      if (res.statusCode == 200 && res.data is List) {
+        final items = parseSkipSegments(
+          res.data,
+          cid: cid,
+          durationMs: durationMs,
+          server: server,
+        );
+        if (items.isNotEmpty || (res.data as List).isEmpty) {
+          return Success(items);
+        }
+        return const Error('Invalid SponsorBlock server response');
+      }
+      return getErrMsg(res);
+    } on DioException catch (error) {
+      // A connection timeout occurs before the HTTP submission can be sent.
+      // Send/receive timeouts and HTTP failures have unknown commit state and
+      // must never be retried through another hostname.
+      if (error.type == DioExceptionType.connectionTimeout &&
+          backups.isNotEmpty) {
+        final configured = Pref.blockServers;
+        final remainingBackups = backups.where(configured.contains).toList();
+        if (remainingBackups.isEmpty) {
+          return const Error('SponsorBlock source is no longer configured');
+        }
+        return _postSkipSegments(
+          client: client,
+          server: remainingBackups.first,
+          payload: payload,
+          cid: cid,
+          durationMs: durationMs,
+          backups: remainingBackups.skip(1).toList(),
+          deadline: deadline,
+        );
+      }
+      return Error(
+        'SponsorBlock submission unavailable',
+        code: error.response?.statusCode,
+      );
+    } on TimeoutException {
+      // A timeout does not prove that the upstream rejected the submission.
+      // Retrying through another alias could submit it a second time.
+      return const Error('SponsorBlock submission timed out');
+    } on FormatException {
+      return const Error('Invalid SponsorBlock server response');
+    }
   }
 
   /// {
@@ -293,12 +560,12 @@ abstract final class SponsorBlock {
     required String bvid,
     required int cid,
   }) async {
+    if (blockServer.isEmpty) {
+      return const Error('No SponsorBlock server configured');
+    }
     final res = await Request().get(
       _api(SponsorBlockApi.portVideo),
-      queryParameters: {
-        'videoID': bvid,
-        'cid': cid.toString(),
-      },
+      queryParameters: {'videoID': bvid, 'cid': cid.toString()},
       options: options,
     );
 
@@ -318,6 +585,9 @@ abstract final class SponsorBlock {
     required String ytbId,
     required int videoDuration,
   }) async {
+    if (blockServer.isEmpty) {
+      return const Error('No SponsorBlock server configured');
+    }
     final res = await Request().post(
       _api(SponsorBlockApi.portVideo),
       data: {

@@ -11,12 +11,16 @@ import 'package:ex_piliplus/utils/accounts/cookie_jar_adapter.dart';
 import 'package:ex_piliplus/utils/path_utils.dart';
 import 'package:ex_piliplus/utils/set_int_adapter.dart';
 import 'package:ex_piliplus/utils/settings_backup.dart';
+import 'package:ex_piliplus/utils/settings_import.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:path/path.dart' as path;
 
 abstract final class GStorage {
+  static final importRevision = ValueNotifier(0);
   static late final Box<UserInfoData> userInfo;
   static late final Box<dynamic> historyWord;
   static late final Box<dynamic> localCache;
@@ -65,6 +69,14 @@ abstract final class GStorage {
       ).then((res) => watchProgress = res),
     ]);
 
+    final skipUpgrade = SettingsBackup.skipSourceUpgrade(
+      setting.toMap(),
+      hasLegacyDesktopSettings: localCache.containsKey(
+        LocalCacheKey.desktopLastSettingsCategory,
+      ),
+    );
+    if (skipUpgrade.isNotEmpty) await setting.putAll(skipUpgrade);
+
     reply = Pref.saveReply ? await openReplyBox() : null;
   }
 
@@ -77,6 +89,7 @@ abstract final class GStorage {
   static String exportAllSettings() {
     final settingData = setting.toMap();
     return Utils.jsonEncoder.convert({
+      SettingsImportPlan.versionKey: SettingsImportPlan.version,
       setting.name: SettingsBackup.prepareForExport(settingData),
       video.name: video.toMap(),
       SettingsBackup.exPiliPlusSection:
@@ -87,38 +100,35 @@ abstract final class GStorage {
     });
   }
 
-  static Future<void> importAllSettings(String data) =>
-      importAllJsonSettings(jsonDecode(data));
+  static final _settingsImporter = SettingsImporter(setting, video, localCache);
 
-  static Future<List<void>> importAllJsonSettings(
-    Map<String, dynamic> map,
-  ) {
-    final settingSource = map[setting.name];
-    final videoSource = map[video.name];
-    final exPiliPlus = map[SettingsBackup.exPiliPlusSection];
-    if (settingSource != null && settingSource is! Map) {
-      throw const FormatException('setting must be an object');
+  static SettingsImportPlan prepareSettingsImport(
+    Map<String, dynamic> data, {
+    bool archive = false,
+  }) => SettingsImportPlan.parse(
+    data,
+    settingsKey: setting.name,
+    videoKey: video.name,
+    archive: archive,
+  );
+
+  static Future<void> applySettingsImport(SettingsImportPlan plan) async {
+    await _settingsImporter.apply(plan);
+    // Never notify observers while another section can still fail.
+    importRevision.value++;
+    Pref.commentPlusOneSettingsRevision.value++;
+  }
+
+  static Future<void> importAllSettings(String data) async {
+    final json = jsonDecode(data);
+    if (json is! Map<String, dynamic>) {
+      throw const FormatException('Settings must be an object');
     }
-    if (videoSource != null && videoSource is! Map) {
-      throw const FormatException('video must be an object');
-    }
-    if (exPiliPlus != null && exPiliPlus is! Map) {
-      throw const FormatException('ExPiliplus settings must be an object');
-    }
-    final importedSetting = SettingsBackup.prepareForImport(
-      settingSource as Map<dynamic, dynamic>? ?? const {},
-      exPiliPlus: exPiliPlus as Map<dynamic, dynamic>?,
-    );
-    final importedLocalCache = exPiliPlus == null
-        ? null
-        : SettingsBackup.prepareExPiliPlusLocalCacheForImport(exPiliPlus);
-    return Future.wait([
-      setting.clear().then((_) => setting.putAll(importedSetting)),
-      video.clear().then(
-        (_) => video.putAll(videoSource as Map<dynamic, dynamic>? ?? const {}),
-      ),
-      if (importedLocalCache != null) localCache.putAll(importedLocalCache),
-    ]);
+    await importAllJsonSettings(json);
+  }
+
+  static Future<void> importAllJsonSettings(Map<String, dynamic> map) async {
+    await applySettingsImport(prepareSettingsImport(map));
   }
 
   static void regAdapter() {

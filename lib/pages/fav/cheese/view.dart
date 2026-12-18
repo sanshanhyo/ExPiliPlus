@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -27,6 +28,7 @@ class _FavCheesePageState extends State<FavCheesePage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
     final ThemeData theme = Theme.of(context);
     return refreshIndicator(
       onRefresh: _controller.onRefresh,
@@ -37,10 +39,12 @@ class _FavCheesePageState extends State<FavCheesePage>
           SliverPadding(
             padding: EdgeInsets.only(
               top: 7,
-              bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+              bottom:
+                  MediaQuery.viewPaddingOf(context).bottom +
+                  (panel == null ? 100 : 12),
             ),
             sliver: Obx(
-              () => _buildBody(theme, _controller.loadingState.value),
+              () => _buildBody(theme, _controller.loadingState.value, panel),
             ),
           ),
         ],
@@ -51,13 +55,19 @@ class _FavCheesePageState extends State<FavCheesePage>
   Widget _buildBody(
     ThemeData theme,
     LoadingState<List<SpaceCheeseItem>?> loadingState,
+    DesktopSidePanelScope? panel,
   ) {
     return switch (loadingState) {
-      Loading() => gridSkeleton,
+      Loading() =>
+        panel == null
+            ? gridSkeleton
+            : gridSkeletonWith(DesktopSidePanelScope.listGridDelegate),
       Success(:final response) =>
         response != null && response.isNotEmpty
             ? SliverGrid.builder(
-                gridDelegate: gridDelegate,
+                gridDelegate: panel == null
+                    ? gridDelegate
+                    : DesktopSidePanelScope.listGridDelegate,
                 itemBuilder: (context, index) {
                   if (index == response.length - 1) {
                     _controller.onLoadMore();

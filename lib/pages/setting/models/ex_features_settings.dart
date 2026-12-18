@@ -2,13 +2,16 @@ import 'package:ex_piliplus/pages/setting/models/bili_smart_skip_settings.dart';
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
+import 'package:ex_piliplus/models/common/theme/theme_color_type.dart';
 import 'package:ex_piliplus/pages/dynamic_banned_up_list/view.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
+import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
 import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/setting/models/up_follower_filter_settings.dart';
 import 'package:ex_piliplus/pages/setting/pages/comment_plus_one_uploader_list.dart';
 import 'package:ex_piliplus/pages/setting/pages/ai_comment_filter.dart';
+import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
 import 'package:ex_piliplus/pages/setting/widgets/app_font_family_dialog.dart';
 import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
 import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
@@ -28,6 +31,7 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
   final l10n = context.l10n;
   return [
     NormalModel(
+      desktopId: 'appLanguage',
       getTitle: () => l10n.settingsAppLanguage,
       getSubtitle: () => l10n.settingsCurrentLanguage(
         Pref.appLanguage.localizedName(l10n),
@@ -38,6 +42,7 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
     biliSmartSkipSetting(context),
     if (OjinjinNano.isSupported) aiCommentFilterSetting(context),
     NormalModel(
+      desktopId: 'syncPlay',
       getTitle: () => l10n.syncPlayTitle,
       getSubtitle: () => l10n.syncPlaySettingsSubtitle,
       leading: const Icon(Icons.groups_2_outlined),
@@ -45,14 +50,24 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       onTap: (context, _) => Get.toNamed('/syncPlay'),
     ),
     NormalModel(
+      desktopId: 'prediction',
+      getTitle: () => l10n.predictionSquareTitle,
+      getSubtitle: () => l10n.predictionSquareNativeSubtitle,
+      leading: const Icon(Icons.poll_outlined),
+      getTrailing: (_) => const Icon(Icons.chevron_right),
+      onTap: (context, _) => Get.toNamed('/prediction'),
+    ),
+    NormalModel(
+      desktopId: 'appFont',
       getTitle: () => l10n.settingsAppFont,
       getSubtitle: () => l10n.settingsCurrentValue(
         Pref.appFontFamily.localizedLabel(l10n),
       ),
       leading: const Icon(Icons.font_download_outlined),
-      onTap: _showAppFontFamilyDialog,
+      onTap: showSettingsAppFontFamilyDialog,
     ),
     NormalModel(
+      desktopId: 'appFontWeight',
       getTitle: () => l10n.settingsAppFontWeight,
       getSubtitle: () => l10n.settingsTapToConfigure,
       leading: const Icon(Icons.text_fields),
@@ -71,19 +86,27 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       },
     ),
     NormalModel(
+      desktopId: 'dynamicBlockedUps',
       getTitle: () => l10n.settingsDynamicBlockedUpList,
       getSubtitle: () => l10n.settingsDynamicBlockedUpCount(
         Pref.dynamicBannedMids.length,
       ),
       leading: const Icon(Icons.manage_accounts_outlined),
       getTrailing: (_) => const Icon(Icons.chevron_right),
-      onTap: (_, setState) {
-        Get.to<void>(
-          () => const DynamicBannedUpListPage(),
-        )?.whenComplete(setState);
+      onTap: (context, setState) {
+        final settings = DesktopSettingsNavigator.maybeOf(context);
+        final page = settings == null
+            ? Get.to<void>(() => const DynamicBannedUpListPage())
+            : settings.push<void>(
+                l10n.settingsDynamicBlockedUpList,
+                (_) => const DynamicBannedUpListPage(),
+                hasOwnTitle: true,
+              );
+        page?.whenComplete(setState);
       },
     ),
     NormalModel(
+      desktopId: 'commentPlusOneMode',
       getTitle: () => l10n.settingsCommentPlusOneMode,
       getSubtitle: () => l10n.settingsCurrentValue(
         switch (Pref.commentPlusOneMode) {
@@ -122,16 +145,23 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       },
     ),
     NormalModel(
+      desktopId: 'commentPlusOneUploaders',
       getTitle: () => l10n.settingsCommentPlusOneUploaderList,
       getSubtitle: () => l10n.commentPlusOneUploaderCount(
         Pref.commentPlusOneUpMids.length,
       ),
       leading: const Icon(Icons.manage_accounts_outlined),
       getTrailing: (_) => const Icon(Icons.chevron_right),
-      onTap: (_, setState) {
-        Get.to<void>(
-          () => const CommentPlusOneUploaderListPage(),
-        )?.whenComplete(setState);
+      onTap: (context, setState) {
+        final settings = DesktopSettingsNavigator.maybeOf(context);
+        final page = settings == null
+            ? Get.to<void>(() => const CommentPlusOneUploaderListPage())
+            : settings.push<void>(
+                l10n.settingsCommentPlusOneUploaderList,
+                (_) => const CommentPlusOneUploaderListPage(),
+                hasOwnTitle: true,
+              );
+        page?.whenComplete(setState);
       },
     ),
     upFollowerFilterSetting(context),
@@ -163,19 +193,65 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       defaultVal: false,
     ),
     NormalModel(
+      desktopId: 'historyStats',
       getTitle: () => l10n.statisticsTitle,
       leading: const Icon(Icons.insights_outlined),
       getTrailing: (_) => const Icon(Icons.chevron_right),
       onTap: (context, _) => Get.toNamed('/historyStats'),
     ),
     NormalModel(
+      desktopId: 'onboarding',
       getTitle: () => l10n.settingsOpenOnboarding,
       getSubtitle: () => l10n.settingsOpenOnboardingDescription,
       leading: const Icon(Icons.auto_awesome_outlined),
-      onTap: (context, _) => Get.toNamed('/onboarding'),
+      onTap: (context, _) {
+        final window = DesktopSettingsNavigator.maybeOf(context);
+        if (window == null) {
+          Get.toNamed<void>('/onboarding');
+        } else {
+          window.replaceWindow('/onboarding');
+        }
+      },
     ),
+    customThemeColorSetting(context),
   ];
 }
+
+NormalModel customThemeColorSetting(BuildContext context) {
+  final l10n = context.l10n;
+  return NormalModel(
+    desktopId: 'customThemeColor',
+    getTitle: () => l10n.settingsCustomThemeColor,
+    getSubtitle: () {
+      final color = Pref.customThemeColor;
+      if (color == null) {
+        return l10n.settingsCustomThemeColorDisabled;
+      }
+      return Pref.dynamicColor
+          ? l10n.settingsCustomThemeColorSavedOverridden(_colorHex(color))
+          : l10n.settingsCurrentValue(_colorHex(color));
+    },
+    getTrailing: (theme) {
+      final color = Pref.customThemeColor;
+      return color == null
+          ? const Icon(Icons.colorize_outlined)
+          : Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(color: theme.colorScheme.outline),
+              ),
+            );
+    },
+    leading: const Icon(Icons.palette_outlined),
+    onTap: _showCustomThemeColorDialog,
+  );
+}
+
+String _colorHex(Color color) =>
+    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).toUpperCase().padLeft(6, '0')}';
 
 Future<void> _showAppLanguageDialog(
   BuildContext context,
@@ -198,6 +274,47 @@ Future<void> _showAppLanguageDialog(
   if (context.mounted) setState();
 }
 
+Future<void> _showCustomThemeColorDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final l10n = context.l10n;
+  final current = Pref.customThemeColor;
+  await showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      clipBehavior: Clip.hardEdge,
+      contentPadding: const EdgeInsets.symmetric(vertical: 16),
+      title: Text(l10n.settingsCustomThemeColor),
+      content: SlideColorPicker(
+        color: current ?? colorThemeTypes[Pref.customColor].color,
+        showResetBtn: true,
+        onChanged: (color) async {
+          if (color == null) {
+            await GStorage.setting.delete(SettingBoxKey.customThemeColor);
+            if (context.mounted) setState();
+            Get.updateMyAppTheme();
+            SmartDialog.showToast(l10n.settingsPiliPlusThemeRestored);
+            return;
+          }
+          await Future.wait([
+            GStorage.setting.put(
+              SettingBoxKey.customThemeColor,
+              color.toARGB32(),
+            ),
+            GStorage.setting.put(SettingBoxKey.dynamicColor, false),
+          ]);
+          if (context.mounted) setState();
+          Get.updateMyAppTheme();
+          SmartDialog.showToast(
+            l10n.settingsThemeColorSet(_colorHex(color)),
+          );
+        },
+      ),
+    ),
+  );
+}
+
 Future<void> _showFontWeightDialog(BuildContext context) async {
   final res = await showDialog<double>(
     context: context,
@@ -216,16 +333,19 @@ Future<void> _showFontWeightDialog(BuildContext context) async {
   }
 }
 
-Future<void> _showAppFontFamilyDialog(
+Future<void> showSettingsAppFontFamilyDialog(
   BuildContext context,
-  VoidCallback setState,
-) async {
+  VoidCallback setState, {
+  Future<AppFontFamily?> Function(AppFontFamily current)? pickFont,
+}) async {
   final l10n = context.l10n;
   final current = Pref.appFontFamily;
-  final res = await showDialog<AppFontFamily>(
-    context: context,
-    builder: (context) => AppFontFamilyDialog(value: current),
-  );
+  final res = pickFont != null
+      ? await pickFont(current)
+      : await showDialog<AppFontFamily>(
+          context: context,
+          builder: (context) => AppFontFamilyDialog(value: current),
+        );
   if (res != null && res != current) {
     if (!res.isSystem) {
       SmartDialog.showLoading(msg: l10n.settingsLoadingFont);

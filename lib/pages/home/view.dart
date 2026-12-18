@@ -1,18 +1,32 @@
+import 'dart:async' show unawaited;
+
 import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/back_detector.dart';
 import 'package:ex_piliplus/common/widgets/custom_height_widget.dart';
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:ex_piliplus/models/common/home_tab_type.dart';
+import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/pages/common/common_page.dart';
 import 'package:ex_piliplus/pages/home/controller.dart';
+import 'package:ex_piliplus/pages/home/widgets/desktop_search_bar.dart';
 import 'package:ex_piliplus/pages/main/controller.dart';
+import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
 import 'package:ex_piliplus/pages/mine/controller.dart';
+import 'package:ex_piliplus/pages/rcmd/controller.dart';
+import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_toolbar.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
+import 'package:ex_piliplus/utils/desktop_chrome.dart';
+import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/feed_back.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:window_manager/window_manager.dart' show DragToMoveArea;
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -25,9 +39,66 @@ class _HomePageState extends CommonPageState<HomePage>
     with AutomaticKeepAliveClientMixin {
   final _homeController = Get.putOrFind(HomeController.new);
   final _mainController = Get.find<MainController>();
+  final _desktopSearchController = TextEditingController();
+  final _desktopSearchFocus = FocusNode();
+  late final _mouseNavigationHandler = _handleDesktopMouseNavigation;
 
   @override
-  bool get needsCorrection => _homeController.hideTopBar;
+  void initState() {
+    super.initState();
+    if (PlatformUtils.isDesktop) {
+      BackDetector.desktopNavigationHandler = _mouseNavigationHandler;
+    }
+  }
+
+  @override
+  void dispose() {
+    if (PlatformUtils.isDesktop) {
+      if (BackDetector.desktopNavigationHandler == _mouseNavigationHandler) {
+        BackDetector.desktopNavigationHandler = null;
+      }
+    }
+    _desktopSearchController.dispose();
+    _desktopSearchFocus.dispose();
+    super.dispose();
+  }
+
+  bool get _isDesktopHomeVisible =>
+      mounted &&
+      _mainController.navigationBars[_mainController.selectedIndex.value] ==
+          NavigationBarType.home;
+
+  bool get _isRecommendationTab =>
+      _homeController.tabs.isNotEmpty &&
+      _homeController.tabs[_homeController.tabController.index] ==
+          HomeTabType.rcmd;
+
+  bool _handleDesktopMouseNavigation(bool forward) {
+    if (!_isDesktopHomeVisible ||
+        !_isRecommendationTab ||
+        !isDesktopShortcutRouteCurrent(context)) {
+      return false;
+    }
+    final controller = Get.putOrFind(RcmdController.new);
+    if (forward) {
+      controller.desktopNext();
+    } else {
+      controller.desktopPrevious();
+    }
+    return true;
+  }
+
+  void _refreshDesktopCategory() {
+    if (_isRecommendationTab) {
+      Get.putOrFind(RcmdController.new).toTopAndRefresh();
+    } else {
+      unawaited(_homeController.showRefresh());
+    }
+  }
+
+  @override
+  bool get needsCorrection =>
+      !PlatformUtils.isDesktop && _homeController.hideTopBar;
 
   @override
   bool get wantKeepAlive => true;
@@ -36,10 +107,12 @@ class _HomePageState extends CommonPageState<HomePage>
   Widget build(BuildContext context) {
     super.build(context);
     final theme = Theme.of(context);
+    final isDesktop = PlatformUtils.isDesktop;
     Widget tabBar;
-    if (_homeController.tabs.length > 1) {
+    if (_homeController.tabs.length > 1 ||
+        (isDesktop && _homeController.tabs.isNotEmpty)) {
       tabBar = Padding(
-        padding: const EdgeInsets.only(top: 4),
+        padding: EdgeInsets.only(top: isDesktop ? 0 : 4),
         child: SizedBox(
           height: 42,
           width: double.infinity,
@@ -52,7 +125,7 @@ class _HomePageState extends CommonPageState<HomePage>
             dividerColor: Colors.transparent,
             dividerHeight: 0,
             splashBorderRadius: Style.mdRadius,
-            tabAlignment: TabAlignment.center,
+            tabAlignment: isDesktop ? TabAlignment.start : TabAlignment.center,
             onTap: (_) {
               feedBack();
               if (!_homeController.tabController.indexIsChanging) {
@@ -62,7 +135,8 @@ class _HomePageState extends CommonPageState<HomePage>
           ),
         ),
       );
-      if (_homeController.hideTopBar &&
+      if (!isDesktop &&
+          _homeController.hideTopBar &&
           _mainController.barHideType == .instant) {
         tabBar = Material(
           color: theme.colorScheme.surface,
@@ -72,20 +146,109 @@ class _HomePageState extends CommonPageState<HomePage>
     } else {
       tabBar = const SizedBox(height: 6);
     }
-    return Column(
+    final child = Column(
       children: [
-        if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
+        if (!isDesktop &&
+            !_mainController.useSideBar &&
+            MediaQuery.isPortraitOf(context))
           customAppBar(theme),
-        tabBar,
+        if (isDesktop) desktopHeader(tabBar) else tabBar,
         Expanded(
-          child: onBuild(
-            tabBarView(
-              controller: _homeController.tabController,
-              children: _homeController.tabs.map((e) => e.page).toList(),
-            ),
-          ),
+          child: isDesktop
+              ? AnimatedBuilder(
+                  animation: _homeController.tabController,
+                  builder: (context, child) => DesktopContentMotion(
+                    revision: _homeController.tabController.index,
+                    child: child!,
+                  ),
+                  child: tabBarView(
+                    controller: _homeController.tabController,
+                    children: [
+                      for (final (index, tab) in _homeController.tabs.indexed)
+                        if (tab == HomeTabType.rcmd)
+                          ListenableBuilder(
+                            listenable: _homeController.tabController,
+                            builder: (context, child) => TickerMode(
+                              enabled:
+                                  _homeController.tabController.index == index,
+                              child: child!,
+                            ),
+                            child: tab.page,
+                          )
+                        else
+                          tab.page,
+                    ],
+                    switchImmediately: true,
+                  ),
+                )
+              : onBuild(
+                  tabBarView(
+                    controller: _homeController.tabController,
+                    children: _homeController.tabs.map((e) => e.page).toList(),
+                  ),
+                ),
         ),
       ],
+    );
+    if (!isDesktop) return child;
+    final hasCategory = _homeController.tabs.isNotEmpty;
+    return DesktopShortcutScope(
+      page: .home,
+      isVisible: () => _isDesktopHomeVisible,
+      hasRecommendationHistory: () => _isRecommendationTab,
+      onFocusSearch: () =>
+          focusDesktopSearch(_desktopSearchFocus, _desktopSearchController),
+      onRefresh: hasCategory ? _refreshDesktopCategory : null,
+      onBackToTop: hasCategory ? _homeController.animateToTop : null,
+      child: child,
+    );
+  }
+
+  Widget desktopHeader(Widget tabBar) {
+    return SizedBox(
+      height: DesktopChrome.headerHeight,
+      child: Padding(
+        padding: DesktopChrome.headerInsets.add(
+          const EdgeInsets.symmetric(horizontal: 12),
+        ),
+        child: AnimatedBuilder(
+          animation: _homeController.tabController,
+          builder: (context, _) => LayoutBuilder(
+            builder: (context, constraints) {
+              final searchWidth = (constraints.maxWidth * 0.34)
+                  .clamp(144.0, 360.0)
+                  .toDouble();
+              final compact = constraints.maxWidth < 720;
+              return Row(
+                children: [
+                  Expanded(child: DragToMoveArea(child: tabBar)),
+                  if (_isRecommendationTab) ...[
+                    const SizedBox(width: 8),
+                    DesktopFeedToolbar(
+                      controller: Get.putOrFind(RcmdController.new),
+                      compact: compact,
+                    ),
+                  ],
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: searchWidth,
+                    child: Obx(() {
+                      final defaultSearch = _homeController.defaultSearch.value;
+                      return DesktopSearchBar(
+                        controller: _desktopSearchController,
+                        focusNode: _desktopSearchFocus,
+                        hintText: _homeController.enableSearchWord
+                            ? defaultSearch
+                            : null,
+                      );
+                    }),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
 
@@ -196,7 +359,9 @@ Widget userAvatar({
   required ThemeData theme,
   required MainController mainController,
   required AppLocalizations l10n,
+  VoidCallback? onPressed,
 }) {
+  final onTap = onPressed ?? mainController.toMinePage;
   return Semantics(
     label: l10n.navigationMe,
     child: Obx(
@@ -215,7 +380,7 @@ Widget userAvatar({
                 child: Material(
                   type: .transparency,
                   child: InkWell(
-                    onTap: mainController.toMinePage,
+                    onTap: onTap,
                     splashColor: theme.colorScheme.primaryContainer.withValues(
                       alpha: 0.3,
                     ),
@@ -252,12 +417,12 @@ Widget userAvatar({
           width: 38,
           height: 38,
           child: IconButton(
-            tooltip: l10n.accountTapToSignIn,
+            tooltip: onPressed == null ? l10n.accountTapToSignIn : null,
             style: IconButton.styleFrom(
               padding: .zero,
               backgroundColor: theme.colorScheme.onInverseSurface,
             ),
-            onPressed: mainController.toMinePage,
+            onPressed: onTap,
             icon: Icon(
               Icons.person_rounded,
               size: 22,
@@ -270,7 +435,11 @@ Widget userAvatar({
   );
 }
 
-Widget msgBadge(MainController mainController, AppLocalizations l10n) {
+Widget msgBadge(
+  MainController mainController,
+  AppLocalizations l10n, {
+  Future<void> Function()? onOpen,
+}) {
   return Obx(
     () {
       if (mainController.accountService.isLogin.value) {
@@ -278,7 +447,7 @@ Widget msgBadge(MainController mainController, AppLocalizations l10n) {
         final isNumBadge = mainController.msgBadgeMode == .number;
         return IconButton(
           tooltip: l10n.navigationMessages,
-          onPressed: mainController.openMessages,
+          onPressed: () => mainController.openMessages(open: onOpen),
           icon: Badge(
             isLabelVisible:
                 mainController.msgBadgeMode != .hidden && count != null,

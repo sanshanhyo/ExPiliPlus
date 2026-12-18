@@ -1,10 +1,5 @@
 import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/search.dart';
-import 'package:ex_piliplus/models/common/search/search_type.dart';
 import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/pages/search_panel/controller.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
 import 'package:ex_piliplus/models/search/search_esports.dart';
 import 'package:ex_piliplus/pages/search_panel/video/controller.dart';
 
@@ -13,6 +8,7 @@ class SearchAllController extends SearchVideoController with SearchVideoMixin {
     required super.keyword,
     required super.searchType,
     required super.tag,
+    super.desktop,
   });
 
   List<SearchUser>? searchUser;
@@ -50,6 +46,7 @@ class SearchAllController extends SearchVideoController with SearchVideoMixin {
 
   @override
   Future<void> onRefresh() {
+    if (desktop && isLoading) return super.onRefresh();
     _computeActualSearchType();
     searchUser = null;
     searchMedia = null;

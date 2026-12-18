@@ -19,12 +19,30 @@ abstract class PopScopeState<T extends StatefulWidget> extends State<T>
   late final ValueNotifier<bool> canPopNotifier;
 
   bool get initCanPop => true;
+  bool get useLocalRoute => false;
 
   @override
   void initState() {
     super.initState();
     canPopNotifier = ValueNotifier<bool>(initCanPop);
-    _route = (Get.routing.route as ModalRoute)..registerPopEntry(this);
+    if (!useLocalRoute) {
+      _registerRoute(Get.routing.route as ModalRoute);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (useLocalRoute) {
+      _registerRoute(ModalRoute.of(context));
+    }
+  }
+
+  void _registerRoute(ModalRoute<dynamic>? route) {
+    if (identical(route, _route)) return;
+    _route?.unregisterPopEntry(this);
+    _route = route;
+    _route?.registerPopEntry(this);
   }
 
   @override
@@ -44,6 +62,7 @@ class PopScope extends StatefulWidget {
     super.key,
     required this.child,
     this.canPop = true,
+    this.useLocalRoute = false,
     required this.onPopInvokedWithResult,
   });
 
@@ -52,6 +71,7 @@ class PopScope extends StatefulWidget {
   final PopInvokedWithResultCallback<Object> onPopInvokedWithResult;
 
   final bool canPop;
+  final bool useLocalRoute;
 
   @override
   State<PopScope> createState() => _PopScopeState();
@@ -62,6 +82,9 @@ class _PopScopeState<T extends PopScope> extends PopScopeState<T> {
   bool get initCanPop => widget.canPop;
 
   @override
+  bool get useLocalRoute => widget.useLocalRoute;
+
+  @override
   void onPopInvokedWithResult(bool didPop, Object? result) {
     widget.onPopInvokedWithResult(didPop, result);
   }
@@ -70,6 +93,13 @@ class _PopScopeState<T extends PopScope> extends PopScopeState<T> {
   void didUpdateWidget(T oldWidget) {
     super.didUpdateWidget(oldWidget);
     canPopNotifier.value = widget.canPop;
+    if (oldWidget.useLocalRoute != widget.useLocalRoute) {
+      _registerRoute(
+        useLocalRoute
+            ? ModalRoute.of(context)
+            : Get.routing.route as ModalRoute,
+      );
+    }
   }
 
   @override

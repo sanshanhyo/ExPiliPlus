@@ -5,7 +5,6 @@ import 'package:ex_piliplus/grpc/dyn.dart';
 import 'package:ex_piliplus/grpc/im.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/dynamic/dynamic_badge_mode.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
 import 'package:ex_piliplus/models/common/msg/msg_unread_type.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/models_new/msg/msgfeed_unread.dart';
@@ -16,6 +15,7 @@ import 'package:ex_piliplus/services/account_service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/feed_back.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -28,6 +28,19 @@ import 'package:get/get.dart';
 
 class MainController extends GetxController
     with GetSingleTickerProviderStateMixin, AccountMixin {
+  MainController({bool? useDesktopNavigation, this.deferStartupActions = false})
+    : useDesktopNavigation = useDesktopNavigation ?? PlatformUtils.isDesktop;
+
+  final bool useDesktopNavigation;
+  final bool deferStartupActions;
+  bool _checkedUpdate = false;
+
+  void checkStartupUpdate() {
+    if (_checkedUpdate || isClosed) return;
+    _checkedUpdate = true;
+    if (Pref.autoUpdate) unawaited(Update.checkUpdate());
+  }
+
   @override
   final AccountService accountService = Get.find<AccountService>();
 
@@ -77,9 +90,7 @@ class MainController extends GetxController
   @override
   void onInit() {
     super.onInit();
-    if (Pref.autoUpdate) {
-      Update.checkUpdate();
-    }
+    if (!deferStartupActions) checkStartupUpdate();
 
     setNavBarConfig();
     _homeSearchButtonSubscription = GStorage.setting
@@ -88,7 +99,9 @@ class MainController extends GetxController
           showHomeSearchButton.value = Pref.showHomeSearchButton;
         });
 
-    controller = mainTabBarView
+    controller = useDesktopNavigation
+        ? null
+        : mainTabBarView
         ? flutter.TabController(
             vsync: this,
             initialIndex: selectedIndex.value,
@@ -177,13 +190,17 @@ class MainController extends GetxController
     msgUnReadCount.value = null;
   }
 
-  Future<void> openMessages() async {
+  Future<void> openMessages({Future<void> Function()? open}) async {
     if (_messageCenterOpen) return;
     _messageCenterOpen = true;
     clearUnreadMsg();
     lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
     try {
-      await Get.toNamed('/whisper');
+      if (open != null) {
+        await open();
+      } else {
+        await Get.toNamed('/whisper');
+      }
     } finally {
       _messageCenterOpen = false;
       clearUnreadMsg();
@@ -268,9 +285,11 @@ class MainController extends GetxController
   }
 
   void setNavBarConfig() {
-    navigationBars = Pref.navigationBars;
-    final defaultIndex = navigationBars.indexOf(Pref.defaultHomePage);
-    selectedIndex.value = defaultIndex < 0 ? 0 : defaultIndex;
+    navigationBars = Pref.navigationBarsFor(desktop: useDesktopNavigation);
+    selectedIndex.value = NavigationBarType.resolveStartIndex(
+      navigationBars,
+      Pref.defaultHomePageIndex,
+    );
   }
 
   void checkDefaultSearch([bool shouldCheck = false]) {
@@ -341,10 +360,12 @@ class MainController extends GetxController
     final currentNav = navigationBars[value];
     if (value != selectedIndex.value) {
       selectedIndex.value = value;
-      if (mainTabBarView) {
-        controller.animateTo(value);
-      } else {
-        controller.jumpToPage(value);
+      if (!useDesktopNavigation) {
+        if (mainTabBarView) {
+          controller.animateTo(value);
+        } else {
+          controller.jumpToPage(value);
+        }
       }
       if (currentNav == NavigationBarType.home) {
         checkDefaultSearch();
@@ -381,22 +402,12 @@ class MainController extends GetxController
     }
   }
 
-  bool refreshRecommendations() {
-    if (navigationBars[selectedIndex.value] == NavigationBarType.home &&
-        homeController.tabs[homeController.tabController.index] ==
-            HomeTabType.rcmd) {
-      homeController.showRefresh();
-      return true;
-    }
-    return false;
-  }
-
   @override
   void onClose() {
     clearUnreadMsg();
     _homeSearchButtonSubscription?.cancel();
     barOffset?.close();
-    controller.dispose();
+    controller?.dispose();
     super.onClose();
   }
 

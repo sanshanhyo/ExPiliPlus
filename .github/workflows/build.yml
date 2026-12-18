@@ -98,11 +98,10 @@ jobs:
               with:
                   channel: stable
                   flutter-version-file: pubspec.yaml
-                  cache: true
 
             - name: Apply Patch
               shell: pwsh
-              run: lib/scripts/patch.ps1 android
+              run: lib/scripts/patch.ps1 android -HostedRunner
 
             - name: Configure Android signing
               if: ${{ github.event_name == 'workflow_dispatch' }}

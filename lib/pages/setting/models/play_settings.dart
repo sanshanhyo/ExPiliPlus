@@ -7,6 +7,8 @@ import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/models/common/super_chat_type.dart';
 import 'package:ex_piliplus/models/common/video/subtitle_pref_type.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
+import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:ex_piliplus/pages/setting/pages/play_speed_set.dart';
 import 'package:ex_piliplus/pages/setting/pages/fullscreen_sc.dart';
 import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
 import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
@@ -31,13 +33,20 @@ List<SettingsModel> playSettings(BuildContext context) {
   final l10n = context.l10n;
   return [
     NormalModel(
-      onTap: (context, setState) => Get.toNamed('/playSpeedSet'),
+      desktopId: 'playSpeedDefault',
+      onTap: (context, setState) => openNamedSettingsDetail<void>(
+        context,
+        route: '/playSpeedSet',
+        title: l10n.settingsPlaybackSpeed,
+        builder: (_) => const PlaySpeedPage(),
+      ),
       leading: const Icon(Icons.speed_outlined),
       title: l10n.settingsPlaybackSpeed,
       subtitle: l10n.settingsPlaybackSpeedDescription,
     ),
     if (Platform.isAndroid)
       NormalModel(
+        desktopId: 'tiltAngleThreshold',
         onTap: _showAngleDegreesDialog,
         leading: const Icon(MdiIcons.angleAcute),
         title: l10n.settingsTiltAngleThreshold,
@@ -107,6 +116,7 @@ List<SettingsModel> playSettings(BuildContext context) {
     ),
     if (PlatformUtils.isMobile)
       NormalModel(
+        desktopId: 'playerVolume',
         title: l10n.settingsPlayerVolume,
         leading: const Icon(Icons.volume_up),
         getSubtitle: () => l10n.settingsCurrentValue(
@@ -116,6 +126,7 @@ List<SettingsModel> playSettings(BuildContext context) {
       )
     else
       NormalModel(
+        desktopId: 'maxVolume',
         title: l10n.settingsMaximumVolume,
         leading: const Icon(Icons.volume_up),
         getSubtitle: () => l10n.settingsCurrentValue(
@@ -149,6 +160,7 @@ List<SettingsModel> playSettings(BuildContext context) {
       isFilter: false,
     ),
     NormalModel(
+      desktopId: 'automaticSubtitles',
       title: l10n.settingsAutomaticSubtitles,
       leading: const Icon(Icons.closed_caption_outlined),
       getSubtitle: () => l10n.settingsCurrentPreference(
@@ -168,6 +180,13 @@ List<SettingsModel> playSettings(BuildContext context) {
           } catch (_) {}
         },
       ),
+    if (PlatformUtils.isDesktop)
+      SwitchModel(
+        title: l10n.desktopSettingsDanmakuBar,
+        leading: const Icon(Icons.chat_bubble_outline_rounded),
+        setKey: SettingBoxKey.showDesktopDanmakuBar,
+        defaultVal: true,
+      ),
     SwitchModel(
       title: l10n.settingsKeyboardControls,
       leading: const Icon(Icons.keyboard_alt_outlined),
@@ -175,6 +194,7 @@ List<SettingsModel> playSettings(BuildContext context) {
       defaultVal: true,
     ),
     NormalModel(
+      desktopId: 'superChat',
       title: l10n.settingsSuperChatDisplay,
       leading: const Icon(Icons.live_tv),
       getSubtitle: () => l10n.settingsCurrentValue(
@@ -183,10 +203,22 @@ List<SettingsModel> playSettings(BuildContext context) {
       onTap: _showSuperChatDialog,
     ),
     NormalModel(
+      desktopId: 'fullScreenSuperChatSize',
       title: l10n.settingsFullscreenSuperChatSize,
       subtitle: l10n.settingsFullscreenSuperChatSizeDescription,
       leading: const Icon(Icons.open_in_full),
-      onTap: (_, _) => Get.to(const FullScreenSc()),
+      onTap: (context, _) {
+        final settings = DesktopSettingsNavigator.maybeOf(context);
+        if (settings == null) {
+          Get.to<void>(() => const FullScreenSc());
+        } else {
+          settings.push<void>(
+            l10n.settingsFullscreenSuperChatSize,
+            (_) => const FullScreenSc(),
+            hasOwnTitle: true,
+          );
+        }
+      },
     ),
     SwitchModel(
       title: l10n.settingsExpandPortraitVideo,
@@ -280,6 +312,7 @@ List<SettingsModel> playSettings(BuildContext context) {
       defaultVal: false,
     ),
     NormalModel(
+      desktopId: 'fullScreenMode',
       title: l10n.settingsDefaultFullscreenOrientation,
       leading: const Icon(Icons.open_with_outlined),
       getSubtitle: () => l10n.settingsCurrentFullscreenOrientation(
@@ -288,6 +321,7 @@ List<SettingsModel> playSettings(BuildContext context) {
       onTap: _showFullScreenModeDialog,
     ),
     NormalModel(
+      desktopId: 'btmProgressBehavior',
       title: l10n.settingsBottomProgressBar,
       leading: const Icon(Icons.border_bottom_outlined),
       getSubtitle: () => l10n.settingsCurrentBottomProgressBar(
@@ -320,6 +354,7 @@ List<SettingsModel> playSettings(BuildContext context) {
         },
       ),
     PopupModel(
+      desktopId: 'audioPlayMode',
       title: l10n.settingsPlaybackOrder,
       leading: const Icon(Icons.repeat),
       value: () => Pref.playRepeat,

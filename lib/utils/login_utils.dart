@@ -3,7 +3,7 @@ import 'dart:io' show Platform;
 
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/main.dart';
+import 'package:ex_piliplus/services/app_webview_environment.dart';
 import 'package:ex_piliplus/services/account_service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
@@ -13,7 +13,6 @@ import 'package:ex_piliplus/utils/request_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/main.dart' show webViewEnvironment;
 import 'package:collection/collection.dart';
 import 'package:crypto/crypto.dart' show Digest;
 import 'package:flutter_inappwebview/flutter_inappwebview.dart' as web;
@@ -25,7 +24,7 @@ abstract final class LoginUtils {
     if (Platform.isLinux) return null;
     final cookies = (account ?? Accounts.main).cookieJar.toList();
     final webManager = web.CookieManager.instance(
-      webViewEnvironment: webViewEnvironment,
+      webViewEnvironment: AppWebViewEnvironment.current,
     );
     return Future.wait(
       cookies.map(
@@ -90,7 +89,7 @@ abstract final class LoginUtils {
         LinuxCookieManager.deleteAllCookies()
       else
         web.CookieManager.instance(
-          webViewEnvironment: webViewEnvironment,
+          webViewEnvironment: AppWebViewEnvironment.current,
         ).deleteAllCookies(),
       GStorage.userInfo.delete('userInfoCache'),
     ]);

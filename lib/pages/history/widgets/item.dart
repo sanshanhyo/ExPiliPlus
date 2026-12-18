@@ -22,6 +22,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 class HistoryItem extends StatelessWidget {
   final HistoryItemModel item;
   final MultiSelectBase ctr;
+  final bool compact;
   final void Function(int kid, String business) onDelete;
 
   const HistoryItem({
@@ -29,12 +30,12 @@ class HistoryItem extends StatelessWidget {
     required this.item,
     required this.ctr,
     required this.onDelete,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final hasDuration = item.hasDuration;
     final business = item.history.business;
     final enableMultiSelect = ctr.enableMultiSelect.value;
 
@@ -52,133 +53,147 @@ class HistoryItem extends StatelessWidget {
             : () => HistoryItemNavigation.open(context, item),
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Style.safeSpace,
-                vertical: 5,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AspectRatio(
-                    aspectRatio: Style.aspectRatio,
-                    child: LayoutBuilder(
-                      builder: (context, boxConstraints) {
-                        double maxWidth = boxConstraints.maxWidth;
-                        double maxHeight = boxConstraints.maxHeight;
-                        return Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            NetworkImgLayer(
-                              src: item.cover?.isNotEmpty == true
-                                  ? item.cover
-                                  : item.covers?.firstOrNull ?? '',
-                              width: maxWidth,
-                              height: maxHeight,
-                            ),
-                            item.label,
-                            if (hasDuration)
-                              ...item.progressIndicator(theme.colorScheme),
-                            Positioned.fill(
-                              child: selectMask(
-                                theme.colorScheme,
-                                item.checked,
-                              ),
-                            ),
-                          ],
-                        );
-                      },
+        child: compact
+            ? Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 88,
+                      height: 49.5,
+                      child: _cover(theme),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  content(context, theme),
-                ],
-              ),
-            ),
-            Positioned(
-              right: 12,
-              bottom: 0,
-              width: 29,
-              height: 29,
-              child: PopupMenuButton(
-                padding: EdgeInsets.zero,
-                tooltip: context.l10n.commonActionsMenu,
-                icon: Icon(
-                  Icons.more_vert_outlined,
-                  color: theme.colorScheme.outline,
-                  size: 18,
+                    const SizedBox(width: 10),
+                    content(context, theme),
+                    SizedBox(
+                      width: 38,
+                      height: 38,
+                      child: _actions(context, theme, business),
+                    ),
+                  ],
                 ),
-                position: PopupMenuPosition.under,
-                itemBuilder: (_) => [
-                  if (item.authorMid != null &&
-                      item.authorName?.isNotEmpty == true)
-                    PopupMenuItem(
-                      onTap: () => Get.toNamed('/member?mid=${item.authorMid}'),
-                      height: 38,
-                      child: Row(
-                        children: [
-                          const Icon(
-                            MdiIcons.accountCircleOutline,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            context.l10n.videoVisitUploader(item.authorName!),
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        ],
-                      ),
+              )
+            : Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Style.safeSpace,
+                      vertical: 5,
                     ),
-                  if (business != 'pgc' &&
-                      item.badge != '番剧' &&
-                      item.tagName?.contains('动画') != true &&
-                      business != 'live' &&
-                      business?.contains('article') != true)
-                    PopupMenuItem(
-                      onTap: () =>
-                          UserHttp.toViewLater(bvid: item.history.bvid),
-                      height: 38,
-                      child: Row(
-                        children: [
-                          const Icon(Icons.watch_later_outlined, size: 16),
-                          const SizedBox(width: 6),
-                          Text(
-                            context.l10n.mineWatchLater,
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        ],
-                      ),
-                    ),
-                  PopupMenuItem(
-                    onTap: () => onDelete(item.kid!, business!),
-                    height: 38,
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.close_outlined, size: 16),
-                        const SizedBox(width: 6),
-                        Text(
-                          context.l10n.historyDeleteRecord,
-                          style: const TextStyle(fontSize: 13),
+                        AspectRatio(
+                          aspectRatio: Style.aspectRatio,
+                          child: _cover(theme),
                         ),
+                        const SizedBox(width: 10),
+                        content(context, theme),
                       ],
                     ),
                   ),
+                  Positioned(
+                    right: 12,
+                    bottom: 0,
+                    width: 29,
+                    height: 29,
+                    child: _actions(context, theme, business),
+                  ),
                 ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }
+
+  Widget _cover(ThemeData theme) => LayoutBuilder(
+    builder: (context, constraints) => Stack(
+      clipBehavior: Clip.none,
+      children: [
+        NetworkImgLayer(
+          src: item.cover?.isNotEmpty == true
+              ? item.cover
+              : item.covers?.firstOrNull ?? '',
+          width: constraints.maxWidth,
+          height: constraints.maxHeight,
+        ),
+        item.label,
+        if (item.hasDuration) ...item.progressIndicator(theme.colorScheme),
+        Positioned.fill(child: selectMask(theme.colorScheme, item.checked)),
+      ],
+    ),
+  );
+
+  Widget _actions(BuildContext context, ThemeData theme, String? business) =>
+      PopupMenuButton(
+        padding: EdgeInsets.zero,
+        tooltip: context.l10n.commonActionsMenu,
+        icon: Icon(
+          Icons.more_vert_outlined,
+          color: theme.colorScheme.outline,
+          size: 18,
+        ),
+        position: PopupMenuPosition.under,
+        itemBuilder: (_) => [
+          if (item.authorMid != null && item.authorName?.isNotEmpty == true)
+            PopupMenuItem(
+              onTap: () => Get.toNamed('/member?mid=${item.authorMid}'),
+              height: 38,
+              child: Row(
+                children: [
+                  const Icon(MdiIcons.accountCircleOutline, size: 16),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      context.l10n.videoVisitUploader(item.authorName!),
+                      style: const TextStyle(fontSize: 13),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (business != 'pgc' &&
+              item.badge != '番剧' &&
+              item.tagName?.contains('动画') != true &&
+              business != 'live' &&
+              business?.contains('article') != true)
+            PopupMenuItem(
+              onTap: () => UserHttp.toViewLater(bvid: item.history.bvid),
+              height: 38,
+              child: Row(
+                children: [
+                  const Icon(Icons.watch_later_outlined, size: 16),
+                  const SizedBox(width: 6),
+                  Text(
+                    context.l10n.mineWatchLater,
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+          PopupMenuItem(
+            onTap: () => onDelete(item.kid!, business!),
+            height: 38,
+            child: Row(
+              children: [
+                const Icon(Icons.close_outlined, size: 16),
+                const SizedBox(width: 6),
+                Text(
+                  context.l10n.historyDeleteRecord,
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
 
   Widget content(BuildContext context, ThemeData theme) {
     return Expanded(
       child: Column(
         spacing: 2,
+        mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
@@ -202,7 +217,7 @@ class HistoryItem extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-          const Spacer(),
+          if (!compact) const Spacer(),
           if (item.authorName?.isNotEmpty == true)
             Text(
               item.authorName!,

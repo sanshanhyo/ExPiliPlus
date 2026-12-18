@@ -13,6 +13,7 @@ class SegmentItemModel {
   int? votes;
   bool autoEligible;
   String? source;
+  String? server;
   int? detectorVersion;
 
   bool get isLocal => source == 'biliSmartSkip';
@@ -30,6 +31,7 @@ class SegmentItemModel {
     this.votes,
     this.autoEligible = true,
     this.source,
+    this.server,
     this.detectorVersion,
   });
 
@@ -93,6 +95,7 @@ class SegmentItemModel {
     'votes': ?votes,
     'autoEligible': autoEligible,
     'source': ?source,
+    'server': ?server,
     'detectorVersion': ?detectorVersion,
   };
 
@@ -111,6 +114,7 @@ class SegmentItemModel {
             ? false
             : json['autoEligible'] as bool? ?? true,
         source: json['source'] as String?,
+        server: json['server'] as String?,
         detectorVersion: json['detectorVersion'] as int?,
       );
 

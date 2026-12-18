@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/main.dart';
+import 'package:ex_piliplus/services/app_theme.dart';
 import 'package:get/get.dart';
 
 extension GetExt on GetInterface {
@@ -6,7 +6,7 @@ extension GetExt on GetInterface {
       GetInstance().putOrFind(dep, tag: tag);
 
   void updateMyAppTheme() {
-    final (light, dark) = MyApp.getAllTheme();
+    final (light, dark) = AppTheme.resolve();
     rootController
       ..theme = light
       ..darkTheme = dark

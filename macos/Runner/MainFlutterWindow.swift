@@ -2,6 +2,18 @@ import Cocoa
 import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
+  private var desktopPictureInPicture: DesktopPictureInPicture?
+
+  override func performKeyEquivalent(with event: NSEvent) -> Bool {
+    // A native text responder can consume the configured search chord before
+    // Flutter dispatches it. Give the shared application action first refusal.
+    if let delegate = NSApp.delegate as? AppDelegate,
+       delegate.handleDesktopSearchShortcut(event) {
+      return true
+    }
+    return super.performKeyEquivalent(with: event)
+  }
+
   private func applyOpaqueWindowAppearance() {
     // 恢复系统默认的不透明窗口背景
     self.isOpaque = true
@@ -23,8 +35,15 @@ class MainFlutterWindow: NSWindow {
 
     applyOpaqueWindowAppearance()
 
-    RegisterGeneratedPlugins(registry: flutterViewController)
-    (NSApp.delegate as? AppDelegate)?.registerGifExport(with: flutterViewController)
+    let pictureInPicture = DesktopPictureInPicture(
+      window: self, messenger: flutterViewController.engine.binaryMessenger
+    )
+    desktopPictureInPicture = pictureInPicture
+    RegisterGeneratedPlugins(registry: pictureInPicture.pluginRegistry(wrapping: flutterViewController))
+    if let delegate = NSApp.delegate as? AppDelegate {
+      delegate.registerGifExport(with: flutterViewController)
+      delegate.registerDesktopShortcuts(with: flutterViewController)
+    }
 
     // 监听首帧渲染完成再显示窗口
     NotificationCenter.default.addObserver(

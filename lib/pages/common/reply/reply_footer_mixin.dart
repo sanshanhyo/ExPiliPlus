@@ -3,6 +3,8 @@ import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show FoldCard;
 import 'package:ex_piliplus/pages/common/reply/fold/reply_fold_mixin.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 mixin ReplyFooterMixin<T extends StatefulWidget, R> on State<T> {
@@ -14,6 +16,27 @@ mixin ReplyFooterMixin<T extends StatefulWidget, R> on State<T> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     padding = MediaQuery.viewPaddingOf(context);
+    controller.followedUploaderDebug.attach(_showFollowedUploaderDebug);
+  }
+
+  void _showFollowedUploaderDebug(int count) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !Pref.replyFollowedUploaderDebug ||
+          !TickerMode.valuesOf(context).enabled ||
+          ModalRoute.of(context)?.isCurrent == false) {
+        return;
+      }
+      SmartDialog.showToast(
+        context.l10n.replyFollowedUploaderDebugSummary(count),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    controller.followedUploaderDebug.detach(_showFollowedUploaderDebug);
+    super.dispose();
   }
 
   Widget buildFooter() {

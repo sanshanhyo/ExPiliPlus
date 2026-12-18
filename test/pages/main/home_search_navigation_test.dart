@@ -14,6 +14,8 @@ import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _RecordingMainController extends MainController {
+  _RecordingMainController() : super(useDesktopNavigation: false);
+
   final selectedPages = <int>[];
 
   @override
@@ -100,7 +102,8 @@ void main() {
               mainTabBarView,
             ),
           );
-          final controller = MainController()..onInit();
+          final controller = MainController(useDesktopNavigation: false)
+            ..onInit();
           addTearDown(controller.onClose);
           final pages = List.generate(3, (index) => Text('Page $index'));
           await tester.pumpWidget(

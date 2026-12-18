@@ -30,6 +30,23 @@ abstract class CommonSearchPanelState<
   SearchPanelController<R, T> get controller;
 
   late ColorScheme colorScheme;
+  bool _desktop = false;
+
+  C registerController<C extends SearchPanelController<R, T>>(
+    C Function() create,
+  ) {
+    final tag = widget.searchType.name + widget.tag;
+    final registered = Get.isRegistered<C>(tag: tag)
+        ? Get.find<C>(tag: tag)
+        : Get.put<C>(create(), tag: tag);
+    if (registered.searchResultController?.desktop == true) {
+      _desktop = true;
+      registered.searchResultController!.retainPanel(widget.searchType, () {
+        if (Get.isRegistered<C>(tag: tag)) Get.delete<C>(tag: tag);
+      });
+    }
+    return registered;
+  }
 
   @override
   void didChangeDependencies() {
@@ -42,16 +59,22 @@ abstract class CommonSearchPanelState<
 
   @override
   void dispose() {
-    controller.cancelListener();
+    if (!_desktop) controller.cancelListener();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    // Inactive queries keep only their lightweight shell, never layout
+    // a hidden grid or start pages when the window is resized.
+    if (_desktop && !TickerMode.valuesOf(context).enabled) {
+      return const SizedBox.shrink();
+    }
     return refreshIndicator(
       onRefresh: controller.onRefresh,
       child: CustomScrollView(
+        key: _desktop ? PageStorageKey(widget.searchType) : null,
         controller: controller.scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
@@ -68,13 +91,14 @@ abstract class CommonSearchPanelState<
   }
 
   Widget get buildLoading;
+  bool get showEmptyList => false;
 
   Widget _buildBody(LoadingState<List<T>?> loadingState) {
     return switch (loadingState) {
       Loading() => buildLoading,
       Success(:final response) =>
-        response != null && response.isNotEmpty
-            ? buildList(response)
+        response?.isNotEmpty == true || showEmptyList
+            ? buildList(response ?? const [])
             : HttpError(onReload: controller.onReload),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,

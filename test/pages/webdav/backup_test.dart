@@ -106,6 +106,18 @@ void main() {
         expect(jsonDecode(files[backupPath]!)['setting'], isA<Map>());
       }
       expect(files.keys.any((name) => name.endsWith('.tmp')), isFalse);
+      if (failure == 'none') {
+        final count = requests.length;
+        await tester.runAsync(() async {
+          // A restored snapshot can change the target without calling init().
+          await GStorage.importAllJsonSettings({
+            'setting': {SettingBoxKey.webdavUri: ''},
+          });
+          await WebDav().backup();
+          await expectLater(WebDav().readSettingsBackup(), throwsA(anything));
+        });
+        expect(requests, hasLength(count));
+      }
       await tester.runAsync(() async {
         await server.close(force: true);
       });

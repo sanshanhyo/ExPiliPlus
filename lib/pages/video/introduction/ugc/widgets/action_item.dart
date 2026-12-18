@@ -14,6 +14,7 @@ class ActionItem extends StatelessWidget {
     this.selectStatus = false,
     required this.semanticsLabel,
     this.expand = true,
+    this.horizontal = false,
     this.animation,
     this.onStartTriple,
     this.onCancelTriple,
@@ -28,6 +29,7 @@ class ActionItem extends StatelessWidget {
   final bool selectStatus;
   final String semanticsLabel;
   final bool expand;
+  final bool horizontal;
   final Animation<double>? animation;
   final VoidCallback? onStartTriple;
   final void Function([bool])? onCancelTriple;
@@ -37,7 +39,7 @@ class ActionItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    late final primary = !expand && colorScheme.isLight
+    late final primary = !expand && !horizontal && colorScheme.isLight
         ? colorScheme.inversePrimary
         : colorScheme.primary;
     Widget child = Icon(
@@ -76,7 +78,16 @@ class ActionItem extends StatelessWidget {
         onTapDown: _isThumbsUp ? (_) => onStartTriple!() : null,
         onTapUp: _isThumbsUp ? (_) => onCancelTriple!(true) : null,
         onTapCancel: _isThumbsUp ? onCancelTriple : null,
-        child: expand
+        child: horizontal
+            ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 2,
+                  children: [child, if (text != null) _buildText(theme)],
+                ),
+              )
+            : expand
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [child, _buildText(theme)],
@@ -84,7 +95,11 @@ class ActionItem extends StatelessWidget {
             : child,
       ),
     );
-    return expand ? Expanded(child: child) : child;
+    return horizontal
+        ? Tooltip(message: semanticsLabel, child: child)
+        : expand
+        ? Expanded(child: child)
+        : child;
   }
 
   Widget _buildText(ThemeData theme) {

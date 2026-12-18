@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/http/fav.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -18,11 +20,13 @@ import 'package:ex_piliplus/models_new/later/list.dart';
 import 'package:ex_piliplus/models_new/sub/sub/data.dart';
 import 'package:ex_piliplus/models_new/sub/sub/list.dart';
 import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:ex_piliplus/pages/mine/widgets/desktop_incognito_notice.dart';
 import 'package:ex_piliplus/services/account_service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -48,6 +52,7 @@ class MineController extends GetxController with AccountMixin {
 
   static RxBool anonymity =
       (Accounts.account.isNotEmpty && !Accounts.heartbeat.isLogin).obs;
+  static final _desktopIncognitoNotice = DesktopIncognitoNotice();
 
   List<({IconData icon, String title, VoidCallback onTap})> actions(
     AppLocalizations l10n,
@@ -165,13 +170,18 @@ class MineController extends GetxController with AccountMixin {
   }
 
   static void onChangeAnonymity([BuildContext? sourceContext]) {
-    final l10n = (sourceContext ?? Get.context!).l10n;
+    final context = sourceContext ?? Get.context!;
+    final l10n = context.l10n;
     if (Accounts.account.isEmpty) {
       SmartDialog.showToast(l10n.accountPleaseSignIn);
       return;
     }
     final newVal = !anonymity.value;
     anonymity.value = newVal;
+    if (PlatformUtils.isDesktop) {
+      _changeDesktopAnonymity(context, newVal);
+      return;
+    }
     if (newVal) {
       SmartDialog.dismiss();
       SmartDialog.show<bool>(
@@ -254,11 +264,10 @@ class MineController extends GetxController with AccountMixin {
         }
         res == true
             ? Accounts.set(AccountType.heartbeat, AnonymousAccount())
-            : Accounts.accountMode[AccountType.heartbeat.index] =
-                  AnonymousAccount();
+            : Accounts.useAnonymousHeartbeatForSession();
       });
     } else {
-      Accounts.set(AccountType.heartbeat, Accounts.main);
+      unawaited(Accounts.leaveAnonymousHeartbeat());
       SmartDialog.dismiss(result: false);
       SmartDialog.show(
         clickMaskDismiss: false,
@@ -291,6 +300,28 @@ class MineController extends GetxController with AccountMixin {
         },
       );
     }
+  }
+
+  static void _changeDesktopAnonymity(BuildContext context, bool enabled) {
+    if (enabled) {
+      final mainAccount = Accounts.main;
+      Accounts.useAnonymousHeartbeatForSession();
+      _desktopIncognitoNotice.showEntered(
+        context,
+        onSavePermanent: () {
+          if (!anonymity.value ||
+              !identical(Accounts.main, mainAccount) ||
+              Accounts.heartbeat.isLogin) {
+            return false;
+          }
+          unawaited(Accounts.set(AccountType.heartbeat, AnonymousAccount()));
+          return true;
+        },
+      );
+      return;
+    }
+    unawaited(Accounts.leaveAnonymousHeartbeat());
+    _desktopIncognitoNotice.showExited(context);
   }
 
   void onChangeTheme() {

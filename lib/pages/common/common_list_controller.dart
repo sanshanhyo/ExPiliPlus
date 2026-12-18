@@ -20,56 +20,49 @@ abstract class CommonListController<R, T> extends CommonController<R, T> {
 
   void checkIsEnd(int length) {}
 
-  int _requestGeneration = 0;
-  int get requestGeneration => _requestGeneration;
-
   @override
-  Future<void> queryData([bool isRefresh = true]) async {
-    if (!isRefresh && (isLoading || isEnd)) return;
-    final generation = ++_requestGeneration;
-    isLoading = true;
-    try {
-      final LoadingState<R> res = await customGetData();
-      if (isClosed || generation != _requestGeneration) return;
-      if (res case Success(:final response)) {
-        if (!customHandleResponse(isRefresh, res)) {
-          final dataList = getDataList(response);
-          if (dataList == null || dataList.isEmpty) {
-            if (endIfNullOrEmpty) isEnd = true;
+  Future<void> queryData([bool isRefresh = true]) {
+    if (!isRefresh && isEnd) return Future.value();
+    return runPageRequest(
+      isRefresh: isRefresh,
+      publish: (res) {
+        if (res case Success(:final response)) {
+          if (!customHandleResponse(isRefresh, res)) {
+            final dataList = getDataList(response);
+            if (dataList == null || dataList.isEmpty) {
+              if (endIfNullOrEmpty) isEnd = true;
+              if (isRefresh) {
+                loadingState.value = Success(dataList);
+              } else if (hasFooter) {
+                loadingState.refresh();
+              }
+              return;
+            }
+            handleListResponse(dataList);
             if (isRefresh) {
+              checkIsEnd(dataList.length);
               loadingState.value = Success(dataList);
-            } else if (hasFooter) {
+            } else if (loadingState.value case Success(:final response)) {
+              response!.addAll(dataList);
+              checkIsEnd(response.length);
               loadingState.refresh();
             }
-            return;
           }
-          handleListResponse(dataList);
-          if (isRefresh) {
-            checkIsEnd(dataList.length);
-            loadingState.value = Success(dataList);
-          } else if (loadingState.value case Success(:final response)) {
-            response!.addAll(dataList);
-            checkIsEnd(response.length);
-            loadingState.refresh();
+          page++;
+        } else {
+          if (isRefresh && !handleError(res is Error ? res.errMsg : null)) {
+            loadingState.value = res as Error;
           }
         }
-        page++;
-      } else {
-        if (isRefresh && !handleError(res is Error ? res.errMsg : null)) {
-          loadingState.value = res as Error;
-        }
-      }
-    } catch (error) {
-      if (!isClosed && generation == _requestGeneration) {
+      },
+      onError: (error) {
         if (isRefresh || loadingState.value is! Success) {
           loadingState.value = Error(error.toString());
         } else {
           handleError(error.toString());
         }
-      }
-    } finally {
-      if (generation == _requestGeneration) isLoading = false;
-    }
+      },
+    );
   }
 
   @override

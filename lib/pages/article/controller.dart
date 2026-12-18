@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/http/dynamics.dart';
 import 'package:ex_piliplus/http/fav.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -28,6 +29,9 @@ class ArticleController extends CommonDynController
         ReplyLocateMixin,
         MainReplyLocateMixin,
         DynReplyLocateMixin {
+  @override
+  bool get desktopReplies => PlatformUtils.isDesktop;
+
   late String id;
   late ArticleType type;
 
@@ -182,6 +186,7 @@ class ArticleController extends CommonDynController
       isLoaded.value = await queryRead(commentId);
     }
     if (isLoaded.value) {
+      markReplySubjectReady();
       queryData();
       if (Accounts.heartbeat.isLogin && !Pref.historyPause) {
         VideoHttp.historyReport(aid: commentId, type: 5);

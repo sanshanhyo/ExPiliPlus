@@ -4,6 +4,8 @@ import 'package:ex_piliplus/models/common/search/video_search_type.dart';
 import 'package:ex_piliplus/models/search/result.dart';
 import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
 import 'package:ex_piliplus/pages/search_panel/video/controller.dart';
+import 'package:ex_piliplus/pages/search_panel/video/desktop_results.dart';
+import 'package:ex_piliplus/pages/search_panel/video/desktop_toolbar.dart';
 import 'package:ex_piliplus/pages/search_panel/view.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/grid.dart';
@@ -16,7 +18,10 @@ class SearchVideoPanel extends CommonSearchPanel {
     required super.keyword,
     required super.tag,
     required super.searchType,
+    this.desktop = false,
   });
+
+  final bool desktop;
 
   @override
   State<SearchVideoPanel> createState() => _SearchVideoPanelState();
@@ -36,13 +41,13 @@ class _SearchVideoPanelState
   @override
   void initState() {
     super.initState();
-    controller = Get.put(
-      SearchVideoController(
+    controller = registerController(
+      () => SearchVideoController(
         keyword: widget.keyword,
         searchType: widget.searchType,
         tag: widget.tag,
+        desktop: widget.desktop,
       ),
-      tag: widget.searchType.name + widget.tag,
     );
   }
 }
@@ -56,6 +61,11 @@ mixin SearchVideoPanelMixin<S extends SearchVideoPanel>
 
   @override
   Widget buildHeader() {
+    if (widget.desktop) {
+      return PinnedHeaderSliver(
+        child: DesktopSearchToolbar(controller: controller),
+      );
+    }
     return SliverFloatingHeaderWidget(
       backgroundColor: colorScheme.surface,
       child: Padding(
@@ -112,6 +122,15 @@ mixin SearchVideoPanelMixin<S extends SearchVideoPanel>
 
   @override
   Widget buildList(List<SearchVideoItemModel> list) {
+    if (widget.desktop) {
+      return DesktopSearchVideoResults(
+        items: list,
+        onLoadMore: controller.onLoadMore,
+        onRemove: (video) => controller.loadingState
+          ..value.dataOrNull?.remove(video)
+          ..refresh(),
+      );
+    }
     return SliverGrid.builder(
       gridDelegate: gridDelegate,
       itemBuilder: (context, index) {
@@ -130,5 +149,6 @@ mixin SearchVideoPanelMixin<S extends SearchVideoPanel>
   }
 
   @override
-  Widget get buildLoading => gridSkeleton;
+  Widget get buildLoading =>
+      widget.desktop ? const DesktopSearchVideoResults() : gridSkeleton;
 }

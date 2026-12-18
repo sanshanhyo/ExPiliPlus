@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:ex_piliplus/common/skeleton/msg_feed_top.dart';
 import 'package:ex_piliplus/common/widgets/button/more_btn.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -26,6 +27,7 @@ class FollowChildPage extends StatefulWidget {
     required this.mid,
     this.tagid,
     this.onSelect,
+    this.useParentSort = false,
   });
 
   final String? tag;
@@ -33,6 +35,7 @@ class FollowChildPage extends StatefulWidget {
   final int mid;
   final int? tagid;
   final ValueChanged<UserModel>? onSelect;
+  final bool useParentSort;
 
   @override
   State<FollowChildPage> createState() => _FollowChildPageState();
@@ -59,7 +62,12 @@ class _FollowChildPageState extends State<FollowChildPage>
   void _initController() {
     _tag = _newTag;
     _followController = Get.put(
-      FollowChildController(widget.controller, widget.mid, widget.tagid),
+      FollowChildController(
+        widget.controller,
+        widget.mid,
+        widget.tagid,
+        useParentSort: widget.useParentSort,
+      ),
       tag: _tag,
     );
   }
@@ -81,6 +89,7 @@ class _FollowChildPageState extends State<FollowChildPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final inPanel = DesktopSidePanelScope.maybeOf(context) != null;
     final colorScheme = ColorScheme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
     Widget child = Padding(
@@ -99,7 +108,9 @@ class _FollowChildPageState extends State<FollowChildPage>
                 ),
               ),
             SliverPadding(
-              padding: EdgeInsets.only(bottom: padding.bottom + 100),
+              padding: EdgeInsets.only(
+                bottom: padding.bottom + (inPanel ? 12 : 100),
+              ),
               sliver: Obx(
                 () => _buildBody(_followController.loadingState.value),
               ),
@@ -108,6 +119,7 @@ class _FollowChildPageState extends State<FollowChildPage>
         ),
       ),
     );
+    if (inPanel) return child;
     if (widget.onSelect != null ||
         (widget.controller?.isOwner == true && widget.tagid == null)) {
       return Stack(

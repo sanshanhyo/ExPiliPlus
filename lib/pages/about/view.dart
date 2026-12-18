@@ -32,9 +32,14 @@ import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
 class AboutPage extends StatefulWidget {
-  const AboutPage({super.key, this.showAppBar = true});
+  const AboutPage({
+    super.key,
+    this.showAppBar = true,
+    this.showDesktopSettingsData = true,
+  });
 
   final bool showAppBar;
+  final bool showDesktopSettingsData;
 
   @override
   State<AboutPage> createState() => _AboutPageState();
@@ -49,7 +54,7 @@ class _AboutPageState extends State<AboutPage> {
   @override
   void initState() {
     super.initState();
-    getCacheSize();
+    if (widget.showDesktopSettingsData) getCacheSize();
   }
 
   @override
@@ -224,70 +229,72 @@ Commit Hash: ${BuildConfig.commitHash}''',
             subtitle: Text(l10n.aboutClearLogsHint, style: subTitleStyle),
             trailing: Icon(Icons.arrow_forward, size: 16, color: outline),
           ),
-          ListTile(
-            onTap: () {
-              if (cacheSize.value.isNotEmpty) {
-                showConfirmDialog(
-                  context: context,
-                  title: Text(l10n.commonNotice),
-                  content: Text(l10n.aboutClearCacheConfirm),
-                  onConfirm: () async {
-                    SmartDialog.showLoading(msg: l10n.aboutClearing);
-                    try {
-                      await CacheManager.clearLibraryCache();
-                      SmartDialog.showToast(l10n.aboutClearSucceeded);
-                    } catch (err) {
-                      SmartDialog.showToast(err.toString());
-                    } finally {
-                      SmartDialog.dismiss();
-                    }
-                    getCacheSize();
-                  },
-                );
-              }
-            },
-            leading: const Icon(Icons.delete_outline),
-            title: Text(l10n.aboutClearCache),
-            subtitle: Obx(
-              () => Text(
-                l10n.aboutImageNetworkCache(cacheSize.value),
-                style: subTitleStyle,
+          if (widget.showDesktopSettingsData) ...[
+            ListTile(
+              onTap: () {
+                if (cacheSize.value.isNotEmpty) {
+                  showConfirmDialog(
+                    context: context,
+                    title: Text(l10n.commonNotice),
+                    content: Text(l10n.aboutClearCacheConfirm),
+                    onConfirm: () async {
+                      SmartDialog.showLoading(msg: l10n.aboutClearing);
+                      try {
+                        await CacheManager.clearLibraryCache();
+                        SmartDialog.showToast(l10n.aboutClearSucceeded);
+                      } catch (err) {
+                        SmartDialog.showToast(err.toString());
+                      } finally {
+                        SmartDialog.dismiss();
+                      }
+                      getCacheSize();
+                    },
+                  );
+                }
+              },
+              leading: const Icon(Icons.delete_outline),
+              title: Text(l10n.aboutClearCache),
+              subtitle: Obx(
+                () => Text(
+                  l10n.aboutImageNetworkCache(cacheSize.value),
+                  style: subTitleStyle,
+                ),
               ),
             ),
-          ),
-          ListTile(
-            title: Text(l10n.aboutImportExportLogin),
-            leading: const Icon(Icons.import_export_outlined),
-            onTap: () => showImportExportDialog<Map<String, dynamic>>(
-              context,
-              title: l10n.aboutLoginData,
-              localFileName: () => 'account',
-              onExport: () =>
-                  Utils.jsonEncoder.convert(Accounts.account.toMap()),
-              onImport: Accounts.importJsonAccount,
+            ListTile(
+              title: Text(l10n.aboutImportExportLogin),
+              leading: const Icon(Icons.import_export_outlined),
+              onTap: () => showImportExportDialog<Map<String, dynamic>>(
+                context,
+                title: l10n.aboutLoginData,
+                localFileName: () => 'account',
+                onExport: () =>
+                    Utils.jsonEncoder.convert(Accounts.account.toMap()),
+                onImport: Accounts.importJsonAccount,
+              ),
             ),
-          ),
-          ListTile(
-            title: Text(l10n.aboutImportExportSettings),
-            dense: false,
-            leading: const Icon(Icons.import_export_outlined),
-            onTap: () => showImportExportDialog<Map<String, dynamic>>(
-              context,
-              title: l10n.aboutSettingsData,
-              localFileName: () => 'setting_${DeviceUtils.platformName}',
-              onExport: GStorage.exportAllSettings,
-              onImport: (json) async {
-                await GStorage.importAllJsonSettings(json);
-                AppLocaleController.syncFromStorage();
-              },
+            ListTile(
+              title: Text(l10n.aboutImportExportSettings),
+              dense: false,
+              leading: const Icon(Icons.import_export_outlined),
+              onTap: () => showImportExportDialog<Map<String, dynamic>>(
+                context,
+                title: l10n.aboutSettingsData,
+                localFileName: () => 'setting_${DeviceUtils.platformName}',
+                onExport: GStorage.exportAllSettings,
+                onImport: (json) async {
+                  await GStorage.importAllJsonSettings(json);
+                  AppLocaleController.syncFromStorage();
+                },
+              ),
             ),
-          ),
-          ListTile(
-            title: Text(context.l10n.importExportAllData),
-            dense: false,
-            leading: const Icon(Icons.archive_outlined),
-            onTap: () => showDataImportExportDialog(context),
-          ),
+            ListTile(
+              title: Text(context.l10n.importExportAllData),
+              dense: false,
+              leading: const Icon(Icons.archive_outlined),
+              onTap: () => showDataImportExportDialog(context),
+            ),
+          ],
           ListTile(
             title: Text(l10n.aboutResetAllSettings),
             leading: const Icon(Icons.settings_backup_restore_outlined),

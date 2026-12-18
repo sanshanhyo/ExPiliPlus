@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
 import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -7,10 +8,11 @@ import 'package:ex_piliplus/pages/fav/cheese/controller.dart';
 import 'package:ex_piliplus/pages/fav/topic/controller.dart';
 import 'package:ex_piliplus/pages/fav/video/controller.dart';
 import 'package:ex_piliplus/pages/fav_folder_sort/view.dart';
+import 'package:ex_piliplus/pages/fav_create/view.dart';
+import 'package:ex_piliplus/pages/fav_search/view.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -55,17 +57,19 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
         title: Text(l10n.favoriteTitle),
+        automaticallyImplyLeading: panel == null,
         actions: [
           Obx(
             () => _showVideoFavMenu.value
                 ? IconButton(
-                    onPressed: () => Get.toNamed('/createFav')?.then(
+                    onPressed: () => CreateFavPage.open(context)?.then(
                       (data) {
-                        if (data != null) {
+                        if (mounted && data != null) {
                           final list =
                               _favController.loadingState.value.dataOrNull;
                           if (list != null && list.isNotEmpty) {
@@ -93,9 +97,14 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
                           );
                           return;
                         }
-                        Get.to(
-                          FavFolderSortPage(favController: _favController),
+                        final page = FavFolderSortPage(
+                          favController: _favController,
                         );
+                        if (panel == null) {
+                          Get.to(page);
+                        } else {
+                          panel.push<void>((_) => page);
+                        }
                       }
                     },
                     icon: const Icon(Icons.sort),
@@ -110,19 +119,18 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
                       if (_favController.loadingState.value case Success(
                         :final response,
                       )) {
-                        try {
-                          final item = response!.first;
-                          Get.toNamed(
-                            '/favSearch',
-                            arguments: {
-                              'type': 1,
-                              'mediaId': item.id,
-                              'title': item.title,
-                              'count': item.mediaCount,
-                              'isOwner': true,
-                            },
+                        if (response?.firstOrNull case final item?) {
+                          FavSearchPage.open(
+                            context,
+                            (
+                              type: 1,
+                              mediaId: item.id,
+                              title: item.title,
+                              count: item.mediaCount,
+                              isOwner: true,
+                            ),
                           );
-                        } catch (_) {}
+                        }
                       }
                     },
                     icon: const Icon(Icons.search_outlined),
@@ -130,7 +138,10 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
                   )
                 : const SizedBox.shrink(),
           ),
-          const SizedBox(width: 6),
+          if (panel == null)
+            const SizedBox(width: 6)
+          else
+            panel.leading(context),
         ],
         bottom: TabBar(
           controller: _tabController,

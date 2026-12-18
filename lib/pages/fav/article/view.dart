@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -29,6 +30,7 @@ class _FavArticlePageState extends State<FavArticlePage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return refreshIndicator(
       onRefresh: _favArticleController.onRefresh,
       child: CustomScrollView(
@@ -38,10 +40,12 @@ class _FavArticlePageState extends State<FavArticlePage>
           SliverPadding(
             padding: EdgeInsets.only(
               top: 7,
-              bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+              bottom:
+                  MediaQuery.viewPaddingOf(context).bottom +
+                  (panel == null ? 100 : 12),
             ),
             sliver: Obx(
-              () => _buildBody(_favArticleController.loadingState.value),
+              () => _buildBody(_favArticleController.loadingState.value, panel),
             ),
           ),
         ],
@@ -49,13 +53,21 @@ class _FavArticlePageState extends State<FavArticlePage>
     );
   }
 
-  Widget _buildBody(LoadingState<List<FavArticleItemModel>?> loadingState) {
+  Widget _buildBody(
+    LoadingState<List<FavArticleItemModel>?> loadingState,
+    DesktopSidePanelScope? panel,
+  ) {
     return switch (loadingState) {
-      Loading() => gridSkeleton,
+      Loading() =>
+        panel == null
+            ? gridSkeleton
+            : gridSkeletonWith(DesktopSidePanelScope.listGridDelegate),
       Success(:final response) =>
         response != null && response.isNotEmpty
             ? SliverGrid.builder(
-                gridDelegate: gridDelegate,
+                gridDelegate: panel == null
+                    ? gridDelegate
+                    : DesktopSidePanelScope.listGridDelegate,
                 itemBuilder: (context, index) {
                   if (index == response.length - 1) {
                     _favArticleController.onLoadMore();

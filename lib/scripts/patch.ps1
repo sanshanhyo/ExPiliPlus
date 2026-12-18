@@ -1,15 +1,17 @@
+# Local shells keep the private SDK and Pub cache in this PowerShell process.
+# Run from the repository root: & ./lib/scripts/patch.ps1 macOS
+# Then use flutter test --no-pub or flutter build in the same shell.
 param(
-    [string]$platform = ""
+    [Parameter(Mandatory)]
+    [ValidateSet('android', 'ios', 'linux', 'macos', 'windows')]
+    [string]$platform,
+    [switch]$HostedRunner
 )
 
-$env:GIT_AUTHOR_NAME = "ci"
-$env:GIT_AUTHOR_EMAIL = "example@example.com"
-$env:GIT_COMMITTER_NAME = "ci"
-$env:GIT_COMMITTER_EMAIL = "example@example.com"
-
-# TODO: remove
-# https://github.com/flutter/flutter/issues/182281
-$NewOverScrollIndicator = "362b1de29974ffc1ed6faa826e1df870d7bec75f";
+$ErrorActionPreference = 'Stop'
+$repository = (Resolve-Path "$PSScriptRoot/../..").Path
+$platform = $platform.ToLowerInvariant()
+. "$PSScriptRoot/patch_helpers.ps1"
 
 # set `gestureSettings`
 $BottomSheetAndroidPatch = "lib/scripts/bottom_sheet_android.patch"
@@ -104,14 +106,6 @@ $MouseCursorPatch = "lib/scripts/mouse_cursor.patch"
 
 $DoubleTapGesturePatch = "lib/scripts/double_tap_gesture.patch"
 
-if ($platform.ToLower() -eq "ios") {
-    & "$PSScriptRoot/apply_ios_patches.ps1"
-}
-
-Set-Location $env:FLUTTER_ROOT
-
-$picks   = @()
-$reverts = @()
 $patches = @($ModalBarrierPatch, $TextSelectionPatch, $MouseCursorPatch,
             $ImageAnimPatch, $LayoutBuilderPatch, $NavigationDrawerPatch,
             $PopupMenuPatch, $FABPatch, $NullSafetySelectableRegionPatch,
@@ -121,63 +115,18 @@ $patches = @($ModalBarrierPatch, $TextSelectionPatch, $MouseCursorPatch,
             $TextPainterPatch, $SliverPatch, $RefreshIndicatorPatch,
             $DoubleTapGesturePatch, $MediaQueryPatch)
 
-switch ($platform.ToLower()) {
+switch ($platform) {
     "android" {
         $patches += $BottomSheetAndroidPatch
         $patches += $ScrollViewPatch
         $patches += $NavigatorPatch
-
-        git reset --hard HEAD
     }
     "ios" {
         $patches += $ScrollViewPatch
         $patches += $BottomSheetIOSFlutterPatch
         $patches += $NavigatorPatch
     }
-    "linux" {
-        git reset --hard HEAD
-    }
-    "macos" {
-    }
-    "windows" {
-    }
-    default {}
 }
-
-foreach ($pick in $picks) {
-    git stash
-    git cherry-pick $pick --no-edit
-    if ($LASTEXITCODE -eq 0) {
-        git reset --soft HEAD~1
-        Write-Host "$pick picked"
-    } else {
-        throw "$LASTEXITCODE"
-    }
-    git stash pop
-}
-
-foreach ($revert in $reverts) {
-    git stash
-    git revert $revert --no-edit
-    if ($LASTEXITCODE -eq 0) {
-        git reset --soft HEAD~1
-        Write-Host "$revert reverted"
-    } else {
-        throw "$LASTEXITCODE"
-    }
-    git stash pop
-}
-
-foreach ($patch in $patches) {
-    git apply "$env:GITHUB_WORKSPACE/$patch"
-    if ($LASTEXITCODE -eq 0) {
-        Write-Host "$patch applied"
-    } else {
-        throw "$LASTEXITCODE"
-    }
-}
-
-Set-Location $env:GITHUB_WORKSPACE
 
 $BottomSheetAndroidPatchMaterial = "lib/scripts/material/bottom_sheet_android.patch"
 
@@ -203,105 +152,65 @@ $patches_material = @($ModalBarrierPatchMaterial, $NavigationDrawerPatchMaterial
                     $FABPatchMaterial, $TextFieldPatchMaterial, $ScaffoldPatchMaterial, $RefreshIndicatorPatchMaterial,
                     $TabsPatchMaterial)
 
-$PubCacheDir = "~/.pub-cache"
-
-switch ($platform.ToLower()) {
-    "android" {
-        $patches_material += $BottomSheetAndroidPatchMaterial
-    }
-    "ios" {
-        $patches_material += $BottomSheetIOSFlutterMaterialPatchMaterial
-    }
-    "linux" {
-    }
-    "macos" {
-    }
-    "windows" {
-        $PubCacheDir = "$env:LOCALAPPDATA/Pub/Cache"
-    }
-    default {}
-}
-
-try {
-    $MaterialUiDir = Get-ChildItem "$PubCacheDir/hosted/pub.dev" -Directory |
-        Where-Object { $_.Name -like "material_ui-*" } |
-        Select-Object -Last 1
-
-    if ($MaterialUiDir) {
-        Remove-Item -Path $MaterialUiDir.FullName -Recurse -Force
-    }
-} catch {
-}
-
-flutter pub get
-
-$MaterialUiDir = Get-ChildItem "$PubCacheDir/hosted/pub.dev" -Directory |
-    Where-Object { $_.Name -like "material_ui-*" } |
-    Select-Object -Last 1
-
-if (-not $MaterialUiDir) {
-    throw "material_ui package not found in pub cache"
-}
-
-Write-Host "material_ui dir: $($MaterialUiDir.FullName)"
-
-Get-ChildItem -Path "$env:GITHUB_WORKSPACE/lib/scripts/material" -Filter *.patch | ForEach-Object {
-    (Get-Content $_.FullName -Raw) -replace "`r`n", "`n" | 
-        Set-Content -NoNewline $_.FullName
-}
-
-cd $MaterialUiDir.FullName
-
-foreach ($patch in $patches_material) {
-    git apply "$env:GITHUB_WORKSPACE/$patch"
-    if ($LASTEXITCODE -eq 0) {
-        Write-Host "$patch applied"
-    } else {
-        throw "$LASTEXITCODE"
-    }
-}
-
-$BottomSheetIOSFlutterPatchCupertino = "lib/scripts/cupertino/bottom_sheet_ios_flutter.patch"
-
 $patches_cupertino = @()
-
-switch ($platform.ToLower()) {
-    "android" {
+switch ($platform) {
+    'android' { $patches_material += $BottomSheetAndroidPatchMaterial }
+    'ios' {
+        $patches_material += $BottomSheetIOSFlutterMaterialPatchMaterial
+        $patches_cupertino += 'lib/scripts/cupertino/bottom_sheet_ios_flutter.patch'
     }
-    "ios" {
-        $patches_cupertino += $BottomSheetIOSFlutterPatchCupertino
-    }
-    "linux" {
-    }
-    "macos" {
-    }
-    "windows" {
-    }
-    default {}
 }
 
-$CupertinoUiDir = Get-ChildItem "$PubCacheDir/hosted/pub.dev" -Directory |
-    Where-Object { $_.Name -like "cupertino_ui-*" } |
-    Select-Object -Last 1
+Push-Location $repository
+try {
+    $revision = (Get-Content "$PSScriptRoot/flutter_revision" -Raw).Trim()
+    $sdk = if ($env:FLUTTER_ROOT) { $env:FLUTTER_ROOT } else {
+        Split-Path (Split-Path (Get-Command flutter -CommandType Application | Select-Object -First 1).Source)
+    }
+    $actual = (git -C "$sdk" rev-parse HEAD)
+    if ($LASTEXITCODE -ne 0 -or $actual -cne $revision) {
+        throw "Expected Flutter SDK revision $revision, got $actual in $sdk"
+    }
 
-if (-not $CupertinoUiDir) {
-    throw "cupertino_ui package not found in pub cache"
-}
-
-Write-Host "cupertino_ui dir: $($CupertinoUiDir.FullName)"
-
-Get-ChildItem -Path "$env:GITHUB_WORKSPACE/lib/scripts/cupertino" -Filter *.patch | ForEach-Object {
-    (Get-Content $_.FullName -Raw) -replace "`r`n", "`n" | 
-        Set-Content -NoNewline $_.FullName
-}
-
-cd $CupertinoUiDir.FullName
-
-foreach ($patch in $patches_cupertino) {
-    git apply "$env:GITHUB_WORKSPACE/$patch"
-    if ($LASTEXITCODE -eq 0) {
-        Write-Host "$patch applied"
+    # Jobs use freshly installed Flutter on disposable GitHub-hosted runners.
+    # Local SDKs are read-only sources, even if already patched for another target.
+    $stamp = Get-PatchFingerprint ($patches + $patches_material + $patches_cupertino)
+    if ($HostedRunner) {
+        if ($env:GITHUB_ACTIONS -ne 'true' -or !$env:RUNNER_TEMP) {
+            throw 'HostedRunner is only supported in ephemeral GitHub Actions jobs'
+        }
+        $private = Join-Path $env:RUNNER_TEMP "expili-$platform-$stamp"
     } else {
-        throw "$LASTEXITCODE"
+        $private = Join-Path $HOME ".cache/expiliplus/$platform-$($revision.Substring(0, 10))-$stamp"
+        $sdk = New-IsolatedFlutterSdk $sdk $private $revision
     }
+
+    $env:FLUTTER_ROOT = $sdk
+    $env:PUB_CACHE = Join-Path $private 'pub'
+    $bin = Join-Path $sdk 'bin'
+    $env:PATH = "$bin$([IO.Path]::PathSeparator)$env:PATH"
+    if ($HostedRunner) {
+        "PUB_CACHE=$env:PUB_CACHE" >> $env:GITHUB_ENV
+        "$(Join-Path $env:PUB_CACHE 'bin')" >> $env:GITHUB_PATH
+    }
+
+    if ($platform -eq 'ios') {
+        & "$PSScriptRoot/apply_ios_patches.ps1"
+    }
+
+    Install-PatchSet $sdk $patches
+    # The iOS-only application patch adds a native captcha package.
+    $getArgs = @('pub', 'get')
+    if ($platform -ne 'ios') { $getArgs += '--enforce-lockfile' }
+    & (Join-Path $bin $(if ($IsWindows) { 'flutter.bat' } else { 'flutter' })) @getArgs
+    if ($LASTEXITCODE -ne 0) { throw 'Flutter dependency resolution failed' }
+
+    $config = (Get-Content '.dart_tool/package_config.json' -Raw | ConvertFrom-Json)
+    Install-PatchSet (Get-HostedPackageRoot $config 'material_ui' $env:PUB_CACHE) $patches_material
+    if ($patches_cupertino.Count) {
+        Install-PatchSet (Get-HostedPackageRoot $config 'cupertino_ui' $env:PUB_CACHE) $patches_cupertino
+    }
+    Write-Host "Patched Flutter $sdk and isolated Pub cache $env:PUB_CACHE"
+} finally {
+    Pop-Location
 }

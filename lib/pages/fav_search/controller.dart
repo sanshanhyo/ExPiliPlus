@@ -10,12 +10,24 @@ import 'package:ex_piliplus/pages/fav_detail/controller.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:get/get.dart';
 
+typedef FavSearchQuery = ({
+  int type,
+  int mediaId,
+  String title,
+  int count,
+  bool isOwner,
+});
+
 class FavSearchController
     extends CommonSearchController<FavDetailData, FavDetailItemModel>
     with
         CommonMultiSelectMixin<FavDetailItemModel>,
         DeleteItemMixin,
         BaseFavController {
+  FavSearchController({this.query});
+
+  final FavSearchQuery? query;
+
   late int type;
   @override
   late int mediaId;
@@ -26,12 +38,21 @@ class FavSearchController
 
   @override
   void onInit() {
-    final args = Get.arguments;
-    type = args['type'];
-    mediaId = args['mediaId'];
-    isOwner = args['isOwner'];
-    count = args['count'];
-    title = args['title'];
+    final query = this.query;
+    if (query == null) {
+      final args = Get.arguments;
+      type = args['type'];
+      mediaId = args['mediaId'];
+      isOwner = args['isOwner'];
+      count = args['count'];
+      title = args['title'];
+    } else {
+      type = query.type;
+      mediaId = query.mediaId;
+      isOwner = query.isOwner;
+      count = query.count;
+      title = query.title;
+    }
     super.onInit();
   }
 

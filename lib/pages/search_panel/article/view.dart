@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:ex_piliplus/common/widgets/sliver/sliver_floating_header.dart';
 import 'package:ex_piliplus/models/search/result.dart';
 import 'package:ex_piliplus/pages/search_panel/article/controller.dart';
@@ -6,7 +7,6 @@ import 'package:ex_piliplus/pages/search_panel/view.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/grid.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 class SearchArticlePanel extends CommonSearchPanel {
   const SearchArticlePanel({
@@ -34,13 +34,12 @@ class _SearchArticlePanelState
   @override
   void initState() {
     super.initState();
-    controller = Get.put(
-      SearchArticleController(
+    controller = registerController(
+      () => SearchArticleController(
         keyword: widget.keyword,
         searchType: widget.searchType,
         tag: widget.tag,
       ),
-      tag: widget.searchType.name + widget.tag,
     );
   }
 

@@ -8,7 +8,7 @@ import 'dart:ui' as ui;
 import 'package:ex_piliplus/build_config.dart';
 import 'package:ex_piliplus/services/app_font_manager.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/settings_backup.dart';
+import 'package:ex_piliplus/utils/settings_import.dart';
 import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
@@ -214,16 +214,15 @@ abstract final class ConfigArchive {
           }
         }
       }
-      _validateData(data);
+      final warning = _warningOf(meta);
+      if (warning != null && !await onWarning(warning)) return null;
+      final settings = _validateData(data);
       final fonts = <String, Uint8List>{
         for (final name in AppFontManager.settingsArchiveFileNames)
           if (archive.find(name) case final file?) name: file.content,
       };
       AppFontManager.validateSettingsArchiveFiles(fonts);
       final legacyFont = archive.find(fontFileName)?.content;
-      final warning = _warningOf(meta);
-      if (warning != null && !await onWarning(warning)) return null;
-
       final applied = <String>{};
       final failures = <String>[];
       Future<void> apply(String name, FutureOr<void> Function() action) async {
@@ -243,10 +242,10 @@ abstract final class ConfigArchive {
           () => AppFontManager.restoreSettingsArchiveFiles(fonts),
         );
       }
-      if (data.containsKey(settingFileName)) {
+      if (settings != null) {
         await apply(
           settingFileName,
-          () => _importSettings(data[settingFileName]),
+          () => GStorage.applySettingsImport(settings),
         );
       }
       final accounts = data[accountFileName] as Map<String, dynamic>?;
@@ -290,26 +289,15 @@ abstract final class ConfigArchive {
     }
   }
 
-  static void _validateData(Map<String, dynamic> data) {
+  static SettingsImportPlan? _validateData(Map<String, dynamic> data) {
+    SettingsImportPlan? settings;
     try {
       if (data.values.any((value) => value == null)) {
         throw const FormatException();
       }
       if (data[settingFileName] case final setting?) {
-        if (setting is! Map<String, dynamic> ||
-            setting[GStorage.setting.name] is! Map ||
-            setting[GStorage.video.name] is! Map) {
-          throw const FormatException();
-        }
-        final extra = setting[SettingsBackup.exPiliPlusSection];
-        SettingsBackup.prepareForImport(
-          setting[GStorage.setting.name] as Map,
-          exPiliPlus: extra is Map ? extra : null,
-        );
-        if (extra != null) {
-          if (extra is! Map) throw const FormatException();
-          SettingsBackup.prepareExPiliPlusLocalCacheForImport(extra);
-        }
+        if (setting is! Map<String, dynamic>) throw const FormatException();
+        settings = GStorage.prepareSettingsImport(setting, archive: true);
       }
       if (data[accountFileName] case final accounts?) {
         if (accounts is! Map<String, dynamic>) throw const FormatException();
@@ -335,6 +323,7 @@ abstract final class ConfigArchive {
     } catch (_) {
       throw const FormatException('Invalid archive data');
     }
+    return settings;
   }
 
   /// 生成合并警告
@@ -413,15 +402,6 @@ abstract final class ConfigArchive {
       ...fontFiles,
     ],
   });
-
-  static Future<void> _importSettings(Map<String, dynamic> data) async {
-    // 先校验结构，避免 clear 后 putAll 失败导致旧设置丢失
-    if (data[GStorage.setting.name] is! Map ||
-        data[GStorage.video.name] is! Map) {
-      throw ArgumentError('设置数据格式不正确');
-    }
-    await GStorage.importAllJsonSettings(data);
-  }
 
   static Future<void> _importBlacklist(List<dynamic> list) async {
     // 就地覆盖，保持已有引用

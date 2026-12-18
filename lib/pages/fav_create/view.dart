@@ -2,6 +2,7 @@ import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 
 import 'dart:io' show File;
 
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
@@ -10,6 +11,7 @@ import 'package:ex_piliplus/common/widgets/view_insets_safe_area.dart';
 import 'package:ex_piliplus/http/fav.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/msg.dart';
+import 'package:ex_piliplus/models_new/fav/fav_folder/list.dart';
 import 'package:ex_piliplus/utils/bili_utils.dart';
 import 'package:ex_piliplus/utils/extension/file_ext.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
@@ -23,7 +25,28 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CreateFavPage extends StatefulWidget {
-  const CreateFavPage({super.key});
+  const CreateFavPage({super.key}) : mediaId = null, _useRouteParameters = true;
+
+  const CreateFavPage._panel({this.mediaId}) : _useRouteParameters = false;
+
+  final String? mediaId;
+  final bool _useRouteParameters;
+
+  static Future<FavFolderInfo?>? open(
+    BuildContext context, {
+    String? mediaId,
+  }) {
+    final panel = DesktopSidePanelScope.maybeOf(context);
+    if (panel != null) {
+      return panel.push<FavFolderInfo>(
+        (_) => CreateFavPage._panel(mediaId: mediaId),
+      );
+    }
+    return Get.toNamed<FavFolderInfo>(
+      '/createFav',
+      parameters: mediaId == null ? null : {'mediaId': mediaId},
+    );
+  }
 
   @override
   State<CreateFavPage> createState() => _CreateFavPageState();
@@ -45,7 +68,9 @@ class _CreateFavPageState extends State<CreateFavPage> {
     super.initState();
     _titleController = TextEditingController();
     _introController = TextEditingController();
-    _mediaId = Get.parameters['mediaId'];
+    _mediaId = widget._useRouteParameters
+        ? Get.parameters['mediaId']
+        : widget.mediaId;
     if (_mediaId != null) {
       _getFolderInfo();
     }
@@ -60,6 +85,7 @@ class _CreateFavPageState extends State<CreateFavPage> {
   void _getFolderInfo() {
     _errMsg = null;
     FavHttp.favFolderInfo(mediaId: _mediaId).then((res) {
+      if (!mounted) return;
       if (res case Success(:final response)) {
         _titleController.text = response.title;
         _introController.text = response.intro ?? '';
@@ -82,8 +108,11 @@ class _CreateFavPageState extends State<CreateFavPage> {
 
   @override
   Widget build(BuildContext context) {
+    final panel = DesktopSidePanelScope.maybeOf(context);
+    final l10n = context.l10n;
     return SimpleScaffold(
       appBar: AppBar(
+        leading: panel?.leading(context),
         title: Text(
           _mediaId != null
               ? context.l10n.commonEdit
@@ -107,11 +136,15 @@ class _CreateFavPageState extends State<CreateFavPage> {
                 if (res case Success(:final response)) {
                   SmartDialog.showToast(
                     _mediaId != null
-                        ? context.l10n.favoriteFolderUpdated
-                        : context.l10n.favoriteFolderCreated,
+                        ? l10n.favoriteFolderUpdated
+                        : l10n.favoriteFolderCreated,
                   );
                   if (mounted) {
-                    Get.back(result: response);
+                    if (panel == null) {
+                      Get.back(result: response);
+                    } else {
+                      panel.back(response);
+                    }
                   }
                 } else {
                   res.toast();
@@ -140,7 +173,7 @@ class _CreateFavPageState extends State<CreateFavPage> {
         imageQuality: 100,
         requestFullMetadata: false,
       );
-      if (pickedFile != null && mounted) {
+      if (pickedFile != null && context.mounted) {
         String imgPath = pickedFile.path;
         if (PlatformUtils.isMobile) {
           final croppedFile = await ImageCropper.platform.cropImage(
@@ -210,7 +243,7 @@ class _CreateFavPageState extends State<CreateFavPage> {
               },
               child: Text(
                 context.l10n.favoriteReplaceCover,
-                style: TextStyle(fontSize: 14),
+                style: const TextStyle(fontSize: 14),
               ),
             ),
             DialogOption(
@@ -221,7 +254,7 @@ class _CreateFavPageState extends State<CreateFavPage> {
               },
               child: Text(
                 context.l10n.favoriteRemoveCover,
-                style: TextStyle(fontSize: 14),
+                style: const TextStyle(fontSize: 14),
               ),
             ),
           ],
@@ -298,7 +331,7 @@ class _CreateFavPageState extends State<CreateFavPage> {
                         ),
                         TextSpan(
                           text: context.l10n.favoriteName,
-                          style: TextStyle(fontSize: 14),
+                          style: const TextStyle(fontSize: 14),
                         ),
                       ],
                     ),

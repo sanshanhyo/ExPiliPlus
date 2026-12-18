@@ -5,7 +5,10 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:ex_piliplus/http/init.dart';
+import 'package:ex_piliplus/http/sponsor_block_servers.dart';
 import 'package:ex_piliplus/grpc/bilibili/app/listener/v1.pb.dart';
+import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
+import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
 import 'package:ex_piliplus/pages/audio/controller.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
@@ -267,6 +270,8 @@ void main() {
 
   setUp(() async {
     await GStorage.setting.put(SettingBoxKey.enableBiliSmartSkip, true);
+    await GStorage.setting.put(SettingBoxKey.blockExtraServers, <String>[]);
+    await GStorage.setting.delete(SettingBoxKey.blockSettings);
   });
 
   test('both sources disabled perform no query or local scan', () async {
@@ -294,7 +299,7 @@ void main() {
     final controller = _Controller();
     addTearDown(controller.onClose);
     await controller.querySponsorBlock(bvid: 'BV1TfkWzgE9z', cid: 123);
-    expect(mirrorCalls, 1);
+    expect(mirrorCalls, SponsorBlockServers.builtIn.length);
     expect(controller.localCalls, 0);
   });
 
@@ -344,6 +349,10 @@ void main() {
     () async {
       await GStorage.setting.put(SettingBoxKey.enableSponsorBlock, false);
       await GStorage.setting.put(SettingBoxKey.enableBiliSmartSkip, false);
+      await GStorage.setting.put(
+        SettingBoxKey.blockExtraServers,
+        ['https://explicit-extra.example'],
+      );
       final adapter = _UnavailableAdapter();
       Request.dio.httpClientAdapter = adapter;
       final entry = _downloadEntry()..segments = [_local()];
@@ -381,9 +390,9 @@ void main() {
     var mirrorCalls = 0;
     final mirrorRequested = Completer<void>();
     final pendingMirror = Completer<List<Map<String, dynamic>>>();
-    Request.dio.httpClientAdapter = _Adapter((cid) async {
+    Request.dio.httpClientAdapter = _Adapter((cid) {
       mirrorCalls++;
-      mirrorRequested.complete();
+      if (!mirrorRequested.isCompleted) mirrorRequested.complete();
       return pendingMirror.future;
     });
     final controller = _Controller(communityEnabled: null);
@@ -396,7 +405,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     pendingMirror.complete([_remote(123)]);
     await query;
-    expect(mirrorCalls, 1);
+    expect(mirrorCalls, SponsorBlockServers.builtIn.length);
     expect(controller.localCalls, 1);
     expect(controller.published.last.single.isLocal, isTrue);
   });
@@ -478,6 +487,34 @@ void main() {
       await controller.querySponsorBlock(bvid: 'BV1TfkWzgE9z', cid: 123);
       expect(controller.localCalls, 0);
       expect(controller.published.single.single.uuid, 'mirror:123');
+    },
+  );
+
+  test(
+    'disabled community category does not suppress enabled local analysis',
+    () async {
+      await GStorage.setting.put(SettingBoxKey.blockSettings, [
+        for (final type in SegmentType.values)
+          (type == SegmentType.sponsor ? SkipType.disable : SkipType.skipOnce)
+              .index,
+      ]);
+      Request.dio.httpClientAdapter = _Adapter((cid) async => [_remote(cid)]);
+      final controller = _Controller(recordOnly: false);
+      addTearDown(controller.onClose);
+      final local = SegmentItemModel.fromSmartSkip(
+        cid: 123,
+        durationMs: 100000,
+        startMs: 12000,
+        endMs: 18000,
+        autoEligible: false,
+      );
+      controller.localResult.complete([local]);
+
+      await controller.querySponsorBlock(bvid: 'BV1TfkWzgE9z', cid: 123);
+
+      expect(controller.localCalls, 1);
+      expect(controller.published.last, contains(local));
+      expect(controller.segmentProgressList.single.start, 0.12);
     },
   );
 

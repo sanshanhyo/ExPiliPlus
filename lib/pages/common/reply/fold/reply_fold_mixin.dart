@@ -4,11 +4,14 @@ import 'package:ex_piliplus/grpc/reply.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/pages/common/reply/reply_controller.dart';
 import 'package:collection/collection.dart';
+import 'package:fixnum/fixnum.dart' show Int64;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
 mixin BaseReplyFoldMixin<R> on ReplyController<R> {
   FoldCard? foldCard;
+
+  Set<Int64>? get receivedFoldRootIds => null;
 
   void getFoldCard(List<MixedCard> mixedCards) {
     if (mixedCards.isNotEmpty) {
@@ -17,19 +20,27 @@ mixin BaseReplyFoldMixin<R> on ReplyController<R> {
   }
 
   Future<void> loadFoldList({bool toast = true}) async {
-    if (isLoading) return;
+    final fold = foldCard;
+    if (isLoading || fold == null) return;
     isLoading = true;
+    final isCurrent = captureReplyRequest();
     final generation = requestGeneration;
     try {
+      final roots = receivedFoldRootIds == null ? null : <Int64>{};
       final res = await ReplyGrpc.foldList(
+        receivedRootIds: roots,
         oid: oid,
+        isCurrent: isCurrent,
         type: replyType,
         scanAi: scanAiComments,
         nested: aiRepliesAreNested,
-        pagination: foldCard!.foldPagination,
+        pagination: fold.foldPagination,
       );
-      if (isClosed || generation != requestGeneration) return;
+      if (!isCurrent()) {
+        return;
+      }
       if (res case Success(:final response)) {
+        if (roots != null) receivedFoldRootIds?.addAll(roots);
         foldCard = null;
         count.value += response.replies.length;
         loadingState
@@ -42,7 +53,9 @@ mixin BaseReplyFoldMixin<R> on ReplyController<R> {
         res.toast();
       }
     } catch (e) {
-      if (isClosed || generation != requestGeneration) return;
+      if (!isCurrent()) {
+        return;
+      }
       if (kDebugMode) rethrow;
       SmartDialog.showToast(e.toString());
     } finally {

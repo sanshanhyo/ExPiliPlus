@@ -38,7 +38,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.47.9'
+          flutter-version-file: pubspec.yaml
 
       - name: ClearType engine cache key
         id: engine-key
@@ -76,9 +76,8 @@ jobs:
           path: build/windows-engine-cache
           key: ${{ steps.engine-key.outputs.key }}
 
-      - name: Add fastforge and Inno Setup
+      - name: Add Inno Setup
         run: |
-          dart pub global activate fastforge
           choco install innosetup
 
       - name: Add Chinese language file for Inno Setup
@@ -92,7 +91,10 @@ jobs:
 
       - name: Apply Patch
         shell: pwsh
-        run: lib/scripts/patch.ps1 windows
+        run: lib/scripts/patch.ps1 windows -HostedRunner
+
+      - name: Activate fastforge in isolated Pub cache
+        run: dart pub global activate fastforge
 
       - name: Test Nano native inference
         run: flutter test --no-pub test/services/ojinjinnet_nano_native_test.dart

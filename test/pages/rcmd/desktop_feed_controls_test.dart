@@ -1,0 +1,199 @@
+import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
+import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:ex_piliplus/pages/rcmd/controller.dart';
+import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_layout.dart';
+import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_toolbar.dart';
+import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:material_ui/material_ui.dart';
+
+class _MemoryBox implements Box<dynamic> {
+  final data = <dynamic, dynamic>{};
+
+  @override
+  dynamic get(dynamic key, {dynamic defaultValue}) => data[key] ?? defaultValue;
+
+  @override
+  Future<void> put(dynamic key, dynamic value) async {
+    data[key] = value;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Controller extends RcmdController {
+  int previousCount = 0;
+  int nextCount = 0;
+  int refreshCount = 0;
+
+  @override
+  void desktopPrevious() => previousCount++;
+
+  @override
+  void desktopNext() => nextCount++;
+
+  @override
+  void toTopAndRefresh() => refreshCount++;
+}
+
+Future<void> _pumpToolbar(
+  WidgetTester tester,
+  _Controller controller, {
+  bool compact = false,
+}) => tester.pumpWidget(
+  MaterialApp(
+    locale: const Locale('en'),
+    localizationsDelegates: appLocalizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(
+      body: Align(
+        alignment: Alignment.topLeft,
+        child: DesktopFeedToolbar(controller: controller, compact: compact),
+      ),
+    ),
+  ),
+);
+
+void main() {
+  final settings = _MemoryBox();
+
+  setUpAll(() => GStorage.setting = settings);
+
+  setUp(() {
+    settings.data
+      ..clear()
+      ..[SettingBoxKey.recommendCardWidth] = 240.0;
+    DesktopFeedLayout.instance.value = 240;
+  });
+
+  testWidgets('history actions follow availability and loading state', (
+    tester,
+  ) async {
+    final controller = _Controller();
+    await _pumpToolbar(tester, controller);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Previous recommendations'));
+    expect(controller.previousCount, 0);
+
+    controller.desktopCanGoBack.value = true;
+    controller.desktopCanGoForward.value = true;
+    await tester.pump();
+    await tester.tap(find.byTooltip('Previous recommendations'));
+    await tester.tap(find.byTooltip('Next recommendations'));
+    expect(controller.previousCount, 1);
+    expect(controller.nextCount, 1);
+
+    final rotation = find.descendant(
+      of: find.byType(DesktopFeedToolbar),
+      matching: find.byType(RotationTransition),
+    );
+    controller.desktopLoading.value = true;
+    await tester.pump();
+    expect(rotation, findsNothing);
+    await tester.tap(find.byTooltip('Refresh'));
+    expect(controller.refreshCount, 0);
+
+    controller.desktopRefreshing.value = true;
+    await tester.pump();
+    final turns = tester.widget<RotationTransition>(rotation).turns;
+    final initialTurn = turns.value;
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(turns.value, isNot(initialTurn));
+
+    controller.desktopRefreshing.value = false;
+    controller.desktopLoading.value = false;
+    await tester.pump();
+    await tester.tap(find.byTooltip('Refresh'));
+    expect(controller.refreshCount, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+    controller.scrollController.dispose();
+  });
+
+  test('return viewport maps the first visible card after density changes', () {
+    final wide = DesktopFeedGeometry(
+      width: 1230,
+      cardWidth: 240,
+      textScaler: TextScaler.noScaling,
+    );
+    final narrow = DesktopFeedGeometry(
+      width: 740,
+      cardWidth: 255,
+      textScaler: TextScaler.noScaling,
+    );
+    final oldOffset = (wide.itemExtent + DesktopFeedLayout.spacing) * 2.5;
+    final index = wide.firstItemAt(oldOffset);
+    final newOffset = narrow.offsetForItem(
+      index,
+      previousGeometry: wide,
+      previousOffset: oldOffset,
+    );
+    final newStride = narrow.itemExtent + DesktopFeedLayout.spacing;
+    expect(newOffset / newStride, closeTo(index ~/ narrow.columns + 0.5, 0.01));
+  });
+
+  testWidgets('compact controls keep history and density reachable', (
+    tester,
+  ) async {
+    final controller = _Controller();
+    controller.desktopCanGoBack.value = true;
+    await _pumpToolbar(tester, controller, compact: true);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(DesktopFeedToolbar)).width, 32);
+    await tester.tap(find.byIcon(Icons.tune));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Previous recommendations'));
+    await tester.pumpAndSettle();
+    expect(controller.previousCount, 1);
+
+    await tester.tap(find.byIcon(Icons.tune));
+    await tester.pumpAndSettle();
+    final denseItem = find.byWidgetPredicate(
+      (widget) =>
+          widget is CheckedPopupMenuItem<Object> &&
+          widget.value == DesktopFeedDensity.dense,
+    );
+    await tester.ensureVisible(denseItem);
+    await tester.pumpAndSettle();
+    await tester.tap(denseItem.hitTestable());
+    await tester.pumpAndSettle();
+    expect(DesktopFeedLayout.instance.value, 190);
+    expect(settings.data['desktopRecommendCardWidth'], 190);
+    expect(settings.data[SettingBoxKey.recommendCardWidth], 240);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    controller.scrollController.dispose();
+  });
+
+  test('desktop density adapts from a minimum window to a wide display', () {
+    final small = DesktopFeedGeometry(
+      width: 496,
+      cardWidth: DesktopFeedDensity.comfortable.cardWidth,
+      textScaler: TextScaler.noScaling,
+    );
+    final normal = DesktopFeedGeometry(
+      width: 1366,
+      cardWidth: DesktopFeedDensity.comfortable.cardWidth,
+      textScaler: TextScaler.noScaling,
+    );
+    final dense = DesktopFeedGeometry(
+      width: 1366,
+      cardWidth: DesktopFeedDensity.dense.cardWidth,
+      textScaler: TextScaler.noScaling,
+    );
+    expect(small.columns, greaterThanOrEqualTo(1));
+    expect(normal.columns, greaterThan(small.columns));
+    expect(dense.columns, greaterThan(normal.columns));
+    expect(dense.itemExtent, lessThan(normal.itemExtent));
+
+    final largeText = DesktopFeedGeometry(
+      width: 496,
+      cardWidth: DesktopFeedDensity.comfortable.cardWidth,
+      textScaler: const TextScaler.linear(2),
+    );
+    expect(largeText.columns, small.columns);
+    expect(largeText.itemExtent - small.itemExtent, 90);
+  });
+}

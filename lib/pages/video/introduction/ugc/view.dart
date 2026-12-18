@@ -3,7 +3,6 @@ import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/animated_height.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/expandable.dart';
 import 'package:ex_piliplus/common/widgets/gesture/tap_gesture_recognizer.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -13,7 +12,6 @@ import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
 import 'package:ex_piliplus/common/widgets/selection_text.dart';
 import 'package:ex_piliplus/common/widgets/stat/stat.dart';
 import 'package:ex_piliplus/common/widgets/translucent_column.dart';
-import 'package:ex_piliplus/http/sponsor_block.dart';
 import 'package:ex_piliplus/models_new/video/video_ai_conclusion/model_result.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/desc_v2.dart';
@@ -21,13 +19,17 @@ import 'package:ex_piliplus/models_new/video/video_detail/episode.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/staff.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/stat.dart';
 import 'package:ex_piliplus/models_new/video/video_tag/data.dart';
+import 'package:ex_piliplus/pages/dynamics/widgets/desktop_author_hover_card.dart';
 import 'package:ex_piliplus/pages/mine/controller.dart';
 import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
+import 'package:ex_piliplus/pages/video/download_panel/presenter.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/action_item.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/page.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/season.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_video_description.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_video_metadata.dart';
 import 'package:ex_piliplus/utils/app_scheme.dart';
 import 'package:ex_piliplus/utils/bili_colors.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
@@ -63,6 +65,7 @@ class UgcIntroPanel extends StatefulWidget {
     required this.onShowMemberPage,
     required this.isPortrait,
     required this.isHorizontal,
+    this.desktop = false,
   });
   final String heroTag;
   final Function showAiBottomSheet;
@@ -70,6 +73,7 @@ class UgcIntroPanel extends StatefulWidget {
   final ValueChanged<int?> onShowMemberPage;
   final bool isPortrait;
   final bool isHorizontal;
+  final bool desktop;
 
   @override
   State<UgcIntroPanel> createState() => _UgcIntroPanelState();
@@ -103,6 +107,14 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.desktop) {
+      return SliverPadding(
+        padding: const EdgeInsets.fromLTRB(16, 13, 16, 8),
+        sliver: SliverToBoxAdapter(
+          child: Obx(() => _desktopDetails(introController.videoDetail.value)),
+        ),
+      );
+    }
     final isPortrait = widget.isPortrait;
     final isHorizontal = !isPortrait && widget.isHorizontal;
     return SliverPadding(
@@ -220,6 +232,89 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           );
         },
       ),
+    );
+  }
+
+  Widget _desktopDetails(VideoDetailData detail) {
+    final isLoading = detail.bvid == null;
+    final ids = videoDetailCtr.activeVideoIds;
+    final descriptionParts = detail.descV2;
+    final description = descriptionParts != null && descriptionParts.isNotEmpty
+        ? descriptionParts
+              .map(
+                (item) => item.type == 2
+                    ? '@${item.rawText ?? ''}'
+                    : item.rawText ?? '',
+              )
+              .join()
+        : detail.desc ?? '';
+    final tags = introController.videoTags.value;
+    return Column(
+      crossAxisAlignment: .start,
+      spacing: 8,
+      children: [
+        _buildVideoTitle(detail, isSelectable: true),
+        DesktopVideoMetadata(
+          bvid: ids.bvid,
+          aid: ids.aid,
+          statistics: _buildInfo(detail.stat, detail.pubdate),
+        ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final owner = _buildOwnerInfo(isLoading, false, false, detail);
+            final actions = actionGrid(
+              context,
+              isLoading,
+              introController,
+              detail.stat,
+            );
+            if (constraints.maxWidth >=
+                MediaQuery.textScalerOf(context).scale(710)) {
+              return Row(
+                spacing: 14,
+                children: [
+                  Expanded(child: owner),
+                  Flexible(flex: 2, child: actions),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: .start,
+              spacing: 5,
+              children: [owner, actions],
+            );
+          },
+        ),
+        if (introController.showArgueMsg)
+          if (detail.argueInfo?.argueMsg case final argueMsg?
+              when argueMsg.isNotEmpty)
+            _buildArgueInfo(argueMsg),
+        if (description.trim().isNotEmpty)
+          DesktopVideoDescription(
+            key: ValueKey(detail.bvid),
+            text: description,
+            richText: descriptionParts == null || descriptionParts.isEmpty
+                ? null
+                : () => buildDesc(descriptionParts),
+          ),
+        if (tags != null && tags.isNotEmpty) _buildTags(tags),
+        if (!introController.status.value)
+          Center(
+            child: TextButton.icon(
+              icon: const Icon(Icons.refresh),
+              onPressed: () {
+                introController
+                  ..status.value = true
+                  ..queryVideoIntro();
+                if (videoDetailCtr.videoUrl.isNullOrEmpty &&
+                    !videoDetailCtr.isQuerying) {
+                  videoDetailCtr.queryVideoUrl();
+                }
+              },
+              label: Text(context.l10n.commonTapToReload),
+            ),
+          ),
+      ],
     );
   }
 
@@ -427,7 +522,10 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
       if (isSelectable) {
         return SelectionText.rich(
           textSpan,
-          style: const TextStyle(fontSize: 16),
+          style: widget.desktop
+              ? Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700)
+              : const TextStyle(fontSize: 16),
         );
       }
       return Text.rich(
@@ -482,102 +580,152 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     UgcIntroController introController,
     VideoStat? stat,
   ) {
+    final desktop = widget.desktop;
     return StreamBuilder(
       stream: _introActionSettings,
-      builder: (context, snapshot) => SizedBox(
-        height: 48,
-        child: Row(
-          crossAxisAlignment: .start,
-          children: [
-            Obx(
-              () => ActionItem(
-                animation: introController.tripleAnimation,
-                icon: const Icon(FontAwesomeIcons.thumbsUp),
-                selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
-                selectStatus: introController.hasLike.value,
-                semanticsLabel: context.l10n.commonLike,
-                text: !isLoading ? NumUtils.numFormat(stat!.like) : null,
-                onStartTriple: introController.onStartTriple,
-                onCancelTriple: introController.onCancelTriple,
-              ),
+      builder: (context, snapshot) {
+        final actions = <Widget>[
+          Obx(
+            () => ActionItem(
+              horizontal: desktop,
+              animation: introController.tripleAnimation,
+              icon: const Icon(FontAwesomeIcons.thumbsUp),
+              selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
+              selectStatus: introController.hasLike.value,
+              semanticsLabel: context.l10n.commonLike,
+              text: !isLoading && stat != null
+                  ? NumUtils.numFormat(stat.like)
+                  : null,
+              onStartTriple: introController.onStartTriple,
+              onCancelTriple: introController.onCancelTriple,
             ),
-            Obx(
-              () => ActionItem(
-                icon: const Icon(FontAwesomeIcons.thumbsDown),
-                selectIcon: const Icon(FontAwesomeIcons.solidThumbsDown),
-                onTap: () => introController.handleAction(
-                  introController.actionDislikeVideo,
-                ),
-                selectStatus: introController.hasDislike.value,
-                semanticsLabel: context.l10n.commonDislike,
-                text: context.l10n.commonDislike,
+          ),
+          Obx(
+            () => ActionItem(
+              horizontal: desktop,
+              icon: const Icon(FontAwesomeIcons.thumbsDown),
+              selectIcon: const Icon(FontAwesomeIcons.solidThumbsDown),
+              onTap: () => introController.handleAction(
+                introController.actionDislikeVideo,
               ),
+              selectStatus: introController.hasDislike.value,
+              semanticsLabel: context.l10n.commonDislike,
+              text: desktop ? null : context.l10n.commonDislike,
             ),
-            Obx(
-              () => ActionItem(
-                animation: introController.tripleAnimation,
-                icon: const Icon(FontAwesomeIcons.b),
-                selectIcon: const Icon(FontAwesomeIcons.b),
-                onTap: introController.actionCoinVideo,
-                selectStatus: introController.hasCoin,
-                semanticsLabel: context.l10n.videoCoin,
-                text: !isLoading ? NumUtils.numFormat(stat!.coin) : null,
-              ),
+          ),
+          Obx(
+            () => ActionItem(
+              horizontal: desktop,
+              animation: introController.tripleAnimation,
+              icon: const Icon(FontAwesomeIcons.b),
+              selectIcon: const Icon(FontAwesomeIcons.b),
+              onTap: introController.actionCoinVideo,
+              selectStatus: introController.hasCoin,
+              semanticsLabel: context.l10n.videoCoin,
+              text: !isLoading && stat != null
+                  ? NumUtils.numFormat(stat.coin)
+                  : null,
             ),
-            Obx(
-              () => ActionItem(
-                animation: introController.tripleAnimation,
-                icon: const Icon(FontAwesomeIcons.star),
-                selectIcon: const Icon(FontAwesomeIcons.solidStar),
-                onTap: () => introController.showFavBottomSheet(context),
-                onLongPress: () => introController.showFavBottomSheet(
-                  context,
-                  isLongPress: true,
-                ),
-                selectStatus: introController.hasFav.value,
-                semanticsLabel: context.l10n.commonAddToFavorites,
-                text: !isLoading ? NumUtils.numFormat(stat!.favorite) : null,
+          ),
+          Obx(
+            () => ActionItem(
+              horizontal: desktop,
+              animation: introController.tripleAnimation,
+              icon: const Icon(FontAwesomeIcons.star),
+              selectIcon: const Icon(FontAwesomeIcons.solidStar),
+              onTap: () => introController.showFavBottomSheet(context),
+              onLongPress: () => introController.showFavBottomSheet(
+                context,
+                isLongPress: true,
               ),
+              selectStatus: introController.hasFav.value,
+              semanticsLabel: context.l10n.commonAddToFavorites,
+              text: !isLoading && stat != null
+                  ? NumUtils.numFormat(stat.favorite)
+                  : null,
             ),
-            if (Pref.showIntroDownload)
-              ActionItem(
-                icon: const Icon(CustomIcons.download),
-                onTap: () => videoDetailCtr.onDownload(context),
-                text: context.l10n.videoDownload,
-                semanticsLabel: context.l10n.videoDownload,
-              ),
-            if (Pref.showIntroWatchLater)
-              Obx(
-                () => ActionItem(
-                  icon: const Icon(FontAwesomeIcons.clock),
-                  selectIcon: const Icon(FontAwesomeIcons.solidClock),
-                  onTap: () =>
-                      introController.handleAction(introController.viewLater),
-                  selectStatus: introController.hasLater.value,
-                  semanticsLabel: context.l10n.mineWatchLater,
-                  text: context.l10n.mineWatchLater,
-                ),
-              ),
+          ),
+          if (!desktop && Pref.showIntroDownload)
             ActionItem(
-              icon: const Icon(FontAwesomeIcons.shareFromSquare),
-              onTap: () => introController.actionShareVideo(context),
-              selectStatus: false,
-              semanticsLabel: context.l10n.commonShare,
-              text: !isLoading ? NumUtils.numFormat(stat!.share!) : null,
+              icon: const Icon(CustomIcons.download),
+              onTap: () => videoDetailCtr.onDownload(context),
+              text: context.l10n.videoDownload,
+              semanticsLabel: context.l10n.videoDownload,
             ),
-          ],
+          if (!desktop && Pref.showIntroWatchLater)
+            Obx(
+              () => ActionItem(
+                icon: const Icon(FontAwesomeIcons.clock),
+                selectIcon: const Icon(FontAwesomeIcons.solidClock),
+                onTap: () =>
+                    introController.handleAction(introController.viewLater),
+                selectStatus: introController.hasLater.value,
+                semanticsLabel: context.l10n.mineWatchLater,
+                text: context.l10n.mineWatchLater,
+              ),
+            ),
+          ActionItem(
+            horizontal: desktop,
+            icon: const Icon(FontAwesomeIcons.shareFromSquare),
+            onTap: () => introController.actionShareVideo(context),
+            selectStatus: false,
+            semanticsLabel: context.l10n.commonShare,
+            text: !isLoading && stat?.share != null
+                ? NumUtils.numFormat(stat!.share!)
+                : null,
+          ),
+          if (desktop) _desktopMoreActions(context, isLoading),
+        ];
+        return desktop
+            ? Wrap(
+                spacing: 4,
+                runSpacing: 3,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: actions,
+              )
+            : SizedBox(
+                height: 48,
+                child: Row(crossAxisAlignment: .start, children: actions),
+              );
+      },
+    );
+  }
+
+  Widget _desktopMoreActions(BuildContext context, bool isLoading) {
+    final l10n = context.l10n;
+    return PopupMenuButton<VoidCallback>(
+      tooltip: l10n.commonSeeMore,
+      enabled: !isLoading,
+      icon: const Icon(Icons.more_horiz_rounded, size: 20),
+      padding: EdgeInsets.zero,
+      style: const ButtonStyle(visualDensity: VisualDensity.compact),
+      onSelected: (action) => action(),
+      itemBuilder: (context) => [
+        if (Pref.showIntroDownload)
+          PopupMenuItem(
+            value: () => videoDetailCtr.onDownload(this.context),
+            child: Text(l10n.videoDownload),
+          ),
+        if (Pref.showIntroWatchLater)
+          PopupMenuItem(
+            value: () =>
+                introController.handleAction(introController.viewLater),
+            child: Text(l10n.mineWatchLater),
+          ),
+        PopupMenuItem(
+          value: () => Utils.copyText(introController.bvid),
+          child: Text('${l10n.commonCopy} BV'),
         ),
-      ),
+        PopupMenuItem(
+          value: () => Utils.copyText('av${introController.aid}'),
+          child: Text('${l10n.commonCopy} AV'),
+        ),
+      ],
     );
   }
 
   static final RegExp urlRegExp = RegExp(
     Constants.urlRegex.pattern + r'|av\d+|bv[a-z\d]{10}|(?:\d+[:：])?\d+[:：]\d+',
-    caseSensitive: false,
-  );
-
-  static final youtubeRegExp = RegExp(
-    r'(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-z0-9_\-]{11})',
     caseSensitive: false,
   );
 
@@ -600,68 +748,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                     text: matchStr,
                     style: TextStyle(color: colorScheme.primary),
                     recognizer: NoDeadlineTapGestureRecognizer()
-                      ..onTap = () async {
-                        final l10n = context.l10n;
-                        if (videoDetailCtr
-                            .plPlayerController
-                            .enableSponsorBlock) {
-                          final duration =
-                              videoDetailCtr.data.timeLength ??
-                              videoDetailCtr
-                                  .plPlayerController
-                                  .durationInMilliseconds;
-                          if (duration > 0) {
-                            final ytbId = youtubeRegExp
-                                .firstMatch(matchStr)
-                                ?.group(1);
-                            if (ytbId != null) {
-                              final bvid = videoDetailCtr.bvid;
-                              final cid = videoDetailCtr.cid.value;
-
-                              SmartDialog.showLoading();
-                              final hasPortVideo =
-                                  (await SponsorBlock.getPortVideo(
-                                    bvid: bvid,
-                                    cid: cid,
-                                  )).dataOrNull ==
-                                  ytbId;
-                              SmartDialog.dismiss();
-
-                              if (!mounted) return;
-                              final confirmed = await showConfirmDialog(
-                                context: context,
-                                title: Text(
-                                  l10n.videoSponsorBlockSourceSync,
-                                ),
-                                content: Text(
-                                  hasPortVideo
-                                      ? l10n.videoSponsorBlockAlreadyLinked(
-                                          ytbId,
-                                        )
-                                      : l10n.videoSponsorBlockConfirmLink(
-                                          ytbId,
-                                        ),
-                                ),
-                              );
-                              if (!hasPortVideo && confirmed) {
-                                final res = await SponsorBlock.postPortVideo(
-                                  bvid: bvid,
-                                  cid: cid,
-                                  ytbId: ytbId,
-                                  videoDuration: (duration / 1000).round(),
-                                );
-                                SmartDialog.showToast(
-                                  res.isSuccess
-                                      ? l10n.videoSponsorBlockLinkSucceeded
-                                      : l10n.videoSponsorBlockLinkFailed(
-                                          '$res',
-                                        ),
-                                );
-                                return;
-                              }
-                            }
-                          }
-                        }
+                      ..onTap = () {
                         PageUtils.handleWebview(matchStr);
                       },
                   ),
@@ -769,7 +856,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                 () {
                   if (mid != null) {
                     feedBack();
-                    if (!isPortrait && introController.horizontalMemberPage) {
+                    if (widget.desktop ||
+                        (!isPortrait && introController.horizontalMemberPage)) {
                       widget.onShowMemberPage(mid);
                     } else {
                       Get.toNamed(
@@ -806,10 +894,13 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     void onTap() => Get.toNamed(
       '/member?mid=${item.mid}&from_view_aid=${videoDetailCtr.aid}',
     );
-    return GestureDetector(
+    final mid = int.tryParse('${item.mid}');
+    final child = GestureDetector(
       behavior: .opaque,
       onTap: () {
-        if (item.mid == ownerMid &&
+        if (widget.desktop && mid != null && mid > 0) {
+          widget.onShowMemberPage(mid);
+        } else if (item.mid == ownerMid &&
             !isPortrait &&
             introController.horizontalMemberPage) {
           widget.onShowMemberPage(ownerMid);
@@ -818,7 +909,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         }
       },
       onSecondaryTap:
-          PlatformUtils.isDesktop && introController.horizontalMemberPage
+          widget.desktop ||
+              (PlatformUtils.isDesktop && introController.horizontalMemberPage)
           ? onTap
           : null,
       child: Row(
@@ -922,132 +1014,164 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         ],
       ),
     );
+    return widget.desktop && mid != null && mid > 0
+        ? DesktopAuthorHoverCard(
+            mid: mid,
+            name: item.name ?? '',
+            face: item.face,
+            child: child,
+          )
+        : child;
   }
 
-  Widget _buildAvatar(
-    VoidCallback onPushMember,
-  ) => GestureDetector(
-    onTap: onPushMember,
-    behavior: .opaque,
-    onSecondaryTap:
-        PlatformUtils.isDesktop && introController.horizontalMemberPage
-        ? () => Get.toNamed(
-            '/member?mid=${introController.userStat.value.card?.mid}&from_view_aid=${videoDetailCtr.aid}',
-          )
-        : null,
-    child: Obx(
-      () {
-        final userStat = introController.userStat.value;
-        final isVip = (userStat.card?.vip?.status ?? 0) > 0;
-        return Row(
-          spacing: 10,
-          mainAxisSize: .min,
-          children: [
-            PendantAvatar(
-              userStat.card?.face,
-              size: 35,
-              badgeSize: 14,
-              vipStatus: userStat.card?.vip?.status,
-              officialType: userStat.card?.official?.type,
-            ),
-            Column(
-              crossAxisAlignment: .start,
-              children: [
-                Text(
-                  userStat.card?.name ?? "",
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: isVip && userStat.card?.vip?.type == 2
-                        ? colorScheme.vipColor
-                        : null,
-                  ),
-                ),
-                Text(
-                  context.l10n.memberFollowersAndVideos(
-                    NumUtils.numFormat(userStat.follower),
-                    NumUtils.numFormat(userStat.archiveCount),
-                  ),
-                  style: TextStyle(fontSize: 12, color: colorScheme.outline),
-                ),
-              ],
-            ),
-          ],
-        );
-      },
-    ),
-  );
-
-  Widget _buildInfo(VideoStat? stat, int? pubdate) {
-    return Row(
-      spacing: 10,
+  Widget _buildAvatar(VoidCallback onPushMember) => Obx(() {
+    final userStat = introController.userStat.value;
+    final card = userStat.card;
+    final isVip = (card?.vip?.status ?? 0) > 0;
+    final owner = widget.desktop
+        ? introController.videoDetail.value.owner
+        : null;
+    final name = card?.name ?? owner?.name ?? '';
+    final face = card?.face ?? owner?.face;
+    final labels = Column(
+      crossAxisAlignment: .start,
+      mainAxisSize: .min,
       children: [
-        StatWidget(
-          type: .play,
-          value: stat?.view,
-          color: colorScheme.outline,
-        ),
-        StatWidget(
-          type: .danmaku,
-          value: stat?.danmaku,
-          color: colorScheme.outline,
-        ),
         Text(
-          DateFormatUtils.format(pubdate),
+          name,
+          maxLines: 1,
+          overflow: .ellipsis,
           style: TextStyle(
-            fontSize: 12,
-            color: colorScheme.outline,
+            fontSize: 13,
+            color: isVip && card?.vip?.type == 2 ? colorScheme.vipColor : null,
           ),
         ),
-        if (MineController.anonymity.value)
-          Icon(
-            MdiIcons.incognito,
-            size: 15,
-            color: colorScheme.outline,
-            semanticLabel: context.l10n.mineEnterIncognito,
-          ),
-        if (introController.isShowOnlineTotal)
-          Obx(
-            () => Text(
-              context.l10n.playerWatchingNow(introController.total.value),
-              style: TextStyle(fontSize: 12, color: colorScheme.outline),
+        if (!widget.desktop || card != null)
+          Text(
+            context.l10n.memberFollowersAndVideos(
+              NumUtils.numFormat(userStat.follower),
+              NumUtils.numFormat(userStat.archiveCount),
             ),
+            maxLines: widget.desktop ? 1 : null,
+            overflow: widget.desktop ? TextOverflow.ellipsis : null,
+            style: TextStyle(fontSize: 12, color: colorScheme.outline),
           ),
       ],
     );
+    final avatar = GestureDetector(
+      onTap: onPushMember,
+      behavior: .opaque,
+      onSecondaryTap:
+          widget.desktop ||
+              (PlatformUtils.isDesktop && introController.horizontalMemberPage)
+          ? () => Get.toNamed(
+              '/member?mid=${owner?.mid ?? card?.mid}&from_view_aid=${videoDetailCtr.aid}',
+            )
+          : null,
+      child: Row(
+        spacing: 10,
+        mainAxisSize: .min,
+        children: [
+          PendantAvatar(
+            face,
+            size: 35,
+            badgeSize: 14,
+            vipStatus: card?.vip?.status,
+            officialType: card?.official?.type,
+          ),
+          if (widget.desktop) Flexible(child: labels) else labels,
+        ],
+      ),
+    );
+    final mid = owner?.mid;
+    return mid != null && mid > 0
+        ? DesktopAuthorHoverCard(
+            mid: mid,
+            name: name,
+            face: face,
+            child: avatar,
+          )
+        : avatar;
+  });
+
+  Widget _buildInfo(VideoStat? stat, int? pubdate) {
+    final children = <Widget>[
+      StatWidget(
+        type: .play,
+        value: stat?.view,
+        color: colorScheme.outline,
+      ),
+      StatWidget(
+        type: .danmaku,
+        value: stat?.danmaku,
+        color: colorScheme.outline,
+      ),
+      Text(
+        DateFormatUtils.format(pubdate),
+        style: TextStyle(
+          fontSize: 12,
+          color: colorScheme.outline,
+        ),
+      ),
+      if (MineController.anonymity.value)
+        Icon(
+          MdiIcons.incognito,
+          size: 15,
+          color: colorScheme.outline,
+          semanticLabel: context.l10n.mineEnterIncognito,
+        ),
+      if (introController.isShowOnlineTotal)
+        Obx(
+          () => Text(
+            context.l10n.playerWatchingNow(introController.total.value),
+            style: TextStyle(fontSize: 12, color: colorScheme.outline),
+          ),
+        ),
+      if (widget.desktop && introController.enableAi) _buildAiButton(),
+    ];
+    return widget.desktop
+        ? Wrap(
+            spacing: 10,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: children,
+          )
+        : Row(spacing: 10, children: children);
   }
 
   Widget get _aiBtn => Positioned(
     right: 8,
-    child: Center(
-      child: GestureDetector(
-        behavior: .opaque,
-        onTap: () async {
-          final l10n = context.l10n;
-          if (introController.aiConclusionResult == null) {
-            await introController.aiConclusion();
+    child: Center(child: _buildAiButton()),
+  );
+
+  Widget _buildAiButton() => Tooltip(
+    message: context.l10n.videoAiSummary,
+    child: GestureDetector(
+      behavior: .opaque,
+      onTap: () async {
+        final l10n = context.l10n;
+        if (introController.aiConclusionResult == null) {
+          await introController.aiConclusion();
+        }
+        if (introController.aiConclusionResult case AiConclusionResult(
+          :final summary,
+          :final outline,
+        )) {
+          if (summary?.isNotEmpty == true || outline?.isNotEmpty == true) {
+            widget.showAiBottomSheet();
+          } else {
+            SmartDialog.showToast(
+              l10n.videoAiSummaryNotSupported,
+            );
           }
-          if (introController.aiConclusionResult case AiConclusionResult(
-            :final summary,
-            :final outline,
-          )) {
-            if (summary?.isNotEmpty == true || outline?.isNotEmpty == true) {
-              widget.showAiBottomSheet();
-            } else {
-              SmartDialog.showToast(
-                l10n.videoAiSummaryNotSupported,
-              );
-            }
-          }
-        },
-        child: Image.asset(
-          semanticLabel: context.l10n.videoAiSummary,
-          Assets.ai,
-          height: 18,
-          width: 18,
-          cacheHeight: 18.cacheSize(context),
-        ),
+        }
+      },
+      child: Image.asset(
+        semanticLabel: context.l10n.videoAiSummary,
+        Assets.ai,
+        height: 18,
+        width: 18,
+        cacheHeight: 18.cacheSize(context),
       ),
     ),
   );
@@ -1061,7 +1185,10 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         children: tags
             .map(
               (item) => SearchText(
-                fontSize: 13,
+                fontSize: widget.desktop ? 11 : 13,
+                padding: widget.desktop
+                    ? const EdgeInsets.symmetric(horizontal: 8, vertical: 3)
+                    : const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                 text: switch (item.tagType) {
                   'bgm' => context.l10n.videoBgmPrefix(
                     item.tagName!.replaceFirst('发现', ''),

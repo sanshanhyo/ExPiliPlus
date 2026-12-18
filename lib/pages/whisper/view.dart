@@ -1,8 +1,13 @@
 import 'package:ex_piliplus/common/skeleton/whisper_item.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pb.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
+import 'package:ex_piliplus/pages/msg_feed_top/at_me/view.dart';
+import 'package:ex_piliplus/pages/msg_feed_top/like_me/view.dart';
+import 'package:ex_piliplus/pages/msg_feed_top/reply_me/view.dart';
+import 'package:ex_piliplus/pages/msg_feed_top/sys_msg/view.dart';
 import 'package:ex_piliplus/pages/whisper/controller.dart';
 import 'package:ex_piliplus/pages/whisper/widgets/item.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
@@ -10,8 +15,6 @@ import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/three_dot_ext.dart';
 import 'package:ex_piliplus/utils/theme_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
@@ -29,9 +32,11 @@ class _WhisperPageState extends State<WhisperPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
+        automaticallyImplyLeading: panel == null,
         title: Text(context.l10n.messagesTitle),
         actions: [
           IconButton(
@@ -45,55 +50,68 @@ class _WhisperPageState extends State<WhisperPage> {
             ),
             icon: const Icon(Icons.account_circle_outlined),
           ),
-          Obx(() {
-            final outsideItem = _controller.outsideItem.value;
-            if (outsideItem != null && outsideItem.isNotEmpty) {
+          if (panel == null)
+            Obx(() {
+              final items = _controller.outsideItem.value;
+              if (items == null || items.isEmpty) {
+                return const SizedBox.shrink();
+              }
               return Row(
-                mainAxisSize: .min,
-                children: outsideItem.map((e) {
-                  return IconButton(
-                    tooltip: e.hasTitle() ? e.title : null,
-                    onPressed: () => e.type.action(
-                      context: context,
-                      controller: _controller,
-                      item: e,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final item in items)
+                    IconButton(
+                      tooltip: item.hasTitle() ? item.title : null,
+                      onPressed: () => _runAction(item),
+                      icon: item.type.icon,
                     ),
-                    icon: e.type.icon,
-                  );
-                }).toList(),
+                ],
               );
-            }
-            return const SizedBox.shrink();
-          }),
+            })
+          else
+            IconButton(
+              tooltip: context.l10n.commonRefresh,
+              onPressed: _controller.onRefresh,
+              icon: const Icon(Icons.refresh),
+            ),
           Obx(() {
-            final threeDotItems = _controller.threeDotItems.value;
-            if (threeDotItems != null && threeDotItems.isNotEmpty) {
-              return PopupMenuButton(
-                itemBuilder: (context) {
-                  return threeDotItems
-                      .map(
-                        (e) => PopupMenuItem(
-                          onTap: () => e.type.action(
-                            context: context,
-                            controller: _controller,
-                            item: e,
-                          ),
-                          child: Row(
-                            children: [
-                              e.type.icon,
-                              Text(
-                                '  ${e.type.localizedTitle(context, e)}',
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                      .toList();
-                },
+            final items = <ThreeDotItem>[
+              ...?_controller.threeDotItems.value,
+            ];
+            if (panel != null) {
+              final outsideItems = _controller.outsideItem.value ?? const [];
+              items.insertAll(
+                0,
+                outsideItems.where((item) => !items.contains(item)).toList(),
               );
             }
-            return const SizedBox.shrink();
+            if (items.isEmpty) return const SizedBox.shrink();
+            return PopupMenuButton(
+              itemBuilder: (_) => [
+                for (final item in items)
+                  PopupMenuItem(
+                    onTap: () => _runAction(item),
+                    child: Row(
+                      children: [
+                        item.type.icon,
+                        if (panel == null)
+                          Text('  ${item.type.localizedTitle(context, item)}')
+                        else ...[
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              item.type.localizedTitle(context, item),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+              ],
+            );
           }),
+          if (panel != null) panel.leading(context),
           const SizedBox(width: 5),
         ],
       ),
@@ -102,9 +120,11 @@ class _WhisperPageState extends State<WhisperPage> {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            _buildTopItems(theme, padding),
+            _buildTopItems(theme, padding, panel),
             SliverPadding(
-              padding: EdgeInsets.only(bottom: padding.bottom + 100),
+              padding: EdgeInsets.only(
+                bottom: padding.bottom + (panel != null ? 12 : 100),
+              ),
               sliver: Obx(() => _buildBody(_controller.loadingState.value)),
             ),
           ],
@@ -154,62 +174,102 @@ class _WhisperPageState extends State<WhisperPage> {
     };
   }
 
-  Widget _buildTopItems(ThemeData theme, EdgeInsets padding) {
+  void _runAction(ThreeDotItem item) {
+    item.type.action(context: context, controller: _controller, item: item);
+  }
+
+  Widget _buildTopItems(
+    ThemeData theme,
+    EdgeInsets padding,
+    DesktopSidePanelScope? panel,
+  ) {
     return SliverPadding(
       padding: EdgeInsets.only(left: padding.left, right: padding.right),
       sliver: SliverToBoxAdapter(
         child: Row(
+          crossAxisAlignment: panel != null
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: List.generate(_controller.msgFeedTopItems.length, (index) {
             final item = _controller.msgFeedTopItems[index];
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Obx(
-                      () {
-                        final count = _controller.unreadCounts[index];
-                        return Badge(
-                          isLabelVisible: count > 0,
-                          label: Text(" $count "),
-                          alignment: Alignment.topRight,
-                          child: CircleAvatar(
-                            radius: 22,
-                            backgroundColor: theme.colorScheme.onInverseSurface,
-                            child: Icon(
-                              item.icon,
-                              size: 20,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      item.name,
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                  ],
-                ),
+            void open() {
+              if (!item.enabled) {
+                SmartDialog.showToast(context.l10n.commonDisabled);
+                return;
+              }
+              _controller.unreadCounts[index] = 0;
+              _openFeed(item.route, panel);
+            }
+
+            final content = Padding(
+              padding: panel == null
+                  ? const EdgeInsets.all(10)
+                  : const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Obx(() {
+                    final count = _controller.unreadCounts[index];
+                    return Badge(
+                      isLabelVisible: count > 0,
+                      label: Text(' $count '),
+                      alignment: Alignment.topRight,
+                      child: CircleAvatar(
+                        radius: panel != null ? 18 : 22,
+                        backgroundColor: theme.colorScheme.onInverseSurface,
+                        child: Icon(
+                          item.icon,
+                          size: 20,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 6),
+                  Text(
+                    item.name,
+                    maxLines: panel != null ? 2 : null,
+                    overflow: panel != null ? TextOverflow.ellipsis : null,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ],
               ),
-              onTap: () {
-                if (!item.enabled) {
-                  SmartDialog.showToast(context.l10n.commonDisabled);
-                  return;
-                }
-                _controller.unreadCounts[index] = 0;
-                Get.toNamed(item.route);
-              },
+            );
+            if (panel == null) {
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: open,
+                child: content,
+              );
+            }
+            return Expanded(
+              child: Tooltip(
+                message: item.name,
+                excludeFromSemantics: true,
+                child: InkWell(onTap: open, child: content),
+              ),
             );
           }),
         ),
       ),
     );
+  }
+
+  void _openFeed(String route, DesktopSidePanelScope? panel) {
+    final page = switch (route) {
+      '/replyMe' => const ReplyMePage(),
+      '/atMe' => const AtMePage(),
+      '/likeMe' => const LikeMePage(),
+      '/sysMsg' => const SysMsgPage(),
+      _ => null,
+    };
+    if (panel == null || page == null) {
+      Get.toNamed(route);
+    } else {
+      panel.push<void>((_) => page, name: '/whisperPanel$route');
+    }
   }
 }

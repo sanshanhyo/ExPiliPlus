@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/http/fav.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/user.dart';
@@ -29,42 +30,29 @@ class SubController extends CommonListController<SubData, SubItemModel> {
   }
 
   // 取消订阅
-  void cancelSub(SubItemModel subFolderItem) {
-    final l10n = Get.context!.l10n;
-    showDialog(
-      context: Get.context!,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.commonNotice),
-        content: Text(l10n.subscriptionCancelConfirm),
-        actions: [
-          TextButton(
-            onPressed: Get.back,
-            child: Text(
-              l10n.commonCancel,
-              style: TextStyle(color: Theme.of(context).colorScheme.outline),
-            ),
-          ),
-          TextButton(
-            onPressed: () async {
-              final res = await FavHttp.cancelSub(
-                id: subFolderItem.id!,
-                type: subFolderItem.type!,
-              );
-              if (res.isSuccess) {
-                loadingState
-                  ..value.data!.remove(subFolderItem)
-                  ..refresh();
-                SmartDialog.showToast(l10n.subscriptionCanceled);
-              } else {
-                res.toast();
-              }
-              Get.back();
-            },
-            child: Text(l10n.commonConfirm),
-          ),
-        ],
-      ),
+  Future<void> cancelSub(SubItemModel subFolderItem) async {
+    final context = Get.context!;
+    final l10n = context.l10n;
+    final confirmed = await showConfirmDialog(
+      context: context,
+      title: Text(l10n.commonNotice),
+      content: Text(l10n.subscriptionCancelConfirm),
     );
+    if (!confirmed || isClosed || !identical(account, Accounts.main)) return;
+    final id = subFolderItem.id;
+    final type = subFolderItem.type;
+    if (id == null || type == null) return;
+    final res = await FavHttp.cancelSub(id: id, type: type);
+    if (isClosed) return;
+    if (res.isSuccess) {
+      loadingState.value.dataOrNull?.removeWhere(
+        (item) => item.id == id && item.type == type,
+      );
+      loadingState.refresh();
+      SmartDialog.showToast(l10n.subscriptionCanceled);
+    } else {
+      res.toast();
+    }
   }
 
   @override

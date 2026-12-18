@@ -25,8 +25,6 @@ import 'package:ex_piliplus/models/video/play/url.dart'
     show Volume;
 import 'package:ex_piliplus/pages/dynamics_repost/view.dart';
 import 'package:ex_piliplus/pages/main_reply/view.dart';
-import 'package:ex_piliplus/pages/setting/models/play_settings.dart'
-    show kMaxVolume;
 import 'package:ex_piliplus/pages/sponsor_block/block_mixin.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/triple_mixin.dart';
@@ -36,7 +34,7 @@ import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
 import 'package:ex_piliplus/services/service_locator.dart';
 import 'package:ex_piliplus/services/shutdown_timer_service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/connectivity_utils.dart';
+import 'package:ex_piliplus/plugin/pl_player/utils/playback_quality.dart';
 import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -194,8 +192,9 @@ class AudioController extends GetxController
         volume: _videoDetailController?.volume,
       );
     }
-    ConnectivityUtils.isWiFi.then((isWiFi) {
-      cacheAudioQa = isWiFi ? Pref.defaultAudioQa : Pref.defaultAudioQaCellular;
+    PlaybackQuality.current().then((quality) {
+      if (isClosed) return;
+      cacheAudioQa = quality.audio;
       if (!hasAudioUrl) {
         _queryPlayUrl();
       }
@@ -316,7 +315,7 @@ class AudioController extends GetxController
       try {
         final bvid = IdUtils.av2bv(oid.toInt());
         final cid = subId.first.toInt();
-        querySponsorBlock(bvid: bvid, cid: cid);
+        unawaited(querySponsorBlock(bvid: bvid, cid: cid));
       } catch (_) {}
     }
   }
@@ -325,7 +324,8 @@ class AudioController extends GetxController
   int? _openedBlockCid;
 
   @override
-  bool get blockMediaReady => _openedBlockCid == subId.firstOrNull?.toInt();
+  bool get blockMediaReady =>
+      _openedBlockCid != null && _openedBlockCid == subId.firstOrNull?.toInt();
 
   Future<bool> _queryPlayUrl() async {
     final generation = ++_audioRequestGeneration;
@@ -391,10 +391,15 @@ class AudioController extends GetxController
     http_model.Volume? volume,
   }) async {
     final generation = _audioRequestGeneration;
+    final mediaOid = oid;
     final mediaCid = subId.firstOrNull?.toInt();
+    bool isCurrent() =>
+        !isClosed &&
+        generation == _audioRequestGeneration &&
+        oid == mediaOid &&
+        subId.firstOrNull?.toInt() == mediaCid;
     await _initPlayerIfNeeded();
-    if (isClosed || generation != _audioRequestGeneration || player == null)
-      return;
+    if (!isCurrent() || player == null) return;
     player!.setMediaHeader(
       userAgent: ua,
       // mpv cannot clear referer option
@@ -404,7 +409,7 @@ class AudioController extends GetxController
       Media(url, start: _start, extras: audioFilterExtras(volume)),
       play: false,
     );
-    if (isClosed || generation != _audioRequestGeneration) return;
+    if (!isCurrent()) return;
     _openedBlockCid = mediaCid;
     if (enableBlock) initSkip();
     await onPlay();

@@ -28,6 +28,7 @@ class MainReplyController extends ReplyController<MainListReply>
 
   @override
   Future<LoadingState<MainListReply>> customGetData() => ReplyGrpc.mainList(
+    isCurrent: captureReplyRequest(),
     type: replyType,
     oid: oid,
     mode: mode,

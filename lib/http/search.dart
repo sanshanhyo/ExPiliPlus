@@ -13,7 +13,9 @@ import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
 import 'package:ex_piliplus/models_new/search/search_rcmd/data.dart';
 import 'package:ex_piliplus/models_new/search/search_trending/data.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/dimension.dart';
+import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/wbi_sign.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +26,14 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 abstract final class SearchHttp {
+  static Map<String, dynamic>? get _desktopIncognitoExtra {
+    if (!PlatformUtils.isDesktop) return null;
+    if (Accounts.anonymousSearchAccount case final account?) {
+      return {'account': account};
+    }
+    return null;
+  }
+
   // 获取搜索建议
   @pragma('vm:notify-debugger-on-exception')
   static Future<LoadingState<SearchSuggestModel>> searchSuggest({
@@ -31,6 +41,7 @@ abstract final class SearchHttp {
   }) async {
     final res = await Request().get(
       Api.searchSuggest,
+      options: Options(extra: _desktopIncognitoExtra),
       queryParameters: await WbiSign.makSign({
         'term': term,
         'highlight': 0,
@@ -66,6 +77,7 @@ abstract final class SearchHttp {
     String? gaiaVtoken,
     required ValueChanged<String> onSuccess,
   }) async {
+    final extra = _desktopIncognitoExtra;
     final params = await WbiSign.makSign({
       'search_type': searchType.name,
       'keyword': keyword,
@@ -87,6 +99,7 @@ abstract final class SearchHttp {
       searchType.api,
       queryParameters: params,
       options: Options(
+        extra: extra,
         headers: {
           if (gaiaVtoken != null) 'cookie': 'x-bili-gaia-vtoken=$gaiaVtoken',
           'origin': 'https://search.bilibili.com',
@@ -142,6 +155,7 @@ abstract final class SearchHttp {
     int? pubBegin,
     int? pubEnd,
   }) async {
+    final extra = _desktopIncognitoExtra;
     final params = await WbiSign.makSign({
       'keyword': keyword,
       'page': page,
@@ -157,6 +171,7 @@ abstract final class SearchHttp {
     final res = await Request().get(
       Api.searchAll,
       queryParameters: params,
+      options: Options(extra: extra),
     );
     if (res.data is! Map) {
       return Error(AppLocalizations.of(Get.context!).commonNoData);
@@ -267,6 +282,7 @@ abstract final class SearchHttp {
   }) async {
     final res = await Request().get(
       Api.searchTrending,
+      options: Options(extra: _desktopIncognitoExtra),
       queryParameters: {
         'limit': limit,
       },

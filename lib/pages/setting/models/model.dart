@@ -1,5 +1,6 @@
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/models/common/enum_with_label.dart';
+import 'package:ex_piliplus/pages/setting/models/setting_preference_reset.dart';
 import 'package:ex_piliplus/pages/setting/widgets/normal_item.dart';
 import 'package:ex_piliplus/pages/setting/widgets/popup_item.dart';
 import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
@@ -17,6 +18,8 @@ sealed class SettingsModel {
   final Widget? leading;
   final EdgeInsetsGeometry? contentPadding;
   final TextStyle? titleStyle;
+  final String? desktopId;
+  final SettingPreferenceReset? desktopReset;
 
   String? get title;
   Widget get widget;
@@ -28,6 +31,8 @@ sealed class SettingsModel {
     this.leading,
     this.contentPadding,
     this.titleStyle,
+    this.desktopId,
+    this.desktopReset,
   });
 }
 
@@ -71,6 +76,8 @@ class SplitModel extends SettingsModel {
 class PopupModel<T extends EnumWithLabel> extends SettingsModel {
   const PopupModel({
     required this.title,
+    super.desktopId,
+    super.desktopReset,
     super.leading,
     super.contentPadding,
     super.titleStyle,
@@ -94,6 +101,10 @@ class PopupModel<T extends EnumWithLabel> extends SettingsModel {
   final PopupMenuItemSelected<T> onSelected;
   final String Function(T value)? labelBuilder;
 
+  String labelFor(T option) => labelBuilder?.call(option) ?? option.label;
+
+  void select(T option, VoidCallback refresh) => onSelected(option, refresh);
+
   @override
   Widget get widget => PopupListTile<T>(
     safeArea: false,
@@ -101,13 +112,13 @@ class PopupModel<T extends EnumWithLabel> extends SettingsModel {
     title: Text(title),
     value: () {
       final v = value();
-      return (v, labelBuilder?.call(v) ?? v.label);
+      return (v, labelFor(v));
     },
     itemBuilder: (_) => items
         .map(
           (item) => PopupMenuItem(
             value: item,
-            child: Text(labelBuilder?.call(item) ?? item.label),
+            child: Text(labelFor(item)),
           ),
         )
         .toList(),
@@ -128,6 +139,8 @@ class NormalModel extends SettingsModel {
     super.leading,
     super.contentPadding,
     super.titleStyle,
+    super.desktopId,
+    super.desktopReset,
     this.title,
     this.getTitle,
     this.getSubtitle,
@@ -243,6 +256,7 @@ SettingsModel getBanWordModel({
 }) {
   String banWord = GStorage.setting.get(key, defaultValue: '');
   return NormalModel(
+    desktopId: key,
     leading: const Icon(Icons.filter_alt_outlined),
     title: title,
     getSubtitle: () =>
@@ -309,6 +323,18 @@ SettingsModel getVideoFilterSelectModel({
   assert(!isFilter || onChanged != null);
   int value = GStorage.setting.get(key, defaultValue: defaultValue);
   return NormalModel(
+    desktopId: key,
+    // User-defined filters can be disabled explicitly in the original editor.
+    desktopReset: isFilter
+        ? null
+        : SettingPreferenceReset(
+            isModified: () => value != defaultValue,
+            restore: (_) async {
+              await GStorage.setting.delete(key);
+              value = defaultValue;
+              onChanged?.call(value);
+            },
+          ),
     title: isFilter ? context.l10n.settingsFilterTitle(title) : title,
     leading: const Icon(Icons.timelapse_outlined),
     subtitle: subtitle,

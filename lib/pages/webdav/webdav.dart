@@ -12,47 +12,82 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:webdav_client/webdav_client.dart' as webdav;
 
+typedef _Target = ({
+  String uri,
+  String user,
+  String password,
+  String directory,
+});
+typedef _Connection = ({_Target target, webdav.Client client});
+
 class WebDav {
   AppLocalizations get _l10n => AppLocalizations.of(Get.context!);
-  late String _webdavBaseDirectory;
-  late String _webdavDirectory;
-  String? _fileName;
+  _Connection? _connection;
+  int _generation = 0;
 
-  webdav.Client? _client;
-
-  WebDav._internal();
+  WebDav._internal() {
+    GStorage.importRevision.addListener(invalidate);
+  }
   static final WebDav _instance = WebDav._internal();
   factory WebDav() => _instance;
 
+  static _Target get _target {
+    final base = Pref.webdavDirectory;
+    return (
+      uri: Pref.webdavUri.trim(),
+      user: Pref.webdavUsername,
+      password: Pref.webdavPassword,
+      directory: base.endsWith('/') ? base : '$base/',
+    );
+  }
+
+  void invalidate() {
+    _generation++;
+    _connection = null;
+  }
+
   Future<Pair<bool, String?>> init() async {
-    final webDavUri = Pref.webdavUri;
-    final webDavUsername = Pref.webdavUsername;
-    final webDavPassword = Pref.webdavPassword;
-    _webdavBaseDirectory = Pref.webdavDirectory;
-    if (!_webdavBaseDirectory.endsWith('/')) {
-      _webdavBaseDirectory += '/';
-    }
-    _webdavDirectory = _getAppDirectory(Constants.appName);
+    invalidate();
+    final target = _target;
+    final generation = _generation;
+    if (target.uri.isEmpty) return Pair(first: false, second: null);
 
     try {
-      _client = null;
       final client =
           webdav.newClient(
-              webDavUri,
-              user: webDavUsername,
-              password: webDavPassword,
+              target.uri,
+              user: target.user,
+              password: target.password,
             )
             ..setHeaders({'accept-charset': 'utf-8'})
             ..setConnectTimeout(12000)
             ..setReceiveTimeout(12000)
             ..setSendTimeout(12000);
-
-      await client.mkdirAll(_webdavDirectory);
-
-      _client = client;
+      await client.mkdirAll('${target.directory}${Constants.appName}');
+      if (generation != _generation || target != _target) {
+        return Pair(first: false, second: null);
+      }
+      _connection = (target: target, client: client);
       return Pair(first: true, second: null);
     } catch (e) {
       return Pair(first: false, second: e.toString());
+    }
+  }
+
+  Future<_Connection> _connect() async {
+    final existing = _connection;
+    if (existing != null && existing.target == _target) return existing;
+    final result = await init();
+    final current = _connection;
+    if (!result.first || current == null || current.target != _target) {
+      throw _l10n.webDavCheckConfiguration(result.second ?? '');
+    }
+    return current;
+  }
+
+  void _requireCurrent(_Connection connection) {
+    if (_connection != connection || connection.target != _target) {
+      throw _l10n.webDavCheckConfiguration('');
     }
   }
 
@@ -63,27 +98,25 @@ class WebDav {
   String _getLegacyFileName() =>
       'piliplus_settings_${DeviceUtils.platformName}.json';
 
-  String _getAppDirectory(String appName) => '$_webdavBaseDirectory$appName';
-
   Future<void> backup() async {
-    if (_client == null) {
-      final res = await init();
-      if (!res.first) {
-        SmartDialog.showToast(
-          _l10n.webDavBackupConfigurationFailed('${res.second}'),
-        );
-        return;
-      }
-    }
-    final client = _client!;
+    final _Connection connection;
     try {
-      String data = GStorage.exportAllSettings();
-      _fileName ??= _getFileName();
-      final path = '$_webdavDirectory/$_fileName';
+      connection = await _connect();
+      _requireCurrent(connection);
+    } catch (e) {
+      SmartDialog.showToast(_l10n.webDavBackupConfigurationFailed('$e'));
+      return;
+    }
+    final client = connection.client;
+    try {
+      final data = GStorage.exportAllSettings();
+      final path =
+          '${connection.target.directory}${Constants.appName}/${_getFileName()}';
       final temporaryPath =
           '$path.${DateTime.now().microsecondsSinceEpoch}.${Random.secure().nextInt(1 << 32)}.tmp';
       try {
         await client.write(temporaryPath, utf8.encode(data));
+        _requireCurrent(connection);
         await client.rename(temporaryPath, path, true);
       } finally {
         try {
@@ -110,21 +143,17 @@ class WebDav {
   Future<String> readSettingsBackup({
     Iterable<String> appNames = const [Constants.appName],
   }) async {
-    if (_client == null) {
-      final res = await init();
-      if (!res.first) {
-        throw _l10n.webDavCheckConfiguration('${res.second}');
-      }
-    }
-
-    _fileName ??= _getFileName();
+    final connection = await _connect();
     Object? lastError;
     final names = appNames.toSet();
     for (final appName in names) {
-      for (final fileName in {_fileName!, _getLegacyFileName()}) {
-        final path = '${_getAppDirectory(appName)}/$fileName';
+      for (final fileName in {_getFileName(), _getLegacyFileName()}) {
+        _requireCurrent(connection);
+        final path = '${connection.target.directory}$appName/$fileName';
         try {
-          return utf8.decode(await _client!.read(path));
+          final contents = await connection.client.read(path);
+          _requireCurrent(connection);
+          return utf8.decode(contents);
         } catch (e) {
           lastError = e;
         }

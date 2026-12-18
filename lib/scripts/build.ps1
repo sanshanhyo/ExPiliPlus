@@ -4,23 +4,16 @@ param(
 )
 
 try {
-    $releaseVersion = $null
-    $versionCode = [int](git rev-list --count HEAD).Trim()
+    $ErrorActionPreference = 'Stop'
     $commitHash = (git rev-parse HEAD).Trim()
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot determine source revision' }
 
-    $updatedContent = foreach ($line in (Get-Content -Path 'pubspec.yaml' -Encoding UTF8)) {
-        if ($line -match '^\s*version:\s*([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)\+([0-9]+)\s*$') {
-            $releaseVersion = $matches[1]
-            "version: $releaseVersion+$versionCode"
-        }
-        else {
-            $line
-        }
-    }
-
-    if ($null -eq $releaseVersion) {
-        throw 'semantic version not found in pubspec.yaml'
-    }
+    # Native builds, previews and release metadata use the same explicit pair.
+    $versions = @(Select-String -Path 'pubspec.yaml' -Pattern '^version:\s*([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)\+([1-9][0-9]*)\s*$')
+    if ($versions.Count -ne 1) { throw 'semantic version not found in pubspec.yaml' }
+    $releaseVersion = $versions[0].Matches[0].Groups[1].Value
+    $versionCode = [int]$versions[0].Matches[0].Groups[2].Value
+    if ($versionCode -gt 2100000000) { throw 'Invalid native build number' }
 
     $upstreamVersion = (Get-Content -Path 'UPSTREAM_VERSION' -Raw -Encoding UTF8).Trim()
     # Upstream uses both three- and four-part versions. Keep its full version
@@ -42,8 +35,6 @@ try {
     else {
         "$releaseVersion+build.$versionCode"
     }
-
-    $updatedContent | Set-Content -Path 'pubspec.yaml' -Encoding UTF8
 
     $buildTime = [int]([DateTimeOffset]::Now.ToUnixTimeSeconds())
     $data = @{

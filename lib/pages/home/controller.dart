@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/http/api.dart';
 import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/models/common/home_tab_type.dart';
 import 'package:ex_piliplus/pages/common/common_controller.dart';
 import 'package:ex_piliplus/pages/main/controller.dart';
 import 'package:ex_piliplus/services/account_service.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -73,6 +75,7 @@ class HomeController extends GetxController
     tabController = TabController(
       initialIndex: max(0, this.tabs.indexOf(HomeTabType.rcmd)),
       length: this.tabs.length,
+      animationDuration: PlatformUtils.isDesktop ? DesktopMotion.enter : null,
       vsync: this,
     );
   }

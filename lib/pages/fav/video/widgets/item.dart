@@ -11,11 +11,13 @@ class FavVideoItem extends StatelessWidget {
   final FavFolderInfo item;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+  final bool compact;
 
   const FavVideoItem({
     super.key,
     this.onTap,
     this.onLongPress,
+    this.compact = false,
     required this.heroTag,
     required this.item,
   });
@@ -67,6 +69,15 @@ class FavVideoItem extends StatelessWidget {
     final theme = Theme.of(context);
     final fontSize = theme.textTheme.labelMedium!.fontSize;
     final color = theme.colorScheme.outline;
+    final intro = item.intro;
+    final introText = intro == null || intro.isEmpty
+        ? null
+        : Text(
+            intro,
+            maxLines: compact ? 1 : 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: fontSize, color: color),
+          );
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,20 +85,14 @@ class FavVideoItem extends StatelessWidget {
           Text(
             item.title,
             textAlign: TextAlign.start,
+            maxLines: compact ? 1 : null,
+            overflow: compact ? TextOverflow.ellipsis : null,
             style: const TextStyle(
               letterSpacing: 0.3,
             ),
           ),
-          if (item.intro?.isNotEmpty == true)
-            Text(
-              item.intro!,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: fontSize,
-                color: color,
-              ),
-            ),
+          if (introText != null)
+            if (compact) Flexible(child: introText) else introText,
           Text(
             context.l10n.favoriteContentCount(item.mediaCount),
             style: TextStyle(
@@ -95,7 +100,7 @@ class FavVideoItem extends StatelessWidget {
               color: color,
             ),
           ),
-          const Spacer(),
+          if (!compact || introText == null) const Spacer(),
           Text(
             BiliUtils.isPublicFav(item.attr)
                 ? context.l10n.favoritePublic

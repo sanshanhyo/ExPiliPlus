@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/reorder_mixin.dart';
 import 'package:ex_piliplus/http/fav.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -7,7 +8,6 @@ import 'package:ex_piliplus/pages/fav_detail/widget/fav_video_card.dart';
 import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
@@ -48,9 +48,19 @@ class _FavSortPageState extends State<FavSortPage> with ReorderMixin {
 
   @override
   Widget build(BuildContext context) {
+    final panel = DesktopSidePanelScope.maybeOf(context);
+    void back() {
+      if (panel == null) {
+        Get.back();
+      } else {
+        panel.back();
+      }
+    }
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
+        leading: panel?.leading(context),
         title: Text(
           context.l10n.favoriteSortFolderTitle(
             _favDetailController.folderInfo.value.title,
@@ -60,7 +70,7 @@ class _FavSortPageState extends State<FavSortPage> with ReorderMixin {
           TextButton(
             onPressed: () {
               if (sort.isEmpty) {
-                Get.back();
+                back();
                 return;
               }
               final successMessage = context.l10n.followSortCompleted;
@@ -72,7 +82,7 @@ class _FavSortPageState extends State<FavSortPage> with ReorderMixin {
                   SmartDialog.showToast(successMessage);
                   _favDetailController.loadingState.value = Success(sortList);
                   if (mounted) {
-                    Get.back();
+                    back();
                   }
                 } else {
                   res.toast();

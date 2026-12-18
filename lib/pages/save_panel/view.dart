@@ -9,11 +9,9 @@ import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
 import 'package:ex_piliplus/models/common/video/video_type.dart';
 import 'package:ex_piliplus/models/dynamics/result.dart';
 import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/dynamic_panel.dart';
 import 'package:ex_piliplus/pages/music/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
@@ -31,24 +29,20 @@ import 'package:pretty_qr_code/pretty_qr_code.dart';
 import 'package:share_plus/share_plus.dart';
 
 class SavePanel extends StatefulWidget {
-  const SavePanel({
-    required this.item,
-    // reply
-    this.upMid,
-    super.key,
-  });
+  const SavePanel._({required this.item, required this.content});
 
-  final dynamic upMid;
-  final dynamic item;
+  final Object item;
+  final Widget content;
 
   @override
   State<SavePanel> createState() => _SavePanelState();
 
-  static void toSavePanel({dynamic upMid, dynamic item}) {
+  /// Callers render the read-only content. The panel owns capture and sharing.
+  static void show({required Object item, required Widget content}) {
     Get.key.currentState!.push(
       PublishRoute(
         pageBuilder: (context, animation, secondaryAnimation) {
-          return SavePanel(upMid: upMid, item: item);
+          return SavePanel._(item: item, content: content);
         },
         transitionDuration: const Duration(milliseconds: 255),
         transitionBuilder: (context, animation, secondaryAnimation, child) {
@@ -339,13 +333,6 @@ class _SavePanelState extends State<SavePanel> {
     }
   }
 
-  ReplyItemGrpc _handleReply(ReplyInfo i, [divider = true]) => ReplyItemGrpc(
-    replyItem: i,
-    replyLevel: 0,
-    upMid: widget.upMid,
-    needDivider: divider,
-  );
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -353,38 +340,6 @@ class _SavePanelState extends State<SavePanel> {
     final padding = MediaQuery.viewPaddingOf(context);
     final maxWidth = MediaQuery.sizeOf(context).shortestSide;
     late final coverSize = MediaQuery.textScalerOf(context).scale(65);
-
-    final Widget child;
-
-    switch (_item) {
-      case ReplyInfo reply:
-        child = _handleReply(reply, false);
-      case DynamicItemModel dyn:
-        child = DynamicPanel(
-          item: dyn,
-          isDetail: true,
-          isSave: true,
-        );
-      case Iterable<ReplyInfo> chain:
-        final first = chain.first;
-        final List<Widget> children;
-        if (first.parent == .ZERO) {
-          children = [
-            _handleReply(first, false),
-            Divider(
-              height: 20,
-              color: theme.dividerColor.withValues(alpha: 0.1),
-              thickness: 3.5,
-            ),
-            ...chain.skip(1).map(_handleReply),
-          ];
-        } else {
-          children = chain.map(_handleReply).toList();
-        }
-        child = Column(children: children);
-      default:
-        throw UnsupportedError(_item.toString());
-    }
 
     return Stack(
       clipBehavior: .none,
@@ -414,7 +369,7 @@ class _SavePanelState extends State<SavePanel> {
                     mainAxisSize: .min,
                     crossAxisAlignment: .start,
                     children: [
-                      IgnorePointer(child: child),
+                      IgnorePointer(child: widget.content),
                       if (cover?.isNotEmpty == true &&
                           title?.isNotEmpty == true)
                         Container(

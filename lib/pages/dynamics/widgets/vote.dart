@@ -319,6 +319,7 @@ class _VotePanelState extends State<VotePanel> {
   Widget _buildPicOptions(int index, ColorScheme colorScheme) {
     void onLongPress() => PageUtils.imageView(
       initialPage: index,
+      scrollWheelZoom: true,
       imgList: _voteInfo.options
           .map((e) => SourceModel(url: e.imgUrl!))
           .toList(),

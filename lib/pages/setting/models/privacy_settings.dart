@@ -1,6 +1,8 @@
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/stateful_builder.dart';
 import 'package:ex_piliplus/models/common/account_type.dart';
+import 'package:ex_piliplus/pages/blacklist/view.dart';
+import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/accounts/api_type.dart';
@@ -15,23 +17,31 @@ import 'package:flutter/services.dart';
 
 List<SettingsModel> privacySettings(BuildContext context) => [
   NormalModel(
+    desktopId: 'blockedUsers',
     onTap: (context, setState) {
       if (!Accounts.main.isLogin) {
         SmartDialog.showToast(context.l10n.settingsSignInRequired);
         return;
       }
-      Get.toNamed('/blackListPage');
+      openNamedSettingsDetail<void>(
+        context,
+        route: '/blackListPage',
+        title: context.l10n.settingsBlockedUsersManagement,
+        builder: (_) => const BlackListPage(),
+      );
     },
     title: context.l10n.settingsBlockedUsersManagement,
     subtitle: context.l10n.settingsBlockedUsersDescription,
     leading: const Icon(Icons.block),
   ),
   NormalModel(
+    desktopId: 'accountBuvid',
     title: context.l10n.settingsBuvid,
     leading: Icon(CustomIcons.identifier_circle),
     onTap: _showBuvidDialog,
   ),
   NormalModel(
+    desktopId: 'accountModes',
     onTap: (context, setState) {
       showDialog(
         context: context,

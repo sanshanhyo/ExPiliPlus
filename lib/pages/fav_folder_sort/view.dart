@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/reorder_mixin.dart';
 import 'package:ex_piliplus/http/fav.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -6,7 +7,6 @@ import 'package:ex_piliplus/pages/fav/video/controller.dart';
 import 'package:ex_piliplus/pages/fav/video/widgets/item.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
@@ -29,9 +29,11 @@ class _FavFolderSortPageState extends State<FavFolderSortPage>
 
   @override
   Widget build(BuildContext context) {
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
+        leading: panel?.leading(context),
         title: Text(context.l10n.favoriteFolderSortTitle),
         actions: [
           TextButton(
@@ -44,7 +46,11 @@ class _FavFolderSortPageState extends State<FavFolderSortPage>
                 SmartDialog.showToast(successMessage);
                 _favController.loadingState.value = Success(sortList);
                 if (mounted) {
-                  Get.back();
+                  if (panel == null) {
+                    Get.back();
+                  } else {
+                    panel.back();
+                  }
                 }
               } else {
                 res.toast();
@@ -55,7 +61,7 @@ class _FavFolderSortPageState extends State<FavFolderSortPage>
           const SizedBox(width: 16),
         ],
       ),
-      body: _buildBody,
+      body: _buildBody(compact: panel != null),
     );
   }
 
@@ -70,7 +76,7 @@ class _FavFolderSortPageState extends State<FavFolderSortPage>
     setState(() {});
   }
 
-  Widget get _buildBody {
+  Widget _buildBody({required bool compact}) {
     return ReorderableListView.builder(
       onReorderItem: onReorderItem,
       proxyDecorator: proxyDecorator,
@@ -88,6 +94,7 @@ class _FavFolderSortPageState extends State<FavFolderSortPage>
           child: FavVideoItem(
             heroTag: key,
             item: item,
+            compact: compact,
             onLongPress: index == 0
                 ? () => SmartDialog.showToast(
                     context.l10n.favoriteDefaultFolderSortUnsupported,

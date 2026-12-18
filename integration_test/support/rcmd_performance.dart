@@ -29,6 +29,10 @@ Future<List<Duration>> measureRecommendationRefresh() async {
     final lookupTimeouts = <Duration?>[];
     final controller =
         RcmdController(
+            // This workload measures the three-page follower-filter budget.
+            // Desktop viewport refill has an intentional delay and stops after
+            // two consecutive empty pages. Mixing it in invalidates the timing.
+            useDesktopFeed: false,
             source: RcmdSource.web,
             minUpFollowerCount: 1000,
             fetchPage: (source, page) async {

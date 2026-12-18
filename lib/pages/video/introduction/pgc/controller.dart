@@ -111,7 +111,7 @@ class PgcIntroController extends CommonIntroController {
   // 获取点赞/投币/收藏状态
   Future<void> queryPgcLikeCoinFav() async {
     final targetBvid = bvid;
-    final targetEpId = epId!;
+    final targetEpId = epId;
     final result = await VideoHttp.pgcLikeCoinFav(epId: targetEpId);
     if (isClosed || targetBvid != bvid || targetEpId != epId) {
       return;
@@ -307,23 +307,26 @@ class PgcIntroController extends CommonIntroController {
   Future<bool> onChangeEpisode(
     BaseEpisodeItem episode, {
     PgcEpisodeType? episodeType,
+    int? sectionIndex,
   }) async {
+    final selection = videoDetailCtr.beginEpisodeSelection();
     try {
-      if (episodeType != null) {
-        this.episodeType = episodeType;
-      }
       final int epId = episode.epId ?? episode.id!;
       final String bvid = episode.bvid ?? this.bvid;
       final int aid = episode.aid ?? IdUtils.bv2av(bvid);
       final int? cid =
           episode.cid ?? await SearchHttp.ab2c(aid: aid, bvid: bvid);
-      if (cid == null) {
+      if (cid == null ||
+          isClosed ||
+          !videoDetailCtr.isCurrentEpisodeSelection(selection)) {
         return false;
       }
       final String? cover = episode.cover;
 
       // 重新获取视频资源
       this.epId = epId;
+      if (episodeType != null) this.episodeType = episodeType;
+      if (sectionIndex != null) this.sectionIndex = sectionIndex;
 
       _updateEpisodeIndex(cid);
 
@@ -332,10 +335,11 @@ class PgcIntroController extends CommonIntroController {
         ..makeHeartBeat()
         ..onReset()
         ..epId = epId
+        ..seasonId = seasonId
         ..bvid = bvid
         ..aid = aid
-        ..cid.value = cid
-        ..queryVideoUrl();
+        ..cid.value = cid;
+      final sourceLoad = videoDetailCtr.queryVideoUrl();
       if (cover != null && cover.isNotEmpty) {
         videoDetailCtr.cover.value = cover;
       }
@@ -343,9 +347,7 @@ class PgcIntroController extends CommonIntroController {
       // 重新请求评论
       if (videoDetailCtr.showReply) {
         try {
-          if (_replyCtr.loadingState.value is! Loading) {
-            _replyCtr.onReload();
-          }
+          _replyCtr.reloadForSubjectChange();
         } catch (_) {}
       }
 
@@ -356,7 +358,8 @@ class PgcIntroController extends CommonIntroController {
       hasLater.value = videoDetailCtr.sourceType == SourceType.watchLater;
       queryOnlineTotal();
       queryVideoIntro(episode as EpisodeItem);
-      return true;
+      await sourceLoad;
+      return videoDetailCtr.isCurrentEpisodeSelection(selection);
     } catch (e) {
       if (kDebugMode) rethrow;
       return false;

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/models_new/history/data.dart';
 import 'package:ex_piliplus/models_new/history/list.dart';
 import 'package:ex_piliplus/pages/common/search/common_search_page.dart';
@@ -27,20 +28,29 @@ class _HistorySearchPageState
 
   @override
   Widget buildList(List<HistoryItemModel> list) {
+    final inPanel = DesktopSidePanelScope.maybeOf(context) != null;
+    Widget itemBuilder(BuildContext context, int index) {
+      if (index == list.length - 1) {
+        controller.onLoadMore();
+      }
+      return HistoryItem(
+        item: list[index],
+        ctr: controller,
+        compact: inPanel,
+        onDelete: (kid, business) =>
+            controller.onDelHistory(index, kid, business),
+      );
+    }
+
+    if (inPanel) {
+      return SliverList.builder(
+        itemBuilder: itemBuilder,
+        itemCount: list.length,
+      );
+    }
     return SliverGrid.builder(
       gridDelegate: gridDelegate,
-      itemBuilder: (context, index) {
-        if (index == list.length - 1) {
-          controller.onLoadMore();
-        }
-        final item = list[index];
-        return HistoryItem(
-          item: item,
-          ctr: controller,
-          onDelete: (kid, business) =>
-              controller.onDelHistory(index, kid, business),
-        );
-      },
+      itemBuilder: itemBuilder,
       itemCount: list.length,
     );
   }

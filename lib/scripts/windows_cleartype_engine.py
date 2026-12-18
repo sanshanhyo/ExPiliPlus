@@ -24,7 +24,7 @@ import zipfile
 
 REPO = Path(__file__).resolve().parents[2]
 FLUTTER_VERSION = "3.47.9"
-FLUTTER_REVISION = "c197ca5199e9ee5661e865596c9c07294dfab51c"
+FLUTTER_REVISION = (REPO / "lib/scripts/flutter_revision").read_text().strip()
 ENGINE_REVISION = "89c39edfdfae2949f6806e4a315c0c08522238b7"
 DEPOT_REVISION = "6b4124cfaa6b07ec7c2669ea7280ff554468aec8"
 PATCH = REPO / "windows/engine/cleartype.patch"

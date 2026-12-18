@@ -6,32 +6,25 @@ abstract class CommonDataController<R, T> extends CommonController<R, T> {
   @override
   Rx<LoadingState<T>> loadingState = LoadingState<T>.loading().obs;
 
-  int _requestGeneration = 0;
-
   @override
-  Future<void> queryData([bool isRefresh = true]) async {
-    if (!isRefresh && isLoading) return;
-    final generation = ++_requestGeneration;
-    isLoading = true;
-    try {
-      final LoadingState<R> res = await customGetData();
-      if (isClosed || generation != _requestGeneration) return;
-      if (res is Success<R>) {
-        if (!customHandleResponse(isRefresh, res)) {
-          loadingState.value = res as LoadingState<T>;
+  Future<void> queryData([bool isRefresh = true]) {
+    return runPageRequest(
+      isRefresh: isRefresh,
+      publish: (res) {
+        if (res is Success<R>) {
+          if (!customHandleResponse(isRefresh, res)) {
+            loadingState.value = res as LoadingState<T>;
+          }
+        } else {
+          if (isRefresh && !handleError(res is Error ? res.errMsg : null)) {
+            loadingState.value = res as Error;
+          }
         }
-      } else {
-        if (isRefresh && !handleError(res is Error ? res.errMsg : null)) {
-          loadingState.value = res as Error;
-        }
-      }
-    } catch (error) {
-      if (!isClosed && generation == _requestGeneration) {
+      },
+      onError: (error) {
         loadingState.value = Error(error.toString());
-      }
-    } finally {
-      if (generation == _requestGeneration) isLoading = false;
-    }
+      },
+    );
   }
 
   @override

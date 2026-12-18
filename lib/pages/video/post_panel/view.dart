@@ -15,8 +15,8 @@ import 'package:ex_piliplus/models/common/sponsor_block/post_segment_model.dart'
 import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 import 'package:ex_piliplus/pages/common/slide/common_slide_page.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/pages/video/post_panel/popup_menu_text.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
+import 'package:ex_piliplus/plugin/pl_player/widgets/popup_menu_text.dart';
 import 'package:ex_piliplus/utils/duration_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -255,6 +255,22 @@ class _PostPanelState extends State<PostPanel>
       widget.videoDetailController;
   late final PlPlayerController plPlayerController = widget.plPlayerController;
   late final List<PostSegmentModel> list = videoDetailController.postList;
+  late final String _bvid;
+  late final int _cid;
+  bool _posting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _bvid = videoDetailController.bvid;
+    _cid = videoDetailController.cid.value;
+  }
+
+  bool get _isCurrentPart =>
+      videoDetailController.hasCurrentPlaybackSource &&
+      videoDetailController.bvid == _bvid &&
+      videoDetailController.cid.value == _cid &&
+      plPlayerController.enableSponsorBlock;
 
   double get videoDuration => plPlayerController.durationInMilliseconds / 1000;
 
@@ -273,7 +289,7 @@ class _PostPanelState extends State<PostPanel>
             Expanded(
               child: Text(
                 context.l10n.playerSubmitSegment,
-                style: TextStyle(fontSize: 16),
+                style: const TextStyle(fontSize: 16),
               ),
             ),
             iconButton(
@@ -281,6 +297,7 @@ class _PostPanelState extends State<PostPanel>
               context: context,
               tooltip: context.l10n.videoSegmentAdd,
               onPressed: () {
+                if (_posting || !_isCurrentPart) return;
                 setState(() {
                   list.insert(
                     0,
@@ -309,7 +326,10 @@ class _PostPanelState extends State<PostPanel>
           ],
         ),
       ),
-      body: enableSlide ? slideList() : buildList(),
+      body: AbsorbPointer(
+        absorbing: _posting,
+        child: enableSlide ? slideList() : buildList(),
+      ),
       fab: list.isEmpty
           ? null
           : Padding(
@@ -319,25 +339,36 @@ class _PostPanelState extends State<PostPanel>
               ),
               child: FloatingActionButton(
                 tooltip: context.l10n.commonSubmit,
-                onPressed: () => showDialog(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: Text(context.l10n.videoSegmentConfirmBeforeSubmit),
-                    actions: [
-                      TextButton(
-                        onPressed: Get.back,
-                        child: Text(
-                          context.l10n.commonCancel,
-                          style: TextStyle(color: theme.colorScheme.outline),
+                onPressed: _posting
+                    ? null
+                    : () => showDialog(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text(
+                            context.l10n.videoSegmentConfirmBeforeSubmit,
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: Get.back,
+                              child: Text(
+                                context.l10n.commonCancel,
+                                style: TextStyle(
+                                  color: theme.colorScheme.outline,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                unawaited(_onPost());
+                              },
+                              child: Text(
+                                context.l10n.videoSegmentConfirmSubmit,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      TextButton(
-                        onPressed: _onPost,
-                        child: Text(context.l10n.videoSegmentConfirmSubmit),
-                      ),
-                    ],
-                  ),
-                ),
                 child: const Icon(Icons.check),
               ),
             ),
@@ -371,24 +402,29 @@ class _PostPanelState extends State<PostPanel>
   }
 
   Future<void> _onPost() async {
-    Get.back();
+    if (_posting || !_isCurrentPart || list.isEmpty) return;
+    final l10n = context.l10n;
+    setState(() => _posting = true);
     final res = await SponsorBlock.postSkipSegments(
-      bvid: videoDetailController.bvid,
-      cid: videoDetailController.cid.value,
+      bvid: _bvid,
+      cid: _cid,
       videoDuration: videoDuration,
       segments: list,
     );
 
+    if (!mounted) return;
+    setState(() => _posting = false);
+    if (!_isCurrentPart) return;
     if (res case Success(:final response)) {
-      Get.back();
-      SmartDialog.showToast(context.l10n.commonSubmitSucceeded);
       list.clear();
       videoDetailController.handleSBData(response);
       if (videoDetailController.blockListener == null) {
         videoDetailController.initSkip();
       }
+      Get.back();
+      SmartDialog.showToast(l10n.commonSubmitSucceeded);
     } else {
-      SmartDialog.showToast(context.l10n.commonSubmitFailed(res.toString()));
+      SmartDialog.showToast(l10n.commonSubmitFailed(res.toString()));
     }
   }
 

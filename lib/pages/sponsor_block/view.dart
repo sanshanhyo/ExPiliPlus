@@ -1,12 +1,11 @@
 import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/sponsor_block.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
 import 'package:ex_piliplus/models_new/sponsor_block/user_info.dart';
 import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
+import 'package:ex_piliplus/pages/sponsor_block/server_list_page.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/filtering_text.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
@@ -14,8 +13,6 @@ import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:ex_piliplus/utils/accounts/account_manager/account_mgr.dart';
 import 'package:crypto/crypto.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
@@ -24,33 +21,61 @@ import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
-class SponsorBlockPage extends StatefulWidget {
-  const SponsorBlockPage({super.key});
+class SponsorBlockPage extends StatelessWidget {
+  const SponsorBlockPage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
-  State<SponsorBlockPage> createState() => _SponsorBlockPageState();
+  Widget build(BuildContext context) =>
+      _SkipSettingsPage(local: false, embedded: embedded);
 }
 
-class _SponsorBlockPageState extends State<SponsorBlockPage> {
-  final _url = 'https://github.com/BilibiliSponsorBlock/plugin';
-  final _textController = TextEditingController();
-  double _blockLimit = Pref.blockLimit;
-  final _blockSettings = Pref.blockSettings;
-  final List<Color> _blockColor = Pref.blockColor;
-  String _userId = Pref.blockUserID;
-  bool _blockToast = Pref.blockToast;
-  String _blockServer = Pref.blockServer;
-  bool _blockTrack = Pref.blockTrack;
-  final _serverStatus = Rxn<bool>();
-  final _userInfo = LoadingState<UserInfo>.loading().obs;
+class SmartSkipPage extends StatelessWidget {
+  const SmartSkipPage({super.key});
 
-  Box setting = GStorage.setting;
+  @override
+  Widget build(BuildContext context) => const _SkipSettingsPage(local: true);
+}
+
+class _SkipSettingsPage extends StatefulWidget {
+  const _SkipSettingsPage({required this.local, this.embedded = false});
+  final bool embedded;
+
+  final bool local;
+
+  @override
+  State<_SkipSettingsPage> createState() => _SkipSettingsPageState();
+}
+
+class _SkipSettingsPageState extends State<_SkipSettingsPage> {
+  String get _url => widget.local
+      ? 'https://github.com/wzy403/BiliSmartSkip'
+      : 'https://github.com/BilibiliSponsorBlock/plugin';
+  final _textController = TextEditingController();
+  late double _blockLimit = widget.local
+      ? Pref.smartSkipLimit
+      : Pref.blockLimit;
+  late final _blockSettings = widget.local
+      ? Pref.smartSkipSettings
+      : Pref.blockSettings;
+  late final List<Color> _blockColor = widget.local
+      ? Pref.smartSkipColor
+      : Pref.blockColor;
+  late String _userId = Pref.blockUserID;
+  late bool _blockToast = widget.local ? Pref.smartSkipToast : Pref.blockToast;
+  late bool _blockTrack = Pref.blockTrack;
+  final _userInfo = Rxn<LoadingState<UserInfo>>();
+  int _statsRequest = 0;
+
+  final Box setting = GStorage.setting;
 
   @override
   void initState() {
     super.initState();
-    _checkServerStatus();
-    _getUserInfo();
+    if (!widget.local && !widget.embedded && Pref.enableSponsorBlock) {
+      _getUserInfo();
+    }
   }
 
   @override
@@ -59,16 +84,15 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
     super.dispose();
   }
 
-  Future<void> _checkServerStatus() async {
-    _serverStatus.value = (await SponsorBlock.uptimeStatus()).isSuccess;
-  }
-
   Future<void> _getUserInfo() async {
-    _userInfo.value = await SponsorBlock.userInfo(const [
+    final request = ++_statsRequest;
+    _userInfo.value = LoadingState.loading();
+    final result = await SponsorBlock.userInfo(const [
       'viewCount',
       'minutesSaved',
       'segmentCount',
     ], userId: _userId);
+    if (mounted && request == _statsRequest) _userInfo.value = result;
   }
 
   Widget _blockLimitItem(
@@ -104,9 +128,16 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                 TextButton(
                   onPressed: () {
                     try {
-                      _blockLimit = double.parse(_textController.text);
+                      final value = double.parse(_textController.text);
+                      if (!value.isFinite || value < 0) return;
+                      _blockLimit = value;
                       Get.back();
-                      setting.put(SettingBoxKey.blockLimit, _blockLimit);
+                      setting.put(
+                        widget.local
+                            ? SettingBoxKey.smartSkipLimit
+                            : SettingBoxKey.blockLimit,
+                        _blockLimit,
+                      );
                       (context as Element).markNeedsBuild();
                     } catch (e) {
                       SmartDialog.showToast(e.toString());
@@ -186,6 +217,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                         List.generate(16, (_) => Utils.random.nextInt(256)),
                       ).toString();
                       setting.put(SettingBoxKey.blockUserID, _userId);
+                      if (Pref.enableSponsorBlock) _getUserInfo();
                       (context as Element).markNeedsBuild();
                     },
                     child: Text(l10n.sponsorBlockRandom),
@@ -205,6 +237,7 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                         Get.back();
                         _userId = _textController.text;
                         setting.put(SettingBoxKey.blockUserID, _userId);
+                        if (Pref.enableSponsorBlock) _getUserInfo();
                         (context as Element).markNeedsBuild();
                       }
                     },
@@ -224,7 +257,12 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
       final l10n = context.l10n;
       void update() {
         _blockToast = !_blockToast;
-        setting.put(SettingBoxKey.blockToast, _blockToast);
+        setting.put(
+          widget.local
+              ? SettingBoxKey.smartSkipToast
+              : SettingBoxKey.blockToast,
+          _blockToast,
+        );
         (context as Element).markNeedsBuild();
       }
 
@@ -291,16 +329,13 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
       final l10n = context.l10n;
       return ListTile(
         dense: true,
-        onTap: () {
-          _userInfo.value = LoadingState.loading();
-          _getUserInfo();
-        },
+        onTap: _getUserInfo,
         title: Text(
           l10n.sponsorBlockYourInformation,
           style: titleStyle,
         ),
         subtitle: switch (_userInfo.value) {
-          Loading() => const SizedBox.shrink(),
+          Loading() || null => const SizedBox.shrink(),
           Success<UserInfo>(:final response) => Text(
             response.localizedSummary(l10n),
             style: subTitleStyle,
@@ -314,117 +349,21 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
     },
   );
 
-  Widget _blockServerItem(
-    ThemeData theme,
-    TextStyle titleStyle,
-    TextStyle subTitleStyle,
-  ) => Builder(
-    builder: (context) {
-      final l10n = context.l10n;
-      return ListTile(
-        dense: true,
-        onTap: () {
-          final formKey = GlobalKey<FormFieldState<String>>();
-          _textController.text = _blockServer;
-          showDialog(
-            context: context,
-            builder: (_) => AlertDialog(
-              title: Text(l10n.sponsorBlockServerAddress, style: titleStyle),
-              content: TextFormField(
-                key: formKey,
-                keyboardType: TextInputType.url,
-                controller: _textController,
-                autofocus: true,
-                decoration: InputDecoration(
-                  hintText: HttpString.sponsorBlockBaseUrl,
-                  helperText: l10n.sponsorBlockServerAddressDescription,
-                  helperMaxLines: 3,
-                  errorMaxLines: 3,
-                ),
-                validator: (value) => Pref.isValidBlockServer(value ?? '')
-                    ? null
-                    : l10n.sponsorBlockServerAddressValidation,
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Get.back();
-                    _blockServer = HttpString.sponsorBlockBaseUrl;
-                    setting.put(SettingBoxKey.blockServer, _blockServer);
-                    AccountManager.blockServer = _blockServer;
-                    (context as Element).markNeedsBuild();
-                  },
-                  child: Text(l10n.settingsReset),
-                ),
-                TextButton(
-                  onPressed: Get.back,
-                  child: Text(
-                    l10n.commonCancel,
-                    style: TextStyle(
-                      color: theme.colorScheme.outline,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    if (!formKey.currentState!.validate()) return;
-                    Get.back();
-                    _blockServer = Pref.resolveBlockServer(
-                      _textController.text,
-                    );
-                    setting.put(SettingBoxKey.blockServer, _blockServer);
-                    AccountManager.blockServer = _blockServer;
-                    _checkServerStatus();
-                    _getUserInfo();
-                    (context as Element).markNeedsBuild();
-                  },
-                  child: Text(l10n.commonConfirm),
-                ),
-              ],
-            ),
-          );
-        },
-        title: Text(
-          l10n.sponsorBlockServerAddress,
-          style: titleStyle,
-        ),
-        subtitle: Text(
-          _blockServer,
-          style: subTitleStyle,
-        ),
-      );
-    },
-  );
-
-  Widget _serverStatusItem(ThemeData theme, TextStyle titleStyle) => Obx(
-    () {
-      final l10n = context.l10n;
-      String status;
-      Color? color;
-      switch (_serverStatus.value) {
-        case null:
-          status = '——';
-        case true:
-          status = l10n.sponsorBlockServerNormal;
-          color = theme.colorScheme.primary;
-        case false:
-          status = l10n.sponsorBlockServerUnavailable;
-          color = theme.colorScheme.error;
-      }
-      return ListTile(
-        dense: true,
-        onTap: () {
-          _serverStatus.value = null;
-          _checkServerStatus();
-        },
-        title: Text(l10n.sponsorBlockServerStatus, style: titleStyle),
-        trailing: Text(
-          status,
-          style: TextStyle(fontSize: 13, color: color),
-        ),
-      );
-    },
-  );
+  Widget _blockServerItem(TextStyle titleStyle) {
+    final l10n = context.l10n;
+    return ListTile(
+      dense: true,
+      title: Text(l10n.sponsorBlockServerAddress, style: titleStyle),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () async {
+        await Navigator.of(context).push<void>(
+          GetPageRoute(page: () => const SponsorBlockServerListPage()),
+        );
+        if (!mounted || !Pref.enableSponsorBlock) return;
+        _getUserInfo();
+      },
+    );
+  }
 
   void onSelectColor(
     BuildContext context,
@@ -467,7 +406,9 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           onChanged: (Color? color) {
             _blockColor[index] = color ?? item.first.color;
             setting.put(
-              SettingBoxKey.blockColor,
+              widget.local
+                  ? SettingBoxKey.smartSkipColor
+                  : SettingBoxKey.blockColor,
               _blockColor
                   .map((item) => item.toARGB32().toRadixString(16).substring(2))
                   .toList(),
@@ -507,39 +448,67 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text(l10n.sponsorBlockTitle)),
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              title: Text(
+                widget.local
+                    ? l10n.settingsBiliSmartSkip
+                    : l10n.sponsorBlockTitle,
+              ),
+            ),
       body: CustomScrollView(
         slivers: [
-          dividerL,
-          SliverToBoxAdapter(child: _serverStatusItem(theme, titleStyle)),
-          dividerL,
+          if (!widget.embedded) dividerL,
+          if (widget.local)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Text(l10n.smartSkipDescription, style: subTitleStyle),
+              ),
+            ),
           SliverToBoxAdapter(
             child: _blockLimitItem(theme, titleStyle, subTitleStyle),
           ),
           sliverDivider,
           SliverToBoxAdapter(child: _blockToastItem(titleStyle)),
-          sliverDivider,
-          SliverToBoxAdapter(child: _blockTrackItem(titleStyle, subTitleStyle)),
-          sliverDivider,
-          SliverToBoxAdapter(
-            child: _blockUserInfo(theme, titleStyle, subTitleStyle),
-          ),
+          if (!widget.local) ...[
+            sliverDivider,
+            SliverToBoxAdapter(
+              child: _blockTrackItem(titleStyle, subTitleStyle),
+            ),
+            sliverDivider,
+            SliverToBoxAdapter(
+              child: _blockUserInfo(theme, titleStyle, subTitleStyle),
+            ),
+          ],
           dividerL,
           SliverList.separated(
-            itemCount: _blockSettings.length,
-            itemBuilder: (context, index) =>
-                _buildItem(theme, index, _blockSettings[index]),
+            itemCount: widget.local ? 1 : _blockSettings.length,
+            itemBuilder: (context, index) {
+              final policyIndex = widget.local
+                  ? SegmentType.sponsor.index
+                  : index;
+              return _buildItem(
+                theme,
+                policyIndex,
+                _blockSettings[policyIndex],
+              );
+            },
             separatorBuilder: (context, index) => divider,
           ),
           dividerL,
-          SliverToBoxAdapter(
-            child: _userIdItem(theme, titleStyle, subTitleStyle),
-          ),
-          sliverDivider,
-          SliverToBoxAdapter(
-            child: _blockServerItem(theme, titleStyle, subTitleStyle),
-          ),
-          dividerL,
+          if (!widget.local) ...[
+            SliverToBoxAdapter(
+              child: _userIdItem(theme, titleStyle, subTitleStyle),
+            ),
+            sliverDivider,
+            SliverToBoxAdapter(child: _blockServerItem(titleStyle)),
+            dividerL,
+          ],
           SliverToBoxAdapter(
             child: _aboutItem(context, titleStyle, subTitleStyle),
           ),
@@ -568,8 +537,10 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
           dense: true,
           enabled: item.second != SkipType.disable,
           onTap: () => onSelectColor(context, index, color, item),
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          title: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
             children: [
               Text.rich(
                 TextSpan(
@@ -601,7 +572,9 @@ class _SponsorBlockPageState extends State<SponsorBlockPage> {
                       final updateItem = isDisable || e == SkipType.disable;
                       item.second = e;
                       setting.put(
-                        SettingBoxKey.blockSettings,
+                        widget.local
+                            ? SettingBoxKey.smartSkipSettings
+                            : SettingBoxKey.blockSettings,
                         _blockSettings.map((e) => e.second.index).toList(),
                       );
                       if (updateItem) {

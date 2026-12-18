@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -13,7 +14,6 @@ import 'package:ex_piliplus/services/download/download_service.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/grid.dart';
 import 'package:ex_piliplus/utils/storage.dart';
-import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart'
     hide SliverGridDelegateWithMaxCrossAxisExtent;
 import 'package:ex_piliplus/pages/download/download/controller.dart';
@@ -99,10 +99,12 @@ class _DownloadDetailPageState extends State<DownloadDetailPage>
 
   @override
   Widget build(BuildContext context) {
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return Obx(() {
       final enableMultiSelect = this.enableMultiSelect.value;
       return popScope(
         canPop: !enableMultiSelect,
+        useLocalRoute: panel != null,
         onPopInvokedWithResult: (didPop, result) {
           if (enableMultiSelect) {
             handleSelect();
@@ -142,6 +144,7 @@ class _DownloadDetailPageState extends State<DownloadDetailPage>
               ),
             ],
             child: AppBar(
+              leading: panel?.leading(context),
               title: Text(widget.title),
               actions: [
                 IconButton(
@@ -165,7 +168,9 @@ class _DownloadDetailPageState extends State<DownloadDetailPage>
                 sliver: Obx(() {
                   if (_downloadItems.isNotEmpty) {
                     return SliverGrid.builder(
-                      gridDelegate: gridDelegate,
+                      gridDelegate: panel == null
+                          ? gridDelegate
+                          : DesktopSidePanelScope.listGridDelegate,
                       itemBuilder: (context, index) {
                         final entry = _downloadItems[index];
                         return DetailItem(
@@ -180,7 +185,7 @@ class _DownloadDetailPageState extends State<DownloadDetailPage>
                                 pageDirPath: entry.pageDirPath,
                               );
                               if (mounted) {
-                                Get.back();
+                                _back(panel);
                               }
                             } else {
                               downloadService.deleteDownload(
@@ -208,6 +213,7 @@ class _DownloadDetailPageState extends State<DownloadDetailPage>
 
   @override
   void onRemove() {
+    final panel = DesktopSidePanelScope.maybeOf(context);
     showConfirmDialog(
       context: context,
       title: Text(context.l10n.downloadDeleteSelectedConfirm),
@@ -231,7 +237,7 @@ class _DownloadDetailPageState extends State<DownloadDetailPage>
         if (isDeleteAll) {
           SmartDialog.dismiss();
           if (mounted) {
-            Get.back();
+            _back(panel);
           }
         } else {
           if (enableMultiSelect.value) {
@@ -242,5 +248,14 @@ class _DownloadDetailPageState extends State<DownloadDetailPage>
         }
       },
     );
+  }
+
+  void _back(DesktopSidePanelScope? panel) {
+    if (panel == null) {
+      Get.back();
+    } else {
+      // Deleting the last entry exits the now-empty detail even in selection.
+      Navigator.of(context).pop();
+    }
   }
 }

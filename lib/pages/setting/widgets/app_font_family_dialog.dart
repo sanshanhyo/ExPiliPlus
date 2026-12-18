@@ -9,9 +9,11 @@ class AppFontFamilyDialog extends StatelessWidget {
   const AppFontFamilyDialog({
     super.key,
     required this.value,
+    this.embedded = false,
   });
 
   final AppFontFamily value;
+  final bool embedded;
 
   static String _sizeLabel(int bytes) =>
       '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
@@ -167,35 +169,37 @@ class AppFontFamilyDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final choices = Material(
+      type: MaterialType.transparency,
+      child: SingleChildScrollView(
+        child: RadioGroup<AppFontFamily>(
+          groupValue: value,
+          onChanged: (font) {
+            if (font != null) _select(context, font);
+          },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: AppFontFamily.values
+                .map((font) {
+                  if (font.isSystem) return _buildTile(context, font);
+                  return ValueListenableBuilder(
+                    valueListenable: AppFontManager.downloadProgressOf(font),
+                    builder: (context, progress, _) =>
+                        _buildTile(context, font, progress),
+                  );
+                })
+                .toList(growable: false),
+          ),
+        ),
+      ),
+    );
+    if (embedded) return choices;
     return AlertDialog(
       clipBehavior: Clip.hardEdge,
       title: Text(context.l10n.settingsAppFontTitle),
       constraints: const BoxConstraints(minWidth: 300, maxWidth: 380),
       contentPadding: const EdgeInsets.symmetric(vertical: 12),
-      content: Material(
-        type: MaterialType.transparency,
-        child: SingleChildScrollView(
-          child: RadioGroup<AppFontFamily>(
-            groupValue: value,
-            onChanged: (font) {
-              if (font != null) _select(context, font);
-            },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: AppFontFamily.values
-                  .map((font) {
-                    if (font.isSystem) return _buildTile(context, font);
-                    return ValueListenableBuilder(
-                      valueListenable: AppFontManager.downloadProgressOf(font),
-                      builder: (context, progress, _) =>
-                          _buildTile(context, font, progress),
-                    );
-                  })
-                  .toList(growable: false),
-            ),
-          ),
-        ),
-      ),
+      content: choices,
     );
   }
 }

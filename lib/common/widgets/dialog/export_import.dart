@@ -6,6 +6,7 @@ import 'dart:typed_data' show Uint8List;
 import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/scale_app.dart';
+import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_layout.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/services/app_font_manager.dart';
 import 'package:ex_piliplus/services/app_locale_controller.dart';
@@ -287,8 +288,24 @@ Future<ImportResult?> importAllDataFromArchive(BuildContext context) async {
     if (file == null) return null;
     final bytes = await file.readAsBytes();
     if (!context.mounted) return null;
+    return await importArchiveBytes(context, bytes);
+  } catch (_) {
+    SmartDialog.showToast(l10n.archiveImportFailed);
+    return null;
+  }
+}
 
+/// Import a previously picked archive using the same review and safeguards
+/// as Settings. Onboarding uses a single picker for both ZIP and JSON.
+Future<ImportResult?> importArchiveBytes(
+  BuildContext context,
+  Uint8List bytes, {
+  Future<bool> Function(String title, String message)? onConfirm,
+}) async {
+  final l10n = context.l10n;
+  try {
     Future<bool> confirm(String title, String message) async {
+      if (onConfirm != null) return onConfirm(title, message);
       if (!context.mounted) return false;
       return await showDialog<bool>(
             context: context,
@@ -350,6 +367,7 @@ Future<ImportResult?> importAllDataFromArchive(BuildContext context) async {
 
 /// Applies restored appearance preferences to the running app.
 Future<void> refreshImportedSettings() async {
+  if (PlatformUtils.isDesktop) DesktopFeedLayout.instance.reload();
   PlPlayerController.instance?.filters = Pref.danmakuFilterRule;
   final font = Pref.appFontFamily;
   if (!font.isSystem) {

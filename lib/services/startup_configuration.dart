@@ -75,7 +75,7 @@ abstract final class StartupConfiguration {
     for (final key in keys) {
       if (!settings.containsKey(key)) continue;
       final value = settings.get(key);
-      if (_isValid(key, value)) values[key] = _copyValue(value);
+      if (isValidValue(key, value)) values[key] = _copyValue(value);
     }
     return {'version': version, 'values': values};
   }
@@ -91,7 +91,7 @@ abstract final class StartupConfiguration {
       (entry) =>
           entry.key is! String ||
           !keys.contains(entry.key) ||
-          !_isValid(entry.key as String, entry.value),
+          !isValidValue(entry.key as String, entry.value),
     )) {
       return null;
     }
@@ -116,7 +116,7 @@ abstract final class StartupConfiguration {
   static Object? _copyValue(Object? value) =>
       value is List ? List<Object?>.from(value) : value;
 
-  static bool _isValid(String key, Object? value) {
+  static bool isValidValue(String key, Object? value) {
     if (_booleanKeys.contains(key)) return value is bool;
     final length = _enumLengths[key];
     if (length != null) return value is int && value >= 0 && value < length;

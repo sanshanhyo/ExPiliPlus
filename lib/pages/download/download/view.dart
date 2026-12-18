@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
@@ -162,10 +163,12 @@ class _DownloadPageState extends State<DownloadPage>
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.viewPaddingOf(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return Obx(() {
       final enableMultiSelect = _controller.enableMultiSelect.value;
       return popScope(
         canPop: !enableMultiSelect,
+        useLocalRoute: panel != null,
         onPopInvokedWithResult: (didPop, result) {
           if (enableMultiSelect) {
             _controller.handleSelect();
@@ -177,13 +180,19 @@ class _DownloadPageState extends State<DownloadPage>
             actions: [updateBtn()],
             child: AppBar(
               title: Text(context.l10n.downloadOfflineTitle),
+              automaticallyImplyLeading: panel == null,
               actions: [
                 IconButton(
                   tooltip: context.l10n.commonSearch,
                   onPressed: () async {
                     await downloadService.waitForInitialization;
                     if (!mounted) return;
-                    Get.to(DownloadSearchPage(progress: _progress));
+                    final page = DownloadSearchPage(progress: _progress);
+                    if (panel == null) {
+                      Get.to(page);
+                    } else {
+                      panel.push<void>((_) => page);
+                    }
                   },
                   icon: const Icon(Icons.search),
                 ),
@@ -198,7 +207,10 @@ class _DownloadPageState extends State<DownloadPage>
                   },
                   icon: const Icon(Icons.edit_note),
                 ),
-                const SizedBox(width: 6),
+                if (panel == null)
+                  const SizedBox(width: 6)
+                else
+                  panel.leading(context),
               ],
             ),
           ),
@@ -227,7 +239,7 @@ class _DownloadPageState extends State<DownloadPage>
                         ),
                         SliverToBoxAdapter(
                           child: SizedBox(
-                            height: 110,
+                            height: panel == null ? 110 : 105,
                             child: DetailItem(
                               entry: entry,
                               progress: _progress,
@@ -260,7 +272,9 @@ class _DownloadPageState extends State<DownloadPage>
                           ),
                         ),
                         SliverGrid.builder(
-                          gridDelegate: gridDelegate,
+                          gridDelegate: panel == null
+                              ? gridDelegate
+                              : DesktopSidePanelScope.listGridDelegate,
                           itemBuilder: (context, index) {
                             final season = _controller.seasons[index];
                             final seasonInfo = season.seasonInfo;
@@ -330,7 +344,9 @@ class _DownloadPageState extends State<DownloadPage>
                   return const HttpError();
                 }),
                 SliverToBoxAdapter(
-                  child: SizedBox(height: padding.bottom + 100),
+                  child: SizedBox(
+                    height: padding.bottom + (panel == null ? 100 : 12),
+                  ),
                 ),
               ],
             ),

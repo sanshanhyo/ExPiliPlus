@@ -3,8 +3,10 @@ import 'dart:typed_data';
 
 import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:ex_piliplus/grpc/reply.dart';
 import 'package:ex_piliplus/pages/setting/view.dart';
 import 'package:ex_piliplus/pages/setting/common_setting.dart';
+import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/models/common/setting_type.dart';
 import 'package:ex_piliplus/utils/path_utils.dart';
@@ -151,6 +153,7 @@ void main() {
       'BiliSmartSkip 本地识别',
       '屏蔽 AI 评论',
       'Bili-SyncPlay',
+      '预测广场',
       '应用字体',
       '应用字体字重',
       '启用永久动态屏蔽',
@@ -158,14 +161,17 @@ void main() {
       '评论 +1',
       '+1 功能 UP 主管理',
       '推荐流设定最低 UP 粉丝数',
+      '按用户等级屏蔽评论',
       '用户名屏蔽词',
       '按 UID 长度屏蔽评论',
+      '按作者关注的 UP 主过滤评论',
       'UP 主页显示随机播放按钮',
       '自动点赞视频',
       '启用 GIF 截取按钮',
       '主页添加搜索按钮',
       '数据统计',
       '重新打开欢迎引导',
+      '自定义主题色',
     ]);
     expect(replyTitles.first, '屏蔽 AI 评论');
   });
@@ -178,6 +184,7 @@ void main() {
         SettingBoxKey.replyUsernameFilter: false,
         SettingBoxKey.replyUsernameFilterList: '4|test.user',
         SettingBoxKey.replyUidLengthLimit: 8,
+        SettingBoxKey.replyMinLevel: 3,
       }),
     );
     late List<List<SettingsModel>> sections;
@@ -202,12 +209,25 @@ void main() {
     expect(GStorage.setting.get(SettingBoxKey.replyUsernameFilter), isFalse);
     expect(Pref.replyUsernameFilterList, '4|test.user');
     expect(Pref.replyUidLengthLimit, 8);
+    expect(Pref.replyMinLevel, 3);
     for (final settings in sections) {
+      expect(
+        settings.whereType<NormalModel>().map((entry) => entry.desktopId),
+        contains('replyFollowedUploaderFilter'),
+      );
       expect(
         settings.whereType<SwitchModel>().where(
           (setting) => setting.setKey == SettingBoxKey.replyUsernameFilter,
         ),
         isEmpty,
+      );
+      expect(
+        settings
+            .singleWhere(
+              (setting) => setting.effectiveTitle == '按用户等级屏蔽评论',
+            )
+            .effectiveSubtitle,
+        '隐藏低于 3 级的用户评论',
       );
       expect(
         settings
@@ -231,8 +251,70 @@ void main() {
         SettingBoxKey.replyUsernameFilter,
         SettingBoxKey.replyUsernameFilterList,
         SettingBoxKey.replyUidLengthLimit,
+        SettingBoxKey.replyMinLevel,
       ]),
     );
+  });
+
+  testWidgets('minimum level selection persists and can be disabled', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Column(
+              children: [
+                commentAuthorFilterSettings(context).first.widget,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(Pref.replyMinLevel, 0);
+
+    await tester.tap(find.text('按用户等级屏蔽评论'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChoiceChip), findsNWidgets(7));
+    expect(
+      tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '禁用')).selected,
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'LV3'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pumpAndSettle();
+    expect(Pref.replyMinLevel, 3);
+    expect(ReplyGrpc.replyMinLevel, 3);
+    expect(find.text('隐藏低于 3 级的用户评论'), findsOneWidget);
+
+    await tester.tap(find.text('按用户等级屏蔽评论'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'LV3'))
+          .selected,
+      isTrue,
+    );
+    await tester.tap(find.widgetWithText(ChoiceChip, '禁用'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pumpAndSettle();
+    expect(Pref.replyMinLevel, 0);
+    expect(ReplyGrpc.replyMinLevel, 0);
+    await tester.runAsync(() => GStorage.setting.flush());
   });
 
   for (final value in <dynamic>[-1, 0, 4, 8, true, false, 'bad', 99]) {

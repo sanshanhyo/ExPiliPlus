@@ -39,6 +39,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
       defaultVal: true,
     ),
     NormalModel(
+      desktopId: 'bilibiliDataPlan',
       title: l10n.settingsBilibiliDataPlan,
       subtitle: l10n.settingsBilibiliDataPlanDescription,
       leading: const Icon(Icons.perm_data_setting_outlined),
@@ -57,6 +58,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
       ),
     ),
     NormalModel(
+      desktopId: 'CDNService',
       title: l10n.settingsCdn,
       leading: const Icon(MdiIcons.cloudPlusOutline),
       getSubtitle: () => l10n.settingsCurrentCdn(
@@ -65,6 +67,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
       onTap: _showCDNDialog,
     ),
     NormalModel(
+      desktopId: 'liveCdnUrl',
       title: l10n.settingsLiveCdn,
       leading: const Icon(MdiIcons.cloudPlusOutline),
       getSubtitle: () => l10n.settingsCurrentSource(
@@ -88,6 +91,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
       onChanged: (value) => VideoUtils.disableAudioCDN = value,
     ),
     NormalModel(
+      desktopId: 'defaultVideoQa',
       title: l10n.settingsDefaultVideoQuality,
       leading: const Icon(Icons.video_settings_outlined),
       getSubtitle: () => l10n.settingsCurrentVideoQuality(
@@ -96,6 +100,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
       onTap: _showVideoQaDialog,
     ),
     NormalModel(
+      desktopId: 'defaultVideoQaCellular',
       title: l10n.settingsCellularVideoQuality,
       leading: const Icon(Icons.video_settings_outlined),
       getSubtitle: () => l10n.settingsCurrentVideoQuality(
@@ -106,6 +111,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
       onTap: _showVideoCellularQaDialog,
     ),
     NormalModel(
+      desktopId: 'defaultAudioQa',
       title: l10n.settingsDefaultAudioQuality,
       leading: const Icon(Icons.music_video_outlined),
       getSubtitle: () => l10n.settingsCurrentAudioQuality(
@@ -114,6 +120,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
       onTap: _showAudioQaDialog,
     ),
     NormalModel(
+      desktopId: 'defaultAudioQaCellular',
       title: l10n.settingsCellularAudioQuality,
       leading: const Icon(Icons.music_video_outlined),
       getSubtitle: () => l10n.settingsCurrentAudioQuality(
@@ -124,6 +131,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
       onTap: _showAudioCellularQaDialog,
     ),
     NormalModel(
+      desktopId: 'liveQuality',
       title: l10n.settingsDefaultLiveQuality,
       leading: const Icon(Icons.video_settings_outlined),
       getSubtitle: () => l10n.settingsCurrentVideoQuality(
@@ -133,6 +141,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
       onTap: _showLiveQaDialog,
     ),
     NormalModel(
+      desktopId: 'liveQualityCellular',
       title: l10n.settingsCellularLiveQuality,
       leading: const Icon(Icons.video_settings_outlined),
       getSubtitle: () => l10n.settingsCurrentVideoQuality(
@@ -144,6 +153,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
       onTap: _showLiveCellularQaDialog,
     ),
     NormalModel(
+      desktopId: 'preferCodecs',
       title: l10n.settingsPreferredCodecs,
       leading: const Icon(Icons.movie_creation_outlined),
       getSubtitle: () => l10n.settingsPreferredCodecsDescription(
@@ -153,24 +163,28 @@ List<SettingsModel> videoSettings(BuildContext context) {
     ),
     if (kDebugMode || Platform.isAndroid)
       NormalModel(
+        desktopId: 'audioOutput',
         title: l10n.settingsAudioOutput,
         leading: const Icon(Icons.speaker_outlined),
         getSubtitle: () => l10n.settingsCurrentValue(Pref.audioOutput),
         onTap: _showAudioOutputDialog,
       ),
     NormalModel(
+      desktopId: 'bufferSize',
       title: l10n.settingsBufferSize,
       leading: const Icon(Icons.storage_outlined),
       getSubtitle: () => l10n.settingsBufferSizeDescription(Pref.bufferSize),
       onTap: _showBufferSizeDialog,
     ),
     NormalModel(
+      desktopId: 'bufferSec',
       title: l10n.settingsBufferDuration,
       leading: const Icon(Icons.av_timer),
       getSubtitle: () => l10n.settingsBufferDurationDescription(Pref.bufferSec),
       onTap: _showBufferSecDialog,
     ),
     NormalModel(
+      desktopId: 'autosync',
       title: l10n.settingsAutoSync,
       leading: const Icon(Icons.sync_rounded),
       getSubtitle: () => l10n.settingsAutoSyncDescription(
@@ -179,12 +193,14 @@ List<SettingsModel> videoSettings(BuildContext context) {
       onTap: _showAutoSyncDialog,
     ),
     NormalModel(
+      desktopId: 'videoSync',
       title: l10n.settingsVideoSync,
       leading: const Icon(Icons.view_timeline_outlined),
       getSubtitle: () => l10n.settingsVideoSyncDescription(Pref.videoSync),
       onTap: _showVideoSyncDialog,
     ),
     NormalModel(
+      desktopId: 'hardwareDecoding',
       title: l10n.settingsHardwareDecodingMode,
       leading: const Icon(Icons.memory_outlined),
       getSubtitle: () => l10n.settingsHardwareDecodingModeDescription(
@@ -194,6 +210,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
     ),
 
     NormalModel(
+      desktopId: 'preferCodecsCellular',
       title: l10n.settingsCellularPreferredCodecs,
       leading: const Icon(Icons.movie_creation_outlined),
       getSubtitle: () => l10n.settingsPreferredCodecsDescription(
@@ -202,6 +219,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
       onTap: _showCellularCodecsDialog,
     ),
     NormalModel(
+      desktopId: 'liveBufferSize',
       title: l10n.settingsLiveBufferSize,
       leading: const Icon(Icons.storage_outlined),
       getSubtitle: () => l10n.settingsCurrentValue(
@@ -212,6 +230,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
       onTap: _showLiveBufferSizeDialog,
     ),
     NormalModel(
+      desktopId: 'liveBufferSec',
       title: l10n.settingsLiveBufferDuration,
       leading: const Icon(Icons.av_timer),
       getSubtitle: () => l10n.settingsCurrentValue(

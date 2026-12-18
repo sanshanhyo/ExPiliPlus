@@ -4,7 +4,7 @@ import 'dart:io' show Platform;
 
 import 'package:ex_piliplus/http/browser_ua.dart';
 import 'package:ex_piliplus/pages/login/geetest/geetest_html.dart';
-import 'package:ex_piliplus/main.dart';
+import 'package:ex_piliplus/services/app_webview_environment.dart';
 import 'package:ex_piliplus/plugin/linux_webview.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:flutter/foundation.dart';
@@ -160,7 +160,7 @@ class _GeetestWebviewDialogState extends State<GeetestWebviewDialog> {
     } else {
       content = InAppWebView(
         key: ValueKey(attempt),
-        webViewEnvironment: webViewEnvironment,
+        webViewEnvironment: AppWebViewEnvironment.current,
         initialSettings: InAppWebViewSettings(
           clearCache: true,
           useOnRenderProcessGone: true,

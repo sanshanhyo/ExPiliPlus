@@ -22,13 +22,14 @@ import 'package:ex_piliplus/common/widgets/colored_box_transition.dart';
 import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:ex_piliplus/common/widgets/flutter/page/page_view.dart';
 import 'package:ex_piliplus/common/widgets/gesture/image_horizontal_drag_gesture_recognizer.dart';
+import 'package:ex_piliplus/common/widgets/image_viewer/desktop_image_clipboard.dart';
 import 'package:ex_piliplus/common/widgets/image_viewer/image.dart';
 import 'package:ex_piliplus/common/widgets/image_viewer/loading_indicator.dart';
 import 'package:ex_piliplus/common/widgets/image_viewer/viewer.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/main.dart' show tmpPadding;
 import 'package:ex_piliplus/models/common/image_preview_type.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/fullscreen.dart';
+import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
 import 'package:ex_piliplus/utils/device_utils.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -40,16 +41,14 @@ import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
-import 'package:easy_debounce/easy_throttle.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart' hide Image, PageView;
 import 'package:ex_piliplus/common/widgets/gesture/image_double_tap_gesture_recognizer.dart';
 import 'package:ex_piliplus/common/widgets/gesture/image_tap_gesture_recognizer.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
-    show tabBarScrollPhysics;
-import 'package:flutter/gestures.dart' show LongPressGestureRecognizer;
 
-import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter/services.dart'
+    show HapticFeedback, KeyDownEvent, LogicalKeyboardKey;
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -68,6 +67,8 @@ class GalleryViewer extends StatefulWidget {
     this.initIndex = 0,
     this.onPageChanged,
     this.tag = '',
+    this.scrollWheelZoom = false,
+    this.clipboard = const DesktopImageClipboard(),
   });
 
   final double minScale;
@@ -77,6 +78,8 @@ class GalleryViewer extends StatefulWidget {
   final int initIndex;
   final ValueChanged<int>? onPageChanged;
   final String tag;
+  final bool scrollWheelZoom;
+  final DesktopImageClipboard clipboard;
 
   @override
   State<GalleryViewer> createState() => _GalleryViewerState();
@@ -108,6 +111,31 @@ class _GalleryViewerState extends State<GalleryViewer>
 
   Offset _offset = Offset.zero;
   bool _dragging = false;
+  int _copyGeneration = 0;
+
+  Future<void> _copyImage(SourceModel source) async {
+    final generation = ++_copyGeneration;
+    bool current() => mounted && generation == _copyGeneration;
+    bool copied;
+    try {
+      final ImageProvider provider = source.sourceType == .fileImage
+          ? FileImage(File(source.url))
+          : CachedNetworkImageProvider(_getActualUrl(source.url));
+      copied = await widget.clipboard.copy(
+        provider,
+        createLocalImageConfiguration(context),
+        isCurrent: current,
+      );
+    } catch (_) {
+      copied = false;
+    }
+    if (!mounted || generation != _copyGeneration) return;
+    SmartDialog.showToast(
+      copied
+          ? context.l10n.desktopImageCopied
+          : context.l10n.desktopImageCopyFailed,
+    );
+  }
 
   String _getActualUrl(String url) {
     return _quality != 100
@@ -211,10 +239,10 @@ class _GalleryViewerState extends State<GalleryViewer>
       _padding = padding;
       _initHideSystemBar();
       if (_hideSystemBar) {
-        tmpPadding = padding;
+        systemBarTransitionPadding = padding;
         hideSystemBar()!.whenComplete(
           () => WidgetsBinding.instance.addPostFrameCallback(
-            (_) => tmpPadding = null,
+            (_) => systemBarTransitionPadding = null,
           ),
         );
       }
@@ -323,7 +351,7 @@ class _GalleryViewerState extends State<GalleryViewer>
 
   @override
   Widget build(BuildContext context) {
-    return Listener(
+    final child = Listener(
       behavior: .opaque,
       onPointerDown: _onPointerDown,
       child: Stack(
@@ -354,6 +382,54 @@ class _GalleryViewerState extends State<GalleryViewer>
             },
           ),
           _buildIndicator,
+        ],
+      ),
+    );
+    if (!PlatformUtils.isDesktop) return child;
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (_, event) {
+        if (isEditingDesktopText || ModalRoute.isCurrentOf(context) == false) {
+          return KeyEventResult.ignored;
+        }
+        if (event is KeyDownEvent &&
+            const DesktopShortcutChord(
+              LogicalKeyboardKey.keyC,
+              modifiers: DesktopShortcutChord.primaryModifier,
+            ).matches(event, isMacOS: Platform.isMacOS)) {
+          unawaited(_copyImage(widget.sources[_currIndex.value]));
+        } else if (!_desktopControls) {
+          return KeyEventResult.ignored;
+        } else if (DesktopShortcut.left.matches(event, useDefault: true)) {
+          _onChangePage?.call(-1);
+        } else if (DesktopShortcut.right.matches(event, useDefault: true)) {
+          _onChangePage?.call(1);
+        } else {
+          return KeyEventResult.ignored;
+        }
+        return KeyEventResult.handled;
+      },
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          child,
+          Positioned(
+            right: _padding!.right + 12,
+            bottom: _padding!.bottom + 8,
+            child: Material(
+              color: Colors.black54,
+              shape: const CircleBorder(),
+              child: IconButton(
+                tooltip: context.l10n.desktopImageCopy,
+                onPressed: () => _copyImage(widget.sources[_currIndex.value]),
+                icon: const Icon(
+                  Icons.copy_rounded,
+                  size: 19,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -399,6 +475,7 @@ class _GalleryViewerState extends State<GalleryViewer>
   }
 
   void _onPageChanged(int index) {
+    _copyGeneration++;
     _player?.pause();
     _playIfNeeded(widget.sources[index]);
     _currIndex.value = index;
@@ -422,6 +499,12 @@ class _GalleryViewerState extends State<GalleryViewer>
           }
         };
 
+  bool get _desktopControls =>
+      PlatformUtils.isDesktop && widget.scrollWheelZoom;
+
+  ValueChanged<int>? get _onWheelPageChange =>
+      _desktopControls ? null : _onChangePage;
+
   Widget _itemBuilder(BuildContext context, int index) {
     final item = widget.sources[index];
     final Widget child;
@@ -439,7 +522,7 @@ class _GalleryViewerState extends State<GalleryViewer>
           onDragEnd: _onDragEnd,
           doubleTapGestureRecognizer: _doubleTapGestureRecognizer,
           horizontalDragGestureRecognizer: _horizontalDragGestureRecognizer,
-          onChangePage: _onChangePage,
+          onChangePage: _onWheelPageChange,
         );
       case SourceType.networkImage:
         final isLongPic = item.isLongPic;
@@ -451,7 +534,7 @@ class _GalleryViewerState extends State<GalleryViewer>
           containerSize: _containerSize,
           doubleTapGestureRecognizer: _doubleTapGestureRecognizer,
           horizontalDragGestureRecognizer: _horizontalDragGestureRecognizer,
-          onChangePage: _onChangePage,
+          onChangePage: _onWheelPageChange,
           frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
             if (wasSynchronouslyLoaded) {
               return child;
@@ -477,7 +560,7 @@ class _GalleryViewerState extends State<GalleryViewer>
                   doubleTapGestureRecognizer: _doubleTapGestureRecognizer,
                   horizontalDragGestureRecognizer:
                       _horizontalDragGestureRecognizer,
-                  onChangePage: _onChangePage,
+                  onChangePage: _onWheelPageChange,
                 );
                 // final isLongPic = item.isLongPic;
                 // return CachedNetworkImage(
@@ -515,7 +598,7 @@ class _GalleryViewerState extends State<GalleryViewer>
                   doubleTapGestureRecognizer: _doubleTapGestureRecognizer,
                   horizontalDragGestureRecognizer:
                       _horizontalDragGestureRecognizer,
-                  onChangePage: _onChangePage,
+                  onChangePage: _onWheelPageChange,
                   child: FittedBox(
                     child: SimpleVideo(
                       controller: _videoController!,
@@ -630,60 +713,66 @@ class _GalleryViewerState extends State<GalleryViewer>
 
   void _showDesktopMenu(TapUpDetails details) {
     final item = widget.sources[_currIndex.value];
-    if (item.sourceType == .fileImage) return;
     showMenu(
       context: context,
       position: PageUtils.menuPosition(details.globalPosition),
       items: [
         PopupMenuItem(
           height: 42,
-          onTap: () => Utils.copyText(item.url),
-          child: Text(
-            context.l10n.commonCopyLink,
-            style: const TextStyle(fontSize: 14),
-          ),
+          onTap: () => _copyImage(item),
+          child: Text(context.l10n.desktopImageCopy),
         ),
-        PopupMenuItem(
-          height: 42,
-          onTap: () => ImageUtils.downloadImg([item.url]),
-          child: Text(
-            context.l10n.imageSaveImage,
-            style: const TextStyle(fontSize: 14),
-          ),
-        ),
-        PopupMenuItem(
-          height: 42,
-          onTap: () => PageUtils.launchURL(item.url),
-          child: Text(
-            context.l10n.imageOpenInBrowser,
-            style: const TextStyle(fontSize: 14),
-          ),
-        ),
-        if (widget.sources.length > 1)
+        if (item.sourceType != .fileImage) ...[
           PopupMenuItem(
             height: 42,
-            onTap: () => ImageUtils.downloadImg(
-              widget.sources.map((item) => item.url).toList(),
-            ),
+            onTap: () => Utils.copyText(item.url),
             child: Text(
-              context.l10n.imageSaveAllImages,
+              context.l10n.commonCopyLink,
               style: const TextStyle(fontSize: 14),
             ),
           ),
-        if (item.sourceType == SourceType.livePhoto)
           PopupMenuItem(
             height: 42,
-            onTap: () => ImageUtils.downloadLivePhoto(
-              url: item.url,
-              liveUrl: item.liveUrl!,
-              width: item.width!,
-              height: item.height!,
-            ),
+            onTap: () => ImageUtils.downloadImg([item.url]),
             child: Text(
-              context.l10n.imageSaveVideo,
+              context.l10n.imageSaveImage,
               style: const TextStyle(fontSize: 14),
             ),
           ),
+          PopupMenuItem(
+            height: 42,
+            onTap: () => PageUtils.launchURL(item.url),
+            child: Text(
+              context.l10n.imageOpenInBrowser,
+              style: const TextStyle(fontSize: 14),
+            ),
+          ),
+          if (widget.sources.length > 1)
+            PopupMenuItem(
+              height: 42,
+              onTap: () => ImageUtils.downloadImg(
+                widget.sources.map((item) => item.url).toList(),
+              ),
+              child: Text(
+                context.l10n.imageSaveAllImages,
+                style: const TextStyle(fontSize: 14),
+              ),
+            ),
+          if (item.sourceType == SourceType.livePhoto)
+            PopupMenuItem(
+              height: 42,
+              onTap: () => ImageUtils.downloadLivePhoto(
+                url: item.url,
+                liveUrl: item.liveUrl!,
+                width: item.width!,
+                height: item.height!,
+              ),
+              child: Text(
+                context.l10n.imageSaveVideo,
+                style: const TextStyle(fontSize: 14),
+              ),
+            ),
+        ],
       ],
     );
   }

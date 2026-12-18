@@ -26,8 +26,9 @@ import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
 import 'package:ex_piliplus/pages/danmaku/danmaku_model.dart';
 import 'package:ex_piliplus/pages/fans_medal/controller.dart';
 import 'package:ex_piliplus/pages/live_room/send_danmaku/view.dart';
-import 'package:ex_piliplus/pages/video/widgets/header_control.dart';
+import 'package:ex_piliplus/pages/video/widgets/time_battery_mixin.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
+import 'package:ex_piliplus/plugin/pl_player/utils/playback_session.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/danmaku_options.dart';
 import 'package:ex_piliplus/services/logger.dart' show logger;
@@ -36,7 +37,7 @@ import 'package:ex_piliplus/tcp/live.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/android/bindings.g.dart';
-import 'package:ex_piliplus/utils/connectivity_utils.dart';
+import 'package:ex_piliplus/plugin/pl_player/utils/playback_quality.dart';
 import 'package:ex_piliplus/utils/danmaku_utils.dart';
 import 'package:ex_piliplus/utils/duration_utils.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
@@ -93,6 +94,14 @@ class LiveRoomController extends GetxController
   LiveRoomController(this.heroTag);
   final String heroTag;
 
+  late final playbackSession = PlaybackSession(
+    onRevoke: () {
+      _stopSizeSub();
+      _liveUrlGeneration++;
+      _playbackGeneration++;
+    },
+  );
+
   int _liveUrlGeneration = 0;
   int _roomInfoGeneration = 0;
   int _playbackGeneration = 0;
@@ -132,11 +141,16 @@ class LiveRoomController extends GetxController
     bool autoplay = true,
     bool autoFullScreenFlag = false,
   }) {
-    if (!_isActive || videoUrl == null) {
+    if (!_isActive || !playbackSession.active || videoUrl == null) {
       return null;
     }
+    final generation = _playbackGeneration;
     return plPlayerController.setDataSource(
       NetworkSource(videoSource: videoUrl!, audioSource: null),
+      isCurrent: () =>
+          _isActive &&
+          playbackSession.active &&
+          _playbackGeneration == generation,
       isLive: true,
       autoplay: autoplay,
       isVertical: isPortrait.value,
@@ -146,14 +160,16 @@ class LiveRoomController extends GetxController
 
   Future<void> queryLiveUrl({bool autoFullScreenFlag = false}) async {
     if (!_isActive) return;
+    if (!playbackSession.active) return;
+    plPlayerController.cancelRetry();
     final generation = ++_liveUrlGeneration;
     _playbackGeneration++;
     bool isCurrent() => _isActive && generation == _liveUrlGeneration;
     if (currentQn.value == null) {
-      final isWiFi = await ConnectivityUtils.isWiFi;
+      final quality = await PlaybackQuality.current();
       if (!isCurrent()) return;
       currentQn.value ??= .fromCode(
-        isWiFi ? Pref.liveQuality : Pref.liveQualityCellular,
+        quality.live,
       );
     }
     final res = await LiveHttp.liveRoomInfo(
@@ -261,8 +277,16 @@ class LiveRoomController extends GetxController
     currentQn.value = item.currentQn;
     videoUrl = VideoUtils.getLiveCdnUrl(item, index: liveUrlIndex);
     return playerInit()?.then((_) {
-      if (_isActive && generation == _playbackGeneration) _startSizeSub();
+      if (_isActive &&
+          playbackSession.active &&
+          generation == _playbackGeneration) {
+        _startSizeSub();
+      }
     });
+  }
+
+  void resumeSizeTracking() {
+    if (_isActive && playbackSession.active && isLoaded.value) _startSizeSub();
   }
 
   Future<void> queryLiveInfoH5() async {
@@ -274,13 +298,20 @@ class LiveRoomController extends GetxController
       roomInfoH5.value = response;
       title.value = response.roomInfo?.title ?? '';
       watchedShow.value = response.watchedShow?.textLarge;
-      videoPlayerServiceHandler?.onVideoDetailChange(response, roomId, heroTag);
+      if (playbackSession.active) {
+        videoPlayerServiceHandler?.onVideoDetailChange(
+          response,
+          roomId,
+          heroTag,
+        );
+      }
     } else {
       res.toast();
     }
   }
 
   void _showDialog(String title) {
+    if (!playbackSession.active) return;
     showDialog(
       context: Get.context!,
       builder: (_) => AlertDialog(

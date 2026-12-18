@@ -112,10 +112,15 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
         child: _buildPage(),
       ),
       floatingActionButtonLocation: floatingActionButtonLocation,
-      floatingActionButton: SlideTransition(
-        position: fabAnimation,
-        child: _buildBottom(),
-      ),
+      bottomNavigationBar: desktopReplies && controller.showDynActionBar
+          ? _buildBottom()
+          : null,
+      floatingActionButton: desktopReplies
+          ? null
+          : SlideTransition(
+              position: fabAnimation,
+              child: _buildBottom(),
+            ),
     );
     return fabAnimWrapper(child: child);
   }
@@ -123,34 +128,36 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
   Widget _buildPage() {
     double padding = max(maxWidth / 2 - Grid.smallCardWidth, 0);
     if (isPortrait) {
-      return Padding(
-        padding: .symmetric(horizontal: padding),
-        child: SelectionArea(
-          child: CustomScrollView(
-            primary: true,
-            key: _centerKey,
-            center: _centerKey,
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              _buildContent(
-                maxWidth - this.padding.horizontal - 2 * padding - 24,
-              ),
-              SelectionContainer.disabled(
-                child: SliverToBoxAdapter(
-                  child: Divider(
-                    thickness: 8,
-                    color: theme.dividerColor.withValues(alpha: 0.05),
+      return withDesktopComposer(
+        Padding(
+          padding: .symmetric(horizontal: padding),
+          child: SelectionArea(
+            child: CustomScrollView(
+              primary: true,
+              key: _centerKey,
+              center: _centerKey,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                _buildContent(
+                  maxWidth - this.padding.horizontal - 2 * padding - 24,
+                ),
+                SelectionContainer.disabled(
+                  child: SliverToBoxAdapter(
+                    child: Divider(
+                      thickness: 8,
+                      color: theme.dividerColor.withValues(alpha: 0.05),
+                    ),
                   ),
                 ),
-              ),
-              SelectionContainer.disabled(
-                key: _centerKey,
-                child: buildReplyHeader(),
-              ),
-              SelectionContainer.disabled(
-                child: Obx(() => replyList(controller.loadingState.value)),
-              ),
-            ],
+                SelectionContainer.disabled(
+                  key: _centerKey,
+                  child: buildReplyHeader(),
+                ),
+                SelectionContainer.disabled(
+                  child: Obx(() => replyList(controller.loadingState.value)),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -198,14 +205,19 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
             child: Scaffold(
               backgroundColor: Colors.transparent,
               resizeToAvoidBottomInset: false,
-              body: refreshIndicator(
-                onRefresh: controller.onRefresh,
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    buildReplyHeader(),
-                    Obx(() => replyList(controller.loadingState.value)),
-                  ],
+              body: withDesktopComposer(
+                refreshIndicator(
+                  onRefresh: controller.onRefresh,
+                  child: CustomScrollView(
+                    controller: desktopReplies
+                        ? controller.scrollController
+                        : null,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      buildReplyHeader(),
+                      Obx(() => replyList(controller.loadingState.value)),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -477,6 +489,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
         );
 
         if (stats == null) {
+          if (desktopReplies) return const SizedBox.shrink();
           return Align(alignment: .bottomRight, child: fab);
         }
 
@@ -509,7 +522,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
           mainAxisSize: .min,
           crossAxisAlignment: .end,
           children: [
-            fab,
+            if (!desktopReplies) fab,
             Container(
               decoration: BoxDecoration(
                 color: theme.colorScheme.surface,

@@ -56,6 +56,13 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
 
   bool hasRoot = false;
   final firstFloor = Rxn<ReplyInfo>();
+  ReplyInfo? _followedUploaderDebugRoot;
+
+  @override
+  Iterable<ReplyInfo> get followedUploaderDebugReplies => [
+    ?_followedUploaderDebugRoot,
+    ...super.followedUploaderDebugReplies,
+  ];
   final aiRootHidden = false.obs;
 
   final index = RxnInt();
@@ -112,6 +119,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
 
     // reply2Reply // isDialogue.not
     if (data is DetailListReply) {
+      _followedUploaderDebugRoot = data.root;
       count.value = data.root.count.toInt();
       if (isRefresh && !hasRoot) {
         firstFloor.value ??= data.root;
@@ -183,9 +191,10 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
 
   @override
   Future<LoadingState<GeneratedMessage>> customGetData() async {
-    final generation = requestGeneration;
+    final isCurrent = captureReplyRequest();
     return dialog != null
         ? await ReplyGrpc.dialogList(
+            isCurrent: isCurrent,
             type: replyType,
             oid: oid,
             root: rpid,
@@ -194,6 +203,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
             scanAi: scanAiComments,
           )
         : await ReplyGrpc.detailList(
+            isCurrent: isCurrent,
             type: replyType,
             oid: oid,
             root: rpid,
@@ -203,11 +213,25 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
             scanAi: scanAiComments,
             removed: removedReply,
             onAiRootHidden: (hidden) {
-              if (!isClosed && generation == requestGeneration) {
+              if (isCurrent()) {
                 aiRootHidden.value = hidden;
               }
             },
           );
+  }
+
+  @override
+  void onAccountChanged() {
+    _treeEpoch++;
+    _cancelReplyTimer();
+    _inflightReply = null;
+    replyTree.value = null;
+    showReplyTree = false;
+    removedReply.clear();
+    _followedUploaderDebugRoot = null;
+    firstFloor.value = null;
+    aiRootHidden.value = false;
+    super.onAccountChanged();
   }
 
   @override
@@ -276,6 +300,32 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
     }
   }
 
+  void addDesktopReply(ReplyInfo? reply, {ReplyInfo? target}) {
+    if (reply == null) {
+      onReload();
+      return;
+    }
+    final replies = loadingState.value.dataOrNull;
+    if (replies?.any((item) => item.id == reply.id) == true) return;
+    if (replies == null) {
+      loadingState.value = Success([reply]);
+    } else {
+      final parentIndex = target == null
+          ? -1
+          : replies.indexWhere((item) => item.id == target.id);
+      replies.insert(parentIndex + 1, reply);
+      loadingState.refresh();
+      if (replyTree.rawValue != null) {
+        final showTree = showReplyTree;
+        buildTree();
+        showReplyTree = showTree;
+      }
+    }
+    if (count.value >= 0) count.value++;
+    if (enableCommAntifraud) onCheckReply(reply, isManual: false);
+  }
+
+  int _treeEpoch = 0;
   Timer? _replyTimer;
   Future<void>? _inflightReply;
   final progress = RxDouble(0);
@@ -297,6 +347,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
   }
 
   Future<void> _fetchNextReply() async {
+    final epoch = _treeEpoch;
     try {
       if (isEnd && foldCard != null) {
         await loadFoldList(toast: false);
@@ -304,9 +355,9 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
         await queryData(false);
       }
     } finally {
-      _inflightReply = null;
+      if (epoch == _treeEpoch) _inflightReply = null;
     }
-    if (!isClosed) {
+    if (!isClosed && epoch == _treeEpoch) {
       if (isEnd && foldCard == null) {
         buildTree();
       } else {
