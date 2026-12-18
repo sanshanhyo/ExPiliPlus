@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
+import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/http/user.dart';
 import 'package:ex_piliplus/http/video.dart';
 import 'package:ex_piliplus/models/home/rcmd/result.dart';
@@ -10,6 +11,7 @@ import 'package:ex_piliplus/pages/video/ai_conclusion/view.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,30 +28,77 @@ class _VideoCustomAction {
 
 class VideoPopupMenu extends StatelessWidget {
   final double? iconSize;
+  final Color? iconColor;
   final double menuItemHeight;
   final BaseSimpleVideoItemModel videoItem;
   final VoidCallback? onRemove;
+  final VoidCallback? onSaveCover;
+  final String? videoLink;
+  final GlobalKey<PopupMenuButtonState>? popupMenuKey;
 
   const VideoPopupMenu({
     super.key,
     required this.iconSize,
+    this.iconColor,
     required this.videoItem,
     this.onRemove,
+    this.onSaveCover,
+    this.videoLink,
+    this.popupMenuKey,
     this.menuItemHeight = 45,
   });
+
+  static Future<void> showLinkMenu(
+    BuildContext context, {
+    required Offset position,
+    required String link,
+    VoidCallback? onSaveCover,
+  }) async {
+    final overlay =
+        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+    final origin = overlay.globalToLocal(position);
+    await showMenu<void>(
+      context: context,
+      popUpAnimationStyle: PlatformUtils.isDesktop
+          ? desktopPopupAnimationStyle(context)
+          : null,
+      position: RelativeRect.fromSize(origin & Size.zero, overlay.size),
+      items: [
+        PopupMenuItem(
+          onTap: () => Utils.copyText(link),
+          child: Text(context.l10n.commonCopyLink),
+        ),
+        if (onSaveCover != null)
+          PopupMenuItem(
+            onTap: onSaveCover,
+            child: Text(context.l10n.videoSaveCover),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton(
+      key: popupMenuKey,
+      popUpAnimationStyle: PlatformUtils.isDesktop
+          ? desktopPopupAnimationStyle(context)
+          : null,
       padding: EdgeInsets.zero,
       icon: Icon(
         Icons.more_vert_outlined,
-        color: Theme.of(context).colorScheme.outline,
+        color: iconColor ?? Theme.of(context).colorScheme.outline,
         size: iconSize,
       ),
       position: PopupMenuPosition.under,
       itemBuilder: (context) =>
           [
+                if (videoLink case final link?)
+                  _VideoCustomAction(
+                    context.l10n.commonCopyLink,
+                    const Icon(Icons.link, size: 16),
+                    () => Utils.copyText(link),
+                  ),
                 if (videoItem.bvid?.isNotEmpty == true) ...[
                   _VideoCustomAction(
                     videoItem.bvid!,
@@ -187,8 +236,9 @@ class VideoPopupMenu extends StatelessWidget {
                                 Center(
                                   child: FilledButton.tonal(
                                     onPressed: () async {
+                                      final l10n = context.l10n;
                                       SmartDialog.showLoading(
-                                        msg: context.l10n.commonSubmitting,
+                                        msg: l10n.commonSubmitting,
                                       );
                                       final res =
                                           await VideoHttp.feedDislikeCancel(
@@ -198,7 +248,7 @@ class VideoPopupMenu extends StatelessWidget {
                                       SmartDialog.dismiss();
                                       SmartDialog.showToast(
                                         res.isSuccess
-                                            ? context.l10n.commonSucceeded
+                                            ? l10n.commonSucceeded
                                             : res.toString(),
                                       );
                                       Get.back();
@@ -232,9 +282,10 @@ class VideoPopupMenu extends StatelessWidget {
                                 children: [
                                   FilledButton.tonal(
                                     onPressed: () async {
+                                      final l10n = context.l10n;
                                       Get.back();
                                       SmartDialog.showLoading(
-                                        msg: context.l10n.commonSubmitting,
+                                        msg: l10n.commonSubmitting,
                                       );
                                       final res = await VideoHttp.dislikeVideo(
                                         bvid: videoItem.bvid!,
@@ -243,7 +294,7 @@ class VideoPopupMenu extends StatelessWidget {
                                       SmartDialog.dismiss();
                                       if (res.isSuccess) {
                                         SmartDialog.showToast(
-                                          context.l10n.replyDislikeSucceeded,
+                                          l10n.replyDislikeSucceeded,
                                         );
                                         onRemove?.call();
                                       } else {
@@ -257,9 +308,10 @@ class VideoPopupMenu extends StatelessWidget {
                                   ),
                                   FilledButton.tonal(
                                     onPressed: () async {
+                                      final l10n = context.l10n;
                                       Get.back();
                                       SmartDialog.showLoading(
-                                        msg: context.l10n.commonSubmitting,
+                                        msg: l10n.commonSubmitting,
                                       );
                                       final res = await VideoHttp.dislikeVideo(
                                         bvid: videoItem.bvid!,
@@ -268,9 +320,7 @@ class VideoPopupMenu extends StatelessWidget {
                                       SmartDialog.dismiss();
                                       SmartDialog.showToast(
                                         res.isSuccess
-                                            ? context
-                                                  .l10n
-                                                  .replyRemoveDislikeSucceeded
+                                            ? l10n.replyRemoveDislikeSucceeded
                                             : res.toString(),
                                       );
                                     },
@@ -343,6 +393,12 @@ class VideoPopupMenu extends StatelessWidget {
                     ),
                   ),
                 ],
+                if (onSaveCover != null)
+                  _VideoCustomAction(
+                    context.l10n.videoSaveCover,
+                    const Icon(Icons.image_outlined, size: 16),
+                    onSaveCover!,
+                  ),
                 _VideoCustomAction(
                   MineController.anonymity.value
                       ? context.l10n.mineExitIncognito

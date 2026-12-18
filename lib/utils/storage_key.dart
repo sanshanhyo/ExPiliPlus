@@ -103,6 +103,9 @@ abstract final class SettingBoxKey {
       replyUsernameFilter = 'replyUsernameFilter',
       replyUsernameFilterList = 'replyUsernameFilterList',
       replyUidLengthLimit = 'replyUidLengthLimit',
+      replyMinLevel = 'replyMinLevel',
+      replyFollowedUploaderMids = 'replyFollowedUploaderMids',
+      replyFollowedUploaderDebug = 'replyFollowedUploaderDebug',
       banWordForZone = 'banWordForZone',
       savedRcmdTip = 'savedRcmdTip',
       openInBrowser = 'openInBrowser',
@@ -201,6 +204,15 @@ abstract final class SettingBoxKey {
       showWindowTitleBar = 'showWindowTitleBar',
       desktopVolume = 'desktopVolume',
       showTrayIcon = 'showTrayIcon',
+      showDesktopWatchLaterShortcut = 'showDesktopWatchLaterShortcut',
+      desktopPlaybackSidebarWidth = 'desktopPlaybackSidebarWidth',
+      showDesktopDanmakuBar = 'showDesktopDanmakuBar',
+      desktopHoverVideoPreview = 'desktopHoverVideoPreview',
+      desktopCoverWatchProgress = 'desktopCoverWatchProgress',
+      desktopDynamicsReadingMemory = 'desktopDynamicsReadingMemory',
+      desktopDynamicsUpdateNotice = 'desktopDynamicsUpdateNotice',
+      showDesktopDynamicsFollowRail = 'showDesktopDynamicsFollowRail',
+      desktopDynamicsRailCollapsed = 'desktopDynamicsRailCollapsed',
       uiScale = 'uiScale';
 
   static const String subtitlePreferenceV2 = 'subtitlePreferenceV2',
@@ -220,12 +232,19 @@ abstract final class SettingBoxKey {
 
   static const String enableSponsorBlock = 'enableSponsorBlock',
       enableBiliSmartSkip = 'enableBiliSmartSkip',
+      skipSourceSettingsVersion = 'skipSourceSettingsVersion',
+      smartSkipSettings = 'smartSkipSettings',
+      smartSkipLimit = 'smartSkipLimit',
+      smartSkipColor = 'smartSkipColor',
+      smartSkipToast = 'smartSkipToast',
       blockSettings = 'blockSettings',
       blockLimit = 'blockLimit',
       blockColor = 'blockColor',
       blockUserID = 'blockUserID',
       blockToast = 'blockToast',
       blockServer = 'blockServer',
+      blockExtraServers = 'blockExtraServers',
+      blockServers = 'blockServers',
       blockTrack = 'blockTrack';
 
   static const String enableShowDanmaku = 'enableShowDanmaku',
@@ -287,6 +306,7 @@ abstract final class SettingBoxKey {
 abstract final class LocalCacheKey {
   static const String historyPause = 'historyPause',
       onboardingVersion = 'onboardingVersion',
+      desktopLastSettingsCategory = 'desktopLastSettingsCategory',
       blackMids = 'blackMids',
       dynamicBannedMids = 'dynamicBannedMids',
       dynamicBannedUpList = 'dynamicBannedUpList',

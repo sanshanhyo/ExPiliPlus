@@ -25,6 +25,7 @@ import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/parse_string.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/utils/prediction_square.dart';
 import 'package:ex_piliplus/utils/reply_scheme_helper.dart';
 import 'package:ex_piliplus/utils/request_utils.dart';
 import 'package:ex_piliplus/utils/url_utils.dart';
@@ -502,6 +503,16 @@ abstract final class PiliScheme {
     if (!host.contains(bilibili)) {
       launchURL();
       return false;
+    }
+
+    if (PredictionSquare.isOfficialUrl(uri)) {
+      if (selfHandle) return false;
+      PageUtils.toDupNamed(
+        '/prediction',
+        parameters: {...?parameters, 'url': uri.toString()},
+        off: off,
+      );
+      return true;
     }
 
     final path = uri.path;

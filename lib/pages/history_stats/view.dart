@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -54,6 +55,7 @@ class _HistoryStatisticsPageState extends State<HistoryStatisticsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: DesktopSidePanelScope.maybeOf(context)?.leading(context),
         title: Text(context.l10n.statisticsTitle),
         actions: [
           PopupMenuButton<_StatisticsExportAction>(

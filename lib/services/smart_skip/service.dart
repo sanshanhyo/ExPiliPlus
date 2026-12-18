@@ -38,6 +38,9 @@ class SmartSkipSession {
   final _danmakuBySegment = <int, List<SmartSkipCue>>{};
   final _rangesByWindow = <int, List<SegmentItemModel>>{};
   SmartSkipMetadata? _metadata;
+  bool _waitingForMediaDuration = false;
+
+  bool get waitingForMediaDuration => _waitingForMediaDuration;
 
   int get retainedDanmakuSegmentCount => _danmakuBySegment.length;
   int get retainedDanmakuCount =>
@@ -194,23 +197,44 @@ abstract final class SmartSkipService {
     int positionMs = 0,
     SmartSkipSession? session,
     bool Function()? cancelled,
+    void Function(List<SegmentItemModel>)? onUpdate,
+    int? Function()? playbackDurationMs,
     SmartSkipDataSource dataSource = const SmartSkipDataSource(),
   }) async {
     if (cancelled?.call() == true) return const [];
     final aid = IdUtils.bv2av(bvid);
     final state = session ?? SmartSkipSession();
-    final metadata =
-        state._metadata ??
-        await dataSource
-            .loadMetadata(aid: aid, bvid: bvid, cid: cid, cancelled: cancelled)
-            .timeout(_requestTimeout);
-    if (cancelled?.call() == true || metadata.durationMs <= 0) return const [];
+    state._waitingForMediaDuration = false;
+    SmartSkipMetadata metadata;
+    try {
+      metadata =
+          state._metadata ??
+          await dataSource
+              .loadMetadata(
+                aid: aid,
+                bvid: bvid,
+                cid: cid,
+                cancelled: cancelled,
+              )
+              .timeout(_requestTimeout);
+    } catch (_) {
+      metadata = const SmartSkipMetadata(complete: false);
+    }
+    if (cancelled?.call() == true) return const [];
+    final playbackDuration = playbackDurationMs?.call() ?? 0;
+    final duration = playbackDuration > 0
+        ? playbackDuration
+        : metadata.durationMs;
+    if (duration <= 0) {
+      state._waitingForMediaDuration = true;
+      return const [];
+    }
     if (metadata.complete) state._metadata = metadata;
     return detectVideo(
       aid: aid,
       bvid: bvid,
       cid: cid,
-      durationMs: metadata.durationMs,
+      durationMs: duration,
       positionMs: positionMs,
       session: state,
       title: metadata.title,
@@ -220,6 +244,7 @@ abstract final class SmartSkipService {
       metadataLoaded: true,
       metadataComplete: metadata.complete,
       cancelled: cancelled,
+      onUpdate: onUpdate,
       dataSource: dataSource,
     );
   }

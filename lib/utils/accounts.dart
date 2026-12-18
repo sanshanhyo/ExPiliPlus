@@ -1,12 +1,20 @@
 import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/models/common/account_type.dart';
 import 'package:ex_piliplus/pages/mine/controller.dart';
+import 'package:ex_piliplus/services/desktop_watch_history.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/login_utils.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 
 abstract final class Accounts {
+  static final mainRevision = ValueNotifier(0);
+  static final recommendRevision = ValueNotifier(0);
+  // The temporary override must not remove the persisted heartbeat role.
+  static LoginAccount? _suspendedHeartbeat;
+
   static late final Box<LoginAccount> account;
   static final List<Account> accountMode = List.filled(
     AccountType.values.length,
@@ -17,6 +25,13 @@ abstract final class Accounts {
   static Account get main => accountMode[AccountType.main.index];
   static Account get video => accountMode[AccountType.video.index];
   static Account get heartbeat => accountMode[AccountType.heartbeat.index];
+  // An anonymous heartbeat with an otherwise signed-in session is incognito.
+  // Guests can still choose to save search history locally.
+  static Account? get anonymousSearchAccount =>
+      !heartbeat.isLogin && accountMode.any((account) => account.isLogin)
+      ? heartbeat
+      : null;
+
   static Account get history {
     final heartbeat = Accounts.heartbeat;
     if (heartbeat is AnonymousAccount) {
@@ -35,12 +50,51 @@ abstract final class Accounts {
     );
   }
 
+  /// Save a replacement login without erasing its assignments. An anonymous
+  /// session may hide a persisted heartbeat role from [accountMode].
+  static Future<void> saveLogin(LoginAccount replacement) async {
+    final key = replacement.mid.toString();
+    final previous = account.get(key);
+    if (previous != null) replacement.type.addAll(previous.type);
+    final assigned = AccountType.values
+        .where(
+          (type) => get(type).mid == replacement.mid,
+        )
+        .toList();
+    replacement.type.addAll(assigned);
+    await account.put(key, replacement);
+    if (!identical(previous, replacement)) previous?.retire();
+    if (_suspendedHeartbeat?.mid == replacement.mid) {
+      _suspendedHeartbeat = replacement;
+    }
+    for (final type in assigned) {
+      accountMode[type.index] = replacement;
+    }
+    if (assigned.contains(AccountType.main)) mainRevision.value++;
+    if (assigned.contains(AccountType.recommend)) recommendRevision.value++;
+    _watchHistoryAccountChanged();
+  }
+
   static Future<void> refresh() {
+    final suspended = _suspendedHeartbeat;
+    accountMode.fillRange(0, accountMode.length, AnonymousAccount());
     for (final a in account.values) {
       for (final t in a.type) {
         accountMode[t.index] = a;
       }
     }
+    // A merged account import can replace an object without changing its MID.
+    if (suspended != null &&
+        heartbeat is LoginAccount &&
+        heartbeat == suspended) {
+      _suspendedHeartbeat = heartbeat as LoginAccount;
+      accountMode[AccountType.heartbeat.index] = AnonymousAccount();
+    } else {
+      _suspendedHeartbeat = null;
+    }
+    _watchHistoryAccountChanged();
+    mainRevision.value++;
+    recommendRevision.value++;
     return Future.wait(
       (accountMode.toSet()..removeWhere((i) => i.activated)).map(
         Request.buvidActive,
@@ -49,21 +103,30 @@ abstract final class Accounts {
   }
 
   static Future<void> clear() async {
+    _suspendedHeartbeat = null;
     await account.clear();
     for (int i = 0; i < AccountType.values.length; i++) {
       accountMode[i] = AnonymousAccount();
     }
+    _watchHistoryAccountChanged();
+    mainRevision.value++;
+    recommendRevision.value++;
     await AnonymousAccount().delete();
     Request.buvidActive(AnonymousAccount());
   }
 
   static Future<void> deleteAll(Set<Account> accounts) async {
     final isLoginMain = Accounts.main.isLogin;
+    final removesRecommendation = accounts.contains(get(AccountType.recommend));
+    if (accounts.contains(_suspendedHeartbeat)) _suspendedHeartbeat = null;
     for (int i = 0; i < AccountType.values.length; i++) {
       if (accounts.contains(accountMode[i])) {
         accountMode[i] = AnonymousAccount();
       }
     }
+    _watchHistoryAccountChanged();
+    mainRevision.value++;
+    if (removesRecommendation) recommendRevision.value++;
     await Future.wait(accounts.map((i) => i.delete()));
     if (isLoginMain && !Accounts.main.isLogin) {
       await LoginUtils.onLogoutMain();
@@ -71,8 +134,19 @@ abstract final class Accounts {
   }
 
   static Future<void> set(AccountType key, Account account) async {
-    final oldAccount = accountMode[key.index]..type.remove(key);
+    Account? previousAccount;
+    if (key == AccountType.heartbeat) {
+      previousAccount = _suspendedHeartbeat;
+      _suspendedHeartbeat = null;
+    }
+    final oldAccount = (previousAccount ?? accountMode[key.index])
+      ..type.remove(key);
     accountMode[key.index] = account..type.add(key);
+    if (key == AccountType.main || key == AccountType.heartbeat) {
+      _watchHistoryAccountChanged();
+    }
+    if (key == AccountType.main) mainRevision.value++;
+    if (key == AccountType.recommend) recommendRevision.value++;
     await Future.wait([?account.onChange(), ?oldAccount.onChange()]);
     if (!account.activated) await Request.buvidActive(account);
     switch (key) {
@@ -82,10 +156,41 @@ abstract final class Accounts {
             : LoginUtils.onLogoutMain());
         break;
       case AccountType.heartbeat:
-        MineController.anonymity.value = !account.isLogin;
+        MineController.anonymity.value = !heartbeat.isLogin;
         break;
       default:
         break;
+    }
+  }
+
+  static void useAnonymousHeartbeatForSession() {
+    if (heartbeat case final LoginAccount current) {
+      _suspendedHeartbeat = current;
+    }
+    accountMode[AccountType.heartbeat.index] = AnonymousAccount();
+    _watchHistoryAccountChanged();
+  }
+
+  /// Returning from a temporary override is a memory-only change. A permanent
+  /// anonymous role has no former owner, so explicitly switching it off uses
+  /// the main account as before.
+  static Future<void> leaveAnonymousHeartbeat() async {
+    final previous = _suspendedHeartbeat;
+    _suspendedHeartbeat = null;
+    if (previous != null &&
+        previous.type.contains(AccountType.heartbeat) &&
+        identical(account.get(previous.mid.toString()), previous)) {
+      accountMode[AccountType.heartbeat.index] = previous;
+      MineController.anonymity.value = false;
+      _watchHistoryAccountChanged();
+      return;
+    }
+    if (!heartbeat.isLogin) await set(AccountType.heartbeat, main);
+  }
+
+  static void _watchHistoryAccountChanged() {
+    if (PlatformUtils.isDesktop) {
+      DesktopWatchHistory.instance.accountChanged();
     }
   }
 

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/skeleton/fav_pgc_item.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
@@ -11,7 +12,6 @@ import 'package:ex_piliplus/utils/grid.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/pages/fav/pgc/pgc_layout.dart';
 import 'package:get/get.dart';
 
 class FavPgcChildPage extends StatefulWidget {
@@ -44,9 +44,23 @@ class _FavPgcChildPageState extends State<FavPgcChildPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
     final theme = Theme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
     final bottomH = 50 + padding.bottom;
+    final l10n = context.l10n;
+    final otherStatuses = [
+      (id: 1, label: l10n.videoStatusWantToWatch),
+      (id: 2, label: l10n.videoStatusWatching),
+      (id: 3, label: l10n.videoStatusWatched),
+    ].where((item) => item.id != widget.followStatus);
+
+    void setStatus(int status) {
+      if (_favPgcController.checkedCount > 0) {
+        _favPgcController.onUpdateList(status);
+      }
+    }
+
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -57,9 +71,11 @@ class _FavPgcChildPageState extends State<FavPgcChildPage>
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.only(bottom: padding.bottom + 100),
+                padding: EdgeInsets.only(
+                  bottom: padding.bottom + (panel == null ? 100 : 60),
+                ),
                 sliver: Obx(
-                  () => _buildBody(_favPgcController.loadingState.value),
+                  () => _buildBody(_favPgcController.loadingState.value, panel),
                 ),
               ),
             ],
@@ -125,50 +141,39 @@ class _FavPgcChildPageState extends State<FavPgcChildPage>
                       ),
                     ),
                     const Spacer(),
-                    ...[
-                          (
-                            followStatus: 1,
-                            title: context.l10n.videoStatusWantToWatch,
-                          ),
-                          (
-                            followStatus: 2,
-                            title: context.l10n.videoStatusWatching,
-                          ),
-                          (
-                            followStatus: 3,
-                            title: context.l10n.videoStatusWatched,
-                          ),
-                        ]
-                        .where(
-                          (item) => item.followStatus != widget.followStatus,
-                        )
-                        .map(
-                          (item) => Padding(
-                            padding: const EdgeInsets.only(left: 25),
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () {
-                                if (_favPgcController.checkedCount != 0) {
-                                  _favPgcController.onUpdateList(
-                                    item.followStatus,
-                                  );
-                                }
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                  horizontal: 5,
-                                ),
-                                child: Text(
-                                  context.l10n.videoMarkAs(item.title),
-                                  style: TextStyle(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
+                    if (panel != null)
+                      PopupMenuButton<int>(
+                        onSelected: setStatus,
+                        itemBuilder: (_) => [
+                          for (final item in otherStatuses)
+                            PopupMenuItem(
+                              value: item.id,
+                              child: Text(l10n.videoMarkAs(item.label)),
+                            ),
+                        ],
+                      )
+                    else
+                      ...otherStatuses.map(
+                        (item) => Padding(
+                          padding: const EdgeInsets.only(left: 25),
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => setStatus(item.id),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 14,
+                                horizontal: 5,
+                              ),
+                              child: Text(
+                                l10n.videoMarkAs(item.label),
+                                style: TextStyle(
+                                  color: theme.colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ),
                           ),
                         ),
+                      ),
                     const SizedBox(width: 20),
                   ],
                 ),
@@ -180,10 +185,15 @@ class _FavPgcChildPageState extends State<FavPgcChildPage>
     );
   }
 
-  Widget _buildBody(LoadingState<List<FavPgcItemModel>?> loadingState) {
+  Widget _buildBody(
+    LoadingState<List<FavPgcItemModel>?> loadingState,
+    DesktopSidePanelScope? panel,
+  ) {
     return switch (loadingState) {
       Loading() => SliverGrid(
-        gridDelegate: gridDelegate,
+        gridDelegate: panel == null
+            ? gridDelegate
+            : DesktopSidePanelScope.listGridDelegate,
         delegate: const SliverSingleChildDelegate(
           count: 10,
           child: FavPgcItemSkeleton(),
@@ -192,7 +202,9 @@ class _FavPgcChildPageState extends State<FavPgcChildPage>
       Success(:final response) =>
         response != null && response.isNotEmpty
             ? SliverGrid.builder(
-                gridDelegate: gridDelegate,
+                gridDelegate: panel == null
+                    ? gridDelegate
+                    : DesktopSidePanelScope.listGridDelegate,
                 itemBuilder: (context, index) {
                   if (index == response.length - 1) {
                     _favPgcController.onLoadMore();

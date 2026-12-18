@@ -1,20 +1,34 @@
 import 'package:ex_piliplus/common/widgets/avatars.dart';
+import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
+import 'package:ex_piliplus/http/constants.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/dynamics/result.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/action_panel.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/author_panel.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/dyn_content.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/interaction.dart';
+import 'package:ex_piliplus/pages/save_panel/view.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 
+enum _DynamicMenuAction { copyLink, cover, more }
+
+typedef _DynamicCover = ({String? title, String? cover, String? bvid});
+
 class DynamicPanel extends StatelessWidget {
+  static void save(DynamicItemModel item) => SavePanel.show(
+    item: item,
+    content: DynamicPanel(item: item, isDetail: true, isSave: true),
+  );
+
   final DynamicItemModel item;
   final bool isDetail;
+  final bool desktopFeed;
   final ValueChanged<Object>? onRemove;
   final bool isSave;
   final void Function(bool isTop, Object dynId)? onSetTop;
@@ -30,6 +44,7 @@ class DynamicPanel extends StatelessWidget {
     super.key,
     required this.item,
     this.isDetail = false,
+    this.desktopFeed = false,
     this.onRemove,
     this.isSave = false,
     this.onSetTop,
@@ -48,7 +63,9 @@ class DynamicPanel extends StatelessWidget {
     }
     final theme = Theme.of(context);
     final authorWidget = AuthorPanel(
+      onSave: save,
       item: item,
+      compact: desktopFeed,
       isDetail: isDetail,
       onRemove: onRemove,
       isSave: isSave,
@@ -60,6 +77,7 @@ class DynamicPanel extends StatelessWidget {
     );
 
     void showMore() => _imageSaveDialog(context, authorWidget.morePanel);
+    final desktopMenu = desktopFeed && !isSave;
 
     final child = Material(
       type: MaterialType.transparency,
@@ -79,7 +97,14 @@ class DynamicPanel extends StatelessWidget {
             ? null
             : () => PageUtils.pushDynDetail(item),
         onLongPress: showMore,
-        onSecondaryTap: PlatformUtils.isMobile ? null : showMore,
+        onSecondaryTap: PlatformUtils.isMobile || desktopMenu ? null : showMore,
+        onSecondaryTapUp: desktopMenu
+            ? (details) => _showDesktopMenu(
+                context,
+                details.globalPosition,
+                authorWidget.morePanel,
+              )
+            : null,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,6 +122,7 @@ class DynamicPanel extends StatelessWidget {
               isDetail: isDetail,
               item: item,
               floor: 1,
+              desktopFeed: desktopFeed,
             ),
             const SizedBox(height: 2),
             if (!isDetail) ...[
@@ -125,6 +151,26 @@ class DynamicPanel extends StatelessWidget {
     if (isSave || (isDetail && !isDetailPortraitW)) {
       return child;
     }
+    if (desktopFeed) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerLow.withValues(
+              alpha: 0.45,
+            ),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.24),
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: child,
+          ),
+        ),
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
@@ -141,10 +187,62 @@ class DynamicPanel extends StatelessWidget {
     );
   }
 
+  Future<void> _showDesktopMenu(
+    BuildContext context,
+    Offset position,
+    ValueChanged<BuildContext> showMore,
+  ) async {
+    final cover = _getCover();
+    final action = await showMenu<_DynamicMenuAction>(
+      context: context,
+      popUpAnimationStyle: desktopPopupAnimationStyle(context),
+      position: PageUtils.menuPosition(position),
+      items: [
+        PopupMenuItem(
+          value: _DynamicMenuAction.copyLink,
+          child: Text(context.l10n.commonCopyLink),
+        ),
+        if (cover?.cover?.isNotEmpty == true)
+          PopupMenuItem(
+            value: _DynamicMenuAction.cover,
+            child: Text(context.l10n.videoSaveCover),
+          ),
+        PopupMenuItem(
+          value: _DynamicMenuAction.more,
+          child: Text(context.l10n.feedMoreActions),
+        ),
+      ],
+    );
+    if (!context.mounted) return;
+    switch (action) {
+      case .copyLink:
+        await Utils.copyText('${HttpString.dynamicShareBaseUrl}/${item.idStr}');
+      case .cover:
+        imageSaveDialog(
+          title: cover?.title,
+          cover: cover?.cover,
+          bvid: cover?.bvid,
+        );
+      case .more:
+        showMore(context);
+      case null:
+        break;
+    }
+  }
+
   void _imageSaveDialog(
     BuildContext context,
     Function(BuildContext) morePanel,
   ) {
+    final cover = _getCover();
+    if (cover == null) {
+      morePanel(context);
+    } else {
+      imageSaveDialog(title: cover.title, cover: cover.cover, bvid: cover.bvid);
+    }
+  }
+
+  _DynamicCover? _getCover() {
     String? title;
     String? cover;
     String? bvid;
@@ -196,14 +294,9 @@ class DynamicPanel extends StatelessWidget {
         }
         break;
       default:
-        morePanel(context);
-        return;
+        return null;
     }
-    imageSaveDialog(
-      title: title,
-      cover: cover,
-      bvid: bvid,
-    );
+    return (title: title, cover: cover, bvid: bvid);
   }
 
   Widget _buildFoldItem(

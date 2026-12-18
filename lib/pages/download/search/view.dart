@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
@@ -99,8 +100,11 @@ class _DownloadSearchPageState
   @override
   Widget buildList(List<BiliDownloadEntryInfo> list) {
     if (list.isNotEmpty) {
+      final panel = DesktopSidePanelScope.maybeOf(context);
       return SliverGrid.builder(
-        gridDelegate: gridDelegate,
+        gridDelegate: panel == null
+            ? gridDelegate
+            : DesktopSidePanelScope.listGridDelegate,
         itemBuilder: (context, index) {
           final entry = list[index];
           return DetailItem(

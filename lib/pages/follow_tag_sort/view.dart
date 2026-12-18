@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/reorder_mixin.dart';
 import 'package:ex_piliplus/http/follow.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -37,9 +38,11 @@ class _FollowTagSortPageState extends State<FollowTagSortPage>
 
   @override
   Widget build(BuildContext context) {
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
+        leading: panel?.leading(context),
         title: Text(context.l10n.followGroupSortTitle),
         actions: _customTags.isNotEmpty
             ? [
@@ -49,6 +52,7 @@ class _FollowTagSortPageState extends State<FollowTagSortPage>
                     final res = await FollowHttp.sortFollowTag(
                       tagids: _customTags.map((e) => e.tagid).join(','),
                     );
+                    if (widget.controller.isClosed) return;
                     if (res.isSuccess) {
                       SmartDialog.showToast(completedMessage);
                       final tabs = _defTags + _customTags;
@@ -57,7 +61,11 @@ class _FollowTagSortPageState extends State<FollowTagSortPage>
                         ..onInitTab()
                         ..followState.value = Success(tabs.hashCode);
                       if (mounted) {
-                        Get.back();
+                        if (panel == null) {
+                          Get.back();
+                        } else {
+                          panel.back();
+                        }
                       }
                     } else {
                       res.toast();
@@ -79,12 +87,13 @@ class _FollowTagSortPageState extends State<FollowTagSortPage>
   }
 
   Widget get _buildBody {
+    final inPanel = DesktopSidePanelScope.maybeOf(context) != null;
     return ReorderableListView.builder(
       onReorderItem: onReorderItem,
       proxyDecorator: proxyDecorator,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.only(
-        bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+        bottom: MediaQuery.viewPaddingOf(context).bottom + (inPanel ? 12 : 100),
       ),
       header: Column(
         children: _defTags.map((e) => _buildItem(e, enabled: false)).toList(),

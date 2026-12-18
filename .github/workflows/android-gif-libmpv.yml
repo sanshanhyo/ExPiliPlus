@@ -31,7 +31,6 @@ jobs:
               with:
                   flutter-version-file: pubspec.yaml
                   channel: stable
-                  cache: true
 
             - name: Setup Android SDK command-line tools
               uses: android-actions/setup-android@v3
@@ -42,7 +41,7 @@ jobs:
 
             - name: Apply Android patches and install Flutter dependencies
               shell: pwsh
-              run: lib/scripts/patch.ps1 android
+              run: lib/scripts/patch.ps1 android -HostedRunner
 
             - name: Install native build tools
               run: |

@@ -8,6 +8,7 @@ import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -63,15 +64,17 @@ List<SettingsModel> dynSettings(BuildContext context) => [
     setKey: SettingBoxKey.showDynActionBar,
     defaultVal: true,
   ),
-  PopupModel(
-    title: context.l10n.settingsFeedDisplay,
-    leading: const Icon(Icons.dynamic_feed_rounded),
-    value: () => Pref.defaultDynamicType,
-    items: DynamicsTabType.values.take(4),
-    onSelected: (value, setState) => GStorage.setting
-        .put(SettingBoxKey.defaultDynamicType, value.index)
-        .whenComplete(setState),
-  ),
+  if (!PlatformUtils.isDesktop)
+    PopupModel(
+      desktopId: 'defaultDynamicType',
+      title: context.l10n.settingsFeedDisplay,
+      leading: const Icon(Icons.dynamic_feed_rounded),
+      value: () => Pref.defaultDynamicType,
+      items: DynamicsTabType.values.take(4),
+      onSelected: (value, setState) => GStorage.setting
+          .put(SettingBoxKey.defaultDynamicType, value.index)
+          .whenComplete(setState),
+    ),
   SwitchModel(
     title: context.l10n.settingsFeedInteractions,
     subtitle: context.l10n.settingsFeedInteractionsDescription,

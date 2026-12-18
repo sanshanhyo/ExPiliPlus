@@ -3,8 +3,77 @@ import FlutterMacOS
 
 @main
 class AppDelegate: FlutterAppDelegate {
+  @IBOutlet private weak var findMenuItem: NSMenuItem?
   private var gifExportChannel: FlutterMethodChannel?
   private var gifExportSession: GifExportSession?
+  private var desktopShortcutChannel: FlutterMethodChannel?
+  private var searchKeyEquivalent = "f"
+  private var searchModifiers: NSEvent.ModifierFlags = .command
+  private var recordingShortcut = false
+
+  func handleDesktopSearchShortcut(_ event: NSEvent) -> Bool {
+    let modifiers: NSEvent.ModifierFlags = [.command, .control, .option, .shift]
+    guard !recordingShortcut,
+          !searchKeyEquivalent.isEmpty,
+          event.type == .keyDown,
+          event.modifierFlags.intersection(modifiers) == searchModifiers,
+          event.charactersIgnoringModifiers?.lowercased() == searchKeyEquivalent,
+          let findMenuItem else { return false }
+    if event.isARepeat { return true }
+    focusDesktopSearch(findMenuItem)
+    return true
+  }
+
+  func registerDesktopShortcuts(with flutterViewController: FlutterViewController) {
+    let channel = FlutterMethodChannel(
+      name: "io.github.sanshanhyo.expiliplus/desktop_shortcuts",
+      binaryMessenger: flutterViewController.engine.binaryMessenger
+    )
+    desktopShortcutChannel = channel
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard let self, call.method == "setSearchBinding",
+            let values = call.arguments as? [String: Any],
+            let modifiers = values["modifiers"] as? Int,
+            let recording = values["recording"] as? Bool else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      self.searchKeyEquivalent = (values["key"] as? String)?.lowercased() ?? ""
+      self.searchModifiers = []
+      if modifiers & 1 != 0 { self.searchModifiers.insert(.command) }
+      if modifiers & 2 != 0 { self.searchModifiers.insert(.shift) }
+      if modifiers & 4 != 0 { self.searchModifiers.insert(.option) }
+      if modifiers & 8 != 0 { self.searchModifiers.insert(.control) }
+      self.recordingShortcut = recording
+      self.findMenuItem?.keyEquivalent = recording ? "" : self.searchKeyEquivalent
+      self.findMenuItem?.keyEquivalentModifierMask = self.searchModifiers
+      result(nil)
+    }
+  }
+
+  @IBAction func focusDesktopSearch(_ sender: NSMenuItem) {
+    let window = NSApp.keyWindow
+    let responder = window?.firstResponder
+    if let input = responder as? NSTextInputClient, input.hasMarkedText() {
+      return
+    }
+
+    let nativeFind = #selector(NSTextView.performFindPanelAction(_:))
+    guard window?.contentViewController is FlutterViewController,
+          let channel = desktopShortcutChannel else {
+      NSApp.sendAction(nativeFind, to: nil, from: sender)
+      return
+    }
+
+    channel.invokeMethod("focusSearch", arguments: nil) { [weak window, weak responder] reply in
+      guard (reply as? Bool) != true,
+            let window,
+            NSApp.keyWindow === window,
+            window.firstResponder === responder else { return }
+      // Preserve the native Find action on screens with no app search field.
+      NSApp.sendAction(nativeFind, to: nil, from: sender)
+    }
+  }
 
   func registerGifExport(with flutterViewController: FlutterViewController) {
     guard gifExportChannel == nil else { return }

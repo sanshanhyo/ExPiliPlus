@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -142,10 +143,12 @@ class _DownloadPagePageState extends State<DownloadPagePage>
 
   @override
   Widget build(BuildContext context) {
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return Obx(() {
       final enableMultiSelect = this.enableMultiSelect.value;
       return popScope(
         canPop: !enableMultiSelect,
+        useLocalRoute: panel != null,
         onPopInvokedWithResult: (didPop, result) {
           if (enableMultiSelect) {
             handleSelect();
@@ -156,6 +159,7 @@ class _DownloadPagePageState extends State<DownloadPagePage>
             ctr: this,
             actions: [updateBtn()],
             child: AppBar(
+              leading: panel?.leading(context),
               title: Text(widget.seasonInfo.title),
               actions: [
                 IconButton(
@@ -179,7 +183,9 @@ class _DownloadPagePageState extends State<DownloadPagePage>
                 sliver: Obx(() {
                   if (_pages.isNotEmpty) {
                     return SliverGrid.builder(
-                      gridDelegate: gridDelegate,
+                      gridDelegate: panel == null
+                          ? gridDelegate
+                          : DesktopSidePanelScope.listGridDelegate,
                       itemBuilder: (context, index) {
                         final page = list[index];
                         if (page.entries.length == 1) {

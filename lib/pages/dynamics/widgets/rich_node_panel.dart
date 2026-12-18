@@ -293,6 +293,7 @@ TextSpan? richNode(
                   WidgetSpan(
                     child: ImageGridView(
                       fullScreen: true,
+                      scrollWheelZoom: true,
                       picArr: i.pics!
                           .map(
                             (item) => ImageModel(
@@ -314,6 +315,7 @@ TextSpan? richNode(
                     ..onTap = () {
                       void onView(List<OpusPicModel> list) {
                         PageUtils.imageView(
+                          scrollWheelZoom: true,
                           imgList: list
                               .map((e) => SourceModel(url: e.src!))
                               .toList(),

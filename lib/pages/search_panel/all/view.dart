@@ -1,14 +1,8 @@
-import 'package:ex_piliplus/common/skeleton/video_card_h.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/video_card/video_card_h.dart';
 import 'package:ex_piliplus/models/search/result.dart';
 import 'package:ex_piliplus/pages/search_panel/all/controller.dart';
-import 'package:ex_piliplus/pages/search_panel/all/widgets/pgc_card_v_search.dart';
 import 'package:ex_piliplus/pages/search_panel/pgc/widgets/item.dart';
-import 'package:ex_piliplus/pages/search_panel/user/widgets/item.dart';
 import 'package:ex_piliplus/pages/search_panel/view.dart';
 import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/waterfall.dart';
 import 'package:material_ui/material_ui.dart'
     hide SliverGridDelegateWithMaxCrossAxisExtent;
 import 'package:ex_piliplus/models/search/search_esports.dart';
@@ -16,7 +10,6 @@ import 'package:ex_piliplus/pages/search_panel/all/widgets/activity.dart';
 import 'package:ex_piliplus/pages/search_panel/all/widgets/esports.dart';
 import 'package:ex_piliplus/pages/search_panel/all/widgets/user.dart';
 import 'package:ex_piliplus/pages/search_panel/video/view.dart';
-import 'package:get/get.dart';
 
 class SearchAllPanel extends SearchVideoPanel {
   const SearchAllPanel({
@@ -24,6 +17,7 @@ class SearchAllPanel extends SearchVideoPanel {
     required super.keyword,
     required super.tag,
     required super.searchType,
+    super.desktop,
   });
 
   @override
@@ -44,15 +38,23 @@ class _SearchAllPanelState
   @override
   void initState() {
     super.initState();
-    controller = Get.put(
-      SearchAllController(
+    controller = registerController(
+      () => SearchAllController(
         keyword: widget.keyword,
         searchType: widget.searchType,
         tag: widget.tag,
+        desktop: widget.desktop,
       ),
-      tag: widget.searchType.name + widget.tag,
     );
   }
+
+  @override
+  bool get showEmptyList =>
+      widget.desktop &&
+      (controller.searchEsports != null ||
+          controller.searchActivity?.isNotEmpty == true ||
+          controller.searchUser?.isNotEmpty == true ||
+          controller.searchMedia?.isNotEmpty == true);
 
   @override
   Widget buildList(List<SearchVideoItemModel> list) {
@@ -86,7 +88,7 @@ class _SearchAllPanelState
             ),
           ),
         ],
-        super.buildList(list),
+        if (list.isNotEmpty) super.buildList(list),
       ],
     );
   }

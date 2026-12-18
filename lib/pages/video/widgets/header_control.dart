@@ -1,4 +1,4 @@
-import 'dart:async' show Timer, unawaited;
+import 'dart:async' show unawaited;
 import 'dart:convert' show jsonDecode, utf8;
 import 'dart:io' show Platform, File;
 import 'dart:typed_data' show Uint8List;
@@ -26,12 +26,15 @@ import 'package:ex_piliplus/pages/setting/models/play_settings.dart'
 import 'package:ex_piliplus/pages/setting/widgets/popup_item.dart';
 import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
+import 'package:ex_piliplus/pages/video/download_panel/presenter.dart';
 import 'package:ex_piliplus/pages/video/introduction/local/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/action_item.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/menu_row.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_player_quick_actions.dart';
 import 'package:ex_piliplus/pages/video/widgets/header_mixin.dart';
+import 'package:ex_piliplus/pages/video/widgets/time_battery_mixin.dart';
 import 'package:ex_piliplus/pages/video/widgets/player_quick_action_editor_actions.dart';
 import 'package:ex_piliplus/pages/video/widgets/shutdown_timer_indicators.dart';
 import 'package:ex_piliplus/features/sync_play/sync_play_protocol.dart';
@@ -42,12 +45,12 @@ import 'package:ex_piliplus/pages/sync_play/view.dart'
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/play_repeat.dart';
+import 'package:ex_piliplus/plugin/pl_player/widgets/desktop_playback_actions.dart';
 import 'package:ex_piliplus/services/shutdown_timer_service.dart'
     show shutdownTimerService;
-import 'package:ex_piliplus/services/network_type_service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/android/bindings.g.dart';
-import 'package:ex_piliplus/utils/connectivity_utils.dart';
+import 'package:ex_piliplus/plugin/pl_player/utils/playback_quality.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/string_ext.dart';
@@ -63,147 +66,17 @@ import 'package:ex_piliplus/utils/subtitle_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:ex_piliplus/utils/video_utils.dart';
 import 'package:ex_piliplus/pages/video/widgets/player_quick_actions.dart';
-import 'package:battery_plus/battery_plus.dart';
 import 'package:canvas_danmaku/canvas_danmaku.dart';
 import 'package:collection/collection.dart';
-import 'package:easy_debounce/easy_throttle.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart' show compute, kDebugMode;
+import 'package:flutter/foundation.dart' show compute;
 import 'package:material_ui/material_ui.dart' hide showBottomSheet;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:media_kit/media_kit.dart' show NativePlayer;
-
-mixin TimeBatteryMixin<T extends StatefulWidget> on State<T> {
-  PlPlayerController get plPlayerController;
-  late final titleKey = GlobalKey();
-  ContextSingleTicker? provider;
-  ContextSingleTicker get effectiveProvider => provider ??= ContextSingleTicker(
-    context,
-    autoStart: () =>
-        plPlayerController.showControls.value &&
-        !plPlayerController.controlsLock.value,
-  );
-
-  bool get isPortrait;
-  bool get isFullScreen;
-  bool get horizontalScreen;
-
-  Timer? _clock;
-  RxString now = ''.obs;
-
-  static final _format = DateFormat('HH:mm');
-
-  @override
-  void dispose() {
-    stopClock();
-    super.dispose();
-  }
-
-  void startClock() {
-    if (!_showCurrTime) return;
-    if (_clock == null) {
-      now.value = _format.format(DateTime.now());
-      _clock ??= Timer.periodic(const Duration(seconds: 1), (Timer t) {
-        if (!mounted) {
-          stopClock();
-          return;
-        }
-        now.value = _format.format(DateTime.now());
-      });
-    }
-  }
-
-  void stopClock() {
-    _clock?.cancel();
-    _clock = null;
-  }
-
-  bool _showCurrTime = false;
-  void showCurrTimeIfNeeded(bool isFullScreen) {
-    _showCurrTime = !isPortrait && (isFullScreen || !horizontalScreen);
-    if (!_showCurrTime) {
-      stopClock();
-    }
-  }
-
-  late final _battery = Battery();
-  late final RxnInt _batteryLevel = RxnInt();
-  late final _showBatteryLevel = Pref.showBatteryLevel;
-  void getBatteryLevelIfNeeded() {
-    if (!_showCurrTime || !_showBatteryLevel) return;
-    EasyThrottle.throttle(
-      'getBatteryLevel$hashCode',
-      const Duration(seconds: 30),
-      () async {
-        try {
-          _batteryLevel.value = await _battery.batteryLevel;
-        } catch (_) {}
-      },
-    );
-  }
-
-  List<Widget>? get timeBatteryWidgets {
-    if (_showCurrTime) {
-      return [
-        if (_showBatteryLevel) ...[
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Obx(
-                () {
-                  final batteryLevel = _batteryLevel.value;
-                  if (batteryLevel == null) {
-                    return const SizedBox.shrink();
-                  }
-                  return Text(
-                    '$batteryLevel%',
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                  );
-                },
-              ),
-              if (PlatformUtils.isMobile && Pref.showNetworkType)
-                Obx(
-                  () => Text(
-                    NetworkTypeService.label(NetworkTypeService.current.value),
-                    style: const TextStyle(color: Colors.white, fontSize: 11),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(width: 10),
-        ],
-        if (!_showBatteryLevel &&
-            PlatformUtils.isMobile &&
-            Pref.showNetworkType)
-          Obx(
-            () => Text(
-              NetworkTypeService.label(NetworkTypeService.current.value),
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-            ),
-          ),
-        if (!_showBatteryLevel &&
-            PlatformUtils.isMobile &&
-            Pref.showNetworkType)
-          const SizedBox(width: 10),
-        Obx(
-          () => Text(
-            now.value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-            ),
-          ),
-        ),
-      ];
-    }
-    return null;
-  }
-}
 
 class _PlayerQuickAction {
   const _PlayerQuickAction({
@@ -225,6 +98,7 @@ class HeaderControl extends StatefulWidget {
     required this.controller,
     required this.videoDetailCtr,
     required this.heroTag,
+    this.desktopChrome = false,
     super.key,
   });
 
@@ -232,6 +106,7 @@ class HeaderControl extends StatefulWidget {
   final PlPlayerController controller;
   final VideoDetailController videoDetailCtr;
   final String heroTag;
+  final bool desktopChrome;
 
   @override
   State<HeaderControl> createState() => HeaderControlState();
@@ -587,6 +462,32 @@ class HeaderControlState extends State<HeaderControl>
     _ => false,
   };
 
+  DesktopPlayerQuickActions desktopQuickActions() {
+    final available = {
+      for (final item in _quickActions(context)) item.id: item,
+    };
+    return DesktopPlayerQuickActions(
+      actions: [
+        for (final id in Pref.playerQuickActionIds)
+          if (available[id] case final item?)
+            (
+              id: id,
+              title: item.title,
+              icon: item.icon,
+              active: _isQuickActionActive(id),
+              run: item.available
+                  ? () {
+                      if (mounted) _runQuickAction(id, menuAlreadyClosed: true);
+                    }
+                  : null,
+            ),
+      ],
+      onEdit: () {
+        if (mounted) _showQuickActionEditor();
+      },
+    );
+  }
+
   Widget _buildQuickActions(BuildContext context) {
     return Obx(
       () {
@@ -622,95 +523,106 @@ class HeaderControlState extends State<HeaderControl>
                     constraints.maxWidth,
                     actionCount: actions.length,
                   );
-                  final displayIds = selected.take(capacity).toList();
-                  final itemWidth = constraints.maxWidth / displayIds.length;
+                  final desktop = PlatformUtils.isDesktop;
+                  final displayIds = desktop
+                      ? selected
+                      : selected.take(capacity).toList();
+                  final columns = desktop
+                      ? (constraints.maxWidth / 80).floor().clamp(
+                          1,
+                          displayIds.length,
+                        )
+                      : displayIds.length;
+                  final itemWidth = constraints.maxWidth / columns;
                   final iconSize = (itemWidth * 0.22)
                       .clamp(26.0, 32.0)
                       .toDouble();
                   final labelFontSize = (itemWidth * 0.08)
                       .clamp(12.0, 14.0)
                       .toDouble();
+                  final buttons = displayIds.map((id) {
+                    final action = actions.firstWhere(
+                      (item) => item.id == id,
+                    );
+                    final active = _isQuickActionActive(id);
+                    final onPressed = action.available
+                        ? () {
+                            _runQuickAction(id);
+                            (context as Element).markNeedsBuild();
+                          }
+                        : null;
+                    final child = id == PlayerQuickActionId.sleepTimer
+                        ? ShutdownTimerQuickActionContent(
+                            countdown: shutdownTimerService.countdown,
+                            idleLabel: action.title,
+                            iconSize: iconSize,
+                            labelFontSize: labelFontSize,
+                            onPressed: onPressed,
+                          )
+                        : id == PlayerQuickActionId.syncPlay
+                        ? SyncPlayPlayerMenuAction(
+                            title: action.title,
+                            icon: action.icon,
+                            iconSize: iconSize,
+                            labelFontSize: labelFontSize,
+                            available: action.available,
+                            active: active,
+                            onPressed: onPressed,
+                          )
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                iconSize: iconSize,
+                                constraints: BoxConstraints.tightFor(
+                                  width: iconSize + 16,
+                                  height: iconSize + 16,
+                                ),
+                                padding: const EdgeInsets.all(8),
+                                onPressed: onPressed,
+                                icon: Icon(action.icon),
+                                style: IconButton.styleFrom(
+                                  shape: const CircleBorder(),
+                                  backgroundColor: active
+                                      ? theme.colorScheme.secondaryContainer
+                                      : theme
+                                            .colorScheme
+                                            .surfaceContainerHighest,
+                                  foregroundColor: active
+                                      ? theme.colorScheme.onSecondaryContainer
+                                      : theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Flexible(
+                                child: Text(
+                                  action.title,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    fontSize: labelFontSize,
+                                    height: 1.15,
+                                    color: action.available
+                                        ? null
+                                        : theme.colorScheme.outline,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                    final padded = Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: child,
+                    );
+                    return desktop
+                        ? SizedBox(width: itemWidth, child: padded)
+                        : Expanded(child: padded);
+                  }).toList();
+                  if (desktop) return Wrap(runSpacing: 12, children: buttons);
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: displayIds.map((id) {
-                      final action = actions.firstWhere(
-                        (item) => item.id == id,
-                      );
-                      final active = _isQuickActionActive(id);
-                      final onPressed = action.available
-                          ? () {
-                              _runQuickAction(id);
-                              (context as Element).markNeedsBuild();
-                            }
-                          : null;
-                      final child = id == PlayerQuickActionId.sleepTimer
-                          ? ShutdownTimerQuickActionContent(
-                              countdown: shutdownTimerService.countdown,
-                              idleLabel: action.title,
-                              iconSize: iconSize,
-                              labelFontSize: labelFontSize,
-                              onPressed: onPressed,
-                            )
-                          : id == PlayerQuickActionId.syncPlay
-                          ? SyncPlayPlayerMenuAction(
-                              title: action.title,
-                              icon: action.icon,
-                              iconSize: iconSize,
-                              labelFontSize: labelFontSize,
-                              available: action.available,
-                              active: active,
-                              onPressed: onPressed,
-                            )
-                          : Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  iconSize: iconSize,
-                                  constraints: BoxConstraints.tightFor(
-                                    width: iconSize + 16,
-                                    height: iconSize + 16,
-                                  ),
-                                  padding: const EdgeInsets.all(8),
-                                  onPressed: onPressed,
-                                  icon: Icon(action.icon),
-                                  style: IconButton.styleFrom(
-                                    shape: const CircleBorder(),
-                                    backgroundColor: active
-                                        ? theme.colorScheme.secondaryContainer
-                                        : theme
-                                              .colorScheme
-                                              .surfaceContainerHighest,
-                                    foregroundColor: active
-                                        ? theme.colorScheme.onSecondaryContainer
-                                        : theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Flexible(
-                                  child: Text(
-                                    action.title,
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.labelMedium
-                                        ?.copyWith(
-                                          fontSize: labelFontSize,
-                                          height: 1.15,
-                                          color: action.available
-                                              ? null
-                                              : theme.colorScheme.outline,
-                                        ),
-                                  ),
-                                ),
-                              ],
-                            );
-                      return Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: child,
-                        ),
-                      );
-                    }).toList(),
+                    children: buttons,
                   );
                 },
               ),
@@ -807,7 +719,10 @@ class HeaderControlState extends State<HeaderControl>
                       onCancel: Get.back,
                       onSave: () async {
                         await Pref.setPlayerQuickActionIds(selected);
-                        Get.back();
+                        if (context.mounted &&
+                            ModalRoute.of(context)?.isCurrent == true) {
+                          Navigator.of(context).pop();
+                        }
                       },
                       saveEnabled: true,
                     ),
@@ -872,7 +787,8 @@ class HeaderControlState extends State<HeaderControl>
                             onChanged: (_) {
                               if (selected.contains(action.id)) {
                                 selected.remove(action.id);
-                              } else if (selected.length < capacity) {
+                              } else if (PlatformUtils.isDesktop ||
+                                  selected.length < capacity) {
                                 selected.add(action.id);
                               }
                               setState(() {});
@@ -924,26 +840,30 @@ class HeaderControlState extends State<HeaderControl>
     }
   }
 
-  void _runQuickAction(String id) {
+  void _runQuickAction(String id, {bool menuAlreadyClosed = false}) {
+    void closeMenu() {
+      if (!menuAlreadyClosed) Get.back<void>();
+    }
+
     switch (id) {
       case PlayerQuickActionId.watchLater:
-        Get.back();
+        closeMenu();
         introController.viewLater();
         return;
       case PlayerQuickActionId.notes:
-        Get.back();
+        closeMenu();
         videoDetailCtr.showNoteList(context);
         return;
       case PlayerQuickActionId.downloads:
-        Get.back();
+        closeMenu();
         videoDetailCtr.onDownload(context);
         return;
       case PlayerQuickActionId.saveCover:
-        Get.back();
+        closeMenu();
         ImageUtils.downloadImg([videoDetailCtr.cover.value]);
         return;
       case PlayerQuickActionId.sleepTimer:
-        Get.back();
+        closeMenu();
         shutdownTimerService.showScheduleExitDialog(
           context,
           isFullScreen: isFullScreen,
@@ -976,22 +896,22 @@ class HeaderControlState extends State<HeaderControl>
         unawaited(
           _syncPlayPanelLauncher.openFromPlayerMenu(
             playerContext: context,
-            closeMenu: () => Get.back<void>(),
+            closeMenu: closeMenu,
             launchContext: launchContext,
             panelTheme: theme,
           ),
         );
         return;
       case PlayerQuickActionId.playbackUrl:
-        Get.back();
+        closeMenu();
         videoDetailCtr.editPlayUrl();
         return;
       case PlayerQuickActionId.reloadVideo:
-        Get.back();
+        closeMenu();
         videoDetailCtr.queryVideoUrl(fromReset: true);
         return;
       case PlayerQuickActionId.superResolution:
-        Get.back();
+        closeMenu();
         showDialog<SuperResolutionType>(
           context: context,
           builder: (context) => SelectDialog(
@@ -1016,7 +936,7 @@ class HeaderControlState extends State<HeaderControl>
         }
         return;
       case PlayerQuickActionId.cdnSettings:
-        Get.back();
+        closeMenu();
         _showCdnSettings();
         return;
       case PlayerQuickActionId.flipHorizontal:
@@ -1032,19 +952,19 @@ class HeaderControlState extends State<HeaderControl>
         plPlayerController.setContinuePlayInBackground();
         return;
       case PlayerQuickActionId.videoQuality:
-        Get.back();
+        closeMenu();
         showSetVideoQa();
         return;
       case PlayerQuickActionId.audioQuality:
-        Get.back();
+        closeMenu();
         showSetAudioQa();
         return;
       case PlayerQuickActionId.codec:
-        Get.back();
+        closeMenu();
         showSetDecodeFormats();
         return;
       case PlayerQuickActionId.playbackOrder:
-        Get.back();
+        closeMenu();
         showDialog<PlayRepeat>(
           context: context,
           builder: (context) => SelectDialog(
@@ -1059,27 +979,27 @@ class HeaderControlState extends State<HeaderControl>
         });
         return;
       case PlayerQuickActionId.danmakuList:
-        Get.back();
+        closeMenu();
         showDanmakuPool();
         return;
       case PlayerQuickActionId.danmakuSettings:
-        Get.back();
+        closeMenu();
         showSetDanmaku();
         return;
       case PlayerQuickActionId.subtitleSettings:
-        Get.back();
+        closeMenu();
         showSetSubtitle();
         return;
       case PlayerQuickActionId.loadSubtitles:
-        Get.back();
+        closeMenu();
         _loadSubtitles();
         return;
       case PlayerQuickActionId.saveSubtitles:
-        Get.back();
+        closeMenu();
         onExportSubtitle();
         return;
       case PlayerQuickActionId.playbackInfo:
-        Get.back();
+        closeMenu();
         if (plPlayerController.videoPlayerController case final player?) {
           showPlayerInfo(context, player: player);
         }
@@ -1088,7 +1008,7 @@ class HeaderControlState extends State<HeaderControl>
         if (!Accounts.main.isLogin) {
           SmartDialog.showToast(context.l10n.accountPleaseSignIn);
         } else {
-          Get.back();
+          closeMenu();
           PageUtils.reportVideo(videoDetailCtr.aid);
         }
         return;
@@ -1705,9 +1625,7 @@ class HeaderControlState extends State<HeaderControl>
                         // update
                         if (!plPlayerController.tempPlayerConf) {
                           setting.put(
-                            await ConnectivityUtils.isWiFi
-                                ? SettingBoxKey.defaultVideoQa
-                                : SettingBoxKey.defaultVideoQaCellular,
+                            (await PlaybackQuality.current()).videoKey,
                             quality,
                           );
                         }
@@ -1798,9 +1716,7 @@ class HeaderControlState extends State<HeaderControl>
                         // update
                         if (!plPlayerController.tempPlayerConf) {
                           setting.put(
-                            await ConnectivityUtils.isWiFi
-                                ? SettingBoxKey.defaultAudioQa
-                                : SettingBoxKey.defaultAudioQaCellular,
+                            (await PlaybackQuality.current()).audioKey,
                             quality,
                           );
                         }
@@ -2527,6 +2443,9 @@ class HeaderControlState extends State<HeaderControl>
     final l10n = context.l10n;
     final isFullScreen = this.isFullScreen;
     final isFSOrPip = isFullScreen || plPlayerController.isDesktopPip;
+    final hasDesktopChrome = widget.desktopChrome && !isFSOrPip;
+    final hasDesktopControls =
+        PlatformUtils.isDesktop && !plPlayerController.isDesktopPip;
     final showFSActionItem =
         !isFileSource && plPlayerController.showFSActionItem && isFSOrPip;
     showCurrTimeIfNeeded(isFullScreen);
@@ -2607,22 +2526,24 @@ class HeaderControlState extends State<HeaderControl>
           const SizedBox(height: 11),
           Row(
             children: [
-              SizedBox(
-                width: btnWidth,
-                height: btnHeight,
-                child: IconButton(
-                  tooltip: l10n.commonBack,
-                  style: btnStyle,
-                  icon: const Icon(
-                    FontAwesomeIcons.arrowLeft,
-                    size: 15,
-                    color: Colors.white,
+              if (!hasDesktopChrome)
+                SizedBox(
+                  width: btnWidth,
+                  height: btnHeight,
+                  child: IconButton(
+                    tooltip: l10n.commonBack,
+                    style: btnStyle,
+                    icon: const Icon(
+                      FontAwesomeIcons.arrowLeft,
+                      size: 15,
+                      color: Colors.white,
+                    ),
+                    onPressed: () =>
+                        plPlayerController.onPopInvokedWithResult(false, null),
                   ),
-                  onPressed: () =>
-                      plPlayerController.onPopInvokedWithResult(false, null),
                 ),
-              ),
-              if (!plPlayerController.isDesktopPip &&
+              if (!hasDesktopChrome &&
+                  !plPlayerController.isDesktopPip &&
                   (!isFullScreen || !isPortrait))
                 SizedBox(
                   width: btnWidth,
@@ -2700,7 +2621,9 @@ class HeaderControlState extends State<HeaderControl>
                     ),
                   ),
                 ],
-                if (plPlayerController.enableSponsorBlock)
+                if (!PlatformUtils.isDesktop &&
+                    videoDetailCtr.isUgc &&
+                    plPlayerController.enableSponsorBlock)
                   SizedBox(
                     width: btnWidth,
                     height: btnHeight,
@@ -2734,7 +2657,8 @@ class HeaderControlState extends State<HeaderControl>
                       : const SizedBox.shrink(),
                 ),
               ],
-              if (!isPortrait || isFullScreen || PlatformUtils.isDesktop) ...[
+              if (!hasDesktopControls &&
+                  (!isPortrait || isFullScreen || PlatformUtils.isDesktop)) ...[
                 SizedBox(
                   width: btnWidth,
                   height: btnHeight,
@@ -2787,23 +2711,24 @@ class HeaderControlState extends State<HeaderControl>
                   ),
                 ),
               ],
-              SizedBox(
-                width: btnWidth,
-                height: btnHeight,
-                child: IconButton(
-                  tooltip: l10n.playerDanmakuSettings,
-                  style: btnStyle,
-                  onPressed: showSetDanmaku,
-                  icon: const Icon(
-                    size: 20,
-                    CustomIcons.dm_settings,
-                    color: Colors.white,
+              if (!hasDesktopControls)
+                SizedBox(
+                  width: btnWidth,
+                  height: btnHeight,
+                  child: IconButton(
+                    tooltip: l10n.playerDanmakuSettings,
+                    style: btnStyle,
+                    onPressed: showSetDanmaku,
+                    icon: const Icon(
+                      size: 20,
+                      CustomIcons.dm_settings,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
-              ),
               if ((Platform.isAndroid && AndroidHelper.isPipAvailable) ||
                   (Platform.isIOS && IOSPipHelper.isAvailable) ||
-                  (PlatformUtils.isDesktop && !isFullScreen))
+                  (PlatformUtils.isDesktop && plPlayerController.isDesktopPip))
                 SizedBox(
                   width: btnWidth,
                   height: btnHeight,
@@ -2812,7 +2737,7 @@ class HeaderControlState extends State<HeaderControl>
                     style: btnStyle,
                     onPressed: () {
                       if (PlatformUtils.isDesktop) {
-                        plPlayerController.toggleDesktopPip();
+                        unawaited(toggleDesktopPlaybackPip(plPlayerController));
                         return;
                       }
                       plPlayerController.enterPip();
@@ -2824,20 +2749,21 @@ class HeaderControlState extends State<HeaderControl>
                     ),
                   ),
                 ),
-              SizedBox(
-                width: btnWidth,
-                height: btnHeight,
-                child: IconButton(
-                  tooltip: l10n.playerMoreSettings,
-                  style: btnStyle,
-                  onPressed: showSettingSheet,
-                  icon: const Icon(
-                    Icons.more_vert_outlined,
-                    size: 19,
-                    color: Colors.white,
+              if (!hasDesktopControls)
+                SizedBox(
+                  width: btnWidth,
+                  height: btnHeight,
+                  child: IconButton(
+                    tooltip: l10n.playerMoreSettings,
+                    style: btnStyle,
+                    onPressed: showSettingSheet,
+                    icon: const Icon(
+                      Icons.more_vert_outlined,
+                      size: 19,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           if (showFSActionItem)

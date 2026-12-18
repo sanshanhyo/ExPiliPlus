@@ -1,8 +1,9 @@
+import 'dart:math' show min;
+
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/stat/stat.dart';
 import 'package:ex_piliplus/common/widgets/video_popup_menu.dart';
 import 'package:ex_piliplus/http/search.dart';
 import 'package:ex_piliplus/models/common/stat_type.dart';
@@ -15,6 +16,7 @@ import 'package:ex_piliplus/utils/duration_utils.dart';
 import 'package:ex_piliplus/utils/extension/dimension_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/id_utils.dart';
+import 'package:ex_piliplus/utils/num_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -170,59 +172,132 @@ class VideoCardV extends StatelessWidget {
               ),
             ),
             videoStat(context, theme),
-            Row(
-              spacing: 2,
-              children: [
-                if (videoItem.goto == 'bangumi')
-                  PBadge(
-                    text: videoItem.pgcBadge,
-                    isStack: false,
-                    size: .small,
-                    type: .line_primary,
-                    fontSize: 9,
-                  ),
-                if (videoItem.rcmdReason != null)
-                  PBadge(
-                    text: videoItem.rcmdReason,
-                    isStack: false,
-                    size: .small,
-                    type: .secondary,
-                  ),
-                if (videoItem.goto == 'picture')
-                  PBadge(
-                    text: context.l10n.navigationFeed,
-                    isStack: false,
-                    size: .small,
-                    type: .line_primary,
-                    fontSize: 9,
-                  ),
-                if (videoItem.isFollowed)
-                  PBadge(
-                    text: context.l10n.memberFollowing,
-                    isStack: false,
-                    size: .small,
-                    type: .secondary,
-                  ),
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    videoItem.owner.name.toString(),
-                    maxLines: 1,
-                    overflow: .ellipsis,
-                    semanticsLabel: 'UP：${videoItem.owner.name}',
-                    style: TextStyle(
-                      height: 1.5,
-                      fontSize: theme.textTheme.labelMedium!.fontSize,
-                      color: theme.colorScheme.outline,
-                    ),
-                  ),
-                ),
-                if (videoItem.goto == 'av') const SizedBox(width: 10),
-              ],
-            ),
+            ownerInfo(context, theme),
           ],
         ),
       ),
+    );
+  }
+
+  Widget ownerInfo(BuildContext context, ThemeData theme) {
+    final badges = [
+      if (videoItem.goto == 'bangumi')
+        (
+          priority: 0,
+          badge: PBadge(
+            text: videoItem.pgcBadge,
+            isStack: false,
+            size: .small,
+            type: .line_primary,
+            fontSize: 9,
+          ),
+        ),
+      if (videoItem.rcmdReason?.isNotEmpty == true)
+        (
+          priority: 2,
+          badge: PBadge(
+            text: videoItem.rcmdReason,
+            isStack: false,
+            size: .small,
+            type: .secondary,
+          ),
+        ),
+      if (videoItem.goto == 'picture')
+        (
+          priority: 0,
+          badge: PBadge(
+            text: context.l10n.navigationFeed,
+            isStack: false,
+            size: .small,
+            type: .line_primary,
+            fontSize: 9,
+          ),
+        ),
+      if (videoItem.isFollowed)
+        (
+          priority: 1,
+          badge: PBadge(
+            text: context.l10n.memberFollowing,
+            isStack: false,
+            size: .small,
+            type: .secondary,
+          ),
+        ),
+    ].where((item) => item.badge.text?.isNotEmpty == true).toList();
+    final textScaler = MediaQuery.textScalerOf(context);
+    final ownerFontSize = theme.textTheme.labelMedium!.fontSize!;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Keep room for the uploader before adding complete, single-line badges.
+        // Content type and following status take priority over recommendation text.
+        final menuSpace = videoItem.goto == 'av' ? 12.0 : 0.0;
+        var remaining =
+            constraints.maxWidth -
+            menuSpace -
+            min(constraints.maxWidth, textScaler.scale(ownerFontSize) * 3);
+        final selected = <int>{};
+        if (badges.isNotEmpty && remaining > 0) {
+          final ordered = badges.indexed.toList()
+            ..sort((a, b) => a.$2.priority.compareTo(b.$2.priority));
+          final painter = TextPainter(
+            textDirection: Directionality.of(context),
+            textScaler: textScaler,
+            locale: Localizations.maybeLocaleOf(context),
+            maxLines: 1,
+          );
+          try {
+            for (final (index, item) in ordered) {
+              painter
+                ..text = TextSpan(
+                  text: item.badge.text,
+                  style: DefaultTextStyle.of(context).style.merge(
+                    TextStyle(
+                      height: 1,
+                      fontSize: item.badge.fontSize,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                )
+                ..layout();
+              // PBadge has 6px horizontal padding, a 2px border and a 2px gap.
+              final width = painter.width + 10;
+              if (width <= remaining) {
+                selected.add(index);
+                remaining -= width;
+              }
+            }
+          } finally {
+            painter.dispose();
+          }
+        }
+        return Row(
+          spacing: 2,
+          children: [
+            for (final (index, item) in badges.indexed)
+              if (selected.contains(index))
+                DefaultTextStyle.merge(
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: .ellipsis,
+                  child: item.badge,
+                ),
+            Expanded(
+              child: Text(
+                videoItem.owner.name.toString(),
+                maxLines: 1,
+                overflow: .ellipsis,
+                semanticsLabel: 'UP：${videoItem.owner.name}',
+                style: TextStyle(
+                  height: 1.5,
+                  fontSize: ownerFontSize,
+                  color: theme.colorScheme.outline,
+                ),
+              ),
+            ),
+            if (videoItem.goto == 'av') const SizedBox(width: 10),
+          ],
+        );
+      },
     );
   }
 
@@ -230,55 +305,77 @@ class VideoCardV extends StatelessWidget {
   static final longFormat = DateFormat('yy-M-d');
 
   Widget videoStat(BuildContext context, ThemeData theme) {
-    return Row(
+    final color = theme.colorScheme.outline.withValues(alpha: 0.8);
+    Widget stat(StatType type, dynamic value) => Row(
+      mainAxisSize: .min,
+      spacing: 2,
       children: [
-        StatWidget(
-          type: StatType.play,
-          value: videoItem.stat.view,
+        Icon(
+          type.iconData,
+          semanticLabel: type.localizedLabel(context.l10n),
+          size: 13,
+          color: color,
         ),
-        if (videoItem.goto != 'picture') ...[
-          const SizedBox(width: 4),
-          StatWidget(
-            type: StatType.danmaku,
-            value: videoItem.stat.danmu,
-          ),
-        ],
-        if (videoItem is RcmdVideoItemModel) ...[
-          const Spacer(),
-          Text.rich(
+        Flexible(
+          child: Text(
+            NumUtils.numFormat(value),
             maxLines: 1,
-            TextSpan(
-              style: TextStyle(
-                fontSize: theme.textTheme.labelSmall!.fontSize,
-                color: theme.colorScheme.outline.withValues(alpha: 0.8),
-              ),
-              text: DateFormatUtils.dateFormat(
-                videoItem.pubdate,
-                short: shortFormat,
-                long: longFormat,
+            overflow: .ellipsis,
+            style: TextStyle(fontSize: 12, color: color),
+          ),
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scaledFontSize = MediaQuery.textScalerOf(context).scale(12);
+        final showDanmaku =
+            videoItem.goto != 'picture' &&
+            constraints.maxWidth >= scaledFontSize * 8;
+        final showDate =
+            videoItem is RcmdVideoItemModel &&
+            constraints.maxWidth >= scaledFontSize * 12;
+        return Row(
+          children: [
+            Expanded(
+              child: Row(
+                mainAxisSize: .min,
+                children: [
+                  Flexible(child: stat(StatType.play, videoItem.stat.view)),
+                  if (showDanmaku) ...[
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: stat(StatType.danmaku, videoItem.stat.danmu),
+                    ),
+                  ],
+                ],
               ),
             ),
-          ),
-          const SizedBox(width: 2),
-        ],
-        // deprecated
-        //  else if (videoItem is RcmdVideoItemAppModel &&
-        //     videoItem.desc != null &&
-        //     videoItem.desc!.contains(' · ')) ...[
-        //   const Spacer(),
-        //   Text.rich(
-        //     maxLines: 1,
-        //     TextSpan(
-        //         style: TextStyle(
-        //           fontSize: theme.textTheme.labelSmall!.fontSize,
-        //           color: theme.colorScheme.outline.withValues(alpha: 0.8),
-        //         ),
-        //         text: Utils.shortenChineseDateString(
-        //             videoItem.desc!.split(' · ').last)),
-        //   ),
-        //   const SizedBox(width: 2),
-        // ]
-      ],
+            if (showDate) ...[
+              const SizedBox(width: 4),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth / 3,
+                ),
+                child: Text(
+                  DateFormatUtils.dateFormat(
+                    videoItem.pubdate,
+                    short: shortFormat,
+                    long: longFormat,
+                  ),
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: TextStyle(
+                    fontSize: theme.textTheme.labelSmall!.fontSize,
+                    color: color,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 2),
+            ],
+          ],
+        );
+      },
     );
   }
 }

@@ -40,6 +40,7 @@ Widget module(
   required DynamicItemModel item,
   required bool isSave,
   required bool isDetail,
+  bool desktopFeed = false,
 }) {
   final moduleDynamic = item.modules.moduleDynamic;
   final major = moduleDynamic?.major;
@@ -76,6 +77,7 @@ Widget module(
         floor: floor,
         isSave: isSave,
         isDetail: isDetail,
+        desktopFeed: desktopFeed,
       );
     // 转发
     case 'DYNAMIC_TYPE_FORWARD':
@@ -86,6 +88,7 @@ Widget module(
         orig: item.orig!,
         isDetail: isDetail,
         floor: floor + 1,
+        desktopFeed: desktopFeed,
       );
     // 直播
     case 'DYNAMIC_TYPE_LIVE_RCMD':

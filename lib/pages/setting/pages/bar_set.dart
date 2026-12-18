@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
 import 'package:ex_piliplus/common/widgets/pair.dart';
 import 'package:ex_piliplus/common/widgets/reorder_mixin.dart';
 import 'package:ex_piliplus/models/common/enum_with_label.dart';
@@ -8,12 +9,12 @@ import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 class BarSetPage extends StatefulWidget {
-  const BarSetPage({super.key});
+  const BarSetPage({super.key, this.arguments});
+
+  final Map<String, dynamic>? arguments;
 
   @override
   State<BarSetPage> createState() => _BarSetPageState();
@@ -28,15 +29,17 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
   @override
   void initState() {
     super.initState();
-    final Map<String, dynamic> args = Get.arguments;
+    final Map<String, dynamic> args = widget.arguments ?? Get.arguments;
     key = args['key'];
     title = args['title'];
     final stored = GStorage.setting.get(key);
-    final List? cache = key == SettingBoxKey.navBarSort
-        ? Pref.navigationBars.map((bar) => bar.index).toList()
-        : stored is List
-        ? stored
-        : null;
+    final List? cache =
+        args['cachedOrder'] ??
+        (key == SettingBoxKey.navBarSort
+            ? Pref.navigationBars.map((bar) => bar.index).toList()
+            : stored is List
+            ? stored
+            : null);
     list = (args['defaultBars'] as List<EnumWithLabel>)
         .map((e) => Pair(first: e, second: cache?.contains(e.index) ?? true))
         .toList();
@@ -70,13 +73,20 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
     }
     await GStorage.setting.putAll(settings);
     if (!mounted) return;
-    SmartDialog.showToast(context.l10n.settingsSavedNextLaunch);
+    showSettingsRestartNotice(
+      context,
+      message: context.l10n.settingsSavedNextLaunch,
+    );
   }
 
-  void onReset() {
-    Get.back();
-    GStorage.setting.delete(key);
-    SmartDialog.showToast(context.l10n.settingsResetNextLaunch);
+  Future<void> onReset() async {
+    await GStorage.setting.delete(key);
+    if (!mounted) return;
+    showSettingsRestartNotice(
+      context,
+      message: context.l10n.settingsResetNextLaunch,
+    );
+    Navigator.of(context).pop();
   }
 
   void onReorderItem(int oldIndex, int newIndex) {

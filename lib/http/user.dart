@@ -15,10 +15,12 @@ import 'package:ex_piliplus/models_new/space_setting/data.dart';
 import 'package:ex_piliplus/models_new/sub/sub/data.dart';
 import 'package:ex_piliplus/models_new/user_real_name/data.dart';
 import 'package:ex_piliplus/models_new/video/video_tag/data.dart';
+import 'package:ex_piliplus/services/desktop_watch_history.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/app_sign.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/wbi_sign.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -37,19 +39,27 @@ abstract final class UserHttp {
   //   }
   // }
 
-  static Future<LoadingState<UserInfoData>> userInfo() async {
-    final res = await Request().get(Api.userInfo);
+  static Future<LoadingState<UserInfoData>> userInfo({Account? account}) async {
+    final res = await Request().get(
+      Api.userInfo,
+      options: account == null ? null : Options(extra: {'account': account}),
+    );
     if (res.data['code'] == 0) {
       UserInfoData data = UserInfoData.fromJson(res.data['data']);
-      GlobalData().coins = data.money;
+      if (account == null || identical(account, Accounts.main)) {
+        GlobalData().coins = data.money;
+      }
       return Success(data);
     } else {
       return Error(res.data['message']);
     }
   }
 
-  static Future<LoadingState<UserStat>> userStatOwner() async {
-    final res = await Request().get(Api.userStatOwner);
+  static Future<LoadingState<UserStat>> userStatOwner({Account? account}) async {
+    final res = await Request().get(
+      Api.userStatOwner,
+      options: account == null ? null : Options(extra: {'account': account}),
+    );
     if (res.data['code'] == 0) {
       return Success(UserStat.fromJson(res.data['data']));
     } else {
@@ -163,6 +173,9 @@ abstract final class UserHttp {
       ),
     );
     if (res.data['code'] == 0) {
+      if (PlatformUtils.isDesktop && account.isLogin) {
+        DesktopWatchHistory.instance.historyDeleted(account.mid);
+      }
       return const Success(null);
     } else {
       return Error(res.data['message']);
@@ -272,6 +285,9 @@ abstract final class UserHttp {
       ),
     );
     if (res.data['code'] == 0) {
+      if (PlatformUtils.isDesktop && account.isLogin) {
+        DesktopWatchHistory.instance.historyDeleted(account.mid, ids: kid);
+      }
       return const Success(null);
     } else {
       return Error(res.data['message']);

@@ -14,6 +14,81 @@ import 'package:hive_ce/hive.dart';
 void main() {
   group('SettingsBackup', () {
     test(
+      'migrates an enabled local-only preview without opting into requests',
+      () {
+        final source = {
+          SettingBoxKey.enableSponsorBlock: true,
+          SettingBoxKey.smartSkipSettings: [1, 2],
+          SettingBoxKey.blockServer: 'https://old.example',
+          SettingBoxKey.blockLimit: 3.5,
+          SettingBoxKey.blockColor: ['123456'],
+          SettingBoxKey.blockToast: false,
+        };
+        final imported = SettingsBackup.prepareForImport(source);
+
+        expect(imported[SettingBoxKey.enableSponsorBlock], isFalse);
+        expect(imported[SettingBoxKey.enableBiliSmartSkip], isTrue);
+        expect(imported[SettingBoxKey.blockServers], ['https://old.example']);
+        expect(imported[SettingBoxKey.smartSkipSettings], [1, 2]);
+        expect(imported[SettingBoxKey.smartSkipLimit], 3.5);
+        expect(imported[SettingBoxKey.smartSkipColor], ['123456']);
+        expect(imported[SettingBoxKey.smartSkipToast], isFalse);
+        expect(SettingsBackup.skipSourceUpgrade(imported), isEmpty);
+      },
+    );
+
+    test(
+      'legacy community settings keep their configured server and opt-in',
+      () {
+        final imported = SettingsBackup.prepareForImport({
+          SettingBoxKey.enableSponsorBlock: true,
+          SettingBoxKey.blockServer: 'https://community.example',
+          SettingBoxKey.blockSettings: [2, 1],
+        });
+
+        expect(imported[SettingBoxKey.enableSponsorBlock], isTrue);
+        expect(imported[SettingBoxKey.enableBiliSmartSkip], isFalse);
+        expect(imported[SettingBoxKey.blockServers], [
+          'https://community.example',
+        ]);
+        expect(imported[SettingBoxKey.blockSettings], [2, 1]);
+      },
+    );
+
+    test('an ambiguous legacy opt-in only enables the local engine', () {
+      final imported = SettingsBackup.prepareForImport({
+        SettingBoxKey.enableSponsorBlock: true,
+      });
+      expect(imported[SettingBoxKey.enableSponsorBlock], isFalse);
+      expect(imported[SettingBoxKey.enableBiliSmartSkip], isTrue);
+    });
+
+    test('an explicit pair of opt-ins and preview settings round-trip', () {
+      final settings = {
+        SettingBoxKey.enableSponsorBlock: true,
+        SettingBoxKey.enableBiliSmartSkip: false,
+        SettingBoxKey.smartSkipSettings: [1, 2],
+        SettingBoxKey.smartSkipToast: false,
+        SettingBoxKey.replyFollowedUploaderMids: [20, 10],
+        SettingBoxKey.minUpFollowerCountForRecommend: 320,
+      };
+      final exported = SettingsBackup.prepareExPiliPlusForExport(
+        settings,
+        const {},
+      );
+      final imported = SettingsBackup.prepareForImport(
+        const {},
+        exPiliPlus: exported,
+      );
+      expect(imported[SettingBoxKey.enableSponsorBlock], isTrue);
+      expect(imported[SettingBoxKey.enableBiliSmartSkip], isFalse);
+      expect(imported[SettingBoxKey.smartSkipSettings], [1, 2]);
+      expect(imported[SettingBoxKey.smartSkipToast], isFalse);
+      expect(imported[SettingBoxKey.replyFollowedUploaderMids], [10, 20]);
+      expect(imported[SettingBoxKey.minUpFollowerCountForRecommend], 320);
+    });
+
+    test(
       'comment author filters round-trip through the ExPiliplus section',
       () {
         const usernameKeywords = '4|test.user|测试';
@@ -22,6 +97,7 @@ void main() {
             SettingBoxKey.replyUsernameFilter: false,
             SettingBoxKey.replyUsernameFilterList: usernameKeywords,
             SettingBoxKey.replyUidLengthLimit: 12,
+            SettingBoxKey.replyMinLevel: 3,
           },
           const {},
         );
@@ -32,6 +108,7 @@ void main() {
           usernameKeywords,
         );
         expect(exported[SettingBoxKey.replyUidLengthLimit], 12);
+        expect(exported[SettingBoxKey.replyMinLevel], 3);
         expect(() => jsonEncode(exported), returnsNormally);
 
         final imported = SettingsBackup.prepareForImport(
@@ -48,6 +125,7 @@ void main() {
           usernameKeywords,
         );
         expect(imported[SettingBoxKey.replyUidLengthLimit], 12);
+        expect(imported[SettingBoxKey.replyMinLevel], 3);
       },
     );
 
@@ -62,6 +140,7 @@ void main() {
         expect(exported[SettingBoxKey.replyUsernameFilter], isFalse);
         expect(exported[SettingBoxKey.replyUsernameFilterList], isEmpty);
         expect(exported[SettingBoxKey.replyUidLengthLimit], 0);
+        expect(exported[SettingBoxKey.replyMinLevel], 0);
       }
     });
 
@@ -103,7 +182,7 @@ void main() {
           {
             LocalCacheKey.blackMids: <int>{999},
             LocalCacheKey.dynamicBannedMids: <int>{888},
-            LocalCacheKey.commentPlusOneUpMids: <int>{1002, 1001, 1002},
+            LocalCacheKey.commentPlusOneUpMids: <int>[1002, 1001, 1002],
           },
         );
 

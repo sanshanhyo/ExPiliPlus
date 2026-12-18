@@ -1,4 +1,6 @@
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppBarAni extends StatelessWidget {
@@ -49,19 +51,40 @@ class AppBarAni extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SlideTransition(
-      position: controller.drive(isTop ? _topPos : _bottomPos),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: isTop ? _topDecoration : _bottomDecoration,
-        ),
-        child: removeSafeArea
-            ? child
-            : ViewSafeArea(
-                left: isFullScreen,
-                right: isFullScreen,
-                child: child,
-              ),
+    final contents = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: isTop ? _topDecoration : _bottomDecoration,
+      ),
+      child: removeSafeArea
+          ? child
+          : ViewSafeArea(
+              left: isFullScreen,
+              right: isFullScreen,
+              child: child,
+            ),
+    );
+    if (!PlatformUtils.isDesktop) {
+      return SlideTransition(
+        position: controller.drive(isTop ? _topPos : _bottomPos),
+        child: contents,
+      );
+    }
+    return AnimatedBuilder(
+      animation: controller,
+      child: DesktopMotion.transition(
+        context,
+        controller,
+        contents,
+        alignment: isTop ? Alignment.topCenter : Alignment.bottomCenter,
+        scale: 1,
+        offset: Offset(0, isTop ? -6 : 6),
+      ),
+      builder: (context, animated) => Visibility(
+        visible: !controller.isDismissed,
+        maintainState: true,
+        maintainSize: true,
+        maintainAnimation: true,
+        child: animated!,
       ),
     );
   }

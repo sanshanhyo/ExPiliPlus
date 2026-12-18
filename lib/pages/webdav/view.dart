@@ -130,6 +130,7 @@ class _WebDavSettingPageState extends State<WebDavSettingPage> {
             child: FloatingActionButton(
               child: const Icon(Icons.save),
               onPressed: () async {
+                WebDav().invalidate();
                 await GStorage.setting.putAll({
                   SettingBoxKey.webdavUri: _uriCtr.text,
                   SettingBoxKey.webdavUsername: _usernameCtr.text,

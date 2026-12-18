@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 
@@ -7,14 +8,10 @@ class PublishRoute<T> extends PopupRoute<T> {
     this.barrierDismissible = true,
     this.barrierLabel,
     this.barrierColor = const Color(0x80000000),
-    Duration? transitionDuration,
+    this._transitionDuration,
     this._transitionBuilder,
     super.settings,
-  }) : transitionDuration =
-           transitionDuration ??
-           (PlatformUtils.isDesktop
-               ? const Duration(milliseconds: 400)
-               : const Duration(milliseconds: 500));
+  });
 
   final RoutePageBuilder pageBuilder;
 
@@ -27,8 +24,28 @@ class PublishRoute<T> extends PopupRoute<T> {
   @override
   final Color barrierColor;
 
+  final Duration? _transitionDuration;
+
   @override
-  final Duration transitionDuration;
+  Duration get transitionDuration => PlatformUtils.isDesktop
+      ? _desktopDuration(_transitionDuration ?? DesktopMotion.enter)
+      : _transitionDuration ?? const Duration(milliseconds: 500);
+
+  @override
+  Duration get reverseTransitionDuration => PlatformUtils.isDesktop
+      ? _desktopDuration(DesktopMotion.exit)
+      : transitionDuration;
+
+  @override
+  Curve get barrierCurve =>
+      PlatformUtils.isDesktop ? DesktopMotion.curve : super.barrierCurve;
+
+  Duration _desktopDuration(Duration duration) {
+    final context = navigator?.context;
+    return context == null
+        ? duration
+        : DesktopMotion.durationOf(context, duration);
+  }
 
   final RouteTransitionsBuilder? _transitionBuilder;
 
@@ -54,6 +71,15 @@ class PublishRoute<T> extends PopupRoute<T> {
   ) {
     if (_transitionBuilder != null) {
       return _transitionBuilder(context, animation, secondaryAnimation, child);
+    }
+    if (PlatformUtils.isDesktop) {
+      return DesktopMotion.transition(
+        context,
+        animation,
+        child,
+        alignment: Alignment.bottomCenter,
+        offset: const Offset(0, 12),
+      );
     }
     return SlideTransition(
       position: animation.drive(

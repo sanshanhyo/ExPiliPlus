@@ -17,6 +17,7 @@ import 'package:ex_piliplus/pages/mine/widgets/fav_item.dart';
 import 'package:ex_piliplus/pages/mine/widgets/history_item.dart';
 import 'package:ex_piliplus/pages/mine/widgets/later_item.dart';
 import 'package:ex_piliplus/pages/mine/widgets/sub_item.dart';
+import 'package:ex_piliplus/pages/qr_recognition/view.dart';
 import 'package:ex_piliplus/utils/bili_utils.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -202,6 +203,14 @@ class _MediaPageState extends CommonPageState<MinePage>
                   : const Icon(MdiIcons.incognitoOff),
             );
           },
+        ),
+        IconButton(
+          iconSize: iconSize,
+          padding: padding,
+          style: style,
+          tooltip: l10n.qrRecognitionTitle,
+          onPressed: () => Get.to<void>(() => const QrRecognitionPage()),
+          icon: const Icon(Icons.qr_code_scanner),
         ),
         IconButton(
           iconSize: iconSize,

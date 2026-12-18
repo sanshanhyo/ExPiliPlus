@@ -8,15 +8,13 @@ import 'package:ex_piliplus/models/dynamics/result.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/dynamic_panel.dart';
 import 'package:ex_piliplus/pages/dynamics_tab/controller.dart';
+import 'package:ex_piliplus/pages/main/controller.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
 import 'package:ex_piliplus/utils/waterfall.dart';
 import 'package:get/get.dart';
-import 'package:waterfall_flow/waterfall_flow.dart'
-    hide SliverWaterfallFlowDelegateWithMaxCrossAxisExtent;
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
-
 
 class DynamicsTabPage extends StatefulWidget {
   const DynamicsTabPage({super.key, required this.dynamicsType});
@@ -37,8 +35,14 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
 
   @override
   void initState() {
+    final owner = dynamicsController;
     controller = Get.putOrFind(
-      () => DynamicsTabController(dynamicsType: widget.dynamicsType),
+      () => DynamicsTabController(
+        dynamicsType: widget.dynamicsType,
+        hostMid: () => owner.hostMid,
+        bannedMids: () => owner.bannedMids,
+        clearUnread: () => Get.find<MainController>().setDynCount(),
+      ),
       tag: widget.dynamicsType.name,
     );
     super.initState();

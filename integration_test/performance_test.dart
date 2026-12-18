@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
@@ -20,7 +21,11 @@ import 'package:hive_ce/hive.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:nativeapi/nativeapi.dart' as nativeapi;
+import 'package:window_manager/window_manager.dart' show WindowManager;
+
 import 'support/rcmd_performance.dart';
+import 'support/followed_uploader_filter_performance.dart';
 
 const _commentCount = 500;
 const _filterSamples = 31;
@@ -166,13 +171,45 @@ Future<void> _scroll(WidgetTester tester, ScrollController controller) async {
   }
 }
 
+// Some desktop embedders do not deliver engine FrameTiming. This opt-in
+// probe measures only synchronous framework build/layout/paint work. It
+// neither reports raster timings nor substitutes them in the standard CI gate.
+const _frameworkOnly = bool.fromEnvironment('PERF_FRAMEWORK_ONLY');
+
+class _ProfileBinding extends IntegrationTestWidgetsFlutterBinding {
+  final drawMs = <double>[];
+  bool measuring = false;
+
+  @override
+  void drawFrame() {
+    if (!measuring) return super.drawFrame();
+    final clock = Stopwatch()..start();
+    super.drawFrame();
+    clock.stop();
+    drawMs.add(clock.elapsedMicroseconds / 1000.0);
+  }
+}
+
 void main() {
-  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized()
+  final binding = _ProfileBinding()
     ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
   testWidgets('profile comment filtering and comment list scrolling', (
     tester,
   ) async {
+    // The integration entry bypasses main() and its desktop window setup.
+    // In particular AppKit can restore a collapsed window with a zero-height
+    // Flutter surface, leaving every animation waiting for the next frame.
+    if (Platform.isMacOS) {
+      WindowManager.instance.getCurrent()
+        ?..bounds = const nativeapi.Rectangle(
+          x: 50,
+          y: 50,
+          width: 640,
+          height: 840,
+        )
+        ..show();
+    }
     final report = <String, dynamic>{
       'schema_version': 1,
       'profile_mode': kProfileMode,
@@ -250,6 +287,12 @@ void main() {
       'visible_items_per_refresh': 15,
       'samples_ms': recommendationDurations,
     };
+    final followedUploaderPerformance = await measureFollowedUploaderFilter();
+    report['followed_uploader_filter'] = followedUploaderPerformance;
+    for (final mode in ['disabled', 'cold', 'warm']) {
+      final timings = followedUploaderPerformance[mode] as Map;
+      expect(timings['p95_ms'], lessThanOrEqualTo(_filterP95LimitMs));
+    }
 
     final controller = ScrollController();
     addTearDown(controller.dispose);
@@ -294,11 +337,39 @@ void main() {
     void collectFrames(List<FrameTiming> timings) => frames.addAll(timings);
     SchedulerBinding.instance.addTimingsCallback(collectFrames);
     try {
+      binding.measuring = _frameworkOnly;
       await _scroll(tester, controller);
+      binding.measuring = false;
       // FrameTiming delivery is batched by the engine. Drain the final batch.
       await Future<void>.delayed(const Duration(seconds: 1));
     } finally {
       SchedulerBinding.instance.removeTimingsCallback(collectFrames);
+    }
+    if (_frameworkOnly) {
+      final drawMs = binding.drawMs;
+      report['clock'] = 'framework_draw_frame';
+      report['framework_draw_count'] = drawMs.length;
+      report['unexpected_requests'] = offlineAdapter.unexpectedRequests;
+      expect(drawMs.length, greaterThanOrEqualTo(_minimumFrames));
+      report['framework_draw'] = {
+        ..._durationSummary(drawMs),
+        'samples_ms': drawMs,
+      };
+      expect(offlineAdapter.unexpectedRequests, isEmpty);
+      expect(tester.takeException(), isNull);
+      expect(
+        _percentile(filterDurations, .95),
+        lessThanOrEqualTo(_filterP95LimitMs),
+      );
+      expect(
+        _percentile(recommendationDurations, .95),
+        lessThanOrEqualTo(_recommendationP95LimitMs),
+      );
+      expect(_percentile(drawMs, .95), lessThanOrEqualTo(_frameP95LimitMs));
+      expect(drawMs.reduce(math.max), lessThanOrEqualTo(_frameMaxLimitMs));
+      await tester.pumpWidget(const SizedBox.shrink());
+      report['passed'] = true;
+      return;
     }
     report['frame_count'] = frames.length;
     if (frames.isEmpty) {

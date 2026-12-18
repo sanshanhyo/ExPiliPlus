@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -33,10 +34,12 @@ class _DownloadingPageState extends State<DownloadingPage>
 
   @override
   Widget build(BuildContext context) {
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return Obx(() {
       final enableMultiSelect = this.enableMultiSelect.value;
       return popScope(
         canPop: !enableMultiSelect,
+        useLocalRoute: panel != null,
         onPopInvokedWithResult: (didPop, result) {
           if (enableMultiSelect) {
             handleSelect();
@@ -47,6 +50,7 @@ class _DownloadingPageState extends State<DownloadingPage>
           appBar: MultiSelectAppBarWidget(
             ctr: this,
             child: AppBar(
+              leading: panel?.leading(context),
               title: Text(context.l10n.downloadQueueTitle),
               actions: [
                 IconButton(
@@ -70,7 +74,9 @@ class _DownloadingPageState extends State<DownloadingPage>
                 sliver: Obx(() {
                   if (_waitDownloadQueue.isNotEmpty) {
                     return SliverGrid.builder(
-                      gridDelegate: gridDelegate,
+                      gridDelegate: panel == null
+                          ? gridDelegate
+                          : DesktopSidePanelScope.listGridDelegate,
                       itemCount: _waitDownloadQueue.length,
                       itemBuilder: (context, index) {
                         final entry = _waitDownloadQueue[index];

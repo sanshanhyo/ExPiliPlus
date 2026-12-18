@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
 import 'package:ex_piliplus/services/ai_comment_filter_settings.dart';
@@ -11,14 +12,33 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 NormalModel aiCommentFilterSetting(BuildContext context) => NormalModel(
+  desktopId: 'aiCommentFilter',
   title: context.l10n.aiCommentFilterTitle,
   leading: const Icon(Icons.filter_alt_outlined),
   getTrailing: (_) => const Icon(Icons.chevron_right),
-  onTap: (_, _) => Get.to<void>(() => const AiCommentFilterPage()),
+  onTap: (context, _) {
+    final settings = DesktopSettingsNavigator.maybeOf(context);
+    if (settings == null) {
+      Get.to<void>(() => const AiCommentFilterPage());
+    } else {
+      settings.push<void>(
+        context.l10n.aiCommentFilterTitle,
+        (_) => const AiCommentFilterPage(),
+        hasOwnTitle: true,
+      );
+    }
+  },
 );
 
 class AiCommentFilterPage extends StatefulWidget {
-  const AiCommentFilterPage({super.key, this.model, this.hiddenCount});
+  const AiCommentFilterPage({
+    super.key,
+    this.model,
+    this.hiddenCount,
+    this.embedded = false,
+  });
+
+  final bool embedded;
 
   final OjinjinNanoModel? model;
   final ValueListenable<int>? hiddenCount;
@@ -63,7 +83,9 @@ class _AiCommentFilterPageState extends State<AiCommentFilterPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.aiCommentFilterTitle)),
+    appBar: widget.embedded
+        ? null
+        : AppBar(title: Text(context.l10n.aiCommentFilterTitle)),
     body: AnimatedBuilder(
       animation: _changes,
       builder: (context, _) {

@@ -22,7 +22,7 @@ final _setCookieReg = RegExp('(?<=)(,)(?=[^;]+?=)');
 class AccountManager extends Interceptor {
   AccountManager();
 
-  static String blockServer = Pref.blockServer;
+  static String get blockServer => Pref.blockServer;
 
   static String getCookies(List<Cookie> cookies) {
     // Sort cookies by path (longer path first).
@@ -161,6 +161,10 @@ class AccountManager extends Interceptor {
   }
 
   static void toast(DioException err) {
+    // Disposing a preview or superseding a request is expected control flow.
+    // Keep propagating the cancellation to the caller, without a global toast.
+    if (CancelToken.isCancel(err)) return;
+
     const skipShow = [
       'heartbeat',
       'history/report',
@@ -217,7 +221,7 @@ class AccountManager extends Interceptor {
   }
 
   static bool _skipCookie(String path) {
-    return path.startsWith(blockServer) ||
+    return (blockServer.isNotEmpty && path.startsWith(blockServer)) ||
         path.contains('hdslb.com') ||
         path.contains('biliimg.com');
   }

@@ -53,7 +53,7 @@
 		<string>_http._tcp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>App需要您的同意,才能访问相册</string>
+	<string>拍照识别二维码和上传图片需要访问相机</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>需要访问本地网络以发现和连接 DLNA 投屏设备</string>
 	<key>NSPhotoLibraryUsageDescription</key>

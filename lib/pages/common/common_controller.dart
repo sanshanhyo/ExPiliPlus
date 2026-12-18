@@ -47,6 +47,30 @@ abstract class CommonController<R, T> extends GetxController
   final ScrollController scrollController = ScrollController();
 
   bool isLoading = false;
+  int _requestGeneration = 0;
+  int get requestGeneration => _requestGeneration;
+
+  /// A refresh supersedes any pending request; pagination is single-flight.
+  /// Keep the generation check next to the write so a stale failure cannot
+  /// clear a newer request's loading flag or replace its data.
+  Future<void> runPageRequest({
+    required bool isRefresh,
+    required void Function(LoadingState<R>) publish,
+    required void Function(Object) onError,
+  }) async {
+    if (isClosed || (!isRefresh && isLoading)) return;
+    final generation = ++_requestGeneration;
+    isLoading = true;
+    try {
+      final result = await customGetData();
+      if (!isClosed && generation == _requestGeneration) publish(result);
+    } catch (error) {
+      if (!isClosed && generation == _requestGeneration) onError(error);
+    } finally {
+      if (generation == _requestGeneration) isLoading = false;
+    }
+  }
+
   Rx<LoadingState> get loadingState;
 
   Future<LoadingState<R>> customGetData();

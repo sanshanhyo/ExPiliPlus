@@ -17,9 +17,9 @@ mixin _LiveDataMixin on GetxController {
   late final roomInfoH5 = Rxn<RoomInfoH5Data>();
   late List<LiveQuality> acceptQnList = [];
   late final Rxn<LiveQuality> currentQn = Rxn<LiveQuality>(
-    PlatformUtils.isMobile || Platform.isLinux
+    PlaybackQuality.networkAware
         ? null
-        : .fromCode(Pref.liveQuality),
+        : .fromCode(PlaybackQuality.standard.live),
   );
 
   bool? isPlaying;

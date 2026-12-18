@@ -9,15 +9,16 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 class FansController extends FollowTypeController {
-  FansController(this.showName);
+  FansController(this.showName, {this.targetMid});
   final bool showName;
+  final int? targetMid;
   late final bool isOwner;
 
   @override
   void init() {
-    final Map? args = Get.arguments;
+    final Map? args = targetMid == null ? Get.arguments : null;
     final ownerMid = Accounts.main.mid;
-    final int? mid = args?['mid'];
+    final int? mid = targetMid ?? args?['mid'];
     this.mid = mid ?? ownerMid;
     isOwner = ownerMid == this.mid;
     if (showName && !isOwner) {
@@ -37,15 +38,16 @@ class FansController extends FollowTypeController {
     orderType: 'attention',
   );
 
-  Future<void> onRemoveFan(int index, int mid) async {
+  Future<void> onRemoveFan(int mid) async {
     final res = await VideoHttp.relationMod(
       mid: mid,
       act: 7,
       reSrc: 11,
     );
+    if (isClosed) return;
     if (res.isSuccess) {
       loadingState
-        ..value.data!.removeAt(index)
+        ..value.dataOrNull?.removeWhere((item) => item.mid == mid)
         ..refresh();
       SmartDialog.showToast(Get.context!.l10n.followFollowerRemoved);
     } else {

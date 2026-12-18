@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -9,13 +10,14 @@ import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/fav_order_type.dart';
 import 'package:ex_piliplus/models_new/fav/fav_detail/data.dart';
 import 'package:ex_piliplus/models_new/fav/fav_detail/media.dart';
-import 'package:ex_piliplus/models_new/fav/fav_folder/list.dart';
 import 'package:ex_piliplus/pages/common/page_order/page_order_btn_mixin.dart';
 import 'package:ex_piliplus/pages/common/fab_mixin.dart'
     show NoRightMarginFabLocation;
 import 'package:ex_piliplus/pages/dynamics_repost/view.dart';
+import 'package:ex_piliplus/pages/fav_create/view.dart';
 import 'package:ex_piliplus/pages/fav_detail/controller.dart';
 import 'package:ex_piliplus/pages/fav_detail/widget/fav_video_card.dart';
+import 'package:ex_piliplus/pages/fav_search/view.dart';
 import 'package:ex_piliplus/utils/bili_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/grid.dart';
@@ -28,7 +30,10 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 class FavDetailPage extends StatefulWidget {
-  const FavDetailPage({super.key});
+  const FavDetailPage({super.key, this.mediaId, this.heroTag});
+
+  final int? mediaId;
+  final String? heroTag;
 
   @override
   State<FavDetailPage> createState() => _FavDetailPageState();
@@ -45,9 +50,12 @@ class _FavDetailPageState extends State<FavDetailPage>
   @override
   void initState() {
     super.initState();
-    mediaId = Get.parameters['mediaId']!;
+    mediaId = widget.mediaId?.toString() ?? Get.parameters['mediaId']!;
     controller = Get.put(
-      FavDetailController(),
+      FavDetailController(
+        initialMediaId: widget.mediaId,
+        initialHeroTag: widget.heroTag,
+      ),
       tag: Utils.makeHeroTag(mediaId),
     );
   }
@@ -57,12 +65,14 @@ class _FavDetailPageState extends State<FavDetailPage>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
     padding = MediaQuery.viewPaddingOf(context);
     return Obx(
       () {
         final enableMultiSelect = controller.enableMultiSelect.value;
         return popScope(
           canPop: !enableMultiSelect,
+          useLocalRoute: panel != null,
           onPopInvokedWithResult: (didPop, result) {
             if (enableMultiSelect) {
               controller.handleSelect();
@@ -111,7 +121,7 @@ class _FavDetailPageState extends State<FavDetailPage>
                 physics: const AlwaysScrollableScrollPhysics(),
                 controller: controller.scrollController,
                 slivers: [
-                  _buildHeader(enableMultiSelect, theme),
+                  _buildHeader(enableMultiSelect, theme, panel),
                   SliverPadding(
                     padding: EdgeInsets.only(
                       left: padding.left,
@@ -120,7 +130,7 @@ class _FavDetailPageState extends State<FavDetailPage>
                     ),
                     sliver: Obx(
                       () => _buildBody(
-                        enableMultiSelect,
+                        panel,
                         theme,
                         controller.loadingState.value,
                       ),
@@ -135,7 +145,11 @@ class _FavDetailPageState extends State<FavDetailPage>
     );
   }
 
-  Widget _buildHeader(bool enableMultiSelect, ThemeData theme) {
+  Widget _buildHeader(
+    bool enableMultiSelect,
+    ThemeData theme,
+    DesktopSidePanelScope? panel,
+  ) {
     return SliverAppBar.medium(
       leadingWidth: enableMultiSelect ? 125 : null,
       leading: enableMultiSelect
@@ -159,7 +173,7 @@ class _FavDetailPageState extends State<FavDetailPage>
                 ),
               ],
             )
-          : null,
+          : panel?.leading(context),
       expandedHeight: kToolbarHeight + 127,
       pinned: true,
       title: enableMultiSelect
@@ -169,6 +183,8 @@ class _FavDetailPageState extends State<FavDetailPage>
               children: [
                 Text(
                   controller.folderInfo.value.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium,
                 ),
                 Text(
@@ -179,27 +195,29 @@ class _FavDetailPageState extends State<FavDetailPage>
                 ),
               ],
             ),
-      actions: enableMultiSelect ? _selectActions(theme) : _actions(theme),
+      actions: enableMultiSelect
+          ? _selectActions(theme, compact: panel != null)
+          : _actions(theme, panel),
       flexibleSpace: _flexibleSpace(theme),
     );
   }
 
-  List<Widget> _actions(ThemeData theme) {
+  List<Widget> _actions(ThemeData theme, DesktopSidePanelScope? panel) {
     final l10n = context.l10n;
     return [
       IconButton(
         tooltip: context.l10n.commonSearch,
         onPressed: () {
           final folderInfo = controller.folderInfo.value;
-          Get.toNamed(
-            '/favSearch',
-            arguments: {
-              'type': 0,
-              'mediaId': int.parse(mediaId),
-              'title': folderInfo.title,
-              'count': folderInfo.mediaCount,
-              'isOwner': controller.isOwner,
-            },
+          FavSearchPage.open(
+            context,
+            (
+              type: 0,
+              mediaId: controller.mediaId,
+              title: folderInfo.title,
+              count: folderInfo.mediaCount,
+              isOwner: controller.isOwner,
+            ),
           );
         },
         icon: const Icon(Icons.search_outlined),
@@ -247,16 +265,20 @@ class _FavDetailPageState extends State<FavDetailPage>
             return [
               if (isOwner) ...[
                 PopupMenuItem(
-                  onTap: controller.onSort,
+                  onTap: () => controller.onSort(
+                    openPage: panel == null
+                        ? null
+                        : (page) => panel.push<void>((_) => page),
+                  ),
                   child: Text(context.l10n.commonSort),
                 ),
                 PopupMenuItem(
                   onTap: () =>
-                      Get.toNamed(
-                        '/createFav',
-                        parameters: {'mediaId': mediaId},
+                      CreateFavPage.open(
+                        this.context,
+                        mediaId: mediaId,
                       )?.then((res) {
-                        if (res is FavFolderInfo) {
+                        if (mounted && res != null) {
                           controller.folderInfo.value = res;
                         }
                       }),
@@ -304,7 +326,12 @@ class _FavDetailPageState extends State<FavDetailPage>
                               SmartDialog.showToast(
                                 l10n.commonDeleteSucceeded,
                               );
-                              Get.back(result: true);
+                              if (!mounted) return;
+                              if (panel == null) {
+                                Get.back(result: true);
+                              } else {
+                                panel.back(true);
+                              }
                             } else {
                               res.toast();
                             }
@@ -326,45 +353,60 @@ class _FavDetailPageState extends State<FavDetailPage>
     ];
   }
 
-  List<Widget> _selectActions(ThemeData theme) {
-    final btnStyle = TextButton.styleFrom(visualDensity: .compact);
-    final textStyle = TextStyle(color: theme.colorScheme.onSurfaceVariant);
-    return [
-      TextButton(
-        style: btnStyle,
-        onPressed: () => controller.handleSelect(checked: true),
-        child: Text(context.l10n.commonSelectAll),
-      ),
-      TextButton(
-        style: btnStyle,
-        onPressed: () => RequestUtils.onCopyOrMove<FavDetailItemModel>(
+  List<Widget> _selectActions(ThemeData theme, {required bool compact}) {
+    final l10n = context.l10n;
+    final actions = <(String, VoidCallback)>[
+      (l10n.commonSelectAll, () => controller.handleSelect(checked: true)),
+      (
+        l10n.commonCopy,
+        () => RequestUtils.onCopyOrMove<FavDetailItemModel>(
           context: context,
           isCopy: true,
           ctr: controller,
           mediaId: controller.mediaId,
           mid: controller.account.mid,
         ),
-        child: Text(context.l10n.commonCopy, style: textStyle),
       ),
-      TextButton(
-        style: btnStyle,
-        onPressed: () => RequestUtils.onCopyOrMove<FavDetailItemModel>(
+      (
+        l10n.commonMove,
+        () => RequestUtils.onCopyOrMove<FavDetailItemModel>(
           context: context,
           isCopy: false,
           ctr: controller,
           mediaId: controller.mediaId,
           mid: controller.account.mid,
         ),
-        child: Text(context.l10n.commonMove, style: textStyle),
       ),
-      TextButton(
-        style: btnStyle,
-        onPressed: controller.onRemove,
-        child: Text(
-          context.l10n.commonDelete,
-          style: TextStyle(color: theme.colorScheme.error),
+      (l10n.commonDelete, controller.onRemove),
+    ];
+    if (compact) {
+      return [
+        PopupMenuButton<VoidCallback>(
+          onSelected: (action) => action(),
+          itemBuilder: (_) => [
+            for (final (label, invoke) in actions)
+              PopupMenuItem(value: invoke, child: Text(label)),
+          ],
         ),
-      ),
+      ];
+    }
+    final btnStyle = TextButton.styleFrom(visualDensity: .compact);
+    return [
+      for (final (label, invoke) in actions)
+        TextButton(
+          style: btnStyle,
+          onPressed: invoke,
+          child: Text(
+            label,
+            style: label == l10n.commonSelectAll
+                ? null
+                : TextStyle(
+                    color: label == l10n.commonDelete
+                        ? theme.colorScheme.error
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+          ),
+        ),
       const SizedBox(width: 10),
     ];
   }
@@ -492,16 +534,21 @@ class _FavDetailPageState extends State<FavDetailPage>
   }
 
   Widget _buildBody(
-    bool enableMultiSelect,
+    DesktopSidePanelScope? panel,
     ThemeData theme,
     LoadingState<List<FavDetailItemModel>?> loadingState,
   ) {
     return switch (loadingState) {
-      Loading() => gridSkeleton,
+      Loading() =>
+        panel == null
+            ? gridSkeleton
+            : gridSkeletonWith(DesktopSidePanelScope.listGridDelegate),
       Success(:final response) =>
         response != null && response.isNotEmpty
             ? SliverGrid.builder(
-                gridDelegate: gridDelegate,
+                gridDelegate: panel == null
+                    ? gridDelegate
+                    : DesktopSidePanelScope.listGridDelegate,
                 itemBuilder: (context, index) {
                   if (index == response.length) {
                     controller.onLoadMore();

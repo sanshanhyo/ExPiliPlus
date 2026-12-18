@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/common/reply/desktop_reply_section.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_toolbar.dart';
 import 'package:ex_piliplus/common/skeleton/video_reply.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
@@ -83,6 +85,7 @@ abstract class CommonDynPageState<T extends StatefulWidget> extends State<T>
         BaseFabMixin,
         FabMixin,
         ReplyFooterMixin<T, MainListReply>,
+        DesktopReplySection<T>,
         CommonDynPageMixin<T> {}
 
 abstract class CommonDynPageMultiState<T extends StatefulWidget>
@@ -92,6 +95,7 @@ abstract class CommonDynPageMultiState<T extends StatefulWidget>
         BaseFabMixin,
         FabMixin,
         ReplyFooterMixin<T, MainListReply>,
+        DesktopReplySection<T>,
         CommonDynPageMixin<T> {
   late final TabController tabController;
 
@@ -118,10 +122,35 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
         TickerProvider,
         BaseFabMixin<T>,
         FabMixin<T>,
-        ReplyFooterMixin<T, MainListReply> {
+        ReplyFooterMixin<T, MainListReply>,
+        DesktopReplySection<T> {
   @override
   CommonDynController get controller;
   bool get isArticle => false;
+
+  bool get desktopReplies => controller.desktopReplies;
+
+  @override
+  void openDesktopReplyDetail(ReplyInfo root, int? id) =>
+      throttleReplyReply(context, root, id);
+
+  Widget desktopReplyHeader() => SliverPinnedHeader(
+    backgroundColor: theme.colorScheme.surface,
+    child: Obx(
+      () => controller.desktopSubjectReady
+          ? DesktopReplyToolbar(controller: controller)
+          : const SizedBox.shrink(),
+    ),
+  );
+
+  Widget withDesktopComposer(Widget child) => desktopReplies
+      ? Column(
+          children: [
+            Expanded(child: child),
+            desktopReplyComposer(),
+          ],
+        )
+      : child;
 
   bool get horizontalPreview => !isPortrait && controller.horizontalPreview;
 
@@ -153,6 +182,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
   }
 
   Widget buildReplyHeader() {
+    if (desktopReplies) return desktopReplyHeader();
     final secondary = theme.colorScheme.secondary;
     return SliverPinnedHeader(
       backgroundColor: theme.colorScheme.surface,
@@ -196,7 +226,12 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
             child: VideoReplySkeleton(),
           ),
         );
-      case Success(:final response):
+      case Success(response: final original):
+        final response = desktopReplies
+            ? controller.desktopFilters.visible(original, controller.upMid)
+            : original;
+        final onlyUploader =
+            desktopReplies && controller.desktopFilters.onlyUploader.value;
         if (response != null && response.isNotEmpty) {
           var count = response.length + 1;
           final voteCard = controller.voteCard;
@@ -207,6 +242,15 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
           return ArticleSliverList.builder(
             itemCount: count,
             isArticle: isArticle,
+            findChildIndexCallback: desktopReplies
+                ? (key) {
+                    if (key is! ObjectKey) return null;
+                    final index = response.indexWhere(
+                      (item) => identical(item, key.value),
+                    );
+                    return index < 0 ? null : index + (hasVote ? 1 : 0);
+                  }
+                : null,
             itemBuilder: (context, index) {
               if (hasVote) {
                 if (index == 0) {
@@ -216,15 +260,24 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
                 }
               }
               if (index == response.length) {
+                if (onlyUploader && !controller.isEnd) {
+                  return buildDesktopUploaderFooter(controller);
+                }
                 return buildFooter();
               } else {
-                return buildReply(context, index, response[index]);
+                final item = response[index];
+                final row = buildReply(context, index, item);
+                return desktopReplies
+                    ? KeyedSubtree(key: ObjectKey(item), child: row)
+                    : row;
               }
             },
           );
         }
 
-        final child = emptyWidget();
+        final child = onlyUploader
+            ? SliverToBoxAdapter(child: buildDesktopUploaderFooter(controller))
+            : emptyWidget();
         if (controller.voteCard case final voteCard?) {
           return SliverMainAxisGroup(
             slivers: [
@@ -245,6 +298,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
   }
 
   Widget buildReply(BuildContext context, int index, ReplyInfo item) {
+    if (desktopReplies) return desktopThread(item);
     return ReplyItemGrpc(
       replyItem: item,
       replyLevel: 1,
@@ -288,13 +342,14 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
           id: id,
           oid: replyItem.oid.toInt(),
           rpid: replyItem.id.toInt(),
-          isVideoDetail: !showBackBtn,
+          isVideoDetail: desktopReplies || !showBackBtn,
+          onDesktopBack: desktopReplies ? Get.back : null,
           replyType: controller.replyType,
           firstFloor: replyItem,
           upMid: controller.upMid,
         ),
       );
-      if (showBackBtn) {
+      if (showBackBtn && !desktopReplies) {
         return Scaffold(
           resizeToAvoidBottomInset: false,
           appBar: AppBar(
@@ -308,7 +363,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
           body: child,
         );
       }
-      return child;
+      return desktopReplies && showBackBtn ? Scaffold(body: child) : child;
     }
 
     if (!isPortrait) {

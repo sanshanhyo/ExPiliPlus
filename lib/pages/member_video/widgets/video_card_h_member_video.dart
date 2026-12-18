@@ -24,11 +24,13 @@ class VideoCardHMemberVideo extends StatelessWidget {
     this.onTap,
     this.bvid,
     this.fromViewAid,
+    this.desktopPanel = false,
   });
   final SpaceArchiveItem videoItem;
   final VoidCallback? onTap;
   final dynamic bvid;
   final String? fromViewAid;
+  final bool desktopPanel;
 
   @override
   Widget build(BuildContext context) {
@@ -82,8 +84,8 @@ class VideoCardHMemberVideo extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AspectRatio(
-                    aspectRatio: Style.aspectRatio,
+                  _cover(
+                    context,
                     child: LayoutBuilder(
                       builder: (context, boxConstraints) {
                         final double maxWidth = boxConstraints.maxWidth;
@@ -96,7 +98,8 @@ class VideoCardHMemberVideo extends StatelessWidget {
                               width: maxWidth,
                               height: maxHeight,
                             ),
-                            if (fromViewAid == videoItem.param)
+                            if (fromViewAid != null &&
+                                fromViewAid == videoItem.param)
                               Positioned.fill(
                                 child: DecoratedBox(
                                   decoration: const BoxDecoration(
@@ -209,9 +212,21 @@ class VideoCardHMemberVideo extends StatelessWidget {
     );
   }
 
+  Widget _cover(BuildContext context, {required Widget child}) {
+    final cover = AspectRatio(
+      aspectRatio: desktopPanel ? 16 / 9 : Style.aspectRatio,
+      child: child,
+    );
+    if (!desktopPanel) return cover;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: MediaQuery.widthOf(context) * .40),
+      child: cover,
+    );
+  }
+
   Widget content(BuildContext context, ThemeData theme) {
     final isCurr =
-        fromViewAid == videoItem.param ||
+        (fromViewAid != null && fromViewAid == videoItem.param) ||
         (videoItem.bvid != null && videoItem.bvid == bvid);
     return Expanded(
       child: Column(
@@ -245,18 +260,25 @@ class VideoCardHMemberVideo extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 3),
-          Row(
-            spacing: 8,
-            children: [
-              StatWidget(
-                type: StatType.play,
-                value: videoItem.stat.view,
+          Padding(
+            padding: EdgeInsets.only(right: desktopPanel ? 32 : 0),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  StatWidget(
+                    type: StatType.play,
+                    value: videoItem.stat.view,
+                  ),
+                  StatWidget(
+                    type: StatType.danmaku,
+                    value: videoItem.stat.danmu,
+                  ),
+                ],
               ),
-              StatWidget(
-                type: StatType.danmaku,
-                value: videoItem.stat.danmu,
-              ),
-            ],
+            ),
           ),
         ],
       ),

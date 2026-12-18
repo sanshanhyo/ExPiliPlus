@@ -8,6 +8,7 @@ import 'package:ex_piliplus/common/widgets/extra_hittest_stack.dart';
 import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:ex_piliplus/models_new/live/live_superchat/item.dart';
 import 'package:ex_piliplus/pages/live_room/superchat/superchat_card.dart';
+import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/fullscreen.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
@@ -102,11 +103,18 @@ class _FullScreenScState extends State<FullScreenSc> {
 
   @override
   Widget build(BuildContext context) {
+    final isEmbedded = DesktopSettingsNavigator.maybeOf(context) != null;
+    final title = Text(
+      context.l10n.settingsFullscreenSuperChatTitle,
+      maxLines: isEmbedded ? 1 : null,
+      overflow: isEmbedded ? TextOverflow.ellipsis : null,
+    );
     return SimpleScaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: !isEmbedded,
         title: Row(
           children: [
-            Text(context.l10n.settingsFullscreenSuperChatTitle),
+            if (isEmbedded) Flexible(child: title) else title,
             Transform.scale(
               scale: 0.8,
               alignment: .centerRight,

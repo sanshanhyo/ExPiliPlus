@@ -5,6 +5,7 @@ import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/svg/play_icon.dart';
 import 'package:ex_piliplus/models/common/badge_type.dart';
 import 'package:ex_piliplus/models/dynamics/result.dart';
+import 'package:ex_piliplus/pages/dynamics/widgets/desktop_dynamic_video.dart';
 import 'package:ex_piliplus/utils/num_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,7 @@ Widget videoSeasonWidget(
   required DynamicItemModel item,
   required bool isSave,
   required bool isDetail,
+  bool desktopFeed = false,
 }) {
   // type archive  ugcSeason
   // archive 视频/显示发布人
@@ -39,6 +41,25 @@ Widget videoSeasonWidget(
     padding = const EdgeInsets.symmetric(horizontal: 12);
   } else {
     padding = EdgeInsets.zero;
+  }
+  if (desktopFeed) {
+    return Padding(
+      padding: padding,
+      child: Column(
+        spacing: 8,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DesktopDynamicVideo(video: video, item: item),
+          if (video.title case final title?)
+            Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(height: 1.4),
+            ),
+        ],
+      ),
+    );
   }
   return Padding(
     padding: padding,

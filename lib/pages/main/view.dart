@@ -1,6 +1,8 @@
+import 'dart:async' show unawaited;
 import 'dart:io';
 
 import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/floating_navigation_bar.dart';
 import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
 import 'package:ex_piliplus/common/widgets/flutter/tabs.dart';
@@ -10,35 +12,37 @@ import 'package:ex_piliplus/common/widgets/route_aware_mixin.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/pages/home/view.dart';
 import 'package:ex_piliplus/pages/main/controller.dart';
+import 'package:ex_piliplus/pages/main/widgets/desktop_main_sidebar.dart';
+import 'package:ex_piliplus/services/desktop_watch_history.dart';
+import 'package:ex_piliplus/services/network_type_service.dart';
 import 'package:ex_piliplus/utils/android/bindings.g.dart';
 import 'package:ex_piliplus/utils/app_scheme.dart';
 import 'package:ex_piliplus/utils/desktop/tray_controller.dart';
 import 'package:ex_piliplus/utils/desktop/window_controller.dart';
+import 'package:ex_piliplus/utils/desktop_chrome.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/mobile_observer.dart';
-import 'package:ex_piliplus/services/network_type_service.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nativeapi/nativeapi.dart' as nativeapi;
+import 'package:window_manager/window_manager.dart' show WindowCaption;
 
 class MainApp extends StatefulWidget {
-  const MainApp({super.key});
+  const MainApp({super.key, this.deferStartupActions = false});
+
+  final bool deferStartupActions;
 
   @override
   State<MainApp> createState() => _MainAppState();
 }
 
-class _RefreshRecommendationsIntent extends Intent {
-  const _RefreshRecommendationsIntent();
-}
-
 class _MainAppState extends PopScopeState<MainApp>
     with RouteAware, RouteAwareMixin, WidgetsBindingObserver {
-  final _mainController = Get.put(MainController());
+  late final MainController _mainController;
   late EdgeInsets _padding;
   late ThemeData theme;
   Brightness? _brightness;
@@ -49,8 +53,11 @@ class _MainAppState extends PopScopeState<MainApp>
   @override
   void initState() {
     super.initState();
-    if (Platform.isMacOS) {
-      HardwareKeyboard.instance.addHandler(_handleKeyEvent);
+    _mainController = Get.put(
+      MainController(deferStartupActions: widget.deferStartupActions),
+    );
+    if (PlatformUtils.isDesktop) {
+      WidgetsBinding.instance.addObserver(this);
     }
     if (PlatformUtils.isMobile) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -61,9 +68,22 @@ class _MainAppState extends PopScopeState<MainApp>
     if (PlatformUtils.isDesktop) {
       WindowController.instance.init();
       TrayController.instance.init();
+      unawaited(DesktopWatchHistory.instance.refresh());
     }
-    if (!Platform.isMacOS) {
+    if (!widget.deferStartupActions && !Platform.isMacOS) {
       PiliScheme.init();
+    }
+  }
+
+  @override
+  void didUpdateWidget(MainApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.deferStartupActions && !widget.deferStartupActions) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _mainController.checkStartupUpdate();
+        if (!Platform.isMacOS) PiliScheme.init();
+      });
     }
   }
 
@@ -83,7 +103,9 @@ class _MainAppState extends PopScopeState<MainApp>
         );
       }
     }
-    if (!_mainController.useSideBar) {
+    if (PlatformUtils.isDesktop) {
+      _mainController.useBottomNav = false;
+    } else if (!_mainController.useSideBar) {
       _mainController.useBottomNav = MediaQuery.isPortraitOf(context);
     }
   }
@@ -91,6 +113,9 @@ class _MainAppState extends PopScopeState<MainApp>
   @override
   void didPopNext() {
     addObserverMobile(this);
+    if (PlatformUtils.isDesktop) {
+      unawaited(DesktopWatchHistory.instance.refresh());
+    }
     _mainController
       ..checkUnreadDynamic()
       ..checkDefaultSearch(true)
@@ -107,6 +132,9 @@ class _MainAppState extends PopScopeState<MainApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      if (PlatformUtils.isDesktop) {
+        unawaited(DesktopWatchHistory.instance.refresh());
+      }
       _mainController
         ..checkUnreadDynamic()
         ..checkDefaultSearch(true)
@@ -116,10 +144,8 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   void dispose() {
-    if (Platform.isMacOS) {
-      HardwareKeyboard.instance.removeHandler(_handleKeyEvent);
-    }
     if (PlatformUtils.isDesktop) {
+      WidgetsBinding.instance.removeObserver(this);
       WindowController.instance.dispose();
       TrayController.instance.dispose();
     }
@@ -127,13 +153,6 @@ class _MainAppState extends PopScopeState<MainApp>
     PiliScheme.listener?.cancel();
     GStorage.close();
     super.dispose();
-  }
-
-  bool _handleKeyEvent(KeyEvent event) {
-    return event is KeyDownEvent &&
-        event.logicalKey == LogicalKeyboardKey.keyR &&
-        HardwareKeyboard.instance.isMetaPressed &&
-        _mainController.refreshRecommendations();
   }
 
   @pragma('vm:prefer-inline')
@@ -285,6 +304,9 @@ class _MainAppState extends PopScopeState<MainApp>
   }
 
   Widget _sideBar() {
+    if (PlatformUtils.isDesktop) {
+      return DesktopMainSidebar(controller: _mainController);
+    }
     if (_mainController.navigationBars.length > 1) {
       if (MediaQuery.isTabletOf(context) && _mainController.optTabletNav) {
         return Padding(
@@ -370,7 +392,15 @@ class _MainAppState extends PopScopeState<MainApp>
   @override
   Widget build(BuildContext context) {
     Widget child;
-    if (_mainController.mainTabBarView) {
+    if (PlatformUtils.isDesktop) {
+      child = Obx(
+        () => DesktopDestinationView(
+          selectedIndex: _mainController.selectedIndex.value,
+          animated: _mainController.mainTabBarView,
+          children: _mainController.navigationBars.map((i) => i.page).toList(),
+        ),
+      );
+    } else if (_mainController.mainTabBarView) {
       child = CustomTabBarView(
         scrollDirection: _mainController.useBottomNav ? .horizontal : .vertical,
         physics: const NeverScrollableScrollPhysics(),
@@ -403,19 +433,32 @@ class _MainAppState extends PopScopeState<MainApp>
       );
     }
 
-    child = Scaffold(
-      extendBody: true,
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(toolbarHeight: 0),
-      body: Padding(
-        padding: EdgeInsets.only(
-          left: _mainController.useBottomNav ? _padding.left : 0.0,
-          right: _padding.right,
-        ),
-        child: child,
+    final body = Padding(
+      padding: EdgeInsets.only(
+        left: _mainController.useBottomNav ? _padding.left : 0.0,
+        right: _padding.right,
       ),
-      bottomNavigationBar: bottomNav,
+      child: child,
     );
+    if (DesktopChrome.showWindowsCaption) {
+      child = Obx(
+        () => _buildScaffold(
+          body,
+          bottomNav,
+          inlineWindowCaption:
+              _mainController.navigationBars[_mainController
+                      .selectedIndex
+                      .value] ==
+                  NavigationBarType.home ||
+              _mainController.navigationBars[_mainController
+                      .selectedIndex
+                      .value] ==
+                  NavigationBarType.dynamics,
+        ),
+      );
+    } else {
+      child = _buildScaffold(body, bottomNav);
+    }
 
     if (PlatformUtils.isMobile) {
       child = AnnotatedRegion<SystemUiOverlayStyle>(
@@ -427,48 +470,54 @@ class _MainAppState extends PopScopeState<MainApp>
       );
     }
 
-    if (Platform.isMacOS) {
-      child = Shortcuts(
-        shortcuts: const <ShortcutActivator, Intent>{
-          SingleActivator(LogicalKeyboardKey.keyR, meta: true):
-              _RefreshRecommendationsIntent(),
-        },
-        child: Actions(
-          actions: <Type, Action<Intent>>{
-            _RefreshRecommendationsIntent:
-                CallbackAction<_RefreshRecommendationsIntent>(
-                  onInvoke: (_) {
-                    _mainController.refreshRecommendations();
-                    return null;
-                  },
-                ),
-          },
-          child: child,
-        ),
-      );
-    }
-
     return child;
   }
 
-  Widget _buildIcon({required NavigationBarType type, bool selected = false}) {
-    final icon = selected ? type.selectIcon : type.icon;
-    return type == .dynamics
-        ? Obx(
-            () {
-              final dynCount = _mainController.dynCount.value;
-              return Badge(
-                isLabelVisible: dynCount > 0,
-                label: _mainController.dynamicBadgeMode == .number
-                    ? Text(dynCount.toString())
-                    : null,
-                padding: const .symmetric(horizontal: 6),
-                child: icon,
-              );
-            },
-          )
-        : icon;
+  Widget _buildScaffold(
+    Widget body,
+    Widget? bottomNav, {
+    bool inlineWindowCaption = false,
+  }) {
+    final showCaptionRow =
+        DesktopChrome.showWindowsCaption && !inlineWindowCaption;
+    Widget child = Scaffold(
+      extendBody: true,
+      resizeToAvoidBottomInset: false,
+      appBar: AppBar(
+        toolbarHeight: showCaptionRow ? 32 : 0,
+        flexibleSpace: showCaptionRow
+            ? WindowCaption(
+                backgroundColor: theme.colorScheme.surface,
+                brightness: theme.brightness,
+              )
+            : null,
+      ),
+      body: body,
+      bottomNavigationBar: bottomNav,
+    );
+    if (DesktopChrome.showWindowsCaption) {
+      child = Stack(
+        children: [
+          child,
+          if (inlineWindowCaption)
+            Positioned(
+              top: 0,
+              right: 0,
+              width: DesktopChrome.windowsCaptionWidth,
+              height: 32,
+              child: WindowCaption(
+                backgroundColor: theme.colorScheme.surface,
+                brightness: theme.brightness,
+              ),
+            ),
+        ],
+      );
+    }
+    return child;
   }
+
+  Widget _buildIcon({required NavigationBarType type, bool selected = false}) =>
+      mainDestinationIcon(_mainController, type: type, selected: selected);
 
   Widget userAndSearchVertical(ThemeData theme) {
     final l10n = context.l10n;

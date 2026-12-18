@@ -14,7 +14,6 @@ import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/episode.dart' as ugc;
 import 'package:ex_piliplus/models_new/video/video_detail/page.dart';
-import 'package:ex_piliplus/pages/video/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/page.dart';
 import 'package:ex_piliplus/services/download/download_service.dart';
@@ -44,8 +43,6 @@ class DownloadPanel extends StatefulWidget {
     this.videoDetail,
     required this.episodes,
     required this.scrollController,
-    required this.videoDetailController,
-    required this.heroTag,
     this.ugcIntroController,
     required this.cidSet,
   });
@@ -55,8 +52,6 @@ class DownloadPanel extends StatefulWidget {
   final VideoDetailData? videoDetail;
   final List<ugc.BaseEpisodeItem> episodes;
   final ScrollController scrollController;
-  final VideoDetailController videoDetailController;
-  final String heroTag;
   final UgcIntroController? ugcIntroController;
   final Set<int> cidSet;
 

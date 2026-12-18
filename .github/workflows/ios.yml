@@ -80,7 +80,7 @@ jobs:
 
       - name: Apply Patch
         shell: pwsh
-        run: lib/scripts/patch.ps1 iOS
+        run: lib/scripts/patch.ps1 iOS -HostedRunner
 
       - name: Build iOS
         run: |

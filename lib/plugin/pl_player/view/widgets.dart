@@ -57,8 +57,9 @@ Widget buildSeekPreviewWidget(
   PlPlayerController plPlayerController,
   double maxWidth,
   double maxHeight,
-  ValueGetter<bool> isMounted,
-) {
+  ValueGetter<bool> isMounted, {
+  ValueGetter<double>? hoverBottom,
+}) {
   return Obx(
     () {
       if (!plPlayerController.showPreview.value) {
@@ -77,13 +78,13 @@ Widget buildSeekPreviewWidget(
             ? 4
             : 3;
         double height = 27 * scale;
-        final compatHeight = maxHeight - 140;
+        final bottom = hoverBottom?.call() ?? 80;
+        final compatHeight = maxHeight - math.max(140, bottom + 25);
         if (compatHeight > 50) {
           height = math.min(height, compatHeight);
         }
 
         final int imgXLen = data.imgXLen;
-        final int imgYLen = data.imgYLen;
         final int totalPerImage = data.totalPerImage;
         double imgXSize = data.imgXSize;
         double imgYSize = data.imgYSize;
@@ -97,7 +98,7 @@ Widget buildSeekPreviewWidget(
             );
             int align = index % totalPerImage;
             int x = align % imgXLen;
-            int y = align ~/ imgYLen;
+            int y = align ~/ imgXLen;
             final url = data.image[pageIndex];
 
             final dx = plPlayerController.hoverDx;
@@ -108,6 +109,13 @@ Widget buildSeekPreviewWidget(
                   )
                 : null;
 
+            final maxPreviewWidth = math.max(1.0, maxWidth - 2 * _kBarMargin);
+            final aspect = imgXSize > 0 && imgYSize > 0
+                ? imgXSize / imgYSize
+                : 16 / 9;
+            final previewHeight = hovering
+                ? math.max(1.0, math.min(height, maxPreviewWidth / aspect))
+                : height;
             final child = ClipRRect(
               borderRadius: Style.mdRadius,
               child: VideoShotImage(
@@ -116,7 +124,7 @@ Widget buildSeekPreviewWidget(
                 y: y,
                 imgXSize: imgXSize,
                 imgYSize: imgYSize,
-                height: height,
+                height: previewHeight,
                 imageCache: plPlayerController.previewCache,
                 onSetSize: (xSize, ySize) => data
                   ..imgXSize = imgXSize = xSize
@@ -127,17 +135,18 @@ Widget buildSeekPreviewWidget(
             );
 
             if (hovering) {
-              final width = height * imgXSize / imgYSize;
+              final width = previewHeight * aspect;
+              final leftMin = math.min(_kBarMargin, maxWidth / 2);
               final left = clampDouble(
                 dx - width / 2 + _kBarMargin,
-                _kBarMargin,
-                maxWidth - width - _kBarMargin,
+                leftMin,
+                math.max(leftMin, maxWidth - width - _kBarMargin),
               );
 
               return Positioned(
                 left: left,
-                bottom: 80,
-                child: child,
+                bottom: bottom,
+                child: IgnorePointer(child: child),
               );
             }
             return Center(child: child);
@@ -149,175 +158,6 @@ Widget buildSeekPreviewWidget(
       }
     },
   );
-}
-
-class VideoShotImage extends StatefulWidget {
-  const VideoShotImage({
-    super.key,
-    required this.imageCache,
-    required this.url,
-    required this.x,
-    required this.y,
-    required this.imgXSize,
-    required this.imgYSize,
-    required this.height,
-    required this.onSetSize,
-    required this.isMounted,
-    this.position,
-  });
-
-  final Map<String, ui.Image?> imageCache;
-  final String url;
-  final int x;
-  final int y;
-  final double imgXSize;
-  final double imgYSize;
-  final double height;
-  final Function(double imgXSize, double imgYSize) onSetSize;
-  final ValueGetter<bool> isMounted;
-  final String? position;
-
-  @override
-  State<VideoShotImage> createState() => _VideoShotImageState();
-}
-
-Future<ui.Image?> _getImg(String url) async {
-  final cacheKey = Utils.getFileName(url, fileExt: false);
-  try {
-    final fileInfo = await CacheManager.manager.getSingleFile(
-      ImageUtils.safeThumbnailUrl(url),
-      key: cacheKey,
-      headers: Constants.baseHeaders,
-    );
-    return await _loadImg(fileInfo.path);
-  } catch (_) {
-    return null;
-  }
-}
-
-Future<ui.Image?> _loadImg(String path) async {
-  final codec = await ui.instantiateImageCodecFromBuffer(
-    await ImmutableBuffer.fromFilePath(path),
-  );
-  final frame = await codec.getNextFrame();
-  codec.dispose();
-  return frame.image;
-}
-
-class _VideoShotImageState extends State<VideoShotImage> {
-  late Size _size;
-  late Rect _srcRect;
-  late Rect _dstRect;
-  late RRect _rrect;
-  ui.Image? _image;
-
-  @override
-  void initState() {
-    super.initState();
-    _initSize();
-    _loadImg();
-  }
-
-  void _initSizeIfNeeded() {
-    if (_size.width.isNaN) {
-      _initSize();
-    }
-  }
-
-  void _initSize() {
-    if (widget.imgXSize == 0) {
-      if (_image != null) {
-        final imgXSize = _image!.width / 10;
-        final imgYSize = _image!.height / 10;
-        final height = widget.height;
-        final width = height * imgXSize / imgYSize;
-        _setRect(width, height);
-        _setSrcRect(imgXSize, imgYSize);
-        widget.onSetSize(imgXSize, imgYSize);
-      } else {
-        _setRect(double.nan, double.nan);
-        _setSrcRect(widget.imgXSize, widget.imgYSize);
-      }
-    } else {
-      final height = widget.height;
-      final width = height * widget.imgXSize / widget.imgYSize;
-      _setRect(width, height);
-      _setSrcRect(widget.imgXSize, widget.imgYSize);
-    }
-  }
-
-  void _setRect(double width, double height) {
-    _size = Size(width, height);
-    _dstRect = Rect.fromLTRB(0, 0, width, height);
-    _rrect = RRect.fromRectAndRadius(_dstRect, const Radius.circular(10));
-  }
-
-  void _setSrcRect(double imgXSize, double imgYSize) {
-    _srcRect = Rect.fromLTWH(
-      widget.x * imgXSize,
-      widget.y * imgYSize,
-      imgXSize,
-      imgYSize,
-    );
-  }
-
-  void _loadImg() {
-    final url = widget.url;
-    _image = widget.imageCache[url];
-    if (_image != null) {
-      _initSizeIfNeeded();
-    } else if (!widget.imageCache.containsKey(url)) {
-      widget.imageCache[url] = null;
-      _getImg(url).then((image) {
-        if (image != null) {
-          if (widget.isMounted()) {
-            widget.imageCache[url] = image;
-          }
-          if (mounted) {
-            _image = image;
-            _initSizeIfNeeded();
-            setState(() {});
-          }
-        } else {
-          widget.imageCache.remove(url);
-        }
-      });
-    }
-  }
-
-  @override
-  void didUpdateWidget(VideoShotImage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.url != widget.url) {
-      _loadImg();
-    }
-    if (oldWidget.x != widget.x || oldWidget.y != widget.y) {
-      _setSrcRect(widget.imgXSize, widget.imgYSize);
-    }
-  }
-
-  late final _imgPaint = Paint()..filterQuality = FilterQuality.medium;
-  late final _borderPaint = Paint()
-    ..color = Colors.white
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = kPreviewStroke;
-
-  @override
-  Widget build(BuildContext context) {
-    if (_image != null) {
-      return CroppedImage(
-        size: _size,
-        image: _image!,
-        srcRect: _srcRect,
-        dstRect: _dstRect,
-        rrect: _rrect,
-        imgPaint: _imgPaint,
-        borderPaint: _borderPaint,
-        position: widget.position,
-      );
-    }
-    return const SizedBox.shrink();
-  }
 }
 
 const double _triangleHeight = 5.6;

@@ -51,4 +51,14 @@ enum SearchType implements EnumWithLabel {
     .bili_user,
     .article,
   ];
+
+  static const List<SearchType> desktopActives = [
+    .all,
+    .video,
+    .media_bangumi,
+    .media_ft,
+    .live_room,
+    .bili_user,
+    .article,
+  ];
 }

@@ -541,6 +541,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
     BaseEpisodeItem episode, {
     bool isStein = false,
   }) async {
+    final selection = videoDetailCtr.beginEpisodeSelection();
     try {
       final String bvid = episode.bvid ?? this.bvid;
       final int aid = episode.aid ?? IdUtils.bv2av(bvid);
@@ -553,7 +554,9 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
           dimension = res.dimension;
         }
       }
-      if (cid == null) {
+      if (cid == null ||
+          isClosed ||
+          !videoDetailCtr.isCurrentEpisodeSelection(selection)) {
         return false;
       }
 
@@ -585,8 +588,8 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
         ..onReset(isStein: isStein)
         ..bvid = bvid
         ..aid = aid
-        ..cid.value = cid
-        ..queryVideoUrl();
+        ..cid.value = cid;
+      final sourceLoad = videoDetailCtr.queryVideoUrl();
 
       if (lastBvid != bvid) {
         reload = true;
@@ -608,10 +611,8 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
         // 重新请求评论
         if (videoDetailCtr.showReply) {
           try {
-            final replyCtr = Get.find<VideoReplyController>(tag: heroTag);
-            if (replyCtr.loadingState.value is! Loading) {
-              replyCtr.onReload();
-            }
+            Get.find<VideoReplyController>(tag: heroTag)
+                .reloadForSubjectChange();
           } catch (_) {}
         }
 
@@ -632,7 +633,8 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
       }
 
       queryOnlineTotal();
-      return true;
+      await sourceLoad;
+      return videoDetailCtr.isCurrentEpisodeSelection(selection);
     } catch (e) {
       if (kDebugMode) debugPrint('ugc onChangeEpisode: $e');
       return false;
@@ -776,12 +778,24 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
   }
 
   bool playRelated() {
+    if (isClosed) return false;
     RelatedController relatedCtr;
     if (Get.isRegistered<RelatedController>(tag: heroTag)) {
       relatedCtr = Get.find<RelatedController>(tag: heroTag);
     } else {
-      relatedCtr = Get.put(RelatedController(autoQuery: false), tag: heroTag)
-        ..queryData().whenComplete(playRelated);
+      final requestedBvid = bvid;
+      relatedCtr = Get.put(
+        RelatedController(
+          autoQuery: false,
+          initialBvid: requestedBvid,
+          desktop: PlatformUtils.isDesktop,
+        ),
+        tag: heroTag,
+        permanent: PlatformUtils.isDesktop,
+      );
+      relatedCtr.queryData().whenComplete(() {
+        if (!isClosed && bvid == requestedBvid) playRelated();
+      });
       return false;
     }
 

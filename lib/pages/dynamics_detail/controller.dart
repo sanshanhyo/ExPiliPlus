@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
     show ReloadMixin;
 import 'package:ex_piliplus/http/dynamics.dart';
@@ -23,6 +24,9 @@ class DynamicDetailController extends CommonDynController
         ReplyLocateMixin,
         MainReplyLocateMixin,
         DynReplyLocateMixin {
+  @override
+  bool get desktopReplies => PlatformUtils.isDesktop;
+
   DynamicDetailController({super.count});
 
   @override
@@ -61,6 +65,7 @@ class DynamicDetailController extends CommonDynController
   void _init(String commentIdStr, int commentType) {
     oid = int.parse(commentIdStr);
     replyType = commentType;
+    markReplySubjectReady();
     queryData();
   }
 

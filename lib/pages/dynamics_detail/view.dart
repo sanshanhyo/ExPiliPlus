@@ -119,10 +119,15 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
               : _buildBody(),
         ),
         floatingActionButtonLocation: floatingActionButtonLocation,
-        floatingActionButton: SlideTransition(
-          position: fabAnimation,
-          child: _buildBottom(),
-        ),
+        bottomNavigationBar: desktopReplies && controller.showDynActionBar
+            ? _buildBottom()
+            : null,
+        floatingActionButton: desktopReplies
+            ? null
+            : SlideTransition(
+                position: fabAnimation,
+                child: _buildBottom(),
+              ),
       ),
     );
   }
@@ -274,6 +279,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
             child: IgnorePointer(
               ignoring: !showTitle,
               child: AuthorPanel(
+                onSave: DynamicPanel.save,
                 item: controller.dynItem,
                 isDetail: true,
                 onSetPubSetting: controller.onSetPubSetting,
@@ -344,7 +350,10 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
 
   Widget _buildTabBody([bool isPortrait = true]) {
     Widget reply = CustomScrollView(
-      primary: true,
+      primary: !desktopReplies || isPortrait,
+      controller: desktopReplies && !isPortrait
+          ? controller.scrollController
+          : null,
       key: const PageStorageKey(DynType.reply),
       physics: ReloadScrollPhysics(
         controller: controller,
@@ -373,7 +382,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                 id: controller.dynItem.idStr,
                 controller: _repostController,
               ),
-              .reply => reply,
+              .reply => withDesktopComposer(reply),
               .like => DynLikePage(
                 isPortrait: isPortrait,
                 id: controller.dynItem.idStr,
@@ -542,13 +551,14 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(
-              right: kFloatingActionButtonMargin,
-              bottom: kFloatingActionButtonMargin,
+          if (!desktopReplies)
+            Padding(
+              padding: const EdgeInsets.only(
+                right: kFloatingActionButtonMargin,
+                bottom: kFloatingActionButtonMargin,
+              ),
+              child: replyButton,
             ),
-            child: replyButton,
-          ),
           Container(
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,
@@ -645,6 +655,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
 
   @override
   Widget buildReplyHeader([bool isPortrait = true]) {
+    if (desktopReplies) return desktopReplyHeader();
     final secondary = theme.colorScheme.secondary;
     final child = Padding(
       padding: const .fromLTRB(12, 2.5, 6, 2.5),
@@ -676,6 +687,8 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
   }
 
   void _jumpToComment([_]) {
+    if (!mounted) return;
+    if (desktopReplies) tabController.animateTo(DynType.reply.index);
     if (!isPortrait) return;
     try {
       final position = PrimaryScrollController.of(context).position;

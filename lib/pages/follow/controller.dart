@@ -14,7 +14,9 @@ import 'package:get/get.dart';
 
 class FollowController extends GetxController with GetTickerProviderStateMixin {
   final String tag;
-  FollowController(this.tag);
+  FollowController(this.tag, {this.targetMid});
+
+  final int? targetMid;
 
   late final int mid;
   late final RxnString name;
@@ -40,9 +42,9 @@ class FollowController extends GetxController with GetTickerProviderStateMixin {
   @override
   void onInit() {
     super.onInit();
-    final Map? args = Get.arguments;
+    final Map? args = targetMid == null ? Get.arguments : null;
     final ownerMid = Accounts.main.mid;
-    final int? mid = args?['mid'];
+    final int? mid = targetMid ?? args?['mid'];
     this.mid = mid ?? ownerMid;
     isOwner = ownerMid == this.mid;
     if (isOwner) {
@@ -63,6 +65,7 @@ class FollowController extends GetxController with GetTickerProviderStateMixin {
 
   Future<void> queryFollowUpTags() async {
     final res = await MemberHttp.followUpTags();
+    if (isClosed) return;
     if (res case Success(:final response)) {
       tabs
         ..assign(MemberTagItemModel(name: ''))
@@ -101,6 +104,7 @@ class FollowController extends GetxController with GetTickerProviderStateMixin {
 
   Future<void> onUpdateTag(MemberTagItemModel item, String tagName) async {
     final res = await MemberHttp.updateFollowTag(item.tagid!, tagName);
+    if (isClosed) return;
     if (res.isSuccess) {
       item.name = tagName;
       tabs.refresh();
@@ -112,6 +116,7 @@ class FollowController extends GetxController with GetTickerProviderStateMixin {
 
   Future<void> onDelTag(int index, int tagid) async {
     final res = await MemberHttp.delFollowTag(tagid);
+    if (isClosed) return;
     if (res.isSuccess) {
       tabs.removeAt(index);
       onInitTab();

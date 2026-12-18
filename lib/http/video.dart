@@ -28,6 +28,7 @@ import 'package:ex_piliplus/models_new/video/video_play_info/data.dart';
 import 'package:ex_piliplus/models_new/video/video_relation/data.dart';
 import 'package:ex_piliplus/models_new/video/video_shot/data.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
+import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/app_sign.dart';
 import 'package:ex_piliplus/utils/extension/string_ext.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
@@ -35,6 +36,7 @@ import 'package:ex_piliplus/utils/id_utils.dart';
 import 'package:ex_piliplus/utils/recommend_filter.dart';
 import 'package:ex_piliplus/utils/request_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/imported_preference.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/subtitle_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
@@ -47,8 +49,17 @@ import 'package:protobuf/protobuf.dart';
 
 /// view层根据 status 判断渲染逻辑
 abstract final class VideoHttp {
-  static RegExp zoneRegExp = RegExp(Pref.banWordForZone, caseSensitive: false);
-  static bool enableFilter = zoneRegExp.pattern.isNotEmpty;
+  static final _zoneRegExp = ImportedPreference<RegExp>(
+    () => RegExp(Pref.banWordForZone, caseSensitive: false),
+  );
+  static RegExp get zoneRegExp => _zoneRegExp.value;
+  static set zoneRegExp(RegExp value) => _zoneRegExp.value = value;
+
+  static final _enableFilter = ImportedPreference<bool>(
+    () => zoneRegExp.pattern.isNotEmpty,
+  );
+  static bool get enableFilter => _enableFilter.value;
+  static set enableFilter(bool value) => _enableFilter.value = value;
 
   // 首页推荐视频
   //
@@ -633,6 +644,7 @@ abstract final class VideoHttp {
     List? pictures,
     bool syncToDynamic = false,
     Map<String, int>? atNameToMid,
+    Account? account,
   }) async {
     final data = {
       'type': type,
@@ -644,12 +656,15 @@ abstract final class VideoHttp {
         'at_name_to_mid': jsonEncode(atNameToMid), // {"name":uid}
       if (pictures != null) 'pictures': jsonEncode(pictures),
       if (syncToDynamic) 'sync_to_dynamic': 1,
-      'csrf': Accounts.main.csrf,
+      'csrf': (account ?? Accounts.main).csrf,
     };
     final res = await Request().post(
       Api.replyAdd,
       data: data,
-      options: Options(contentType: Headers.formUrlEncodedContentType),
+      options: Options(
+        contentType: Headers.formUrlEncodedContentType,
+        extra: account == null ? null : {'account': account},
+      ),
     );
     if (res.data['code'] == 0) {
       try {
@@ -1165,9 +1180,11 @@ abstract final class VideoHttp {
   static Future<LoadingState<VideoShotData>> videoshot({
     required String bvid,
     required int cid,
+    CancelToken? cancelToken,
   }) async {
     final res = await Request().get(
       Api.videoshot,
+      cancelToken: cancelToken,
       queryParameters: {
         // 'aid': IdUtils.bv2av(_bvid),
         'bvid': bvid,

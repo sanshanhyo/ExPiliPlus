@@ -9,6 +9,7 @@ abstract final class SmartSkipFallback {
     required Future<List<SegmentItemModel>> Function() detectLocal,
     bool Function()? cancelled,
     bool Function()? localEnabled,
+    Set<String>? enabledCommunityCategories,
   }) async {
     final community = cached.where((item) => !item.isLocal).toList();
     final result = await resolve(
@@ -18,6 +19,7 @@ abstract final class SmartSkipFallback {
       detectLocal: detectLocal,
       cancelled: cancelled,
       localEnabled: localEnabled,
+      enabledCommunityCategories: enabledCommunityCategories,
     );
     if (cancelled?.call() == true) return const [];
     if (mirror is Success<List<SegmentItemModel>>) return result;
@@ -32,12 +34,21 @@ abstract final class SmartSkipFallback {
                 item.segment[0] < fresh.segment[1],
           ),
     );
-    return merge(community, [...retained, ...local]);
+    return merge(
+      community,
+      [...retained, ...local],
+      enabledCommunityCategories: enabledCommunityCategories,
+    );
   }
 
-  static bool hasAdResult(List<SegmentItemModel> segments) => segments.any(
+  static bool hasAdResult(
+    List<SegmentItemModel> segments, {
+    Set<String>? enabledCommunityCategories,
+  }) => segments.any(
     (item) =>
         item.category == 'sponsor' &&
+        (enabledCommunityCategories == null ||
+            enabledCommunityCategories.contains(item.category)) &&
         item.actionType != 'poi' &&
         ((item.actionType == 'full' &&
                 item.segment.length == 2 &&
@@ -51,18 +62,28 @@ abstract final class SmartSkipFallback {
     required Future<List<SegmentItemModel>> Function() detectLocal,
     bool Function()? cancelled,
     bool Function()? localEnabled,
+    Set<String>? enabledCommunityCategories,
   }) async {
     if (cancelled?.call() == true) return const [];
     final community = mirror is Success<List<SegmentItemModel>>
         ? mirror.response
         : const <SegmentItemModel>[];
-    if (hasAdResult(community)) return community;
+    if (hasAdResult(
+      community,
+      enabledCommunityCategories: enabledCommunityCategories,
+    )) {
+      return community;
+    }
     if (localEnabled?.call() == false) return community;
     try {
       final local = await detectLocal();
       if (cancelled?.call() == true) return const [];
       if (localEnabled?.call() == false) return community;
-      return merge(community, local);
+      return merge(
+        community,
+        local,
+        enabledCommunityCategories: enabledCommunityCategories,
+      );
     } catch (_) {
       return cancelled?.call() == true ? const [] : community;
     }
@@ -70,12 +91,15 @@ abstract final class SmartSkipFallback {
 
   static List<SegmentItemModel> merge(
     List<SegmentItemModel> community,
-    List<SegmentItemModel> local,
-  ) => [
+    List<SegmentItemModel> local, {
+    Set<String>? enabledCommunityCategories,
+  }) => [
     ...community,
     for (final item in local)
       if (!community.any(
         (existing) =>
+            (enabledCommunityCategories == null ||
+                enabledCommunityCategories.contains(existing.category)) &&
             existing.segment.length == 2 &&
             existing.segment[1] > existing.segment[0] &&
             existing.segment[0] < item.segment[1] &&

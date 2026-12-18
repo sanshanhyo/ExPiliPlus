@@ -4,12 +4,12 @@ import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
     show platformClampingPhysics;
 import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/http/danmaku.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/publish_panel_type.dart';
 import 'package:ex_piliplus/pages/common/publish/common_text_pub_page.dart';
 import 'package:ex_piliplus/pages/danmaku/danmaku_model.dart';
 import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
+import 'package:ex_piliplus/pages/video/send_danmaku/submission.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
@@ -26,6 +26,7 @@ class SendDanmakuPanel extends CommonTextPubPage {
   final dynamic progress;
 
   final ValueChanged<DanmakuContentItem<DanmakuExtra>> onSuccess;
+  final bool Function()? canSend;
 
   // config
   final ({int? mode, int? fontSize, Color? color})? dmConfig;
@@ -39,6 +40,7 @@ class SendDanmakuPanel extends CommonTextPubPage {
     this.bvid,
     this.progress,
     required this.onSuccess,
+    this.canSend,
     this.dmConfig,
     this.onSaveDmConfig,
   });
@@ -438,44 +440,27 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
 
   @override
   Future<void> onCustomPublish({List? pictures}) async {
-    SmartDialog.showLoading(msg: context.l10n.commonSending);
-    bool isColorful = _color.value == Colors.transparent;
-    final res = await DanmakuHttp.shootDanmaku(
-      oid: widget.cid,
+    if (widget.canSend?.call() == false) return;
+    final l10n = context.l10n;
+    SmartDialog.showLoading(msg: l10n.commonSending);
+    final res = await postVideoDanmaku(
+      cid: widget.cid,
       bvid: widget.bvid,
       progress: widget.progress,
-      msg: editController.text,
-      mode: _mode.value,
-      fontSize: _fontSize.value,
-      color: isColorful ? null : _color.value.toARGB32() & 0xFFFFFF,
-      colorful: isColorful,
+      message: editController.text,
+      style: (
+        mode: _mode.value,
+        fontSize: _fontSize.value,
+        color: _color.value,
+      ),
+      midHash: PlPlayerController.instance!.midHash,
     );
     SmartDialog.dismiss();
     if (res case Success(:final response)) {
       hasPub = true;
       Get.back();
-      SmartDialog.showToast(context.l10n.commonSent);
-      VideoDanmaku? extra;
-      if (response.dmid case final dmid?) {
-        extra = VideoDanmaku(
-          id: dmid,
-          mid: PlPlayerController.instance!.midHash,
-        );
-      }
-      widget.onSuccess(
-        DanmakuContentItem(
-          editController.text,
-          color: isColorful ? Colors.white : _color.value,
-          type: switch (_mode.value) {
-            5 => DanmakuItemType.top,
-            4 => DanmakuItemType.bottom,
-            _ => DanmakuItemType.scroll,
-          },
-          selfSend: true,
-          isColorful: isColorful,
-          extra: extra,
-        ),
-      );
+      SmartDialog.showToast(l10n.commonSent);
+      widget.onSuccess(response);
     } else {
       res.toast();
     }

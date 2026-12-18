@@ -8,6 +8,7 @@ import 'package:ex_piliplus/pages/live_room/controller.dart';
 import 'package:ex_piliplus/pages/setting/models/play_settings.dart'
     show showPlayerVolumeDialog;
 import 'package:ex_piliplus/pages/video/widgets/header_control.dart';
+import 'package:ex_piliplus/pages/video/widgets/time_battery_mixin.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/common_btn.dart';
 import 'package:ex_piliplus/services/shutdown_timer_service.dart'

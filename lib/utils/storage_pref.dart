@@ -1,9 +1,10 @@
 import 'dart:io';
 
+import 'package:crypto/crypto.dart' show Digest;
 import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart'
     show deviceTouchSlop;
 import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/http/constants.dart';
+import 'package:ex_piliplus/http/sponsor_block_servers.dart';
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
@@ -44,13 +45,13 @@ import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
 import 'package:ex_piliplus/utils/login_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/utils/preference_policy.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/utils.dart';
-import 'package:crypto/crypto.dart';
 import 'package:flex_seed_scheme/flex_seed_scheme.dart' show FlexSchemeVariant;
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -58,6 +59,9 @@ abstract final class Pref {
   static final Box _setting = GStorage.setting;
   static final Box _video = GStorage.video;
   static final Box _localCache = GStorage.localCache;
+
+  static bool get replyFollowedUploaderDebug =>
+      _setting.get(SettingBoxKey.replyFollowedUploaderDebug) == true;
 
   static UserInfoData? get userInfoCache =>
       GStorage.userInfo.get('userInfoCache');
@@ -75,14 +79,12 @@ abstract final class Pref {
   static set blackMids(Set<int> blackMidsSet) =>
       _localCache.put(LocalCacheKey.blackMids, blackMidsSet);
 
-  static Set<int> get dynamicBannedMids => Set<int>.from(
-    _localCache.get(
-      LocalCacheKey.dynamicBannedMids,
-      defaultValue: const <int>{},
-    ),
-  );
+  static Set<int> get dynamicBannedMids => _readDynamicBannedUps().keys.toSet();
 
-  static List<DynamicBannedUp> get dynamicBannedUps {
+  static List<DynamicBannedUp> get dynamicBannedUps =>
+      _readDynamicBannedUps().values.toList(growable: false);
+
+  static Map<int, DynamicBannedUp> _readDynamicBannedUps() {
     final rawList = _localCache.get(LocalCacheKey.dynamicBannedUpList);
     final byMid = <int, DynamicBannedUp>{};
     if (rawList is List) {
@@ -95,13 +97,22 @@ abstract final class Pref {
         }
       }
     }
-    for (final mid in dynamicBannedMids) {
-      byMid.putIfAbsent(
-        mid,
-        () => DynamicBannedUp(mid: mid, name: ''),
-      );
+    final rawIds = _localCache.get(LocalCacheKey.dynamicBannedMids);
+    // An explicit list, including an empty one, is authoritative. Older
+    // storage may have only author records.
+    if (rawIds is! Iterable) return byMid;
+    final effective = <int, DynamicBannedUp>{};
+    for (final raw in rawIds) {
+      final mid = switch (raw) {
+        final int value => value,
+        final String value => int.tryParse(value),
+        _ => null,
+      };
+      if (mid != null) {
+        effective[mid] = byMid[mid] ?? DynamicBannedUp(mid: mid, name: '');
+      }
     }
-    return byMid.values.toList(growable: false);
+    return effective;
   }
 
   static Future<void> setDynamicAuthorPermanentlyBlocked(
@@ -110,12 +121,8 @@ abstract final class Pref {
     String name = '',
     String? face,
   }) async {
-    final bannedMids = dynamicBannedMids;
-    final bannedUps = {
-      for (final item in dynamicBannedUps) item.mid: item,
-    };
+    final bannedUps = _readDynamicBannedUps();
     if (blocked) {
-      bannedMids.add(mid);
       final previous = bannedUps[mid];
       bannedUps[mid] = DynamicBannedUp(
         mid: mid,
@@ -123,11 +130,10 @@ abstract final class Pref {
         face: face?.isNotEmpty == true ? face : previous?.face,
       );
     } else {
-      bannedMids.remove(mid);
       bannedUps.remove(mid);
     }
     await _localCache.putAll({
-      LocalCacheKey.dynamicBannedMids: bannedMids,
+      LocalCacheKey.dynamicBannedMids: bannedUps.keys.toSet(),
       LocalCacheKey.dynamicBannedUpList: bannedUps.values
           .map((item) => item.toJson())
           .toList(growable: false),
@@ -211,37 +217,43 @@ abstract final class Pref {
     ),
   );
 
-  static List<Pair<SegmentType, SkipType>> get blockSettings {
-    final list = _setting.get(SettingBoxKey.blockSettings) as List?;
-    if (list == null || list.length > SegmentType.values.length) {
-      return SegmentType.values
-          .map((i) => Pair(first: i, second: SkipType.skipOnce))
-          .toList();
-    }
-    return SegmentType.values
-        .map(
-          (item) => Pair<SegmentType, SkipType>(
-            first: item,
-            second: item.index < list.length
-                ? .values[list[item.index]]
-                : .skipOnce,
-          ),
-        )
-        .toList();
+  static List<Pair<SegmentType, SkipType>> get blockSettings =>
+      _segmentSettings(SettingBoxKey.blockSettings, SkipType.skipOnce);
+
+  static List<Pair<SegmentType, SkipType>> get smartSkipSettings =>
+      _segmentSettings(SettingBoxKey.smartSkipSettings, SkipType.skipManually);
+
+  static List<Pair<SegmentType, SkipType>> _segmentSettings(
+    String key,
+    SkipType defaultSkipType,
+  ) {
+    final stored = _setting.get(key);
+    final list = stored is List ? stored : const [];
+    return SegmentType.values.map((item) {
+      final value = item.index < list.length ? list[item.index] : null;
+      final skipType =
+          value is int && value >= 0 && value < SkipType.values.length
+          ? SkipType.values[value]
+          : defaultSkipType;
+      return Pair(first: item, second: skipType);
+    }).toList();
   }
 
-  static List<Color> get blockColor {
-    final list = _setting.get(SettingBoxKey.blockColor) as List?;
-    if (list == null || list.length != SegmentType.values.length) {
-      return SegmentType.values.map((i) => i.color).toList();
-    }
-    return SegmentType.values.map(
-      (item) {
-        final String e = list[item.index];
-        final color = e.isNotEmpty ? int.tryParse('FF$e', radix: 16) : null;
-        return color != null ? Color(color) : item.color;
-      },
-    ).toList();
+  static List<Color> get blockColor => _segmentColors(SettingBoxKey.blockColor);
+
+  static List<Color> get smartSkipColor =>
+      _segmentColors(SettingBoxKey.smartSkipColor);
+
+  static List<Color> _segmentColors(String key) {
+    final stored = _setting.get(key);
+    final list = stored is List ? stored : const [];
+    return SegmentType.values.map((item) {
+      final entry = item.index < list.length ? list[item.index] : null;
+      final color = entry is String && entry.isNotEmpty
+          ? int.tryParse('FF$entry', radix: 16)
+          : null;
+      return color != null ? Color(color) : item.color;
+    }).toList();
   }
 
   static bool get feedBackEnable =>
@@ -268,10 +280,25 @@ abstract final class Pref {
           .toSet() ??
       MsgUnReadType.values.toSet();
 
+  static List<NavigationBarType> get navigationBars =>
+      navigationBarsFor(desktop: PlatformUtils.isDesktop);
+
+  static List<NavigationBarType> navigationBarsFor({required bool desktop}) =>
+      NavigationBarType.resolveOrder(
+        switch (_setting.get(SettingBoxKey.navBarSort)) {
+          final List order => order,
+          _ => null,
+        },
+        desktop: desktop,
+      );
+
   static NavigationBarType get defaultHomePage {
-    final savedPage = NavigationBarType.values[defaultHomePageIndex];
-    final bars = navigationBars;
-    return bars.contains(savedPage) ? savedPage : bars.first;
+    final enabled = navigationBars;
+    final index = NavigationBarType.resolveStartIndex(
+      enabled,
+      defaultHomePageIndex,
+    );
+    return enabled[index];
   }
 
   static int get defaultHomePageIndex {
@@ -279,18 +306,6 @@ abstract final class Pref {
     return value is int && value >= 0 && value < NavigationBarType.values.length
         ? value
         : NavigationBarType.home.index;
-  }
-
-  static List<NavigationBarType> get navigationBars {
-    final value = _setting.get(SettingBoxKey.navBarSort);
-    if (value is! List) return NavigationBarType.values;
-    final bars = value
-        .whereType<int>()
-        .where((index) => index >= 0 && index < NavigationBarType.values.length)
-        .map((index) => NavigationBarType.values[index])
-        .toSet()
-        .toList();
-    return bars.isEmpty ? NavigationBarType.values : bars;
   }
 
   static int get previewQ =>
@@ -395,19 +410,21 @@ abstract final class Pref {
   }
 
   static String get banWordForRecommend =>
-      _setting.get(SettingBoxKey.banWordForRecommend, defaultValue: '');
+      PreferencePolicy.banWordForRecommend.read(_setting);
 
   static String get banWordForReply =>
-      _setting.get(SettingBoxKey.banWordForReply, defaultValue: '');
+      PreferencePolicy.banWordForReply.read(_setting);
 
   static String get replyUsernameFilterList =>
-      _setting.get(SettingBoxKey.replyUsernameFilterList, defaultValue: '');
+      PreferencePolicy.replyUsernameFilterList.read(_setting);
 
   static int get replyUidLengthLimit =>
-      _setting.get(SettingBoxKey.replyUidLengthLimit, defaultValue: 0);
+      PreferencePolicy.replyUidLengthLimit.read(_setting);
+
+  static int get replyMinLevel => PreferencePolicy.replyMinLevel.read(_setting);
 
   static String get banWordForZone =>
-      _setting.get(SettingBoxKey.banWordForZone, defaultValue: '');
+      PreferencePolicy.banWordForZone.read(_setting);
 
   static bool get appRcmd =>
       _setting.get(SettingBoxKey.appRcmd, defaultValue: true);
@@ -444,6 +461,11 @@ abstract final class Pref {
   static double get blockLimit =>
       _setting.get(SettingBoxKey.blockLimit, defaultValue: 0.0);
 
+  static double get smartSkipLimit {
+    final value = _setting.get(SettingBoxKey.smartSkipLimit);
+    return value is num && value.isFinite ? value.toDouble() : 0.0;
+  }
+
   static double get refreshDragPercentage =>
       _setting.get(SettingBoxKey.refreshDragPercentage, defaultValue: 0.25);
 
@@ -453,51 +475,42 @@ abstract final class Pref {
   );
 
   static String get blockUserID {
-    String? blockUserID = _setting.get(SettingBoxKey.blockUserID);
-    if (blockUserID == null || blockUserID.isEmpty) {
-      blockUserID = Digest(
-        List.generate(16, (_) => Utils.random.nextInt(256)),
-      ).toString();
-      _setting.put(SettingBoxKey.blockUserID, blockUserID);
-    }
-    return blockUserID;
+    final current = _setting.get(SettingBoxKey.blockUserID);
+    if (current is String && current.isNotEmpty) return current;
+    final id = Digest(
+      List.generate(16, (_) => Utils.random.nextInt(256)),
+    ).toString();
+    _setting.put(SettingBoxKey.blockUserID, id);
+    return id;
   }
 
   static bool get blockToast =>
       _setting.get(SettingBoxKey.blockToast, defaultValue: true);
 
-  static String get blockServer => resolveBlockServer(
-    _setting.get(SettingBoxKey.blockServer) as String?,
-  );
+  static bool get smartSkipToast =>
+      _setting.get(SettingBoxKey.smartSkipToast) != false;
 
-  static String resolveBlockServer(String? value) {
-    final server = value?.trim() ?? '';
-    if (server.isEmpty) return HttpString.sponsorBlockBaseUrl;
-    final uri = Uri.tryParse(server);
-    if (uri != null &&
-        (uri.scheme == 'http' || uri.scheme == 'https') &&
-        (uri.host == 'www.bsbsb.top' || uri.host == 'bsbsb.top') &&
-        !uri.hasPort &&
-        uri.userInfo.isEmpty &&
-        (uri.path.isEmpty || uri.path == '/') &&
-        !uri.hasQuery &&
-        !uri.hasFragment) {
-      return HttpString.sponsorBlockBaseUrl;
-    }
-    return server;
+  static List<String> get blockServers {
+    final legacyServer = _setting.get(SettingBoxKey.blockServer);
+    return SponsorBlockServers.resolveConfigured(
+      _setting.get(SettingBoxKey.blockServers),
+      legacyServer: legacyServer is String ? legacyServer : null,
+      legacyAdditional: blockExtraServers,
+    );
   }
 
-  static bool isValidBlockServer(String value) {
-    final server = value.trim();
-    final uri = Uri.tryParse(server);
-    return uri != null &&
-        (uri.scheme == 'http' || uri.scheme == 'https') &&
-        uri.host.isNotEmpty &&
-        uri.userInfo.isEmpty &&
-        !uri.hasQuery &&
-        !uri.hasFragment &&
-        !server.contains(RegExp(r'\s'));
+  static String get blockServer => blockServers.firstOrNull ?? '';
+
+  static List<String> get blockExtraServers {
+    final value = _setting.get(SettingBoxKey.blockExtraServers);
+    return value is List ? value.whereType<String>().toList() : const [];
   }
+
+  static String resolveBlockServer(String? value) =>
+      SponsorBlockServers.resolveLegacyServer(value);
+
+  static bool isValidBlockServer(String value) =>
+      SponsorBlockServers.normalize(value) != null;
 
   static bool get blockTrack =>
       _setting.get(SettingBoxKey.blockTrack, defaultValue: !kDebugMode);
@@ -657,8 +670,10 @@ abstract final class Pref {
   static bool get preInitPlayer =>
       _setting.get(SettingBoxKey.preInitPlayer, defaultValue: false);
 
-  static bool get mainTabBarView =>
-      _setting.get(SettingBoxKey.mainTabBarView, defaultValue: false);
+  static bool get mainTabBarView => _setting.get(
+    SettingBoxKey.mainTabBarView,
+    defaultValue: PlatformUtils.isDesktop,
+  );
 
   static bool get searchSuggestion =>
       _setting.get(SettingBoxKey.searchSuggestion, defaultValue: true);
@@ -698,7 +713,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.antiGoodsDyn, defaultValue: false);
 
   static bool get antiGoodsReply =>
-      _setting.get(SettingBoxKey.antiGoodsReply, defaultValue: false);
+      PreferencePolicy.antiGoodsReply.read(_setting);
 
   static bool get expandDynLivePanel =>
       _setting.get(SettingBoxKey.expandDynLivePanel, defaultValue: false);
@@ -769,17 +784,16 @@ abstract final class Pref {
   static bool get recordSearchHistory =>
       _setting.get(SettingBoxKey.recordSearchHistory, defaultValue: true);
 
-  static String get webdavUri =>
-      _setting.get(SettingBoxKey.webdavUri, defaultValue: '');
+  static String get webdavUri => PreferencePolicy.webdavUri.read(_setting);
 
   static String get webdavUsername =>
-      _setting.get(SettingBoxKey.webdavUsername, defaultValue: '');
+      PreferencePolicy.webdavUsername.read(_setting);
 
   static String get webdavPassword =>
-      _setting.get(SettingBoxKey.webdavPassword, defaultValue: '');
+      PreferencePolicy.webdavPassword.read(_setting);
 
   static String get webdavDirectory =>
-      _setting.get(SettingBoxKey.webdavDirectory, defaultValue: '/');
+      PreferencePolicy.webdavDirectory.read(_setting);
 
   static bool get showPgcTimeline =>
       _setting.get(SettingBoxKey.showPgcTimeline, defaultValue: true);
@@ -801,7 +815,7 @@ abstract final class Pref {
   }
 
   static String get banWordForDyn =>
-      _setting.get(SettingBoxKey.banWordForDyn, defaultValue: '');
+      PreferencePolicy.banWordForDyn.read(_setting);
 
   static bool get enableLog =>
       _setting.get(SettingBoxKey.enableLog, defaultValue: true);
@@ -810,10 +824,10 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.disableAudioCDN, defaultValue: false);
 
   static int get minDurationForRcmd =>
-      _setting.get(SettingBoxKey.minDurationForRcmd, defaultValue: 0);
+      PreferencePolicy.minDurationForRcmd.read(_setting);
 
   static int get minPlayForRcmd =>
-      _setting.get(SettingBoxKey.minPlayForRcmd, defaultValue: 0);
+      PreferencePolicy.minPlayForRcmd.read(_setting);
 
   static int get minUpFollowerCountForRecommend {
     final value = _setting.get(SettingBoxKey.minUpFollowerCountForRecommend);
@@ -821,15 +835,13 @@ abstract final class Pref {
   }
 
   static int get minLikeRatioForRecommend =>
-      _setting.get(SettingBoxKey.minLikeRatioForRecommend, defaultValue: 0);
+      PreferencePolicy.minLikeRatioForRecommend.read(_setting);
 
   static bool get exemptFilterForFollowed =>
-      _setting.get(SettingBoxKey.exemptFilterForFollowed, defaultValue: true);
+      PreferencePolicy.exemptFilterForFollowed.read(_setting);
 
-  static bool get applyFilterToRelatedVideos => _setting.get(
-    SettingBoxKey.applyFilterToRelatedVideos,
-    defaultValue: true,
-  );
+  static bool get applyFilterToRelatedVideos =>
+      PreferencePolicy.applyFilterToRelatedVideos.read(_setting);
 
   static bool get enableBackgroundPlay =>
       _setting.get(SettingBoxKey.enableBackgroundPlay, defaultValue: true);
@@ -970,7 +982,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.enableBiliSmartSkip) == true;
 
   static bool get enableSponsorBlock =>
-      _setting.get(SettingBoxKey.enableSponsorBlock, defaultValue: false);
+      _setting.get(SettingBoxKey.enableSponsorBlock) == true;
 
   static bool get enableHA =>
       _setting.get(SettingBoxKey.enableHA, defaultValue: true);
@@ -1214,6 +1226,14 @@ abstract final class Pref {
   static bool get showWindowTitleBar =>
       _setting.get(SettingBoxKey.showWindowTitleBar, defaultValue: true);
 
+  static bool get showDesktopDanmakuBar =>
+      _setting.get(SettingBoxKey.showDesktopDanmakuBar, defaultValue: true);
+
+  static bool get showDesktopWatchLaterShortcut => _setting.get(
+    SettingBoxKey.showDesktopWatchLaterShortcut,
+    defaultValue: true,
+  );
+
   static double get desktopVolume =>
       _setting.get(SettingBoxKey.desktopVolume, defaultValue: 1.0);
 
@@ -1314,10 +1334,10 @@ abstract final class Pref {
       MineTabType.kDefault;
 
   static bool get blockAtOnlyReply =>
-      _setting.get(SettingBoxKey.blockAtOnlyReply, defaultValue: false);
+      PreferencePolicy.blockAtOnlyReply.read(_setting);
 
   static int? get blockReplyAtCount =>
-      _setting.get(SettingBoxKey.blockReplyAtCount);
+      PreferencePolicy.blockReplyAtCount.read(_setting);
 
   static bool get filterIntro =>
       _setting.get(SettingBoxKey.filterIntro, defaultValue: false);

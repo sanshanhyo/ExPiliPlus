@@ -9,8 +9,10 @@ import 'package:flutter/rendering.dart';
 mixin GridMixin {
   late final gridDelegate = Grid.videoCardHDelegate();
 
-  Widget get gridSkeleton => SliverGrid(
-    gridDelegate: gridDelegate,
+  Widget get gridSkeleton => gridSkeletonWith(gridDelegate);
+
+  Widget gridSkeletonWith(SliverGridDelegate delegate) => SliverGrid(
+    gridDelegate: delegate,
     delegate: const SliverSingleChildDelegate(
       count: 10,
       child: VideoCardHSkeleton(),

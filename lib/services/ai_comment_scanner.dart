@@ -75,13 +75,24 @@ class AiCommentScanner {
 
   /// Runs before the fetched page is published, never from a row's build.
   /// AI-only empty pages keep the original cursor and do not fetch more pages.
-  Future<void> filterMain(MainListReply response) => _enqueue(() async {
+  Future<void> filterMain(
+    MainListReply response, {
+    bool Function()? isCurrent,
+  }) => _enqueue(isCurrent, () async {
     final roots = <ReplyInfo>[
       if (response.hasUpTop()) response.upTop,
       ...response.replies,
     ];
-    final hidden = await _findHidden(roots, nested: false);
-    if (hidden == null || !_current(hidden.options)) return;
+    final hidden = await _findHidden(
+      roots,
+      nested: false,
+      isCurrent: isCurrent,
+    );
+    if (hidden == null ||
+        isCurrent?.call() == false ||
+        !_current(hidden.options)) {
+      return;
+    }
     if (response.hasUpTop() && hidden.ids.contains(response.upTop.id)) {
       response.clearUpTop();
     }
@@ -95,11 +106,20 @@ class AiCommentScanner {
   Future<bool> filterDetail(
     ReplyInfo root, {
     Map<Int64, ReplyInfo>? removed,
+    bool Function()? isCurrent,
   }) async {
     var rootHidden = false;
-    await _enqueue(() async {
-      final hidden = await _findHidden([root], nested: false);
-      if (hidden == null || !_current(hidden.options)) return;
+    await _enqueue(isCurrent, () async {
+      final hidden = await _findHidden(
+        [root],
+        nested: false,
+        isCurrent: isCurrent,
+      );
+      if (hidden == null ||
+          isCurrent?.call() == false ||
+          !_current(hidden.options)) {
+        return;
+      }
       rootHidden = hidden.ids.contains(root.id);
       _removeChildren([root], hidden.ids, removed: removed);
       _record(hidden.identities);
@@ -111,9 +131,18 @@ class AiCommentScanner {
     List<ReplyInfo> replies, {
     required bool nested,
     Map<Int64, ReplyInfo>? removed,
-  }) => _enqueue(() async {
-    final hidden = await _findHidden(replies, nested: nested);
-    if (hidden == null || !_current(hidden.options)) return;
+    bool Function()? isCurrent,
+  }) => _enqueue(isCurrent, () async {
+    final hidden = await _findHidden(
+      replies,
+      nested: nested,
+      isCurrent: isCurrent,
+    );
+    if (hidden == null ||
+        isCurrent?.call() == false ||
+        !_current(hidden.options)) {
+      return;
+    }
     replies.removeWhere((reply) {
       if (!hidden.ids.contains(reply.id)) return false;
       removed?[reply.id] = reply;
@@ -123,8 +152,16 @@ class AiCommentScanner {
     _record(hidden.identities);
   });
 
-  Future<void> _enqueue(Future<void> Function() action) {
-    final result = _tail.then((_) => action());
+  // A native batch cannot be interrupted safely. Discard queued work before
+  // touching the model, and stop active pages between batches instead.
+  Future<void> _enqueue(
+    bool Function()? isCurrent,
+    Future<void> Function() action,
+  ) {
+    if (isCurrent?.call() == false || !options().enabled) return Future.value();
+    final result = _tail.then<void>((_) {
+      if (isCurrent?.call() != false) return action();
+    });
     _tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return result;
   }
@@ -132,12 +169,13 @@ class AiCommentScanner {
   Future<_ScanResult?> _findHidden(
     List<ReplyInfo> roots, {
     required bool nested,
+    required bool Function()? isCurrent,
   }) async {
     final snapshot = options();
     if (!snapshot.enabled || (nested && !snapshot.scanReplies)) return null;
     try {
       await prepare?.call();
-      if (!_current(snapshot)) return null;
+      if (isCurrent?.call() == false || !_current(snapshot)) return null;
       final comments = <ReplyInfo>[];
       void collect(ReplyInfo reply) {
         if (reply.content.message.trim().isNotEmpty) comments.add(reply);
@@ -163,11 +201,12 @@ class AiCommentScanner {
       final pending = keys.entries.toList(growable: false);
       final newScores = <String, double>{};
       for (var start = 0; start < pending.length; start += batchSize) {
-        if (!_current(snapshot)) return null;
+        if (isCurrent?.call() == false || !_current(snapshot)) return null;
         final end = (start + batchSize).clamp(0, pending.length);
         final batch = pending.sublist(start, end);
         final values = await scores([for (final entry in batch) entry.value]);
-        if (values.length != batch.length ||
+        if (isCurrent?.call() == false ||
+            values.length != batch.length ||
             values.any((value) => !value.isFinite || value < 0 || value > 1)) {
           return null;
         }
@@ -177,7 +216,7 @@ class AiCommentScanner {
         // Give page gestures and frame callbacks a turn between native batches.
         await Future<void>.delayed(Duration.zero);
       }
-      if (!_current(snapshot)) return null;
+      if (isCurrent?.call() == false || !_current(snapshot)) return null;
       final hidden = <Int64>{};
       final identities = <String>[];
       for (var index = 0; index < comments.length; index++) {

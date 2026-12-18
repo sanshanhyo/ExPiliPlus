@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -16,7 +17,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 class SubDetailPage extends StatefulWidget {
-  const SubDetailPage({super.key});
+  const SubDetailPage({super.key, this.initialItem, this.heroTag});
+
+  final SubItemModel? initialItem;
+  final String? heroTag;
 
   @override
   State<SubDetailPage> createState() => _SubDetailPageState();
@@ -48,8 +52,11 @@ class _SubDetailPageState extends State<SubDetailPage>
   void initState() {
     super.initState();
     controller = Get.put(
-      SubDetailController(),
-      tag: Utils.makeHeroTag(Get.parameters['id']),
+      SubDetailController(
+        initialItem: widget.initialItem,
+        initialHeroTag: widget.heroTag,
+      ),
+      tag: Utils.makeHeroTag(widget.initialItem?.id ?? Get.parameters['id']),
     );
   }
 
@@ -57,6 +64,7 @@ class _SubDetailPageState extends State<SubDetailPage>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
     return Material(
       color: theme.colorScheme.surface,
       child: refreshIndicator(
@@ -65,16 +73,16 @@ class _SubDetailPageState extends State<SubDetailPage>
           controller: controller.scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            _appBar(theme, padding),
+            _appBar(theme, padding, panel),
             SliverPadding(
               padding: EdgeInsets.only(
                 top: 7,
                 left: padding.left,
                 right: padding.right,
-                bottom: padding.bottom + 100,
+                bottom: padding.bottom + (panel == null ? 100 : 12),
               ),
               sliver: Obx(
-                () => _buildBody(controller.loadingState.value),
+                () => _buildBody(controller.loadingState.value, panel),
               ),
             ),
           ],
@@ -83,13 +91,21 @@ class _SubDetailPageState extends State<SubDetailPage>
     );
   }
 
-  Widget _buildBody(LoadingState<List<SubDetailItemModel>?> loadingState) {
+  Widget _buildBody(
+    LoadingState<List<SubDetailItemModel>?> loadingState,
+    DesktopSidePanelScope? panel,
+  ) {
     return switch (loadingState) {
-      Loading() => gridSkeleton,
+      Loading() =>
+        panel == null
+            ? gridSkeleton
+            : gridSkeletonWith(DesktopSidePanelScope.listGridDelegate),
       Success(:final response) =>
         response != null && response.isNotEmpty
             ? SliverGrid.builder(
-                gridDelegate: gridDelegate,
+                gridDelegate: panel == null
+                    ? gridDelegate
+                    : DesktopSidePanelScope.listGridDelegate,
                 itemBuilder: (context, index) {
                   if (index == response.length - 1) {
                     controller.onLoadMore();
@@ -108,22 +124,29 @@ class _SubDetailPageState extends State<SubDetailPage>
     };
   }
 
-  Widget _appBar(ThemeData theme, EdgeInsets padding) {
+  Widget _appBar(
+    ThemeData theme,
+    EdgeInsets padding,
+    DesktopSidePanelScope? panel,
+  ) {
     final info = controller.subInfo;
-    if (info != null) return _buildAppBar(theme, padding, info);
+    if (info != null) return _buildAppBar(theme, padding, info, panel);
     return Obx(() {
-      return switch (controller.loadingState.value) {
-        Loading() || Error() => const SliverAppBar(),
-        Success() => _buildAppBar(
-          theme,
-          padding,
-          controller.subInfo!,
-        ),
-      };
+      final info = controller.loadingState.value.isSuccess
+          ? controller.subInfo
+          : null;
+      return info == null
+          ? SliverAppBar(leading: panel?.leading(context))
+          : _buildAppBar(theme, padding, info, panel);
     });
   }
 
-  Widget _buildAppBar(ThemeData theme, EdgeInsets padding, SubItemModel info) {
+  Widget _buildAppBar(
+    ThemeData theme,
+    EdgeInsets padding,
+    SubItemModel info,
+    DesktopSidePanelScope? panel,
+  ) {
     final style = TextStyle(
       height: 1,
       fontSize: 12.5,
@@ -141,13 +164,14 @@ class _SubDetailPageState extends State<SubDetailPage>
       );
     }
     return SliverAppBar.medium(
+      leading: panel?.leading(context),
       expandedHeight: kToolbarHeight + 132,
       pinned: true,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            info.title!,
+            info.title ?? '',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.titleMedium,
@@ -186,7 +210,7 @@ class _SubDetailPageState extends State<SubDetailPage>
                   children: [
                     Expanded(
                       child: Text(
-                        info.title!,
+                        info.title ?? '',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -195,14 +219,16 @@ class _SubDetailPageState extends State<SubDetailPage>
                         ),
                       ),
                     ),
-                    GestureDetector(
-                      onTap: () =>
-                          Get.toNamed('/member?mid=${info.upper!.mid}'),
-                      child: Text(
-                        info.upper!.name!,
-                        style: TextStyle(color: theme.colorScheme.primary),
+                    if (info.upper case final upper?)
+                      GestureDetector(
+                        onTap: () => Get.toNamed('/member?mid=${upper.mid}'),
+                        child: Text(
+                          upper.name ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: theme.colorScheme.primary),
+                        ),
                       ),
-                    ),
                     const SizedBox(height: 4),
                     Text(
                       context.l10n.subscriptionTotalVideos(

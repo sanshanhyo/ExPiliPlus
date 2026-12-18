@@ -121,7 +121,7 @@ index 5388a683326d3d5f29a744d0d9feaec211372785..c71dec89f7dae5d576a4a9ad217c45bb
 @@ -5,6 +5,7 @@ import 'dart:io' show Platform;
  import 'package:ex_piliplus/http/browser_ua.dart';
  import 'package:ex_piliplus/pages/login/geetest/geetest_html.dart';
- import 'package:ex_piliplus/main.dart';
+ import 'package:ex_piliplus/services/app_webview_environment.dart';
 +import 'package:ex_piliplus/pages/login/geetest/geetest_plugin.dart';
  import 'package:ex_piliplus/plugin/linux_webview.dart';
  import 'package:ex_piliplus/utils/extension/l10n_ext.dart';

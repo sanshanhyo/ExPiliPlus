@@ -33,6 +33,7 @@ void main() {
       final requested = <int>[];
       final controller =
           RcmdController(
+              useDesktopFeed: false,
               source: RcmdSource.web,
               minUpFollowerCount: 1000,
               fetchPage: (source, page) async {

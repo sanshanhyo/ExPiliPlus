@@ -5,6 +5,7 @@ import 'package:ex_piliplus/models/common/search/video_search_type.dart';
 import 'package:ex_piliplus/models/search/result.dart';
 import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
 import 'package:ex_piliplus/pages/search_panel/controller.dart';
+import 'package:ex_piliplus/pages/search_panel/video/desktop_filters.dart';
 import 'package:ex_piliplus/utils/app_scheme.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -24,7 +25,7 @@ mixin SearchVideoMixin on SearchVideoController {
 
   @override
   bool customHandleResponse(bool isRefresh, Success<SearchVideoData> response) {
-    if (isRefresh && !_hasJump2Video) {
+    if (isRefresh && !_hasJump2Video && isActivePanel) {
       _hasJump2Video = true;
       _onPushDetail(response.response.list);
     }
@@ -61,16 +62,20 @@ class SearchVideoController
     required super.keyword,
     required super.searchType,
     required super.tag,
+    this.desktop = false,
   });
+
+  final bool desktop;
 
   @override
   void onInit() {
-    super.onInit();
+    if (!desktop) super.onInit();
     videoDurationType = .all;
     videoZoneType = .all;
     DateTime now = DateTime.now();
     pubBeginDate = DateTime(now.year, now.month, 1, 0, 0, 0);
     pubEndDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    if (desktop) super.onInit();
   }
 
   @override
@@ -84,6 +89,85 @@ class SearchVideoController
   late DateTime pubEndDate;
   bool customPubBeginDate = false;
   bool customPubEndDate = false;
+
+  final desktopFilters = const DesktopSearchFilters().obs;
+  Future<void>? _desktopRequest;
+  Future<void>? _desktopReload;
+  bool _desktopReloadPending = false;
+
+  Future<void> selectDesktopOrder(ArchiveFilterType type) {
+    if (selectedType.value == type) return Future.value();
+    selectedType.value = type;
+    return _requestDesktopReload();
+  }
+
+  Future<void> applyDesktopFilters(DesktopSearchFilters filters) {
+    if (desktopFilters.value == filters) return Future.value();
+    desktopFilters.value = filters;
+    return _requestDesktopReload();
+  }
+
+  Future<void> _requestDesktopReload() {
+    _desktopReloadPending = true;
+    return _desktopReload ??= _reloadDesktop().whenComplete(() {
+      _desktopReload = null;
+    });
+  }
+
+  Future<void> _reloadDesktop() async {
+    do {
+      while (_desktopRequest != null) {
+        await _desktopRequest;
+      }
+      if (isClosed) return;
+      _desktopReloadPending = false;
+      final sort = selectedType.value;
+      final filters = desktopFilters.value;
+      order = sort == .totalrank ? '' : sort.name;
+      videoDurationType = filters.duration;
+      videoZoneType = filters.zone;
+      final (from, to) = filters.queryRange(DateTime.now());
+      pubBegin = from;
+      pubEnd = to;
+      await super.onReload();
+    } while (_desktopReloadPending);
+  }
+
+  // Never clear the list while the outstanding request can only append.
+  // Keyboard refresh, filter and sort changes share one queued first page.
+  @override
+  Future<void> onReload() =>
+      desktop ? _requestDesktopReload() : super.onReload();
+
+  @override
+  Future<void> onRefresh() {
+    if (desktop && _desktopRequest != null) return _requestDesktopReload();
+    return super.onRefresh();
+  }
+
+  @override
+  Future<void> onLoadMore() {
+    if (desktop && _desktopReloadPending) return Future.value();
+    return super.onLoadMore();
+  }
+
+  @override
+  Future<void> queryData([bool isRefresh = true]) {
+    if (!desktop) return super.queryData(isRefresh);
+    if (isClosed) return Future.value();
+    return _desktopRequest ??= _queryDesktop(isRefresh);
+  }
+
+  Future<void> _queryDesktop(bool isRefresh) async {
+    try {
+      await super.queryData(isRefresh);
+    } catch (error) {
+      if (!isClosed && isRefresh) loadingState.value = Error(error.toString());
+    } finally {
+      isLoading = false;
+      _desktopRequest = null;
+    }
+  }
 
   void onShowFilterDialog(BuildContext context) {
     showModalBottomSheet(

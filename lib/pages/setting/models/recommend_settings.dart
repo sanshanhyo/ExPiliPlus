@@ -4,6 +4,7 @@ import 'package:ex_piliplus/models/common/rcmd_source.dart';
 import 'package:ex_piliplus/pages/rcmd/controller.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/recommend_filter.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
@@ -17,14 +18,19 @@ import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 List<SettingsModel> recommendSettings(BuildContext context) => [
   upFollowerFilterSetting(context),
   NormalModel(
+    desktopId: 'rcmdSource',
     title: context.l10n.settingsHomeRecommendationSource,
     getSubtitle: () => Pref.rcmdSource.localizedLabel(context.l10n),
     leading: const Icon(Icons.swap_horiz_outlined),
     onTap: _showRcmdSourceDialog,
   ),
   SwitchModel(
-    title: context.l10n.settingsKeepPreviousRecommendations,
-    subtitle: context.l10n.settingsKeepPreviousRecommendationsDescription,
+    title: PlatformUtils.isDesktop
+        ? context.l10n.desktopSettingsRecommendationHistory
+        : context.l10n.settingsKeepPreviousRecommendations,
+    subtitle: PlatformUtils.isDesktop
+        ? context.l10n.desktopSettingsRecommendationHistoryDescription
+        : context.l10n.settingsKeepPreviousRecommendationsDescription,
     leading: const Icon(Icons.refresh),
     setKey: SettingBoxKey.enableSaveLastData,
     defaultVal: true,
@@ -38,22 +44,23 @@ List<SettingsModel> recommendSettings(BuildContext context) => [
       }
     },
   ),
-  SwitchModel(
-    title: context.l10n.settingsShowLastPosition,
-    subtitle: context.l10n.settingsShowLastPositionDescription,
-    leading: const Icon(Icons.tips_and_updates_outlined),
-    setKey: SettingBoxKey.savedRcmdTip,
-    defaultVal: true,
-    onChanged: (value) {
-      try {
-        Get.find<RcmdController>()
-          ..savedRcmdTip = value
-          ..lastRefreshAt = null;
-      } catch (e) {
-        if (kDebugMode) debugPrint('$e');
-      }
-    },
-  ),
+  if (!PlatformUtils.isDesktop)
+    SwitchModel(
+      title: context.l10n.settingsShowLastPosition,
+      subtitle: context.l10n.settingsShowLastPositionDescription,
+      leading: const Icon(Icons.tips_and_updates_outlined),
+      setKey: SettingBoxKey.savedRcmdTip,
+      defaultVal: true,
+      onChanged: (value) {
+        try {
+          Get.find<RcmdController>()
+            ..savedRcmdTip = value
+            ..lastRefreshAt = null;
+        } catch (e) {
+          if (kDebugMode) debugPrint('$e');
+        }
+      },
+    ),
   getVideoFilterSelectModel(
     context: context,
     title: context.l10n.settingsLikeRatio,
@@ -135,21 +142,29 @@ Future<void> _showRcmdSourceDialog(
       },
     ),
   );
-  if (res != null) {
-    _switchRcmdSource(context, res, setState);
+  if (res != null && context.mounted) {
+    await applySettingsRecommendationSource(context, res);
+    setState();
   }
 }
 
-void _switchRcmdSource(
+Future<void> applySettingsRecommendationSource(
   BuildContext context,
-  RcmdSource value,
-  VoidCallback setState,
-) {
+  RcmdSource value, {
+  bool reset = false,
+}) async {
   // 同步旧键（旧版本只有 app / web 二选一），保证降级后语义一致
-  GStorage.setting
-      .put(SettingBoxKey.appRcmd, value == RcmdSource.app)
-      .whenComplete(setState);
-  GStorage.setting.put(SettingBoxKey.rcmdSource, value.index);
+  if (reset) {
+    await GStorage.setting.deleteAll([
+      SettingBoxKey.appRcmd,
+      SettingBoxKey.rcmdSource,
+    ]);
+  } else {
+    await GStorage.setting.putAll({
+      SettingBoxKey.appRcmd: value == RcmdSource.app,
+      SettingBoxKey.rcmdSource: value.index,
+    });
+  }
   try {
     Get.find<RcmdController>()
       ..rcmdSource = value
@@ -160,9 +175,11 @@ void _switchRcmdSource(
   } catch (e) {
     if (kDebugMode) debugPrint('$e');
   }
-  SmartDialog.showToast(
-    context.l10n.settingsRecommendationSourceChanged(
-      value.localizedLabel(context.l10n),
-    ),
-  );
+  if (context.mounted && !reset) {
+    SmartDialog.showToast(
+      context.l10n.settingsRecommendationSourceChanged(
+        value.localizedLabel(context.l10n),
+      ),
+    );
+  }
 }

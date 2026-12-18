@@ -9,6 +9,7 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 SettingsModel upFollowerFilterSetting(BuildContext context) => NormalModel(
+  desktopId: SettingBoxKey.minUpFollowerCountForRecommend,
   title: context.l10n.settingsMinUpFollowers,
   getSubtitle: () {
     final minimum = Pref.minUpFollowerCountForRecommend;

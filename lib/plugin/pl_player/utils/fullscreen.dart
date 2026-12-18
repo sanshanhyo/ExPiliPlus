@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:flutter/widgets.dart' show EdgeInsets;
+
 import 'package:ex_piliplus/utils/desktop/window_controller.dart';
 import 'package:ex_piliplus/utils/device_utils.dart';
 import 'package:flutter/services.dart'
@@ -54,6 +56,9 @@ Future<void>? fullMode() {
     const [.portraitUp, .portraitDown, .landscapeLeft, .landscapeRight],
   );
 }
+
+/// Keep the image viewer's safe area stable during the system bar transition.
+EdgeInsets? systemBarTransitionPadding;
 
 bool _showSystemBar = true;
 bool get showSystemBar_ => _showSystemBar;

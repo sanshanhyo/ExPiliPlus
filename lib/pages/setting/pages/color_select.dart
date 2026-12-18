@@ -5,7 +5,7 @@ import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/animated_height.dart';
 import 'package:ex_piliplus/common/widgets/color_palette.dart';
-import 'package:ex_piliplus/main.dart' show MyApp;
+import 'package:ex_piliplus/services/app_theme.dart';
 import 'package:ex_piliplus/models/common/home_tab_type.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/models/common/theme/theme_color_type.dart';
@@ -20,7 +20,6 @@ import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/theme_utils.dart';
-import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
 
 import 'package:collection/collection.dart';
 import 'package:flex_seed_scheme/flex_seed_scheme.dart';
@@ -53,7 +52,8 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
 
   Future<void> _onChanged([bool? val]) async {
     val ??= !ctr.dynamicColor.value;
-    if (val && !await MyApp.initPlatformState()) {
+    if (val && !await AppTheme.loadPlatformColors()) {
+      if (!mounted) return;
       SmartDialog.showToast(context.l10n.settingsDynamicColorUnsupported);
       return;
     }
@@ -209,109 +209,6 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
           Padding(
             padding: padding,
             child: const _Preview(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildColorPanel(BuildContext context) {
-    final currentColor = ctr.currentColor.value;
-    return AnimatedHeight(
-      expand: !ctr.dynamicColor.value,
-      duration: const Duration(milliseconds: 200),
-      child: Wrap(
-        spacing: 22,
-        runSpacing: 18,
-        alignment: .center,
-        children: [
-          Builder(
-            builder: (context) {
-              final isCurr = currentColor > colorThemeTypes.length;
-              final color = isCurr
-                  ? Color(currentColor)
-                  : colorThemeTypes[currentColor].color;
-              return GestureDetector(
-                behavior: .opaque,
-                onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      clipBehavior: .hardEdge,
-                      contentPadding: const .symmetric(vertical: 16),
-                      title: const Text('Color Picker'),
-                      content: SlideColorPicker(
-                        color: color,
-                        onChanged: (Color? color) {
-                          if (color != null) {
-                            final res = color.toARGB32();
-                            ctr.currentColor.value = res;
-                            GStorage.setting
-                                .put(SettingBoxKey.customColor, res)
-                                .whenComplete(Get.updateMyAppTheme);
-                          }
-                        },
-                      ),
-                    ),
-                  );
-                },
-                child: Column(
-                  spacing: 3,
-                  children: [
-                    ColorPalette(
-                      colorScheme: color.asColorSchemeSeed(
-                        _dynamicSchemeVariant,
-                        theme.brightness,
-                      ),
-                      selected: isCurr,
-                    ),
-                    Text(
-                      context.l10n.settingsCustomValue,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isCurr
-                            ? null
-                            : theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-          ...colorThemeTypes.mapIndexed(
-            (i, e) {
-              final color = e.color;
-              final isCurr = currentColor == i;
-              return GestureDetector(
-                behavior: .opaque,
-                onTap: () {
-                  ctr.currentColor.value = i;
-                  GStorage.setting
-                      .put(SettingBoxKey.customColor, i)
-                      .whenComplete(Get.updateMyAppTheme);
-                },
-                child: Column(
-                  spacing: 3,
-                  children: [
-                    ColorPalette(
-                      colorScheme: color.asColorSchemeSeed(
-                        _dynamicSchemeVariant,
-                        theme.brightness,
-                      ),
-                      selected: isCurr,
-                    ),
-                    Text(
-                      e.localizedLabel(context.l10n),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isCurr ? null : theme.colorScheme.outline,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
           ),
         ],
       ),

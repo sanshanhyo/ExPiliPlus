@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -36,6 +37,7 @@ class _FavNoteChildPageState extends State<FavNoteChildPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final panel = DesktopSidePanelScope.maybeOf(context);
     final theme = Theme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
     final bottomH = 50 + padding.bottom;
@@ -49,9 +51,12 @@ class _FavNoteChildPageState extends State<FavNoteChildPage>
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.only(bottom: padding.bottom + 100),
+                padding: EdgeInsets.only(
+                  bottom: padding.bottom + (panel == null ? 100 : 60),
+                ),
                 sliver: Obx(
-                  () => _buildBody(_favNoteController.loadingState.value),
+                  () =>
+                      _buildBody(_favNoteController.loadingState.value, panel),
                 ),
               ),
             ],
@@ -146,13 +151,21 @@ class _FavNoteChildPageState extends State<FavNoteChildPage>
     );
   }
 
-  Widget _buildBody(LoadingState<List<FavNoteItemModel>?> loadingState) {
+  Widget _buildBody(
+    LoadingState<List<FavNoteItemModel>?> loadingState,
+    DesktopSidePanelScope? panel,
+  ) {
     return switch (loadingState) {
-      Loading() => gridSkeleton,
+      Loading() =>
+        panel == null
+            ? gridSkeleton
+            : gridSkeletonWith(DesktopSidePanelScope.listGridDelegate),
       Success(:final response) =>
         response != null && response.isNotEmpty
             ? SliverGrid.builder(
-                gridDelegate: gridDelegate,
+                gridDelegate: panel == null
+                    ? gridDelegate
+                    : DesktopSidePanelScope.listGridDelegate,
                 itemBuilder: (context, index) {
                   if (index == response.length - 1) {
                     _favNoteController.onLoadMore();
