@@ -8,7 +8,9 @@ import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,6 +45,7 @@ void main() {
   final box = _Box();
   setUpAll(() => GStorage.setting = box);
   setUp(box.entriesByKey.clear);
+  tearDown(Get.reset);
 
   test('empty, invalid and missing lists safely disable the filter', () async {
     for (final value in [null, '', false, 42, <dynamic>[]]) {
@@ -140,32 +143,48 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('zh'),
+      GetMaterialApp(
+        navigatorObservers: [FlutterSmartDialog.observer],
+        builder: FlutterSmartDialog.init(),
+        locale: const Locale('zh'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: CommentFollowedUploaderListPage(),
+        home: const CommentFollowedUploaderListPage(),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('空名单关闭'), findsOneWidget);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(CommentFollowedUploaderListPage)),
+    );
+    expect(
+      find.text(l10n.settingsReplyFollowedUploaderFilterHelp),
+      findsNothing,
+    );
+    expect(
+      find.text(l10n.settingsReplyFollowedUploaderDebugHelp),
+      findsNothing,
+    );
     await tester.tap(find.byTooltip('添加 UP 主'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), '0');
+    await tester.enterText(find.byType(TextField), '0');
     await tester.tap(find.text('确定'));
     await tester.pump();
     expect(find.text('请输入有效的正整数 UID'), findsOneWidget);
-    await tester.enterText(find.byType(TextFormField), '42');
+    await tester.enterText(find.byType(TextField), '42');
     await tester.tap(find.text('确定'));
     await tester.pumpAndSettle();
     expect(FollowedUploaderCommentSettings.targets, {42});
     expect(find.text('42'), findsOneWidget);
     await tester.tap(find.byTooltip('添加 UP 主'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), '42');
+    await tester.enterText(find.byType(TextField), '42');
     await tester.tap(find.text('确定'));
     await tester.pumpAndSettle();
     expect(find.text('42'), findsOneWidget);
+    final dismiss = SmartDialog.dismiss(status: SmartStatus.allToast);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await dismiss;
     await tester.tap(find.text('移除'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('取消'));
@@ -205,8 +224,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(CommentFollowedUploaderListPage), findsOneWidget);
       final route = observer.lastRoute! as PageRoute<dynamic>;
-      expect(route.transitionDuration, Duration.zero);
-      expect(route.reverseTransitionDuration, Duration.zero);
+      expect(route, isA<CupertinoPageRoute<void>>());
+      expect(route.transitionDuration, greaterThan(Duration.zero));
+      expect(route.reverseTransitionDuration, greaterThan(Duration.zero));
       expect(find.text('42'), findsOneWidget);
     },
   );
@@ -235,7 +255,7 @@ void main() {
     expect(observer.lastRoute, isA<CupertinoPageRoute<void>>());
     expect(
       (observer.lastRoute! as PageRoute<void>).transitionDuration,
-      Duration.zero,
+      greaterThan(Duration.zero),
     );
     await tester.dragFrom(const Offset(1, 300), const Offset(700, 0));
     await tester.pumpAndSettle();

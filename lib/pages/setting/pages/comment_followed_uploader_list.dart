@@ -1,8 +1,9 @@
+import 'package:ex_piliplus/common/widgets/dialog/uploader_uid_dialog.dart';
 import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:flutter/services.dart' show FilteringTextInputFormatter;
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CommentFollowedUploaderListPage extends StatefulWidget {
@@ -16,52 +17,21 @@ class CommentFollowedUploaderListPage extends StatefulWidget {
 class _CommentFollowedUploaderListPageState
     extends State<CommentFollowedUploaderListPage> {
   Future<void> _add() async {
-    final form = GlobalKey<FormState>();
-    var input = '';
-    final mid = await showDialog<int>(
+    final l10n = context.l10n;
+    final mid = await showUploaderUidDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text(context.l10n.commentPlusOneAddUploader),
-        content: Form(
-          key: form,
-          child: TextFormField(
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-              labelText: context.l10n.commentPlusOneUploaderUid,
-            ),
-            onChanged: (value) => input = value,
-            validator: (value) {
-              final mid = int.tryParse(value ?? '');
-              return mid == null || mid <= 0
-                  ? context.l10n.commentPlusOneInvalidUid
-                  : null;
-            },
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(context.l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () {
-              if (form.currentState!.validate()) {
-                Navigator.of(context).pop(int.parse(input));
-              }
-            },
-            child: Text(context.l10n.commonConfirm),
-          ),
-        ],
-      ),
+      title: l10n.commentPlusOneAddUploader,
+      uidLabel: l10n.commentPlusOneUploaderUid,
+      hint: l10n.commentPlusOneEnterUploaderUid,
+      invalidUid: l10n.commentPlusOneInvalidUid,
     );
     if (mid == null || !mounted) return;
-    await FollowedUploaderCommentSettings.setTargets({
-      ...FollowedUploaderCommentSettings.targets,
-      mid,
-    });
+    final targets = FollowedUploaderCommentSettings.targets;
+    if (targets.contains(mid)) {
+      SmartDialog.showToast(l10n.commentPlusOneUploaderAlreadySelected);
+      return;
+    }
+    await FollowedUploaderCommentSettings.setTargets({...targets, mid});
     if (mounted) setState(() {});
   }
 
@@ -108,13 +78,8 @@ class _CommentFollowedUploaderListPageState
           bottom: MediaQuery.paddingOf(context).bottom + 16,
         ),
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(context.l10n.settingsReplyFollowedUploaderFilterHelp),
-          ),
           SwitchModel(
             title: context.l10n.settingsReplyFollowedUploaderDebug,
-            subtitle: context.l10n.settingsReplyFollowedUploaderDebugHelp,
             setKey: SettingBoxKey.replyFollowedUploaderDebug,
             leading: const Icon(Icons.bug_report_outlined),
           ).widget,
