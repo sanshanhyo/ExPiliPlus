@@ -2949,5 +2949,7 @@
   "sponsorBlockAddServer": "Add server",
   "sponsorBlockServerAlreadyAdded": "This server address has already been added",
   "sponsorBlockServerTimeout": "Timeout",
-  "sponsorBlockMeasuringServer": "Testing"
+  "sponsorBlockMeasuringServer": "Testing",
+  "sponsorBlockAllowUploads": "Allow uploads",
+  "sponsorBlockDisableUploads": "Disable uploads"
 }

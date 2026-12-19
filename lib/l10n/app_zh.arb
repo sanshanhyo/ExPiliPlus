@@ -4349,5 +4349,7 @@
   "sponsorBlockAddServer": "添加服务器",
   "sponsorBlockServerAlreadyAdded": "该服务器地址已添加",
   "sponsorBlockServerTimeout": "超时",
-  "sponsorBlockMeasuringServer": "测速中"
+  "sponsorBlockMeasuringServer": "测速中",
+  "sponsorBlockAllowUploads": "允许上传",
+  "sponsorBlockDisableUploads": "停用上传"
 }

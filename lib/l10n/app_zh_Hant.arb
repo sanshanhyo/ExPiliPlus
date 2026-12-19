@@ -2949,5 +2949,7 @@
   "sponsorBlockAddServer": "新增伺服器",
   "sponsorBlockServerAlreadyAdded": "此伺服器位址已新增",
   "sponsorBlockServerTimeout": "逾時",
-  "sponsorBlockMeasuringServer": "測速中"
+  "sponsorBlockMeasuringServer": "測速中",
+  "sponsorBlockAllowUploads": "允許上傳",
+  "sponsorBlockDisableUploads": "停用上傳"
 }

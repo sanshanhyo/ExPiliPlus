@@ -3,9 +3,8 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:ex_piliplus/http/sponsor_block.dart';
 import 'package:ex_piliplus/http/sponsor_block_servers.dart';
+import 'package:ex_piliplus/services/sponsor_block_catalog_service.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,14 +19,28 @@ class SponsorBlockServerListPage extends StatefulWidget {
 class _SponsorBlockServerListPageState
     extends State<SponsorBlockServerListPage> {
   late List<String> _servers;
+  late final SponsorBlockCatalogService _catalogService;
   final _latencies = <String, Duration?>{};
   final _tokens = <CancelToken>[];
   int _generation = 0;
   bool _saving = false;
+  bool _catalogChangedDuringSave = false;
 
   @override
   void initState() {
     super.initState();
+    _servers = Pref.blockServers;
+    _catalogService = SponsorBlockCatalogService.instance;
+    _catalogService.changes.addListener(_catalogChanged);
+    unawaited(_measure());
+  }
+
+  void _catalogChanged() {
+    if (!mounted) return;
+    if (_saving) {
+      _catalogChangedDuringSave = true;
+      return;
+    }
     _servers = Pref.blockServers;
     unawaited(_measure());
   }
@@ -71,17 +84,26 @@ class _SponsorBlockServerListPageState
 
   @override
   void dispose() {
+    _catalogService.changes.removeListener(_catalogChanged);
     _cancelMeasurements();
     super.dispose();
   }
 
-  Future<void> _save(List<String> servers) async {
+  Future<void> _save(
+    List<String> servers, {
+    Iterable<String> addedManually = const [],
+    bool restoreDefaults = false,
+  }) async {
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      await GStorage.setting.put(SettingBoxKey.blockServers, servers);
+      await Pref.saveBlockServers(
+        servers,
+        addedManually: addedManually,
+        restoreDefaults: restoreDefaults,
+      );
       if (!mounted) return;
-      setState(() => _servers = servers);
+      setState(() => _servers = Pref.blockServers);
       unawaited(_measure());
     } catch (_) {
       if (mounted) {
@@ -90,7 +112,13 @@ class _SponsorBlockServerListPageState
         );
       }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() => _saving = false);
+        if (_catalogChangedDuringSave) {
+          _catalogChangedDuringSave = false;
+          _catalogChanged();
+        }
+      }
     }
   }
 
@@ -100,7 +128,32 @@ class _SponsorBlockServerListPageState
       builder: (context) => _AddServerDialog(servers: _servers),
     );
     if (server == null || !mounted) return;
-    await _save([..._servers, server]);
+    await _save([..._servers, server], addedManually: [server]);
+  }
+
+  Future<void> _toggleUploads(String server) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await Pref.setBlockServerWritable(
+        server,
+        !Pref.blockWritableServers.contains(server),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.commonSaveFailed)),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+        if (_catalogChangedDuringSave) {
+          _catalogChangedDuringSave = false;
+          _catalogChanged();
+        }
+      }
+    }
   }
 
   @override
@@ -147,7 +200,10 @@ class _SponsorBlockServerListPageState
                   TextButton(
                     onPressed: _saving
                         ? null
-                        : () => _save(SponsorBlockServers.builtIn.toList()),
+                        : () => _save(
+                            SponsorBlockServers.builtIn.toList(),
+                            restoreDefaults: true,
+                          ),
                     child: Text(l10n.sponsorBlockRestoreServers),
                   ),
                 ],
@@ -183,15 +239,29 @@ class _SponsorBlockServerListPageState
                   ],
                 ),
               ),
-              trailing: IconButton(
-                tooltip: '${l10n.commonDelete} $server',
-                onPressed: _saving
-                    ? null
-                    : () => _save([
-                        for (final item in _servers)
-                          if (item != server) item,
-                      ]),
-                icon: const Icon(Icons.delete_outline),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: Pref.blockWritableServers.contains(server)
+                        ? '${l10n.sponsorBlockDisableUploads} $server'
+                        : '${l10n.sponsorBlockAllowUploads} $server',
+                    onPressed: _saving ? null : () => _toggleUploads(server),
+                    isSelected: Pref.blockWritableServers.contains(server),
+                    icon: const Icon(Icons.cloud_off_outlined),
+                    selectedIcon: const Icon(Icons.cloud_upload_outlined),
+                  ),
+                  IconButton(
+                    tooltip: '${l10n.commonDelete} $server',
+                    onPressed: _saving
+                        ? null
+                        : () => _save([
+                            for (final item in _servers)
+                              if (item != server) item,
+                          ]),
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+                ],
               ),
             ),
           if (_servers.isNotEmpty)
@@ -202,7 +272,10 @@ class _SponsorBlockServerListPageState
                 child: TextButton.icon(
                   onPressed: _saving
                       ? null
-                      : () => _save(SponsorBlockServers.builtIn.toList()),
+                      : () => _save(
+                          SponsorBlockServers.builtIn.toList(),
+                          restoreDefaults: true,
+                        ),
                   icon: const Icon(Icons.restore),
                   label: Text(l10n.sponsorBlockRestoreServers),
                 ),

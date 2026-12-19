@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "timeout": 3000,
+  "servers": [
+    "https://bsb.mugendaimewtype.com",
+    "https://bsb.prts.cc",
+    "https://bsb.yqu.moe",
+    "https://bsb.958008.xyz"
+  ],
+  "unhealthy": []
+}

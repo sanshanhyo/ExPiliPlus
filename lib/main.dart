@@ -22,6 +22,7 @@ import 'package:ex_piliplus/services/service_locator.dart';
 import 'package:ex_piliplus/services/startup_journal.dart';
 import 'package:ex_piliplus/services/native_startup.dart';
 import 'package:ex_piliplus/services/startup_recovery.dart';
+import 'package:ex_piliplus/services/sponsor_block_catalog_service.dart';
 import 'package:ex_piliplus/pages/root/startup_recovery_page.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/cache_manager.dart';
@@ -353,6 +354,7 @@ Future<void> _initializeApp({
     runApp(app);
   }
   onAppMounted();
+  SponsorBlockCatalogService.instance.start();
 
   if (PlatformUtils.isDesktop) {
     final window = WindowManager.instance.getCurrent();

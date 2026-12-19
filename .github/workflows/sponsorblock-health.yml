@@ -1,0 +1,52 @@
+name: Check SponsorBlock servers
+
+on:
+  schedule:
+    - cron: '23 */12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sponsorblock-health-${{ github.event.repository.default_branch }}
+  cancel-in-progress: false
+
+jobs:
+  update-directory:
+    # Scheduled workflows only run from the default branch. Apply the same rule
+    # to manual runs so a test branch cannot update the production directory.
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+
+      - name: Test health transitions offline
+        run: python3 .github/scripts/sponsorblock_health_test.py
+
+      - name: Check public uptime endpoints
+        run: python3 .github/scripts/sponsorblock_health.py
+
+      - name: Commit health state if changed
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git add -- config/sponsorblock.json config/sponsorblock-health.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git diff --cached --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: update SponsorBlock server health'
+          # A concurrent manual edit makes this non-fast-forward push fail. Do
+          # not rebase/retry stale probe results over a newly edited directory.
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"

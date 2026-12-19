@@ -7,6 +7,7 @@ import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/sponsor_block_api.dart';
 import 'package:ex_piliplus/http/sponsor_block_servers.dart';
+import 'package:ex_piliplus/services/sponsor_block_catalog_service.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/post_segment_model.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/action_type.dart';
 import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
@@ -61,9 +62,9 @@ abstract final class SponsorBlock {
       '${(server ?? blockServer).replaceFirst(RegExp(r'/+$'), '')}/api/$url';
 
   static String? _interactionServer(String? server) {
-    if (server == null) return Pref.blockServers.firstOrNull;
+    if (server == null) return Pref.blockWritableServers.firstOrNull;
     final normalized = SponsorBlockServers.normalize(server);
-    return Pref.blockServers.contains(normalized) ? normalized : null;
+    return Pref.blockWritableServers.contains(normalized) ? normalized : null;
   }
 
   /// Measures a public compatibility endpoint without sending user identifiers.
@@ -77,20 +78,21 @@ abstract final class SponsorBlock {
     if (normalized == null || cancelToken?.isCancelled == true) return null;
     final token = cancelToken ?? CancelToken();
     final stopwatch = Stopwatch()..start();
+    final timeout = SponsorBlockCatalogService.instance.timeout;
     try {
       final response = await (client ?? Request.dio)
           .get<String>(
             _api(SponsorBlockApi.uptimeStatus, normalized),
             options: options.copyWith(
               responseType: ResponseType.plain,
-              connectTimeout: const Duration(seconds: 3),
-              sendTimeout: const Duration(seconds: 3),
-              receiveTimeout: const Duration(seconds: 3),
+              connectTimeout: timeout,
+              sendTimeout: timeout,
+              receiveTimeout: timeout,
             ),
             cancelToken: token,
           )
           .timeout(
-            const Duration(seconds: 3),
+            timeout,
             onTimeout: () {
               token.cancel('SponsorBlock server measurement timed out');
               throw TimeoutException(
@@ -386,16 +388,17 @@ abstract final class SponsorBlock {
     List<String> query, {
     String? userId,
   }) async {
-    if (blockServer.isEmpty) {
-      return const Error('No SponsorBlock server configured');
+    final target = _interactionServer(null);
+    if (target == null) {
+      return const Error('No SponsorBlock upload server configured');
     }
     final res = await Request().get(
-      _api(SponsorBlockApi.userInfo),
+      _api(SponsorBlockApi.userInfo, target),
       queryParameters: {
         'userID': userId ?? Pref.blockUserID,
         'values': jsonEncode(query),
       },
-      options: options,
+      options: options.copyWith(followRedirects: false),
     );
     if (res.statusCode == 200) {
       return Success(UserInfo.fromJson(res.data));
@@ -411,7 +414,12 @@ abstract final class SponsorBlock {
     Dio? client,
     String? server,
   }) {
-    final queryServers = server == null ? Pref.blockServers : [server];
+    final writable = Pref.blockWritableServers;
+    final queryServers = server == null
+        ? writable
+        : writable.contains(server)
+        ? [server]
+        : <String>[];
     final available = _availableOfficialServer;
     final servers = SponsorBlockServers.submissionServers([
       if (available != null &&
@@ -519,7 +527,7 @@ abstract final class SponsorBlock {
       // must never be retried through another hostname.
       if (error.type == DioExceptionType.connectionTimeout &&
           backups.isNotEmpty) {
-        final configured = Pref.blockServers;
+        final configured = Pref.blockWritableServers;
         final remainingBackups = backups.where(configured.contains).toList();
         if (remainingBackups.isEmpty) {
           return const Error('SponsorBlock source is no longer configured');
@@ -585,11 +593,12 @@ abstract final class SponsorBlock {
     required String ytbId,
     required int videoDuration,
   }) async {
-    if (blockServer.isEmpty) {
-      return const Error('No SponsorBlock server configured');
+    final target = _interactionServer(null);
+    if (target == null) {
+      return const Error('No SponsorBlock upload server configured');
     }
     final res = await Request().post(
-      _api(SponsorBlockApi.portVideo),
+      _api(SponsorBlockApi.portVideo, target),
       data: {
         'bvID': bvid,
         'cid': cid.toString(),
@@ -597,7 +606,7 @@ abstract final class SponsorBlock {
         'userID': Pref.blockUserID,
         'biliDuration': videoDuration,
       },
-      options: options,
+      options: options.copyWith(followRedirects: false),
     );
 
     if (res.statusCode == 200) {

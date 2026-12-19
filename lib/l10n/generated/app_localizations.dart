@@ -14566,6 +14566,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'测速中'**
   String get sponsorBlockMeasuringServer;
+
+  /// No description provided for @sponsorBlockAllowUploads.
+  ///
+  /// In zh, this message translates to:
+  /// **'允许上传'**
+  String get sponsorBlockAllowUploads;
+
+  /// No description provided for @sponsorBlockDisableUploads.
+  ///
+  /// In zh, this message translates to:
+  /// **'停用上传'**
+  String get sponsorBlockDisableUploads;
 }
 
 class _AppLocalizationsDelegate

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:ex_piliplus/http/init.dart';
 import 'package:ex_piliplus/http/sponsor_block_servers.dart';
+import 'package:ex_piliplus/services/sponsor_block_catalog_service.dart';
 import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/models/common/setting_type.dart';
@@ -23,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 class _SettingsBox implements Box<dynamic> {
   final valuesByKey = <dynamic, dynamic>{};
   final changes = StreamController<BoxEvent>.broadcast(sync: true);
+  Future<void> Function(dynamic key)? beforePut;
 
   @override
   dynamic get(dynamic key, {dynamic defaultValue}) =>
@@ -30,6 +32,8 @@ class _SettingsBox implements Box<dynamic> {
 
   @override
   Future<void> put(dynamic key, dynamic value) async {
+    final pending = beforePut?.call(key);
+    if (pending != null) await pending;
     valuesByKey[key] = value;
     changes.add(BoxEvent(key, value, false));
   }
@@ -79,6 +83,7 @@ void main() {
   });
   setUp(() {
     box.valuesByKey.clear();
+    box.beforePut = null;
     adapter.failedHosts.clear();
   });
   tearDownAll(box.changes.close);
@@ -278,6 +283,146 @@ void main() {
       await tester.tap(find.text('取消'));
       await tester.pumpAndSettle();
       expect(Pref.blockServers, [...defaults, 'https://extra.example/custom']);
+    },
+  );
+
+  testWidgets(
+    'remote updates retain local add/delete and explicit upload choice',
+    (
+      tester,
+    ) async {
+      final originalCatalog = SponsorBlockCatalogService.instance;
+      var response = <String, Object?>{
+        'version': 1,
+        'timeout': 3000,
+        'servers': [...SponsorBlockServers.builtIn, 'https://remote.example'],
+      };
+      final catalog = SponsorBlockCatalogService(
+        fetch: (_) async => response,
+        readCache: () => null,
+        writeCache: (_) async {},
+      );
+      SponsorBlockCatalogService.instance = catalog;
+      addTearDown(() {
+        SponsorBlockCatalogService.instance = originalCatalog;
+        catalog.dispose();
+      });
+      await tester.pumpWidget(
+        const GetMaterialApp(
+          locale: Locale('zh'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SponsorBlockServerListPage(),
+        ),
+      );
+      await catalog.refreshIfDue(force: true);
+      await tester.pumpAndSettle();
+      final allow = find.byTooltip('允许上传 https://remote.example');
+      await tester.ensureVisible(allow);
+      expect(allow, findsOneWidget);
+      expect(
+        Pref.blockWritableServers,
+        isNot(contains('https://remote.example')),
+      );
+      await tester.tap(allow);
+      await tester.pumpAndSettle();
+      expect(Pref.blockWritableServers, contains('https://remote.example'));
+      await tester.tap(find.byTooltip('停用上传 https://remote.example'));
+      await tester.pumpAndSettle();
+      expect(
+        Pref.blockWritableServers,
+        isNot(contains('https://remote.example')),
+      );
+      await tester.tap(find.byTooltip('删除 https://remote.example'));
+      await tester.pumpAndSettle();
+      expect(Pref.blockServers, isNot(contains('https://remote.example')));
+
+      await tester.tap(find.byTooltip('添加'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField),
+        'https://manual.example',
+      );
+      await tester.tap(find.text('确定'));
+      await tester.pumpAndSettle();
+      expect(Pref.blockWritableServers, contains('https://manual.example'));
+      response = {
+        'version': 1,
+        'timeout': 3000,
+        'servers': [
+          ...SponsorBlockServers.builtIn,
+          'https://remote.example',
+          'https://next.example',
+        ],
+      };
+      await catalog.refreshIfDue(force: true);
+      await tester.pumpAndSettle();
+      expect(
+        Pref.blockServers,
+        containsAll(['https://manual.example', 'https://next.example']),
+      );
+      expect(Pref.blockServers, isNot(contains('https://remote.example')));
+      expect(
+        Pref.blockWritableServers,
+        isNot(contains('https://next.example')),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'catalog updates during an upload choice appear when saving completes',
+    (
+      tester,
+    ) async {
+      final originalCatalog = SponsorBlockCatalogService.instance;
+      var servers = ['https://remote.example'];
+      final catalog = SponsorBlockCatalogService(
+        fetch: (_) async => {'version': 1, 'timeout': 3000, 'servers': servers},
+        readCache: () => null,
+        writeCache: (_) async {},
+      );
+      SponsorBlockCatalogService.instance = catalog;
+      final pendingWrite = Completer<void>();
+      addTearDown(() {
+        if (!pendingWrite.isCompleted) pendingWrite.complete();
+        box.beforePut = null;
+        SponsorBlockCatalogService.instance = originalCatalog;
+        catalog.dispose();
+      });
+      await catalog.refreshIfDue(force: true);
+      await tester.pumpWidget(
+        const GetMaterialApp(
+          locale: Locale('zh'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SponsorBlockServerListPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      box.beforePut = (key) => key == SettingBoxKey.blockServerWritable
+          ? pendingWrite.future
+          : Future.value();
+      final allow = find.byTooltip('允许上传 https://remote.example');
+      await tester.ensureVisible(allow);
+      await tester.tap(allow);
+      await tester.pump();
+      servers = ['https://remote.example', 'https://newer.example'];
+      await catalog.refreshIfDue(force: true);
+      await tester.pump();
+      pendingWrite.complete();
+      await tester.pumpAndSettle();
+      expect(Pref.blockWritableServers, contains('https://remote.example'));
+      expect(
+        Pref.blockWritableServers,
+        isNot(contains('https://newer.example')),
+      );
+      final row = find.byKey(
+        const ValueKey('sponsor-block-server-https://newer.example'),
+      );
+      await tester.ensureVisible(row);
+      expect(row, findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
     },
   );
 

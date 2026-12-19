@@ -14,6 +14,9 @@ abstract final class SettingsBackup {
     SettingBoxKey.enableBiliSmartSkip,
     SettingBoxKey.blockExtraServers,
     SettingBoxKey.blockServers,
+    SettingBoxKey.blockServerWritable,
+    SettingBoxKey.blockServerExcluded,
+    SettingBoxKey.blockServerRemoteEnabled,
     SettingBoxKey.customThemeColor,
     SettingBoxKey.showRandomVideoButton,
     SettingBoxKey.showHomeSearchButton,
@@ -48,7 +51,7 @@ abstract final class SettingsBackup {
         SettingBoxKey.commentPlusOneMode,
         () => CommentPlusOneMode.disabled.index,
       );
-    result[SettingBoxKey.blockServers] = _blockServers(result);
+    _prepareBlockServers(result);
     // Older versions need this flag to apply restored username terms.
     final usernameTerms = result[SettingBoxKey.replyUsernameFilterList];
     result[SettingBoxKey.replyUsernameFilter] =
@@ -101,7 +104,7 @@ abstract final class SettingsBackup {
         }
       }
     }
-    result[SettingBoxKey.blockServers] = _blockServers(result);
+    _prepareBlockServers(result);
     result[SettingBoxKey.enableBiliSmartSkip] =
         result[SettingBoxKey.enableBiliSmartSkip] == true;
     if (result.containsKey(SettingBoxKey.commentPlusOneMode)) {
@@ -133,6 +136,26 @@ abstract final class SettingsBackup {
       result.remove(SettingBoxKey.customThemeColor);
     }
     return result;
+  }
+
+  static void _prepareBlockServers(Map<String, dynamic> source) {
+    final stored = source[SettingBoxKey.blockServers];
+    final local = _blockServers(source);
+    final writable = source[SettingBoxKey.blockServerWritable];
+    final excluded = SponsorBlockServers.excluded(
+      source[SettingBoxKey.blockServerExcluded],
+      stored,
+    );
+    final remoteEnabled = SponsorBlockServers.remoteEnabled(
+      source[SettingBoxKey.blockServerRemoteEnabled],
+      local,
+    );
+    source[SettingBoxKey.blockServers] = local;
+    source[SettingBoxKey.blockServerWritable] = writable is List
+        ? SponsorBlockServers.normalizeList(writable)
+        : local;
+    source[SettingBoxKey.blockServerExcluded] = excluded;
+    source[SettingBoxKey.blockServerRemoteEnabled] = remoteEnabled;
   }
 
   static List<String> _blockServers(Map<String, dynamic> source) {

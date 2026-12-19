@@ -8349,4 +8349,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sponsorBlockMeasuringServer => 'Testing';
+
+  @override
+  String get sponsorBlockAllowUploads => 'Allow uploads';
+
+  @override
+  String get sponsorBlockDisableUploads => 'Disable uploads';
 }

@@ -62,6 +62,35 @@ abstract final class SponsorBlockServers {
       ? normalizeList(stored)
       : queryServers(resolveLegacyServer(legacyServer), legacyAdditional);
 
+  /// A private legacy source and an intentionally empty list stay exclusive.
+  static bool remoteEnabled(Object? stored, List<String> local) =>
+      local.isNotEmpty && (stored is bool ? stored : local.any(isOfficial));
+
+  /// Versions with only a saved list already let users remove built-ins.
+  static List<String> excluded(Object? stored, Object? local) => stored is List
+      ? normalizeList(stored)
+      : local is List
+      ? builtIn
+            .where((server) => !normalizeList(local).contains(server))
+            .toList()
+      : const [];
+
+  static List<String> mergeConfigured({
+    required List<String> local,
+    required Iterable<String> remote,
+    required Iterable<String> excluded,
+    required bool remoteEnabled,
+    Iterable<String> unhealthy = const [],
+  }) {
+    final blocked = {...excluded, ...unhealthy};
+    return [
+      ...local,
+      if (remoteEnabled)
+        for (final server in normalizeList(remote))
+          if (!local.contains(server) && !blocked.contains(server)) server,
+    ];
+  }
+
   static String resolveLegacyServer(String? value) {
     final server = value?.trim() ?? '';
     if (server.isEmpty) return HttpString.sponsorBlockBaseUrl;

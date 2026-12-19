@@ -4,6 +4,7 @@ import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recog
     show deviceTouchSlop;
 import 'package:ex_piliplus/common/widgets/pair.dart';
 import 'package:ex_piliplus/http/sponsor_block_servers.dart';
+import 'package:ex_piliplus/services/sponsor_block_catalog_service.dart';
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/models/common/app_language.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
@@ -466,13 +467,110 @@ abstract final class Pref {
   static bool get blockToast =>
       _setting.get(SettingBoxKey.blockToast, defaultValue: true);
 
-  static List<String> get blockServers {
+  static List<String> get _localBlockServers {
     final legacyServer = _setting.get(SettingBoxKey.blockServer);
     return SponsorBlockServers.resolveConfigured(
       _setting.get(SettingBoxKey.blockServers),
       legacyServer: legacyServer is String ? legacyServer : null,
       legacyAdditional: blockExtraServers,
     );
+  }
+
+  static bool get blockServerRemoteEnabled => SponsorBlockServers.remoteEnabled(
+    _setting.get(SettingBoxKey.blockServerRemoteEnabled),
+    _localBlockServers,
+  );
+
+  static List<String> get blockServerExcluded => SponsorBlockServers.excluded(
+    _setting.get(SettingBoxKey.blockServerExcluded),
+    _setting.get(SettingBoxKey.blockServers),
+  );
+
+  static List<String> get blockServers {
+    final catalog = SponsorBlockCatalogService.instance.catalog;
+    var local = _localBlockServers;
+    if (catalog != null &&
+        blockServerRemoteEnabled &&
+        _setting.get(SettingBoxKey.blockServers) is! List) {
+      // Until the user saves a list, the embedded defaults are only an offline
+      // fallback. The directory can retire them without removing manual extras.
+      final manual = SponsorBlockServers.normalizeList(blockExtraServers)
+          .toSet();
+      final legacy = _setting.get(SettingBoxKey.blockServer);
+      final selected = legacy is String
+          ? SponsorBlockServers.normalize(legacy)
+          : null;
+      if (selected != null && !SponsorBlockServers.builtIn.contains(selected)) {
+        manual.add(selected);
+      }
+      local = local
+          .where(
+            (server) =>
+                manual.contains(server) ||
+                (catalog.servers.contains(server) &&
+                    !catalog.unhealthy.contains(server)),
+          )
+          .toList();
+    }
+    return SponsorBlockServers.mergeConfigured(
+      local: local,
+      remote: catalog?.servers ?? const [],
+      excluded: blockServerExcluded,
+      remoteEnabled: blockServerRemoteEnabled,
+      unhealthy: catalog?.unhealthy ?? const [],
+    );
+  }
+
+  /// Remote catalog entries never inherit consent by being displayed or saved.
+  static List<String> get blockWritableServers {
+    final stored = _setting.get(SettingBoxKey.blockServerWritable);
+    final allowed = stored is List
+        ? SponsorBlockServers.normalizeList(stored)
+        : _localBlockServers;
+    final configured = blockServers;
+    return allowed.where(configured.contains).toList();
+  }
+
+  static Future<void> saveBlockServers(
+    List<String> servers, {
+    Iterable<String> addedManually = const [],
+    bool restoreDefaults = false,
+  }) async {
+    final normalized = SponsorBlockServers.normalizeList(servers);
+    final previous = blockServers;
+    final excluded = <String>{
+      if (!restoreDefaults) ...blockServerExcluded,
+      if (!restoreDefaults)
+        ...previous.where((server) => !normalized.contains(server)),
+    }..removeAll(normalized);
+    final writable = restoreDefaults
+        ? SponsorBlockServers.builtIn.toList()
+        : SponsorBlockServers.normalizeList([
+            ...blockWritableServers.where(normalized.contains),
+            ...addedManually.where(normalized.contains),
+          ]);
+    final remoteEnabled =
+        normalized.isNotEmpty && (restoreDefaults || blockServerRemoteEnabled);
+    // Persist permissions before the list, so a partial save cannot grant a
+    // catalog-only server permission to receive user identifiers or mutations.
+    await _setting.put(SettingBoxKey.blockServerWritable, writable);
+    await _setting.put(SettingBoxKey.blockServerExcluded, excluded.toList());
+    await _setting.put(SettingBoxKey.blockServerRemoteEnabled, remoteEnabled);
+    await _setting.put(SettingBoxKey.blockServers, normalized);
+  }
+
+  static Future<void> setBlockServerWritable(
+    String server,
+    bool enabled,
+  ) async {
+    if (!blockServers.contains(server)) return;
+    final writable = blockWritableServers.toSet();
+    if (enabled) {
+      await saveBlockServers(blockServers, addedManually: [server]);
+    } else {
+      writable.remove(server);
+      await _setting.put(SettingBoxKey.blockServerWritable, writable.toList());
+    }
   }
 
   static String get blockServer => blockServers.firstOrNull ?? '';

@@ -8055,6 +8055,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sponsorBlockMeasuringServer => '测速中';
+
+  @override
+  String get sponsorBlockAllowUploads => '允许上传';
+
+  @override
+  String get sponsorBlockDisableUploads => '停用上传';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -16109,4 +16115,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sponsorBlockMeasuringServer => '測速中';
+
+  @override
+  String get sponsorBlockAllowUploads => '允許上傳';
+
+  @override
+  String get sponsorBlockDisableUploads => '停用上傳';
 }
