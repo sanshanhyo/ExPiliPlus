@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
+
 import 'dart:math' show max;
 
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
@@ -199,7 +201,18 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
             _items.putIfAbsent(item.id, () => item);
           }
         }
+        // Reconcile stale previews only after a successful terminal page.
+        // A repeated cursor is a safety stop, not proof of completeness.
+        if (page.next == null && _next == null && _fold == null) {
+          final visible = _items.values.where(_visible).toList();
+          source.count = Int64(visible.length);
+          source.replies
+            ..clear()
+            ..addAll(visible.take(2));
+          if (visible.isEmpty) _expanded = false;
+        }
       });
+      updateKeepAlive();
     } catch (_) {
       if (isCurrent()) {
         setState(() => _failed = true);
@@ -210,6 +223,10 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
       }
     }
   }
+
+  static bool _visible(ReplyInfo reply) =>
+      !ReplyGrpc.needRemoveAuthorGrpc(reply) &&
+      !FollowedUploaderCommentSettings.replyFilter.isHidden(reply);
 
   void _respond(ReplyInfo target) {
     final root = widget.root;
@@ -282,7 +299,8 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
     final colors = ColorScheme.of(context);
     final l10n = context.l10n;
     final root = widget.root;
-    final count = max(root.count.toInt(), root.replies.length);
+    final hidden = root.replies.where((child) => !_visible(child)).length;
+    final count = max(root.count.toInt(), root.replies.length) - hidden;
     final style = TextButton.styleFrom(
       foregroundColor: colors.onSurfaceVariant,
       visualDensity: VisualDensity.standard,
@@ -297,10 +315,10 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
     // Keep the compact preview at its current height while the first page
     // is in flight, then reveal the result in a single top-anchored resize.
     final showReplies = _expanded && _loaded;
-    final pending = _expanded && !_loaded && _loading;
+    final pending = _expanded && _loading;
     final toggle = TextButton.icon(
       style: style,
-      onPressed: _toggle,
+      onPressed: pending ? null : _toggle,
       iconAlignment: IconAlignment.end,
       icon: pending
           ? const SizedBox.square(
@@ -314,8 +332,10 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
               child: const Icon(Icons.keyboard_arrow_down, size: 16),
             ),
       label: Text(
-        _expanded
+        _expanded && !pending
             ? l10n.replyDesktopCollapse
+            : previews.isEmpty && count == 1
+            ? l10n.commonViewAll
             : l10n.replyDesktopExpandCount(count),
         textAlign: TextAlign.center,
       ),
@@ -370,6 +390,17 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
                             ReplyItemGrpc(
                               key: ValueKey(child.id),
                               replyItem: child,
+                              getReplyChain: () => replyAncestorChain(
+                                root,
+                                child,
+                                _items.values.where(
+                                  (reply) =>
+                                      !ReplyGrpc.needRemoveAuthorGrpc(reply) &&
+                                      !FollowedUploaderCommentSettings
+                                          .replyFilter
+                                          .isHidden(reply),
+                                ),
+                              ),
                               replyLevel: 2,
                               needDivider: false,
                               upMid: widget.upMid,
@@ -383,27 +414,6 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
                               getTag: widget.heroTag == null
                                   ? null
                                   : () => widget.heroTag!,
-                            ),
-                          if (_loading)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 9),
-                              child: Center(
-                                child: SizedBox.square(
-                                  dimension: 15,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 1.5,
-                                  ),
-                                ),
-                              ),
-                            )
-                          else if (!_failed &&
-                              _next == null &&
-                              _fold == null &&
-                              _items.isEmpty)
-                            Text(
-                              l10n.replyCount(0),
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.bodySmall,
                             ),
                         ],
                       ),
@@ -431,28 +441,23 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
                 thickness: .5,
                 color: colors.onSurface.withValues(alpha: .09),
               ),
-            if (_expanded &&
-                !_loading &&
-                (_failed || _next != null || _fold != null))
-              Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  TextButton(
-                    style: style,
-                    onPressed: () => _load(folded: _loaded && _next == null),
-                    child: Text(
-                      _failed
-                          ? l10n.commonTapToRetry
-                          : _next == null &&
-                                (_fold?.bottomText.isNotEmpty ?? false)
-                          ? _fold!.bottomText
-                          : l10n.replyDesktopLoadMore,
-                      textAlign: TextAlign.center,
-                    ),
+            if (_expanded && (_failed || _next != null || _fold != null))
+              Center(
+                child: TextButton(
+                  style: style,
+                  onPressed: _loading
+                      ? null
+                      : () => _load(folded: _loaded && _next == null),
+                  child: Text(
+                    _failed
+                        ? l10n.commonTapToRetry
+                        : _next == null &&
+                              (_fold?.bottomText.isNotEmpty ?? false)
+                        ? _fold!.bottomText
+                        : l10n.replyDesktopLoadMore,
+                    textAlign: TextAlign.center,
                   ),
-                  toggle,
-                ],
+                ),
               )
             else
               toggle,

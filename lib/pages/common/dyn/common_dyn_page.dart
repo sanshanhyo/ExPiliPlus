@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_selection.dart';
 import 'package:ex_piliplus/pages/common/reply/desktop_reply_section.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_toolbar.dart';
 import 'package:ex_piliplus/common/skeleton/video_reply.dart';
@@ -146,7 +147,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
   Widget withDesktopComposer(Widget child) => desktopReplies
       ? Column(
           children: [
-            Expanded(child: child),
+            Expanded(child: DesktopReplySelection(child: child)),
             desktopReplyComposer(),
           ],
         )
@@ -243,13 +244,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
             itemCount: count,
             isArticle: isArticle,
             findChildIndexCallback: desktopReplies
-                ? (key) {
-                    if (key is! ObjectKey) return null;
-                    final index = response.indexWhere(
-                      (item) => identical(item, key.value),
-                    );
-                    return index < 0 ? null : index + (hasVote ? 1 : 0);
-                  }
+                ? DesktopReplyKey.lookup(response, hasVote: hasVote)
                 : null,
             itemBuilder: (context, index) {
               if (hasVote) {
@@ -268,7 +263,10 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
                 final item = response[index];
                 final row = buildReply(context, index, item);
                 return desktopReplies
-                    ? KeyedSubtree(key: ObjectKey(item), child: row)
+                    ? KeyedSubtree(
+                        key: DesktopReplyKey(item, index),
+                        child: row,
+                      )
                     : row;
               }
             },

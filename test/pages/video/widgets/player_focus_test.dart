@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/pages/common/common_intro_controller.dart';
@@ -61,6 +63,44 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
+  testWidgets(
+    'platform refresh reloads video once without triggering triple or interrupting input',
+    (tester) async {
+      final intro = _IntroDouble();
+      var refreshes = 0;
+      final command = Platform.isMacOS
+          ? LogicalKeyboardKey.metaLeft
+          : LogicalKeyboardKey.controlLeft;
+      await tester.pumpWidget(
+        _app(
+          PlayerFocus(
+            plPlayerController: _PlayerDouble(),
+            introController: intro,
+            onSendDanmaku: () {},
+            onRefresh: () => refreshes++,
+            child: const TextField(),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.sendKeyDownEvent(command);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyR);
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyR);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyR);
+      await tester.sendKeyUpEvent(command);
+      await tester.pump();
+      expect(refreshes, 1);
+      expect(intro.tripleStarts, 0);
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.sendKeyDownEvent(command);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
+      await tester.sendKeyUpEvent(command);
+      await tester.pump();
+      expect(refreshes, 1);
+      expect(intro.tripleStarts, 0);
+    },
+  );
+
   testWidgets('theater mode shortcut stays out of text entry', (tester) async {
     var wideToggles = 0;
     final player = _PlayerDouble();

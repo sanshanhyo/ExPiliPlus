@@ -4341,7 +4341,7 @@
       }
     }
   },
-  "replyNanoScoreAction": "Nano 评论评分",
+  "replyNanoScoreAction": "Nano 评论得分",
   "replyNanoScoreTitle": "Nano 分数（0–1）",
   "replyNanoScoreFailed": "评分失败，请稍后重试。",
   "aiCommentFilterTitle": "屏蔽 AI 评论",
@@ -4635,5 +4635,10 @@
   "desktopSettingsDanmakuBar": "显示桌面弹幕输入栏",
   "desktopSettingsRecommendationHistory": "保留推荐浏览历史",
   "desktopSettingsRecommendationHistoryDescription": "在本次使用期间保留最近 5 批推荐及滚动位置，可通过上一批、下一批切换",
-  "desktopSettingsWatchLaterShortcut": "在侧边栏显示稍后再看"
+  "desktopLivePreviewTitle": "直播首页精选预览",
+  "desktopLivePreviewOff": "关闭",
+  "desktopLivePreviewHover": "悬停预览",
+  "desktopLivePreviewAuto": "自动预览",
+  "desktopSettingsHotBanner": "在推荐页顶部显示热门轮播",
+  "desktopSettingsSidebarShortcuts": "侧边栏快捷入口"
 }

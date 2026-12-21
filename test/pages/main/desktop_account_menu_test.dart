@@ -91,6 +91,7 @@ void main() {
       'Subscription',
       'Favorites',
       'Downloads',
+      'Watch later',
       'History',
       'Tools',
       'More features',

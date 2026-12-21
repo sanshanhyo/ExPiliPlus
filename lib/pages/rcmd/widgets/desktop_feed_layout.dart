@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/video_card/desktop_video_thumbnail.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -68,15 +68,20 @@ class DesktopFeedGeometry {
     required TextScaler textScaler,
   }) : columns = math.max(
          1,
-         ((width + DesktopFeedLayout.spacing) /
-                 (cardWidth + DesktopFeedLayout.spacing))
-             .ceil(),
+         math.min(
+           ((width + DesktopFeedLayout.spacing) /
+                   (150 + DesktopFeedLayout.spacing))
+               .floor(),
+           ((width + DesktopFeedLayout.spacing) /
+                   (cardWidth + DesktopFeedLayout.spacing))
+               .ceil(),
+         ),
        ) {
     final tileWidth = math.max(
       0.0,
       (width - DesktopFeedLayout.spacing * (columns - 1)) / columns,
     );
-    itemExtent = tileWidth / Style.aspectRatio16x9 + textScaler.scale(90);
+    itemExtent = tileWidth / DesktopVideoThumbnail.ratio + textScaler.scale(90);
   }
 
   final int columns;

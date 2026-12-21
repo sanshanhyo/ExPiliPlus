@@ -135,6 +135,16 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('回复').last);
       await tester.pumpAndSettle();
+      final editor = find.descendant(
+        of: find.byType(DesktopReplyComposer),
+        matching: find.byType(EditableText),
+      );
+      expect(
+        tester.widget<EditableText>(editor).focusNode.hasPrimaryFocus,
+        isTrue,
+      );
+      tester.testTextInput.enterText('first draft');
+      await tester.pump();
       final destination = tester
           .widget<DesktopReplyComposer>(
             find.byType(DesktopReplyComposer),
@@ -144,6 +154,21 @@ void main() {
       expect(destination.type, 17);
       expect(destination.parent, 108);
       expect(destination.root, 108);
+      await mouse.moveTo(tester.getCenter(find.text('user7')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('回复').first);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<EditableText>(editor).focusNode.hasPrimaryFocus,
+        isTrue,
+      );
+      expect(tester.widget<EditableText>(editor).controller.text, isEmpty);
+      tester.testTextInput.enterText('second draft');
+      await tester.pump();
+      expect(
+        tester.widget<EditableText>(editor).controller.text,
+        'second draft',
+      );
       await tester.tap(find.byIcon(Icons.close).last);
       await tester.pumpAndSettle();
       owner.desktopFilters.onlyUploader.value = true;

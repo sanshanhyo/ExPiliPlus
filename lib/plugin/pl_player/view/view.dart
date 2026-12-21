@@ -247,6 +247,10 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     }
   }
 
+  // Control events may arrive while the player is deactivated during a
+  // route handoff. Only read inherited motion settings while active.
+  bool _reduceControlMotion = false;
+
   void _onControlChanged(bool val) {
     final visible = val && !plPlayerController.controlsLock.value;
 
@@ -265,7 +269,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       }
     }
 
-    if (PlatformUtils.isDesktop && DesktopMotion.reduced(context)) {
+    if (_reduceControlMotion) {
       _animationController.value = visible ? 1 : 0;
     } else if (visible) {
       _animationController.forward();
@@ -598,6 +602,12 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             l10n.playerCodec,
             Icons.memory,
             () => _videoHeader?.showSetDecodeFormats(),
+          ),
+        if (!detail.isFileSource)
+          action(
+            l10n.playerCdnSettings,
+            Icons.cloud_outlined,
+            () => _videoHeader?.showCdnSettings(),
           ),
         const PopupMenuDivider(),
         heading(
@@ -1299,6 +1309,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _reduceControlMotion =
+        PlatformUtils.isDesktop && DesktopMotion.reduced(context);
     colorScheme = ColorScheme.of(context);
   }
 

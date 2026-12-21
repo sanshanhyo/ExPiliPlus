@@ -135,7 +135,7 @@ class VideoReplyController extends ReplyController<MainListReply>
       if (scrollController.hasClients) scrollController.jumpTo(0);
       loadingState.value = LoadingState.loading();
     }
-    if (isRefresh && openDesktopThread != null) desktopFilters.received.clear();
+
     _requestedOid = currentOid;
     final generation = requestGeneration + 1;
     await super.queryData(isRefresh);
@@ -168,10 +168,11 @@ class VideoReplyController extends ReplyController<MainListReply>
       rpid: rootRpId,
       type: replyType,
       mode: mode,
-      offset: nextOffset,
+      offset: requestOffset,
       scanAi: scanAiComments,
     );
     if (roots != null && result is Success && isCurrent()) {
+      if (requestOffset == null) desktopFilters.received.clear();
       desktopFilters.received.addAll(roots);
     }
     return result;

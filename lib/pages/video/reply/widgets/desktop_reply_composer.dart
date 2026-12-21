@@ -450,6 +450,9 @@ class _DesktopReplyComposerState
                     ],
                   ),
                 Row(
+                  // Keep the editable and its input connection when the
+                  // reply-target row is inserted above it.
+                  key: const ValueKey('desktop-reply-editor-row'),
                   crossAxisAlignment: expanded
                       ? CrossAxisAlignment.start
                       : CrossAxisAlignment.center,

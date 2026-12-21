@@ -21,6 +21,14 @@ Widget _app(WidgetBuilder builder, {ScrollController? backgroundController}) =>
       locale: const Locale('en'),
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      getPages: [
+        GetPage(
+          name: '/expanded',
+          page: () => Scaffold(
+            body: Text('Expanded ${Get.arguments}'),
+          ),
+        ),
+      ],
       home: Scaffold(
         body: Builder(
           builder: (context) => Column(
@@ -68,8 +76,42 @@ Future<void> _open(WidgetTester tester) async {
 }
 
 void main() {
+  test('panel widths fit narrow windows and preserve wide profile layouts', () {
+    expect(desktopPanelWidth(320, halfWidth: true), 320);
+    expect(desktopPanelWidth(650, halfWidth: true), 390);
+    expect(desktopPanelWidth(1440, halfWidth: true), 720);
+    expect(desktopPanelWidth(1440, halfWidth: false), 390);
+  });
   setUpAll(() => GStorage.setting = _SettingsBox());
   tearDown(Get.reset);
+
+  testWidgets('expand opens the original route with the selected tab', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app((context) {
+        Get.put(_PanelController());
+        return Scaffold(
+          appBar: AppBar(
+            title: DesktopPanelTitle(
+              '/expanded',
+              arguments: () => 2,
+              child: const Text('Favorites'),
+            ),
+          ),
+        );
+      }),
+    );
+    await _open(tester);
+    await tester.tap(find.byIcon(Icons.open_in_full_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Expanded 2'), findsOneWidget);
+    expect(Get.isRegistered<_PanelController>(), isFalse);
+    expect(openDesktopSidePanels.value, 0);
+    Get.back<void>();
+    await tester.pumpAndSettle();
+    expect(find.text('Open panel'), findsOneWidget);
+  });
 
   testWidgets(
     'docks at the right edge and keeps the background scroll offset',

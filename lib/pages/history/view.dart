@@ -39,7 +39,13 @@ class _HistoryPageState extends State<HistoryPage>
   void initState() {
     super.initState();
     _historyController = Get.put(
-      HistoryController(widget.type),
+      HistoryController(
+        widget.type,
+        initialTab: switch (Get.arguments) {
+          (:final String historyTab) => historyTab,
+          _ => null,
+        },
+      ),
       tag: widget.type ?? 'all',
     );
   }
@@ -176,7 +182,15 @@ class _HistoryPageState extends State<HistoryPage>
 
   AppBar _buildAppBar(DesktopSidePanelScope? panel) => AppBar(
     automaticallyImplyLeading: panel == null,
-    title: Text(context.l10n.historyTitle),
+    title: DesktopPanelTitle(
+      '/history',
+      arguments: () {
+        final index = _historyController.tabController?.index ?? 0;
+        if (index == 0) return null;
+        return (historyTab: _historyController.tabs[index - 1].type);
+      },
+      child: Text(context.l10n.historyTitle),
+    ),
     bottom: _buildPauseTip,
     actions: [
       IconButton(

@@ -8,11 +8,18 @@ class Top {
 
   @pragma('vm:notify-debugger-on-exception')
   Top.fromJson(Map<String, dynamic> json) {
-    try {
-      imgUrls = (json['result'] as List?)
-          ?.map((e) => TopImage.fromJson(e))
-          .toList();
-    } catch (_) {}
+    if (json['result'] case final List entries) {
+      final valid = <TopImage>[];
+      for (final entry in entries.whereType<Map<String, dynamic>>()) {
+        try {
+          final image = TopImage.fromJson(entry);
+          if (image.fullCover.trim().isNotEmpty) valid.add(image);
+        } catch (_) {
+          // Skip malformed entries without discarding the rest of the album.
+        }
+      }
+      if (valid.isNotEmpty) imgUrls = valid;
+    }
   }
 }
 
@@ -26,10 +33,10 @@ class TopImage {
   @pragma('vm:notify-debugger-on-exception')
   TopImage.fromJson(Map<String, dynamic> json) {
     final item = json['item'];
-    final img = item['image'];
+    final img = item?['image'];
     title = json['title'] == null ? null : TopTitle.fromJson(json['title']);
     _defaultImage = nonNullOrEmptyString(img?['default_image']);
-    fullCover = json['cover'];
+    fullCover = nonNullOrEmptyString(json['cover']) ?? _defaultImage ?? '';
     double dy = 0;
     try {
       final Map image = img ?? item['animation'];

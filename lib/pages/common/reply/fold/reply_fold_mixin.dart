@@ -64,9 +64,9 @@ mixin BaseReplyFoldMixin<R> on ReplyController<R> {
   }
 
   @override
-  Future<void> onRefresh() {
-    foldCard = null;
-    return super.onRefresh();
+  bool customHandleResponse(bool isRefresh, Success<R> response) {
+    if (isRefresh) foldCard = null;
+    return super.customHandleResponse(isRefresh, response);
   }
 }
 

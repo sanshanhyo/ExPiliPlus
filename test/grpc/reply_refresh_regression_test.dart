@@ -176,6 +176,24 @@ void main() {
     },
   );
 
+  test('removed child previews do not leave a phantom reply count', () async {
+    _configure(_Filters.nicknameOnly);
+    final pinned = _reply(1)
+      ..count = Int64.ONE
+      ..replies.add(_reply(2, blockedName: true));
+    final partial = _reply(3)
+      ..count = Int64(7)
+      ..replies.addAll([_reply(4, blockedName: true), _reply(5)]);
+    Request.dio.httpClientAdapter = _ReplyAdapter({
+      '': _page([partial], upTop: pinned, isEnd: true),
+    });
+    final page = await _refresh();
+    expect(page.upTop.count, Int64.ZERO);
+    expect(page.upTop.replies, isEmpty);
+    expect(page.replies.single.count, Int64(6));
+    expect(page.replies.single.replies.single.id, Int64(6));
+  });
+
   for (final filters in _Filters.values) {
     test(
       '${filters.name} preserves visible comments and pagination in one request',

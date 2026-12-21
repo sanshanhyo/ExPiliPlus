@@ -18,6 +18,7 @@ import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/nested_scroll_ext.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/request_utils.dart';
 import 'package:ex_piliplus/utils/share_utils.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -33,6 +34,19 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
   int mid;
   String? username;
   String? userAvatar;
+
+  // Only requested by the full desktop space. Reuse across tab/header rebuilds.
+  late final Future<String?> desktopTopPhoto = _loadDesktopTopPhoto();
+
+  Future<String?> _loadDesktopTopPhoto() async {
+    try {
+      final info = (await MemberHttp.memberInfo(mid: mid)).dataOrNull;
+      return info?.mid == mid ? info?.topPhoto : null;
+    } catch (_) {
+      // Web space metadata is optional. Keep the already loaded app header.
+      return null;
+    }
+  }
 
   late final account = Accounts.main;
 
@@ -119,15 +133,28 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
         data.series?.item?.isNotEmpty == true) {
       hasSeasonOrSeries = true;
     }
-    tab2?.retainWhere((item) => MemberTabType.contains(item.param!));
+    tab2?.retainWhere(
+      (item) => item.param != null && MemberTabType.contains(item.param!),
+    );
+    // Desktop also has profile details and independently loaded pinned content.
+    if (PlatformUtils.isDesktop &&
+        data.card != null &&
+        tab2?.any((tab) => tab.param == 'home') != true) {
+      tab2 = [const SpaceTab2(param: 'home'), ...?tab2];
+    }
     if (tab2?.isNotEmpty == true) {
-      if (data.hasItem != true && tab2!.first.param == 'home') {
+      if (!PlatformUtils.isDesktop &&
+          data.hasItem != true &&
+          tab2!.first.param == 'home') {
         // remove empty home tab
         tab2!.removeAt(0);
       }
       if (tab2!.isNotEmpty) {
         int initialIndex = -1;
-        MemberTabType memberTab = Pref.memberTab;
+        final memberTab =
+            Pref.memberTab == MemberTabType.def && PlatformUtils.isDesktop
+            ? MemberTabType.home
+            : Pref.memberTab;
         if (memberTab != MemberTabType.def) {
           initialIndex = tab2!.indexWhere((item) {
             return item.param == memberTab.name;

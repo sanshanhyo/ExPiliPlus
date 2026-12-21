@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_catalog.dart';
@@ -122,6 +123,14 @@ Future<GlobalKey<NavigatorState>> _start(
 }
 
 void main() {
+  test('settings uses the shared popup entrance and exit durations', () {
+    final route = DesktopSettingsRoute(
+      settings: const RouteSettings(name: '/setting'),
+    );
+    expect(route.transitionDuration, DesktopMotion.enter);
+    expect(route.reverseTransitionDuration, DesktopMotion.exit);
+  });
+
   tearDown(Get.reset);
 
   testWidgets(

@@ -40,6 +40,7 @@ import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
 import 'package:ex_piliplus/utils/desktop_window_size.dart';
 import 'package:nativeapi/nativeapi.dart' as nativeapi show Size;
 import 'package:ex_piliplus/utils/desktop/calc_window_position.dart';
+import 'package:ex_piliplus/utils/desktop/frame_profile.dart';
 import 'package:ex_piliplus/utils/json_file_handler.dart';
 import 'package:ex_piliplus/utils/max_screen_size.dart';
 import 'package:ex_piliplus/utils/path_utils.dart';
@@ -148,6 +149,9 @@ Future<void> main() => startApp();
 /// the same app startup path.
 Future<void> startApp({bool useScaledBinding = true}) async {
   if (useScaledBinding) ScaledWidgetsFlutterBinding.ensureInitialized();
+  if (kProfileMode && useScaledBinding && PlatformUtils.isDesktop) {
+    startDesktopFrameProfile();
+  }
   final nativeStartup = Platform.isAndroid ? (NativeStartup()..start()) : null;
   await _initAppPath();
   StartupRecoveryController? startup;

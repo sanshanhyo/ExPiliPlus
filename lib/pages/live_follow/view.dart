@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -10,7 +11,6 @@ import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/grid.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:get/get.dart';
 
 class LiveFollowPage extends StatefulWidget {
@@ -25,19 +25,27 @@ class _LiveFollowPageState extends State<LiveFollowPage> {
 
   @override
   Widget build(BuildContext context) {
+    final panel = DesktopSidePanelScope.maybeOf(context);
     final padding = MediaQuery.viewPaddingOf(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
-        title: Obx(
-          () {
-            final count = _controller.count.value;
-            return Text(
-              count != null
-                  ? context.l10n.homeLiveFollowingCount(count.toString())
-                  : context.l10n.homeMyLiveFollowing,
-            );
-          },
+        automaticallyImplyLeading: panel == null,
+        actions: [if (panel != null) panel.leading(context)],
+        title: DesktopExpandableTitle(
+          onExpand: panel == null
+              ? null
+              : () => panel.close(() => Get.to(const LiveFollowPage())),
+          child: Obx(
+            () {
+              final count = _controller.count.value;
+              return Text(
+                count != null
+                    ? context.l10n.homeLiveFollowingCount(count.toString())
+                    : context.l10n.homeMyLiveFollowing,
+              );
+            },
+          ),
         ),
       ),
       body: refreshIndicator(

@@ -30,9 +30,13 @@ class _Controller extends VideoReplyController {
   @override
   int get oid => 100;
   int reloads = 0;
+  final offsets = <String?>[];
+  LoadingState<MainListReply>? result;
   @override
   Future<LoadingState<MainListReply>> customGetData() async {
     reloads++;
+    offsets.add(requestOffset);
+    if (result != null) return result!;
     return Success(MainListReply());
   }
 }
@@ -138,4 +142,63 @@ void main() {
     expect(controller.reloads, 2);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('refresh keeps committed rows and cursor until retry succeeds', (
+    tester,
+  ) async {
+    final controller = _Controller()..onInit();
+    addTearDown(controller.onClose);
+    final rows = [ReplyInfo(id: Int64.ONE)];
+    controller.loadingState.value = Success(rows);
+    controller
+      ..nextOffset = 'cursor'
+      ..page = 4;
+    controller.desktopFilters.received.add(Int64.ONE);
+    controller.result = const ReplyNetworkError('offline');
+    await tester.pumpWidget(_app(controller));
+    await tester.tap(find.byIcon(Icons.refresh_rounded));
+    await tester.pumpAndSettle();
+    expect(controller.loadingState.value.data, same(rows));
+    expect(controller.page, 4);
+    expect(controller.nextOffset, 'cursor');
+    expect(controller.desktopFilters.received, contains(Int64.ONE));
+    expect(controller.offsets, [null]);
+    await controller.onLoadMore();
+    expect(controller.reloads, 1);
+    controller.result = Success(
+      MainListReply(replies: [ReplyInfo(id: Int64(2))]),
+    );
+    await tester.tap(find.textContaining('offline'));
+    await tester.pumpAndSettle();
+    expect(controller.offsets, [null, null]);
+    expect(controller.networkFailure.value, isNull);
+    expect(controller.loadingState.value.data!.single.id, Int64(2));
+  });
+
+  test(
+    'pagination retry keeps the offset, hard reload never leaks old rows',
+    () async {
+      final controller = _Controller()..onInit();
+      addTearDown(controller.onClose);
+      final rows = [ReplyInfo(id: Int64.ONE)];
+      controller.loadingState.value = Success(rows);
+      controller
+        ..nextOffset = 'next'
+        ..result = const ReplyNetworkError('offline');
+      await controller.onLoadMore();
+      await controller.onLoadMore();
+      expect(controller.offsets, ['next']);
+      expect(controller.loadingState.value.data, same(rows));
+      controller.result = Success(
+        MainListReply(replies: [ReplyInfo(id: Int64(2))]),
+      );
+      await controller.retryComments();
+      expect(controller.offsets, ['next', 'next']);
+      expect(controller.loadingState.value.data, hasLength(2));
+      controller.result = const ReplyNetworkError('offline');
+      await controller.onReload();
+      expect(controller.loadingState.value, isA<ReplyNetworkError>());
+      expect(controller.networkFailure.value, isNull);
+    },
+  );
 }

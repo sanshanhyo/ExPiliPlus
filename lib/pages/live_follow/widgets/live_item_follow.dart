@@ -41,7 +41,7 @@ class LiveCardVFollow extends StatelessWidget {
                     clipBehavior: Clip.none,
                     children: [
                       NetworkImgLayer(
-                        src: liveItem.roomCover!,
+                        src: liveItem.roomCover,
                         width: maxWidth,
                         height: maxHeight,
                         type: .emote,
@@ -116,9 +116,13 @@ class LiveCardVFollow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            liveItem.areaName.toString(),
-            style: const TextStyle(fontSize: 11, color: Colors.white),
+          Flexible(
+            child: Text(
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+              liveItem.areaName ?? '',
+              style: const TextStyle(fontSize: 11, color: Colors.white),
+            ),
           ),
           if (liveItem.textSmall case final textSmall?)
             Text(

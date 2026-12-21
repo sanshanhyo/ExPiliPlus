@@ -1,22 +1,22 @@
+import 'package:flutter/rendering.dart' show PipelineOwner, RenderTransform;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Desktop motion follows the fade and emphasized scale of Prediction Center.
+/// Shared timing for desktop routes, overlays and in-place navigation.
 abstract final class DesktopMotion {
   static const curve = Curves.easeInOutCubicEmphasized;
   static const page = Duration(milliseconds: 500);
   static const enter = Duration(milliseconds: 220);
   static const exit = Duration(milliseconds: 160);
 
-  /// Prediction details originally use Material's zoom route on desktop.
-  /// Apply that route to the desktop default while keeping explicit choices.
+  /// Keep explicit user choices, including the original Material zoom.
   static Transition pageTransition(
     Transition preference, {
     required bool reduceMotion,
   }) => reduceMotion
       ? Transition.noTransition
       : preference == Transition.native
-      ? Transition.zoom
+      ? Transition.fadeIn
       : preference;
 
   static bool reduced(BuildContext context) =>
@@ -44,19 +44,89 @@ abstract final class DesktopMotion {
         : progress.drive(Tween(begin: minOpacity, end: 1.0));
     return FadeTransition(
       opacity: opacity,
-      child: AnimatedBuilder(
-        animation: progress,
-        builder: (context, child) => Transform.translate(
-          offset: offset * (1 - progress.value),
-          child: Transform.scale(
-            alignment: alignment,
-            scale: scale + (1 - scale) * progress.value,
-            child: child,
-          ),
-        ),
-        child: child,
-      ),
+      child: scale == 1 && offset == Offset.zero
+          ? child
+          : _MotionTransform(
+              progress: progress,
+              alignment: alignment,
+              scale: scale,
+              offset: offset,
+              child: child,
+            ),
     );
+  }
+}
+
+/// Position, scale and hit testing share a single paint transform. Moving a
+/// panel never needs to rebuild its widget tree on an animation tick.
+class _MotionTransform extends SingleChildRenderObjectWidget {
+  const _MotionTransform({
+    required this.progress,
+    required this.alignment,
+    required this.scale,
+    required this.offset,
+    required super.child,
+  });
+
+  final Animation<double> progress;
+  final Alignment alignment;
+  final double scale;
+  final Offset offset;
+
+  @override
+  _RenderMotionTransform createRenderObject(BuildContext context) =>
+      _RenderMotionTransform(this);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderMotionTransform renderObject,
+  ) {
+    renderObject.update(this);
+  }
+}
+
+class _RenderMotionTransform extends RenderTransform {
+  _RenderMotionTransform(_MotionTransform config)
+    : _progress = config.progress,
+      _scale = config.scale,
+      _offset = config.offset,
+      super(transform: Matrix4.identity(), alignment: config.alignment);
+
+  Animation<double> _progress;
+  double _scale;
+  Offset _offset;
+
+  void update(_MotionTransform config) {
+    if (_progress != config.progress) {
+      if (attached) _progress.removeListener(_tick);
+      _progress = config.progress;
+      if (attached) _progress.addListener(_tick);
+    }
+    alignment = config.alignment;
+    _scale = config.scale;
+    _offset = config.offset;
+    _tick();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _progress.addListener(_tick);
+    _tick();
+  }
+
+  @override
+  void detach() {
+    _progress.removeListener(_tick);
+    super.detach();
+  }
+
+  void _tick() {
+    final remaining = 1 - _progress.value;
+    final scale = 1 - (1 - _scale) * remaining;
+    transform = Matrix4.diagonal3Values(scale, scale, 1)
+      ..setTranslationRaw(_offset.dx * remaining, _offset.dy * remaining, 0);
   }
 }
 
@@ -114,7 +184,7 @@ class _DesktopContentMotionState extends State<DesktopContentMotion>
       _animation,
       widget.child,
       minOpacity: .72,
-      scale: .99,
+      scale: 1,
     ),
   );
 }

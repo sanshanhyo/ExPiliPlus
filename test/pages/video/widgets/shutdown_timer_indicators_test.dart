@@ -7,6 +7,54 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' as mui;
 
 void main() {
+  testWidgets('desktop timer animates remaining time and clears on cancel', (
+    tester,
+  ) async {
+    final now = DateTime.utc(2026);
+    final countdown = ValueNotifier(
+      ShutdownTimerSnapshot(updatedAt: now, isTimerActive: false),
+    );
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: mui.Scaffold(
+          body: DesktopShutdownTimerButton(
+            countdown: countdown,
+            onPressed: () => taps++,
+          ),
+        ),
+      ),
+    );
+    final ring = find.byType(mui.CircularProgressIndicator);
+    expect(ring, findsNothing);
+    await tester.tap(find.byType(DesktopShutdownTimerButton));
+    expect(taps, 1);
+    for (final seconds in [30, 29]) {
+      countdown.value = ShutdownTimerSnapshot(
+        updatedAt: now,
+        isTimerActive: true,
+        deadline: now.add(Duration(seconds: seconds)),
+        totalDuration: const Duration(minutes: 1),
+      );
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(
+      tester.widget<mui.CircularProgressIndicator>(ring).value,
+      closeTo(29.5 / 60, .001),
+    );
+    expect(find.byTooltip('定时停止播放 · 还剩 00:29'), findsOneWidget);
+    countdown.value = ShutdownTimerSnapshot(
+      updatedAt: now,
+      isTimerActive: false,
+    );
+    await tester.pump();
+    expect(ring, findsNothing);
+  });
+
   testWidgets('quick timer indicator reacts to updates', (tester) async {
     final now = DateTime.utc(2026, 10, 26, 12);
     final countdown = ValueNotifier(

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/live/desktop_live_home.dart';
 import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
@@ -53,6 +54,7 @@ class _LivePageState extends State<LivePage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    if (PlatformUtils.isDesktop) return DesktopLiveHome(controller: controller);
     return Container(
       clipBehavior: Clip.hardEdge,
       margin: const EdgeInsets.symmetric(horizontal: Style.safeSpace),

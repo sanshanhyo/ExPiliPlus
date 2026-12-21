@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/video_card/desktop_cover_watch_overlay.dart';
+import 'package:ex_piliplus/common/widgets/video_card/desktop_video_thumbnail.dart';
 import 'package:ex_piliplus/common/widgets/video_card/video_card_h.dart'
     show pushVideoH;
 import 'package:ex_piliplus/common/widgets/video_card/video_card_v.dart';
@@ -289,7 +289,7 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
         : '';
 
     final cover = AspectRatio(
-      aspectRatio: Style.aspectRatio16x9,
+      aspectRatio: DesktopVideoThumbnail.ratio,
       child: LayoutBuilder(
         builder: (context, constraints) => MouseRegion(
           onEnter: (_) => _startPreview(),
@@ -299,18 +299,13 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
                 (event.localPosition.dx / constraints.maxWidth).clamp(0.0, 1.0);
           },
           child: ClipRRect(
-            borderRadius: Style.mdRadius,
+            borderRadius: DesktopVideoThumbnail.radius,
             child: Stack(
               fit: StackFit.expand,
               children: [
-                NetworkImgLayer(
-                  key: ValueKey(video.cover),
+                DesktopVideoThumbnail(
                   src: video.cover,
-                  width: constraints.maxWidth,
-                  height: constraints.maxHeight,
-                  type: .emote,
-                  desktopMotion: true,
-                  sourceAspectRatio: Style.aspectRatio16x9,
+                  size: constraints.biggest,
                 ),
                 if (_preview)
                   ValueListenableBuilder<double>(
@@ -547,39 +542,49 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
-              borderRadius: Style.mdRadius,
+              borderRadius: DesktopVideoThumbnail.radius,
               hoverColor: Colors.transparent,
               onTap: _openVideo,
               onLongPress: _saveCover,
-              onSecondaryTap: _showsVideoMenu
-                  ? () => _menuKey.currentState?.showButtonMenu()
-                  : _videoLink == null
-                  ? _saveCover
-                  : null,
-              onSecondaryTapUp: _showsVideoMenu || _videoLink == null
-                  ? null
-                  : (event) => VideoPopupMenu.showLinkMenu(
-                      context,
-                      position: event.globalPosition,
-                      link: _videoLink!,
-                      onSaveCover: _saveCover,
-                    ),
+              onSecondaryTapUp: (event) {
+                if (_showsVideoMenu) {
+                  final button = _menuKey.currentState;
+                  if (button != null) {
+                    VideoPopupMenu.showAtPointer(button, event.globalPosition);
+                  }
+                } else if (_videoLink case final link?) {
+                  VideoPopupMenu.showLinkMenu(
+                    context,
+                    position: event.globalPosition,
+                    link: link,
+                    onSaveCover: _saveCover,
+                  );
+                } else {
+                  _saveCover();
+                }
+              },
               child: widget.listLayout
                   ? LayoutBuilder(
-                      builder: (context, constraints) => Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 16,
-                        children: [
-                          SizedBox(
-                            width: (constraints.maxWidth * 0.36).clamp(
-                              96.0,
-                              260.0,
+                      builder: (context, constraints) =>
+                          constraints.maxWidth < 300
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [cover, details],
+                            )
+                          : Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 16,
+                              children: [
+                                SizedBox(
+                                  width: (constraints.maxWidth * 0.36).clamp(
+                                    96.0,
+                                    260.0,
+                                  ),
+                                  child: cover,
+                                ),
+                                Expanded(child: details),
+                              ],
                             ),
-                            child: cover,
-                          ),
-                          Expanded(child: details),
-                        ],
-                      ),
                     )
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

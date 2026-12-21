@@ -1758,6 +1758,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         plPlayerController: videoDetailController.plPlayerController,
         introController: introController,
         onSendDanmaku: videoDetailController.showShootDanmakuSheet,
+        onRefresh: videoDetailController.isFileSource
+            ? null
+            : videoDetailController.refreshPlayback,
         canPlay: () {
           if (videoDetailController.autoPlay) {
             return videoDetailController.hasCurrentPlaybackSource;

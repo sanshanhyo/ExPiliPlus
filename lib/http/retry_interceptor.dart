@@ -1,4 +1,6 @@
-import 'dart:async';
+import 'dart:io';
+
+import 'package:ex_piliplus/http/retry_delay.dart';
 
 import 'package:dio/dio.dart';
 import 'package:http2/http2.dart';
@@ -8,7 +10,33 @@ class RetryInterceptor extends Interceptor {
   final int _count;
   final int _delay;
 
-  RetryInterceptor(this._client, this._count, this._delay);
+  final Object Function(RequestOptions)? sessionRevision;
+  final _sessions = Expando<Object>();
+
+  RetryInterceptor(
+    this._client,
+    this._count,
+    this._delay, {
+    this.sessionRevision,
+  });
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    if (sessionRevision case final revision?) {
+      final current = revision(options);
+      _sessions[options] ??= current;
+      if (_sessions[options] != current) {
+        return handler.reject(
+          DioException.requestCancelled(
+            requestOptions: options,
+            reason: 'Session changed',
+            stackTrace: StackTrace.current,
+          ),
+        );
+      }
+    }
+    handler.next(options);
+  }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
@@ -54,27 +82,38 @@ class RetryInterceptor extends Interceptor {
       switch (err.type) {
         case DioExceptionType.connectionError:
         case DioExceptionType.connectionTimeout:
+        case DioExceptionType.receiveTimeout:
         case DioExceptionType.sendTimeout:
         case DioExceptionType.unknown:
-          if (const {'GET', 'HEAD', 'OPTIONS'}.contains(
-                err.requestOptions.method.toUpperCase(),
-              ) &&
-              (err.requestOptions.extra['_rt'] ??= 0) < _count &&
-              err.error
-                  is! TransportConnectionException // 网络中断, 此时请求可能已经被服务器所接收
-                  ) {
-            Timer(
-              Duration(
-                milliseconds: ++err.requestOptions.extra['_rt'] * _delay,
-              ),
-              () => _client
-                  .fetch(err.requestOptions)
-                  .then(handler.resolve)
-                  .onError<DioException>((error, _) => handler.reject(error)),
-            );
-          } else {
-            handler.next(err);
+          final options = err.requestOptions;
+          final retries = options.extra['_rt'] as int? ?? 0;
+          // A receive timeout already consumed the full response deadline.
+          // Allow a single recovery attempt for bodyless reads only.
+          if (!const {'GET', 'HEAD', 'OPTIONS'}.contains(
+                options.method.toUpperCase(),
+              ) ||
+              options.data != null ||
+              retries >= _count ||
+              (err.type == DioExceptionType.receiveTimeout && retries > 0) ||
+              err.error is TransportConnectionException ||
+              err.error is FormatException ||
+              err.error is HandshakeException) {
+            return handler.next(err);
           }
+          options.extra['_rt'] = retries + 1;
+          waitForRetry(
+            Duration(milliseconds: (retries + 1) * _delay),
+            options.cancelToken,
+          ).then((_) {
+            // Navigation may have cancelled the request during backoff.
+            if (options.cancelToken?.cancelError case final cancelled?) {
+              return handler.reject(cancelled);
+            }
+            _client
+                .fetch(options)
+                .then(handler.resolve)
+                .onError<DioException>((error, _) => handler.reject(error));
+          });
           return;
         default:
           return handler.next(err);
@@ -82,6 +121,10 @@ class RetryInterceptor extends Interceptor {
     }
   }
 
-  RetryInterceptor copyWith({Dio? client, int? count, int? delay}) =>
-      .new(client ?? _client, count ?? _count, delay ?? _delay);
+  RetryInterceptor copyWith({Dio? client, int? count, int? delay}) => .new(
+    client ?? _client,
+    count ?? _count,
+    delay ?? _delay,
+    sessionRevision: sessionRevision,
+  );
 }

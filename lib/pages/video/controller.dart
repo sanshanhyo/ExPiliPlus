@@ -3,6 +3,7 @@ import 'dart:convert' show utf8, jsonDecode;
 import 'dart:io' show File;
 import 'dart:ui';
 
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/pair.dart';
 import 'package:ex_piliplus/common/widgets/progress_bar/segment_progress_bar.dart';
@@ -904,6 +905,7 @@ class VideoDetailController extends GetxController
 
   Future<void> playerInit({
     bool? autoplay,
+    Duration? resumeAt,
     bool autoFullScreenFlag = false,
     bool Function()? isCurrent,
   }) async {
@@ -919,9 +921,12 @@ class VideoDetailController extends GetxController
         cid.value == targetCid &&
         (isCurrent?.call() ?? true);
     if (!canOpen() || (!isFileSource && videoUrl == null)) return;
-    Duration? seek = defaultST ?? playedTime;
-    if (seek == .zero) seek = null;
-    seek ??= getFirstSegment();
+    Duration? seek = resumeAt;
+    if (seek == null) {
+      seek = defaultST ?? playedTime;
+      if (seek == .zero) seek = null;
+      seek ??= getFirstSegment();
+    }
     await plPlayerController.setDataSource(
       isFileSource
           ? FileSource(
@@ -997,8 +1002,10 @@ class VideoDetailController extends GetxController
   Future<LoadingState<PlayUrlModel>> _getVideoUrl(
     _PlayUrlTarget target,
     int quality,
+    CancelToken cancelToken,
   ) {
     return VideoHttp.videoUrl(
+      cancelToken: cancelToken,
       cid: target.cid,
       bvid: target.bvid,
       qn: quality,
@@ -1014,16 +1021,22 @@ class VideoDetailController extends GetxController
   Future<void> _supplementVideoQualities(
     _PlayUrlTarget target,
     PlayUrlModel candidate,
+    CancelToken cancelToken,
   ) async {
     final quality = candidate.missingVideoQualityBelowHighest;
     if (quality == -1) return;
-    final result = await _getVideoUrl(target, quality);
+    final result = await _getVideoUrl(target, quality, cancelToken);
     if (result case Success(:final response)) {
       candidate.dash!.video!.merge(response.dash?.video);
     }
   }
 
   Volume? volume;
+
+  Future<void> refreshPlayback() async {
+    if (isFileSource || isQuerying || plPlayerController.processing) return;
+    await queryVideoUrl(fromReset: true);
+  }
 
   // 视频链接
   /// TODO: merge [DownloadHttp.getVideoUrl].
@@ -1043,7 +1056,7 @@ class VideoDetailController extends GetxController
       type: _actualVideoType ?? videoType,
       language: currLang.value,
     );
-    await _playUrlRequest.run(target, (isLatest) {
+    await _playUrlRequest.runCancelable(target, (isLatest, cancelToken) {
       bool isCurrent() =>
           !isClosed &&
           isLatest() &&
@@ -1051,7 +1064,13 @@ class VideoDetailController extends GetxController
           target.cid == cid.value &&
           target.episodeId == epId &&
           target.seasonId == seasonId;
-      return _queryVideoUrl(target, fromReset, autoFullScreenFlag, isCurrent);
+      return _queryVideoUrl(
+        target,
+        fromReset,
+        autoFullScreenFlag,
+        isCurrent,
+        cancelToken,
+      );
     });
   }
 
@@ -1061,7 +1080,22 @@ class VideoDetailController extends GetxController
     bool fromReset,
     bool autoFullScreenFlag,
     bool Function() isCurrent,
+    CancelToken cancelToken,
   ) async {
+    Future<void>? openSource() {
+      // Read at handoff so a pause or seek during the request wins.
+      if (fromReset && hasCurrentPlaybackSource) {
+        return playerInit(
+          autoplay: plPlayerController.playerStatus.isPlaying,
+          resumeAt: Duration(
+            milliseconds: plPlayerController.positionInMilliseconds,
+          ),
+          isCurrent: isCurrent,
+        );
+      }
+      return initPlayerIfNeeded(autoFullScreenFlag, isCurrent: isCurrent);
+    }
+
     if (!isCurrent()) return;
     if (!fromReset) {
       if (isUgc) {
@@ -1081,12 +1115,16 @@ class VideoDetailController extends GetxController
       preferCodecs = quality.codecs;
     }
 
-    final result = await _getVideoUrl(target, VideoQuality.hdrVivid.code);
+    final result = await _getVideoUrl(
+      target,
+      VideoQuality.hdrVivid.code,
+      cancelToken,
+    );
     if (!isCurrent()) return;
 
     if (result case Success(:final response)) {
       if (response.dash != null) {
-        await _supplementVideoQualities(target, response);
+        await _supplementVideoQualities(target, response, cancelToken);
       }
       if (!isCurrent()) return;
       data = response;
@@ -1151,7 +1189,7 @@ class VideoDetailController extends GetxController
           _setVideoHeight();
           currentDecodeFormats = VideoDecodeFormatType.AVC;
           currentVideoQa.value = videoQuality;
-          await initPlayerIfNeeded(autoFullScreenFlag, isCurrent: isCurrent);
+          await openSource();
           return;
         } else {
           SmartDialog.showToast(Get.context!.l10n.videoResourceUnavailable);
@@ -1205,7 +1243,7 @@ class VideoDetailController extends GetxController
         audioUrl = '';
         currentAudioQa = null;
       }
-      await initPlayerIfNeeded(autoFullScreenFlag, isCurrent: isCurrent);
+      await openSource();
     } else {
       _autoPlay.value = false;
       videoState.value = false;

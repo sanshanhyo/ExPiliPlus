@@ -58,6 +58,22 @@ Future<void> _pumpToolbar(
 );
 
 void main() {
+  test('grid avoids undersized cards on narrow and ultrawide windows', () {
+    for (final width in [200.0, 290.0, 315.0, 316.0, 768.0, 3840.0]) {
+      final layout = DesktopFeedGeometry(
+        width: width,
+        cardWidth: 190,
+        textScaler: TextScaler.noScaling,
+      );
+      final tileWidth =
+          (width - (layout.columns - 1) * DesktopFeedLayout.spacing) /
+          layout.columns;
+      expect(tileWidth, greaterThanOrEqualTo(150));
+      if (width < 316) expect(layout.columns, 1);
+      if (width == 3840) expect(layout.columns, greaterThan(16));
+    }
+  });
+
   final settings = _MemoryBox();
 
   setUpAll(() => GStorage.setting = settings);

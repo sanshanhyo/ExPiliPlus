@@ -165,6 +165,54 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
 
   Int64? upMid;
   String? nextOffset;
+
+  // Keep the committed cursor and subject untouched during a refresh. A
+  // successful first page replaces them; a transport failure leaves the old
+  // page usable. onReload still clears state for sort/account/media changes.
+  bool _requestingFirstPage = true;
+  String? get requestOffset => _requestingFirstPage ? null : nextOffset;
+  final networkFailure = Rxn<ReplyNetworkError>();
+  bool _failedRefresh = false;
+
+  Future<void> retryComments() {
+    if (isClosed || isLoading) return Future.value();
+    return _failedRefresh ? onRefresh() : loadNextCommentsPage();
+  }
+
+  @override
+  Future<void> runPageRequest({
+    required bool isRefresh,
+    required void Function(LoadingState<R>) publish,
+    required void Function(Object) onError,
+  }) {
+    if (isClosed || (!isRefresh && isLoading)) return Future.value();
+    _requestingFirstPage = isRefresh;
+    if (isRefresh && !loadingState.value.isSuccess) {
+      networkFailure.value = null;
+    }
+    return super.runPageRequest(
+      isRefresh: isRefresh,
+      publish: (result) {
+        if (result is ReplyNetworkError &&
+            loadingState.value.dataOrNull?.isNotEmpty == true) {
+          _failedRefresh = isRefresh;
+          networkFailure.value = result;
+          loadingState.refresh();
+          return;
+        }
+        networkFailure.value = null;
+        if (isRefresh && result is Success) {
+          page = 1;
+          isEnd = false;
+          nextOffset = null;
+          _loadMorePaused = false;
+        }
+        publish(result);
+      },
+      onError: onError,
+    );
+  }
+
   SubjectControl? subjectControl;
   late bool hasUpTop = false;
   bool _loadMorePaused = false;
@@ -244,7 +292,7 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
 
   @override
   Future<void> onLoadMore() {
-    if (_loadMorePaused) return Future.value();
+    if (_loadMorePaused || networkFailure.value != null) return Future.value();
     return super.onLoadMore();
   }
 
@@ -262,10 +310,13 @@ abstract class ReplyController<R> extends CommonListController<R, ReplyInfo> {
 
   @override
   Future<void> onRefresh() {
-    _loadMorePaused = false;
-    nextOffset = null;
-    subjectControl = null;
-    return super.onRefresh();
+    if (!loadingState.value.isSuccess) {
+      _loadMorePaused = false;
+      nextOffset = null;
+      subjectControl = null;
+      return super.onRefresh();
+    }
+    return queryData();
   }
 
   // 排序搜索评论

@@ -165,7 +165,7 @@ class _HomePageState extends CommonPageState<HomePage>
                     controller: _homeController.tabController,
                     children: [
                       for (final (index, tab) in _homeController.tabs.indexed)
-                        if (tab == HomeTabType.rcmd)
+                        if (tab == HomeTabType.rcmd || tab == HomeTabType.live)
                           ListenableBuilder(
                             listenable: _homeController.tabController,
                             builder: (context, child) => TickerMode(

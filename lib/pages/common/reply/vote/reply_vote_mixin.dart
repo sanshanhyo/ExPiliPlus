@@ -10,16 +10,8 @@ mixin ReplyVoteMixin on CommonListController<MainListReply, ReplyInfo> {
   bool customHandleResponse(bool isRefresh, Success<MainListReply> response) {
     if (isRefresh) {
       final res = response.response;
-      if (res.hasVoteCard()) {
-        voteCard = res.voteCard;
-      }
+      voteCard = res.hasVoteCard() ? res.voteCard : null;
     }
     return super.customHandleResponse(isRefresh, response);
-  }
-
-  @override
-  Future<void> onRefresh() {
-    voteCard = null;
-    return super.onRefresh();
   }
 }

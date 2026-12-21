@@ -6,6 +6,34 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(
+    'rapid episode changes cancel stale HTTP, preserving duplicate loads',
+    () async {
+      final requests = PlaybackRequest<int>();
+      var cancelled = 0;
+      final operations = <Future<void>>[];
+      for (var id = 0; id < 100; id++) {
+        final entered = Completer<void>();
+        final operation = requests.runCancelable(id, (current, token) async {
+          entered.complete();
+          await token.whenCancel;
+          expect(current(), isFalse);
+          cancelled++;
+        });
+        operations.add(operation);
+        await entered.future;
+        expect(
+          requests.runCancelable(id, (_, _) async => fail('duplicate')),
+          same(operation),
+        );
+      }
+      requests.invalidate();
+      await Future.wait(operations);
+      expect(cancelled, 100);
+      expect(requests.isPending, isFalse);
+    },
+  );
+
+  test(
     'only the latest episode applies even if its predecessor replies later',
     () async {
       final requests = PlaybackRequest<({String bvid, int cid})>();

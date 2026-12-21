@@ -1,3 +1,9 @@
+import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
+import 'package:ex_piliplus/common/widgets/video_card/desktop_video_thumbnail.dart';
+import 'package:ex_piliplus/http/api.dart';
+import 'package:ex_piliplus/http/init.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/utils/app_scheme.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/button/more_btn.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
@@ -36,6 +42,7 @@ import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
+part 'desktop_overview.dart';
 part 'package:ex_piliplus/pages/member_home/widgets/live_item.dart';
 
 class MemberHome extends StatefulWidget {
@@ -56,6 +63,8 @@ class _MemberHomeState extends State<MemberHome>
   late final isOwner = setting != null;
   late final _ctr = Get.find<MemberController>(tag: widget.heroTag);
 
+  late final _topVideo = _fetchSpaceExtra(Api.getTopVideoApi, _ctr.mid);
+  late final _notice = _fetchSpaceExtra('/x/space/notice', _ctr.mid);
   late bool isVertical;
   late ColorScheme colorScheme;
 
@@ -76,7 +85,9 @@ class _MemberHomeState extends State<MemberHome>
     mainAxisSpacing: Style.cardSpace,
     crossAxisSpacing: Style.cardSpace,
     maxCrossAxisExtent: Grid.smallCardWidth,
-    childAspectRatio: Style.aspectRatio,
+    childAspectRatio: PlatformUtils.isDesktop
+        ? DesktopVideoThumbnail.ratio
+        : Style.aspectRatio,
     mainAxisExtent: MediaQuery.textScalerOf(context).scale(55),
   );
 
@@ -110,26 +121,34 @@ class _MemberHomeState extends State<MemberHome>
         final comics = response.comic?.item;
         final seasons = response.season?.item;
 
+        final sections = <Widget>[
+          if (PlatformUtils.isDesktop) _featured,
+
+          if (archives != null && archives.isNotEmpty)
+            ..._buildArchive(response.archive!.count!, archives),
+          if (favourites != null && favourites.isNotEmpty)
+            ..._buildFavourite(response.favourite2!.count!, favourites),
+          if (coinArchives != null && coinArchives.isNotEmpty)
+            ..._buildCoinArchive(response.coinArchive!.count!, coinArchives),
+          if (likeArchives != null && likeArchives.isNotEmpty)
+            ..._buildLikeArchive(response.likeArchive!.count!, likeArchives),
+          if (articles != null && articles.isNotEmpty)
+            ..._buildArticle(response.article!.count!, articles),
+          if (audios != null && audios.isNotEmpty)
+            ..._buildAudio(response.audios!.count!, audios),
+          if (comics != null && comics.isNotEmpty)
+            ..._buildComic(response.comic!.count!, comics),
+          if (seasons != null && seasons.isNotEmpty)
+            ..._buildSeason(response.season!.count!, seasons),
+          if (!PlatformUtils.isDesktop) ?_buildLiveItem,
+        ];
         return CustomScrollView(
           physics: platformAlwaysClampingPhysics,
           slivers: [
-            if (archives != null && archives.isNotEmpty)
-              ..._buildArchive(response.archive!.count!, archives),
-            if (favourites != null && favourites.isNotEmpty)
-              ..._buildFavourite(response.favourite2!.count!, favourites),
-            if (coinArchives != null && coinArchives.isNotEmpty)
-              ..._buildCoinArchive(response.coinArchive!.count!, coinArchives),
-            if (likeArchives != null && likeArchives.isNotEmpty)
-              ..._buildLikeArchive(response.likeArchive!.count!, likeArchives),
-            if (articles != null && articles.isNotEmpty)
-              ..._buildArticle(response.article!.count!, articles),
-            if (audios != null && audios.isNotEmpty)
-              ..._buildAudio(response.audios!.count!, audios),
-            if (comics != null && comics.isNotEmpty)
-              ..._buildComic(response.comic!.count!, comics),
-            if (seasons != null && seasons.isNotEmpty)
-              ..._buildSeason(response.season!.count!, seasons),
-            ?_buildLiveItem,
+            if (PlatformUtils.isDesktop)
+              _overview(response, sections)
+            else
+              ...sections,
             SliverToBoxAdapter(
               child: SizedBox(
                 height: 100 + MediaQuery.viewPaddingOf(context).bottom,
@@ -198,7 +217,15 @@ class _MemberHomeState extends State<MemberHome>
             Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: '$title '),
+                  TextSpan(
+                    text: '$title ',
+                    style: PlatformUtils.isDesktop
+                        ? const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          )
+                        : null,
+                  ),
                   TextSpan(
                     text: count.toString(),
                     style: TextStyle(fontSize: 13, color: outline),
@@ -305,7 +332,7 @@ class _MemberHomeState extends State<MemberHome>
           gridDelegate: gridDelegateV,
           builder: (context, opusGridInfo) => archives
               .take(
-                isVertical
+                isVertical || PlatformUtils.isDesktop
                     ? opusGridInfo.crossAxisCount * 2
                     : opusGridInfo.crossAxisCount,
               )

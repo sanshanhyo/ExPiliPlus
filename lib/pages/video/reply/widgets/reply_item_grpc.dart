@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_menu.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_selection.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/comment_plus_one_button.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/ojinjinnet_score_dialog.dart';
@@ -57,7 +60,6 @@ import 'package:ex_piliplus/utils/global_data.dart';
 import 'package:ex_piliplus/utils/image_utils.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/utils/theme_utils.dart';
@@ -70,7 +72,6 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:protobuf/protobuf.dart';
 
 part 'package:ex_piliplus/common/widgets/context_menu/reply_menu_helper.dart';
 
@@ -379,6 +380,16 @@ Widget _morePanelLayout({
   required BuildContext context,
   required List<Widget> items,
 }) {
+  if (PlatformUtils.isDesktop) {
+    return Padding(
+      padding: const EdgeInsets.all(6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: items,
+      ),
+    );
+  }
   final colorScheme = ColorScheme.of(context);
   return Padding(
     padding: EdgeInsets.only(
@@ -407,6 +418,26 @@ Widget _morePanelLayout({
       ],
     ),
   );
+}
+
+/// Only include loaded, visible ancestors. Reply pages can arrive unordered.
+List<ReplyInfo> replyAncestorChain(
+  ReplyInfo root,
+  ReplyInfo target,
+  Iterable<ReplyInfo> visible,
+) {
+  final byId = {for (final reply in visible) reply.id: reply};
+  final chain = [target];
+  final seen = {root.id, target.id, Int64.ZERO};
+  var parent = target.parent;
+  while (seen.add(parent)) {
+    final reply = byId[parent];
+    if (reply == null) break;
+    chain.add(reply);
+    parent = reply.parent;
+  }
+  if (root.id != target.id) chain.add(root);
+  return chain.reversed.toList(growable: false);
 }
 
 // TODO: refa
@@ -469,16 +500,25 @@ class ReplyItemGrpc extends StatelessWidget {
   static bool enableWordRe = Pref.enableWordRe;
   static int? replyLengthLimit = Pref.replyLengthLimit;
 
-  void _showMore(BuildContext context) => showModalBottomSheet(
-    context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
-    constraints: BoxConstraints(
-      maxWidth: min(640, MediaQuery.shortestSideOf(context)),
-    ),
-    builder: (sheet) => _morePanel(
+  Future<void> _openActions(BuildContext context, WidgetBuilder builder) {
+    if (PlatformUtils.isDesktop) {
+      return DesktopReplyAnchor.show(context, builder);
+    }
+    return showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      constraints: BoxConstraints(
+        maxWidth: min(640, MediaQuery.shortestSideOf(context)),
+      ),
+      builder: builder,
+    );
+  }
+
+  Future<void> _showMore(BuildContext context) => _openActions(
+    context,
+    (sheet) => _morePanel(
       context: sheet,
-      desktopContext: _compact ? context : null,
       item: replyItem,
       onDelete: onDelete == null ? null : () => onDelete!(replyItem, null),
       isSubReply: false,
@@ -508,6 +548,12 @@ class ReplyItemGrpc extends StatelessWidget {
             context,
             colorScheme,
             hideAuthor: hideExisting || hideFollowed,
+          )
+        : PlatformUtils.isDesktop && replyLevel > 0
+        ? DesktopReplyAnchor(
+            child: Builder(
+              builder: (anchor) => _buildCommon(anchor, colorScheme),
+            ),
           )
         : _buildCommon(context, colorScheme);
   }
@@ -763,13 +809,14 @@ class ReplyItemGrpc extends StatelessWidget {
     ColorScheme colorScheme,
     ReplyControl replyControl,
   ) {
-    return TextMore.rich(
+    final message = _ReplyMessage(
+      key: ValueKey((replyItem.oid, replyItem.id)),
       primary: colorScheme.primary,
       style: _compact
           ? TextStyle(height: 1.56, fontSize: replyLevel == 1 ? 15 : 13.5)
           : const TextStyle(height: 1.75, fontSize: 14),
       maxLines: replyLevel == 1 ? replyLengthLimit : null,
-      TextSpan(
+      text: TextSpan(
         children: [
           if (replyControl.isUpTop ||
               (_compact &&
@@ -796,6 +843,33 @@ class ReplyItemGrpc extends StatelessWidget {
             replyControl,
           ),
         ],
+      ),
+    );
+    if (replyLevel == 0 || !PlatformUtils.isDesktop) return message;
+    return DesktopReplySelection.body(
+      context,
+      Builder(
+        builder: (bodyContext) {
+          void more() {
+            if (_compact) {
+              DesktopReplyLayout.showMoreFromBody(bodyContext);
+            } else {
+              _showMore(context);
+            }
+          }
+
+          return GestureDetector(
+            excludeFromSemantics: true,
+            // SelectionArea consumes primary clicks. Keep the original thread
+            // action on this side of its gesture arena; text links win first.
+            onTap: replyReply == null
+                ? null
+                : () => replyReply!(replyItem, null),
+            onLongPress: more,
+            onSecondaryTap: more,
+            child: message,
+          );
+        },
       ),
     );
   }
@@ -899,7 +973,6 @@ class ReplyItemGrpc extends StatelessWidget {
         label: context.l10n.replyViewConversation,
         textStyle: textStyle,
         onPressed: () {
-          if (_compact) Navigator.of(context).pop();
           dialogueCallback?.call(replyItem);
         },
       );
@@ -908,7 +981,6 @@ class ReplyItemGrpc extends StatelessWidget {
         label: context.l10n.replyJumpToReply,
         textStyle: textStyle,
         onPressed: () {
-          if (_compact) Navigator.of(context).pop();
           dialogueCallback?.call(replyItem);
         },
       );
@@ -934,7 +1006,6 @@ class ReplyItemGrpc extends StatelessWidget {
           ),
           onPressed: () {
             feedBack();
-            if (_compact) Navigator.of(context).pop();
             onReply!(replyItem);
           },
         ),
@@ -1072,16 +1143,20 @@ class ReplyItemGrpc extends StatelessWidget {
           ].where((label) => label.isNotEmpty).join(' · ')
         : '';
 
-    void showMore() => showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      constraints: BoxConstraints(
-        maxWidth: min(640, MediaQuery.shortestSideOf(context)),
-      ),
-      builder: (context) => _morePanel(
+    void showMore() => _openActions(
+      context,
+      (context) => _morePanel(
         context: context,
         item: childReply,
+        previewChain: () => replyAncestorChain(
+          replyItem,
+          childReply,
+          replyItem.replies.where(
+            (entry) =>
+                !ReplyGrpc.needRemoveAuthorGrpc(entry) &&
+                !FollowedUploaderCommentSettings.replyFilter.isHidden(entry),
+          ),
+        ),
         onDelete: onDelete == null
             ? null
             : () {
@@ -1489,8 +1564,7 @@ class ReplyItemGrpc extends StatelessWidget {
     needDivider: divider,
   );
 
-  void _saveChain() {
-    final chain = getReplyChain!().toList(growable: false);
+  void _saveChain(List<ReplyInfo> chain) {
     if (chain.isEmpty) return;
     SavePanel.show(
       item: chain,
@@ -1518,8 +1592,14 @@ class ReplyItemGrpc extends StatelessWidget {
     required ReplyInfo item,
     required VoidCallback? onDelete,
     required bool isSubReply,
-    BuildContext? desktopContext,
+    ValueGetter<Iterable<ReplyInfo>>? previewChain,
   }) {
+    final desktop = PlatformUtils.isDesktop;
+    final chain = desktop
+        ? null
+        : (previewChain ?? getReplyChain)?.call().toList(
+            growable: false,
+          );
     late final message = item.content.message;
     final ownerMid = Int64(Accounts.main.mid);
     final theme = Theme.of(context);
@@ -1527,20 +1607,29 @@ class ReplyItemGrpc extends StatelessWidget {
     final errorColor = colorScheme.error;
     final style = theme.textTheme.titleSmall!;
 
+    final canScore =
+        OjinjinNanoModel.instance.isAvailable &&
+        AiCommentFilterSettings.enabled &&
+        message.trim().isNotEmpty;
     final panel = _morePanelLayout(
       context: context,
       items: [
-        if (desktopContext != null)
+        if (!PlatformUtils.isDesktop && message.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: buttonAction(
-              desktopContext,
-              colorScheme,
-              item.replyControl,
-              true,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: min(120, MediaQuery.sizeOf(context).height * .2),
+              ),
+              child: SingleChildScrollView(
+                child: SelectionText(
+                  message,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
             ),
           ),
-        if (!isSubReply && onOpenDetail != null)
+        if (!desktop && !isSubReply && onOpenDetail != null)
           ListTile(
             onTap: () {
               Navigator.of(context).pop();
@@ -1550,11 +1639,9 @@ class ReplyItemGrpc extends StatelessWidget {
             leading: const Icon(Icons.forum_outlined, size: 19),
             title: Text(context.l10n.replyDetails, style: style),
           ),
-        if (OjinjinNanoModel.instance.isSupported &&
-            OjinjinNanoModel.instance.isAvailable &&
-            AiCommentFilterSettings.enabled &&
-            message.trim().isNotEmpty)
+        if (desktop || canScore)
           ListTile(
+            enabled: canScore,
             onTap: () {
               final navigator = Navigator.of(context, rootNavigator: true);
               Navigator.of(context).pop();
@@ -1565,62 +1652,18 @@ class ReplyItemGrpc extends StatelessWidget {
             },
             minLeadingWidth: 0,
             leading: const Icon(Icons.analytics_outlined, size: 19),
-            title: Text(context.l10n.replyNanoScoreAction, style: style),
-          ),
-        if (kDebugMode && GStorage.reply != null) ...[
-          ListTile(
-            onTap: () {
-              Get.back();
-              GStorage.reply!.put(
-                item.id.toString(),
-                (item.deepCopy()
-                      ..unknownFields.clear()
-                      ..replies.clear()
-                      ..clearTrackInfo())
-                    .writeToBuffer(),
-              );
-            },
             title: Text(
-              'save to local',
-              style: style.copyWith(color: colorScheme.primary),
+              context.l10n.replyNanoScoreAction,
+              style: canScore
+                  ? style
+                  : style.copyWith(color: theme.disabledColor),
             ),
           ),
-          ListTile(
-            onTap: () {
-              Get.back();
-              onDelete?.call();
-              GStorage.reply!.delete(item.id.toString());
-            },
-            title: Text(
-              'remove from local',
-              style: style.copyWith(color: colorScheme.primary),
-            ),
-          ),
-          ListTile(
-            onTap: () {
-              Get.back();
-              final oid = item.oid.toInt();
-              final data =
-                  (item.deepCopy()
-                        ..unknownFields.clear()
-                        ..replies.clear()
-                        ..clearTrackInfo())
-                      .writeToBuffer();
-              GStorage.reply!.putAll({
-                for (var i = oid; i < oid + 1000; i++) i.toString(): data,
-              });
-            },
-            title: Text(
-              'save to local (x1000)',
-              style: style.copyWith(color: colorScheme.primary),
-            ),
-          ),
-        ],
-        if (ownerMid == upMid || ownerMid == item.member.mid)
+        if (!desktop && (ownerMid == upMid || ownerMid == item.member.mid))
           ListTile(
             onTap: () async {
               final l10n = context.l10n;
-              Get.back();
+              Navigator.of(context).pop();
               bool? isDelete = await showDialog<bool>(
                 context: context,
                 builder: (context) {
@@ -1686,10 +1729,10 @@ class ReplyItemGrpc extends StatelessWidget {
               style: style.copyWith(color: errorColor),
             ),
           ),
-        if (ownerMid.isZero)
+        if (!desktop && ownerMid.isZero)
           ListTile(
             onTap: () {
-              Get.back();
+              Navigator.of(context).pop();
               Pref.setBlackMid(item.mid.toInt());
               onDelete?.call();
               SmartDialog.showToast(context.l10n.commonBlockSucceeded);
@@ -1704,8 +1747,9 @@ class ReplyItemGrpc extends StatelessWidget {
           )
         else
           ListTile(
+            enabled: !ownerMid.isZero,
             onTap: () {
-              Get.back();
+              Navigator.of(context).pop();
 
               final oid = item.oid;
               final rpid = item.id;
@@ -1735,16 +1779,22 @@ class ReplyItemGrpc extends StatelessWidget {
               );
             },
             minLeadingWidth: 0,
-            leading: Icon(Icons.error_outline, color: errorColor, size: 19),
+            leading: Icon(
+              Icons.error_outline,
+              color: ownerMid.isZero ? theme.disabledColor : errorColor,
+              size: 19,
+            ),
             title: Text(
               context.l10n.commonReport,
-              style: style.copyWith(color: errorColor),
+              style: style.copyWith(
+                color: ownerMid.isZero ? theme.disabledColor : errorColor,
+              ),
             ),
           ),
-        if (replyLevel == 1 && !isSubReply && ownerMid == upMid)
+        if (!desktop && replyLevel == 1 && !isSubReply && ownerMid == upMid)
           ListTile(
             onTap: () {
-              Get.back();
+              Navigator.of(context).pop();
               onToggleTop?.call(item);
             },
             minLeadingWidth: 0,
@@ -1758,7 +1808,7 @@ class ReplyItemGrpc extends StatelessWidget {
           ),
         ListTile(
           onTap: () {
-            Get.back();
+            Navigator.of(context).pop();
             Utils.copyText(message);
           },
           minLeadingWidth: 0,
@@ -1767,7 +1817,7 @@ class ReplyItemGrpc extends StatelessWidget {
         ),
         ListTile(
           onTap: () {
-            Get.back();
+            Navigator.of(context).pop();
             showReplyCopyDialog(context, message, item.content.emotes);
           },
           minLeadingWidth: 0,
@@ -1776,27 +1826,30 @@ class ReplyItemGrpc extends StatelessWidget {
         ),
         ListTile(
           onTap: () {
-            Get.back();
+            Navigator.of(context).pop();
             SavePanel.show(item: item, content: _savedReply(item, false));
           },
           minLeadingWidth: 0,
           leading: const Icon(Icons.save_alt, size: 19),
           title: Text(context.l10n.replySaveComment, style: style),
         ),
-        if (getReplyChain != null && item.id != item.root)
+        if (chain != null && chain.length > 1 && chain.last.id == item.id)
           ListTile(
             onTap: () {
-              Get.back();
-              _saveChain();
+              Navigator.of(context).pop();
+              _saveChain(chain);
             },
             minLeadingWidth: 0,
-            leading: const Icon(Icons.save_alt, size: 19),
-            title: Text(context.l10n.replySaveComment, style: style),
+            leading: const Icon(Icons.forum_outlined, size: 19),
+            title: Text(
+              '${context.l10n.replySaveComment} · ${context.l10n.replyConversation}',
+              style: style,
+            ),
           ),
-        if (kDebugMode || item.mid == ownerMid)
+        if (!desktop && (kDebugMode || item.mid == ownerMid))
           ListTile(
             onTap: () {
-              Get.back();
+              Navigator.of(context).pop();
               onCheckReply?.call(item);
             },
             minLeadingWidth: 0,
@@ -1805,6 +1858,41 @@ class ReplyItemGrpc extends StatelessWidget {
           ),
       ],
     );
-    return _compact ? SingleChildScrollView(child: panel) : panel;
+    return SingleChildScrollView(child: panel);
   }
+}
+
+/// Keep expansion local to the body. A recycled list slot must not expand the
+/// next comment or send a tap through to the surrounding reply action.
+class _ReplyMessage extends StatefulWidget {
+  const _ReplyMessage({
+    required super.key,
+    required this.primary,
+    required this.style,
+    required this.text,
+    required this.maxLines,
+  });
+
+  final Color primary;
+  final TextStyle style;
+  final TextSpan text;
+  final int? maxLines;
+
+  @override
+  State<_ReplyMessage> createState() => _ReplyMessageState();
+}
+
+class _ReplyMessageState extends State<_ReplyMessage> {
+  bool _expanded = false;
+
+  void _expand() => setState(() => _expanded = true);
+
+  @override
+  Widget build(BuildContext context) => TextMore.rich(
+    widget.text,
+    primary: widget.primary,
+    style: widget.style,
+    maxLines: _expanded ? null : widget.maxLines,
+    onShowMore: _expanded || widget.maxLines == null ? null : _expand,
+  );
 }

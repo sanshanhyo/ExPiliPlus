@@ -61,7 +61,11 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
-        title: Text(l10n.favoriteTitle),
+        title: DesktopPanelTitle(
+          '/fav',
+          arguments: () => _tabController.index,
+          child: Text(l10n.favoriteTitle),
+        ),
         automaticallyImplyLeading: panel == null,
         actions: [
           Obx(

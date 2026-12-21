@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
+
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:ex_piliplus/common/widgets/badge.dart';
@@ -38,19 +41,72 @@ class DesktopReplyLayout extends StatefulWidget {
   final bool isOwner;
   final bool divider;
   final VoidCallback onAuthor;
-  final VoidCallback onMore;
+  final FutureOr<void> Function() onMore;
   final VoidCallback? onToggle;
   final VoidCallback? onRespond;
   final Widget content;
   final Widget? thread;
+
+  // The text selection recognizer can win the gesture before the row InkWell.
+  // Route both through the same highlight and menu.
+  static void showMoreFromBody(BuildContext context) {
+    context.findAncestorStateOfType<_DesktopReplyLayoutState>()?._showMore();
+  }
 
   @override
   State<DesktopReplyLayout> createState() => _DesktopReplyLayoutState();
 }
 
 class _DesktopReplyLayoutState extends State<DesktopReplyLayout> {
+  // Scrolling under a stationary mouse generates enter/exit events on every
+  // row. Keep that work out of the author, badges and rich comment subtree.
+  final _actionsVisible = ValueNotifier(false);
+  ValueNotifier<bool>? _scrolling;
   bool _hover = false;
   bool _focus = false;
+  final _pressed = ValueNotifier(false);
+  bool _menuOpen = false;
+
+  Future<void> _showMore() async {
+    if (_menuOpen) return;
+    _menuOpen = true;
+    _pressed.value = true;
+    try {
+      await widget.onMore();
+    } finally {
+      _menuOpen = false;
+      if (mounted) _pressed.value = false;
+    }
+  }
+
+  void _onHighlightChanged(bool pressed) {
+    if (!_menuOpen && mounted) _pressed.value = pressed;
+  }
+
+  void _updateActions() {
+    _actionsVisible.value = _focus || (_hover && _scrolling?.value != true);
+  }
+
+  void _hoverChanged(bool value) {
+    _hover = value;
+    _scrolling?.removeListener(_updateActions);
+    _scrolling = value
+        ? Scrollable.maybeOf(
+            context,
+            axis: Axis.vertical,
+          )?.position.isScrollingNotifier
+        : null;
+    _scrolling?.addListener(_updateActions);
+    _updateActions();
+  }
+
+  @override
+  void dispose() {
+    _scrolling?.removeListener(_updateActions);
+    _pressed.dispose();
+    _actionsVisible.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,99 +144,129 @@ class _DesktopReplyLayoutState extends State<DesktopReplyLayout> {
       labels.add(context.l10n.replyDesktopUploaderLiked);
     }
 
-    return Padding(
-      padding: nested
-          ? EdgeInsets.zero
-          : const EdgeInsets.symmetric(horizontal: 13),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MouseRegion(
-            onEnter: (_) => setState(() => _hover = true),
-            onExit: (_) => setState(() => _hover = false),
-            child: Focus(
-              canRequestFocus: false,
-              onFocusChange: (value) => setState(() => _focus = value),
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  onTap: widget.onToggle,
-                  onLongPress: widget.onMore,
-                  onSecondaryTap: widget.onMore,
-                  hoverColor: Colors.transparent,
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      top: nested ? 8 : 14,
-                      bottom: nested ? 7 : 10,
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 3),
-                          child: mid > 0
-                              ? DesktopAuthorHoverCard(
-                                  mid: mid,
-                                  name: name,
-                                  face: face,
-                                  child: InkWell(
-                                    onTap: widget.onAuthor,
-                                    customBorder: const CircleBorder(),
-                                    child: avatar,
-                                  ),
-                                )
-                              : avatar,
-                        ),
-                        SizedBox(width: gap),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _header(context, name, mid),
-                              SizedBox(height: nested ? 3 : 5),
-                              widget.content,
-                              if (labels.isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 5),
-                                  child: Wrap(
-                                    spacing: 8,
-                                    runSpacing: 3,
-                                    children: [
-                                      for (final label in labels)
-                                        Text(
-                                          label,
-                                          style: TextStyle(
-                                            fontSize: 11.5,
-                                            height: 1.3,
-                                            color: colors.primary,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                            ],
+    // Paint above the whole row, including opaque picture and thread surfaces.
+    // The thread keeps its own gesture and hover boundaries.
+    return ValueListenableBuilder<bool>(
+      valueListenable: _pressed,
+      builder: (context, pressed, child) => TweenAnimationBuilder<double>(
+        tween: Tween(end: pressed ? .10 : .0),
+        duration: DesktopMotion.durationOf(
+          context,
+          pressed ? DesktopMotion.enter : DesktopMotion.exit,
+        ),
+        curve: DesktopMotion.curve,
+        builder: (context, alpha, child) => DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            color: alpha == 0
+                ? null
+                : colors.onSurface.withValues(alpha: alpha),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: child,
+        ),
+        child: child,
+      ),
+      child: Padding(
+        padding: nested
+            ? EdgeInsets.zero
+            : const EdgeInsets.symmetric(horizontal: 13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MouseRegion(
+              onEnter: (_) => _hoverChanged(true),
+              onExit: (_) => _hoverChanged(false),
+              child: Focus(
+                canRequestFocus: false,
+                onFocusChange: (value) {
+                  _focus = value;
+                  _updateActions();
+                },
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    onTap: widget.onToggle,
+                    onLongPress: _showMore,
+                    onSecondaryTap: _showMore,
+                    onHighlightChanged: _onHighlightChanged,
+                    highlightColor: Colors.transparent,
+                    splashFactory: NoSplash.splashFactory,
+                    hoverColor: Colors.transparent,
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        top: nested ? 8 : 14,
+                        bottom: nested ? 7 : 10,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: mid > 0
+                                ? DesktopAuthorHoverCard(
+                                    mid: mid,
+                                    name: name,
+                                    face: face,
+                                    child: InkWell(
+                                      onTap: widget.onAuthor,
+                                      customBorder: const CircleBorder(),
+                                      child: avatar,
+                                    ),
+                                  )
+                                : avatar,
                           ),
-                        ),
-                      ],
+                          SizedBox(width: gap),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _header(context, name, mid),
+                                SizedBox(height: nested ? 3 : 5),
+                                widget.content,
+                                if (labels.isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: Wrap(
+                                      spacing: 8,
+                                      runSpacing: 3,
+                                      children: [
+                                        for (final label in labels)
+                                          Text(
+                                            label,
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              height: 1.3,
+                                              color: colors.primary,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-          if (widget.thread case final thread?)
-            Padding(
-              padding: EdgeInsets.only(left: size + gap, bottom: 13),
-              child: thread,
-            ),
-          if (widget.divider && !nested)
-            Divider(
-              height: 1,
-              thickness: .6,
-              color: colors.outlineVariant.withValues(alpha: .46),
-            ),
-        ],
+            if (widget.thread case final thread?)
+              Padding(
+                padding: EdgeInsets.only(left: size + gap, bottom: 13),
+                child: thread,
+              ),
+            if (widget.divider && !nested)
+              Divider(
+                height: 1,
+                thickness: .6,
+                color: colors.outlineVariant.withValues(alpha: .46),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -198,7 +284,6 @@ class _DesktopReplyLayoutState extends State<DesktopReplyLayout> {
     final timestamp = location.isEmpty ? date : '$date · $location';
     final isOwner = widget.isOwner && mid > 0;
     final nested = widget.nested;
-    final active = _hover || _focus;
     return ZanButtonGrpc(
       replyItem: reply,
       desktopHeader: (like, dislike) => Column(
@@ -299,27 +384,31 @@ class _DesktopReplyLayoutState extends State<DesktopReplyLayout> {
                     ),
                   ),
                 ),
-                if (active)
-                  DesktopMotionEntrance(
-                    alignment: Alignment.centerRight,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (widget.onRespond != null)
-                          _icon(
-                            context.l10n.commonReply,
-                            Icons.reply_rounded,
-                            widget.onRespond!,
+                ValueListenableBuilder<bool>(
+                  valueListenable: _actionsVisible,
+                  builder: (context, active, _) => !active
+                      ? const SizedBox.shrink()
+                      : DesktopMotionEntrance(
+                          alignment: Alignment.centerRight,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (widget.onRespond != null)
+                                _icon(
+                                  context.l10n.commonReply,
+                                  Icons.reply_rounded,
+                                  widget.onRespond!,
+                                ),
+                              dislike,
+                              _icon(
+                                context.l10n.commonSeeMore,
+                                Icons.more_horiz_rounded,
+                                _showMore,
+                              ),
+                            ],
                           ),
-                        dislike,
-                        _icon(
-                          context.l10n.commonSeeMore,
-                          Icons.more_horiz_rounded,
-                          widget.onMore,
                         ),
-                      ],
-                    ),
-                  ),
+                ),
               ],
             ),
           ),

@@ -966,34 +966,41 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       ),
     );
 
-    // >100% 的音量走 af 增益+限幅，避免直接放大 mpv volume 导致削波
-    await setVolumeCapped(
-      player,
-      (PlatformUtils.isMobile ? Pref.playerVolume / 100 : volume.value) *
-          _audioFocusVolumeMultiplier,
-    );
+    try {
+      // >100% 的音量走 af 增益+限幅，避免直接放大 mpv volume 导致削波
+      await setVolumeCapped(
+        player,
+        (PlatformUtils.isMobile ? Pref.playerVolume / 100 : volume.value) *
+            _audioFocusVolumeMultiplier,
+      );
 
-    assert(_videoController == null);
+      assert(_videoController == null);
 
-    _videoController = await VideoController.create(
-      player,
-      configuration: VideoControllerConfiguration(
-        enableHardwareAcceleration: hwdec != null,
-        androidAttachSurfaceAfterVideoParameters: false,
-        hwdec: hwdec,
-      ),
-    );
+      _videoController = await VideoController.create(
+        player,
+        configuration: VideoControllerConfiguration(
+          enableHardwareAcceleration: hwdec != null,
+          androidAttachSurfaceAfterVideoParameters: false,
+          hwdec: hwdec,
+        ),
+      );
 
-    if (Platform.isAndroid) {
-      // Avoid sizing the surface using mpv's idle window between media loads.
-      player.setProperty('force-window', 'no');
+      if (Platform.isAndroid) {
+        // Avoid sizing the surface using mpv's idle window between media loads.
+        player.setProperty('force-window', 'no');
+      }
+
+      player.setMediaHeader(userAgent: BrowserUa.pc, referer: HttpString.baseUrl);
+
+      _startListeners(player);
+
+      return player;
+    } catch (_) {
+      // Ownership is only transferred to _videoPlayerController on success.
+      _videoController = null;
+      await player.dispose();
+      rethrow;
     }
-
-    player.setMediaHeader(userAgent: BrowserUa.pc, referer: HttpString.baseUrl);
-
-    _startListeners(player);
-
-    return player;
   }
 
   Map<String, String>? _buffer;

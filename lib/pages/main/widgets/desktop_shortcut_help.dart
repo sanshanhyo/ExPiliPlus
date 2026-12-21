@@ -1,6 +1,7 @@
-import 'dart:async' show unawaited;
+import 'dart:async' show Timer, unawaited;
 
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
+import 'package:ex_piliplus/common/widgets/floating_notice.dart';
 import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:flutter/services.dart';
@@ -23,7 +24,10 @@ bool isDesktopShortcutHelpEvent(KeyEvent event) =>
 
 /// Both the current nested page and its outer route must accept input.
 bool isDesktopShortcutRouteCurrent(BuildContext context) {
-  if (SmartDialog.checkExist()) return false;
+  if (SmartDialog.checkExist() ||
+      !TickerMode.getValuesNotifier(context).value.enabled) {
+    return false;
+  }
   var route = ModalRoute.of(context);
   while (route != null) {
     if (!route.isCurrent) return false;
@@ -110,9 +114,6 @@ class _DesktopShortcutScopeState extends State<DesktopShortcutScope> {
     }
     for (final shortcut in _pageShortcuts) {
       if (shortcut.matches(event)) {
-        if (isEditingDesktopText && !shortcut.chord.canUseWhileEditing) {
-          return false;
-        }
         return _dispatchShortcut(shortcut);
       }
     }
@@ -121,7 +122,8 @@ class _DesktopShortcutScopeState extends State<DesktopShortcutScope> {
 
   static bool _dispatchShortcut(DesktopShortcut shortcut) {
     if (isComposingDesktopText ||
-        (shortcut != .focusSearch && isEditingDesktopText)) {
+        (isEditingDesktopText &&
+            (shortcut != .focusSearch || !shortcut.chord.canUseWhileEditing))) {
       return false;
     }
     for (final scope in _scopes.reversed) {
@@ -137,8 +139,49 @@ class _DesktopShortcutScopeState extends State<DesktopShortcutScope> {
     _scopes.add(this);
   }
 
+  Timer? _refreshTimer;
+  OverlayEntry? _refreshNotice;
+
+  void _clearRefreshNotice() {
+    _refreshTimer?.cancel();
+    _refreshTimer = null;
+    _refreshNotice?.remove();
+    _refreshNotice?.dispose();
+    _refreshNotice = null;
+  }
+
+  void _showRefreshNotice() {
+    final overlay = Navigator.maybeOf(context, rootNavigator: true)?.overlay;
+    if (overlay == null) return;
+    for (final scope in _scopes) {
+      scope._clearRefreshNotice();
+    }
+    final notice = OverlayEntry(
+      builder: (context) => Positioned(
+        top: MediaQuery.paddingOf(context).top + kToolbarHeight + 12,
+        right: 16,
+        child: IgnorePointer(
+          child: SizedBox(
+            width: 152,
+            child: FloatingNotice(
+              icon: Icons.refresh_rounded,
+              message: '${context.l10n.commonRefresh}…',
+            ),
+          ),
+        ),
+      ),
+    );
+    _refreshNotice = notice;
+    overlay.insert(notice);
+    _refreshTimer = Timer(
+      const Duration(milliseconds: 1050),
+      _clearRefreshNotice,
+    );
+  }
+
   @override
   void dispose() {
+    _clearRefreshNotice();
     _scopes.remove(this);
     if (_scopes.isEmpty) HardwareKeyboard.instance.removeHandler(_dispatch);
     super.dispose();
@@ -158,6 +201,7 @@ class _DesktopShortcutScopeState extends State<DesktopShortcutScope> {
         !isDesktopShortcutRouteCurrent(context)) {
       return false;
     }
+    if (shortcut == .refresh) _showRefreshNotice();
     action();
     return true;
   }

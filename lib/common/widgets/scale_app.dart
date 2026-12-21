@@ -1,6 +1,10 @@
 import 'dart:async' show scheduleMicrotask;
 import 'dart:collection' show Queue;
-import 'dart:ui' show PointerDataPacket;
+import 'dart:io' show Platform;
+import 'dart:ui' show PlatformDispatcher, PointerDataPacket;
+
+import 'package:ex_piliplus/common/widgets/macos_accessibility_messenger.dart';
+import 'package:flutter/services.dart' show BinaryMessenger;
 
 import 'package:flutter/gestures.dart' show PointerEventConverter;
 import 'package:flutter/rendering.dart' show RenderView, ViewConfiguration;
@@ -12,6 +16,17 @@ import 'package:flutter/widgets.dart';
 ///
 class ScaledWidgetsFlutterBinding extends WidgetsFlutterBinding {
   ScaledWidgetsFlutterBinding._({this._scaleFactor = 1.0});
+
+  @override
+  BinaryMessenger createBinaryMessenger() {
+    final messenger = super.createBinaryMessenger();
+    return Platform.isMacOS
+        ? MacOSAccessibilityMessenger(
+            messenger,
+            PlatformDispatcher.instance.sendPlatformMessage,
+          )
+        : messenger;
+  }
 
   /// Calculate scale factor from device size.
   double _scaleFactor;

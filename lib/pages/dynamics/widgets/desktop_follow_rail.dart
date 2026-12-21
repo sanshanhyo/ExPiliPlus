@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ex_piliplus/common/widgets/desktop_menu.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -166,20 +167,17 @@ class _DesktopFollowRailState extends State<DesktopFollowRail> {
     if (item.mid <= 0) return;
     final owner = _pinOwner;
     final pinned = _pinned.contains(item);
-    final overlay =
-        Overlay.of(context).context.findRenderObject()! as RenderBox;
-    final localPosition = overlay.globalToLocal(position);
     final toggle = await showMenu<bool>(
       context: context,
       popUpAnimationStyle: desktopPopupAnimationStyle(context),
-      position: RelativeRect.fromSize(
-        Rect.fromLTWH(localPosition.dx, localPosition.dy, 0, 0),
-        overlay.size,
-      ),
+      position: DesktopMenu.anchor(context, position),
+      shape: DesktopMenu.shape,
       items: [
         PopupMenuItem(
           value: true,
-          child: Text(
+          height: DesktopMenu.itemHeight,
+          child: DesktopMenu.label(
+            Icon(pinned ? Icons.push_pin : Icons.push_pin_outlined),
             pinned ? context.l10n.commonUnpin : context.l10n.commonPin,
           ),
         ),

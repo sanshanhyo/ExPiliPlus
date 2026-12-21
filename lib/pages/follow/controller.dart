@@ -17,6 +17,7 @@ class FollowController extends GetxController with GetTickerProviderStateMixin {
   FollowController(this.tag, {this.targetMid});
 
   final int? targetMid;
+  int? _initialTagId;
 
   late final int mid;
   late final RxnString name;
@@ -43,6 +44,7 @@ class FollowController extends GetxController with GetTickerProviderStateMixin {
   void onInit() {
     super.onInit();
     final Map? args = targetMid == null ? Get.arguments : null;
+    _initialTagId = args?['initialTagId'];
     final ownerMid = Accounts.main.mid;
     final int? mid = targetMid ?? args?['mid'];
     this.mid = mid ?? ownerMid;
@@ -82,6 +84,10 @@ class FollowController extends GetxController with GetTickerProviderStateMixin {
     if (tabController != null) {
       initialIndex = tabController!.index.clamp(0, tabs.length - 1);
       tabController!.dispose();
+    } else if (_initialTagId != null) {
+      final match = tabs.indexWhere((tab) => tab.tagid == _initialTagId);
+      if (match >= 0) initialIndex = match;
+      _initialTagId = null;
     }
     tabController = TabController(
       initialIndex: initialIndex,

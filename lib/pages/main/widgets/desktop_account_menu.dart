@@ -361,6 +361,11 @@ class _DesktopAccountMenuState extends State<_DesktopAccountMenu> {
         action: .offline,
       ),
       _action(
+        label: l10n.mineWatchLater,
+        icon: Icons.watch_later_outlined,
+        action: .watchLater,
+      ),
+      _action(
         label: l10n.mineWatchHistory,
         icon: Icons.history_rounded,
         action: .history,

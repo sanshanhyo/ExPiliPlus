@@ -28,6 +28,10 @@ abstract final class PlayerQuickActionId {
 }
 
 abstract final class PlayerQuickActionConfig {
+  static bool isDesktopShortcut(String id) =>
+      id != PlayerQuickActionId.sleepTimer &&
+      id != PlayerQuickActionId.cdnSettings;
+
   static const minDisplayItemWidth = 100.0;
 
   static const defaults = <String>[

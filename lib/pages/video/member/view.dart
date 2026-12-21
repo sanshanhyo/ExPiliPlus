@@ -45,12 +45,21 @@ class HorizontalMemberPage extends StatefulWidget {
     required this.videoDetailController,
     required this.ugcIntroController,
     this.desktop = false,
-  });
+  }) : onExpand = null;
 
+  const HorizontalMemberPage.profile({
+    super.key,
+    required this.mid,
+    required this.onExpand,
+  }) : desktop = true,
+       videoDetailController = null,
+       ugcIntroController = null;
+
+  final VoidCallback? onExpand;
   final dynamic mid;
   final bool desktop;
-  final VideoDetailController videoDetailController;
-  final UgcIntroController ugcIntroController;
+  final VideoDetailController? videoDetailController;
+  final UgcIntroController? ugcIntroController;
 
   @override
   State<HorizontalMemberPage> createState() => _HorizontalMemberPageState();
@@ -70,13 +79,13 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
       HorizontalMemberPageController(
         mid: widget.mid,
         loadArchive: !widget.desktop,
-        currAid: widget.videoDetailController.aid.toString(),
+        currAid: widget.videoDetailController?.aid.toString(),
       ),
       tag: widget.desktop
           ? Utils.makeHeroTag(widget.mid)
-          : widget.videoDetailController.heroTag,
+          : widget.videoDetailController!.heroTag,
     );
-    _bvid = widget.videoDetailController.bvid;
+    _bvid = widget.videoDetailController?.bvid ?? '';
     if (widget.desktop) return;
     if (_controller.loadingState.value
         case Success<List<SpaceArchiveItem>?> res) {
@@ -106,10 +115,17 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
   }
 
   Widget _desktopPanel() {
-    final panel = DesktopSidePanelScope.maybeOf(context)!;
-    final details = widget.ugcIntroController.videoDetail.value;
-    final owner = details.owner;
-    final staff = details.staff
+    final panel = DesktopSidePanelScope.maybeOf(context);
+    Widget closeButton() =>
+        panel?.leading(context) ??
+        IconButton(
+          tooltip: context.l10n.commonClose,
+          icon: const Icon(Icons.close),
+          onPressed: () => Navigator.of(context).maybePop(),
+        );
+    final details = widget.ugcIntroController?.videoDetail.value;
+    final owner = details?.owner;
+    final staff = details?.staff
         ?.where((s) => '${s.mid}' == '${widget.mid}')
         .firstOrNull;
     final name = staff?.name ?? owner?.name;
@@ -123,27 +139,30 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: _buildUserInfo(info)),
-                  panel.leading(context),
+                  closeButton(),
                 ],
               );
             }
             // A failed profile request must not hide the independent upload list.
             return ListTile(
-              title: Text(
-                name ?? context.l10n.memberTabUploads,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              title: DesktopExpandableTitle(
+                onExpand: _openProfile,
+                child: Text(
+                  name ?? context.l10n.memberTabUploads,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               subtitle: Text(context.l10n.memberViewProfile),
               onTap: _openProfile,
-              trailing: panel.leading(context),
+              trailing: closeButton(),
             );
           }),
           const Divider(height: 1),
           Expanded(
             child: DesktopUploaderArchive(
-              aid: _controller.currAid!,
-              bvid: _bvid,
+              aid: _controller.currAid,
+              bvid: widget.videoDetailController?.bvid,
               load: (order, {aid, newer = false, inclusive = false}) =>
                   MemberHttp.spaceArchive(
                     type: .video,
@@ -157,25 +176,27 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
                 videoItem: item,
                 bvid: _bvid,
                 desktopPanel: true,
-                onTap: () {
-                  if (item.bvid == null) return;
-                  if (item.bvid == widget.videoDetailController.bvid) {
-                    panel.close();
-                    return;
-                  }
-                  final intro = widget.ugcIntroController;
-                  panel.close(() {
-                    if (!intro.isClosed) {
-                      intro.onChangeEpisode(
-                        BaseEpisodeItem(
-                          bvid: item.bvid,
-                          cid: item.cid,
-                          cover: item.cover,
-                        ),
-                      );
-                    }
-                  });
-                },
+                onTap: panel == null || widget.ugcIntroController == null
+                    ? null
+                    : () {
+                        if (item.bvid == null) return;
+                        if (item.bvid == _bvid) {
+                          panel.close();
+                          return;
+                        }
+                        final intro = widget.ugcIntroController!;
+                        panel.close(() {
+                          if (!intro.isClosed) {
+                            intro.onChangeEpisode(
+                              BaseEpisodeItem(
+                                bvid: item.bvid,
+                                cid: item.cid,
+                                cover: item.cover,
+                              ),
+                            );
+                          }
+                        });
+                      },
               ),
             ),
           ),
@@ -185,7 +206,8 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
   }
 
   void _openProfile() {
-    void open() => Get.toNamed('/member?mid=${widget.mid}');
+    if (widget.onExpand case final expand?) return expand();
+    void open() => Get.toNamed('/member?mid=${widget.mid}&fullscreen=1');
     final panel = DesktopSidePanelScope.maybeOf(context);
     if (panel == null) {
       open();
@@ -298,7 +320,7 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
     return TextButton.icon(
       style: Style.buttonStyle,
       onPressed: () => _controller
-        ..lastAid = widget.videoDetailController.aid.toString()
+        ..lastAid = widget.videoDetailController?.aid.toString()
         ..queryBySort(),
       icon: Icon(
         Icons.sort,
@@ -344,7 +366,7 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
                           bvid: _bvid,
                           onTap: () {
                             Get.back();
-                            widget.ugcIntroController.onChangeEpisode(
+                            widget.ugcIntroController!.onChangeEpisode(
                               BaseEpisodeItem(
                                 bvid: videoItem.bvid,
                                 cid: videoItem.cid,
@@ -390,20 +412,23 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
       Row(
         children: [
           Flexible(
-            child: GestureDetector(
-              onTap: () => Utils.copyText(memberInfoModel.name ?? ''),
-              child: Text(
-                memberInfoModel.name ?? '',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color:
-                      (memberInfoModel.vip?.status ?? -1) > 0 &&
-                          memberInfoModel.vip?.type == 2
-                      ? colorScheme.vipColor
-                      : null,
+            child: DesktopExpandableTitle(
+              onExpand: widget.desktop ? _openProfile : null,
+              child: GestureDetector(
+                onTap: () => Utils.copyText(memberInfoModel.name ?? ''),
+                child: Text(
+                  memberInfoModel.name ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color:
+                        (memberInfoModel.vip?.status ?? -1) > 0 &&
+                            memberInfoModel.vip?.type == 2
+                        ? colorScheme.vipColor
+                        : null,
+                  ),
                 ),
               ),
             ),
@@ -480,6 +505,7 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
                       if (_controller.isClosed) return;
                       final intro = widget.ugcIntroController;
                       if (widget.desktop &&
+                          intro != null &&
                           !intro.isClosed &&
                           intro.videoDetail.value.owner?.mid == widget.mid) {
                         intro.followStatus

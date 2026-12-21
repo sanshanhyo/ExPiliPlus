@@ -3234,5 +3234,10 @@
   "desktopSettingsDanmakuBar": "顯示桌面彈幕輸入列",
   "desktopSettingsRecommendationHistory": "保留推薦瀏覽記錄",
   "desktopSettingsRecommendationHistoryDescription": "在本次使用期間保留最近 5 批推薦及捲動位置，可透過上一批、下一批切換",
-  "desktopSettingsWatchLaterShortcut": "在側邊欄顯示稍後觀看"
+  "desktopLivePreviewTitle": "直播首頁精選預覽",
+  "desktopLivePreviewOff": "關閉",
+  "desktopLivePreviewHover": "懸停預覽",
+  "desktopLivePreviewAuto": "自動預覽",
+  "desktopSettingsHotBanner": "在推薦頁頂部顯示熱門輪播",
+  "desktopSettingsSidebarShortcuts": "側邊欄快捷入口"
 }

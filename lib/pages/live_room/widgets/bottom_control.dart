@@ -2,6 +2,7 @@ import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/models/common/video/base_quality.dart';
 import 'package:ex_piliplus/pages/live_room/controller.dart';
+import 'package:ex_piliplus/pages/live_dm_block/view.dart';
 import 'package:ex_piliplus/pages/video/widgets/header_mixin.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/video_fit_type.dart';
@@ -74,13 +75,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
               ),
               onTap: () {
                 if (kDebugMode || liveRoomCtr.isMainLogin) {
-                  Get.toNamed(
-                    '/liveDmBlockPage',
-                    parameters: {
-                      'roomId': liveRoomCtr.roomId.toString(),
-                    },
-                    arguments: liveRoomCtr,
-                  );
+                  LiveDmBlockPage.open(context, liveRoomCtr);
                 } else {
                   SmartDialog.showToast(context.l10n.accountPleaseSignIn);
                 }

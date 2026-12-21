@@ -12,11 +12,14 @@ class SliverSingleChildDelegate extends SliverChildDelegate {
   @override
   Widget? build(BuildContext context, int index) {
     if (index < 0 || index >= estimatedChildCount) return null;
-    return child;
+    // Keep the sliver's direct render child stable when a skeleton swaps
+    // its mask on tab changes, outside a sliver layout pass.
+    return RepaintBoundary(child: child);
   }
 
   @override
   bool shouldRebuild(covariant SliverSingleChildDelegate oldDelegate) {
-    return child != oldDelegate.child;
+    return estimatedChildCount != oldDelegate.estimatedChildCount ||
+        child != oldDelegate.child;
   }
 }

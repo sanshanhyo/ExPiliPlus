@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ex_piliplus/common/widgets/desktop_menu.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/pages/common/common_intro_controller.dart';
 import 'package:ex_piliplus/pages/video/controller.dart';
@@ -22,9 +23,6 @@ Future<void> showDesktopPlaybackContextMenu(
   final l10n = context.l10n;
   final nativePlayer = player.videoPlayerController;
   if (nativePlayer == null) return;
-  final anchor = Navigator.of(context, rootNavigator: true).overlay!.context;
-  final overlay = anchor.findRenderObject()! as RenderBox;
-  final position = overlay.globalToLocal(globalPosition);
   final sourceBvid = detail.bvid;
   final sourceCid = detail.cid.value;
   final fullScreen = player.isFullScreen.value;
@@ -62,11 +60,11 @@ Future<void> showDesktopPlaybackContextMenu(
     String? shortcut,
   }) => PopupMenuItem(
     value: action,
-    height: 36,
+    height: DesktopMenu.itemHeight,
     child: Row(
-      spacing: 10,
+      spacing: DesktopMenu.iconGap,
       children: [
-        Icon(icon, size: 17),
+        Icon(icon, size: DesktopMenu.iconSize),
         Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
         if (shortcut != null)
           Text(
@@ -86,12 +84,9 @@ Future<void> showDesktopPlaybackContextMenu(
       context: context,
       popUpAnimationStyle: desktopPopupAnimationStyle(context),
       useRootNavigator: true,
-      position: RelativeRect.fromSize(
-        Rect.fromLTWH(position.dx, position.dy, 1, 1),
-        overlay.size,
-      ),
+      position: DesktopMenu.anchor(context, globalPosition, root: true),
       elevation: 8,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: DesktopMenu.shape,
       constraints: const BoxConstraints(minWidth: 242, maxWidth: 282),
       items: [
         item(

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_selection.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/common/skeleton/video_reply.dart';
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
@@ -131,7 +132,7 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
             child: refreshIndicator(
               onRefresh: controller.onRefresh,
               isClampingScrollPhysics: false,
-              child: scroll,
+              child: DesktopReplySelection(child: scroll),
             ),
           ),
           desktopReplyComposer(),
@@ -143,7 +144,7 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
         onRefresh: controller.onRefresh,
         isClampingScrollPhysics: widget.isNested,
         child: ScaffoldLayout(
-          body: scroll,
+          body: DesktopReplySelection(child: scroll),
           fab: SlideTransition(
             position: fabAnimation,
             child: Padding(
@@ -200,13 +201,7 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
           }
           return SliverList.builder(
             findChildIndexCallback: widget.desktopSidebar
-                ? (key) {
-                    if (key is! ObjectKey) return null;
-                    final index = response.indexWhere(
-                      (item) => identical(item, key.value),
-                    );
-                    return index < 0 ? null : index + (hasVote ? 1 : 0);
-                  }
+                ? DesktopReplyKey.lookup(response, hasVote: hasVote)
                 : null,
             itemBuilder: (context, index) {
               if (hasVote) {
@@ -226,7 +221,7 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
                 if (widget.desktopSidebar) {
                   final thread = desktopThread(item);
                   return KeyedSubtree(
-                    key: ObjectKey(item),
+                    key: DesktopReplyKey(item, index),
                     child: item.id == controller.targetRootRpId
                         ? controller.colorAnimWrapper(colorScheme, thread)
                         : thread,

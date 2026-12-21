@@ -97,6 +97,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
     bool isRefresh,
     Success<GeneratedMessage> response,
   ) {
+    if (isRefresh) foldCard = null;
     final data = response.response;
 
     final pagination = switch (data) {
@@ -199,7 +200,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
             oid: oid,
             root: rpid,
             dialog: dialog!,
-            offset: nextOffset,
+            offset: requestOffset,
             scanAi: scanAiComments,
           )
         : await ReplyGrpc.detailList(
@@ -209,7 +210,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
             root: rpid,
             rpid: id ?? 0,
             mode: mode,
-            offset: nextOffset,
+            offset: requestOffset,
             scanAi: scanAiComments,
             removed: removedReply,
             onAiRootHidden: (hidden) {
@@ -357,7 +358,7 @@ class VideoReplyReplyController extends ReplyController<GeneratedMessage>
     } finally {
       if (epoch == _treeEpoch) _inflightReply = null;
     }
-    if (!isClosed && epoch == _treeEpoch) {
+    if (!isClosed && epoch == _treeEpoch && networkFailure.value == null) {
       if (isEnd && foldCard == null) {
         buildTree();
       } else {

@@ -331,7 +331,7 @@ void main() {
     expect(root.replies, hasLength(1));
   });
 
-  testWidgets('deleting a remaining preview uses its original data index', (
+  testWidgets('blocking a remaining preview uses its original data index', (
     tester,
   ) async {
     await FollowedUploaderCommentSettings.setTargets([42]);
@@ -356,9 +356,9 @@ void main() {
       find.textContaining('Message 72', findRichText: true),
     );
     await _settle(tester);
-    await tester.tap(find.text('Delete'));
+    await tester.tap(find.text('Report'));
     await _settle(tester);
-    await tester.tap(find.text('Confirm'));
+    await tester.tap(find.text('本地屏蔽'));
     await _settle(tester);
     expect(deletedIndex, 1);
     await tester.pump(const Duration(seconds: 5));

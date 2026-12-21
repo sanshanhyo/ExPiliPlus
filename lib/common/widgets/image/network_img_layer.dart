@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
@@ -82,9 +86,12 @@ class NetworkImgLayer extends StatelessWidget {
       avatar: isAvatar,
       sourceAspectRatio: sourceAspectRatio,
     );
-    return CachedNetworkImage(
+    final thumbnail = ImageUtils.thumbnailUrl(src, quality);
+    // A failed thumbnail used to display the loading icon indefinitely. Only
+    // mounted failed covers pay for a timer; successful images stay stateless.
+    Widget load(BuildContext context, int attempt) => CachedNetworkImage(
       gaplessPlayback: true,
-      imageUrl: ImageUtils.thumbnailUrl(src, quality),
+      imageUrl: attempt == 2 ? ImageUtils.thumbnailUrl(src, 100) : thumbnail,
       width: width,
       height: height,
       memCacheWidth: byWidth ? extent : null,
@@ -103,11 +110,27 @@ class NetworkImgLayer extends StatelessWidget {
       placeholder: (_, _) =>
           getPlaceHolder?.call() ??
           _placeholder(context, isEmote: isEmote, isAvatar: isAvatar),
-      errorBuilder: (_, _, _) =>
-          _placeholder(context, isEmote: isEmote, isAvatar: isAvatar),
+      errorBuilder: (context, _, _) {
+        final fallback = _placeholder(
+          context,
+          isEmote: isEmote,
+          isAvatar: isAvatar,
+        );
+        if (!desktopMotion || attempt >= 2) return fallback;
+        return _RetryCover(
+          key: ValueKey((thumbnail, attempt)),
+          delay: Duration(
+            milliseconds:
+                (attempt == 0 ? 500 : 1800) + thumbnail.hashCode % 450,
+          ),
+          placeholder: fallback,
+          reload: (context) => load(context, attempt + 1),
+        );
+      },
       colorBlendMode: reduce ? BlendMode.modulate : null,
       color: reduce ? reduceLuxColor : null,
     );
+    return load(context, 0);
   }
 
   Widget _placeholder(
@@ -115,31 +138,130 @@ class NetworkImgLayer extends StatelessWidget {
     required bool isEmote,
     required bool isAvatar,
   }) {
-    return Container(
+    // These bundled placeholders are only 180/200 px. Share one native
+    // decode per asset instead of caching an upscaled copy per window width.
+    final asset = isAvatar
+        ? const AssetImage(Assets.avatarPlaceHolder)
+        : const AssetImage(Assets.loading);
+    final background = ColorScheme.of(context).onInverseSurface.withValues(
+      alpha: 0.4,
+    );
+    final content = Image(
+      image: asset,
       width: width,
       height: height,
-      clipBehavior: isEmote ? Clip.none : Clip.antiAlias,
-      decoration: BoxDecoration(
-        shape: isAvatar ? BoxShape.circle : BoxShape.rectangle,
-        color: Theme.of(
-          context,
-        ).colorScheme.onInverseSurface.withValues(alpha: 0.4),
-        borderRadius: isEmote || isAvatar ? null : borderRadius,
-      ),
-      child: Center(
-        child: Image.asset(
-          isAvatar ? Assets.avatarPlaceHolder : Assets.loading,
-          width: width,
-          height: height,
-          cacheWidth: thumbnailDecodeExtent(
-            logicalExtent: width.isFinite ? width : height,
-            devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
-            byWidth: true,
-            avatar: isAvatar,
+      fit: BoxFit.contain,
+      colorBlendMode: reduce ? BlendMode.modulate : null,
+      color: reduce ? reduceLuxColor : null,
+    );
+    final tile = ColoredBox(color: background, child: content);
+    if (isEmote) return tile;
+    return isAvatar
+        ? ClipOval(child: tile)
+        : ClipRRect(borderRadius: borderRadius, child: tile);
+  }
+}
+
+class _RetryCover extends StatefulWidget {
+  const _RetryCover({
+    required super.key,
+    required this.delay,
+    required this.placeholder,
+    required this.reload,
+  });
+
+  final Duration delay;
+  final Widget placeholder;
+  final WidgetBuilder reload;
+
+  @override
+  State<_RetryCover> createState() => _RetryCoverState();
+}
+
+class _RetryCoverState extends State<_RetryCover> {
+  Timer? _timer;
+  ScrollPosition? _position;
+  bool _started = false;
+  bool _active = false;
+
+  void _detach() {
+    _position?.isScrollingNotifier.removeListener(_schedule);
+    _position?.removeListener(_onOffset);
+  }
+
+  // jumpTo can move a cached tile into view without a scrolling activity.
+  void _onOffset() {
+    if (_position?.isScrollingNotifier.value == false) _schedule();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _active = TickerMode.valuesOf(context).enabled;
+    _detach();
+    _position = Scrollable.maybeOf(context)?.position;
+    if (!_started) {
+      _position?.isScrollingNotifier.addListener(_schedule);
+      _position?.addListener(_onOffset);
+      _schedule();
+    }
+  }
+
+  // Cache-extent children are mounted even outside the viewport. Wait until
+  // scrolling has settled, then retry only if the cover actually intersects it.
+  void _schedule() {
+    if (!_active || _started || _position?.isScrollingNotifier.value == true) {
+      _timer?.cancel();
+      _timer = null;
+      return;
+    }
+    if (_timer?.isActive == true) return;
+    _timer = Timer(widget.delay, () {
+      if (!mounted || !_active || _started) return;
+      final box = context.findRenderObject();
+      if (box == null || !box.attached) return;
+      final viewport = RenderAbstractViewport.maybeOf(box);
+      if (viewport != null) {
+        final bounds = MatrixUtils.transformRect(
+          box.getTransformTo(viewport),
+          box.paintBounds,
+        );
+        if (!viewport.paintBounds.overlaps(bounds)) return;
+      }
+      _detach();
+      setState(() => _started = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _detach();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_started) return widget.placeholder;
+    // CachedNetworkImage skips its own fade for a synchronously recovered
+    // memory image. Keep the original placeholder underneath in either case.
+    final recovered = widget.reload(context);
+    if (DesktopMotion.reduced(context)) return recovered;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: DesktopMotion.enter,
+      curve: DesktopMotion.curve,
+      child: recovered,
+      builder: (context, progress, child) => Stack(
+        fit: StackFit.passthrough,
+        children: [
+          if (progress < 1) Positioned.fill(child: widget.placeholder),
+          Opacity(
+            key: const ValueKey('recovered'),
+            opacity: progress,
+            child: child,
           ),
-          colorBlendMode: reduce ? BlendMode.modulate : null,
-          color: reduce ? reduceLuxColor : null,
-        ),
+        ],
       ),
     );
   }

@@ -1,4 +1,7 @@
 import 'package:ex_piliplus/http/fav.dart';
+import 'package:ex_piliplus/models_new/history/list.dart';
+import 'package:ex_piliplus/pages/pgc/desktop_pgc_history.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/pgc.dart';
 import 'package:ex_piliplus/models/common/home_tab_type.dart';
@@ -34,6 +37,7 @@ class PgcController
     super.onInit();
 
     queryData();
+    refreshHistory();
     queryPgcFollow();
     if (showPgcTimeline) {
       queryPgcTimeline();
@@ -42,8 +46,9 @@ class PgcController
 
   @override
   Future<void> onRefresh() {
+    refreshHistory();
     if (accountService.isLogin.value) {
-      _refreshPgcFollow();
+      refreshPgcFollow();
     }
     if (showPgcTimeline) {
       queryPgcTimeline();
@@ -51,7 +56,28 @@ class PgcController
     return super.onRefresh();
   }
 
-  void _refreshPgcFollow() {
+  final history = Rx<List<HistoryItemModel>>(const []);
+  int _historyGeneration = 0;
+  final accountEpoch = 0.obs;
+  int _timelineGeneration = 0;
+  int _followGeneration = 0;
+
+  Future<void> refreshHistory() async {
+    if (!PlatformUtils.isDesktop) return;
+    final generation = ++_historyGeneration;
+    if (!accountService.isLogin.value) {
+      history.value = const [];
+      return;
+    }
+    final result = await DesktopPgcHistory.load(tabType);
+    if (!isClosed &&
+        generation == _historyGeneration &&
+        accountService.isLogin.value) {
+      history.value = result;
+    }
+  }
+
+  void refreshPgcFollow() {
     followPage = 1;
     followEnd = false;
     queryPgcFollow();
@@ -71,17 +97,19 @@ class PgcController
       LoadingState<List<TimelineResult>?>.loading().obs;
 
   Future<void> queryPgcTimeline() async {
+    final generation = ++_timelineGeneration;
     final res = await Future.wait([
       PgcHttp.pgcTimeline(types: 1, before: 6, after: 6),
       PgcHttp.pgcTimeline(types: 4, before: 6, after: 6),
     ]);
+    if (isClosed || generation != _timelineGeneration) return;
     final list1 = res.first.dataOrNull;
     final list2 = res[1].dataOrNull;
     if (list1 != null &&
         list2 != null &&
         list1.isNotEmpty &&
         list2.isNotEmpty) {
-      for (var i = 0; i < list1.length; i++) {
+      for (var i = 0; i < list1.length && i < list2.length; i++) {
         list1[i].addAll(list2[i]);
       }
     }
@@ -91,47 +119,51 @@ class PgcController
   // 我的订阅
   Future<void> queryPgcFollow([bool isRefresh = true]) async {
     if (!accountService.isLogin.value ||
-        followLoading ||
+        (!isRefresh && followLoading) ||
         (!isRefresh && followEnd)) {
       return;
     }
+    final generation = ++_followGeneration;
     followLoading = true;
-    final res = await FavHttp.favPgc(
-      type: tabType == HomeTabType.bangumi ? 1 : 2,
-      pn: followPage,
-    );
+    try {
+      final res = await FavHttp.favPgc(
+        type: tabType == HomeTabType.bangumi ? 1 : 2,
+        pn: followPage,
+      );
 
-    if (res case Success(:final response)) {
-      final list = response.list;
-      followCount.value = response.total ?? -1;
+      if (isClosed || generation != _followGeneration) return;
+      if (res case Success(:final response)) {
+        final list = response.list;
+        followCount.value = response.total ?? -1;
 
-      if (list == null || list.isEmpty) {
-        followEnd = true;
+        if (list == null || list.isEmpty) {
+          followEnd = true;
+          if (isRefresh) {
+            followState.value = Success(list);
+          }
+          return;
+        }
+
         if (isRefresh) {
+          if (list.length >= followCount.value) {
+            followEnd = true;
+          }
           followState.value = Success(list);
+          followController.jumpToTop();
+        } else if (followState.value case Success(:final response)) {
+          final currentList = response!..addAll(list);
+          if (currentList.length >= followCount.value) {
+            followEnd = true;
+          }
+          followState.refresh();
         }
-        followLoading = false;
-        return;
+        followPage++;
+      } else if (isRefresh) {
+        followState.value = res as Error;
       }
-
-      if (isRefresh) {
-        if (list.length >= followCount.value) {
-          followEnd = true;
-        }
-        followState.value = Success(list);
-        followController.jumpToTop();
-      } else if (followState.value case Success(:final response)) {
-        final currentList = response!..addAll(list);
-        if (currentList.length >= followCount.value) {
-          followEnd = true;
-        }
-        followState.refresh();
-      }
-      followPage++;
-    } else if (isRefresh) {
-      followState.value = res as Error;
+    } finally {
+      if (generation == _followGeneration) followLoading = false;
     }
-    followLoading = false;
   }
 
   @override
@@ -148,10 +180,19 @@ class PgcController
 
   @override
   void onChangeAccount(bool isLogin) {
+    accountEpoch.value++;
+    _followGeneration++;
+    followLoading = false;
+    followCount.value = -1;
+    followState.value = LoadingState.loading();
+    if (showPgcTimeline) {
+      timelineState.value = LoadingState.loading();
+      queryPgcTimeline();
+    }
+    history.value = const [];
+    refreshHistory();
     if (isLogin) {
-      _refreshPgcFollow();
-    } else {
-      followState.value = LoadingState.loading();
+      refreshPgcFollow();
     }
   }
 }

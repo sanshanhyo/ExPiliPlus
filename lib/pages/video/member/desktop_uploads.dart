@@ -25,8 +25,8 @@ class DesktopUploaderArchive extends StatefulWidget {
     required this.buildRow,
   });
 
-  final String aid;
-  final String bvid;
+  final String? aid;
+  final String? bvid;
   final UploaderPageLoader load;
   final Widget Function(SpaceArchiveItem, bool current) buildRow;
 
@@ -63,7 +63,8 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
   }
 
   bool _current(SpaceArchiveItem item) =>
-      item.param == widget.aid || item.bvid == widget.bvid;
+      (widget.aid != null && item.param == widget.aid) ||
+      (widget.bvid != null && item.bvid == widget.bvid);
 
   void _position(double Function(ScrollPosition) offset) {
     final generation = _generation;
@@ -113,7 +114,11 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
     var items = _deduplicate(latest?.item ?? []);
     var newer = false;
     var older = latest?.hasNext ?? false;
-    if (locate && latest != null && !items.any(_current) && older) {
+    if (locate &&
+        widget.aid != null &&
+        latest != null &&
+        !items.any(_current) &&
+        older) {
       // Never walk every intermediate page just to locate a years-old post.
       final around = await _fetch(aid: widget.aid, inclusive: true);
       if (!mounted || generation != _generation) return;
@@ -293,18 +298,19 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
                     }
                   },
                 ),
-                IconButton(
-                  tooltip: l10n.memberLocateLastWatched,
-                  icon: const Icon(Icons.my_location_outlined, size: 18),
-                  onPressed: () {
-                    final index = _items.indexWhere(_current);
-                    if (index < 0) {
-                      unawaited(_open(locate: true));
-                    } else {
-                      _center(index);
-                    }
-                  },
-                ),
+                if (widget.aid != null)
+                  IconButton(
+                    tooltip: l10n.memberLocateLastWatched,
+                    icon: const Icon(Icons.my_location_outlined, size: 18),
+                    onPressed: () {
+                      final index = _items.indexWhere(_current);
+                      if (index < 0) {
+                        unawaited(_open(locate: true));
+                      } else {
+                        _center(index);
+                      }
+                    },
+                  ),
               ],
               Flexible(
                 flex: 2,

@@ -6,6 +6,7 @@ import 'package:ex_piliplus/http/api.dart';
 import 'package:ex_piliplus/http/constants.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/retry_interceptor.dart';
+import 'package:ex_piliplus/http/reply_transport.dart';
 import 'package:ex_piliplus/http/user.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
@@ -226,9 +227,29 @@ class Request {
     // 先于其他Interceptor
     if (Pref.retryCount != 0) {
       dio.interceptors.add(
-        RetryInterceptor(dio, Pref.retryCount, Pref.retryDelay),
+        RetryInterceptor(
+          dio, Pref.retryCount, Pref.retryDelay,
+          sessionRevision: AccountManager.retryRevision,
+        ),
       );
     }
+
+    dio.interceptors.add(
+      ReplyTransport(
+        enabled: Pref.retryCount > 0,
+        sessionRevision: () => Accounts.mainRevision.value,
+        delay: Duration(milliseconds: Pref.retryDelay),
+        openAdapter: () {
+          final (adapter, manager) = _createPool();
+          return manager == null
+              ? adapter
+              : Http2Adapter(manager, fallbackAdapter: adapter);
+        },
+        log: (message) {
+          if (Pref.enableLog) Utils.reportError(message);
+        },
+      ),
+    );
 
     // 日志拦截器 输出请求、响应内容
     if (kDebugMode) {
@@ -297,7 +318,7 @@ class Request {
         cancelToken: cancelToken,
       );
     } on DioException catch (e) {
-      AccountManager.toast(e);
+      if (!ReplyTransport.isRead(e.requestOptions)) AccountManager.toast(e);
       return Response(
         data: {
           'message': await AccountManager.dioError(e),

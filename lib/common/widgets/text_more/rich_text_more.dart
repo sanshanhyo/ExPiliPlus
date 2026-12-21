@@ -41,7 +41,7 @@ class RichTextMore extends RichText {
       textWidthBasis: textWidthBasis,
       textHeightBehavior: textHeightBehavior,
       locale: locale ?? Localizations.maybeLocaleOf(context),
-      registrar: selectionRegistrar,
+      registrar: selectionRegistrar ?? SelectionContainer.maybeOf(context),
       selectionColor: selectionColor,
       primary: primary,
       onShowMore: onShowMore,
@@ -65,7 +65,7 @@ class RichTextMore extends RichText {
       ..textWidthBasis = textWidthBasis
       ..textHeightBehavior = textHeightBehavior
       ..locale = locale ?? Localizations.maybeLocaleOf(context)
-      ..registrar = selectionRegistrar
+      ..selectionTarget = selectionRegistrar ?? SelectionContainer.maybeOf(context)
       ..selectionColor = selectionColor
       ..onShowMore = onShowMore;
   }

@@ -1,5 +1,7 @@
+import 'package:ex_piliplus/models/common/live_preview_mode.dart';
 import 'dart:io';
 
+import 'package:ex_piliplus/models/common/desktop_sidebar_shortcut.dart';
 import 'package:crypto/crypto.dart' show Digest;
 import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart'
     show deviceTouchSlop;
@@ -1228,6 +1230,18 @@ abstract final class Pref {
 
   static bool get showDesktopDanmakuBar =>
       _setting.get(SettingBoxKey.showDesktopDanmakuBar, defaultValue: true);
+
+  static LivePreviewMode get desktopLivePreview =>
+      LivePreviewMode.fromStorage(_setting.get(SettingBoxKey.desktopLivePreview));
+
+  static bool get desktopShowHotBanner =>
+      _setting.get(SettingBoxKey.desktopShowHotBanner, defaultValue: false);
+
+  static List<DesktopSidebarShortcut> get desktopSidebarShortcuts =>
+      DesktopSidebarShortcut.resolve(
+        _setting.get(SettingBoxKey.desktopSidebarShortcuts),
+        showWatchLater: showDesktopWatchLaterShortcut,
+      );
 
   static bool get showDesktopWatchLaterShortcut => _setting.get(
     SettingBoxKey.showDesktopWatchLaterShortcut,

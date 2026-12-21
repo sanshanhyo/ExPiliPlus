@@ -8,6 +8,36 @@ import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The index is only a hint. ObjectKey still compares by reply identity so
+/// an insertion or re-order keeps the state of expanded threads.
+class DesktopReplyKey extends ObjectKey {
+  const DesktopReplyKey(ReplyInfo super.value, this.index);
+  final int index;
+
+  static int? Function(Key) lookup(
+    List<ReplyInfo> replies, {
+    required bool hasVote,
+  }) {
+    final offset = hasVote ? 1 : 0;
+    // Appending a page normally leaves every existing index unchanged.
+    // A reorder needs at most one pass, even with many kept-alive threads.
+    late final byIdentity = Map<ReplyInfo, int>.identity()
+      ..addEntries(
+        replies.indexed.map((entry) => MapEntry(entry.$2, entry.$1 + offset)),
+      );
+    return (key) {
+      if (key is! DesktopReplyKey) return null;
+      final index = key.index;
+      if (index >= 0 &&
+          index < replies.length &&
+          identical(replies[index], key.value)) {
+        return index + offset;
+      }
+      return byIdentity[key.value];
+    };
+  }
+}
+
 /// Keep the draft destination and thread callbacks on the owning page. A
 /// dynamic/opus subject uses its own oid and type, never the active player's.
 mixin DesktopReplySection<T extends StatefulWidget> on State<T> {
@@ -33,7 +63,14 @@ mixin DesktopReplySection<T extends StatefulWidget> on State<T> {
         onPublished: onPublished,
       );
     });
-    _desktopFocus.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          _desktopFocus.context == null ||
+          ModalRoute.of(context)?.isCurrent == false) {
+        return;
+      }
+      _desktopFocus.requestFocus();
+    });
   }
 
   @override

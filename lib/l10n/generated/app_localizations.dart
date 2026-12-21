@@ -14528,7 +14528,7 @@ abstract class AppLocalizations {
   /// No description provided for @replyNanoScoreAction.
   ///
   /// In zh, this message translates to:
-  /// **'Nano 评论评分'**
+  /// **'Nano 评论得分'**
   String get replyNanoScoreAction;
 
   /// No description provided for @replyNanoScoreTitle.
@@ -16019,11 +16019,41 @@ abstract class AppLocalizations {
   /// **'在本次使用期间保留最近 5 批推荐及滚动位置，可通过上一批、下一批切换'**
   String get desktopSettingsRecommendationHistoryDescription;
 
-  /// No description provided for @desktopSettingsWatchLaterShortcut.
+  /// No description provided for @desktopLivePreviewTitle.
   ///
   /// In zh, this message translates to:
-  /// **'在侧边栏显示稍后再看'**
-  String get desktopSettingsWatchLaterShortcut;
+  /// **'直播首页精选预览'**
+  String get desktopLivePreviewTitle;
+
+  /// No description provided for @desktopLivePreviewOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭'**
+  String get desktopLivePreviewOff;
+
+  /// No description provided for @desktopLivePreviewHover.
+  ///
+  /// In zh, this message translates to:
+  /// **'悬停预览'**
+  String get desktopLivePreviewHover;
+
+  /// No description provided for @desktopLivePreviewAuto.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动预览'**
+  String get desktopLivePreviewAuto;
+
+  /// No description provided for @desktopSettingsHotBanner.
+  ///
+  /// In zh, this message translates to:
+  /// **'在推荐页顶部显示热门轮播'**
+  String get desktopSettingsHotBanner;
+
+  /// No description provided for @desktopSettingsSidebarShortcuts.
+  ///
+  /// In zh, this message translates to:
+  /// **'侧边栏快捷入口'**
+  String get desktopSettingsSidebarShortcuts;
 }
 
 class _AppLocalizationsDelegate

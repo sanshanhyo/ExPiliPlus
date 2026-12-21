@@ -1,5 +1,6 @@
 import 'dart:async' show StreamSubscription;
 
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_selection.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/common/skeleton/video_reply.dart';
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
@@ -237,7 +238,14 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
 
   void _desktopReplyTo(ReplyInfo item) {
     setState(() => _desktopReplyTarget = item);
-    _desktopComposerFocus.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          _desktopComposerFocus.context == null ||
+          ModalRoute.of(context)?.isCurrent == false) {
+        return;
+      }
+      _desktopComposerFocus.requestFocus();
+    });
   }
 
   Widget _buildDesktopComposer() => Obx(() {
@@ -275,22 +283,26 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
     return refreshIndicator(
       onRefresh: controller.onRefresh,
       isClampingScrollPhysics: widget.isNested,
-      child: CustomScrollView(
-        key: ValueKey(scrollController.hashCode),
-        controller: scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          if (!isDialogue) ...[
-            Obx(() {
-              final root = firstFloor;
-              return root == null ? const SliverToBoxAdapter() : _header(root);
-            }),
-            _sortWidget(theme.colorScheme),
+      child: DesktopReplySelection(
+        child: CustomScrollView(
+          key: ValueKey(scrollController.hashCode),
+          controller: scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            if (!isDialogue) ...[
+              Obx(() {
+                final root = firstFloor;
+                return root == null
+                    ? const SliverToBoxAdapter()
+                    : _header(root);
+              }),
+              _sortWidget(theme.colorScheme),
+            ],
+            Obx(
+              () => _buildBody(controller.loadingState.value),
+            ),
           ],
-          Obx(
-            () => _buildBody(controller.loadingState.value),
-          ),
-        ],
+        ),
       ),
     );
   }

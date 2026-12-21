@@ -10,6 +10,7 @@ import 'package:ex_piliplus/pages/video/reply/controller.dart';
 import 'package:ex_piliplus/pages/video/reply/view.dart';
 import 'package:ex_piliplus/pages/video/reply_reply/view.dart';
 import 'package:ex_piliplus/pages/video/widgets/desktop_episode_list.dart';
+import 'package:ex_piliplus/pages/video/widgets/desktop_sidebar_swipe.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/num_utils.dart';
@@ -17,6 +18,12 @@ import 'package:ex_piliplus/utils/reply_scheme_helper.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+
+bool showDesktopRelatedVideos({
+  required bool isUgc,
+  required bool enabled,
+  required String bvid,
+}) => isUgc && enabled && bvid.isNotEmpty;
 
 enum _SidebarTab { related, comments, playlist, offline }
 
@@ -56,6 +63,13 @@ class DesktopPlaybackSidebarState extends State<DesktopPlaybackSidebar> {
   final _threads = <_Thread>[];
   final _focus = FocusScopeNode(debugLabel: 'Player sidebar');
   RelatedController? _related;
+  String? _boundBvid;
+
+  bool get _canShowRelated => showDesktopRelatedVideos(
+    isUgc: _video.isUgc,
+    enabled: _video.showRelatedVideo,
+    bvid: _video.bvid,
+  );
   VideoReplyController? _reply;
   late final StreamSubscription<int> _mediaChanges;
   late final void Function(ReplyInfo, int?) _threadOpener = _openThread;
@@ -113,10 +127,11 @@ class DesktopPlaybackSidebarState extends State<DesktopPlaybackSidebar> {
       if (_threads.isNotEmpty && mounted) setState(_threads.clear);
     }
     final related = _related;
-    if (related != null && related.bvid != _video.bvid) {
+    if (_canShowRelated && related != null && related.bvid != _video.bvid) {
       if (related.scrollController.hasClients) {
         related.scrollController.jumpTo(0);
       }
+      _boundBvid = _video.bvid;
       related.bindDesktopVideo(_video.bvid);
     }
   }
@@ -165,46 +180,51 @@ class DesktopPlaybackSidebarState extends State<DesktopPlaybackSidebar> {
       color: ColorScheme.of(context).surface,
       child: Obx(() {
         // PGC series/episode metadata is replaced when the media changes.
-        final cid = _video.cid.value;
+        _video.cid.value;
         final tabLabels = _tabLabels(context);
         final current = tabLabels.containsKey(_selected)
             ? _selected
             : tabLabels.keys.firstOrNull;
         if (current != null) _visited.add(current);
+        final index = tabLabels.keys.toList().indexWhere(
+          (tab) => tab == current,
+        );
+        void select(int next) {
+          if (next == index) return;
+          _focus.unfocus();
+          setState(
+            () => _visit.tab = _selected = tabLabels.keys.elementAt(next),
+          );
+        }
+
         return Column(
           children: [
-            DesktopPlaybackSidebarHeader(
-              labels: tabLabels.values.toList(),
-              selectedIndex: current == null
-                  ? -1
-                  : tabLabels.keys.toList().indexOf(current),
-              onSelected: (index) {
-                _focus.unfocus();
-                setState(
-                  () =>
-                      _visit.tab = _selected = tabLabels.keys.elementAt(index),
-                );
-              },
-              onClose: () {
-                _focus.unfocus();
-                widget.onClose();
-              },
-            ),
+            if (_reply case final reply?)
+              Obx(() => _header(tabLabels, index, select, reply.count.value))
+            else
+              _header(tabLabels, index, select, -1),
             const Divider(height: 1),
             Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  for (final tab in tabLabels.keys)
-                    if (_visited.contains(tab))
-                      Positioned.fill(
-                        key: ValueKey(tab),
-                        child: _showOnly(
-                          visible: tab == current,
-                          child: _tabBody(context, tab, cid),
-                        ),
-                      ),
-                ],
+              child: DesktopSidebarSwipe(
+                index: index,
+                count: tabLabels.length,
+                onSelected: select,
+                onBack: current == _SidebarTab.comments && _threads.isNotEmpty
+                    ? tryPopThread
+                    : null,
+                child: DesktopSidebarPages(
+                  index: index,
+                  pages: [
+                    for (final tab in tabLabels.keys)
+                      if (_visited.contains(tab))
+                        KeyedSubtree(
+                          key: ValueKey(tab),
+                          child: _tabBody(tab),
+                        )
+                      else
+                        SizedBox.shrink(key: ValueKey(tab)),
+                  ],
+                ),
               ),
             ),
           ],
@@ -213,23 +233,39 @@ class DesktopPlaybackSidebarState extends State<DesktopPlaybackSidebar> {
     ),
   );
 
+  Widget _header(
+    Map<_SidebarTab, String> tabs,
+    int index,
+    ValueChanged<int> select,
+    int count,
+  ) => DesktopPlaybackSidebarHeader(
+    labels: [
+      for (final entry in tabs.entries)
+        if (entry.key == _SidebarTab.comments && count >= 0)
+          context.l10n.videoCommentsCount(NumUtils.numFormat(count))
+        else
+          entry.value,
+    ],
+    selectedIndex: index,
+    onSelected: select,
+    onClose: () {
+      _focus.unfocus();
+      widget.onClose();
+    },
+  );
+
   Map<_SidebarTab, String> _tabLabels(BuildContext context) {
     final l10n = context.l10n;
-    final count = _reply?.count.value ?? -1;
     return {
       if (widget.localPanel != null) .offline: l10n.videoOfflineVideo,
-      if (_video.showRelatedVideo && _video.bvid.isNotEmpty)
-        .related: l10n.videoRelatedVideos,
-      if (_reply != null)
-        .comments: count < 0
-            ? l10n.videoComments
-            : l10n.videoCommentsCount(NumUtils.numFormat(count)),
+      if (_canShowRelated) .related: l10n.videoRelatedVideos,
+      if (_reply != null) .comments: l10n.videoComments,
       if (DesktopEpisodeList.available(widget.introController))
         .playlist: l10n.videoPlaylist,
     };
   }
 
-  Widget _tabBody(BuildContext context, _SidebarTab tab, int cid) {
+  Widget _tabBody(_SidebarTab tab) {
     switch (tab) {
       case .offline:
         return widget.localPanel!;
@@ -238,11 +274,13 @@ class DesktopPlaybackSidebarState extends State<DesktopPlaybackSidebar> {
           () => RelatedController(autoQuery: false, initialBvid: _video.bvid),
           tag: _video.heroTag,
         );
-        if (related.bvid != _video.bvid || !related.isLoading) {
-          final bvid = _video.bvid;
+        if (_boundBvid != _video.bvid) {
+          final bvid = _boundBvid = _video.bvid;
           // Do not change the reactive load state during this subtree's build.
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted && bvid == _video.bvid) related.bindDesktopVideo(bvid);
+            if (mounted && _canShowRelated && bvid == _video.bvid) {
+              related.bindDesktopVideo(bvid);
+            }
           });
         }
         return DesktopRelatedVideoList(controller: related);

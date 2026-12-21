@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/desktop_menu.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/http/user.dart';
@@ -48,30 +49,60 @@ class VideoPopupMenu extends StatelessWidget {
     this.menuItemHeight = 45,
   });
 
+  static Future<void> showAtPointer(
+    PopupMenuButtonState button,
+    Offset pointer,
+  ) async {
+    final context = button.context;
+    final items = button.widget.itemBuilder(context);
+    if (items.isEmpty) return;
+    await showMenu(
+      context: context,
+      position: DesktopMenu.anchor(context, pointer),
+      shape: DesktopMenu.shape,
+      popUpAnimationStyle: desktopPopupAnimationStyle(context),
+      items: items,
+    );
+  }
+
   static Future<void> showLinkMenu(
     BuildContext context, {
     required Offset position,
     required String link,
     VoidCallback? onSaveCover,
   }) async {
-    final overlay =
-        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
-    final origin = overlay.globalToLocal(position);
     await showMenu<void>(
       context: context,
       popUpAnimationStyle: PlatformUtils.isDesktop
           ? desktopPopupAnimationStyle(context)
           : null,
-      position: RelativeRect.fromSize(origin & Size.zero, overlay.size),
+      position: DesktopMenu.anchor(context, position),
+      shape: PlatformUtils.isDesktop ? DesktopMenu.shape : null,
       items: [
         PopupMenuItem(
           onTap: () => Utils.copyText(link),
-          child: Text(context.l10n.commonCopyLink),
+          height: PlatformUtils.isDesktop
+              ? DesktopMenu.itemHeight
+              : kMinInteractiveDimension,
+          child: PlatformUtils.isDesktop
+              ? DesktopMenu.label(
+                  const Icon(Icons.link),
+                  context.l10n.commonCopyLink,
+                )
+              : Text(context.l10n.commonCopyLink),
         ),
         if (onSaveCover != null)
           PopupMenuItem(
             onTap: onSaveCover,
-            child: Text(context.l10n.videoSaveCover),
+            height: PlatformUtils.isDesktop
+                ? DesktopMenu.itemHeight
+                : kMinInteractiveDimension,
+            child: PlatformUtils.isDesktop
+                ? DesktopMenu.label(
+                    const Icon(Icons.save_alt),
+                    context.l10n.videoSaveCover,
+                  )
+                : Text(context.l10n.videoSaveCover),
           ),
       ],
     );
@@ -81,6 +112,7 @@ class VideoPopupMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton(
       key: popupMenuKey,
+      shape: PlatformUtils.isDesktop ? DesktopMenu.shape : null,
       popUpAnimationStyle: PlatformUtils.isDesktop
           ? desktopPopupAnimationStyle(context)
           : null,
@@ -411,15 +443,19 @@ class VideoPopupMenu extends StatelessWidget {
               ]
               .map(
                 (e) => PopupMenuItem(
-                  height: menuItemHeight,
+                  height: PlatformUtils.isDesktop
+                      ? DesktopMenu.itemHeight
+                      : menuItemHeight,
                   onTap: e.onTap,
-                  child: Row(
-                    children: [
-                      e.icon,
-                      const SizedBox(width: 6),
-                      Text(e.title, style: const TextStyle(fontSize: 13)),
-                    ],
-                  ),
+                  child: PlatformUtils.isDesktop
+                      ? DesktopMenu.label(e.icon, e.title)
+                      : Row(
+                          children: [
+                            e.icon,
+                            const SizedBox(width: 6),
+                            Text(e.title, style: const TextStyle(fontSize: 13)),
+                          ],
+                        ),
                 ),
               )
               .toList(),

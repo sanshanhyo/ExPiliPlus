@@ -1,23 +1,23 @@
 part of 'package:ex_piliplus/pages/live_room/controller.dart';
 
 mixin _LiveTraceMixin on GetxController, _LiveDataMixin {
-  Timer? _liveTraceTimer;
+  final _liveTraceTimer = LiveServiceTimer();
+  bool _servicesEnabled = true;
   LiveTraceReq? _liveTraceReq;
-  LiveTraceResp? _liveTraceResp;
-  int get _liveTraceInterval =>
-      _liveTraceResp?.interval ?? LiveTraceResp.kInterval;
 
   Future<void> _initLiveTraceIfNeeded() async {
     if (isClosed || !isLoaded.value || !heartbeat.isLogin) return;
     try {
       // id
-      final ruid = this.ruid!;
+      final ruid = this.ruid;
       final roomInfo = roomInfoH5.rawValue?.roomInfo;
-      if (roomInfo == null) {
+      if (ruid == null ||
+          roomInfo?.parentAreaId == null ||
+          roomInfo?.areaId == null) {
         Utils.reportError('liveTrace: null roomInfo');
         return;
       }
-      final parentAreaId = roomInfo.parentAreaId!;
+      final parentAreaId = roomInfo!.parentAreaId!;
       final areaId = roomInfo.areaId!;
 
       // liveBuvid
@@ -41,57 +41,49 @@ mixin _LiveTraceMixin on GetxController, _LiveDataMixin {
         ruid: ruid,
       );
       _startLiveTraceTimer();
-    } catch (_) {
-      if (kDebugMode) rethrow;
+    } catch (error, stack) {
+      if (kDebugMode) Utils.reportError(error, stack);
     }
   }
 
   void _startLiveTraceTimer() {
-    if (_liveTraceReq == null || isClosed || _liveTraceTimer != null) {
+    final source = _liveTraceReq;
+    if (!_servicesEnabled ||
+        source == null ||
+        isClosed ||
+        _liveTraceTimer.running) {
       return;
     }
-    _liveTraceReq!.seqId = 0; // reset
-    _onLiveTrace();
-    _liveTraceTimer = Timer.periodic(
-      Duration(seconds: _liveTraceInterval),
-      _onLiveTrace,
+    // The HTTP client advances seqId on success. A late response must not
+    // mutate the next session's request after pause/resume.
+    final request = LiveTraceReq(
+      parentAreaId: source.parentAreaId,
+      areaId: source.areaId,
+      roomId: source.roomId,
+      liveBuvid: source.liveBuvid,
+      liveUuid: source.liveUuid,
+      ruid: source.ruid,
     );
-  }
-
-  void _stopLiveTraceTimer() {
-    _liveTraceTimer?.cancel();
-    _liveTraceTimer = null;
-  }
-
-  Future<void> _onLiveTrace([_]) async {
-    if (kDebugMode) logger.i('liveTraceReq: $_liveTraceReq');
-    final res = _liveTraceReq!.seqId == 0
-        ? await LiveHttp.liveTraceE(
-            traceReq: _liveTraceReq!,
-            heartbeat: heartbeat,
-          )
-        : await LiveHttp.liveTraceX(
-            traceReq: _liveTraceReq!,
-            traceResp: _liveTraceResp!,
-            heartbeat: heartbeat,
-          );
-    if (isClosed) return;
-    if (res case Success(:final response)) {
-      if (kDebugMode) logger.i('liveTraceResp: $response');
-      // update interval
-      final newInterval = response.interval;
-      if (_liveTraceInterval != newInterval) {
-        _liveTraceTimer?.cancel();
-        _liveTraceTimer = Timer.periodic(
-          Duration(seconds: newInterval),
-          _onLiveTrace,
-        );
+    LiveTraceResp? previous;
+    _liveTraceTimer.start(() async {
+      try {
+        final res = previous == null
+            ? await LiveHttp.liveTraceE(traceReq: request, heartbeat: heartbeat)
+            : await LiveHttp.liveTraceX(
+                traceReq: request,
+                traceResp: previous!,
+                heartbeat: heartbeat,
+              );
+        if (res case Success(:final response)) {
+          previous = response;
+          return Duration(seconds: response.interval);
+        }
+      } catch (error, stack) {
+        if (kDebugMode) Utils.reportError(error, stack);
       }
-
-      _liveTraceResp = response;
-    } else {
-      Utils.reportError('live trace error: $res');
-      _stopLiveTraceTimer();
-    }
+      return null;
+    });
   }
+
+  void _stopLiveTraceTimer() => _liveTraceTimer.stop();
 }

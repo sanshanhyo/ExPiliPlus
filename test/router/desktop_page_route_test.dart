@@ -133,7 +133,11 @@ void main() {
       final route = observer.routes.last;
       expect(route.settings.name, '/not-found');
       expect(find.text('Unknown payload'), findsOneWidget);
-      expect(route.transitionDuration, const Duration(milliseconds: 300));
+      expect(route.transitionDuration, const Duration(milliseconds: 220));
+      expect(
+        route.reverseTransitionDuration,
+        const Duration(milliseconds: 160),
+      );
 
       Get.rootController.defaultTransition = Transition.noTransition;
       expect(route.transitionDuration, Duration.zero);

@@ -58,6 +58,7 @@ Future<void> _pumpCard(
   required double width,
   required double textScale,
   RcmdVideoItemModel? video,
+  bool listLayout = false,
 }) async {
   tester.view.physicalSize = const Size(900, 900);
   tester.view.devicePixelRatio = 1;
@@ -79,8 +80,13 @@ Future<void> _pumpCard(
           alignment: Alignment.topLeft,
           child: SizedBox(
             width: width,
-            height: width / Style.aspectRatio16x9 + 90 * textScale,
-            child: DesktopVideoCard(videoItem: video ?? _video()),
+            height: listLayout
+                ? null
+                : width / Style.aspectRatio16x9 + 90 * textScale,
+            child: DesktopVideoCard(
+              listLayout: listLayout,
+              videoItem: video ?? _video(),
+            ),
           ),
         ),
       ),
@@ -111,6 +117,19 @@ void main() {
       expect(find.textContaining('已关注'), findsOneWidget);
     });
   }
+
+  testWidgets('narrow result lists stack the cover above the title', (
+    tester,
+  ) async {
+    await _pumpCard(tester, width: 220, textScale: 1.2, listLayout: true);
+    expect(tester.takeException(), isNull);
+    final image = tester.widget<NetworkImgLayer>(
+      find.byType(NetworkImgLayer).first,
+    );
+    expect(image.width, 220);
+    expect(image.sourceAspectRatio, Style.aspectRatio16x9);
+    expect(image.desktopMotion, isTrue);
+  });
 
   testWidgets('hover actions keep watch later without the browser button', (
     tester,
@@ -175,13 +194,14 @@ void main() {
     tester,
   ) async {
     await _pumpCard(tester, width: 260, textScale: 1);
-    await tester.tap(
-      find.byType(DesktopVideoCard),
-      buttons: kSecondaryMouseButton,
-    );
+    const pointer = Offset(37, 84);
+    await tester.tapAt(pointer, buttons: kSecondaryMouseButton);
     await tester.pumpAndSettle();
     expect(find.text('BV17x411w7KC'), findsOneWidget);
     expect(find.text('复制链接'), findsOneWidget);
+    final first = tester.getRect(find.text('复制链接'));
+    expect(first.left - pointer.dx, inInclusiveRange(0, 70));
+    expect(first.top - pointer.dy, inInclusiveRange(0, 38));
     expect(find.text('不感兴趣'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

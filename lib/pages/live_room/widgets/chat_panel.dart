@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
+import 'package:ex_piliplus/common/widgets/desktop_menu.dart';
 import 'package:ex_piliplus/common/widgets/flutter/popup_menu.dart';
 import 'package:ex_piliplus/common/widgets/gesture/tap_gesture_recognizer.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -334,7 +337,13 @@ class LiveRoomChatPanel extends StatelessWidget {
     }
     showMenu(
       context: context,
-      position: RelativeRect.fromLTRB(dx, dy, dx, 0),
+      position: PlatformUtils.isDesktop
+          ? DesktopMenu.anchor(context, details.globalPosition)
+          : RelativeRect.fromLTRB(dx, dy, dx, 0),
+      shape: PlatformUtils.isDesktop ? DesktopMenu.shape : null,
+      popUpAnimationStyle: PlatformUtils.isDesktop
+          ? desktopPopupAnimationStyle(context)
+          : null,
       items: <PopupMenuEntry<Never>>[
         CustomPopupMenuItem(
           height: 38,

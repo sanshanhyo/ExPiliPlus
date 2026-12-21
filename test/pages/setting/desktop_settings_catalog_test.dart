@@ -5,6 +5,7 @@ import 'package:ex_piliplus/common/widgets/floating_notice.dart';
 import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_setting_content.dart';
+import 'package:ex_piliplus/pages/setting/desktop/desktop_setting_previews.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_catalog.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
@@ -12,6 +13,7 @@ import 'package:ex_piliplus/utils/accounts/account.dart';
 import 'package:ex_piliplus/utils/path_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
@@ -115,6 +117,7 @@ void main() {
       expect(
         ids,
         containsAll([
+          SettingBoxKey.desktopSidebarShortcuts,
           'desktopRecommendCardWidth',
           'desktopSearchCardDensity',
           'prediction',
@@ -134,10 +137,61 @@ void main() {
           SettingBoxKey.minUpFollowerCountForRecommend,
         ]),
       );
+      expect(ids, isNot(contains(SettingBoxKey.showDesktopWatchLaterShortcut)));
       expect(ids, isNot(contains(SettingBoxKey.feedBackEnable)));
       expect(ids, isNot(contains(SettingBoxKey.horizontalScreen)));
     },
   );
+
+  testWidgets(
+    'sidebar shortcuts can all be hidden and saved without restarting',
+    (tester) async {
+      const key = SettingBoxKey.desktopSidebarShortcuts;
+      addTearDown(() => GStorage.setting.delete(key));
+      var changes = 0;
+      await tester.pumpWidget(
+        GetMaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: desktopSettingPreference(
+              id: key,
+              title: 'Sidebar shortcuts',
+              onChanged: () => changes++,
+              onRestart: () => fail('Shortcuts should update immediately'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(Switch), findsNWidgets(5));
+      for (final label in ['Watch later', 'Messages', 'Downloads']) {
+        final row = find.widgetWithText(ListTile, label);
+        await tester.tap(
+          find.descendant(of: row, matching: find.byType(Switch)),
+        );
+        await tester.pumpAndSettle();
+        if (label == 'Messages') expect(GStorage.setting.get(key), isEmpty);
+      }
+      expect(GStorage.setting.get(key), [4]);
+      expect(changes, 3);
+    },
+  );
+
+  testWidgets('trending carousel defaults off and can be reset', (tester) async {
+    const key = SettingBoxKey.desktopShowHotBanner;
+    await openCatalog(tester, locale: const Locale('zh'));
+    expect(catalog.search('热门轮播').single.entry.id, key);
+    expect(Pref.desktopShowHotBanner, isFalse);
+    expect(entry(key).requiresRestart, isFalse);
+    await GStorage.setting.put(key, true);
+    expect(Pref.desktopShowHotBanner, isTrue);
+    expect(entry(key).isModified, isTrue);
+    await entry(key).reset!.restore(settingsContext);
+    expect(Pref.desktopShowHotBanner, isFalse);
+    expect(entry(key).isModified, isFalse);
+  });
 
   testWidgets('search finds localized aliases and keeps category paths', (
     tester,

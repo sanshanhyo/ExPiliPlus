@@ -81,7 +81,26 @@ void main() {
       'uid': uid,
       'room_id': 1,
       'playurl_info': {
-        'playurl': {'stream': []},
+        'playurl': {
+          'stream': [
+            {
+              'format': [
+                {
+                  'codec': [
+                    {
+                      'current_qn': 80,
+                      'accept_qn': [80],
+                      'base_url': '/stream',
+                      'url_info': [
+                        {'host': 'https://cdn.example', 'extra': ''},
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
       },
     },
   };

@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
+import 'package:ex_piliplus/pages/live_room/controller.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/keep_alive_wrapper.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
@@ -20,15 +23,33 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:get/get.dart';
 
 class LiveDmBlockPage extends StatefulWidget {
-  const LiveDmBlockPage({super.key});
+  const LiveDmBlockPage({super.key, this.room});
+
+  final LiveRoomController? room;
+
+  static void open(BuildContext context, LiveRoomController room) {
+    if (PlatformUtils.isDesktop) {
+      showDesktopSidePanel(
+        context,
+        routeName: '/liveDmBlockPanel',
+        builder: (_) => LiveDmBlockPage(room: room),
+      );
+      return;
+    }
+    Get.toNamed(
+      '/liveDmBlockPage',
+      parameters: {'roomId': room.roomId.toString()},
+      arguments: room,
+    );
+  }
 
   @override
   State<LiveDmBlockPage> createState() => _LiveDmBlockPageState();
 }
 
 class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
-  final _controller = Get.put(
-    LiveDmBlockController(),
+  late final _controller = Get.put(
+    LiveDmBlockController(widget.room),
     tag: Utils.generateRandomString(8),
   );
   late bool isPortrait;
@@ -36,7 +57,8 @@ class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
 
   @override
   Widget build(BuildContext context) {
-    isPortrait = MediaQuery.sizeOf(context).isPortrait;
+    final panel = DesktopSidePanelScope.maybeOf(context);
+    isPortrait = panel != null || MediaQuery.sizeOf(context).isPortrait;
     padding = MediaQuery.viewPaddingOf(context);
     final theme = Theme.of(context);
     Widget tabBar = TabBar(
@@ -88,7 +110,15 @@ class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text(context.l10n.danmakuBlockTitle)),
+      appBar: AppBar(
+        automaticallyImplyLeading: panel == null,
+        title: DesktopPanelTitle(
+          '/liveDmBlockPage',
+          arguments: () => widget.room,
+          child: Text(context.l10n.danmakuBlockTitle),
+        ),
+        actions: [if (panel != null) panel.leading(context)],
+      ),
       body: Padding(
         padding: EdgeInsets.only(left: padding.left, right: padding.right),
         child: Stack(
@@ -222,27 +252,29 @@ class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
           return Row(
             children: [
               Text(context.l10n.liveDanmakuUserLevel),
-              Slider(
-                min: 0,
-                max: 60,
-                // ignore: deprecated_member_use
-                year2023: true,
-                inactiveColor: theme.colorScheme.onInverseSurface,
-                padding: const EdgeInsets.only(left: 20, right: 25),
-                value: level.toDouble(),
-                onChangeStart: (value) => _controller.oldLevel = level,
-                onChanged: (value) =>
-                    _controller.level.value = value.round().clamp(0, 60),
-                onChangeEnd: (value) {
-                  if (_controller.oldLevel != level) {
-                    _controller.setSilent(
-                      LiveDmSilentType.level,
-                      level,
-                      onError: () =>
-                          _controller.level.value = _controller.oldLevel ?? 0,
-                    );
-                  }
-                },
+              Expanded(
+                child: Slider(
+                  min: 0,
+                  max: 60,
+                  // ignore: deprecated_member_use
+                  year2023: true,
+                  inactiveColor: theme.colorScheme.onInverseSurface,
+                  padding: const EdgeInsets.only(left: 20, right: 25),
+                  value: level.toDouble(),
+                  onChangeStart: (value) => _controller.oldLevel = level,
+                  onChanged: (value) =>
+                      _controller.level.value = value.round().clamp(0, 60),
+                  onChangeEnd: (value) {
+                    if (_controller.oldLevel != level) {
+                      _controller.setSilent(
+                        LiveDmSilentType.level,
+                        level,
+                        onError: () =>
+                            _controller.level.value = _controller.oldLevel ?? 0,
+                      );
+                    }
+                  },
+                ),
               ),
               Text(context.l10n.liveDanmakuBelowLevel(level)),
             ],

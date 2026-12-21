@@ -462,13 +462,16 @@ class HeaderControlState extends State<HeaderControl>
     _ => false,
   };
 
+  bool _isEditableAction(String id) =>
+      !PlatformUtils.isDesktop || PlayerQuickActionConfig.isDesktopShortcut(id);
+
   DesktopPlayerQuickActions desktopQuickActions() {
     final available = {
       for (final item in _quickActions(context)) item.id: item,
     };
     return DesktopPlayerQuickActions(
       actions: [
-        for (final id in Pref.playerQuickActionIds)
+        for (final id in Pref.playerQuickActionIds.where(_isEditableAction))
           if (available[id] case final item?)
             (
               id: id,
@@ -493,7 +496,9 @@ class HeaderControlState extends State<HeaderControl>
       () {
         final theme = Theme.of(context);
         final actions = _quickActions(context);
-        final selected = Pref.playerQuickActionIds;
+        final selected = Pref.playerQuickActionIds
+            .where(_isEditableAction)
+            .toList();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -635,7 +640,7 @@ class HeaderControlState extends State<HeaderControl>
   }
 
   void _showQuickActionEditor() {
-    var selected = Pref.playerQuickActionIds;
+    var selected = Pref.playerQuickActionIds.where(_isEditableAction).toList();
     showBottomSheet(
       (context, setState) {
         final actions = _quickActions(context);
@@ -713,7 +718,9 @@ class HeaderControlState extends State<HeaderControl>
                       cancelLabel: l10n.commonCancel,
                       saveLabel: l10n.commonSave,
                       onRestoreDefault: () {
-                        selected = PlayerQuickActionConfig.defaults.toList();
+                        selected = PlayerQuickActionConfig.defaults
+                            .where(_isEditableAction)
+                            .toList();
                         setState(() {});
                       },
                       onCancel: Get.back,
@@ -745,7 +752,9 @@ class HeaderControlState extends State<HeaderControl>
                       ),
                     ),
                     const Divider(),
-                    for (final action in actions) ...[
+                    for (final action in actions.where(
+                      (item) => _isEditableAction(item.id),
+                    )) ...[
                       Builder(
                         builder: (context) {
                           final isUnavailable = !action.available;
@@ -807,7 +816,7 @@ class HeaderControlState extends State<HeaderControl>
     );
   }
 
-  Future<void> _showCdnSettings() async {
+  Future<void> showCdnSettings() async {
     final l10n = context.l10n;
     final result = await showDialog<CDNService>(
       context: context,
@@ -937,7 +946,7 @@ class HeaderControlState extends State<HeaderControl>
         return;
       case PlayerQuickActionId.cdnSettings:
         closeMenu();
-        _showCdnSettings();
+        showCdnSettings();
         return;
       case PlayerQuickActionId.flipHorizontal:
         plPlayerController.flipX.value = !plPlayerController.flipX.value;
@@ -1169,7 +1178,7 @@ class HeaderControlState extends State<HeaderControl>
                     ),
                     onTap: () {
                       Get.back();
-                      _showCdnSettings();
+                      showCdnSettings();
                     },
                   ),
                 SingleChildScrollView(
@@ -2562,6 +2571,19 @@ class HeaderControlState extends State<HeaderControl>
               title,
               // show current datetime
               ...?timeBatteryWidgets,
+              if (PlatformUtils.isDesktop && !plPlayerController.isDesktopPip)
+                SizedBox(
+                  width: btnWidth,
+                  height: btnHeight,
+                  child: DesktopShutdownTimerButton(
+                    countdown: shutdownTimerService.countdown,
+                    onPressed: () =>
+                        shutdownTimerService.showScheduleExitDialog(
+                          context,
+                          isFullScreen: isFullScreen,
+                        ),
+                  ),
+                ),
               if (PlatformUtils.isDesktop && !plPlayerController.isDesktopPip)
                 Obx(() {
                   final isAlwaysOnTop = plPlayerController.isAlwaysOnTop.value;

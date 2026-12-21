@@ -16,6 +16,7 @@ import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/recommend_filter.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:get/get.dart';
 
@@ -59,6 +60,7 @@ class RcmdController
   Future<void>? _activeRequest;
 
   final bool useDesktopFeed;
+  final desktopRefresh = ValueNotifier(0);
 
   late bool _enableSaveLastData = Pref.enableSaveLastData;
 
@@ -502,8 +504,10 @@ class RcmdController
     return _refreshDesktop();
   }
 
-  Future<void> _refreshDesktop() =>
-      _desktopSession.refresh(keepHistory: enableSaveLastData);
+  Future<void> _refreshDesktop() {
+    desktopRefresh.value++;
+    return _desktopSession.refresh(keepHistory: enableSaveLastData);
+  }
 
   @override
   Future<void> onReload() async {
@@ -529,6 +533,7 @@ class RcmdController
     Accounts.recommendRevision.removeListener(_onRecommendationRoleChanged);
     _closed = true;
     _generation++;
+    desktopRefresh.dispose();
     if (useDesktopFeed) _desktopSession.dispose();
     super.onClose();
   }

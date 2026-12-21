@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/models/common/live_preview_mode.dart';
 import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
 import 'package:ex_piliplus/pages/setting/widgets/ordered_multi_select_dialog.dart';
 import 'package:ex_piliplus/models/common/mine_tab_type.dart';
@@ -72,11 +73,31 @@ List<SettingsModel> styleSettings(BuildContext context) {
         defaultVal: true,
         needReboot: true,
       ),
+      PopupModel<LivePreviewMode>(
+        desktopId: SettingBoxKey.desktopLivePreview,
+        title: l10n.desktopLivePreviewTitle,
+        leading: const Icon(Icons.live_tv_outlined),
+        value: () => Pref.desktopLivePreview,
+        items: LivePreviewMode.values,
+        labelBuilder: (value) => switch (value) {
+          .off => l10n.desktopLivePreviewOff,
+          .hover => l10n.desktopLivePreviewHover,
+          .automatic => l10n.desktopLivePreviewAuto,
+        },
+        onSelected: (value, refresh) => GStorage.setting
+            .put(SettingBoxKey.desktopLivePreview, value.index)
+            .whenComplete(refresh),
+      ),
       SwitchModel(
-        title: l10n.desktopSettingsWatchLaterShortcut,
-        leading: const Icon(Icons.watch_later_outlined),
-        setKey: SettingBoxKey.showDesktopWatchLaterShortcut,
-        defaultVal: true,
+        title: l10n.desktopSettingsHotBanner,
+        leading: const Icon(Icons.view_carousel_outlined),
+        setKey: SettingBoxKey.desktopShowHotBanner,
+        defaultVal: false,
+      ),
+      NormalModel(
+        desktopId: SettingBoxKey.desktopSidebarShortcuts,
+        title: l10n.desktopSettingsSidebarShortcuts,
+        leading: const Icon(Icons.view_sidebar_outlined),
       ),
     ],
     if (Platform.isLinux) _useSSDModel(context),

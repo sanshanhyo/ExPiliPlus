@@ -10,6 +10,7 @@ import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/models/common/video/base_quality.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
+import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/playback_session.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
 import 'package:ex_piliplus/models/common/video/video_type.dart';
@@ -43,6 +44,13 @@ class _VideoController extends VideoDetailController {
 class _MetadataPlayer implements PlPlayerController {
   final sources = <({DataSource source, Duration? seekTo})>[];
   (String, int)? _currentSource;
+  final autoplay = <bool>[];
+  @override
+  bool get processing => false;
+  @override
+  PlayerStatus playerStatus = .playing;
+  @override
+  int positionInMilliseconds = 0;
   @override
   final brightness = (-1.0).obs;
   @override
@@ -71,6 +79,7 @@ class _MetadataPlayer implements PlPlayerController {
       final isCurrent =
           invocation.namedArguments[#isCurrent] as bool Function()?;
       if (isCurrent != null && !isCurrent()) return Future<void>.value();
+      autoplay.add(invocation.namedArguments[#autoplay] as bool);
       sources.add((
         source: invocation.positionalArguments.single as DataSource,
         seekTo: invocation.namedArguments[#seekTo] as Duration?,
@@ -203,6 +212,46 @@ void main() {
       ],
     },
   };
+
+  for (final type in [VideoType.ugc, VideoType.pgc]) {
+    test(
+      'refresh $type preserves the latest pause and position, coalescing requests',
+      () async {
+        await GStorage.setting.put(SettingBoxKey.autoPlayEnable, true);
+        final response = videoResponse(1);
+        if (type == .pgc) response['data'] = {'video_info': response['data']};
+        responses['1'] = Completer()..complete(response);
+        final controller = _ReloadController()
+          ..isVertical = false.obs
+          ..args = {'progress': 15000}
+          ..bvid = 'BV1'
+          ..aid = 1
+          ..cid = 1.obs
+          ..vttSubtitlesIndex.value = 0
+          ..videoType = type
+          ..isFileSource = false;
+        await controller.queryVideoUrl(fromReset: true);
+        final player = controller._testPlayer;
+        responses['1'] = Completer();
+        final pending = controller.refreshPlayback();
+        await controller.refreshPlayback();
+        player
+          ..playerStatus = .paused
+          ..positionInMilliseconds = 37123;
+        responses['1']!.complete(response);
+        await pending;
+        expect(player.sources.last.seekTo, const Duration(milliseconds: 37123));
+        expect(player.autoplay.last, isFalse);
+        player
+          ..playerStatus = .playing
+          ..positionInMilliseconds = 0;
+        await controller.refreshPlayback();
+        expect(player.sources.last.seekTo, Duration.zero);
+        expect(player.autoplay.last, isTrue);
+        expect(requestedPaths, [type.api, type.api, type.api]);
+      },
+    );
+  }
 
   for (final filters in [
     (name: 'off', username: '', uidLimit: 0),

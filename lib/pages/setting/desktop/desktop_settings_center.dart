@@ -60,12 +60,15 @@ class DesktopSettingsRoute extends PopupRoute<dynamic>
 
   @override
   Duration get transitionDuration => switch (navigator?.context) {
-    final context? => DesktopMotion.durationOf(context, DesktopMotion.page),
-    null => DesktopMotion.page,
+    final context? => DesktopMotion.durationOf(context),
+    null => DesktopMotion.enter,
   };
 
   @override
-  Duration get reverseTransitionDuration => transitionDuration;
+  Duration get reverseTransitionDuration => switch (navigator?.context) {
+    final context? => DesktopMotion.durationOf(context, DesktopMotion.exit),
+    null => DesktopMotion.exit,
+  };
 
   void _dismiss() {
     if (_closing || !isCurrent) return;
@@ -120,7 +123,7 @@ class DesktopSettingsRoute extends PopupRoute<dynamic>
                 onClose: _dismiss,
               ),
             ),
-            scale: .95,
+            scale: 1,
           ),
         ),
       ),
@@ -854,5 +857,5 @@ class _SettingsDetailRoute<T> extends GetPageRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => DesktopMotion.transition(context, animation, child);
+  ) => DesktopMotion.transition(context, animation, child, scale: 1);
 }

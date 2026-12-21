@@ -26,21 +26,24 @@ Widget _gear({
             itemBuilder: (context) => [
               DesktopPlayerQuickActions(
                 actions: [
-                  for (final id in ids)
+                  for (final id in ids.where(
+                    PlayerQuickActionConfig.isDesktopShortcut,
+                  ))
                     (
                       id: id,
                       icon: Icons.cloud_outlined,
-                      title: id == PlayerQuickActionId.cdnSettings
-                          ? 'CDN settings'
-                          : id,
+                      title: id,
                       active: id == PlayerQuickActionId.audioOnly,
-                      run: local && id == PlayerQuickActionId.cdnSettings
-                          ? null
-                          : () => onSelected(id),
+                      run: () => onSelected(id),
                     ),
                 ],
                 onEdit: () => onSelected('edit'),
               ),
+              if (!local)
+                PopupMenuItem(
+                  value: () => onSelected(PlayerQuickActionId.cdnSettings),
+                  child: const Text('CDN settings'),
+                ),
               PopupMenuItem(
                 value: () => onSelected('more'),
                 child: const Text('More'),
@@ -75,7 +78,9 @@ void main() {
     await _open(tester);
     expect(find.text('CDN settings'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.tap(_button(PlayerQuickActionId.cdnSettings));
+    expect(_button(PlayerQuickActionId.cdnSettings), findsNothing);
+    expect(_button(PlayerQuickActionId.sleepTimer), findsNothing);
+    await tester.tap(find.text('CDN settings'));
     await tester.pumpAndSettle();
     expect(selected, [PlayerQuickActionId.cdnSettings]);
     expect(find.byType(DesktopPlayerQuickActions), findsNothing);
@@ -115,7 +120,7 @@ void main() {
     expect(selected, [ids.last]);
   });
 
-  testWidgets('offline CDN is disabled; hiding all shortcuts keeps edit', (
+  testWidgets('offline CDN is hidden; hiding all shortcuts keeps edit', (
     tester,
   ) async {
     final selected = <String>[];
@@ -127,12 +132,8 @@ void main() {
       ),
     );
     await _open(tester);
-    expect(
-      tester
-          .widget<TextButton>(_button(PlayerQuickActionId.cdnSettings))
-          .onPressed,
-      isNull,
-    );
+    expect(find.text('CDN settings'), findsNothing);
+    expect(_button(PlayerQuickActionId.cdnSettings), findsNothing);
     await tester.tap(find.byKey(_edit));
     await tester.pumpAndSettle();
     await tester.pumpWidget(_gear(ids: const [], onSelected: selected.add));

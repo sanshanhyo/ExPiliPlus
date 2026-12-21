@@ -7,7 +7,6 @@ import 'package:ex_piliplus/models_new/history/tab.dart';
 import 'package:ex_piliplus/pages/common/multi_select/multi_select_controller.dart';
 import 'package:ex_piliplus/pages/history/base_controller.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
 import 'package:ex_piliplus/utils/storage.dart';
@@ -20,7 +19,9 @@ import 'package:get/get.dart';
 class HistoryController
     extends MultiSelectController<HistoryData, HistoryItemModel>
     with GetSingleTickerProviderStateMixin {
-  HistoryController(this.type);
+  HistoryController(this.type, {this.initialTab});
+
+  final String? initialTab;
 
   late final baseCtr = Get.put(HistoryBaseController());
 
@@ -75,7 +76,13 @@ class HistoryController
       final tab = data.tab;
       if (tabs.isEmpty && tab != null && tab.isNotEmpty) {
         tabs.value = tab;
-        tabController = TabController(length: tab.length + 1, vsync: this);
+        tabController = TabController(
+          initialIndex: initialTab == null
+              ? 0
+              : tab.indexWhere((item) => item.type == initialTab) + 1,
+          length: tab.length + 1,
+          vsync: this,
+        );
       }
     }
 

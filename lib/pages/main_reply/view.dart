@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_selection.dart';
 import 'package:ex_piliplus/common/skeleton/video_reply.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -75,12 +76,14 @@ class _MainReplyPageState extends State<MainReplyPage>
               left: padding.left,
               right: padding.right,
             ),
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                buildReplyHeader(),
-                Obx(() => _buildBody(controller.loadingState.value)),
-              ],
+            child: DesktopReplySelection(
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  buildReplyHeader(),
+                  Obx(() => _buildBody(controller.loadingState.value)),
+                ],
+              ),
             ),
           ),
         ).constraintWidth(),

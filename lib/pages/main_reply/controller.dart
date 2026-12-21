@@ -32,6 +32,6 @@ class MainReplyController extends ReplyController<MainListReply>
     type: replyType,
     oid: oid,
     mode: mode,
-    offset: nextOffset,
+    offset: requestOffset,
   );
 }

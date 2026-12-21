@@ -179,7 +179,10 @@ class _DownloadPageState extends State<DownloadPage>
             ctr: _controller,
             actions: [updateBtn()],
             child: AppBar(
-              title: Text(context.l10n.downloadOfflineTitle),
+              title: DesktopPanelTitle(
+                '/download',
+                child: Text(context.l10n.downloadOfflineTitle),
+              ),
               automaticallyImplyLeading: panel == null,
               actions: [
                 IconButton(

@@ -23,6 +23,10 @@ import 'package:get/get.dart';
 
 /// Defaults for legacy preference editors that do not use SwitchModel.
 SettingPreferenceReset? desktopSettingReset(String id) => switch (id) {
+  SettingBoxKey.desktopLivePreview => SettingPreferenceReset.preferences(
+    keys: const [SettingBoxKey.desktopLivePreview],
+    isModified: () => Pref.desktopLivePreview != .hover,
+  ),
   'rcmdSource' => SettingPreferenceReset(
     isModified: () => Pref.rcmdSource != .app,
     restore: (context) => applySettingsRecommendationSource(
@@ -75,6 +79,12 @@ SettingPreferenceReset? desktopSettingReset(String id) => switch (id) {
   'appLanguage' => SettingPreferenceReset.preferences(
     keys: const [SettingBoxKey.appLanguage],
     onRestored: (_) async => AppLocaleController.syncFromStorage(),
+  ),
+  SettingBoxKey.desktopSidebarShortcuts => SettingPreferenceReset.preferences(
+    keys: const [
+      SettingBoxKey.desktopSidebarShortcuts,
+      SettingBoxKey.showDesktopWatchLaterShortcut,
+    ],
   ),
   'navBarSort' ||
   'tabBarSort' ||

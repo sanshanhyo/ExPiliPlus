@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/scale_app.dart';
+import 'package:ex_piliplus/models/common/desktop_sidebar_shortcut.dart';
 import 'package:ex_piliplus/models/common/home_tab_type.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/models/common/rcmd_source.dart';
@@ -111,9 +112,13 @@ Widget? desktopSettingPreference({
     SettingBoxKey.rcmdSource => _RecommendationSource(onChanged: onChanged),
     DesktopFeedLayout.preferenceKey => const _DensityChoices(search: false),
     DesktopSearchPreferences.densityKey => const _DensityChoices(search: true),
-    SettingBoxKey.navBarSort || SettingBoxKey.tabBarSort => _NavigationEditor(
+    SettingBoxKey.desktopSidebarShortcuts ||
+    SettingBoxKey.navBarSort ||
+    SettingBoxKey.tabBarSort => _NavigationEditor(
       storageKey: id,
-      onRestart: onRestart,
+      onSaved: id == SettingBoxKey.desktopSidebarShortcuts
+          ? onChanged
+          : onRestart,
     ),
     'playbackSpeed' || VideoBoxKey.playSpeedDefault => _DefaultSpeedChoices(
       onChanged: onChanged,
@@ -735,9 +740,11 @@ class _TransitionChoicesState extends State<_TransitionChoices>
       _progress.value = 1;
     } else {
       _progress
-        ..duration = Duration(
-          milliseconds: Get.defaultTransition == Transition.zoom ? 500 : 300,
-        )
+        ..duration = switch (Get.defaultTransition) {
+          Transition.zoom => DesktopMotion.page,
+          Transition.fadeIn => DesktopMotion.enter,
+          _ => const Duration(milliseconds: 300),
+        }
         ..forward(from: 0);
     }
   }
@@ -891,10 +898,10 @@ class _DefaultSpeedChoices extends StatelessWidget {
 }
 
 class _NavigationEditor extends StatefulWidget {
-  const _NavigationEditor({required this.storageKey, required this.onRestart});
+  const _NavigationEditor({required this.storageKey, required this.onSaved});
 
   final String storageKey;
-  final VoidCallback onRestart;
+  final VoidCallback onSaved;
 
   @override
   State<_NavigationEditor> createState() => _NavigationEditorState();
@@ -903,9 +910,14 @@ class _NavigationEditor extends StatefulWidget {
 class _NavigationEditorState extends State<_NavigationEditor> {
   late List<int> _saved;
   late List<int> _order;
+  bool get _isShortcut =>
+      widget.storageKey == SettingBoxKey.desktopSidebarShortcuts;
   bool get _isSidebar => widget.storageKey == SettingBoxKey.navBarSort;
-  Iterable<Enum> get _available =>
-      _isSidebar ? NavigationBarType.desktopValues : HomeTabType.values;
+  Iterable<Enum> get _available => _isShortcut
+      ? DesktopSidebarShortcut.values
+      : _isSidebar
+      ? NavigationBarType.desktopValues
+      : HomeTabType.values;
 
   @override
   void initState() {
@@ -914,6 +926,9 @@ class _NavigationEditorState extends State<_NavigationEditor> {
   }
 
   List<int> _current() {
+    if (_isShortcut) {
+      return Pref.desktopSidebarShortcuts.map((item) => item.index).toList();
+    }
     if (_isSidebar) {
       return Pref.navigationBars.map((item) => item.index).toList();
     }
@@ -940,14 +955,16 @@ class _NavigationEditorState extends State<_NavigationEditor> {
 
   Future<void> _save() async {
     await GStorage.setting.put(widget.storageKey, _saved.toList());
-    if (mounted) widget.onRestart();
+    if (mounted) widget.onSaved();
   }
 
   Widget _option(BuildContext context, int id, int position) {
     final l10n = context.l10n;
     final colors = ColorScheme.of(context);
     final active = _saved.contains(id);
-    final title = _isSidebar
+    final title = _isShortcut
+        ? DesktopSidebarShortcut.values[id].localizedLabel(l10n)
+        : _isSidebar
         ? NavigationBarType.values[id].localizedLabel(l10n)
         : HomeTabType.values[id].localizedLabel(l10n);
     return ListTile(
@@ -969,12 +986,16 @@ class _NavigationEditorState extends State<_NavigationEditor> {
       title: Text(title, style: Theme.of(context).textTheme.bodySmall),
       trailing: Switch(
         value: active,
-        onChanged: _saved.length == 1 && active
+        onChanged: !_isShortcut && _saved.length == 1 && active
             ? null
             : (enabled) {
                 setState(() {
-                  final active = enabled ? {..._saved, id} : {..._saved}
-                    ..remove(id);
+                  final active = _saved.toSet();
+                  if (enabled) {
+                    active.add(id);
+                  } else {
+                    active.remove(id);
+                  }
                   _saved = _order.where(active.contains).toList();
                 });
                 _save();

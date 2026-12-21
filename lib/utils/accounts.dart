@@ -12,6 +12,16 @@ import 'package:flutter/foundation.dart' show ValueNotifier;
 abstract final class Accounts {
   static final mainRevision = ValueNotifier(0);
   static final recommendRevision = ValueNotifier(0);
+  static int _heartbeatRevision = 0;
+  static int _videoRevision = 0;
+
+  static int revisionFor(AccountType role) => switch (role) {
+    AccountType.main => mainRevision.value,
+    AccountType.recommend => recommendRevision.value,
+    AccountType.heartbeat => _heartbeatRevision,
+    AccountType.video => _videoRevision,
+  };
+
   // The temporary override must not remove the persisted heartbeat role.
   static LoginAccount? _suspendedHeartbeat;
 
@@ -70,6 +80,8 @@ abstract final class Accounts {
     for (final type in assigned) {
       accountMode[type.index] = replacement;
     }
+    if (assigned.contains(AccountType.heartbeat)) _heartbeatRevision++;
+    if (assigned.contains(AccountType.video)) _videoRevision++;
     if (assigned.contains(AccountType.main)) mainRevision.value++;
     if (assigned.contains(AccountType.recommend)) recommendRevision.value++;
     _watchHistoryAccountChanged();
@@ -93,6 +105,8 @@ abstract final class Accounts {
       _suspendedHeartbeat = null;
     }
     _watchHistoryAccountChanged();
+    _heartbeatRevision++;
+    _videoRevision++;
     mainRevision.value++;
     recommendRevision.value++;
     return Future.wait(
@@ -109,6 +123,8 @@ abstract final class Accounts {
       accountMode[i] = AnonymousAccount();
     }
     _watchHistoryAccountChanged();
+    _heartbeatRevision++;
+    _videoRevision++;
     mainRevision.value++;
     recommendRevision.value++;
     await AnonymousAccount().delete();
@@ -121,6 +137,8 @@ abstract final class Accounts {
     if (accounts.contains(_suspendedHeartbeat)) _suspendedHeartbeat = null;
     for (int i = 0; i < AccountType.values.length; i++) {
       if (accounts.contains(accountMode[i])) {
+        if (i == AccountType.heartbeat.index) _heartbeatRevision++;
+        if (i == AccountType.video.index) _videoRevision++;
         accountMode[i] = AnonymousAccount();
       }
     }
@@ -142,6 +160,8 @@ abstract final class Accounts {
     final oldAccount = (previousAccount ?? accountMode[key.index])
       ..type.remove(key);
     accountMode[key.index] = account..type.add(key);
+    if (key == AccountType.heartbeat) _heartbeatRevision++;
+    if (key == AccountType.video) _videoRevision++;
     if (key == AccountType.main || key == AccountType.heartbeat) {
       _watchHistoryAccountChanged();
     }
@@ -164,6 +184,7 @@ abstract final class Accounts {
   }
 
   static void useAnonymousHeartbeatForSession() {
+    _heartbeatRevision++;
     if (heartbeat case final LoginAccount current) {
       _suspendedHeartbeat = current;
     }
@@ -181,6 +202,7 @@ abstract final class Accounts {
         previous.type.contains(AccountType.heartbeat) &&
         identical(account.get(previous.mid.toString()), previous)) {
       accountMode[AccountType.heartbeat.index] = previous;
+      _heartbeatRevision++;
       MineController.anonymity.value = false;
       _watchHistoryAccountChanged();
       return;

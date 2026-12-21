@@ -3234,5 +3234,10 @@
   "desktopSettingsDanmakuBar": "Show desktop Danmaku input bar",
   "desktopSettingsRecommendationHistory": "Keep recommendation browsing history",
   "desktopSettingsRecommendationHistoryDescription": "Keep the last 5 recommendation batches and scroll positions in this session. Use Back and Forward to revisit them.",
-  "desktopSettingsWatchLaterShortcut": "Show Watch Later in the sidebar"
+  "desktopLivePreviewTitle": "Featured live stream previews",
+  "desktopLivePreviewOff": "Off",
+  "desktopLivePreviewHover": "On hover",
+  "desktopLivePreviewAuto": "Automatic",
+  "desktopSettingsHotBanner": "Show trending carousel at the top of Recommendations",
+  "desktopSettingsSidebarShortcuts": "Sidebar shortcuts"
 }

@@ -37,7 +37,10 @@ class _WhisperPageState extends State<WhisperPage> {
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
         automaticallyImplyLeading: panel == null,
-        title: Text(context.l10n.messagesTitle),
+        title: DesktopPanelTitle(
+          '/whisper',
+          child: Text(context.l10n.messagesTitle),
+        ),
         actions: [
           IconButton(
             tooltip: context.l10n.messagesNewFollowers,

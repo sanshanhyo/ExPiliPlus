@@ -25,6 +25,13 @@ abstract final class CacheManager {
   static late final DefaultCacheManager manager;
 
   static Future<void> ensureInitialized() => DefaultCacheManager.init(
+    // Bound stalled connections and idle reads, not total download duration.
+    connectionParameters: PlatformUtils.isDesktop
+        ? ConnectionParameters(
+            connectionTimeout: const Duration(seconds: 12),
+            requestTimeout: const Duration(seconds: 20),
+          )
+        : null,
     maxNrOfCacheLength: Pref.maxCacheSize.toInt(),
     cacheDirectoryProvider: _cacheDirectoryProvider,
   ).then((i) => manager = i);

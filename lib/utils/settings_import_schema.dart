@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/models/common/live_preview_mode.dart';
+import 'package:ex_piliplus/models/common/desktop_sidebar_shortcut.dart';
 import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
 import 'package:ex_piliplus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
@@ -154,6 +156,8 @@ abstract final class SettingsImportSchema {
       case SettingBoxKey.maxCacheSize:
       case 'volume': // Original PiliPlus settings.
         if (value is! num || !value.isFinite || value < 0) _invalid(key);
+      case SettingBoxKey.desktopLivePreview:
+        _index(key, value, LivePreviewMode.values.length);
       case SettingBoxKey.commentPlusOneMode:
         if (value is String &&
             CommentPlusOneMode.values.any((e) => e.name == value)) {
@@ -179,6 +183,13 @@ abstract final class SettingsImportSchema {
           _invalid(key);
         }
         output[key] = [for (final n in value) _decimal(key, n)];
+      case SettingBoxKey.desktopSidebarShortcuts:
+        if (value is! List || value.toSet().length != value.length) {
+          _invalid(key);
+        }
+        for (final index in value) {
+          _index(key, index, DesktopSidebarShortcut.values.length);
+        }
       case SettingBoxKey.mineTabs:
       case SettingBoxKey.msgUnReadTypeV2:
         if (value is! List) _invalid(key);
@@ -282,6 +293,7 @@ abstract final class SettingsImportSchema {
     SettingBoxKey.savedRcmdTip,
     SettingBoxKey.showVipDanmaku,
     SettingBoxKey.mergeDanmaku,
+    SettingBoxKey.desktopShowHotBanner,
     SettingBoxKey.showHotRcmd,
     SettingBoxKey.preInitPlayer,
     SettingBoxKey.searchSuggestion,

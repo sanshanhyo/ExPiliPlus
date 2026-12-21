@@ -27,7 +27,10 @@ class _SubPageState extends State<SubPage> with GridMixin {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
-        title: Text(context.l10n.mineSubscriptions),
+        title: DesktopPanelTitle(
+          '/subscription',
+          child: Text(context.l10n.mineSubscriptions),
+        ),
         automaticallyImplyLeading: panel == null,
         actions: panel == null
             ? null

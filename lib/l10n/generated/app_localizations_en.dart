@@ -9167,6 +9167,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep the last 5 recommendation batches and scroll positions in this session. Use Back and Forward to revisit them.';
 
   @override
-  String get desktopSettingsWatchLaterShortcut =>
-      'Show Watch Later in the sidebar';
+  String get desktopLivePreviewTitle => 'Featured live stream previews';
+
+  @override
+  String get desktopLivePreviewOff => 'Off';
+
+  @override
+  String get desktopLivePreviewHover => 'On hover';
+
+  @override
+  String get desktopLivePreviewAuto => 'Automatic';
+
+  @override
+  String get desktopSettingsHotBanner =>
+      'Show trending carousel at the top of Recommendations';
+
+  @override
+  String get desktopSettingsSidebarShortcuts => 'Sidebar shortcuts';
 }

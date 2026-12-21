@@ -94,15 +94,19 @@ class _FansPageState extends FollowTypePageState<FansPage> {
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: controller.isOwner
-            ? Text(l10n.mineFollowers)
-            : Obx(
-                () => Text(
-                  l10n.followUserFollowers(controller.name.value ?? ''),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+        title: DesktopPanelTitle(
+          '/fan',
+          arguments: () => {'mid': widget.mid},
+          child: controller.isOwner
+              ? Text(l10n.mineFollowers)
+              : Obx(
+                  () => Text(
+                    l10n.followUserFollowers(controller.name.value ?? ''),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
+        ),
         actions: [
           IconButton(
             onPressed: () {

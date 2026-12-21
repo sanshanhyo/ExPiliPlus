@@ -97,10 +97,14 @@ void main() {
     expect(refreshes, isEmpty);
 
     await _chord(tester, .keyR, [_command]);
+    expect(find.text('Refresh…'), findsOneWidget);
     visible = 'dynamics';
     await _chord(tester, .keyR, [_command]);
     await _chord(tester, .keyF, [_command]);
     expect(refreshes, ['home', 'dynamics']);
+    expect(find.text('Refresh…'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1200));
+    expect(find.text('Refresh…'), findsNothing);
     expect(focused, 1);
   });
 
@@ -251,5 +255,51 @@ void main() {
     expect(navigations, 0);
     await _chord(tester, .escape);
     expect(navigations, 1);
+  });
+
+  testWidgets('inactive tabs do not steal search or refresh', (tester) async {
+    final calls = <String>[];
+    Widget page(String name) => DesktopShortcutScope(
+      page: .home,
+      onRefresh: () => calls.add('refresh $name'),
+      onFocusSearch: () => calls.add('search $name'),
+      child: Text(name),
+    );
+    await tester.pumpWidget(
+      _app(
+        Stack(
+          children: [
+            page('visible'),
+            TickerMode(enabled: false, child: page('hidden')),
+          ],
+        ),
+      ),
+    );
+    await _chord(tester, .keyF, [_command]);
+    await _chord(tester, .keyR, [_command]);
+    await tester.pump(const Duration(seconds: 2));
+    expect(calls, ['search visible', 'refresh visible']);
+  });
+
+  testWidgets('Escape during shortcut recording cannot close the route', (
+    tester,
+  ) async {
+    var pops = 0;
+    await tester.pumpWidget(
+      _app(
+        BackDetector(
+          onBack: () => pops++,
+          child: const Focus(autofocus: true, child: Text('Page')),
+        ),
+      ),
+    );
+    await tester.pump();
+    addTearDown(() => DesktopShortcutBindings.setRecording(false));
+    DesktopShortcutBindings.setRecording(true);
+    await _chord(tester, .escape);
+    expect(pops, 0);
+    DesktopShortcutBindings.setRecording(false);
+    await _chord(tester, .escape);
+    expect(pops, 1);
   });
 }

@@ -68,7 +68,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
     if (GStorage.reply == null) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(title),
+          title: DesktopPanelTitle('/myReply', child: Text(title)),
           automaticallyImplyLeading: panel == null,
           actions: [?closeButton],
         ),
@@ -80,7 +80,9 @@ class _MyReplyState extends State<MyReply> with DynMixin {
             onReload: () => PlatformUtils.isDesktop
                 ? Get.toNamed<void>('/setting?category=comments')
                 : Get.to<void>(
-                    () => const CommonSetting(settingType: SettingType.replySetting),
+                    () => const CommonSetting(
+                      settingType: SettingType.replySetting,
+                    ),
                   ),
           ),
         ),
@@ -89,7 +91,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
-        title: Text(title),
+        title: DesktopPanelTitle('/myReply', child: Text(title)),
         automaticallyImplyLeading: panel == null,
         actions: [
           if (kDebugMode) ...[

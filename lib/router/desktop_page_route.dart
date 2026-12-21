@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/member/desktop_member_route.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_center.dart';
 import 'package:ex_piliplus/pages/onboarding/view.dart';
@@ -37,6 +38,13 @@ class AppMaterialApp extends GetMaterialApp {
     if (Uri.tryParse(route.settings.name ?? '')?.path == '/onboarding') {
       return OnboardingRoute(settings: route.settings);
     }
+    final target = Uri.tryParse(route.settings.name ?? '');
+    if (target?.path == '/member') {
+      return DesktopMemberRoute(
+        route,
+        fullscreen: target?.queryParameters['fullscreen'] == '1',
+      );
+    }
     if (DesktopSettingsRoute.matches(route.settings.name)) {
       return DesktopSettingsRoute(settings: route.settings);
     }
@@ -47,12 +55,16 @@ class AppMaterialApp extends GetMaterialApp {
   List<Route<dynamic>> initialRoutesGenerate(String name) {
     if (!PlatformUtils.isDesktop) return super.initialRoutesGenerate(name);
     final first = generator(RouteSettings(name: name));
-    return [
-      if (first is DesktopSettingsRoute &&
-          (getPages?.any((page) => page.name == '/') ?? false))
-        generator(const RouteSettings(name: '/')),
-      first,
-    ];
+    if ((first is DesktopSettingsRoute ||
+            (first is DesktopMemberRoute && !first.fullscreen)) &&
+        (getPages?.any((page) => page.name == '/') ?? false)) {
+      // Resolving the background route replaces GetX's active query parameters.
+      final parameters = Map<String, String?>.of(Get.parameters);
+      final background = generator(const RouteSettings(name: '/'));
+      Get.parameters = parameters;
+      return [background, first];
+    }
+    return [first];
   }
 }
 
@@ -85,9 +97,16 @@ class DesktopPageRoute<T> extends GetPageRoute<T> {
   @override
   Duration get transitionDuration => switch (Get.defaultTransition) {
     Transition.zoom => predictionDuration,
+    Transition.fadeIn => DesktopMotion.enter,
     Transition.noTransition => Duration.zero,
     _ => super.transitionDuration,
   };
+
+  @override
+  Duration get reverseTransitionDuration =>
+      Get.defaultTransition == Transition.fadeIn
+      ? DesktopMotion.exit
+      : super.reverseTransitionDuration;
 
   @override
   DelegatedTransitionBuilder? get delegatedTransition =>

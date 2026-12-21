@@ -1,10 +1,14 @@
+import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
+import 'package:ex_piliplus/common/widgets/desktop_menu.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
 import 'package:ex_piliplus/models/common/enum_with_label.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 
-typedef PopupMenuItemSelected<T> =
-    void Function(T value, VoidCallback setState);
+typedef PopupMenuItemSelected<T> = void Function(
+  T value,
+  VoidCallback setState,
+);
 
 List<PopupMenuEntry<T>> enumItemBuilder<T extends EnumWithLabel>(
   Iterable<T> items,
@@ -49,19 +53,24 @@ class _PopupListTileState<T> extends State<PopupListTile<T>> {
   final _key = PlatformUtils.isDesktop ? null : GlobalKey();
 
   void _showButtonMenu(TapUpDetails details, T value) {
-    final thisOffset = details.globalPosition - details.localPosition;
-    final double dx;
+    final RelativeRect position;
     if (PlatformUtils.isDesktop) {
-      dx = details.globalPosition.dx + 1;
+      position = DesktopMenu.anchor(context, details.globalPosition);
     } else {
       final thisBox = context.findRenderObject();
       final titleBox = _key!.currentContext!.findRenderObject() as RenderBox;
       final titleOffset = titleBox.localToGlobal(.zero, ancestor: thisBox);
-      dx = thisOffset.dx + titleOffset.dx;
+      final thisOffset = details.globalPosition - details.localPosition;
+      final dx = thisOffset.dx + titleOffset.dx;
+      position = RelativeRect.fromLTRB(dx, thisOffset.dy + 5, dx, 0);
     }
     showMenu<T>(
       context: context,
-      position: RelativeRect.fromLTRB(dx, thisOffset.dy + 5, dx, 0),
+      position: position,
+      shape: PlatformUtils.isDesktop ? DesktopMenu.shape : null,
+      popUpAnimationStyle: PlatformUtils.isDesktop
+          ? desktopPopupAnimationStyle(context)
+          : null,
       items: widget.itemBuilder(context),
       initialValue: value,
       requestFocus: false,

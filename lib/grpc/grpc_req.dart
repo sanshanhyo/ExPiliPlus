@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:ex_piliplus/grpc/bilibili/rpc.pb.dart';
 import 'package:ex_piliplus/http/constants.dart';
 import 'package:ex_piliplus/http/init.dart';
+import 'package:ex_piliplus/http/reply_transport.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:archive/archive.dart';
 import 'package:dio/dio.dart';
@@ -64,6 +65,9 @@ abstract final class GrpcReq {
     );
 
     if (response.data case final Map map) {
+      if (ReplyTransport.keepExistingList(response)) {
+        return ReplyNetworkError(map['message']);
+      }
       return Error(map['message']);
     }
 

@@ -255,9 +255,14 @@ class _DesktopWatchLaterPanelState extends State<DesktopWatchLaterPanel> {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  l10n.mineWatchLater,
-                  style: theme.textTheme.titleLarge,
+                child: DesktopExpandableTitle(
+                  onExpand: widget.isLoggedIn
+                      ? widget.onOpenList
+                      : widget.onLogin,
+                  child: Text(
+                    l10n.mineWatchLater,
+                    style: theme.textTheme.titleLarge,
+                  ),
                 ),
               ),
               if (widget.isLoggedIn)

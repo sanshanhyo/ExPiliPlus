@@ -12,6 +12,7 @@ import 'package:flutter/rendering.dart'
         VoidCallback,
         HitTestEntry,
         RenderParagraph,
+        SelectionRegistrar,
         PaintingContext,
         BoxHitTestResult,
         RenderComparison;
@@ -33,10 +34,21 @@ class RenderParagraphMore extends RenderParagraph {
     super.textHeightBehavior,
     super.children,
     super.selectionColor,
-    super.registrar,
+    SelectionRegistrar? registrar,
     required this._primary,
     this._onShowMore,
-  });
+  }) : _selectionTarget = registrar;
+
+  // A kept-alive reply can change while its sliver skips layout. Flutter
+  // sorts new selection fragments at frame end using their current boxes.
+  // Register only after the new text has valid geometry.
+  SelectionRegistrar? _selectionTarget;
+  set selectionTarget(SelectionRegistrar? value) {
+    if (_selectionTarget == value) return;
+    _selectionTarget = value;
+    registrar = null;
+    if (value != null) markNeedsLayout();
+  }
 
   Color _primary;
 
@@ -85,12 +97,17 @@ class RenderParagraphMore extends RenderParagraph {
         default:
       }
     }
+    if (registrar != null &&
+        text.compareTo(newText) == RenderComparison.layout) {
+      registrar = null;
+    }
     super.text = newText;
   }
 
   @override
   void performLayout() {
     super.performLayout();
+    registrar = _selectionTarget;
 
     if (didOverflowHeight = textPainter.didExceedMaxLines) {
       if (_onShowMore != null) {
@@ -101,10 +118,15 @@ class RenderParagraphMore extends RenderParagraph {
         textDirection: textDirection,
         textScaler: textScaler,
         locale: locale,
-      )..layout(maxWidth: constraints.maxWidth);
+      );
+      final more = _morePainter!..layout(maxWidth: constraints.maxWidth);
+      // A collapsed comment may contain only very short lines. Include
+      // the entire action in the hit-test bounds, even in a loose Column.
       size = Size(
-        size.width,
-        constraints.constrainHeight(size.height + _morePainter!.height),
+        constraints.constrainWidth(
+          size.width < more.width ? more.width : size.width,
+        ),
+        constraints.constrainHeight(size.height + more.height),
       );
     }
   }
@@ -123,17 +145,15 @@ class RenderParagraphMore extends RenderParagraph {
 
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
-    if (_tapGestureRecognizer != null) {
-      if (_morePainter != null) {
-        if (position.dx < _morePainter!.width) {
-          final height = textPainter.height;
-          if (position.dy > height &&
-              position.dy < height + _morePainter!.height) {
-            result.add(HitTestEntry(_morePainter!.text as TextSpan));
-            return true;
-          }
-        }
-      }
+    final more = _morePainter;
+    if (didOverflowHeight &&
+        _onShowMore != null &&
+        more != null &&
+        position.dx < more.width &&
+        position.dy >= textPainter.height &&
+        position.dy < textPainter.height + more.height) {
+      result.add(HitTestEntry(more.text! as TextSpan));
+      return true;
     }
     return super.hitTestChildren(result, position: position);
   }

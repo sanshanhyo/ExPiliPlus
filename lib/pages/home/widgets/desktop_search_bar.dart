@@ -16,6 +16,7 @@ import 'package:ex_piliplus/utils/em.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -177,7 +178,22 @@ class _DesktopSearchBarState extends State<DesktopSearchBar> {
     }
     _lastTerm = _term;
     _wasComposing = _composing;
-    if (_focusNode.hasFocus) _refreshChoices();
+    if (!_focusNode.hasFocus) return;
+    // The macOS IME can update its composition during layout. Only the
+    // newest edit may update the overlay after the frame finishes.
+    final binding = WidgetsBinding.instance;
+    if (binding.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      final generation = _invalidateRequests();
+      binding.addPostFrameCallback((_) {
+        if (mounted &&
+            generation == _requestGeneration &&
+            _focusNode.hasFocus) {
+          _refreshChoices();
+        }
+      });
+    } else {
+      _refreshChoices();
+    }
   }
 
   void _setText(String text) {

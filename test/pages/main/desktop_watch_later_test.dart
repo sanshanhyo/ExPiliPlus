@@ -29,6 +29,7 @@ Future<void> _pumpPanel(
   ValueChanged<LaterItemModel>? play,
   void Function(LaterItemModel item, int? count)? playAll,
   VoidCallback? login,
+  VoidCallback? openList,
   bool isLoggedIn = true,
 }) async {
   await tester.pumpWidget(
@@ -43,7 +44,7 @@ Future<void> _pumpPanel(
             removeItem: removeItem ?? (_) async => const Success(null),
             onClose: () {},
             onLogin: login ?? () {},
-            onOpenList: () {},
+            onOpenList: openList ?? () {},
             onPlay: play ?? (_) {},
             onPlayAll: playAll ?? (_, _) {},
           ),
@@ -56,6 +57,7 @@ Future<void> _pumpPanel(
 
 void main() {
   testWidgets('continues from the first playable queue item', (tester) async {
+    var expanded = false;
     int? selected;
     (int?, int?)? queue;
     await _pumpPanel(
@@ -69,6 +71,7 @@ void main() {
           ],
         ),
       ),
+      openList: () => expanded = true,
       play: (item) => selected = item.aid,
       playAll: (item, count) => queue = (item.aid, count),
     );
@@ -76,6 +79,8 @@ void main() {
     expect(selected, 1);
     await tester.tap(find.text('Play all'));
     expect(queue, (2, 2));
+    await tester.tap(find.byIcon(Icons.open_in_full_rounded));
+    expect(expanded, isTrue);
     expect(tester.takeException(), isNull);
   });
 

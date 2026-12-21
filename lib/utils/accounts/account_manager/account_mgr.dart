@@ -2,6 +2,7 @@
 import 'dart:io';
 
 import 'package:ex_piliplus/http/api.dart';
+import 'package:ex_piliplus/http/reply_transport.dart';
 import 'package:ex_piliplus/http/constants.dart';
 import 'package:ex_piliplus/models/common/account_type.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
@@ -21,6 +22,10 @@ final _setCookieReg = RegExp('(?<=)(,)(?=[^;]+?=)');
 
 class AccountManager extends Interceptor {
   AccountManager();
+
+  // Dio retries reuse RequestOptions. Only merge the caller's cookies once,
+  // never feed the cookie jar's previous output back into the next attempt.
+  final _callerCookies = Expando<({String? value})>();
 
   static String get blockServer => Pref.blockServer;
 
@@ -84,8 +89,9 @@ class AccountManager extends Interceptor {
       account.cookieJar
           .loadForRequest(options.uri)
           .then((cookies) {
-            final previousCookies =
-                options.headers[HttpHeaders.cookieHeader] as String?;
+            final previousCookies = (_callerCookies[options] ??= (
+              value: options.headers[HttpHeaders.cookieHeader] as String?,
+            )).value;
             final newCookies = getCookies([
               ...?previousCookies
                   ?.split(';')
@@ -226,14 +232,35 @@ class AccountManager extends Interceptor {
         path.contains('biliimg.com');
   }
 
+  static AccountType _role(String path) => AccountType.values.firstWhere(
+    (i) => ApiType.apiTypeSet[i]?.contains(path) == true,
+    orElse: () => AccountType.main,
+  );
+
   static Account _findAccount(String path) => ApiType.loginApi.contains(path)
       ? AnonymousAccount()
-      : Accounts.get(
-          AccountType.values.firstWhere(
-            (i) => ApiType.apiTypeSet[i]?.contains(path) == true,
-            orElse: () => AccountType.main,
-          ),
-        );
+      : Accounts.get(_role(path));
+
+  static Object retryRevision(RequestOptions options) {
+    final path = options.path;
+    if (options.extra['account'] is NoAccount ||
+        ApiType.loginApi.contains(path)) {
+      return 0;
+    }
+    // History reads fall back to the main account during anonymous playback.
+    if (path == Api.historyList ||
+        path == Api.historyStatus ||
+        path == Api.searchHistory) {
+      return (
+        Accounts.revisionFor(AccountType.heartbeat),
+        Accounts.heartbeat is AnonymousAccount
+            ? Accounts.mainRevision.value
+            : null,
+      );
+    }
+    final role = _role(path);
+    return (role, Accounts.revisionFor(role));
+  }
 
   static Account _bindRequestAccount(RequestOptions options) {
     assert(options.extra['account'] is Account?);
@@ -275,6 +302,12 @@ class AccountManager extends Interceptor {
       case .transformTimeout:
         return l10n?.networkTransformTimeout ?? 'Response processing timed out';
       case .unknown:
+        if (ReplyTransport.isRead(error.requestOptions) ||
+            error.error is TlsException ||
+            ReplyTransport.transientReason(error) == 'tls_bad_record_mac') {
+          return l10n?.networkConnectionError ??
+              'Connection error. Please try again';
+        }
         return l10n?.networkUnknownError('${error.error}') ??
             'Network error: ${error.error}';
     }

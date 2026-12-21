@@ -8037,7 +8037,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsReplyUidLengthLimitInvalid => '请输入非负整数';
 
   @override
-  String get replyNanoScoreAction => 'Nano 评论评分';
+  String get replyNanoScoreAction => 'Nano 评论得分';
 
   @override
   String get replyNanoScoreTitle => 'Nano 分数（0–1）';
@@ -8824,7 +8824,22 @@ class AppLocalizationsZh extends AppLocalizations {
       '在本次使用期间保留最近 5 批推荐及滚动位置，可通过上一批、下一批切换';
 
   @override
-  String get desktopSettingsWatchLaterShortcut => '在侧边栏显示稍后再看';
+  String get desktopLivePreviewTitle => '直播首页精选预览';
+
+  @override
+  String get desktopLivePreviewOff => '关闭';
+
+  @override
+  String get desktopLivePreviewHover => '悬停预览';
+
+  @override
+  String get desktopLivePreviewAuto => '自动预览';
+
+  @override
+  String get desktopSettingsHotBanner => '在推荐页顶部显示热门轮播';
+
+  @override
+  String get desktopSettingsSidebarShortcuts => '侧边栏快捷入口';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -17648,5 +17663,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '在本次使用期間保留最近 5 批推薦及捲動位置，可透過上一批、下一批切換';
 
   @override
-  String get desktopSettingsWatchLaterShortcut => '在側邊欄顯示稍後觀看';
+  String get desktopLivePreviewTitle => '直播首頁精選預覽';
+
+  @override
+  String get desktopLivePreviewOff => '關閉';
+
+  @override
+  String get desktopLivePreviewHover => '懸停預覽';
+
+  @override
+  String get desktopLivePreviewAuto => '自動預覽';
+
+  @override
+  String get desktopSettingsHotBanner => '在推薦頁頂部顯示熱門輪播';
+
+  @override
+  String get desktopSettingsSidebarShortcuts => '側邊欄快捷入口';
 }

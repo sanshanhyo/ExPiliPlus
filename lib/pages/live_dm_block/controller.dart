@@ -8,15 +8,19 @@ import 'package:material_ui/material_ui.dart';
 
 class LiveDmBlockController extends GetxController
     with GetSingleTickerProviderStateMixin {
-  final roomId = Get.parameters['roomId']!;
+  LiveDmBlockController([LiveRoomController? room]) {
+    final args = room ?? Get.arguments;
+    if (args is LiveRoomController) _controller = args;
+    roomId = _controller?.roomId.toString() ?? Get.parameters['roomId']!;
+  }
+
+  late final String roomId;
   LiveRoomController? _controller;
   bool _isLoaded = false;
 
   @override
   void onInit() {
     super.onInit();
-    final args = Get.arguments;
-    if (args is LiveRoomController) _controller = args;
     tabController = TabController(length: 2, vsync: this);
     queryData();
   }

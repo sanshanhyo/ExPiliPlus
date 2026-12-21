@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_selection.dart';
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
 import 'package:ex_piliplus/grpc/reply.dart';
 import 'package:ex_piliplus/http/init.dart';
@@ -299,6 +300,20 @@ void main() {
     final comments = List.generate(_commentCount, _comment, growable: false);
     await tester.binding.setSurfaceSize(const Size(420, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    const desktopReplies = bool.fromEnvironment('PERF_DESKTOP_REPLY');
+    final list = ListView.builder(
+      controller: controller,
+      itemCount: comments.length,
+      itemBuilder: (context, index) => ReplyItemGrpc(
+        key: ValueKey('comment-$index'),
+        replyItem: comments[index],
+        replyLevel: 1,
+        desktopLightbox: desktopReplies,
+        upMid: Int64(1001),
+        onReply: (_) {},
+        onCommentPlusOne: (_) async {},
+      ),
+    );
     await tester.pumpWidget(
       GetMaterialApp(
         debugShowCheckedModeBanner: false,
@@ -306,18 +321,7 @@ void main() {
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: ListView.builder(
-            controller: controller,
-            itemCount: comments.length,
-            itemBuilder: (context, index) => ReplyItemGrpc(
-              key: ValueKey('comment-$index'),
-              replyItem: comments[index],
-              replyLevel: 1,
-              upMid: Int64(1001),
-              onReply: (_) {},
-              onCommentPlusOne: (_) async {},
-            ),
-          ),
+          body: desktopReplies ? DesktopReplySelection(child: list) : list,
         ),
       ),
     );

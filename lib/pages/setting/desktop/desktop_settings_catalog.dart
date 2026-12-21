@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:ex_piliplus/models/common/desktop_sidebar_shortcut.dart';
 import 'package:ex_piliplus/models/common/setting_type.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_catalog_entries.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_catalog_resets.dart';
@@ -289,7 +290,9 @@ class DesktopSettingsCatalog {
           ]),
           section('sidebar', l10n.desktopSettingsNavigation, [
             'navBarSort',
-            SettingBoxKey.showDesktopWatchLaterShortcut,
+            SettingBoxKey.desktopSidebarShortcuts,
+            SettingBoxKey.desktopLivePreview,
+            SettingBoxKey.desktopShowHotBanner,
             'cardWidthLimits',
             'memberTab',
             SettingBoxKey.showMemberShop,
@@ -713,6 +716,10 @@ DesktopSettingsEntry _createEntry(
       'incognito' => l10n.desktopSettingsAliasIncognito.split('|'),
       'themeMode' || 'customColor' => l10n.desktopSettingsAliasTheme.split('|'),
       'navBarSort' => l10n.desktopSettingsAliasSidebar.split('|'),
+      SettingBoxKey.desktopSidebarShortcuts => [
+        for (final item in DesktopSidebarShortcut.values)
+          item.localizedLabel(l10n),
+      ],
       'pageTransition' => l10n.desktopSettingsAliasMotion.split('|'),
       'watchHistory' => l10n.desktopSettingsAliasHistory.split('|'),
       'downloadPath' ||

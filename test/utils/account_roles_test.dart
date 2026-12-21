@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:ex_piliplus/http/api.dart';
 import 'package:ex_piliplus/http/init.dart';
+import 'package:ex_piliplus/utils/accounts/account_manager/account_mgr.dart';
 import 'package:ex_piliplus/models/common/account_type.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
@@ -61,12 +63,21 @@ void main() {
       await Accounts.refresh();
       final mainRevision = Accounts.mainRevision.value;
       final recommendRevision = Accounts.recommendRevision.value;
+      final history = RequestOptions(path: Api.historyList);
+      final video = RequestOptions(path: Api.ugcUrl);
+      final previousHistory = AccountManager.retryRevision(history);
+      final previousVideo = AccountManager.retryRevision(video);
       Accounts.useAnonymousHeartbeatForSession();
+      final anonymousHistory = AccountManager.retryRevision(history);
+      expect(anonymousHistory, isNot(previousHistory));
+      expect(AccountManager.retryRevision(video), previousVideo);
 
       final refreshed = _login('101', {});
       final refreshedOther = _login('102', {});
       await Accounts.saveLogin(refreshed);
       await Accounts.saveLogin(refreshedOther);
+      expect(AccountManager.retryRevision(history), isNot(anonymousHistory));
+      expect(AccountManager.retryRevision(video), isNot(previousVideo));
       expect(Accounts.main, same(refreshed));
       expect(Accounts.get(AccountType.recommend), same(refreshed));
       expect(Accounts.mainRevision.value, mainRevision + 1);

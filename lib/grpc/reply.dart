@@ -234,13 +234,21 @@ abstract final class ReplyGrpc {
           if (response.hasUpTop()) receivedRootIds.add(response.upTop.id);
           receivedRootIds.addAll(response.replies.map((reply) => reply.id));
         }
+        // The server count includes preview replies that local filters remove.
+        // Only deduct known removals, never treat a partial preview as a page.
+        final previewLengths = Map<ReplyInfo, int>.identity();
+        void filterPreview(ReplyInfo root) {
+          previewLengths[root] = root.replies.length;
+          root.replies.removeWhere(needRemoveGrpc);
+        }
+
         // keyword filter
         if (response.hasUpTop()) {
           final topReply = response.upTop;
           if (needRemoveGrpc(topReply)) {
             response.clearUpTop();
           } else {
-            topReply.replies.removeWhere(needRemoveGrpc);
+            filterPreview(topReply);
           }
         }
 
@@ -248,7 +256,7 @@ abstract final class ReplyGrpc {
           response.replies.removeWhere((item) {
             final hasMatch = needRemoveGrpc(item);
             if (!hasMatch && item.replies.isNotEmpty) {
-              item.replies.removeWhere(needRemoveGrpc);
+              filterPreview(item);
             }
             return hasMatch;
           });
@@ -276,6 +284,15 @@ abstract final class ReplyGrpc {
             isCurrent: isCurrent,
           );
           if (isCurrent?.call() == false) return const Error(null);
+        }
+        for (final entry in previewLengths.entries) {
+          final root = entry.key;
+          final removed = entry.value - root.replies.length;
+          if (removed > 0) {
+            root.count = root.count > removed
+                ? root.count - removed
+                : Int64.ZERO;
+          }
         }
         await FollowedUploaderCommentSettings.replyFilter.prepare([
           if (response.hasUpTop()) response.upTop,

@@ -2,6 +2,7 @@ import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
+import 'package:ex_piliplus/common/widgets/video_card/desktop_video_thumbnail.dart';
 import 'package:ex_piliplus/http/search.dart';
 import 'package:ex_piliplus/models/common/badge_type.dart';
 import 'package:ex_piliplus/models_new/space/space_archive/item.dart';
@@ -87,7 +88,9 @@ class VideoCardVMemberHome extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AspectRatio(
-              aspectRatio: Style.aspectRatio,
+              aspectRatio: PlatformUtils.isDesktop
+                  ? DesktopVideoThumbnail.ratio
+                  : Style.aspectRatio,
               child: LayoutBuilder(
                 builder: (context, boxConstraints) {
                   double maxWidth = boxConstraints.maxWidth;
@@ -95,12 +98,21 @@ class VideoCardVMemberHome extends StatelessWidget {
                   return Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      NetworkImgLayer(
-                        src: videoItem.cover,
-                        width: maxWidth,
-                        height: maxHeight,
-                        type: .emote,
-                      ),
+                      if (PlatformUtils.isDesktop)
+                        ClipRRect(
+                          borderRadius: DesktopVideoThumbnail.radius,
+                          child: DesktopVideoThumbnail.archive(
+                            videoItem,
+                            boxConstraints.biggest,
+                          ),
+                        )
+                      else
+                        NetworkImgLayer(
+                          src: videoItem.cover,
+                          width: maxWidth,
+                          height: maxHeight,
+                          type: .emote,
+                        ),
                       if (videoItem.duration > 0)
                         PBadge(
                           bottom: 6,

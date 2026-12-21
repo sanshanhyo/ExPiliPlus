@@ -38,11 +38,15 @@ class MemberInfoModel {
     sign = json['sign'];
     level = json['level'];
     isFollowed = json['is_followed'];
-    topPhoto = json['top_photo'];
+    final cover = webSpaceCover(json)?.trim();
+    topPhoto =
+        cover != null && (cover.startsWith('bfs/') || cover.startsWith('/bfs/'))
+        ? 'https://i0.hdslb.com/${cover.replaceFirst(RegExp('^/'), '')}'
+        : cover;
     official = json['official'] == null
         ? null
         : BaseOfficialVerify.fromJson(json['official']);
-    vip = Vip.fromJson(json['vip']);
+    if (json['vip'] != null) vip = Vip.fromJson(json['vip']);
     liveRoom = json['live_room'] != null
         ? LiveRoom.fromJson(json['live_room'])
         : null;
@@ -83,4 +87,42 @@ class LiveRoom {
         ? null
         : WatchedShow.fromJson(json['watched_show']);
   }
+}
+
+// The desktop space uses the 200px header rendition, including a distinct
+// artwork set for legacy numbered themes. The app decoration is independent.
+String? webSpaceCover(Map<String, dynamic> data) {
+  const themes = {
+    1: 'spring',
+    2: 'bike',
+    3: 'starry_sky',
+    4: 'star_cluster',
+    5: 'become_idol',
+    6: 'greenery',
+    7: 'lolita',
+    9: 'dark_door',
+    10: 'star_war',
+    11: 'universe',
+    12: 'ace_agent',
+    13: 'wonderland',
+    14: 'sunny',
+    15: 'extracurricular',
+  };
+  final v2 = data['top_photo_v2'];
+  final theme = data['theme'];
+  if (v2 is Map) {
+    final wide = v2['l_200h_img'];
+    if (wide is String && wide.trim().isNotEmpty) return wide;
+    final name = themes[int.tryParse(v2['sid'].toString())];
+    if (name != null) {
+      return 'https://i0.hdslb.com/bfs/static/jinkela/long/images/fresh_space_toutu_$name.png';
+    }
+    final original = v2['l_img'];
+    if (original is String && original.trim().isNotEmpty) return original;
+  }
+  if (theme is Map) {
+    final url = theme['toutu'];
+    if (url is String && url.trim().isNotEmpty) return url;
+  }
+  return data['top_photo'] as String?;
 }

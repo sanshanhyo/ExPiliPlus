@@ -75,3 +75,7 @@ class Error extends LoadingState<Never> {
     return errMsg ?? code?.toString() ?? '';
   }
 }
+
+class ReplyNetworkError extends Error {
+  const ReplyNetworkError(super.errMsg);
+}

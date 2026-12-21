@@ -11,6 +11,7 @@ import 'package:ex_piliplus/pages/fan/view.dart';
 import 'package:ex_piliplus/pages/fav/view.dart';
 import 'package:ex_piliplus/pages/follow/view.dart';
 import 'package:ex_piliplus/pages/history/view.dart';
+import 'package:ex_piliplus/pages/later/widgets/desktop_watch_later_panel.dart';
 import 'package:ex_piliplus/pages/login/controller.dart';
 import 'package:ex_piliplus/pages/mine/controller.dart';
 import 'package:ex_piliplus/pages/my_reply/view.dart';
@@ -28,6 +29,7 @@ enum DesktopAccountMenuAction {
   subscription,
   favorites,
   offline,
+  watchLater,
   history,
   comments,
   incognito,
@@ -63,6 +65,8 @@ abstract final class DesktopAccountMenuActions {
           '/downloadPanel',
           (_) => const DownloadPage(),
         );
+      case .watchLater:
+        unawaited(showDesktopWatchLaterPanel(anchorContext));
       case .history:
         _openPanel(
           anchorContext,

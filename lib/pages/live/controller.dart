@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/models_new/live/live_area_list/area_item.dart';
 import 'package:ex_piliplus/common/widgets/pair.dart';
 import 'package:ex_piliplus/http/live.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -22,6 +24,62 @@ class LiveController extends CommonListController
   }
 
   int? count;
+  final featured = Rx<List<CardLiveItem>>(const []);
+  final subAreas = Rx<List<AreaItem>>(const []);
+  final areaBusy = false.obs;
+  int accountEpoch = 0;
+  int _topEpoch = 0;
+  final _areaCache = <int, List<AreaItem>>{};
+  final _pendingAreas = <int, Future<List<AreaItem>>>{};
+  final _seenRooms = <int>{};
+
+  Future<List<AreaItem>> _fetchAreas(int id) async {
+    try {
+      final result = await LiveHttp.liveRoomAreaList(parentid: id);
+      if (result case Success(:final response?)) {
+        return response
+            .where((a) => (int.tryParse('${a.id}') ?? 0) > 0 && a.name != null)
+            .toList();
+      }
+    } catch (_) {
+      // Recommendations and sort tags remain functional without subcategories.
+    }
+    return const [];
+  }
+
+  Future<void> _loadAreas(int? id) async {
+    subAreas.value = const [];
+    if (id == null || id <= 0) return;
+    if (_areaCache[id] case final cached?) {
+      subAreas.value = cached;
+      return;
+    }
+    final epoch = accountEpoch;
+    final items = await _pendingAreas.putIfAbsent(id, () => _fetchAreas(id));
+    if (isClosed || epoch != accountEpoch) return;
+    _pendingAreas.remove(id);
+    if (items.isNotEmpty) _areaCache[id] = items;
+    if (parentAreaId == id) subAreas.value = items;
+  }
+
+  void selectSubArea(int id) {
+    if (areaId == id) return;
+    areaId = id;
+    sortType = null;
+    tagIndex.value = 0;
+    newTags = null;
+    _onSelectAreaTag();
+  }
+
+  @override
+  Future<void> queryData([bool isRefresh = true]) async {
+    final task = super.queryData(isRefresh);
+    final generation = requestGeneration;
+    await task;
+    if (!isClosed && generation == requestGeneration && isRefresh) {
+      areaBusy.value = false;
+    }
+  }
 
   // area
   int? areaId;
@@ -54,7 +112,23 @@ class LiveController extends CommonListController
 
   @override
   List? getDataList(response) {
-    return response.cardList;
+    if (!PlatformUtils.isDesktop) return response.cardList;
+    if (page == 1) _seenRooms.clear();
+    final rooms = <CardLiveItem>[];
+    for (final item in (response.cardList as List?) ?? const []) {
+      final room = item is LiveCardList
+          ? item.cardData?.smallCardV1
+          : item as CardLiveItem?;
+      final id = room?.roomid;
+      if (room != null && id != null && id > 0 && _seenRooms.add(id)) {
+        rooms.add(room);
+      }
+    }
+    if (response is LiveIndexData) {
+      if (response.hasMore == 0) isEnd = true;
+      if (page == 1) featured.value = rooms.take(5).toList(growable: false);
+    }
+    return rooms;
   }
 
   @override
@@ -96,34 +170,55 @@ class LiveController extends CommonListController
 
   @override
   Future<void> onRefresh() {
+    _topEpoch++;
     count = null;
     page = 1;
     isEnd = false;
     if (areaIndex.value != 0) {
-      queryTop().whenComplete(followController.jumpToTop);
+      queryTop().whenComplete(_resetFollow);
       return queryData();
     }
-    return queryData().whenComplete(followController.jumpToTop);
+    return queryData().whenComplete(_resetFollow);
+  }
+
+  void _resetFollow() {
+    if (!isClosed && followController.positions.length == 1) {
+      followController.jumpToTop();
+    }
   }
 
   Future<void> queryTop() async {
-    final res = await LiveHttp.liveFeedIndex(pn: page, moduleSelect: true);
+    final epoch = _topEpoch;
+    final LoadingState<LiveIndexData> res;
+    try {
+      res = await LiveHttp.liveFeedIndex(pn: 1, moduleSelect: true);
+    } catch (_) {
+      return;
+    }
+    if (isClosed || epoch != _topEpoch) return;
     if (res case Success(:final response)) {
-      topState.value = Pair(
-        first: response.followItem,
-        second: response.areaItem,
-      );
-      areaIndex.value =
+      final previous = topState.value.second?.cardData?.areaEntranceV3?.list;
+      final selected = areaIndex.value - 1;
+      final target =
+          previous != null && selected >= 0 && selected < previous.length
+          ? previous[selected].areaV2Id
+          : areaId;
+      final next =
           (response.areaItem?.cardData?.areaEntranceV3?.list?.indexWhere(
-                (e) => e.areaV2Id == areaId && e.areaV2ParentId == parentAreaId,
+                (e) => e.areaV2Id == target && e.areaV2ParentId == parentAreaId,
               ) ??
               -2) +
           1;
+      topState.value = Pair(
+        first: response.followItem,
+        second: next > 0 ? response.areaItem : topState.value.second,
+      );
+      if (next > 0) areaIndex.value = next;
     }
   }
 
   void onSelectArea(int index, CardLiveItem? cardLiveItem) {
-    if (isLoading) {
+    if (isLoading && !PlatformUtils.isDesktop) {
       return; // areaIndex conflict
     }
     if (index == areaIndex.value) {
@@ -135,12 +230,13 @@ class LiveController extends CommonListController
     areaIndex.value = index;
     areaId = cardLiveItem?.areaV2Id;
     parentAreaId = cardLiveItem?.areaV2ParentId;
+    if (PlatformUtils.isDesktop) _loadAreas(parentAreaId);
 
     _onSelectAreaTag();
   }
 
   void onSelectTag(int index, String? sortType) {
-    if (isLoading) {
+    if (isLoading && !PlatformUtils.isDesktop) {
       return;
     }
     tagIndex.value = index;
@@ -150,21 +246,43 @@ class LiveController extends CommonListController
   }
 
   void _onSelectAreaTag() {
+    _topEpoch++;
     count = null;
     page = 1;
     isEnd = false;
-    queryData().whenComplete(_jumpToListTop);
+    if (PlatformUtils.isDesktop) {
+      areaBusy.value = true;
+      _jumpToListTop();
+      queryData();
+    } else {
+      queryData().whenComplete(_jumpToListTop);
+    }
   }
 
   void _jumpToListTop() {
-    if (scrollController.hasClients &&
+    if (!isClosed &&
+        scrollController.positions.length == 1 &&
         scrollController.position.pixels > _topHeight) {
       scrollController.jumpTo(_topHeight);
     }
   }
 
   @override
-  void onChangeAccount(bool isLogin) => onReload();
+  void onChangeAccount(bool isLogin) {
+    if (PlatformUtils.isDesktop) {
+      accountEpoch++;
+      featured.value = const [];
+      topState.value = Pair(first: null, second: null);
+      areaIndex.value = tagIndex.value = 0;
+      newTags = null;
+      areaId = parentAreaId = null;
+      sortType = null;
+      subAreas.value = const [];
+      _areaCache.clear();
+      _pendingAreas.clear();
+    }
+    onReload();
+  }
 
   @override
   void onClose() {

@@ -40,6 +40,14 @@ mixin ReplyFooterMixin<T extends StatefulWidget, R> on State<T> {
   }
 
   Widget buildFooter() {
+    if (controller.networkFailure.value != null) {
+      return Center(
+        child: TextButton(
+          onPressed: controller.retryComments,
+          child: Text(context.l10n.commonTapToRetry),
+        ),
+      );
+    }
     final fold = controller.foldCard;
     if (controller.loadMorePaused) {
       return Column(

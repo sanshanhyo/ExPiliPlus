@@ -21,6 +21,7 @@ import 'package:ex_piliplus/pages/log_table/view.dart';
 import 'package:ex_piliplus/pages/login_devices/view.dart';
 import 'package:ex_piliplus/pages/login_log/controller.dart';
 import 'package:ex_piliplus/pages/member/controller.dart';
+import 'package:ex_piliplus/pages/member/widget/desktop_member_hero.dart';
 import 'package:ex_piliplus/pages/member/widget/medal_wall.dart';
 import 'package:ex_piliplus/pages/member/widget/reserve_button.dart';
 import 'package:ex_piliplus/pages/member/widget/user_info_card.dart';
@@ -37,6 +38,7 @@ import 'package:ex_piliplus/pages/member_video_web/season_series/view.dart';
 import 'package:ex_piliplus/utils/android/android_helper.dart';
 import 'package:ex_piliplus/utils/cache_manager.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
+import 'package:ex_piliplus/utils/desktop_chrome.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/string_ext.dart';
 import 'package:ex_piliplus/utils/num_utils.dart';
@@ -58,6 +60,8 @@ class MemberPage extends StatefulWidget {
 }
 
 class _MemberPageState extends State<MemberPage> {
+  final _outer = ScrollController();
+  final _pinned = ValueNotifier(false);
   late final int _mid;
   late final String _heroTag;
   late final MemberController _userController;
@@ -68,6 +72,16 @@ class _MemberPageState extends State<MemberPage> {
   @override
   void initState() {
     super.initState();
+    if (PlatformUtils.isDesktop) {
+      _outer.addListener(() {
+        if (!_outer.hasClients) return;
+        final pos = _outer.position;
+        _pinned.value =
+            pos.hasContentDimensions &&
+            pos.maxScrollExtent > 0 &&
+            pos.extentAfter < 1;
+      });
+    }
     _mid = int.tryParse(Get.parameters['mid']!) ?? -1;
     _heroTag = Utils.makeHeroTag(_mid);
     _userController = Get.put(
@@ -78,6 +92,8 @@ class _MemberPageState extends State<MemberPage> {
 
   @override
   void dispose() {
+    _outer.dispose();
+    _pinned.dispose();
     _headerController?.dispose();
     _headerController = null;
     _cacheFollowTime = null;
@@ -87,6 +103,7 @@ class _MemberPageState extends State<MemberPage> {
 
   @override
   Widget build(BuildContext context) {
+    final desktop = PlatformUtils.isDesktop;
     final theme = Theme.of(context).colorScheme;
     final padding = MediaQuery.viewPaddingOf(context);
     return Material(
@@ -97,12 +114,25 @@ class _MemberPageState extends State<MemberPage> {
           Success(:final response) => Stack(
             children: [
               ExtendedNestedScrollView(
+                controller: desktop ? _outer : null,
                 onlyOneScrollInBody: true,
                 key: _userController.scrollKey,
                 scrollBehavior: const NoOverscrollIndicator(),
                 pinnedHeaderSliverHeightBuilder: () =>
-                    kToolbarHeight + MediaQuery.viewPaddingOf(context).top,
+                    desktop && response != null
+                    ? 0
+                    : kToolbarHeight + MediaQuery.viewPaddingOf(context).top,
                 headerSliverBuilder: (context, innerBoxIsScrolled) {
+                  if (desktop && response != null) {
+                    return [
+                      DesktopMemberHero(
+                        controller: _userController,
+                        data: response,
+                        actions: _actions(theme, includeSearch: false),
+                        onMedal: _showLiveMedalWall,
+                      ),
+                    ];
+                  }
                   if (response != null) {
                     return [
                       DynamicSliverAppBar.medium(
@@ -144,29 +174,32 @@ class _MemberPageState extends State<MemberPage> {
                   ];
                 },
                 body: _userController.tab2?.isNotEmpty == true
-                    ? Padding(
-                        padding: .only(
-                          left: padding.left,
-                          right: padding.right,
-                        ),
-                        child: Column(
-                          children: [
-                            if ((_userController.tab2?.length ?? 0) > 1)
-                              SizedBox(
-                                height: 45,
-                                child: TabBar(
-                                  controller: _userController.tabController,
-                                  tabs: _userController.tabs,
-                                  onTap: _userController.onTapTab,
-                                  dividerColor: theme.outline.withValues(
-                                    alpha: 0.2,
-                                  ),
-                                ),
+                    ? desktop
+                          ? _desktopContent(context, theme)
+                          : Padding(
+                              padding: .only(
+                                left: padding.left,
+                                right: padding.right,
                               ),
-                            Expanded(child: _buildBody),
-                          ],
-                        ),
-                      )
+                              child: Column(
+                                children: [
+                                  if ((_userController.tab2?.length ?? 0) > 1)
+                                    SizedBox(
+                                      height: 45,
+                                      child: TabBar(
+                                        controller:
+                                            _userController.tabController,
+                                        tabs: _userController.tabs,
+                                        onTap: _userController.onTapTab,
+                                        dividerColor: theme.outline.withValues(
+                                          alpha: 0.2,
+                                        ),
+                                      ),
+                                    ),
+                                  Expanded(child: _buildBody),
+                                ],
+                              ),
+                            )
                     : scrollableError,
               ),
               if (Pref.showRandomVideoButton &&
@@ -185,7 +218,9 @@ class _MemberPageState extends State<MemberPage> {
                       child: isLoading
                           ? const SizedBox.square(
                               dimension: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ),
                             )
                           : const Icon(Icons.shuffle),
                     );
@@ -368,16 +403,137 @@ class _MemberPageState extends State<MemberPage> {
     );
   }
 
-  List<Widget> _actions(ColorScheme theme) => [
+  void _searchMember() => Get.toNamed(
+    Uri(
+      path: '/memberSearch',
+      queryParameters: {
+        'mid': '$_mid',
+        'uname': _userController.username ?? '',
+      },
+    ).toString(),
+  );
+
+  Widget _desktopContent(BuildContext context, ColorScheme colors) {
+    return Column(
+      children: [
+        ValueListenableBuilder(
+          valueListenable: _pinned,
+          builder: (context, pinned, _) {
+            final width = MediaQuery.widthOf(context);
+            final compact = width < 740;
+            final toolbarInset = pinned && DesktopChrome.sideBarTopInset > 0
+                ? 80.0
+                : 0.0;
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                border: Border(
+                  bottom: BorderSide(
+                    color: colors.outlineVariant.withValues(alpha: .5),
+                  ),
+                ),
+                boxShadow: pinned
+                    ? [
+                        BoxShadow(
+                          color: colors.shadow.withValues(alpha: .055),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Center(
+                child: Container(
+                  constraints: const BoxConstraints(maxWidth: 1440),
+                  height: 54,
+                  padding: EdgeInsets.only(
+                    left: math.max(compact ? 8.0 : 16.0, toolbarInset),
+                    right: pinned && DesktopChrome.showWindowsCaption
+                        ? DesktopChrome.windowsCaptionWidth
+                        : compact
+                        ? 8
+                        : 32,
+                  ),
+                  child: Row(
+                    children: [
+                      if (pinned) const BackButton(),
+                      Expanded(
+                        child: TabBar(
+                          isScrollable: true,
+                          tabAlignment: TabAlignment.start,
+                          controller: _userController.tabController,
+                          tabs: _userController.tabs,
+                          onTap: _userController.onTapTab,
+                          labelPadding: EdgeInsets.symmetric(
+                            horizontal: compact ? 12 : 18,
+                          ),
+                          labelStyle: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                          unselectedLabelColor: colors.onSurfaceVariant,
+                          dividerColor: Colors.transparent,
+                          indicatorSize: TabBarIndicatorSize.label,
+                        ),
+                      ),
+                      if (compact)
+                        IconButton(
+                          onPressed: _searchMember,
+                          icon: const Icon(Icons.search_rounded),
+                          tooltip: context.l10n.commonSearch,
+                        )
+                      else
+                        SizedBox(
+                          width: 216,
+                          child: TextButton.icon(
+                            style: TextButton.styleFrom(
+                              alignment: Alignment.centerLeft,
+                              foregroundColor: colors.onSurfaceVariant,
+                              backgroundColor: colors.surfaceContainerHigh,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                            ),
+                            icon: const Icon(Icons.search_rounded, size: 18),
+                            onPressed: _searchMember,
+                            label: Text(
+                              context.l10n.memberSearchHint(
+                                _userController.username ?? '',
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+        Expanded(
+          child: Center(
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 1440),
+              padding: EdgeInsets.symmetric(
+                horizontal: MediaQuery.widthOf(context) < 740 ? 0 : 16,
+              ),
+              child: _buildBody,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _actions(ColorScheme theme, {bool includeSearch = true}) => [
     if (_userController.reserves?.isNotEmpty ?? false)
       _reserveBtn(_userController.reserves!, theme),
-    IconButton(
-      tooltip: context.l10n.commonSearch,
-      onPressed: () => Get.toNamed(
-        '/memberSearch?mid=$_mid&uname=${_userController.username}',
+    if (includeSearch)
+      IconButton(
+        tooltip: context.l10n.commonSearch,
+        onPressed: _searchMember,
+        icon: const Icon(Icons.search_outlined),
       ),
-      icon: const Icon(Icons.search_outlined),
-    ),
     PopupMenuButton(
       icon: const Icon(Icons.more_vert),
       itemBuilder: (_) => <PopupMenuEntry>[

@@ -76,7 +76,6 @@ abstract class CommonDynController extends ReplyController<MainListReply>
     // For an opus, metadata (including comment ID) can arrive after layout.
     if (desktopReplies) {
       if (!desktopSubjectReady) return Future.value();
-      if (isRefresh) desktopFilters.received.clear();
     }
     return super.queryData(isRefresh);
   }
@@ -90,12 +89,13 @@ abstract class CommonDynController extends ReplyController<MainListReply>
       oid: oid,
       rpid: rootRpId,
       mode: mode,
-      offset: nextOffset,
+      offset: requestOffset,
       receivedRootIds: roots,
       isCurrent: isCurrent,
       scanAi: scanAiComments,
     );
     if (roots != null && result is Success && isCurrent()) {
+      if (requestOffset == null) desktopFilters.received.clear();
       desktopFilters.received.addAll(roots);
     }
     return result;

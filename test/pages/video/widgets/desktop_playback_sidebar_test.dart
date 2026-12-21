@@ -85,6 +85,23 @@ Widget _app(Widget child) => GetMaterialApp(
 );
 
 void main() {
+  test('only enabled UGC with a BV id offers related videos', () {
+    for (final isUgc in [false, true]) {
+      for (final enabled in [false, true]) {
+        for (final bvid in ['', 'BV123']) {
+          expect(
+            showDesktopRelatedVideos(
+              isUgc: isUgc,
+              enabled: enabled,
+              bvid: bvid,
+            ),
+            isUgc && enabled && bvid.isNotEmpty,
+          );
+        }
+      }
+    }
+  });
+
   setUpAll(() {
     GStorage.setting = _MemoryBox();
     GStorage.localCache = _MemoryBox();

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
@@ -8,7 +9,14 @@ import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/route_aware_mixin.dart';
 import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:ex_piliplus/common/widgets/video_card/video_card_v.dart';
+import 'package:ex_piliplus/common/widgets/video_card/video_card_h.dart'
+    show pushVideoH;
 import 'package:ex_piliplus/http/loading_state.dart';
+import 'package:ex_piliplus/http/video.dart';
+import 'package:ex_piliplus/models/model_hot_video_item.dart';
+import 'package:ex_piliplus/pages/hot/desktop_hot_banner.dart';
+import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/pages/common/browsing_activity.dart';
 import 'package:ex_piliplus/pages/rcmd/controller.dart';
 import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_layout.dart';
@@ -24,7 +32,9 @@ import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
 import 'package:get/get.dart';
 
 class RcmdPage extends StatefulWidget {
-  const RcmdPage({super.key});
+  const RcmdPage({super.key, this.fetchHot});
+
+  final Future<LoadingState<List<HotVideoItemModel>>> Function()? fetchHot;
 
   @override
   State<RcmdPage> createState() => _RcmdPageState();
@@ -37,12 +47,57 @@ class _RcmdPageState extends State<RcmdPage>
 
   static const _desktopTopPadding = 12.0;
   GetPageRoute<dynamic>? _desktopRoute;
+  StreamSubscription<dynamic>? _bannerSettings;
+  List<HotVideoItemModel> _hotItems = const [];
+  int _requestId = 0;
+  bool _fetchingHot = false;
+  double _gridTop = _desktopTopPadding;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!controller.useDesktopFeed) return;
+    controller.desktopRefresh.addListener(_loadBanner);
+    _bannerSettings = GStorage.setting
+        .watch(key: SettingBoxKey.desktopShowHotBanner)
+        .listen((_) => _loadBanner());
+    _loadBanner();
+  }
+
+  Future<void> _loadBanner() async {
+    if (!mounted) return;
+    if (!Pref.desktopShowHotBanner) {
+      ++_requestId;
+      _fetchingHot = false;
+      if (_hotItems.isNotEmpty) setState(() => _hotItems = const []);
+      return;
+    }
+    if (_fetchingHot) return;
+    _fetchingHot = true;
+    final requestId = ++_requestId;
+    try {
+      final response =
+          await (widget.fetchHot?.call() ??
+              VideoHttp.hotVideoList(pn: 1, ps: 20));
+      if (!mounted || requestId != _requestId) return;
+      final items = response.dataOrNull;
+      if (items != null) {
+        setState(() => _hotItems = items.take(5).toList(growable: false));
+      }
+    } catch (_) {
+      // The optional banner never blocks the recommendation feed.
+    } finally {
+      if (requestId == _requestId) _fetchingHot = false;
+    }
+  }
+
   DesktopFeedGeometry? _geometry;
   ({
     List<dynamic> items,
     Object? firstItem,
     DesktopFeedGeometry geometry,
     double offset,
+    double gridTop,
   })?
   _coveredViewport;
 
@@ -70,12 +125,13 @@ class _RcmdPageState extends State<RcmdPage>
       return;
     }
     final offset = scroll.offset;
-    final firstIndex = geometry.firstItemAt(offset - _desktopTopPadding);
+    final firstIndex = geometry.firstItemAt(offset - _gridTop);
     _coveredViewport = (
       items: items,
       firstItem: items[firstIndex.clamp(0, items.length - 1)],
       geometry: geometry,
       offset: offset,
+      gridTop: _gridTop,
     );
   }
 
@@ -96,13 +152,13 @@ class _RcmdPageState extends State<RcmdPage>
         return;
       }
       final index = saved.items.indexOf(saved.firstItem);
-      final offset = index < 0 || saved.offset <= _desktopTopPadding
+      final offset = index < 0 || saved.offset <= saved.gridTop
           ? saved.offset
-          : _desktopTopPadding +
+          : _gridTop +
                 geometry.offsetForItem(
                   index,
                   previousGeometry: saved.geometry,
-                  previousOffset: saved.offset - _desktopTopPadding,
+                  previousOffset: saved.offset - saved.gridTop,
                 );
       final restoreTo = offset.clamp(
         scroll.position.minScrollExtent,
@@ -117,6 +173,8 @@ class _RcmdPageState extends State<RcmdPage>
   @override
   void dispose() {
     routeObserver.unsubscribe(this);
+    _bannerSettings?.cancel();
+    controller.desktopRefresh.removeListener(_loadBanner);
     _showBackToTop.dispose();
     super.dispose();
   }
@@ -192,6 +250,14 @@ class _RcmdPageState extends State<RcmdPage>
             textScaler: MediaQuery.textScalerOf(context),
           );
           _geometry = geometry;
+          _gridTop = _desktopTopPadding;
+          if (_hotItems.isNotEmpty) {
+            _gridTop +=
+                _desktopTopPadding +
+                DesktopHotBanner.heightFor(
+                  constraints.maxWidth - horizontalPadding * 2,
+                );
+          }
           final delegate = SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: geometry.columns,
             mainAxisSpacing: DesktopFeedLayout.spacing,
@@ -230,6 +296,19 @@ class _RcmdPageState extends State<RcmdPage>
                             constraints.maxHeight,
                           ),
                           slivers: [
+                            if (_hotItems.isNotEmpty)
+                              SliverPadding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  horizontalPadding,
+                                  _desktopTopPadding,
+                                  horizontalPadding,
+                                  0,
+                                ),
+                                sliver: DesktopHotBanner(
+                                  items: _hotItems,
+                                  onPlay: pushVideoH,
+                                ),
+                              ),
                             SliverPadding(
                               padding: const EdgeInsets.fromLTRB(
                                 horizontalPadding,

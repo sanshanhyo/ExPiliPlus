@@ -10,6 +10,16 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 const desktopSidePanelWidth = 390.0;
+const desktopPanelRadius = BorderRadius.horizontal(left: Radius.circular(16));
+
+Color desktopPanelScrim(BuildContext context) =>
+    Theme.of(context).colorScheme.scrim.withValues(alpha: .30);
+
+double desktopPanelWidth(double available, {required bool halfWidth}) =>
+    (halfWidth ? available / 2 : desktopSidePanelWidth)
+        .clamp(desktopSidePanelWidth, double.infinity)
+        .clamp(0.0, available);
+
 final _openDesktopSidePanels = ValueNotifier(0);
 int _openPanelCount = 0;
 ValueListenable<int> get openDesktopSidePanels => _openDesktopSidePanels;
@@ -40,7 +50,7 @@ Future<void> showDesktopSidePanel(
       halfWidth: halfWidth,
       themes: InheritedTheme.capture(from: context, to: navigator.context),
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      barrierColor: Theme.of(context).colorScheme.scrim.withValues(alpha: .30),
+      barrierColor: desktopPanelScrim(context),
       topInset: DesktopChrome.showWindowsCaption ? 32 : 0,
       reducedMotion: DesktopMotion.reduced(context),
     ),
@@ -92,6 +102,68 @@ class DesktopSidePanelScope extends InheritedWidget {
   @override
   bool updateShouldNotify(DesktopSidePanelScope oldWidget) =>
       _route != oldWidget._route || canGoBack != oldWidget.canGoBack;
+}
+
+/// Opens the original page only after the panel has released its GetX controllers.
+class DesktopPanelTitle extends StatelessWidget {
+  const DesktopPanelTitle(
+    this.routeName, {
+    required this.child,
+    this.arguments,
+    super.key,
+  });
+
+  final String routeName;
+  final Widget child;
+  final Object? Function()? arguments;
+
+  @override
+  Widget build(BuildContext context) {
+    final panel = DesktopSidePanelScope.maybeOf(context);
+    if (panel == null) return child;
+    return DesktopExpandableTitle(
+      onExpand: () {
+        final args = arguments?.call();
+        final route = panel._route;
+        final navigator = route.navigator;
+        panel.close(() async {
+          await route.completed;
+          if (navigator?.mounted == true) {
+            Get.toNamed(routeName, arguments: args);
+          }
+        });
+      },
+      child: child,
+    );
+  }
+}
+
+class DesktopExpandableTitle extends StatelessWidget {
+  const DesktopExpandableTitle({
+    required this.child,
+    required this.onExpand,
+    super.key,
+  });
+
+  final Widget child;
+  final VoidCallback? onExpand;
+
+  @override
+  Widget build(BuildContext context) => onExpand == null
+      ? child
+      : Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: child),
+            IconButton(
+              tooltip: context.l10n.playerFullScreen,
+              icon: const Icon(Icons.open_in_full_rounded, size: 16),
+              constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+              padding: EdgeInsets.zero,
+              onPressed: onExpand,
+            ),
+          ],
+        );
 }
 
 class _DesktopSidePanelRoute extends PopupRoute<VoidCallback>
@@ -218,14 +290,15 @@ class _DesktopSidePanelRoute extends PopupRoute<VoidCallback>
             elevation: 8,
             clipBehavior: Clip.antiAlias,
             shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.horizontal(left: Radius.circular(16)),
+              borderRadius: desktopPanelRadius,
             ),
             child: SafeArea(
               left: false,
               child: SizedBox(
-                width: halfWidth
-                    ? MediaQuery.widthOf(context) / 2
-                    : desktopSidePanelWidth,
+                width: desktopPanelWidth(
+                  MediaQuery.widthOf(context),
+                  halfWidth: halfWidth,
+                ),
                 height: double.infinity,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
@@ -257,8 +330,7 @@ class _DesktopSidePanelRoute extends PopupRoute<VoidCallback>
               ),
             ),
           ),
-          alignment: Alignment.centerRight,
-          offset: const Offset(14, 0),
+          scale: 1,
         ),
       ),
     ),
@@ -293,7 +365,7 @@ class _DesktopSidePanelPageRoute<T> extends GetPageRoute<T> {
     Widget child,
   ) => reducedMotion
       ? child
-      : DesktopMotion.transition(context, animation, child);
+      : DesktopMotion.transition(context, animation, child, scale: 1);
 }
 
 /// Keep GetX's dependency cleanup associated with each nested route while the

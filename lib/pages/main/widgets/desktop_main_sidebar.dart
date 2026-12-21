@@ -1,7 +1,8 @@
+import 'package:ex_piliplus/models/common/desktop_sidebar_shortcut.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/pages/home/view.dart' show msgBadge, userAvatar;
-import 'package:ex_piliplus/pages/later/widgets/desktop_watch_later_panel.dart';
+import 'package:ex_piliplus/pages/main/widgets/desktop_account_menu_actions.dart';
 import 'package:ex_piliplus/pages/main/controller.dart';
 import 'package:ex_piliplus/pages/main/widgets/desktop_account_menu.dart';
 import 'package:ex_piliplus/pages/whisper/view.dart';
@@ -32,8 +33,10 @@ class DesktopMainSidebar extends StatefulWidget {
 }
 
 class _DesktopMainSidebarState extends State<DesktopMainSidebar> {
-  late final _watchLaterPreference = GStorage.setting.watch(
-    key: SettingBoxKey.showDesktopWatchLaterShortcut,
+  late final _shortcutPreference = GStorage.setting.watch().where(
+    (event) =>
+        event.key == SettingBoxKey.desktopSidebarShortcuts ||
+        event.key == SettingBoxKey.showDesktopWatchLaterShortcut,
   );
 
   @override
@@ -53,62 +56,69 @@ class _DesktopMainSidebarState extends State<DesktopMainSidebar> {
         child: Column(
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Obx(() {
-                  final selectedIndex = controller.selectedIndex.value;
-                  return Column(
-                    children: [
-                      for (
-                        var index = 0;
-                        index < controller.navigationBars.length;
-                        index++
-                      )
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: _desktopDestination(
-                            context,
-                            index,
-                            selected:
-                                widget.highlightCurrentDestination &&
-                                selectedIndex == index,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Obx(() {
+                            final selectedIndex =
+                                controller.selectedIndex.value;
+                            return Column(
+                              children: [
+                                for (
+                                  var index = 0;
+                                  index < controller.navigationBars.length;
+                                  index++
+                                )
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 4),
+                                    child: _desktopDestination(
+                                      context,
+                                      index,
+                                      selected:
+                                          widget.highlightCurrentDestination &&
+                                          selectedIndex == index,
+                                    ),
+                                  ),
+                                if (!controller.hasHome)
+                                  IconButton(
+                                    tooltip: l10n.commonSearch,
+                                    onPressed:
+                                        widget.onSearch ??
+                                        () => Get.toNamed('/search'),
+                                    icon: const Icon(Icons.search_outlined),
+                                  ),
+                              ],
+                            );
+                          }),
+                        ),
+                        StreamBuilder(
+                          stream: _shortcutPreference,
+                          builder: (context, _) => Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final shortcut
+                                  in Pref.desktopSidebarShortcuts)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: _shortcut(context, shortcut),
+                                ),
+                            ],
                           ),
                         ),
-                      if (!controller.hasHome)
-                        IconButton(
-                          tooltip: l10n.commonSearch,
-                          onPressed:
-                              widget.onSearch ?? () => Get.toNamed('/search'),
-                          icon: const Icon(Icons.search_outlined),
-                        ),
-                    ],
-                  );
-                }),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-            StreamBuilder(
-              stream: _watchLaterPreference,
-              builder: (context, _) => Pref.showDesktopWatchLaterShortcut
-                  ? Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: IconButton(
-                        tooltip: l10n.mineWatchLater,
-                        onPressed: () => showDesktopWatchLaterPanel(context),
-                        icon: const Icon(Icons.watch_later_outlined),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-            msgBadge(
-              controller,
-              l10n,
-              onOpen: () => showDesktopSidePanel(
-                context,
-                routeName: '/whisperPanel',
-                builder: (_) => const WhisperPage(),
-              ),
-            ),
-            const SizedBox(height: 8),
             SizedBox(
               height: 44,
               child: Center(
@@ -129,6 +139,29 @@ class _DesktopMainSidebarState extends State<DesktopMainSidebar> {
         ),
       ),
     );
+  }
+
+  Widget _shortcut(BuildContext context, DesktopSidebarShortcut shortcut) {
+    Widget button(IconData icon, DesktopAccountMenuAction action) => IconButton(
+      tooltip: shortcut.localizedLabel(context.l10n),
+      onPressed: () => DesktopAccountMenuActions.invoke(context, action),
+      icon: Icon(icon),
+    );
+    return switch (shortcut) {
+      .watchLater => button(Icons.watch_later_outlined, .watchLater),
+      .history => button(Icons.history_rounded, .history),
+      .favorites => button(Icons.star_border_rounded, .favorites),
+      .offline => button(Icons.download_outlined, .offline),
+      .messages => msgBadge(
+        widget.controller,
+        context.l10n,
+        onOpen: () => showDesktopSidePanel(
+          context,
+          routeName: '/whisperPanel',
+          builder: (_) => const WhisperPage(),
+        ),
+      ),
+    };
   }
 
   Widget _desktopDestination(

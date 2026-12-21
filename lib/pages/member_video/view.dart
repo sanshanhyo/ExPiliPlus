@@ -3,6 +3,7 @@ import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
 import 'package:ex_piliplus/common/widgets/sliver/sliver_floating_header.dart';
+import 'package:ex_piliplus/common/widgets/video_card/desktop_video_thumbnail.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/member/contribute_type.dart';
 import 'package:ex_piliplus/models_new/space/space_archive/item.dart';
@@ -12,6 +13,7 @@ import 'package:ex_piliplus/pages/member_video/controller.dart';
 import 'package:ex_piliplus/pages/member_video/widgets/video_card_h_member_video.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/grid.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
@@ -53,10 +55,22 @@ class _MemberVideoState extends State<MemberVideo>
 
   late final MemberVideoCtr _controller;
 
+  bool _vertical = PlatformUtils.isDesktop;
+  late final _verticalGrid = SliverGridDelegateWithExtentAndRatio(
+    maxCrossAxisExtent: Grid.smallCardWidth,
+    mainAxisSpacing: 10,
+    mainAxisExtent: 98,
+    childAspectRatio: PlatformUtils.isDesktop
+        ? DesktopVideoThumbnail.ratio
+        : Style.aspectRatio,
+  );
+
   void _jumpToIndex(int index) {
-    final scrollOffset = gridDelegate.layoutCache!
-        .getGeometryForChildIndex(index)
-        .scrollOffset;
+    final layout = _vertical
+        ? _verticalGrid.layoutCache
+        : gridDelegate.layoutCache;
+    if (layout == null) return;
+    final scrollOffset = layout.getGeometryForChildIndex(index).scrollOffset;
     try {
       final state = Get.find<MemberController>(
         tag: widget.heroTag,
@@ -184,7 +198,7 @@ class _MemberVideoState extends State<MemberVideo>
                 slivers: [
                   _buildHeader(theme),
                   SliverGrid.builder(
-                    gridDelegate: gridDelegate,
+                    gridDelegate: _vertical ? _verticalGrid : gridDelegate,
                     itemBuilder: (context, index) {
                       if (widget.type != .season &&
                           index == response.length - 1) {
@@ -192,6 +206,7 @@ class _MemberVideoState extends State<MemberVideo>
                       }
                       return VideoCardHMemberVideo(
                         videoItem: response[index],
+                        vertical: _vertical,
                         fromViewAid: _controller.fromViewAid,
                       );
                     },
@@ -217,6 +232,19 @@ class _MemberVideoState extends State<MemberVideo>
             ?_buildCount(),
             ?_buildEpisodeBtn(theme),
             const Spacer(),
+            if (PlatformUtils.isDesktop)
+              IconButton(
+                iconSize: 19,
+                tooltip: _vertical
+                    ? context.l10n.desktopSettingsListLayout
+                    : context.l10n.desktopSettingsGridLayout,
+                onPressed: () => setState(() => _vertical = !_vertical),
+                icon: Icon(
+                  _vertical
+                      ? Icons.view_list_outlined
+                      : Icons.grid_view_rounded,
+                ),
+              ),
             _buildSortBtn(theme),
           ],
         ),

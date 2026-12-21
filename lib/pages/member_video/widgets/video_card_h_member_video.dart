@@ -4,6 +4,7 @@ import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/progress_bar/video_progress_indicator.dart';
 import 'package:ex_piliplus/common/widgets/stat/stat.dart';
+import 'package:ex_piliplus/common/widgets/video_card/desktop_video_thumbnail.dart';
 import 'package:ex_piliplus/common/widgets/video_popup_menu.dart';
 import 'package:ex_piliplus/models/common/badge_type.dart';
 import 'package:ex_piliplus/models/common/stat_type.dart';
@@ -25,16 +26,23 @@ class VideoCardHMemberVideo extends StatelessWidget {
     this.bvid,
     this.fromViewAid,
     this.desktopPanel = false,
+    this.vertical = false,
   });
   final SpaceArchiveItem videoItem;
   final VoidCallback? onTap;
   final dynamic bvid;
   final String? fromViewAid;
   final bool desktopPanel;
+  final bool vertical;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hasProgress =
+        videoItem.history != null &&
+        (!PlatformUtils.isDesktop ||
+            (videoItem.history!.progress != null &&
+                (videoItem.history!.duration ?? 0) > 0));
     void onLongPress() => imageSaveDialog(
       title: videoItem.title,
       cover: videoItem.cover,
@@ -77,11 +85,14 @@ class VideoCardHMemberVideo extends StatelessWidget {
                   );
                 },
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Style.safeSpace,
-                vertical: 5,
-              ),
-              child: Row(
+              padding: vertical
+                  ? const EdgeInsets.symmetric(horizontal: 6, vertical: 5)
+                  : const EdgeInsets.symmetric(
+                      horizontal: Style.safeSpace,
+                      vertical: 5,
+                    ),
+              child: Flex(
+                direction: vertical ? Axis.vertical : Axis.horizontal,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _cover(
@@ -93,11 +104,21 @@ class VideoCardHMemberVideo extends StatelessWidget {
                         return Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            NetworkImgLayer(
-                              src: videoItem.cover,
-                              width: maxWidth,
-                              height: maxHeight,
-                            ),
+                            if (PlatformUtils.isDesktop)
+                              ClipRRect(
+                                borderRadius: DesktopVideoThumbnail.radius,
+                                child: DesktopVideoThumbnail.archive(
+                                  videoItem,
+                                  boxConstraints.biggest,
+                                  hasProgress: hasProgress,
+                                ),
+                              )
+                            else
+                              NetworkImgLayer(
+                                src: videoItem.cover,
+                                width: maxWidth,
+                                height: maxHeight,
+                              ),
                             if (fromViewAid != null &&
                                 fromViewAid == videoItem.param)
                               Positioned.fill(
@@ -129,7 +150,7 @@ class VideoCardHMemberVideo extends StatelessWidget {
                                     ? PBadgeType.error
                                     : PBadgeType.primary,
                               ),
-                            if (videoItem.history != null) ...[
+                            if (hasProgress) ...[
                               Builder(
                                 builder: (context) {
                                   try {
@@ -191,7 +212,7 @@ class VideoCardHMemberVideo extends StatelessWidget {
                       },
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 10, height: 8),
                   content(context, theme),
                 ],
               ),
@@ -199,7 +220,7 @@ class VideoCardHMemberVideo extends StatelessWidget {
           ),
           Positioned(
             bottom: 0,
-            right: 12,
+            right: vertical ? 2 : 12,
             width: 29,
             height: 29,
             child: VideoPopupMenu(
@@ -214,7 +235,9 @@ class VideoCardHMemberVideo extends StatelessWidget {
 
   Widget _cover(BuildContext context, {required Widget child}) {
     final cover = AspectRatio(
-      aspectRatio: desktopPanel ? 16 / 9 : Style.aspectRatio,
+      aspectRatio: PlatformUtils.isDesktop
+          ? DesktopVideoThumbnail.ratio
+          : Style.aspectRatio,
       child: child,
     );
     if (!desktopPanel) return cover;
@@ -261,7 +284,7 @@ class VideoCardHMemberVideo extends StatelessWidget {
           ),
           const SizedBox(height: 3),
           Padding(
-            padding: EdgeInsets.only(right: desktopPanel ? 32 : 0),
+            padding: EdgeInsets.only(right: desktopPanel || vertical ? 32 : 0),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(

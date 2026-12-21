@@ -41,6 +41,9 @@ ReplyInfo _comment(int id) => ReplyInfo(
 
 Widget _app({
   ValueChanged<ReplyInfo>? onReply,
+  ReplyInfo? comment,
+  VoidCallback? onOpenThread,
+  bool compact = true,
   double scale = 1,
   bool nested = false,
   double width = 360,
@@ -57,8 +60,11 @@ Widget _app({
           width: width,
           child: SingleChildScrollView(
             child: ReplyItemGrpc(
-              replyItem: _comment(nested ? 2 : 1),
-              desktopLightbox: true,
+              replyItem: comment ?? _comment(nested ? 2 : 1),
+              replyReply: onOpenThread == null
+                  ? null
+                  : (_, _) => onOpenThread(),
+              desktopLightbox: compact,
               replyLevel: nested ? 2 : 1,
               upMid: Int64(nested ? 2 : 1),
               onReply: onReply ?? (_) {},
@@ -78,6 +84,38 @@ void main() {
     GStorage.setting = _Box();
     GStorage.localCache = _Box();
   });
+
+  for (final compact in [true, false]) {
+    testWidgets(
+      'long reply expands in place without opening the thread (compact: $compact)',
+      (tester) async {
+        var opened = 0;
+        final previous = ReplyItemGrpc.replyLengthLimit;
+        addTearDown(() => ReplyItemGrpc.replyLengthLimit = previous);
+        ReplyItemGrpc.replyLengthLimit = 2;
+        Widget page(int id) => _app(
+          compact: compact,
+          onOpenThread: () => opened++,
+          comment: _comment(id)
+            ..count = Int64.ZERO
+            ..content.message = 'i\ni\ni\ni\ni',
+        );
+        await tester.pumpWidget(page(1));
+        await tester.pumpAndSettle();
+        final body = find.byType(TextMore);
+        final before = tester.getRect(body);
+        await tester.tapAt(before.bottomLeft + const Offset(40, -8));
+        await tester.pumpAndSettle();
+        expect(opened, 0);
+        expect(tester.widget<TextMore>(body).maxLines, isNull);
+        expect(tester.getSize(body).height, greaterThan(before.height));
+        await tester.pumpWidget(page(1));
+        expect(tester.widget<TextMore>(body).maxLines, isNull);
+        await tester.pumpWidget(page(2));
+        expect(tester.widget<TextMore>(body).maxLines, 2);
+      },
+    );
+  }
 
   testWidgets(
     'header keeps the like count, aligned metadata, text, and thread',

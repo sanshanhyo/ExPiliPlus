@@ -40,7 +40,9 @@ class BackDetector extends StatelessWidget {
   }
 
   KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
-    if (DesktopShortcut.escape.matches(event) && !isComposingDesktopText) {
+    if (!DesktopShortcutBindings.isRecording &&
+        DesktopShortcut.escape.matches(event) &&
+        !isComposingDesktopText) {
       onBack();
       return .handled;
     }

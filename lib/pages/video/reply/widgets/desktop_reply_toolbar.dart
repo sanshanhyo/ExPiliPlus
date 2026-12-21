@@ -37,83 +37,109 @@ class DesktopReplyToolbar extends StatelessWidget {
           ReplyGrpc.replyMinLevel > 0 ||
           ReplyGrpc.enableFilter ||
           AiCommentFilterSettings.enabled;
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(6, 2, 6, 2),
-        child: Row(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final sort
-                        in selected == ReplySortType.select
-                            ? const [ReplySortType.select]
-                            : const [ReplySortType.hot, ReplySortType.time])
-                      Semantics(
-                        selected: sort == selected,
-                        child: TextButton(
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(44, 34),
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            foregroundColor: selected == sort
-                                ? colors.primary
-                                : colors.onSurfaceVariant,
-                          ),
-                          onPressed: () {
-                            if (controller.sortType.value == sort ||
-                                controller.isLoading) {
-                              return;
-                            }
-                            controller.queryBySort();
-                            _top();
-                          },
-                          child: Text(
-                            sort.localizedLabel(l10n),
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: sort == selected
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
+      final failure = controller.networkFailure.value;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 2, 6, 2),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final sort
+                            in selected == ReplySortType.select
+                                ? const [ReplySortType.select]
+                                : const [ReplySortType.hot, ReplySortType.time])
+                          Semantics(
+                            selected: sort == selected,
+                            child: TextButton(
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(44, 34),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                foregroundColor: selected == sort
+                                    ? colors.primary
+                                    : colors.onSurfaceVariant,
+                              ),
+                              onPressed: () {
+                                if (controller.sortType.value == sort ||
+                                    controller.isLoading) {
+                                  return;
+                                }
+                                controller.queryBySort();
+                                _top();
+                              },
+                              child: Text(
+                                sort.localizedLabel(l10n),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: sort == selected
+                                      ? FontWeight.w600
+                                      : FontWeight.normal,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
+                PopupMenuButton<_Action>(
+                  key: const ValueKey('desktop-reply-filter'),
+                  tooltip: l10n.searchFilter,
+                  position: PopupMenuPosition.under,
+                  offset: const Offset(0, 3),
+                  popUpAnimationStyle: desktopPopupAnimationStyle(context),
+                  color: colors.surfaceContainerHigh,
+                  constraints: const BoxConstraints.tightFor(width: 256),
+                  padding: EdgeInsets.zero,
+                  icon: Icon(
+                    Icons.filter_list_rounded,
+                    size: 20,
+                    color: active ? colors.primary : colors.onSurfaceVariant,
+                  ),
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size.square(34),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  onSelected: (action) => _select(context, action),
+                  itemBuilder: _items,
+                ),
+                IconButton(
+                  tooltip: l10n.commonRefresh,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 34,
+                    height: 34,
+                  ),
+                  padding: EdgeInsets.zero,
+                  onPressed: loading
+                      ? null
+                      : () {
+                          _top();
+                          controller.onRefresh();
+                        },
+                  icon: const Icon(Icons.refresh_rounded, size: 19),
+                ),
+              ],
+            ),
+          ),
+          if (failure != null)
+            TextButton.icon(
+              onPressed: controller.retryComments,
+              icon: const Icon(Icons.refresh_rounded, size: 16),
+              label: Text(
+                '${failure.errMsg ?? l10n.commonResourceLoadFailed} · ${l10n.commonTapToRetry}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-            PopupMenuButton<_Action>(
-              key: const ValueKey('desktop-reply-filter'),
-              tooltip: l10n.searchFilter,
-              position: PopupMenuPosition.under,
-              offset: const Offset(0, 3),
-              popUpAnimationStyle: desktopPopupAnimationStyle(context),
-              color: colors.surfaceContainerHigh,
-              constraints: const BoxConstraints.tightFor(width: 256),
-              padding: EdgeInsets.zero,
-              icon: Icon(
-                Icons.filter_list_rounded,
-                size: 20,
-                color: active ? colors.primary : colors.onSurfaceVariant,
-              ),
-              style: IconButton.styleFrom(
-                minimumSize: const Size.square(34),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              onSelected: (action) => _select(context, action),
-              itemBuilder: _items,
-            ),
-            IconButton(
-              tooltip: l10n.commonRefresh,
-              constraints: const BoxConstraints.tightFor(width: 34, height: 34),
-              padding: EdgeInsets.zero,
-              onPressed: loading ? null : controller.refreshDesktopComments,
-              icon: const Icon(Icons.refresh_rounded, size: 19),
-            ),
-          ],
-        ),
+        ],
       );
     });
   }

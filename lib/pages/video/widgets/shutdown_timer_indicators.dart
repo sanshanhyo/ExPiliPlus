@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/services/shutdown_timer_snapshot.dart';
+import 'package:ex_piliplus/utils/duration_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
@@ -133,4 +134,69 @@ class ShutdownTimerQuickActionContent extends StatelessWidget {
       },
     );
   }
+}
+
+class DesktopShutdownTimerButton extends StatelessWidget {
+  const DesktopShutdownTimerButton({
+    super.key,
+    required this.countdown,
+    required this.onPressed,
+  });
+
+  final ValueListenable<ShutdownTimerSnapshot> countdown;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: countdown,
+    builder: (context, snapshot, _) {
+      final l10n = context.l10n;
+      final scheduled = snapshot.isScheduled;
+      final seconds =
+          (snapshot.remaining.inMicroseconds / Duration.microsecondsPerSecond)
+              .ceil();
+      final label = snapshot.isWaiting
+          ? l10n.shutdownWaitUntilVideoEnds
+          : scheduled
+          ? l10n.statisticsRemaining(DurationUtils.formatDuration(seconds))
+          : null;
+      final accent = ColorScheme.of(context).primary;
+      return IconButton(
+        padding: EdgeInsets.zero,
+        tooltip: label == null
+            ? l10n.playerSleepTimer
+            : '${l10n.playerSleepTimer} · $label',
+        onPressed: onPressed,
+        icon: SizedBox.square(
+          dimension: 24,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (scheduled)
+                Positioned.fill(
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: snapshot.progress),
+                    duration: const Duration(seconds: 1),
+                    builder: (context, value, _) => CircularProgressIndicator(
+                      value: value,
+                      strokeWidth: 2,
+                      strokeCap: StrokeCap.round,
+                      backgroundColor: Colors.white30,
+                      color: accent,
+                    ),
+                  ),
+                ),
+              Icon(
+                snapshot.isWaiting
+                    ? Icons.hourglass_bottom
+                    : Icons.hourglass_top_outlined,
+                color: snapshot.isWaiting ? accent : Colors.white,
+                size: scheduled ? 15 : 19,
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }

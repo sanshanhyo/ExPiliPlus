@@ -25,13 +25,13 @@ import 'package:ex_piliplus/models_new/live/live_trace/data.dart';
 import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
 import 'package:ex_piliplus/pages/danmaku/danmaku_model.dart';
 import 'package:ex_piliplus/pages/fans_medal/controller.dart';
+import 'package:ex_piliplus/pages/live_room/live_service_timer.dart';
 import 'package:ex_piliplus/pages/live_room/send_danmaku/view.dart';
 import 'package:ex_piliplus/pages/video/widgets/time_battery_mixin.dart';
 import 'package:ex_piliplus/plugin/pl_player/controller.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/playback_session.dart';
 import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
 import 'package:ex_piliplus/plugin/pl_player/utils/danmaku_options.dart';
-import 'package:ex_piliplus/services/logger.dart' show logger;
 import 'package:ex_piliplus/services/service_locator.dart';
 import 'package:ex_piliplus/tcp/live.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
@@ -115,12 +115,14 @@ class LiveRoomController extends GetxController
   final plPlayerController = PlPlayerController.getInstance(isLive: true);
 
   void startService({bool startDM = true}) {
+    _servicesEnabled = true;
     _startLiveTimeTimer();
     _startLiveTraceTimer();
     if (startDM) startLiveMsgStream();
   }
 
   void stopService({bool stopDM = true}) {
+    _servicesEnabled = false;
     _stopLiveTimeTimer();
     _stopLiveTraceTimer();
     if (stopDM) stopLiveMsgStream();
@@ -184,7 +186,7 @@ class LiveRoomController extends GetxController
         return;
       }
       final playurl = response.playurlInfo?.playurl;
-      if (playurl == null) {
+      if (playurl == null || playurl.stream.isEmpty) {
         _showDialog(Get.context!.l10n.livePlaybackUrlUnavailable);
         return;
       }
@@ -199,7 +201,7 @@ class LiveRoomController extends GetxController
 
       // live time
       liveTime.value = response.liveTime;
-      _startLiveTimeTimer();
+      if (_servicesEnabled) _startLiveTimeTimer();
 
       isPortrait.value = response.isPortrait ?? false;
       stream = playurl.stream;
@@ -227,6 +229,8 @@ class LiveRoomController extends GetxController
   int liveUrlIndex = 0;
 
   void _initStreamIndex() {
+    // A quality change can remove formats and CDNs from the response.
+    streamIndex = formatIndex = codecIndex = 0;
     final pref = Pref.liveStream;
     if (pref != null) {
       try {
@@ -264,7 +268,6 @@ class LiveRoomController extends GetxController
     this.streamIndex = streamIndex;
     this.formatIndex = formatIndex;
     this.codecIndex = codecIndex;
-    this.liveUrlIndex = liveUrlIndex;
 
     final CodecItem item = stream
         .getOrFirst(streamIndex)
@@ -275,7 +278,10 @@ class LiveRoomController extends GetxController
     acceptQnList = item.acceptQn;
     // 以服务端返回的码率为准
     currentQn.value = item.currentQn;
-    videoUrl = VideoUtils.getLiveCdnUrl(item, index: liveUrlIndex);
+    this.liveUrlIndex = liveUrlIndex >= 0 && liveUrlIndex < item.urlInfo.length
+        ? liveUrlIndex
+        : 0;
+    videoUrl = VideoUtils.getLiveCdnUrl(item, index: this.liveUrlIndex);
     return playerInit()?.then((_) {
       if (_isActive &&
           playbackSession.active &&

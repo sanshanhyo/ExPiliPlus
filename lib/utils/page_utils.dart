@@ -710,8 +710,6 @@ abstract final class PageUtils {
         } else {
           SmartDialog.showToast('剧集为空');
         }
-
-        SmartDialog.showToast(Get.context!.l10n.commonResourceLoadFailed);
       } else {
         res.toast();
       }

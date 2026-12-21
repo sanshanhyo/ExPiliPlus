@@ -14,16 +14,17 @@ import 'package:ex_piliplus/models_new/fav/fav_pgc/list.dart';
 import 'package:ex_piliplus/models_new/pgc/pgc_index_result/list.dart';
 import 'package:ex_piliplus/models_new/pgc/pgc_timeline/result.dart';
 import 'package:ex_piliplus/pages/pgc/controller.dart';
+import 'package:ex_piliplus/pages/pgc/widgets/desktop_pgc_hero.dart';
+import 'package:ex_piliplus/pages/pgc/widgets/desktop_pgc_rows.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/pages/pgc/widgets/pgc_card_v.dart';
 import 'package:ex_piliplus/pages/pgc/widgets/pgc_card_v_timeline.dart';
 import 'package:ex_piliplus/pages/pgc_index/controller.dart';
 import 'package:ex_piliplus/pages/pgc_index/view.dart';
 import 'package:ex_piliplus/pages/pgc_index/widgets/pgc_card_v_pgc_index.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:ex_piliplus/utils/grid.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart' show tabBarView;
 
 import 'package:get/get.dart';
@@ -58,6 +59,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    if (PlatformUtils.isDesktop) return _desktop(context);
     final ThemeData theme = Theme.of(context);
     return refreshIndicator(
       key: controller.refreshKey,
@@ -83,6 +85,201 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
       ),
     );
   }
+
+  void _openIndex([int selected = 0]) {
+    if (widget.tabType == HomeTabType.bangumi) {
+      Get.to(const PgcIndexPage());
+    } else {
+      final titles = [
+        context.l10n.homeAllMedia,
+        context.l10n.homeMovies,
+        context.l10n.homeTvShows,
+        context.l10n.homeDocumentaries,
+        context.l10n.homeVarietyShows,
+      ];
+      List<int> types = const [102, 2, 5, 3, 7];
+      Get.to(
+        Scaffold(
+          resizeToAvoidBottomInset: false,
+          appBar: AppBar(
+            title: Text(context.l10n.homeMediaIndex),
+          ),
+          body: DefaultTabController(
+            length: types.length,
+            initialIndex: selected,
+            child: Builder(
+              builder: (context) {
+                return Column(
+                  children: [
+                    ViewSafeArea(
+                      child: TabBar(
+                        isScrollable: PlatformUtils.isDesktop,
+                        tabs: titles.map((title) => Tab(text: title)).toList(),
+                        onTap: (index) {
+                          try {
+                            if (!DefaultTabController.of(
+                              context,
+                            ).indexIsChanging) {
+                              Get.find<PgcIndexController>(
+                                tag: types[index].toString(),
+                              ).animateToTop();
+                            }
+                          } catch (_) {}
+                        },
+                      ),
+                    ),
+                    Expanded(
+                      child: tabBarView(
+                        children: types
+                            .map(
+                              (type) => PgcIndexPage(indexType: type),
+                            )
+                            .toList(),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
+  Widget _desktop(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      final inset = (width * .036).clamp(16.0, 72.0);
+      final gap = width < 700 ? 12.0 : 18.0;
+      final available = width - inset * 2;
+      final count = max(
+        1,
+        ((available + gap) / (width < 700 ? 148 : 188)).floor(),
+      );
+      final posterWidth = (available - (count - 1) * gap) / count;
+      final textHeight = MediaQuery.textScalerOf(context).scale(48);
+      final isAnime = widget.tabType == HomeTabType.bangumi;
+      return refreshIndicator(
+        key: controller.refreshKey,
+        onRefresh: controller.onRefresh,
+        child: CustomScrollView(
+          controller: controller.scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            Obx(() {
+              final items = controller.loadingState.value.dataOrNull;
+              if (items == null || items.isEmpty) {
+                return const SliverToBoxAdapter();
+              }
+              return DesktopPgcHero(
+                key: ValueKey(controller.accountEpoch.value),
+                items: items,
+                isBangumi: isAnime,
+                scrollController: controller.scrollController,
+                onFollowChanged: controller.refreshPgcFollow,
+              );
+            }),
+            SliverToBoxAdapter(
+              child: Obx(() {
+                final items = controller.history.value;
+                return items.isEmpty
+                    ? const SizedBox.shrink()
+                    : DesktopPgcContinueRow(items: items, inset: inset);
+              }),
+            ),
+            SliverToBoxAdapter(
+              child: DesktopPgcRows(controller: controller, inset: inset),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(inset, 24, inset, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            context.l10n.homeRecommendations,
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _openIndex,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(context.l10n.commonViewAll),
+                              const Icon(Icons.chevron_right_rounded, size: 18),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (!isAnime) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 6,
+                        children: [
+                          for (final (index, title) in [
+                            context.l10n.homeMovies,
+                            context.l10n.homeTvShows,
+                            context.l10n.homeDocumentaries,
+                            context.l10n.homeVarietyShows,
+                          ].indexed)
+                            ActionChip(
+                              label: Text(title),
+                              onPressed: () => _openIndex(index + 1),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(inset, 0, inset, 80),
+              sliver: Obx(() {
+                final state = controller.loadingState.value;
+                if (state is Loading) {
+                  return const SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: 200,
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  );
+                }
+                final items = state.dataOrNull;
+                if (items == null || items.isEmpty) {
+                  return HttpError(
+                    errMsg: state is Error ? state.errMsg : null,
+                    onReload: controller.onReload,
+                  );
+                }
+                return SliverGrid.builder(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: count,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: gap,
+                    mainAxisExtent: posterWidth / .75 + textHeight,
+                  ),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    if (index == items.length - 1) controller.onLoadMore();
+                    return DesktopPgcPoster(item: items[index]);
+                  },
+                );
+              }),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 
   Widget _buildTimeline(
     ThemeData theme,
@@ -243,66 +440,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
           ),
           moreTextButton(
             padding: const EdgeInsets.symmetric(vertical: 2),
-            onTap: () {
-              if (widget.tabType == HomeTabType.bangumi) {
-                Get.to(const PgcIndexPage());
-              } else {
-                final titles = [
-                  context.l10n.homeAllMedia,
-                  context.l10n.homeMovies,
-                  context.l10n.homeTvShows,
-                  context.l10n.homeDocumentaries,
-                  context.l10n.homeVarietyShows,
-                ];
-                List<int> types = const [102, 2, 5, 3, 7];
-                Get.to(
-                  Scaffold(
-                    resizeToAvoidBottomInset: false,
-                    appBar: AppBar(
-                      title: Text(context.l10n.homeMediaIndex),
-                    ),
-                    body: DefaultTabController(
-                      length: types.length,
-                      child: Builder(
-                        builder: (context) {
-                          return Column(
-                            children: [
-                              ViewSafeArea(
-                                child: TabBar(
-                                  tabs: titles
-                                      .map((title) => Tab(text: title))
-                                      .toList(),
-                                  onTap: (index) {
-                                    try {
-                                      if (!DefaultTabController.of(
-                                        context,
-                                      ).indexIsChanging) {
-                                        Get.find<PgcIndexController>(
-                                          tag: types[index].toString(),
-                                        ).animateToTop();
-                                      }
-                                    } catch (_) {}
-                                  },
-                                ),
-                              ),
-                              Expanded(
-                                child: tabBarView(
-                                  children: types
-                                      .map(
-                                        (type) => PgcIndexPage(indexType: type),
-                                      )
-                                      .toList(),
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                );
-              }
-            },
+            onTap: _openIndex,
             text: context.l10n.commonViewAll,
             color: theme.colorScheme.secondary,
           ),

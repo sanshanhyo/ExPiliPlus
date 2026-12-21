@@ -12,11 +12,11 @@ Finder _contentFade() => find.descendant(
 
 void main() {
   test(
-    'desktop routing uses the prediction zoom and honors explicit choices',
+    'desktop routing defaults to fade and honors explicit choices',
     () {
       expect(
         DesktopMotion.pageTransition(Transition.native, reduceMotion: false),
-        Transition.zoom,
+        Transition.fadeIn,
       );
       expect(
         DesktopMotion.pageTransition(Transition.cupertino, reduceMotion: false),

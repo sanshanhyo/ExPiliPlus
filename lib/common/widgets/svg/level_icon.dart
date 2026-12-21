@@ -24,6 +24,7 @@ class UserLevel extends LeafRenderObjectWidget {
       level,
       flash,
       _localizedSemanticsLabel(context),
+      Directionality.of(context),
     );
   }
 
@@ -36,6 +37,7 @@ class UserLevel extends LeafRenderObjectWidget {
       ..height = height
       ..level = level
       ..flash = flash
+      ..textDirection = Directionality.of(context)
       ..semanticsLabel = _localizedSemanticsLabel(context);
   }
 
@@ -49,6 +51,7 @@ class RenderLevel extends RenderBox {
     this._level,
     this._flash,
     this._semanticsLabel,
+    this._textDirection,
   );
 
   double _height;
@@ -71,6 +74,13 @@ class RenderLevel extends RenderBox {
     if (_flash == value) return;
     _flash = value;
     markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (_textDirection == value) return;
+    _textDirection = value;
+    markNeedsSemanticsUpdate();
   }
 
   String _semanticsLabel;
@@ -111,7 +121,9 @@ class RenderLevel extends RenderBox {
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
-    config.label = _semanticsLabel;
+    config
+      ..textDirection = _textDirection
+      ..label = _semanticsLabel;
   }
 
   static Color lookupBackgroundColor(int level) {

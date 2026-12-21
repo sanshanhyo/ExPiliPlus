@@ -117,15 +117,25 @@ class _FollowPageState extends State<FollowPage>
 
   PreferredSizeWidget _buildAppBar(DesktopSidePanelScope? panel) => AppBar(
     automaticallyImplyLeading: panel == null,
-    title: _followController.isOwner
-        ? Text(context.l10n.followMyFollowing)
-        : Obx(() {
-            final name = _followController.name.value;
-            if (name != null) {
-              return Text(context.l10n.followUserFollowing(name));
-            }
-            return const SizedBox.shrink();
-          }),
+    title: DesktopPanelTitle(
+      '/follow',
+      arguments: () {
+        final index = _followController.tabController?.index ?? 0;
+        return {
+          'mid': widget.mid,
+          if (index > 0) 'initialTagId': _followController.tabs[index].tagid,
+        };
+      },
+      child: _followController.isOwner
+          ? Text(context.l10n.followMyFollowing)
+          : Obx(() {
+              final name = _followController.name.value;
+              if (name != null) {
+                return Text(context.l10n.followUserFollowing(name));
+              }
+              return const SizedBox.shrink();
+            }),
+    ),
     actions: panel != null
         ? _panelActions(panel)
         : _followController.isOwner

@@ -26,6 +26,55 @@ double _opacity(WidgetTester tester) => tester
     .value;
 
 void main() {
+  testWidgets(
+    'anchored motion follows the current animation and moves hit targets',
+    (tester) async {
+      final first = AnimationController(vsync: tester);
+      final second = AnimationController(vsync: tester, value: 1);
+      addTearDown(first.dispose);
+      addTearDown(second.dispose);
+      var taps = 0;
+      Widget host(Animation<double> progress) => MediaQuery(
+        data: const MediaQueryData(),
+        child: Center(
+          child: Builder(
+            builder: (context) => DesktopMotion.transition(
+              context,
+              progress,
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => taps++,
+                child: const SizedBox(key: _surface, width: 100, height: 40),
+              ),
+              alignment: Alignment.centerRight,
+              scale: .8,
+              offset: const Offset(30, 10),
+              minOpacity: .5,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(host(first));
+      final surface = find.byKey(_surface);
+      expect(tester.getTopLeft(surface), const Offset(400, 294));
+      await tester.tapAt(const Offset(380, 310));
+      expect(taps, 0);
+      await tester.tapAt(const Offset(425, 310));
+      expect(taps, 1);
+      await tester.pumpWidget(host(second));
+      expect(tester.getTopLeft(surface), const Offset(350, 280));
+      first.value = .5;
+      await tester.pump();
+      expect(tester.getTopLeft(surface), const Offset(350, 280));
+      second.value = 0;
+      await tester.pump();
+      expect(tester.getTopLeft(surface), const Offset(400, 294));
+      await tester.pumpWidget(const SizedBox.shrink());
+      second.value = .5;
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('an inserted surface follows the shared entrance', (
     tester,
   ) async {

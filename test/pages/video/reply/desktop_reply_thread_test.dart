@@ -188,6 +188,7 @@ void main() {
       await tester.tap(find.text('全部 6 条回复'));
       await tester.pumpAndSettle();
       expect(find.byType(ZanButtonGrpc), findsNWidgets(2));
+      expect(find.text('收起回复'), findsNothing);
       await tester.tap(find.text('加载更多回复'));
       await tester.pumpAndSettle();
       expect(offsets, [null, 'p2']);
@@ -227,6 +228,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('全部 6 条回复'));
     await tester.pumpAndSettle();
+    expect(find.text('收起回复'), findsNothing);
     await tester.tap(find.text('点击重试'));
     await tester.pumpAndSettle();
     expect(find.text('User 4'), findsNothing);
@@ -240,6 +242,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(sent, 1);
     expect(find.text('User 5'), findsOneWidget);
+  });
+
+  testWidgets('stale single reply cannot leave a misleading empty thread', (
+    tester,
+  ) async {
+    final root = _reply(1)..count = Int64.ONE;
+    await tester.pumpWidget(
+      _app(
+        root,
+        (_, _, _) async => (replies: <ReplyInfo>[], next: null, fold: null),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('全部 1 条回复'), findsNothing);
+    await tester.tap(find.text('查看全部'));
+    await tester.pumpAndSettle();
+    expect(root.count, Int64.ZERO);
+    expect(find.text('暂无回复'), findsNothing);
+    expect(find.byKey(const ValueKey('desktop-reply-surface')), findsNothing);
+  });
+
+  testWidgets('empty filtered page still loads next and fixes stale previews', (
+    tester,
+  ) async {
+    final root = _reply(1, preview: [_reply(2)]);
+    await tester.pumpWidget(
+      _app(
+        root,
+        (_, offset, _) async => (
+          replies: [if (offset != null) _reply(3)],
+          next: offset == null ? 'next' : null,
+          fold: null,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('全部 6 条回复'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('加载更多回复'));
+    await tester.pumpAndSettle();
+    expect(find.text('User 3'), findsOneWidget);
+    await tester.tap(find.text('收起回复'));
+    await tester.pumpAndSettle();
+    expect(root.count, Int64.ONE);
+    expect(root.replies.single.id, Int64(3));
+    expect(find.text('全部 6 条回复'), findsNothing);
   });
 
   testWidgets('a late page cannot reappear on another root', (tester) async {
@@ -292,6 +340,7 @@ void main() {
       await tester.tap(find.text('全部 6 条回复'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('收起回复'), findsNothing);
       expect(tester.getRect(surface), compact);
       expect(
         find.byKey(const ValueKey('desktop-reply-preview')),
@@ -318,6 +367,7 @@ void main() {
         inExclusiveRange(compact.height, expanded.height),
       );
       await tester.pumpAndSettle();
+      expect(find.text('收起回复'), findsNothing);
       expect(tester.getRect(surface), compact);
     },
   );
