@@ -17,6 +17,7 @@ import 'package:ex_piliplus/pages/dynamics/widgets/desktop_follow_rail.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/up_panel.dart';
 import 'package:ex_piliplus/pages/dynamics_create/view.dart';
 import 'package:ex_piliplus/pages/dynamics_tab/view.dart';
+import 'package:ex_piliplus/pages/home/view.dart' show userAvatar;
 import 'package:ex_piliplus/pages/main/controller.dart';
 import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
 import 'package:ex_piliplus/utils/desktop_browsing_preferences.dart';
@@ -260,6 +261,23 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
         preferredSize: const .fromHeight(50),
         child: Row(
           children: [
+            if (_mainController.usePhoneNavigation &&
+                !_mainController.useSideBar &&
+                _mainController.useBottomNav)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 10),
+                child: SizedBox.square(
+                  dimension: 44,
+                  child: Center(
+                    child: userAvatar(
+                      theme: Theme.of(context),
+                      mainController: _mainController,
+                      l10n: context.l10n,
+                      onPressed: _mainController.toMinePage,
+                    ),
+                  ),
+                ),
+              ),
             ?leading,
             Expanded(
               child: TabBar(
@@ -290,6 +308,7 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
         ),
       ),
       drawer: drawer,
+      drawerEnableOpenDragGesture: !_mainController.usePhoneNavigation,
       endDrawer: endDrawer,
       body: onBuild(child),
     );

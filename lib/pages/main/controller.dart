@@ -10,9 +10,12 @@ import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/models_new/msg/msgfeed_unread.dart';
 import 'package:ex_piliplus/pages/dynamics/controller.dart';
 import 'package:ex_piliplus/pages/home/controller.dart';
+import 'package:ex_piliplus/pages/main/mobile_page_controller.dart';
+import 'package:ex_piliplus/pages/main/widgets/mobile_personal_drawer.dart';
 import 'package:ex_piliplus/pages/mine/view.dart';
 import 'package:ex_piliplus/services/account_service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
+import 'package:ex_piliplus/utils/device_utils.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/feed_back.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
@@ -32,6 +35,9 @@ class MainController extends GetxController
     : useDesktopNavigation = useDesktopNavigation ?? PlatformUtils.isDesktop;
 
   final bool useDesktopNavigation;
+  late final bool usePhoneNavigation =
+      !useDesktopNavigation && PlatformUtils.isMobile && !DeviceUtils.isTablet;
+  final drawerHostKey = GlobalKey<MobileDrawerHostState>();
   final bool deferStartupActions;
   bool _checkedUpdate = false;
 
@@ -52,6 +58,8 @@ class MainController extends GetxController
   late final barHideType = Pref.barHideType;
   bool useBottomNav = true;
   late dynamic controller;
+  bool reduceMotion = false;
+  MobilePageController get phonePages => controller as MobilePageController;
   final RxInt selectedIndex = 0.obs;
   final showHomeSearchButton = Pref.showHomeSearchButton.obs;
   StreamSubscription? _homeSearchButtonSubscription;
@@ -101,6 +109,8 @@ class MainController extends GetxController
 
     controller = useDesktopNavigation
         ? null
+        : usePhoneNavigation
+        ? MobilePageController(initialPage: selectedIndex.value)
         : mainTabBarView
         ? flutter.TabController(
             vsync: this,
@@ -325,6 +335,10 @@ class MainController extends GetxController
 
   int? _mineIndex;
   void toMinePage() {
+    if (usePhoneNavigation) {
+      drawerHostKey.currentState?.openDrawer();
+      return;
+    }
     _mineIndex ??= navigationBars.indexOf(NavigationBarType.mine);
     if (_mineIndex != -1) {
       setIndex(_mineIndex!);
@@ -355,13 +369,23 @@ class MainController extends GetxController
   }
 
   void setIndex(int value) {
+    if (usePhoneNavigation &&
+        value == selectedIndex.value &&
+        phonePages.hasClients &&
+        phonePages.position.isScrollingNotifier.value) {
+      return;
+    }
     feedBack();
 
     final currentNav = navigationBars[value];
     if (value != selectedIndex.value) {
       selectedIndex.value = value;
       if (!useDesktopNavigation) {
-        if (mainTabBarView) {
+        if (usePhoneNavigation) {
+          unawaited(
+            phonePages.select(value, animated: mainTabBarView && !reduceMotion),
+          );
+        } else if (mainTabBarView) {
           controller.animateTo(value);
         } else {
           controller.jumpToPage(value);

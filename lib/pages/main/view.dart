@@ -13,6 +13,8 @@ import 'package:ex_piliplus/models/common/nav_bar_config.dart';
 import 'package:ex_piliplus/pages/home/view.dart';
 import 'package:ex_piliplus/pages/main/controller.dart';
 import 'package:ex_piliplus/pages/main/widgets/desktop_main_sidebar.dart';
+import 'package:ex_piliplus/pages/main/widgets/mobile_glass_navigation.dart';
+import 'package:ex_piliplus/pages/main/widgets/mobile_personal_drawer.dart';
 import 'package:ex_piliplus/services/desktop_watch_history.dart';
 import 'package:ex_piliplus/services/network_type_service.dart';
 import 'package:ex_piliplus/utils/android/bindings.g.dart';
@@ -91,6 +93,7 @@ class _MainAppState extends PopScopeState<MainApp>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _padding = MediaQuery.viewPaddingOf(context);
+    _mainController.reduceMotion = MediaQuery.disableAnimationsOf(context);
     theme = Theme.of(context);
     final brightness = theme.brightness;
     NetworkImgLayer.reduce =
@@ -164,6 +167,12 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   void onPopInvokedWithResult(bool didPop, Object? result) {
+    if (didPop) return;
+    final shell = _mainController.drawerHostKey.currentState;
+    if (shell != null && shell.isDrawerOpen) {
+      shell.back();
+      return;
+    }
     if (_mainController.directExitOnBack) {
       _onBack();
     } else {
@@ -183,10 +192,14 @@ class _MainAppState extends PopScopeState<MainApp>
       Obx(() => _buildBottomNav() ?? const SizedBox.shrink());
 
   Widget? _buildBottomNav() {
-    final showSearch = _mainController.showHomeSearchButton.value;
+    final showSearch =
+        _mainController.showHomeSearchButton.value &&
+        !_mainController.usePhoneNavigation;
     Widget? bottomNav;
     if (_mainController.navigationBars.length + (showSearch ? 1 : 0) > 1) {
-      if (_mainController.floatingNavBar) {
+      if (_mainController.usePhoneNavigation) {
+        bottomNav = MobileGlassNavigation(controller: _mainController);
+      } else if (_mainController.floatingNavBar) {
         bottomNav = Obx(
           () {
             final fallback = FloatingNavigationBar(
@@ -400,7 +413,8 @@ class _MainAppState extends PopScopeState<MainApp>
           children: _mainController.navigationBars.map((i) => i.page).toList(),
         ),
       );
-    } else if (_mainController.mainTabBarView) {
+    } else if (_mainController.mainTabBarView &&
+        !_mainController.usePhoneNavigation) {
       child = CustomTabBarView(
         scrollDirection: _mainController.useBottomNav ? .horizontal : .vertical,
         physics: const NeverScrollableScrollPhysics(),
@@ -484,6 +498,7 @@ class _MainAppState extends PopScopeState<MainApp>
       extendBody: true,
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         toolbarHeight: showCaptionRow ? 32 : 0,
         flexibleSpace: showCaptionRow
             ? WindowCaption(
@@ -495,6 +510,9 @@ class _MainAppState extends PopScopeState<MainApp>
       body: body,
       bottomNavigationBar: bottomNav,
     );
+    if (_mainController.usePhoneNavigation) {
+      child = MobileDrawerHost(key: _mainController.drawerHostKey, child: child);
+    }
     if (DesktopChrome.showWindowsCaption) {
       child = Stack(
         children: [

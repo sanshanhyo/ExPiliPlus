@@ -32,8 +32,9 @@ import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
 import 'package:get/get.dart';
 
 class RcmdPage extends StatefulWidget {
-  const RcmdPage({super.key, this.fetchHot});
+  const RcmdPage({super.key, this.fetchHot, this.topInset = 0});
 
+  final double topInset;
   final Future<LoadingState<List<HotVideoItemModel>>> Function()? fetchHot;
 
   @override
@@ -202,13 +203,17 @@ class _RcmdPageState extends State<RcmdPage>
       decoration: const BoxDecoration(borderRadius: Style.mdRadius),
       child: refreshIndicator(
         key: controller.refreshKey,
+        edgeOffset: widget.topInset,
         onRefresh: controller.onRefresh,
         child: CustomScrollView(
           controller: controller.scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverPadding(
-              padding: const .only(top: Style.cardSpace, bottom: 100),
+              padding: .only(
+                top: widget.topInset + Style.cardSpace,
+                bottom: 100,
+              ),
               sliver: Obx(
                 () => _buildBody(colorScheme, controller.loadingState.value),
               ),

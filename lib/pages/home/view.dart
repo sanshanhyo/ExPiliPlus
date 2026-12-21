@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:ui' show ImageFilter;
 
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/back_detector.dart';
@@ -16,6 +17,7 @@ import 'package:ex_piliplus/pages/main/controller.dart';
 import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
 import 'package:ex_piliplus/pages/mine/controller.dart';
 import 'package:ex_piliplus/pages/rcmd/controller.dart';
+import 'package:ex_piliplus/pages/rcmd/view.dart';
 import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_toolbar.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/desktop_chrome.dart';
@@ -136,6 +138,7 @@ class _HomePageState extends CommonPageState<HomePage>
         ),
       );
       if (!isDesktop &&
+          !_mainController.usePhoneNavigation &&
           _homeController.hideTopBar &&
           _mainController.barHideType == .instant) {
         tabBar = Material(
@@ -145,6 +148,11 @@ class _HomePageState extends CommonPageState<HomePage>
       }
     } else {
       tabBar = const SizedBox(height: 6);
+    }
+    if (_mainController.usePhoneNavigation &&
+        !_mainController.useSideBar &&
+        MediaQuery.isPortraitOf(context)) {
+      return _phoneHome(theme, tabBar);
     }
     final child = Column(
       children: [
@@ -202,6 +210,133 @@ class _HomePageState extends CommonPageState<HomePage>
       onBackToTop: hasCategory ? _homeController.animateToTop : null,
       child: child,
     );
+  }
+
+  Widget _phoneHome(ThemeData theme, Widget tabs) {
+    final colors = theme.colorScheme;
+    final tabHeight = _homeController.tabs.length > 1 ? 46.0 : 6.0;
+    final toolbar = Padding(
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+      child: Row(
+        children: [
+          SizedBox.square(
+            dimension: 44,
+            child: Center(
+              child: userAvatar(
+                theme: theme,
+                mainController: _mainController,
+                l10n: context.l10n,
+                onPressed: _mainController.toMinePage,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          searchBar(theme, glass: true),
+          Obx(
+            () => _mainController.accountService.isLogin.value
+                ? Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.onSurface.withValues(alpha: .055),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: colors.onSurface.withValues(alpha: .09),
+                        ),
+                      ),
+                      child: SizedBox.square(
+                        dimension: 44,
+                        child: msgBadge(_mainController, context.l10n),
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
+    Widget layout(double visible) {
+      final inset = visible + tabHeight;
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          onBuild(
+            tabBarView(
+              controller: _homeController.tabController,
+              children: [
+                for (final tab in _homeController.tabs)
+                  if (tab == HomeTabType.rcmd)
+                    RcmdPage(topInset: inset)
+                  else
+                    Padding(
+                      padding: EdgeInsets.only(top: inset),
+                      child: tab.page,
+                    ),
+              ],
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: ClipRect(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        colors.surface.withValues(alpha: .94),
+                        colors.surface.withValues(alpha: .78),
+                        colors.surface.withValues(alpha: .66),
+                      ],
+                    ),
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ClipRect(
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            heightFactor: visible / Style.topBarHeight,
+                            child: SizedBox(
+                              height: Style.topBarHeight,
+                              child: toolbar,
+                            ),
+                          ),
+                        ),
+                        tabs,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (_homeController.hideTopBar) {
+      if (_mainController.barOffset case final offset?) {
+        return Obx(() => layout(Style.topBarHeight - offset.value));
+      }
+      if (_homeController.showTopBar case final show?) {
+        return Obx(
+          () => TweenAnimationBuilder<double>(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOutCubic,
+            tween: Tween(end: show.value ? Style.topBarHeight : 0.0),
+            builder: (_, value, _) => layout(value),
+          ),
+        );
+      }
+    }
+    return layout(Style.topBarHeight);
   }
 
   Widget desktopHeader(Widget tabBar) {
@@ -307,14 +442,23 @@ class _HomePageState extends CommonPageState<HomePage>
     );
   }
 
-  Widget searchBar(ThemeData theme) {
+  Widget searchBar(ThemeData theme, {bool glass = false}) {
     const borderRadius = BorderRadius.all(Radius.circular(25));
     return Expanded(
       child: SizedBox(
         height: 44,
         child: Material(
-          borderRadius: borderRadius,
-          color: theme.colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
+          borderRadius: glass ? null : borderRadius,
+          shape: glass
+              ? StadiumBorder(
+                  side: BorderSide(
+                    color: theme.colorScheme.onSurface.withValues(alpha: .09),
+                  ),
+                )
+              : null,
+          color: glass
+              ? theme.colorScheme.onSurface.withValues(alpha: .065)
+              : theme.colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
           child: InkWell(
             borderRadius: borderRadius,
             splashColor: theme.colorScheme.primaryContainer.withValues(

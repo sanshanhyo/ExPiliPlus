@@ -285,14 +285,24 @@ abstract final class Pref {
   static List<NavigationBarType> get navigationBars =>
       navigationBarsFor(desktop: PlatformUtils.isDesktop);
 
-  static List<NavigationBarType> navigationBarsFor({required bool desktop}) =>
-      NavigationBarType.resolveOrder(
-        switch (_setting.get(SettingBoxKey.navBarSort)) {
-          final List order => order,
-          _ => null,
-        },
-        desktop: desktop,
-      );
+  static bool get usesPhoneDrawer =>
+      PlatformUtils.isMobile && !DeviceUtils.isTablet;
+
+  static List<NavigationBarType> navigationBarsFor({required bool desktop}) {
+    final bars = NavigationBarType.resolveOrder(
+      switch (_setting.get(SettingBoxKey.navBarSort)) {
+        final List order => order,
+        _ => null,
+      },
+      desktop: desktop,
+    );
+
+    if (desktop || !usesPhoneDrawer) return bars;
+    final destinations = bars.where((item) => item != NavigationBarType.mine);
+    return destinations.isEmpty
+        ? NavigationBarType.desktopValues
+        : destinations.toList(growable: false);
+  }
 
   static NavigationBarType get defaultHomePage {
     final enabled = navigationBars;
@@ -674,7 +684,7 @@ abstract final class Pref {
 
   static bool get mainTabBarView => _setting.get(
     SettingBoxKey.mainTabBarView,
-    defaultValue: PlatformUtils.isDesktop,
+    defaultValue: PlatformUtils.isDesktop || usesPhoneDrawer,
   );
 
   static bool get searchSuggestion =>

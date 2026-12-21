@@ -477,7 +477,7 @@ List<SettingsModel> styleSettings(BuildContext context) {
         defaultVal: true,
         needReboot: true,
       ),
-    if (!PlatformUtils.isDesktop)
+    if (!PlatformUtils.isDesktop && !Pref.usesPhoneDrawer)
       NormalModel(
         desktopId: 'mineTabs',
         title: context.l10n.settingsMineCards,
@@ -495,7 +495,7 @@ void _openBarEditor(BuildContext context, {required bool home}) {
     'key': home ? SettingBoxKey.tabBarSort : SettingBoxKey.navBarSort,
     'defaultBars': home
         ? HomeTabType.values
-        : PlatformUtils.isDesktop
+        : PlatformUtils.isDesktop || Pref.usesPhoneDrawer
         ? NavigationBarType.desktopValues
         : NavigationBarType.values,
     if (!home && PlatformUtils.isDesktop)

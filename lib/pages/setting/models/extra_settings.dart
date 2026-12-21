@@ -264,7 +264,7 @@ List<SettingsModel> extraSettings(BuildContext context) {
       title: l10n.settingsHomePageAnimation,
       leading: const Icon(Icons.home_outlined),
       setKey: SettingBoxKey.mainTabBarView,
-      defaultVal: PlatformUtils.isDesktop,
+      defaultVal: PlatformUtils.isDesktop || Pref.usesPhoneDrawer,
       needReboot: true,
     ),
     SwitchModel(
