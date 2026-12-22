@@ -77,9 +77,11 @@ class DesktopReplyThread extends StatefulWidget {
     required this.onToggleTop,
     required this.onCheckReply,
     required this.onCommentPlusOne,
+    this.mobile = false,
     this.fetch,
   });
 
+  final bool mobile;
   final ReplyInfo root;
   final Int64? upMid;
   final String? heroTag;
@@ -266,7 +268,8 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
       replyItem: root,
       replyLevel: 1,
       upMid: widget.upMid,
-      desktopLightbox: true,
+      desktopLightbox: !widget.mobile,
+      mobileThread: widget.mobile,
       getTag: widget.heroTag == null ? null : () => widget.heroTag!,
       onCheckReply: widget.onCheckReply,
       onCommentPlusOne: widget.onCommentPlusOne,
@@ -302,16 +305,20 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
     final root = widget.root;
     final hidden = root.replies.where((child) => !_visible(child)).length;
     final count = max(root.count.toInt(), root.replies.length) - hidden;
+    final morePages = _expanded && (_failed || _next != null || _fold != null);
     final style = TextButton.styleFrom(
       foregroundColor: colors.onSurfaceVariant,
       visualDensity: VisualDensity.standard,
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      minimumSize: const Size(0, 34),
+      minimumSize: Size(0, widget.mobile ? 42 : 34),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(8)),
       ),
-      textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+      textStyle: TextStyle(
+        fontSize: widget.mobile ? 13 : 12,
+        fontWeight: FontWeight.w500,
+      ),
     );
     // Keep the compact preview at its current height while the first page
     // is in flight, then reveal the result in a single top-anchored resize.
@@ -319,7 +326,7 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
     final pending = _expanded && _loading;
     final toggle = TextButton.icon(
       style: style,
-      onPressed: pending ? null : _toggle,
+      onPressed: pending && !widget.mobile ? null : _toggle,
       iconAlignment: IconAlignment.end,
       icon: pending
           ? const SizedBox.square(
@@ -405,7 +412,8 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
                               replyLevel: 2,
                               needDivider: false,
                               upMid: widget.upMid,
-                              desktopLightbox: true,
+                              desktopLightbox: !widget.mobile,
+                              mobileThread: widget.mobile,
                               onReply: _respond,
                               onDelete: (item, _) => _remove(item),
                               onCheckReply: widget.onCheckReply,
@@ -435,14 +443,14 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
                   : const SizedBox.shrink(),
             ),
           ),
-          if (_expanded || hasMore) ...[
+          if (_expanded || hasMore || widget.mobile && previews.isNotEmpty) ...[
             if (showReplies || previews.isNotEmpty)
               Divider(
                 height: 1,
                 thickness: .5,
                 color: colors.onSurface.withValues(alpha: .09),
               ),
-            if (_expanded && (_failed || _next != null || _fold != null))
+            if (morePages)
               Center(
                 child: TextButton(
                   style: style,
@@ -459,9 +467,8 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
                     textAlign: TextAlign.center,
                   ),
                 ),
-              )
-            else
-              toggle,
+              ),
+            if (widget.mobile || !morePages) toggle,
           ],
         ],
       ),

@@ -82,6 +82,10 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
   MentionItem? get topMentionItem =>
       widget.onDesktopDraft == null ? null : widget.mentionItem;
 
+  // The inline composer takes ownership of unsent attachments on return.
+  @override
+  bool get transfersDraftImages => !hasPub && widget.onDesktopDraft != null;
+
   @override
   void onSave() {
     widget.onDesktopDraft?.call(

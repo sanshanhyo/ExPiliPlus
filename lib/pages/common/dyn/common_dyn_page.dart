@@ -229,11 +229,12 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
           ),
         );
       case Success(response: final original):
-        final response = desktopReplies
+        final response = controller.inlineReplies
             ? controller.desktopFilters.visible(original, controller.upMid)
             : original;
         final onlyUploader =
-            desktopReplies && controller.desktopFilters.onlyUploader.value;
+            controller.inlineReplies &&
+            controller.desktopFilters.onlyUploader.value;
         if (response != null && response.isNotEmpty) {
           var count = response.length + 1;
           final voteCard = controller.voteCard;
@@ -244,7 +245,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
           return ArticleSliverList.builder(
             itemCount: count,
             isArticle: isArticle,
-            findChildIndexCallback: desktopReplies
+            findChildIndexCallback: controller.inlineReplies
                 ? DesktopReplyKey.lookup(response, hasVote: hasVote)
                 : null,
             itemBuilder: (context, index) {
@@ -263,7 +264,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
               } else {
                 final item = response[index];
                 final row = buildReply(context, index, item);
-                return desktopReplies
+                return controller.inlineReplies
                     ? KeyedSubtree(
                         key: DesktopReplyKey(item, index),
                         child: row,
@@ -297,7 +298,9 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
   }
 
   Widget buildReply(BuildContext context, int index, ReplyInfo item) {
-    if (desktopReplies) return desktopThread(item);
+    if (controller.inlineReplies) {
+      return desktopThread(item, mobile: !desktopReplies);
+    }
     return ReplyItemGrpc(
       replyItem: item,
       replyLevel: 1,

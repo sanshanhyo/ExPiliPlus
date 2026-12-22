@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/grpc/reply.dart';
@@ -21,7 +23,12 @@ import 'package:material_ui/material_ui.dart';
 enum _Action { ai, level, keywords, uploader, settings }
 
 class DesktopReplyToolbar extends StatelessWidget {
-  const DesktopReplyToolbar({super.key, required this.controller});
+  const DesktopReplyToolbar({
+    super.key,
+    required this.controller,
+    this.mobile = false,
+  });
+  final bool mobile;
 
   final DesktopReplyOwner controller;
 
@@ -38,6 +45,90 @@ class DesktopReplyToolbar extends StatelessWidget {
           ReplyGrpc.replyMinLevel > 0 ||
           ReplyGrpc.enableFilter ||
           AiCommentFilterSettings.enabled;
+      if (mobile) {
+        final count = controller.count.value;
+        return Padding(
+          padding: const EdgeInsetsDirectional.only(start: 14, end: 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  count < 0 ? l10n.feedComment : l10n.replyCount(count),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (selected == ReplySortType.select)
+                Text(selected.localizedLabel(l10n))
+              else
+                MobileReplySort(
+                  selected: selected,
+                  onChanged: (sort) {
+                    if (controller.isLoading ||
+                        controller.sortType.value == sort) {
+                      return;
+                    }
+                    controller.queryBySort();
+                    _top();
+                  },
+                ),
+              IconButton(
+                key: const ValueKey('mobile-reply-filter'),
+                tooltip: l10n.searchFilter,
+                icon: Icon(
+                  Icons.filter_list_rounded,
+                  size: 21,
+                  color: active ? colors.primary : colors.onSurfaceVariant,
+                ),
+                onPressed: () async {
+                  final action = await showGlassSheet<_Action>(
+                    context: context,
+                    useSafeArea: true,
+                    isScrollControlled: true,
+                    builder: (sheet) => SafeArea(
+                      top: false,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(6, 8, 6, 12),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Text(
+                                l10n.searchFilter,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(sheet).textTheme.titleMedium,
+                              ),
+                            ),
+                            for (final entry in _items(sheet))
+                              if (entry is PopupMenuItem<_Action>)
+                                ListTile(
+                                  enabled: entry.enabled,
+                                  title: entry.child,
+                                  onTap: () =>
+                                      Navigator.pop(sheet, entry.value),
+                                )
+                              else
+                                const Divider(height: 8),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                  if (context.mounted && action != null) {
+                    await _select(context, action);
+                  }
+                },
+              ),
+            ],
+          ),
+        );
+      }
       final failure = controller.networkFailure.value;
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -386,3 +477,89 @@ Widget buildDesktopUploaderFooter(DesktopReplyOwner controller) => Builder(
     );
   },
 );
+
+class MobileReplySort extends StatelessWidget {
+  const MobileReplySort({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+  final ReplySortType selected;
+  final ValueChanged<ReplySortType> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ColorScheme.of(context);
+    return SizedBox(
+      width: 126,
+      height: 44,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            top: 5,
+            bottom: 5,
+            child: GlassSurface(
+              level: GlassLevel.light,
+              padding: const EdgeInsets.all(3),
+              child: AnimatedAlign(
+                duration: VisualEffects.of(context).duration(180),
+                curve: Curves.easeOutCubic,
+                alignment: selected == ReplySortType.hot
+                    ? AlignmentDirectional.centerStart
+                    : AlignmentDirectional.centerEnd,
+                child: FractionallySizedBox(
+                  widthFactor: .5,
+                  heightFactor: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      color: colors.primary.withValues(alpha: .18),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              for (final sort in const [ReplySortType.hot, ReplySortType.time])
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: selected == sort,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onChanged(sort),
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            sort == ReplySortType.hot &&
+                                    Localizations.localeOf(context)
+                                            .languageCode ==
+                                        'zh'
+                                ? '热门'
+                                : sort.localizedLabel(context.l10n),
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: selected == sort
+                                  ? colors.primary
+                                  : colors.onSurfaceVariant,
+                              fontWeight: selected == sort
+                                  ? FontWeight.w600
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

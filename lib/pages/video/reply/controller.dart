@@ -47,8 +47,7 @@ class VideoReplyController extends ReplyController<MainListReply>
   int? _requestedOid;
 
   @override
-  Set<Int64>? get receivedFoldRootIds =>
-      openDesktopThread == null ? null : desktopFilters.received;
+  Set<Int64>? get receivedFoldRootIds => desktopFilters.received;
 
   /// A filter change must also take effect if pagination was already in flight.
   @override
@@ -160,7 +159,7 @@ class VideoReplyController extends ReplyController<MainListReply>
   @override
   Future<LoadingState<MainListReply>> customGetData() async {
     final isCurrent = captureReplyRequest();
-    final roots = openDesktopThread == null ? null : <Int64>{};
+    final roots = <Int64>{};
     final result = await ReplyGrpc.mainList(
       isCurrent: isCurrent,
       receivedRootIds: roots,
@@ -171,7 +170,7 @@ class VideoReplyController extends ReplyController<MainListReply>
       offset: requestOffset,
       scanAi: scanAiComments,
     );
-    if (roots != null && result is Success && isCurrent()) {
+    if (result is Success && isCurrent()) {
       if (requestOffset == null) desktopFilters.received.clear();
       desktopFilters.received.addAll(roots);
     }

@@ -460,6 +460,7 @@ class ReplyItemGrpc extends StatelessWidget {
     this.onCheckReply,
     this.onToggleTop,
     this.desktopLightbox = false,
+    this.mobileThread = false,
     this.desktopThreadBuilder,
     this.onOpenDetail,
 
@@ -484,6 +485,7 @@ class ReplyItemGrpc extends StatelessWidget {
   final ValueChanged<ReplyInfo>? onCheckReply;
   final ValueChanged<ReplyInfo>? onToggleTop;
   final bool desktopLightbox;
+  final bool mobileThread;
   final Widget Function(List<Widget> previews, bool hasMore)?
   desktopThreadBuilder;
   final VoidCallback? onOpenDetail;
@@ -605,6 +607,7 @@ class ReplyItemGrpc extends StatelessWidget {
   Widget _buildCommon(BuildContext context, ColorScheme colorScheme) {
     final replyControl = replyItem.replyControl;
     final noPad = replyLevel == 0 || depth >= 0;
+    if (mobileThread) return _mobileComment(context, colorScheme, replyControl);
     if (_compact) return _desktopComment(context, colorScheme, replyControl);
     return _replyItemLayout(
       context: context,
@@ -628,6 +631,95 @@ class ReplyItemGrpc extends StatelessWidget {
         subReplies: replyLevel == 1 && replyItem.count > Int64.ZERO
             ? _replyItemRow(context, colorScheme, replyItem.replies)
             : null,
+      ),
+    );
+  }
+
+  Widget _mobileComment(
+    BuildContext context,
+    ColorScheme colors,
+    ReplyControl control,
+  ) {
+    final nested = replyLevel != 1;
+    final header = _buildHeader(context, colors);
+    final actions = buttonAction(context, colors, control);
+    final body = _buildMessageWidget(context, colors, control);
+    final pictures = _buildPictures();
+    final replies =
+        !nested &&
+            (replyItem.count > Int64.ZERO || replyItem.replies.isNotEmpty)
+        ? _replyItemRow(context, colors, replyItem.replies)
+        : null;
+    final respond = onReply == null ? null : () => onReply!(replyItem);
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: replyReply == null
+            ? respond
+            : () => replyReply!(replyItem, null),
+        onLongPress: () => _showMore(context),
+        child: Padding(
+          padding: nested
+              ? const EdgeInsets.symmetric(vertical: 7)
+              : const EdgeInsets.fromLTRB(12, 14, 12, 0),
+          child: ZanButtonGrpc(
+            replyItem: replyItem,
+            desktopHeader: (like, dislike) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: header),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 78),
+                      child: like,
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: nested ? 0 : 46,
+                    top: 6,
+                    bottom: nested ? 0 : 12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (control.hasVoteOption())
+                        _buildVoteOption(context, colors, control.voteOption),
+                      body,
+                      if (pictures != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: pictures,
+                        ),
+                      Row(
+                        children: [
+                          Expanded(child: actions),
+                          dislike,
+                          IconButton(
+                            tooltip: MaterialLocalizations.of(context)
+                                .moreButtonTooltip,
+                            icon: const Icon(Icons.more_horiz, size: 19),
+                            color: colors.outline,
+                            onPressed: () => _showMore(context),
+                          ),
+                        ],
+                      ),
+                      ?replies,
+                    ],
+                  ),
+                ),
+                if (needDivider)
+                  Divider(
+                    height: 1,
+                    thickness: .5,
+                    color: colors.outline.withValues(alpha: .15),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -674,6 +766,7 @@ class ReplyItemGrpc extends StatelessWidget {
   Widget _buildHeader(BuildContext context, ColorScheme colorScheme) {
     final member = replyItem.member;
     final hasCard =
+        !mobileThread &&
         PendantAvatar.showDecorate &&
         replyItem.hasMemberV2() &&
         replyItem.memberV2.garb.hasCardImage();
@@ -689,7 +782,7 @@ class ReplyItemGrpc extends StatelessWidget {
             },
       avatar: PendantAvatar(
         member.face,
-        size: 34,
+        size: mobileThread && replyLevel == 2 ? 26 : 34,
         badgeSize: 14,
         vipStatus: member.vipStatus.toInt(),
         officialType: member.hasOfficialVerifyType()
@@ -739,7 +832,12 @@ class ReplyItemGrpc extends StatelessWidget {
           maxLines: 1,
           overflow: .ellipsis,
           style: TextStyle(
-            color: isVip ? colorScheme.vipColor : colorScheme.outline,
+            color: isVip
+                ? colorScheme.vipColor
+                : mobileThread
+                ? colorScheme.onSurface
+                : colorScheme.outline,
+            fontWeight: mobileThread ? FontWeight.w600 : null,
             fontSize: 13,
           ),
         ),
@@ -814,7 +912,9 @@ class ReplyItemGrpc extends StatelessWidget {
     final message = _ReplyMessage(
       key: ValueKey((replyItem.oid, replyItem.id)),
       primary: colorScheme.primary,
-      style: _compact
+      style: mobileThread
+          ? TextStyle(height: 1.58, fontSize: replyLevel == 1 ? 15 : 14)
+          : _compact
           ? TextStyle(height: 1.56, fontSize: replyLevel == 1 ? 15 : 13.5)
           : const TextStyle(height: 1.75, fontSize: 14),
       maxLines: replyLevel == 1 ? replyLengthLimit : null,
@@ -1047,7 +1147,7 @@ class ReplyItemGrpc extends StatelessWidget {
         ),
       ?dialogBtn,
     ];
-    if (_compact) {
+    if (_compact || mobileThread) {
       return Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 4,
@@ -1174,11 +1274,17 @@ class ReplyItemGrpc extends StatelessWidget {
 
     return InkWell(
       borderRadius: borderRadius,
-      onTap: () => replyReply?.call(replyItem, childReply.id.toInt()),
+      onTap: mobileThread && onReply != null
+          ? () => onReply!(childReply)
+          : () => replyReply?.call(replyItem, childReply.id.toInt()),
       onLongPress: showMore,
       onSecondaryTap: PlatformUtils.isMobile ? null : showMore,
       child: Padding(
-        padding: _compact ? const EdgeInsets.symmetric(vertical: 2) : padding,
+        padding: mobileThread
+            ? const EdgeInsets.symmetric(vertical: 4)
+            : _compact
+            ? const EdgeInsets.symmetric(vertical: 2)
+            : padding,
         child: TextEllipsis.rich(
           style: TextStyle(
             height: _compact ? 1.4 : 1.6,

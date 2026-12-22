@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 import 'dart:math';
 
@@ -13,7 +14,8 @@ import 'package:ex_piliplus/common/widgets/scroll_behavior.dart'
     show NoOverscrollIndicator;
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
     show ReloadScrollPhysics, platformAlwaysClampingPhysics;
-import 'package:ex_piliplus/common/widgets/sliver/sliver_floating_header.dart';
+import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_toolbar.dart';
 import 'package:ex_piliplus/common/widgets/sliver/sliver_to_box_adapter.dart';
 import 'package:ex_piliplus/common/widgets/tap_region_surface.dart';
 import 'package:ex_piliplus/http/constants.dart';
@@ -119,15 +121,33 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                 )
               : _buildBody(),
         ),
-        floatingActionButtonLocation: floatingActionButtonLocation,
-        bottomNavigationBar: desktopReplies && controller.showDynActionBar
-            ? _buildBottom()
-            : null,
-        floatingActionButton: desktopReplies
-            ? null
-            : SlideTransition(
-                position: fabAnimation,
-                child: _buildBottom(),
+        bottomNavigationBar: desktopReplies
+            ? (controller.showDynActionBar ? _buildBottom() : null)
+            : ListenableBuilder(
+                listenable: tabController,
+                builder: (context, _) {
+                  final editingTab = tabController.index == DynType.reply.index;
+                  final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: keyboard),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (controller.showDynActionBar && keyboard == 0)
+                          _buildBottom(),
+                        if (editingTab)
+                          Flexible(
+                            key: const ValueKey('dynamic-mobile-composer'),
+                            child: SingleChildScrollView(
+                              primary: false,
+                              reverse: true,
+                              child: desktopReplyComposer(mobile: true),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
               ),
       ),
     );
@@ -506,10 +526,6 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
   }
 
   Widget _buildBottom() {
-    if (!controller.showDynActionBar) {
-      return fabButton;
-    }
-
     final primary = theme.colorScheme.primary;
     final outline = theme.colorScheme.outline;
     final btnStyle = TextButton.styleFrom(
@@ -552,14 +568,6 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (!desktopReplies)
-            Padding(
-              padding: const EdgeInsets.only(
-                right: kFloatingActionButtonMargin,
-                bottom: kFloatingActionButtonMargin,
-              ),
-              child: replyButton,
-            ),
           Container(
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,
@@ -569,7 +577,12 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                 ),
               ),
             ),
-            padding: EdgeInsets.only(bottom: padding.bottom),
+            padding: EdgeInsets.only(
+              bottom:
+                  !desktopReplies && tabController.index == DynType.reply.index
+                  ? 0
+                  : padding.bottom,
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -657,39 +670,19 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
   @override
   Widget buildReplyHeader([bool isPortrait = true]) {
     if (desktopReplies) return desktopReplyHeader();
-    final secondary = theme.colorScheme.secondary;
-    final child = Padding(
-      padding: const .fromLTRB(12, 2.5, 6, 2.5),
-      child: Obx(
-        () {
-          final sortType = controller.sortType.value;
-          return Row(
-            mainAxisAlignment: .spaceBetween,
-            children: [
-              Text(sortType.localizedTitle(context.l10n)),
-              TextButton.icon(
-                style: Style.buttonStyle,
-                onPressed: controller.queryBySort,
-                icon: Icon(Icons.sort, size: 16, color: secondary),
-                label: Text(
-                  sortType.localizedTitle(context.l10n),
-                  style: TextStyle(fontSize: 13, color: secondary),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-    return SliverFloatingHeaderWidget(
+    return SliverPinnedHeader(
       backgroundColor: theme.colorScheme.surface,
-      child: child,
+      child: Obx(
+        () => controller.desktopSubjectReady
+            ? DesktopReplyToolbar(controller: controller, mobile: true)
+            : const SizedBox.shrink(),
+      ),
     );
   }
 
   void _jumpToComment([_]) {
     if (!mounted) return;
-    if (desktopReplies) tabController.animateTo(DynType.reply.index);
+    tabController.animateTo(DynType.reply.index);
     if (!isPortrait) return;
     try {
       final position = PrimaryScrollController.of(context).position;

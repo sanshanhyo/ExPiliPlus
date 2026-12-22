@@ -49,20 +49,21 @@ abstract class CommonDynController extends ReplyController<MainListReply>
 
   // Match/music also inherit this base and retain their existing mobile UI.
   bool get desktopReplies => false;
+  bool get inlineReplies => desktopReplies;
   late final _subjectReady = false.obs;
   void markReplySubjectReady() {
-    if (desktopReplies) _subjectReady.value = true;
+    if (inlineReplies) _subjectReady.value = true;
   }
 
   @override
   bool get desktopSubjectReady => _subjectReady.value;
 
   @override
-  bool get scanAiComments => desktopReplies;
+  bool get scanAiComments => inlineReplies;
 
   @override
   Set<Int64>? get receivedFoldRootIds =>
-      desktopReplies ? desktopFilters.received : null;
+      inlineReplies ? desktopFilters.received : null;
 
   @override
   Future<void> refreshDesktopComments() async {
@@ -74,7 +75,7 @@ abstract class CommonDynController extends ReplyController<MainListReply>
   @override
   Future<void> queryData([bool isRefresh = true]) {
     // For an opus, metadata (including comment ID) can arrive after layout.
-    if (desktopReplies) {
+    if (inlineReplies) {
       if (!desktopSubjectReady) return Future.value();
     }
     return super.queryData(isRefresh);
@@ -83,7 +84,7 @@ abstract class CommonDynController extends ReplyController<MainListReply>
   @override
   Future<LoadingState<MainListReply>> customGetData() async {
     final isCurrent = captureReplyRequest();
-    final roots = desktopReplies ? <Int64>{} : null;
+    final roots = inlineReplies ? <Int64>{} : null;
     final result = await ReplyGrpc.mainList(
       type: replyType,
       oid: oid,

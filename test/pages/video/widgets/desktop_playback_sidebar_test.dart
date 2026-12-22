@@ -110,6 +110,41 @@ void main() {
     Accounts.account = _MemoryBox<LoginAccount>();
   });
 
+  testWidgets('mobile composer expands, keeps newlines and rejected drafts', (
+    tester,
+  ) async {
+    final attempts = <String>[];
+    await tester.pumpWidget(
+      _app(
+        DesktopReplyComposer(
+          mobile: true,
+          onSend: (text) async {
+            attempts.add(text);
+            return false;
+          },
+          onOpenEditor: () {},
+        ),
+      ),
+    );
+    final input = find.byType(TextField);
+    expect(find.byIcon(Icons.emoji_emotions_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.image_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.send_outlined), findsNothing);
+    await tester.enterText(input, 'line one\nline two');
+    await tester.pumpAndSettle();
+    final field = tester.widget<TextField>(input);
+    expect(field.textInputAction, TextInputAction.newline);
+    await tester.testTextInput.receiveAction(TextInputAction.newline);
+    await tester.pumpAndSettle();
+    expect(attempts, isEmpty);
+    expect(find.byIcon(Icons.alternate_email), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.send_outlined));
+    await tester.pumpAndSettle();
+    expect(attempts, ['line one\nline two']);
+    expect(field.controller!.text, 'line one\nline two');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tabs and close stay independently reachable at 280dp', (
     tester,
   ) async {

@@ -1,8 +1,9 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
 import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 
 import 'dart:async';
-import 'dart:io' show Platform;
+import 'dart:io' show File, Platform;
 
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/flutter/text_field/controller.dart';
@@ -11,7 +12,8 @@ import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart' show PicModel;
+import 'package:ex_piliplus/models/dynamics/result.dart'
+    show FilePicModel, PicModel;
 import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
 import 'package:ex_piliplus/pages/common/publish/common_rich_text_pub_page.dart';
 import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
@@ -22,6 +24,8 @@ import 'package:ex_piliplus/pages/video/reply_new/view.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/utils/extension/file_ext.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:flutter/services.dart';
@@ -67,6 +71,7 @@ class DesktopReplyComposer extends CommonRichTextPubPage {
     this.replyTo,
     this.onCancelReply,
     this.enabled = true,
+    this.mobile = false,
   }) : assert(destination != null || (onSend != null && onOpenEditor != null)),
        super(autofocus: false);
 
@@ -77,6 +82,7 @@ class DesktopReplyComposer extends CommonRichTextPubPage {
   final String? replyTo;
   final VoidCallback? onCancelReply;
   final bool enabled;
+  final bool mobile;
 
   // The application handles Escape before Flutter dispatches field shortcuts.
   static KeyEventResult? handleEscape() {
@@ -157,8 +163,18 @@ class _DesktopReplyComposerState
     );
   }
 
+  void _releaseAttachments(Iterable<PicModel> pictures) {
+    if (!widget.mobile || !PlatformUtils.isMobile) return;
+    for (final picture in pictures.whereType<FilePicModel>()) {
+      File(picture.path).tryDel();
+    }
+  }
+
   @override
   void dispose() {
+    for (final draft in _drafts.values) {
+      _releaseAttachments(draft.images);
+    }
     _focus.removeListener(_focusChanged);
     super.dispose();
   }
@@ -326,9 +342,11 @@ class _DesktopReplyComposerState
   void _sent((int, int) sentTo) {
     if (!mounted) return;
     if (_keyFor(widget) != sentTo) {
-      _drafts.remove(sentTo);
+      final discarded = _drafts.remove(sentTo);
+      if (discarded != null) _releaseAttachments(discarded.images);
       return;
     }
+    _releaseAttachments(imageList);
     _restore(null);
     widget.onCancelReply?.call();
     _focus.unfocus();
@@ -416,6 +434,199 @@ class _DesktopReplyComposerState
     final l10n = context.l10n;
     final expanded = _focus.hasFocus || widget.replyTo != null;
     final enabled = widget.enabled && !_busy;
+    final editor = TextFieldTapRegion(
+      child: AnimatedSize(
+        duration: DesktopMotion.durationOf(context, DesktopMotion.exit),
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.replyTo case final target?)
+                Row(
+                  children: [
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        target,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: colors.primary,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: l10n.commonCancel,
+                      onPressed: _busy ? null : widget.onCancelReply,
+                      icon: const Icon(Icons.close, size: 15),
+                    ),
+                  ],
+                ),
+              Row(
+                // Keep the editable and its input connection when the
+                // reply-target row is inserted above it.
+                key: const ValueKey('desktop-reply-editor-row'),
+                crossAxisAlignment: expanded
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.center,
+                children: [
+                  if (!widget.mobile) _avatar(context),
+                  Expanded(
+                    child: Focus(
+                      canRequestFocus: false,
+                      onKeyEvent: widget.mobile ? null : _keyEvent,
+                      child: TextField(
+                        controller: editController,
+                        focusNode: _focus,
+                        enabled: widget.enabled,
+                        readOnly: _busy,
+                        keyboardType: TextInputType.multiline,
+                        textInputAction: widget.mobile
+                            ? TextInputAction.newline
+                            : TextInputAction.send,
+                        maxLength: _limit,
+                        minLines: expanded ? 2 : 1,
+                        maxLines: expanded || widget.mobile ? 4 : 1,
+                        onSubmitted: widget.mobile ? null : (_) => _send(),
+                        onTapOutside: widget.mobile
+                            ? (_) => _focus.unfocus()
+                            : null,
+                        style: widget.mobile
+                            ? theme.textTheme.bodyLarge
+                            : theme.textTheme.bodyMedium,
+                        textAlignVertical: TextAlignVertical.center,
+                        decoration: InputDecoration(
+                          isDense: true,
+                          filled: false,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 9,
+                          ),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          hintText: l10n.desktopReplyInputHint,
+                          hintMaxLines: 1,
+                          counterText: '',
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (!widget.mobile || expanded)
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: l10n.replyPostComment,
+                      onPressed: enabled ? _openEditor : null,
+                      icon: const Icon(Icons.open_in_full, size: 17),
+                    ),
+                  if (!expanded && widget.mobile) ...[
+                    IconButton(
+                      tooltip: l10n.commonEmoji,
+                      onPressed: enabled ? _pickEmote : null,
+                      icon: const Icon(Icons.emoji_emotions_outlined, size: 22),
+                    ),
+                    IconButton(
+                      tooltip: l10n.commonImage,
+                      onPressed: enabled
+                          ? () => onPickImageThrottle(() {
+                              if (mounted) _focus.requestFocus();
+                            })
+                          : null,
+                      icon: const Icon(Icons.image_outlined, size: 22),
+                    ),
+                  ] else if (!expanded)
+                    _sendButton(),
+                ],
+              ),
+              Obx(
+                () => imageList.isEmpty
+                    ? const SizedBox.shrink()
+                    : SizedBox(
+                        height: 60,
+                        child: IgnorePointer(
+                          ignoring: _busy,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: imageList.length,
+                            itemBuilder: (_, index) => buildImage(index, 56),
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 5),
+                          ),
+                        ),
+                      ),
+              ),
+              if (expanded)
+                Row(
+                  children: [
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: l10n.commonEmoji,
+                      onPressed: enabled ? _pickEmote : null,
+                      icon: const Icon(
+                        Icons.emoji_emotions_outlined,
+                        size: 19,
+                      ),
+                    ),
+                    if ((widget.destination?.root ?? 0) == 0)
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: l10n.commonImage,
+                        onPressed: enabled
+                            ? () => onPickImageThrottle(() {
+                                if (mounted) _focus.requestFocus();
+                              })
+                            : null,
+                        icon: const Icon(Icons.image_outlined, size: 19),
+                      ),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: '@',
+                      onPressed: enabled ? () => onMention(true) : null,
+                      icon: const Icon(Icons.alternate_email, size: 19),
+                    ),
+                    Expanded(
+                      child: ValueListenableBuilder(
+                        valueListenable: editController,
+                        builder: (_, _, _) {
+                          final length =
+                              editController.rawText.characters.length;
+                          return Text(
+                            '$length/$_limit',
+                            maxLines: 1,
+                            textAlign: TextAlign.end,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: length > _limit
+                                  ? colors.error
+                                  : colors.onSurfaceVariant,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    _sendButton(),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (widget.mobile) {
+      return SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+        child: GlassSurface(
+          level: GlassLevel.medium,
+          radius: 24,
+          child: Material(type: MaterialType.transparency, child: editor),
+        ),
+      );
+    }
     return AnimatedContainer(
       duration: DesktopMotion.durationOf(context, DesktopMotion.exit),
       decoration: BoxDecoration(
@@ -428,164 +639,7 @@ class _DesktopReplyComposerState
           ),
         ),
       ),
-      child: TextFieldTapRegion(
-        child: AnimatedSize(
-          duration: DesktopMotion.durationOf(context, DesktopMotion.exit),
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (widget.replyTo case final target?)
-                  Row(
-                    children: [
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          target,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: colors.primary,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        tooltip: l10n.commonCancel,
-                        onPressed: _busy ? null : widget.onCancelReply,
-                        icon: const Icon(Icons.close, size: 15),
-                      ),
-                    ],
-                  ),
-                Row(
-                  // Keep the editable and its input connection when the
-                  // reply-target row is inserted above it.
-                  key: const ValueKey('desktop-reply-editor-row'),
-                  crossAxisAlignment: expanded
-                      ? CrossAxisAlignment.start
-                      : CrossAxisAlignment.center,
-                  children: [
-                    _avatar(context),
-                    Expanded(
-                      child: Focus(
-                        canRequestFocus: false,
-                        onKeyEvent: _keyEvent,
-                        child: TextField(
-                          controller: editController,
-                          focusNode: _focus,
-                          enabled: widget.enabled,
-                          readOnly: _busy,
-                          keyboardType: TextInputType.multiline,
-                          textInputAction: TextInputAction.send,
-                          maxLength: _limit,
-                          minLines: expanded ? 2 : 1,
-                          maxLines: expanded ? 4 : 1,
-                          onSubmitted: (_) => _send(),
-                          style: theme.textTheme.bodyMedium,
-                          textAlignVertical: TextAlignVertical.center,
-                          decoration: InputDecoration(
-                            isDense: true,
-                            filled: false,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 9,
-                            ),
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            disabledBorder: InputBorder.none,
-                            hintText: l10n.desktopReplyInputHint,
-                            hintMaxLines: 1,
-                            counterText: '',
-                          ),
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: l10n.replyPostComment,
-                      onPressed: enabled ? _openEditor : null,
-                      icon: const Icon(Icons.open_in_full, size: 17),
-                    ),
-                    if (!expanded) _sendButton(),
-                  ],
-                ),
-                Obx(
-                  () => imageList.isEmpty
-                      ? const SizedBox.shrink()
-                      : SizedBox(
-                          height: 60,
-                          child: IgnorePointer(
-                            ignoring: _busy,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: imageList.length,
-                              itemBuilder: (_, index) => buildImage(index, 56),
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(width: 5),
-                            ),
-                          ),
-                        ),
-                ),
-                if (expanded)
-                  Row(
-                    children: [
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        tooltip: l10n.commonEmoji,
-                        onPressed: enabled ? _pickEmote : null,
-                        icon: const Icon(
-                          Icons.emoji_emotions_outlined,
-                          size: 19,
-                        ),
-                      ),
-                      if ((widget.destination?.root ?? 0) == 0)
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          tooltip: l10n.commonImage,
-                          onPressed: enabled
-                              ? () => onPickImageThrottle(() {
-                                  if (mounted) _focus.requestFocus();
-                                })
-                              : null,
-                          icon: const Icon(Icons.image_outlined, size: 19),
-                        ),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        tooltip: '@',
-                        onPressed: enabled ? () => onMention(true) : null,
-                        icon: const Icon(Icons.alternate_email, size: 19),
-                      ),
-                      Expanded(
-                        child: ValueListenableBuilder(
-                          valueListenable: editController,
-                          builder: (_, _, _) {
-                            final length =
-                                editController.rawText.characters.length;
-                            return Text(
-                              '$length/$_limit',
-                              maxLines: 1,
-                              textAlign: TextAlign.end,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: length > _limit
-                                    ? colors.error
-                                    : colors.onSurfaceVariant,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      _sendButton(),
-                    ],
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      child: editor,
     );
   }
 

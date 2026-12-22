@@ -27,6 +27,9 @@ class DynamicDetailController extends CommonDynController
   @override
   bool get desktopReplies => PlatformUtils.isDesktop;
 
+  @override
+  bool get inlineReplies => true;
+
   DynamicDetailController({super.count});
 
   @override

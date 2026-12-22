@@ -75,9 +75,11 @@ abstract class CommonRichTextPubPageState<T extends CommonRichTextPubPage>
     imageList = RxList<PicModel>(widget.pics ?? <PicModel>[]);
   }
 
+  bool get transfersDraftImages => false;
+
   @override
   void dispose() {
-    if (PlatformUtils.isMobile) {
+    if (PlatformUtils.isMobile && !transfersDraftImages) {
       for (final img in imageList) {
         if (img is FilePicModel) {
           File(img.path).tryDel();

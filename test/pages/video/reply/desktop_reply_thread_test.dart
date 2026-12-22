@@ -46,6 +46,7 @@ Widget _app(
   ValueChanged<ReplyInfo?>? publish,
   double scale = 1,
   bool reduced = false,
+  bool mobile = false,
 }) => MaterialApp(
   locale: const Locale('zh'),
   localizationsDelegates: appLocalizationsDelegates,
@@ -61,6 +62,7 @@ Widget _app(
           width: 280,
           child: SingleChildScrollView(
             child: DesktopReplyThread(
+              mobile: mobile,
               root: root,
               upMid: Int64.ONE,
               heroTag: 'demo',
@@ -86,6 +88,32 @@ void main() {
     GStorage.localCache = _Box();
   });
   tearDown(() => ReplyGrpc.replyUsernameFilterList = '');
+
+  testWidgets('mobile expands inline and targets individual replies', (
+    tester,
+  ) async {
+    final child = _reply(2);
+    final root = _reply(1, preview: [child]);
+    ReplyInfo? target;
+    await tester.pumpWidget(
+      _app(
+        root,
+        (_, _, _) async =>
+            (replies: [child, _reply(3)], next: null, fold: null),
+        mobile: true,
+        respond: (_, reply, _) => target = reply,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TextEllipsis).last);
+    expect(target, same(child));
+    await tester.tap(find.text('全部 6 条回复'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ZanButtonGrpc), findsNWidgets(3));
+    await tester.tap(find.byIcon(Icons.keyboard_arrow_down).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(ZanButtonGrpc), findsOneWidget);
+  });
 
   test('reply surface follows light, tinted dark and pure black themes', () {
     for (final background in [
