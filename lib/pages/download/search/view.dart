@@ -119,6 +119,8 @@ class _DownloadSearchPageState
         itemCount: list.length,
       );
     }
-    return const HttpError();
+    return const HttpError(
+      scene: GlassScene.download,
+    );
   }
 }

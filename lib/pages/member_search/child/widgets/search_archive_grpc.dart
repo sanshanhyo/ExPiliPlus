@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
@@ -118,7 +119,7 @@ class SearchArchiveGrpc extends StatelessWidget {
             right: 12,
             width: 29,
             height: 29,
-            child: PopupMenuButton(
+            child: glassPopupButton(
               padding: EdgeInsets.zero,
               icon: Icon(
                 Icons.more_vert_outlined,

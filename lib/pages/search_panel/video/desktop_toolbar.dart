@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:math' as math;
 
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
@@ -146,7 +147,7 @@ class _DesktopLayoutButton extends StatelessWidget {
       builder: (context, display, _) => SizedBox(
         width: 36,
         height: 36,
-        child: PopupMenuButton<Object>(
+        child: glassPopupButton<Object>(
           padding: EdgeInsets.zero,
           tooltip: chinese
               ? traditional

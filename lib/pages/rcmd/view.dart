@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -456,6 +458,14 @@ class _RcmdPageState extends State<RcmdPage>
         ),
       );
     }
+    if (error.isNotEmpty && !busy) {
+      if (!hasContent) {
+        return HttpError(errMsg: error, onReload: controller.desktopRetry);
+      }
+      return SliverToBoxAdapter(
+        child: Center(child: GlassListEnd(retry: controller.desktopRetry)),
+      );
+    }
     if (error.isNotEmpty || !hasContent || paused || pausedOnLimit) {
       return SliverToBoxAdapter(
         child: Padding(
@@ -486,7 +496,7 @@ class _RcmdPageState extends State<RcmdPage>
                 icon: busy
                     ? const SizedBox.square(
                         dimension: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: GlassMotion.dots(),
                       )
                     : const Icon(Icons.refresh, size: 18),
                 label: Text(

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/utils/desktop/window_controller.dart';
 
 import 'dart:async' show unawaited;
@@ -391,7 +392,7 @@ Future<void> _showSubtitleDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<SubtitlePrefType>(
+  final res = await showGlassDialog<SubtitlePrefType>(
     context: context,
     builder: (context) => SelectDialog<SubtitlePrefType>(
       title: context.l10n.settingsSubtitlePreference,
@@ -414,7 +415,7 @@ Future<void> _showSuperChatDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<SuperChatType>(
+  final res = await showGlassDialog<SuperChatType>(
     context: context,
     builder: (context) => SelectDialog<SuperChatType>(
       title: context.l10n.settingsSuperChatDisplay,
@@ -434,7 +435,7 @@ Future<void> _showFullScreenModeDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<FullScreenMode>(
+  final res = await showGlassDialog<FullScreenMode>(
     context: context,
     builder: (context) => SelectDialog<FullScreenMode>(
       title: context.l10n.settingsDefaultFullscreenOrientation,
@@ -454,7 +455,7 @@ Future<void> _showProgressBehaviorDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<BtmProgressBehavior>(
+  final res = await showGlassDialog<BtmProgressBehavior>(
     context: context,
     builder: (context) => SelectDialog<BtmProgressBehavior>(
       title: context.l10n.settingsBottomProgressBar,
@@ -477,7 +478,7 @@ Future<void> _showAngleDegreesDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showGlassDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: Text(context.l10n.settingsTiltAngleThreshold),
@@ -542,7 +543,7 @@ Future<void> showVolumeDialog(
   required double value,
   required ValueChanged<double> onChanged,
 }) async {
-  final res = await showDialog<double>(
+  final res = await showGlassDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: title,

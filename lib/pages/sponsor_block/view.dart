@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/pair.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/sponsor_block.dart';
@@ -106,7 +107,7 @@ class _SkipSettingsPageState extends State<_SkipSettingsPage> {
         dense: true,
         onTap: () {
           _textController.text = _blockLimit.toString();
-          showDialog(
+          showGlassDialog(
             context: context,
             builder: (_) => AlertDialog(
               title: Text(l10n.sponsorBlockMinimumDuration, style: titleStyle),
@@ -187,7 +188,7 @@ class _SkipSettingsPageState extends State<_SkipSettingsPage> {
         onTap: () {
           final key = GlobalKey<FormFieldState<String>>();
           _textController.text = _userId;
-          showDialog(
+          showGlassDialog(
             context: context,
             builder: (_) {
               return AlertDialog(
@@ -372,7 +373,7 @@ class _SkipSettingsPageState extends State<_SkipSettingsPage> {
     Pair<SegmentType, SkipType> item,
   ) {
     final l10n = context.l10n;
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (_) => AlertDialog(
         clipBehavior: Clip.hardEdge,
@@ -566,7 +567,7 @@ class _SkipSettingsPageState extends State<_SkipSettingsPage> {
               ),
               Builder(
                 builder: (btnContext) {
-                  return PopupMenuButton<SkipType>(
+                  return glassPopupButton<SkipType>(
                     initialValue: item.second,
                     onSelected: (e) {
                       final updateItem = isDisable || e == SkipType.disable;

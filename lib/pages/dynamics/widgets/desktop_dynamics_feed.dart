@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -591,27 +593,10 @@ class _DesktopDynamicsFeedState extends State<DesktopDynamicsFeed> {
       Success()
           when !controller.isEnd || _desktop?.desktopCursorStalled == true =>
         const SliverToBoxAdapter(child: SizedBox.shrink()),
-      Success() => SliverFillRemaining(
-        hasScrollBody: false,
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 12,
-            children: [
-              Icon(
-                Icons.dynamic_feed_outlined,
-                size: 40,
-                color: Theme.of(context).colorScheme.outline,
-              ),
-              Text(context.l10n.commonNoData),
-              TextButton.icon(
-                onPressed: _refresh,
-                icon: const Icon(Icons.refresh, size: 18),
-                label: Text(context.l10n.commonRefresh),
-              ),
-            ],
-          ),
-        ),
+      Success() => HttpError(
+        scene: GlassScene.dynamicFeed,
+        onReload: _refresh,
+        btnText: context.l10n.commonRefresh,
       ),
     };
   }
@@ -637,42 +622,11 @@ class _DesktopDynamicsFeedState extends State<DesktopDynamicsFeed> {
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
       child: Center(
         child: loading
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : error != null
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  Text(
-                    error,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  TextButton.icon(
-                    onPressed: _retry,
-                    icon: const Icon(Icons.refresh, size: 18),
-                    label: Text(context.l10n.commonTapToRetry),
-                  ),
-                ],
-              )
-            : _desktop?.desktopCursorStalled == true
-            ? TextButton(
-                onPressed: _retry,
-                child: Text(context.l10n.commonTapToRetry),
-              )
+            ? const GlassMotion.dots()
+            : error != null || _desktop?.desktopCursorStalled == true
+            ? GlassListEnd(retry: _retry)
             : controller.isEnd
-            ? Text(
-                context.l10n.commonNoMore,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.outline,
-                ),
-              )
+            ? const GlassListEnd()
             : TextButton(
                 onPressed: () => _loadMore(retry: true),
                 child: Text(

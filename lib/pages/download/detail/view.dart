@@ -201,7 +201,9 @@ class _DownloadDetailPageState extends State<DownloadDetailPage>
                       itemCount: _downloadItems.length,
                     );
                   }
-                  return const HttpError();
+                  return const HttpError(
+                    scene: GlassScene.download,
+                  );
                 }),
               ),
             ],
@@ -215,6 +217,7 @@ class _DownloadDetailPageState extends State<DownloadDetailPage>
   void onRemove() {
     final panel = DesktopSidePanelScope.maybeOf(context);
     showConfirmDialog(
+      actionType: ConfirmAction.delete,
       context: context,
       title: Text(context.l10n.downloadDeleteSelectedConfirm),
       onConfirm: () async {

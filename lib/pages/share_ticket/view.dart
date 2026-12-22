@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:ui' as ui;
 
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
@@ -203,7 +205,7 @@ class _ShareTicketPageState extends State<ShareTicketPage> {
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: GlassMotion.dots())
           : _error != null
           ? _buildError(context)
           : _buildEditor(context, theme),

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -579,7 +580,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                         icon: FontAwesomeIcons.shareFromSquare,
                         text: context.l10n.commonRepost,
                         stat: forward,
-                        onPressed: (_) => showModalBottomSheet(
+                        onPressed: (_) => showGlassSheet(
                           context: context,
                           isScrollControlled: true,
                           useSafeArea: true,

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:ex_piliplus/models/common/pgc_review_type.dart';
 import 'package:ex_piliplus/pages/pgc_review/child/controller.dart';
@@ -116,7 +117,7 @@ class _PgcReviewPageState extends State<PgcReviewPage>
               MediaQuery.viewPaddingOf(context).bottom +
               kFloatingActionButtonMargin,
           child: FloatingActionButton(
-            onPressed: () => showDialog(
+            onPressed: () => showGlassDialog(
               context: context,
               builder: (context) => SimpleDialog(
                 clipBehavior: Clip.hardEdge,
@@ -129,7 +130,7 @@ class _PgcReviewPageState extends State<PgcReviewPage>
                     ),
                     onPressed: () {
                       Get.back();
-                      showModalBottomSheet(
+                      showGlassSheet(
                         context: context,
                         useSafeArea: true,
                         isScrollControlled: true,

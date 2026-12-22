@@ -344,7 +344,9 @@ class _DownloadPageState extends State<DownloadPage>
                   if (downloadService.waitDownloadQueue.isNotEmpty) {
                     return const SliverToBoxAdapter();
                   }
-                  return const HttpError();
+                  return const HttpError(
+                    scene: GlassScene.download,
+                  );
                 }),
                 SliverToBoxAdapter(
                   child: SizedBox(

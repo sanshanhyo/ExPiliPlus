@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async' show Timer, StreamSubscription;
 import 'dart:convert' show jsonDecode;
 import 'dart:io' show Platform;
@@ -318,7 +319,7 @@ class LiveRoomController extends GetxController
 
   void _showDialog(String title) {
     if (!playbackSession.active) return;
-    showDialog(
+    showGlassDialog(
       context: Get.context!,
       builder: (_) => AlertDialog(
         title: Text(title),

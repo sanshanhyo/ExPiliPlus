@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/user.dart';
@@ -29,6 +30,7 @@ mixin BaseLaterController
   void onRemove() {
     final l10n = Get.context!.l10n;
     showConfirmDialog(
+      actionType: ConfirmAction.delete,
       context: Get.context!,
       title: Text(l10n.commonNotice),
       content: Text(l10n.laterDeleteSelectedConfirm),
@@ -49,7 +51,7 @@ mixin BaseLaterController
 
   // single
   void toViewDel(BuildContext context, int index, int aid) {
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.l10n.commonNotice),

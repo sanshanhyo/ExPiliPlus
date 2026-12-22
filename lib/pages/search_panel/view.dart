@@ -99,8 +99,12 @@ abstract class CommonSearchPanelState<
       Success(:final response) =>
         response?.isNotEmpty == true || showEmptyList
             ? buildList(response ?? const [])
-            : HttpError(onReload: controller.onReload),
+            : HttpError(
+                scene: GlassScene.search,
+                onReload: controller.onReload,
+              ),
       Error(:final errMsg) => HttpError(
+        scene: GlassScene.search,
         errMsg: errMsg,
         onReload: controller.onReload,
       ),

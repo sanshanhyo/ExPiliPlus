@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async' show StreamSubscription, Timer, unawaited;
 import 'dart:math' as math;
 
@@ -707,7 +708,7 @@ mixin BlockMixin on GetxController {
   }
 
   void _showVoteDialog(SegmentModel segment) {
-    showDialog(
+    showGlassDialog(
       context: Get.context!,
       builder: (context) => SimpleDialog(
         clipBehavior: .hardEdge,
@@ -762,7 +763,7 @@ mixin BlockMixin on GetxController {
       );
 
   void _showCategoryDialog(SegmentModel segment) {
-    showDialog(
+    showGlassDialog(
       context: Get.context!,
       builder: (context) => SimpleDialog(
         clipBehavior: .hardEdge,
@@ -818,7 +819,7 @@ mixin BlockMixin on GetxController {
   }
 
   void showSBDetail() {
-    showDialog(
+    showGlassDialog(
       context: Get.context!,
       builder: (context) => SimpleDialog(
         clipBehavior: .hardEdge,

@@ -194,6 +194,7 @@ Future<void> _showCacheAction(BuildContext context) async {
   final size = await CacheManager.loadApplicationCache();
   if (!context.mounted) return;
   await showConfirmDialog(
+    actionType: ConfirmAction.clear,
     context: context,
     title: Text(l10n.aboutClearCache),
     content: Text(

@@ -54,6 +54,7 @@ class DownloadSearchController
   @override
   void onRemove() {
     showConfirmDialog(
+      actionType: ConfirmAction.delete,
       context: Get.context!,
       title: Text(Get.context!.l10n.downloadDeleteSelectedConfirm),
       onConfirm: () async {

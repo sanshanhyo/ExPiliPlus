@@ -4,6 +4,7 @@ import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/progress_bar/video_progress_indicator.dart';
 import 'package:ex_piliplus/common/widgets/stat/stat.dart';
+import 'package:ex_piliplus/common/widgets/video_card/cover_flight.dart';
 import 'package:ex_piliplus/common/widgets/video_popup_menu.dart';
 import 'package:ex_piliplus/http/search.dart';
 import 'package:ex_piliplus/models/horizontal_video_model.dart';
@@ -29,7 +30,8 @@ class VideoCardH extends StatelessWidget {
   final ValueChanged<int>? onViewLater;
   final VoidCallback? onRemove;
 
-  void onLongPress() => imageSaveDialog(
+  void onLongPress(BuildContext context) => imageSaveDialog(
+    origin: context,
     bvid: videoItem.bvid,
     title: videoItem.title,
     cover: videoItem.cover,
@@ -37,6 +39,7 @@ class VideoCardH extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final flight = CoverFlight.forCard(context, videoItem.cover);
     final theme = Theme.of(context);
     return Material(
       type: .transparency,
@@ -44,9 +47,11 @@ class VideoCardH extends StatelessWidget {
         clipBehavior: .none,
         children: [
           InkWell(
-            onLongPress: onLongPress,
-            onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            onTap: onTap ?? () => pushVideoH(videoItem),
+            onLongPress: () => onLongPress(context),
+            onSecondaryTap: PlatformUtils.isMobile
+                ? null
+                : () => onLongPress(context),
+            onTap: onTap ?? () => pushVideoH(videoItem, flight: flight),
             child: Padding(
               padding: const .symmetric(
                 horizontal: Style.safeSpace,
@@ -64,14 +69,15 @@ class VideoCardH extends StatelessWidget {
 
                         final progress = videoItem.progress;
 
+                        final image = NetworkImgLayer(
+                          src: videoItem.cover,
+                          width: maxWidth,
+                          height: maxHeight,
+                        );
                         return Stack(
                           clipBehavior: .none,
                           children: [
-                            NetworkImgLayer(
-                              src: videoItem.cover,
-                              width: maxWidth,
-                              height: maxHeight,
-                            ),
+                            flight?.thumbnail(image) ?? image,
                             if (videoItem.badge case final badge?)
                               PBadge(
                                 text: badge,
@@ -217,7 +223,10 @@ class VideoCardH extends StatelessWidget {
   }
 }
 
-Future<void> pushVideoH(HorizontalVideoModel videoItem) async {
+Future<void> pushVideoH(
+  HorizontalVideoModel videoItem, {
+  CoverFlight? flight,
+}) async {
   if (videoItem.isPugv ?? false) {
     PageUtils.viewPugv(seasonId: videoItem.seasonId);
     return;
@@ -249,6 +258,7 @@ Future<void> pushVideoH(HorizontalVideoModel videoItem) async {
   }
   if (cid != null) {
     PageUtils.toVideoPage(
+      extraArguments: {'coverFlight': ?flight},
       bvid: videoItem.bvid,
       cid: cid,
       cover: videoItem.cover,

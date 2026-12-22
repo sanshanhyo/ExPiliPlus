@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -61,7 +62,7 @@ class DesktopShortcutSettingsEntry {
     final conflicts = DesktopShortcutBindings.resetConflicts(action);
     if (conflicts.isNotEmpty) {
       final names = conflicts.map((e) => _actionTitle(context, e)).join(' / ');
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showGlassDialog<bool>(
         context: context,
         animationStyle: desktopPopupAnimationStyle(context),
         builder: (context) => AlertDialog(
@@ -115,7 +116,7 @@ class _ShortcutBindingButton extends StatelessWidget {
     if (DesktopShortcutBindings.isRecording) return;
     DesktopShortcutBindings.setRecording(true);
     try {
-      await showDialog<void>(
+      await showGlassDialog<void>(
         context: context,
         animationStyle: desktopPopupAnimationStyle(context),
         builder: (context) => _ShortcutRecorder(entry: entry),

@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' show max;
@@ -177,10 +179,13 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
           onChanged: onChanged,
           onSubmitted: onSubmitted,
           focusNode: focusNode,
-          decoration: InputDecoration(
-            hintText: widget.hint ?? context.l10n.replyInputHint,
-            border: InputBorder.none,
-            hintStyle: const TextStyle(fontSize: 14),
+          decoration: glassInput(
+            context,
+            InputDecoration(
+              hintText: widget.hint ?? context.l10n.replyInputHint,
+              border: InputBorder.none,
+              hintStyle: const TextStyle(fontSize: 14),
+            ),
           ),
           style: themeData.textTheme.bodyLarge,
         ),

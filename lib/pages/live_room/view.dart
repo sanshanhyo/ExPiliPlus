@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui';
@@ -598,7 +599,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     if (liveController.ruid case final ruid?) {
       _onPushPopupRoute();
       final heightFactor = PlatformUtils.isMobile && !isPortrait ? 1.0 : 0.7;
-      showModalBottomSheet(
+      showGlassSheet(
         context: context,
         useSafeArea: true,
         clipBehavior: .hardEdge,
@@ -689,7 +690,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
         //   onPressed: liveController.queryLiveUrl,
         //   icon: const Icon(Icons.refresh, size: 20),
         // ),
-        PopupMenuButton(
+        glassPopupButton(
           icon: const Icon(Icons.more_vert, size: 20),
           itemBuilder: (BuildContext context) {
             final liveUrl =

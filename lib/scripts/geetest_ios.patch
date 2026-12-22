@@ -133,7 +133,7 @@ index 5388a683326d3d5f29a744d0d9feaec211372785..c71dec89f7dae5d576a4a9ad217c45bb
 +    if (Platform.isIOS) {
 +      return GeetestPlugin.geetest(gt, challenge);
 +    }
-     return showDialog<Map<String, dynamic>>(
+     return showGlassDialog<Map<String, dynamic>>(
        context: Get.context!,
        builder: (context) => GeetestWebviewDialog(gt, challenge),
 diff --git a/pubspec.yaml b/pubspec.yaml

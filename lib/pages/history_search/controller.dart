@@ -47,6 +47,7 @@ class HistorySearchController
   void onRemove() {
     final l10n = Get.context!.l10n;
     showConfirmDialog(
+      actionType: ConfirmAction.delete,
       context: Get.context!,
       title: Text(l10n.commonNotice),
       content: Text(l10n.historyDeleteSelectedConfirm),

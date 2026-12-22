@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:io' show Platform;
 
 import 'package:ex_piliplus/common/skeleton/video_card_h.dart';
@@ -86,7 +87,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
         children: [
           ListTile(
             onTap: () async {
-              final result = await showDialog<ThemeType>(
+              final result = await showGlassDialog<ThemeType>(
                 context: context,
                 builder: (context) => SelectDialog<ThemeType>(
                   title: context.l10n.settingsThemeMode,

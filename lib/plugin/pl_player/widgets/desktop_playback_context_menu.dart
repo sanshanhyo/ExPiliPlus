@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 
 import 'package:ex_piliplus/common/widgets/desktop_menu.dart';
@@ -80,7 +81,7 @@ Future<void> showDesktopPlaybackContextMenu(
   final hold = Object();
   player.holdDesktopControls(hold, true);
   try {
-    final chosen = await showMenu<VoidCallback>(
+    final chosen = await showGlassMenu<VoidCallback>(
       context: context,
       popUpAnimationStyle: desktopPopupAnimationStyle(context),
       useRootNavigator: true,

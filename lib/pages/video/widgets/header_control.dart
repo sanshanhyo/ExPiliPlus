@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert' show jsonDecode, utf8;
 import 'dart:io' show Platform, File;
@@ -818,7 +819,7 @@ class HeaderControlState extends State<HeaderControl>
 
   Future<void> showCdnSettings() async {
     final l10n = context.l10n;
-    final result = await showDialog<CDNService>(
+    final result = await showGlassDialog<CDNService>(
       context: context,
       builder: (context) => CdnSelectDialog(
         sample: videoInfo.dash?.video?.firstOrNull,
@@ -921,7 +922,7 @@ class HeaderControlState extends State<HeaderControl>
         return;
       case PlayerQuickActionId.superResolution:
         closeMenu();
-        showDialog<SuperResolutionType>(
+        showGlassDialog<SuperResolutionType>(
           context: context,
           builder: (context) => SelectDialog(
             title: context.l10n.playerSuperResolution,
@@ -974,7 +975,7 @@ class HeaderControlState extends State<HeaderControl>
         return;
       case PlayerQuickActionId.playbackOrder:
         closeMenu();
-        showDialog<PlayRepeat>(
+        showGlassDialog<PlayRepeat>(
           context: context,
           builder: (context) => SelectDialog(
             title: context.l10n.playerPlaybackOrder,
@@ -1451,7 +1452,7 @@ class HeaderControlState extends State<HeaderControl>
   }) {
     final hwdec = player.getProperty('hwdec-current');
     final volume = player.getProperty('volume').subLength(3);
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) {
         final state = player.state;
@@ -1883,7 +1884,7 @@ class HeaderControlState extends State<HeaderControl>
   }
 
   void onExportSubtitle() {
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) {
         SubtitleFormat format = .vtt;
@@ -1902,7 +1903,7 @@ class HeaderControlState extends State<HeaderControl>
                 style: const TextStyle(fontSize: 14),
               ),
               Builder(
-                builder: (context) => PopupMenuButton<SubtitleFormat>(
+                builder: (context) => glassPopupButton<SubtitleFormat>(
                   tooltip: '',
                   initialValue: format,
                   onSelected: (value) {

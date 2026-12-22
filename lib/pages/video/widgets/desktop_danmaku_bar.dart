@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -151,7 +154,7 @@ class DesktopDanmakuBarState extends State<DesktopDanmakuBar> {
     if (holdControls) player.holdDesktopControls(_stylePanelHold, true);
     _focusNode.unfocus();
     try {
-      await showDialog<void>(
+      await showGlassDialog<void>(
         context: context,
         animationStyle: desktopPopupAnimationStyle(context),
         useSafeArea: false,
@@ -260,11 +263,28 @@ class DesktopDanmakuBarState extends State<DesktopDanmakuBar> {
                         ? const TextStyle(color: Colors.white70)
                         : null,
                     isDense: true,
-                    filled: false,
+                    filled: true,
+                    fillColor: WidgetStateColor.resolveWith(
+                      (states) => states.contains(WidgetState.focused)
+                          ? (widget.overlay
+                                ? Colors.black.withValues(alpha: .34)
+                                : colors.primary.withValues(alpha: .11))
+                          : widget.overlay
+                          ? Colors.transparent
+                          : colors.onSurface.withValues(alpha: .05),
+                    ),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                     border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
+                    enabledBorder: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(18)),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      borderSide: BorderSide(
+                        color: accent.withValues(alpha: .5),
+                      ),
+                    ),
                     disabledBorder: InputBorder.none,
                   ),
                 ),
@@ -283,7 +303,7 @@ class DesktopDanmakuBarState extends State<DesktopDanmakuBar> {
                   icon: sending
                       ? const SizedBox.square(
                           dimension: 13,
-                          child: CircularProgressIndicator(strokeWidth: 1.5),
+                          child: GlassMotion.ring(),
                         )
                       : const Icon(Icons.send_rounded),
                 );
@@ -357,7 +377,7 @@ class _DesktopDanmakuStylePanel extends StatelessWidget {
   final ValueChanged<VideoDanmakuStyle> onChanged;
 
   Future<void> _openColorPicker(BuildContext context) async {
-    await showDialog<void>(
+    await showGlassDialog<void>(
       context: context,
       animationStyle: desktopPopupAnimationStyle(context),
       builder: (context) => AlertDialog(

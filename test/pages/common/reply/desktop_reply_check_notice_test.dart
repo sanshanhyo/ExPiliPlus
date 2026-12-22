@@ -28,7 +28,7 @@ void main() {
     return navigator.currentState!.overlay!;
   }
 
-  testWidgets('notice is top right and leaves the page interactive', (
+  testWidgets('notice is bottom right and leaves the page interactive', (
     tester,
   ) async {
     var clicks = 0;
@@ -42,7 +42,7 @@ void main() {
     await tester.pump();
 
     final bounds = tester.getRect(noticeFinder);
-    expect(bounds.top, kToolbarHeight + 12);
+    expect(bounds.bottom, 584);
     expect(bounds.right, 784);
     expect(bounds.width, 380);
     expect(find.byType(AlertDialog), findsNothing);
@@ -50,6 +50,7 @@ void main() {
     expect(clicks, 1);
 
     await tester.pump(const Duration(seconds: 8));
+    await tester.pump(const Duration(milliseconds: 16));
     expect(noticeFinder, findsNothing);
   });
 
@@ -72,8 +73,8 @@ void main() {
     expect(noticeFinder, findsOneWidget);
     expect(find.text('First result'), findsNothing);
     expect(find.text('Second result'), findsOneWidget);
-    await tester.tap(find.text('Close'));
-    await tester.pump();
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pump(const Duration(milliseconds: 16));
     expect(noticeFinder, findsNothing);
   });
 

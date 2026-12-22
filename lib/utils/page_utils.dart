@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/scaffold/mini_scaffold.dart';
 
 import 'dart:math';
@@ -103,7 +104,7 @@ abstract final class PageUtils {
     }
 
     if (context.mounted) {
-      showModalBottomSheet(
+      showGlassSheet(
         context: context,
         builder: (context) => SharePanel(
           content: content,
@@ -161,7 +162,7 @@ abstract final class PageUtils {
     required BuildContext context,
     required FavMixin ctr,
   }) {
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,

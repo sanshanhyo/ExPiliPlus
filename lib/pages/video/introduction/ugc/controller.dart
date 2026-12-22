@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:math';
@@ -352,7 +353,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
     final playedTimePos = videoDetailCtr.playedTimePos(addIndex);
     final videoUrl =
         '${HttpString.baseUrl}/video/$bvid/${addIndex ? '?p=${partIndex + 1}' : ''}';
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (_) => SimpleDialog(
         clipBehavior: Clip.hardEdge,
@@ -428,7 +429,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
               ),
               onTap: () {
                 Get.back();
-                showModalBottomSheet(
+                showGlassSheet(
                   context: context,
                   isScrollControlled: true,
                   useSafeArea: true,

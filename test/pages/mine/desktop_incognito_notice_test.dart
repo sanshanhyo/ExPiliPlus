@@ -93,15 +93,16 @@ void main() {
       context,
       onSavePermanent: () => true,
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
     final rect = tester.getRect(noticeFinder);
     expect(rect.left, greaterThan(300));
     expect(rect.width, 380);
-    expect(rect.top, kToolbarHeight + 12);
+    expect(rect.bottom, 584);
 
     await tester.tap(find.text('Menu toggle'));
     expect(menuClicks, 1);
     await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 16));
     expect(noticeFinder, findsNothing);
     expect(find.text('Menu toggle'), findsOneWidget);
   });
@@ -136,6 +137,7 @@ void main() {
     expect(find.text('Incognito will stay on'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 16));
     expect(noticeFinder, findsNothing);
   });
 
@@ -152,12 +154,13 @@ void main() {
         return true;
       },
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
     await tester.tap(find.text('This session only (default)'));
     await tester.pump();
     expect(saved, isFalse);
     expect(find.text('Incognito is on for this session'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 16));
     expect(noticeFinder, findsNothing);
   });
 
@@ -217,7 +220,8 @@ void main() {
 
       MineController.onChangeAnonymity(context);
       expect(Accounts.heartbeat, same(mainAccount));
-      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 2016));
       expect(MineController.anonymity.value, isFalse);
       expect(noticeFinder, findsNothing);
     },

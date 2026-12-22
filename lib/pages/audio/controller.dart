@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:io' show Platform;
 
@@ -647,7 +648,7 @@ class AudioController extends GetxController
     final audioUrl = isUgc
         ? '${HttpString.baseUrl}/video/${IdUtils.av2bv(oid.toInt())}'
         : '${HttpString.baseUrl}/audio/au$oid';
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (_) => SimpleDialog(
         clipBehavior: Clip.hardEdge,
@@ -707,7 +708,7 @@ class AudioController extends GetxController
                   :final arc,
                   :final owner,
                 )) {
-                  showModalBottomSheet(
+                  showGlassSheet(
                     context: context,
                     isScrollControlled: true,
                     useSafeArea: true,

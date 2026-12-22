@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -140,7 +142,7 @@ class _DesktopLiveHomeState extends State<DesktopLiveHome> {
                           child: Padding(
                             padding: EdgeInsets.symmetric(vertical: 70),
                             child: Center(
-                              child: CircularProgressIndicator.adaptive(),
+                              child: GlassMotion.dots(),
                             ),
                           ),
                         );
@@ -278,7 +280,7 @@ class _DesktopLiveHomeState extends State<DesktopLiveHome> {
                     ),
                   ),
                 if (tags != null && tags.isNotEmpty)
-                  PopupMenuButton<int>(
+                  glassPopupButton<int>(
                     enabled: !busy,
                     icon: const Icon(Icons.sort, size: 19),
                     onSelected: (i) => c.onSelectTag(i, tags[i].sortType),

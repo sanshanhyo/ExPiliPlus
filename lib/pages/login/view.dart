@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/view_insets_safe_area.dart';
 import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/dial_prefix.dart';
@@ -245,13 +247,16 @@ class _LoginPageState extends State<LoginPage> {
             maxLines: 10,
             controller: _loginPageCtr.cookieTextController,
             inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r"\s"))],
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.cookie_outlined),
-              border: const UnderlineInputBorder(),
-              labelText: 'Cookie',
-              suffixIcon: IconButton(
-                onPressed: _loginPageCtr.cookieTextController.clear,
-                icon: const Icon(Icons.clear),
+            decoration: glassInput(
+              context,
+              InputDecoration(
+                prefixIcon: const Icon(Icons.cookie_outlined),
+                border: const UnderlineInputBorder(),
+                labelText: 'Cookie',
+                suffixIcon: IconButton(
+                  onPressed: _loginPageCtr.cookieTextController.clear,
+                  icon: const Icon(Icons.clear),
+                ),
               ),
             ),
           ),
@@ -286,14 +291,17 @@ class _LoginPageState extends State<LoginPage> {
                   inputFormatters: [
                     FilteringTextInputFormatter.deny(RegExp(r"\s")),
                   ],
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.account_box),
-                    border: const UnderlineInputBorder(),
-                    labelText: context.l10n.loginAccount,
-                    hintText: context.l10n.loginEmailOrPhone,
-                    suffixIcon: IconButton(
-                      onPressed: _loginPageCtr.usernameTextController.clear,
-                      icon: const Icon(Icons.clear),
+                  decoration: glassInput(
+                    context,
+                    InputDecoration(
+                      prefixIcon: const Icon(Icons.account_box),
+                      border: const UnderlineInputBorder(),
+                      labelText: context.l10n.loginAccount,
+                      hintText: context.l10n.loginEmailOrPhone,
+                      suffixIcon: IconButton(
+                        onPressed: _loginPageCtr.usernameTextController.clear,
+                        icon: const Icon(Icons.clear),
+                      ),
                     ),
                   ),
                 ),
@@ -305,13 +313,16 @@ class _LoginPageState extends State<LoginPage> {
                   ],
                   controller: _loginPageCtr.passwordTextController,
                   autofillHints: const [AutofillHints.password],
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.password),
-                    border: const UnderlineInputBorder(),
-                    labelText: context.l10n.loginPassword,
-                    suffixIcon: IconButton(
-                      onPressed: _loginPageCtr.passwordTextController.clear,
-                      icon: const Icon(Icons.clear),
+                  decoration: glassInput(
+                    context,
+                    InputDecoration(
+                      prefixIcon: const Icon(Icons.password),
+                      border: const UnderlineInputBorder(),
+                      labelText: context.l10n.loginPassword,
+                      suffixIcon: IconButton(
+                        onPressed: _loginPageCtr.passwordTextController.clear,
+                        icon: const Icon(Icons.clear),
+                      ),
                     ),
                   ),
                 ),
@@ -337,7 +348,7 @@ class _LoginPageState extends State<LoginPage> {
               onPressed: () {
                 //https://passport.bilibili.com/h5-app/passport/login/findPassword
                 //https://passport.bilibili.com/passport/findPassword
-                showDialog(
+                showGlassDialog(
                   context: context,
                   builder: (context) => SimpleDialog(
                     clipBehavior: Clip.hardEdge,
@@ -466,7 +477,7 @@ class _LoginPageState extends State<LoginPage> {
                     ) => useSimplifiedCountryName
                         ? item.cname
                         : context.l10n.loginCountryOrRegion;
-                    return PopupMenuButton(
+                    return glassPopupButton(
                       padding: EdgeInsets.zero,
                       tooltip: context.l10n.loginCountryCodeTooltip(
                         countryName(_loginPageCtr.selectedCountryCodeId),
@@ -518,12 +529,15 @@ class _LoginPageState extends State<LoginPage> {
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.digitsOnly,
                     ],
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      labelText: context.l10n.loginPhoneNumber,
-                      suffixIcon: IconButton(
-                        onPressed: _loginPageCtr.telTextController.clear,
-                        icon: const Icon(Icons.clear),
+                    decoration: glassInput(
+                      context,
+                      InputDecoration(
+                        border: InputBorder.none,
+                        labelText: context.l10n.loginPhoneNumber,
+                        suffixIcon: IconButton(
+                          onPressed: _loginPageCtr.telTextController.clear,
+                          icon: const Icon(Icons.clear),
+                        ),
                       ),
                     ),
                   ),
@@ -543,17 +557,9 @@ class _LoginPageState extends State<LoginPage> {
             child: Row(
               children: [
                 Expanded(
-                  child: TextField(
+                  child: GlassCodeField(
                     controller: _loginPageCtr.smsCodeTextController,
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.sms_outlined),
-                      border: InputBorder.none,
-                      labelText: context.l10n.loginVerificationCode,
-                    ),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: <TextInputFormatter>[
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
+                    label: context.l10n.loginVerificationCode,
                   ),
                 ),
                 if (!_compactSms) _smsButton(),

@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 
 import 'package:ex_piliplus/common/widgets/desktop_menu.dart';
@@ -167,7 +170,7 @@ class _DesktopFollowRailState extends State<DesktopFollowRail> {
     if (item.mid <= 0) return;
     final owner = _pinOwner;
     final pinned = _pinned.contains(item);
-    final toggle = await showMenu<bool>(
+    final toggle = await showGlassMenu<bool>(
       context: context,
       popUpAnimationStyle: desktopPopupAnimationStyle(context),
       position: DesktopMenu.anchor(context, position),
@@ -394,9 +397,7 @@ class _DesktopFollowRailState extends State<DesktopFollowRail> {
                               child: Center(
                                 child: SizedBox.square(
                                   dimension: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
+                                  child: GlassMotion.dots(),
                                 ),
                               ),
                             ),

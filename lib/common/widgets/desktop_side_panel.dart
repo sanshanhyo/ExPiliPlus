@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+
 import 'dart:async';
 
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
@@ -286,46 +288,51 @@ class _DesktopSidePanelRoute extends PopupRoute<VoidCallback>
           context,
           animation,
           Material(
-            color: Theme.of(context).colorScheme.surface,
+            color: Colors.transparent,
             elevation: 8,
             clipBehavior: Clip.antiAlias,
             shape: const RoundedRectangleBorder(
               borderRadius: desktopPanelRadius,
             ),
-            child: SafeArea(
-              left: false,
-              child: SizedBox(
-                width: desktopPanelWidth(
-                  MediaQuery.widthOf(context),
-                  halfWidth: halfWidth,
-                ),
-                height: double.infinity,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final media = MediaQuery.of(context);
-                    final theme = Theme.of(context);
-                    return MediaQuery(
-                      data: media.copyWith(size: constraints.biggest),
-                      child: Theme(
-                        data: theme.copyWith(
-                          appBarTheme: theme.appBarTheme.copyWith(
-                            titleSpacing: 16,
-                            titleTextStyle: theme.textTheme.titleLarge,
+            child: GlassSurface(
+              radius: 0,
+              level: GlassLevel.heavy,
+              child: SafeArea(
+                left: false,
+                child: SizedBox(
+                  width: desktopPanelWidth(
+                    MediaQuery.widthOf(context),
+                    halfWidth: halfWidth,
+                  ),
+                  height: double.infinity,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final media = MediaQuery.of(context);
+                      final theme = Theme.of(context);
+                      return MediaQuery(
+                        data: media.copyWith(size: constraints.biggest),
+                        child: Theme(
+                          data: theme.copyWith(
+                            scaffoldBackgroundColor: Colors.transparent,
+                            appBarTheme: theme.appBarTheme.copyWith(
+                              titleSpacing: 16,
+                              titleTextStyle: theme.textTheme.titleLarge,
+                            ),
+                          ),
+                          child: DesktopShortcutScope(
+                            page: .sidePanel,
+                            child: Navigator(
+                              key: _navigator,
+                              observers: [_observer],
+                              onGenerateInitialRoutes: (_, _) => [
+                                _page<void>(builder, isFirst: true),
+                              ],
+                            ),
                           ),
                         ),
-                        child: DesktopShortcutScope(
-                          page: .sidePanel,
-                          child: Navigator(
-                            key: _navigator,
-                            observers: [_observer],
-                            onGenerateInitialRoutes: (_, _) => [
-                              _page<void>(builder, isFirst: true),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
             ),

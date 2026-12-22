@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/models/common/live_preview_mode.dart';
 import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
 import 'package:ex_piliplus/pages/setting/widgets/ordered_multi_select_dialog.dart';
@@ -517,7 +518,7 @@ void _showQualityDialog({
   required int initValue,
   required ValueChanged<int> onChanged,
 }) {
-  showDialog<double>(
+  showGlassDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       value: initValue.toDouble(),
@@ -548,7 +549,7 @@ void _showUiScaleDialog(
     text: uiScale.toStringAsFixed(2),
   );
 
-  showDialog(
+  showGlassDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.l10n.settingsUiScale),
@@ -670,7 +671,7 @@ void _showSpringDialog(BuildContext context, _) {
     springDescription[2] = damping.toString();
   }
 
-  showDialog(
+  showGlassDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Row(
@@ -777,7 +778,7 @@ Future<void> _showTransitionDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<Transition>(
+  final res = await showGlassDialog<Transition>(
     context: context,
     builder: (context) => SelectDialog<Transition>(
       title: context.l10n.settingsPageTransition,
@@ -841,7 +842,7 @@ Future<void> _showUpPosDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<UpPanelPosition>(
+  final res = await showGlassDialog<UpPanelPosition>(
     context: context,
     builder: (context) => SelectDialog<UpPanelPosition>(
       title: context.l10n.settingsFeedUploaderPosition,
@@ -862,7 +863,7 @@ Future<void> _showDynBadgeDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<DynamicBadgeMode>(
+  final res = await showGlassDialog<DynamicBadgeMode>(
     context: context,
     builder: (context) => SelectDialog<DynamicBadgeMode>(
       title: context.l10n.settingsFeedUnreadBadge,
@@ -891,7 +892,7 @@ Future<void> _showMsgBadgeDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<DynamicBadgeMode>(
+  final res = await showGlassDialog<DynamicBadgeMode>(
     context: context,
     builder: (context) => SelectDialog<DynamicBadgeMode>(
       title: context.l10n.settingsMessageUnreadBadge,
@@ -919,7 +920,7 @@ Future<void> _showMsgUnReadDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<Set<MsgUnReadType>>(
+  final res = await showGlassDialog<Set<MsgUnReadType>>(
     context: context,
     builder: (context) => MultiSelectDialog<MsgUnReadType>(
       title: context.l10n.settingsMessageUnreadTypes,
@@ -948,7 +949,7 @@ void _showReduceColorDialog(
   VoidCallback setState,
 ) {
   final reduceLuxColor = Pref.reduceLuxColor;
-  showDialog(
+  showGlassDialog(
     context: context,
     builder: (context) => AlertDialog(
       clipBehavior: Clip.hardEdge,
@@ -1000,7 +1001,7 @@ Future<void> _showToastDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showGlassDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: Text(context.l10n.settingsToastOpacity),
@@ -1022,7 +1023,7 @@ Future<void> _showThemeTypeDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<ThemeType>(
+  final res = await showGlassDialog<ThemeType>(
     context: context,
     builder: (context) => SelectDialog<ThemeType>(
       title: context.l10n.settingsThemeMode,
@@ -1058,7 +1059,7 @@ Future<void> _showDefHomeDialog(
   VoidCallback setState,
 ) async {
   final pages = Pref.navigationBars;
-  final res = await showDialog<NavigationBarType>(
+  final res = await showGlassDialog<NavigationBarType>(
     context: context,
     builder: (context) => SelectDialog<NavigationBarType>(
       title: context.l10n.settingsDefaultStartPage,
@@ -1081,7 +1082,7 @@ Future<void> _showBarHideTypeDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<BarHideType>(
+  final res = await showGlassDialog<BarHideType>(
     context: context,
     builder: (context) => SelectDialog<BarHideType>(
       title: context.l10n.settingsBarCollapseBehavior,
@@ -1127,7 +1128,7 @@ Future<void> _showMineTabsDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<List<MineTabType>>(
+  final res = await showGlassDialog<List<MineTabType>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<MineTabType>(
       title: Text(context.l10n.settingsMineCards),

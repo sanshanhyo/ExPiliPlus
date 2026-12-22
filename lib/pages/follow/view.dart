@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
@@ -168,7 +169,7 @@ class _FollowPageState extends State<FollowPage>
               icon: const Icon(Icons.search_outlined),
               tooltip: context.l10n.commonSearch,
             ),
-            PopupMenuButton(
+            glassPopupButton(
               icon: const Icon(Icons.more_vert),
               itemBuilder: (context) => [
                 PopupMenuItem(
@@ -201,7 +202,7 @@ class _FollowPageState extends State<FollowPage>
           icon: const Icon(Icons.search_outlined),
           tooltip: l10n.commonSearch,
         ),
-        PopupMenuButton<VoidCallback>(
+        glassPopupButton<VoidCallback>(
           onSelected: (action) => action(),
           itemBuilder: (context) => [
             PopupMenuItem(
@@ -363,7 +364,7 @@ class _FollowPageState extends State<FollowPage>
   }
 
   void _onHandleTag(int index, MemberTagItemModel item) {
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => SimpleDialog(
         clipBehavior: Clip.hardEdge,
@@ -401,6 +402,7 @@ class _FollowPageState extends State<FollowPage>
             onPressed: () {
               Get.back();
               showConfirmDialog(
+                actionType: ConfirmAction.delete,
                 context: context,
                 title: Text(context.l10n.followDeleteGroup),
                 content: Text(context.l10n.followDeleteGroupDescription),

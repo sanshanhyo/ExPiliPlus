@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
 import 'package:ex_piliplus/pages/setting/models/bili_smart_skip_settings.dart';
 import 'package:ex_piliplus/utils/desktop/window_controller.dart';
@@ -507,7 +509,7 @@ Future<void> audioNormalization(
   final key = fallback
       ? SettingBoxKey.fallbackNormalization
       : SettingBoxKey.audioNormalization;
-  final res = await showDialog<String>(
+  final res = await showGlassDialog<String>(
     context: context,
     builder: (context) {
       String audioNormalization = fallback
@@ -554,7 +556,7 @@ Future<void> audioNormalization(
   if (res != null && context.mounted) {
     if (res == '3') {
       String param = '';
-      await showDialog(
+      await showGlassDialog(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(context.l10n.settingsCustomParameters),
@@ -603,7 +605,7 @@ Future<void> audioNormalization(
 }
 
 void _showDownPathDialog(BuildContext context, VoidCallback setState) {
-  showDialog(
+  showGlassDialog(
     context: context,
     builder: (context) => SimpleDialog(
       clipBehavior: Clip.hardEdge,
@@ -667,7 +669,7 @@ void _showDownPathDialog(BuildContext context, VoidCallback setState) {
 
 void _showTouchSlopDialog(BuildContext context, VoidCallback setState) {
   String initialValue = Pref.touchSlopH.toString();
-  showDialog(
+  showGlassDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.l10n.settingsHorizontalSwipeThreshold),
@@ -709,7 +711,7 @@ Future<void> _showRefreshDragDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showGlassDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: Text(context.l10n.settingsRefreshDragDistance),
@@ -732,7 +734,7 @@ Future<void> _showRefreshDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showGlassDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: Text(context.l10n.settingsRefreshIndicatorHeight),
@@ -765,7 +767,7 @@ Future<void> _showSuperResolutionDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<SuperResolutionType>(
+  final res = await showGlassDialog<SuperResolutionType>(
     context: context,
     builder: (context) => SelectDialog<SuperResolutionType>(
       title: context.l10n.settingsSuperResolution,
@@ -794,7 +796,7 @@ Future<void> _showFavDialog(BuildContext context) async {
       }
       final quickFavId = Pref.quickFavId;
       if (!context.mounted) return;
-      showDialog(
+      showGlassDialog(
         context: context,
         builder: (context) => AlertDialog(
           clipBehavior: Clip.hardEdge,
@@ -834,7 +836,7 @@ Future<void> _showReplyCountDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showGlassDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: Text(context.l10n.settingsRetryCount),
@@ -857,7 +859,7 @@ Future<void> _showReplyDelayDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showGlassDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: Text(context.l10n.settingsRetryDelay),
@@ -881,7 +883,7 @@ Future<void> _showMemberTabDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<MemberTabType>(
+  final res = await showGlassDialog<MemberTabType>(
     context: context,
     builder: (context) => SelectDialog<MemberTabType>(
       title: context.l10n.settingsMemberDefaultTab,
@@ -901,7 +903,7 @@ void _showProxyDialog(BuildContext context) {
   String systemProxyHost = Pref.systemProxyHost;
   String systemProxyPort = Pref.systemProxyPort;
 
-  showDialog(
+  showGlassDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.l10n.settingsProxy),
@@ -911,11 +913,14 @@ void _showProxyDialog(BuildContext context) {
           const SizedBox(height: 6),
           TextFormField(
             initialValue: systemProxyHost,
-            decoration: InputDecoration(
-              isDense: true,
-              labelText: context.l10n.settingsProxyHostHint,
-              border: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(6)),
+            decoration: glassInput(
+              context,
+              InputDecoration(
+                isDense: true,
+                labelText: context.l10n.settingsProxyHostHint,
+                border: const OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(6)),
+                ),
               ),
             ),
             onChanged: (e) => systemProxyHost = e,
@@ -924,11 +929,14 @@ void _showProxyDialog(BuildContext context) {
           TextFormField(
             initialValue: systemProxyPort,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              isDense: true,
-              labelText: context.l10n.settingsProxyPortHint,
-              border: const OutlineInputBorder(
-                borderRadius: .all(.circular(6)),
+            decoration: glassInput(
+              context,
+              InputDecoration(
+                isDense: true,
+                labelText: context.l10n.settingsProxyPortHint,
+                border: const OutlineInputBorder(
+                  borderRadius: .all(.circular(6)),
+                ),
               ),
             ),
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -966,7 +974,7 @@ void _showProxyDialog(BuildContext context) {
 void _showCacheDialog(BuildContext context, VoidCallback setState) {
   final settingsContext = context;
   String valueStr = '';
-  showDialog(
+  showGlassDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.l10n.settingsMaximumCacheSize),
@@ -976,7 +984,10 @@ void _showCacheDialog(BuildContext context, VoidCallback setState) {
         onChanged: (value) => valueStr = value,
         keyboardType: TextInputType.number,
         inputFormatters: FilteringText.decimal,
-        decoration: const InputDecoration(suffixText: 'MB'),
+        decoration: glassInput(
+          context,
+          const InputDecoration(suffixText: 'MB'),
+        ),
       ),
       actions: [
         TextButton(

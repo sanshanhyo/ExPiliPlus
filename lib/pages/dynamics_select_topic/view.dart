@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -29,7 +30,8 @@ class SelectTopicPanel extends StatefulWidget {
     double offset = 0,
     ValueChanged<double>? onCachePos,
   }) {
-    return showModalBottomSheet<TopicItem?>(
+    return showGlassSheet<TopicItem?>(
+      kind: SheetKind.immersive,
       context: Get.context!,
       useSafeArea: true,
       isScrollControlled: true,

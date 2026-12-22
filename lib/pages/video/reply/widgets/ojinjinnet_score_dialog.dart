@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/services/ojinjinnet_nano.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +32,7 @@ class _OjinjinScoreDialogState extends State<OjinjinScoreDialog> {
               children: [
                 const SizedBox.square(
                   dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: GlassMotion.ring(),
                 ),
                 const SizedBox(width: 16),
                 Text(l10n.commonLoading),

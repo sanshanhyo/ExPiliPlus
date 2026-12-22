@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:convert' show jsonEncode;
 import 'dart:math';
 
@@ -172,7 +173,7 @@ abstract final class RequestUtils {
         String text = isSpecialFollowed
             ? l10n.followRemovePriority
             : l10n.followAddPriority;
-        showDialog(
+        showGlassDialog(
           context: context,
           builder: (context) => SimpleDialog(
             clipBehavior: Clip.hardEdge,
@@ -201,7 +202,7 @@ abstract final class RequestUtils {
               DialogOption(
                 onPressed: () async {
                   Get.back();
-                  final result = await showModalBottomSheet<Set<int>>(
+                  final result = await showGlassSheet<Set<int>>(
                     context: context,
                     useSafeArea: true,
                     isScrollControlled: true,
@@ -371,7 +372,7 @@ abstract final class RequestUtils {
                 ),
               ),
           ];
-          showDialog(
+          showGlassDialog(
             context: Get.context!,
             barrierDismissible: isManual,
             builder: (context) => AlertDialog(
@@ -441,7 +442,7 @@ abstract final class RequestUtils {
         final list = response.list;
         if (list == null || list.isEmpty) return;
         int? checkedId;
-        showDialog(
+        showGlassDialog(
           context: context,
           builder: (context) {
             final l10n = context.l10n;
@@ -608,7 +609,7 @@ abstract final class RequestUtils {
     final res = await UserHttp.getUserRealName(mid);
     if (res case Success(:final response)) {
       final show = !response.name.isNullOrEmpty;
-      showDialog(
+      showGlassDialog(
         context: Get.context!,
         builder: (context) => AlertDialog(
           title: SelectionText(

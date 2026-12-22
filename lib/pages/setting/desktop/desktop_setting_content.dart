@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/models/common/enum_with_label.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_setting_previews.dart';
@@ -68,7 +69,7 @@ class _DesktopSettingContentState extends State<DesktopSettingContent> {
   Future<void> _restoreCategory() async {
     final l10n = context.l10n;
     final category = widget.category;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showGlassDialog<bool>(
       context: context,
       animationStyle: desktopPopupAnimationStyle(context),
       builder: (context) => AlertDialog(

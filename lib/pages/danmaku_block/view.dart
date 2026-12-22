@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/keep_alive_wrapper.dart';
@@ -100,6 +101,7 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
           tooltip: context.l10n.commonDelete,
           icon: const Icon(Icons.delete_outlined),
           onPressed: () => showConfirmDialog(
+            actionType: ConfirmAction.delete,
             context: context,
             title: Text(context.l10n.danmakuDeleteRuleConfirm),
             onConfirm: () => _controller.danmakuFilterDel(
@@ -152,7 +154,7 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
       DmBlockType.uid => context.l10n.danmakuUidHint,
     };
     final isUid = type == DmBlockType.uid;
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(

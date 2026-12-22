@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/pages/follow/child/child_view.dart';
 import 'package:ex_piliplus/pages/follow_search/view.dart';
@@ -34,7 +35,7 @@ class _CommentPlusOneUploaderListPageState
 
   Future<int?> _requestMid() {
     final l10n = context.l10n;
-    return showDialog<int>(
+    return showGlassDialog<int>(
       context: context,
       builder: (_) => _AddCommentPlusOneUploaderDialog(
         title: l10n.commentPlusOneAddUploader,

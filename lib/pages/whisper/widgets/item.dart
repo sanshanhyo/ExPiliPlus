@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:convert';
 
 import 'package:ex_piliplus/common/assets.dart';
@@ -86,7 +87,7 @@ class WhisperSessionItem extends StatelessWidget {
               alpha: theme.isDark ? 0.4 : 0.8,
             )
           : null,
-      onLongPress: () => showDialog(
+      onLongPress: () => showGlassDialog(
         context: context,
         builder: (_) => SimpleDialog(
           clipBehavior: .hardEdge,
@@ -127,6 +128,7 @@ class WhisperSessionItem extends StatelessWidget {
                 onPressed: () {
                   Get.back();
                   showConfirmDialog(
+                    actionType: ConfirmAction.delete,
                     context: context,
                     title: Text(
                       context.l10n.messagesDeleteConversationConfirm,
@@ -142,7 +144,7 @@ class WhisperSessionItem extends StatelessWidget {
         ),
       ),
       onSecondaryTapUp: PlatformUtils.isDesktop
-          ? (details) => showMenu(
+          ? (details) => showGlassMenu(
               context: context,
               useRootNavigator: DesktopSidePanelScope.maybeOf(context) != null,
               position: PageUtils.menuPosition(details.globalPosition),
@@ -189,6 +191,7 @@ class WhisperSessionItem extends StatelessWidget {
                   PopupMenuItem(
                     height: 42,
                     onTap: () => showConfirmDialog(
+                      actionType: ConfirmAction.delete,
                       context: context,
                       title: Text(
                         context.l10n.messagesDeleteConversationConfirm,

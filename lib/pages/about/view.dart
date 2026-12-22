@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -71,7 +72,7 @@ class _AboutPageState extends State<AboutPage> {
     });
   }
 
-  void _showDialog() => showDialog(
+  void _showDialog() => showGlassDialog(
     context: context,
     builder: (context) => AlertDialog(
       constraints: Style.dialogFixedConstraints,
@@ -234,6 +235,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
               onTap: () {
                 if (cacheSize.value.isNotEmpty) {
                   showConfirmDialog(
+                    actionType: ConfirmAction.clear,
                     context: context,
                     title: Text(l10n.commonNotice),
                     content: Text(l10n.aboutClearCacheConfirm),
@@ -298,7 +300,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
           ListTile(
             title: Text(l10n.aboutResetAllSettings),
             leading: const Icon(Icons.settings_backup_restore_outlined),
-            onTap: () => showDialog(
+            onTap: () => showGlassDialog(
               context: context,
               builder: (context) {
                 return SimpleDialog(

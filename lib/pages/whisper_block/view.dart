@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
@@ -82,6 +83,7 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
                                 text: e.keyword,
                                 onTap: (keyword) {
                                   showConfirmDialog(
+                                    actionType: ConfirmAction.delete,
                                     context: context,
                                     title: Text(
                                       context.l10n.messagesDeleteKeywordConfirm,
@@ -159,7 +161,7 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
 
   void _onAdd() {
     String keyword = '';
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       enableDrag: false,
       useSafeArea: true,

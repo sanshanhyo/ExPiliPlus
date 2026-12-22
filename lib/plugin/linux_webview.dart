@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -141,7 +143,7 @@ class _LinuxWebviewState extends State<LinuxWebview> {
       return const Center(child: Text('网页加载失败'));
     }
     if (!_ready) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: GlassMotion.dots());
     }
     return LinuxWebViewWidget(
       LinuxWebViewWidgetCreationParams(controller: _controller!),

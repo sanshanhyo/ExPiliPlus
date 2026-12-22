@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async' show StreamSubscription;
 
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
@@ -80,7 +82,7 @@ class _RefreshIndicatorState extends State<RefreshIndicator_>
             color: _color,
             child: const Padding(
               padding: .all(6),
-              child: CircularProgressIndicator(strokeWidth: 2.5),
+              child: GlassMotion.dots(size: 28),
             ),
           ),
         ),

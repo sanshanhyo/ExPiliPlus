@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_selection.dart';
 import 'package:ex_piliplus/pages/common/reply/desktop_reply_section.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_toolbar.dart';
@@ -317,6 +318,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
 
   Widget httpError({String? errMsg, VoidCallback? onReload}) {
     return HttpError(
+      scene: GlassScene.dynamicFeed,
       errMsg: errMsg,
       onReload: controller.onReload,
     );
@@ -385,7 +387,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
 
   Widget ratioWidget(double maxWidth) => IconButton(
     tooltip: context.l10n.playerAspectRatio,
-    onPressed: () => showDialog(
+    onPressed: () => showGlassDialog(
       context: context,
       builder: (context) => Align(
         alignment: Alignment.topRight,

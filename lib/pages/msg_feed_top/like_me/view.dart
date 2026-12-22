@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/skeleton/msg_feed_top.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
@@ -199,7 +200,7 @@ class _LikeMePageState extends State<LikeMePage> {
         ),
       );
     }
-    void onLongPress() => showDialog(
+    void onLongPress() => showGlassDialog(
       context: context,
       builder: (context) {
         final isNotice = item.noticeState == 0;
@@ -211,6 +212,7 @@ class _LikeMePageState extends State<LikeMePage> {
               onPressed: () {
                 Get.back();
                 showConfirmDialog(
+                  actionType: ConfirmAction.delete,
                   context: context,
                   title: Text(context.l10n.commonDelete),
                   content: Text(

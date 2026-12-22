@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 
 import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
@@ -65,7 +66,7 @@ class _AiCommentFilterPageState extends State<AiCommentFilterPage> {
   }
 
   Future<void> _selectThreshold() async {
-    final selected = await showDialog<double>(
+    final selected = await showGlassDialog<double>(
       context: context,
       builder: (context) => SliderDialog(
         title: Text(context.l10n.aiCommentFilterThreshold),

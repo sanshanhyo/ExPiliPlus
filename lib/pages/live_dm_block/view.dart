@@ -209,6 +209,7 @@ class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
             return SearchText(
               text: e is ShieldUserList ? e.uname : e as String,
               onTap: (value) => showConfirmDialog(
+                actionType: ConfirmAction.delete,
                 context: context,
                 title: Text(context.l10n.danmakuDeleteRuleConfirm),
                 onConfirm: () => _controller.onRemove(i, e),

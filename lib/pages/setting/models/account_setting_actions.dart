@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/login.dart';
 import 'package:ex_piliplus/pages/setting/widgets/multi_select_dialog.dart';
@@ -13,7 +14,7 @@ Future<void> showSettingsSignOutDialog(
 }) async {
   if (Accounts.account.isEmpty) return;
   final l10n = context.l10n;
-  final selected = await showDialog<Set<LoginAccount>>(
+  final selected = await showGlassDialog<Set<LoginAccount>>(
     context: context,
     builder: (context) => MultiSelectDialog<LoginAccount>(
       title: l10n.settingsChooseAccountsToSignOut,
@@ -26,7 +27,7 @@ Future<void> showSettingsSignOutDialog(
   );
   if (!context.mounted || selected == null || selected.isEmpty) return;
 
-  final signOutRemotely = await showDialog<bool>(
+  final signOutRemotely = await showGlassDialog<bool>(
     context: context,
     builder: (context) {
       final colors = ColorScheme.of(context);

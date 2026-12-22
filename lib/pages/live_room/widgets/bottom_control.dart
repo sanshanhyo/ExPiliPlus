@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/models/common/video/base_quality.dart';
@@ -126,7 +127,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
               onTap: () => showSetDanmaku(isLive: true),
             ),
             Obx(
-              () => PopupMenuButton<VideoFitType>(
+              () => glassPopupButton<VideoFitType>(
                 tooltip: context.l10n.playerAspectRatio,
                 initialValue: plPlayerController.videoFit.value,
                 color: Colors.black.withValues(alpha: 0.8),
@@ -167,7 +168,7 @@ class _BottomControlState extends State<BottomControl> with HeaderMixin {
                 if (quality == null) {
                   return const SizedBox.shrink();
                 }
-                return PopupMenuButton<LiveQuality>(
+                return glassPopupButton<LiveQuality>(
                   tooltip: context.l10n.playerVideoQuality,
                   padding: .zero,
                   initialValue: quality,

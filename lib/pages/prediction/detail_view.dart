@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 
 import 'package:ex_piliplus/common/widgets/floating_notice.dart';
@@ -47,8 +49,7 @@ class _PredictionDetailPageState extends State<PredictionDetailPage> {
   bool _loading = true;
   bool _didSubmit = false;
   PredictionSubmissionResult? _result;
-  OverlayEntry? _resultOverlay;
-  Timer? _resultTimer;
+  final _resultNotice = NoticeChannel();
   bool get _lockedResult =>
       _result?.status == PredictionSubmissionStatus.unknown ||
       _result?.status == PredictionSubmissionStatus.success;
@@ -185,43 +186,25 @@ class _PredictionDetailPageState extends State<PredictionDetailPage> {
   }
 
   void _showResultNotice(PredictionSubmissionResult result) {
-    _resultTimer?.cancel();
-    _resultOverlay?.remove();
+    _resultNotice.hide();
     final theme = Theme.of(context);
-    final width = (MediaQuery.sizeOf(context).width - 32).clamp(0.0, 380.0);
-    final top = MediaQuery.paddingOf(context).top + kToolbarHeight + 12;
     final color = result.status == PredictionSubmissionStatus.success
         ? Colors.green
         : result.status == PredictionSubmissionStatus.error
         ? theme.colorScheme.error
         : theme.colorScheme.primary;
-    final entry = OverlayEntry(
-      builder: (_) => Positioned(
-        top: top,
-        right: 16,
-        child: IgnorePointer(
-          child: SizedBox(
-            width: width,
-            child: FloatingNotice(
-              key: const ValueKey('predictionResultNotice'),
-              icon: result.status == PredictionSubmissionStatus.success
-                  ? Icons.check_circle_outline
-                  : Icons.info_outline,
-              iconColor: color,
-              message: result.message,
-            ),
-          ),
-        ),
+    _resultNotice.show(
+      Overlay.of(context),
+      duration: const Duration(seconds: 5),
+      notice: FloatingNotice(
+        key: const ValueKey('predictionResultNotice'),
+        icon: result.status == PredictionSubmissionStatus.success
+            ? Icons.check_circle_outline
+            : Icons.info_outline,
+        iconColor: color,
+        message: result.message,
       ),
     );
-    _resultOverlay = entry;
-    Overlay.of(context).insert(entry);
-    _resultTimer = Timer(const Duration(seconds: 5), () {
-      if (_resultOverlay == entry) {
-        entry.remove();
-        _resultOverlay = null;
-      }
-    });
   }
 
   Future<void> _continueOfficial() async {
@@ -253,8 +236,7 @@ class _PredictionDetailPageState extends State<PredictionDetailPage> {
 
   @override
   void dispose() {
-    _resultTimer?.cancel();
-    _resultOverlay?.remove();
+    _resultNotice.hide();
     _amount.dispose();
     _scroll.dispose();
     widget.disposeParticipation?.call();
@@ -333,7 +315,7 @@ class _PredictionDetailPageState extends State<PredictionDetailPage> {
                   ),
                   const SizedBox(height: 24),
                   if (state.connectionState != ConnectionState.done) ...[
-                    const LinearProgressIndicator(),
+                    const Center(child: GlassMotion.dots()),
                     const SizedBox(height: 12),
                     Text(l10n.predictionFormLoading),
                   ] else if (!verified || !form.canSubmit) ...[
@@ -522,7 +504,7 @@ class _PredictionDetailPageState extends State<PredictionDetailPage> {
                       child: _submitting
                           ? const SizedBox.square(
                               dimension: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                              child: GlassMotion.ring(),
                             )
                           : Text(
                               _ready && amountValue != null

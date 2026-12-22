@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
@@ -219,7 +220,7 @@ class FavVideoCardH extends StatelessWidget {
                 icon: const Icon(Icons.clear),
                 tooltip: context.l10n.commonRemoveFromFavorites,
                 iconColor: colorScheme.outline,
-                onPressed: () => showDialog(
+                onPressed: () => showGlassDialog(
                   context: context,
                   builder: (context) => AlertDialog(
                     title: Text(context.l10n.commonNotice),

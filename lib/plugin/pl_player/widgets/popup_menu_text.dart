@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
@@ -27,7 +28,7 @@ class PopupMenuText<T> extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text('$title: '),
-        PopupMenuButton<T>(
+        glassPopupButton<T>(
           initialValue: select,
           onSelected: (value) {
             if (value == select) return;

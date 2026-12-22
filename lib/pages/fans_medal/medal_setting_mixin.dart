@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/models_new/live/live_config_plugs/data.dart';
 import 'package:ex_piliplus/pages/fans_medal/controller.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -13,7 +14,7 @@ mixin MedalSettingMixin<T extends StatefulWidget> on State<T> {
       if (!res || !mounted) return;
     }
     final config = medalController.config!;
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) {
         void onChanged(String key, bool value) => medalController

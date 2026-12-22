@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
 import 'package:ex_piliplus/common/widgets/flutter/page/tabs.dart';
 import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
@@ -216,7 +217,7 @@ class _LaterPageState extends State<LaterPage>
             key: _sortKey,
             builder: (context) {
               final value = currCtr().asc.value;
-              return PopupMenuButton(
+              return glassPopupButton(
                 initialValue: value,
                 tooltip: context.l10n.commonSort,
                 onSelected: (value) => currCtr()
@@ -265,7 +266,7 @@ class _LaterPageState extends State<LaterPage>
               );
             },
           ),
-          PopupMenuButton(
+          glassPopupButton(
             tooltip: context.l10n.commonClear,
             borderRadius: const .all(.circular(20)),
             child: Padding(

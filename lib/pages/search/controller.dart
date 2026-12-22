@@ -248,6 +248,7 @@ class SSearchController extends GetxController
 
   void onClearHistory() {
     showConfirmDialog(
+      actionType: ConfirmAction.clear,
       context: Get.context!,
       title: Text(Get.context!.l10n.searchClearHistoryConfirm),
       onConfirm: () {

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/pages/rcmd/controller.dart';
@@ -77,7 +78,7 @@ class DesktopFeedToolbar extends StatelessWidget {
         return SizedBox(
           width: 32,
           height: 36,
-          child: PopupMenuButton<Object>(
+          child: glassPopupButton<Object>(
             popUpAnimationStyle: desktopPopupAnimationStyle(context),
             tooltip: context.l10n.desktopFeedControls,
             padding: EdgeInsets.zero,
@@ -142,7 +143,7 @@ class DesktopFeedToolbar extends StatelessWidget {
           SizedBox(
             width: 32,
             height: 36,
-            child: PopupMenuButton<Object>(
+            child: glassPopupButton<Object>(
               tooltip: context.l10n.desktopFeedDensity,
               popUpAnimationStyle: desktopPopupAnimationStyle(context),
               padding: EdgeInsets.zero,

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -614,7 +615,7 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
     child: Row(
       spacing: 9,
       children: [
-        PopupMenuButton<DesktopSettingsCategoryId>(
+        glassPopupButton<DesktopSettingsCategoryId>(
           key: const ValueKey('desktop-settings-categories'),
           initialValue: active.id,
           tooltip: context.l10n.desktopSettingsCategories,

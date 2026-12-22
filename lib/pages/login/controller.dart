@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -426,7 +427,7 @@ class LoginPageController extends GetxController
         TextEditingController textFieldController = TextEditingController();
         String captchaKey = '';
         var verifying = false;
-        final confirmed = await showDialog<Map>(
+        final confirmed = await showGlassDialog<Map>(
           context: Get.context!,
           builder: (context) => AlertDialog(
             titlePadding: const .only(left: 16, top: 18, right: 16, bottom: 12),
@@ -859,7 +860,7 @@ class LoginPageController extends GetxController
       ),
     };
     bool quickSelect = selectAccount.every((e) => e == selectAccount.first);
-    return showDialog(
+    return showGlassDialog(
       context: parentContext,
       builder: (context) {
         final colorScheme = ColorScheme.of(context);

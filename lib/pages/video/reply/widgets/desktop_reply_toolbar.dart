@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/grpc/reply.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -90,7 +91,7 @@ class DesktopReplyToolbar extends StatelessWidget {
                     ),
                   ),
                 ),
-                PopupMenuButton<_Action>(
+                glassPopupButton<_Action>(
                   key: const ValueKey('desktop-reply-filter'),
                   tooltip: l10n.searchFilter,
                   position: PopupMenuPosition.under,
@@ -263,7 +264,7 @@ class DesktopReplyToolbar extends StatelessWidget {
             await AiCommentFilterSettings.setEnabled(true, model: model);
           } else {
             final revision = AiCommentFilterSettings.revision.value;
-            await showDialog<void>(
+            await showGlassDialog<void>(
               context: context,
               builder: (context) => Dialog(
                 clipBehavior: Clip.antiAlias,
@@ -307,7 +308,7 @@ class DesktopReplyToolbar extends StatelessWidget {
     final l10n = context.l10n;
     var value = Pref.banWordForReply;
     String? error;
-    return showDialog<RegExp>(
+    return showGlassDialog<RegExp>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, rebuild) => AlertDialog(

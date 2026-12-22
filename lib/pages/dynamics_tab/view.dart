@@ -93,8 +93,12 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
                           _itemBuilder(response, index),
                       itemCount: response.length,
                     )
-            : HttpError(onReload: controller.onReload),
+            : HttpError(
+                scene: GlassScene.dynamicFeed,
+                onReload: controller.onReload,
+              ),
       Error(:final errMsg) => HttpError(
+        scene: GlassScene.dynamicFeed,
         errMsg: errMsg,
         onReload: controller.onReload,
       ),

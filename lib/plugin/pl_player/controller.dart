@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async' show StreamSubscription, Timer, unawaited;
 import 'dart:convert' show ascii, utf8;
 import 'dart:io' show Platform;
@@ -2050,7 +2051,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     final image = await videoPlayerController?.screenshot();
     if (image != null) {
       SmartDialog.showToast(Get.context!.l10n.playerTapPreviewToSaveScreenshot);
-      showDialog(
+      showGlassDialog(
         context: Get.context!,
         requestFocus: true,
         builder: (context) {

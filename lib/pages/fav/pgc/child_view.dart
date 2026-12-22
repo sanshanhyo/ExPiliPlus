@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/skeleton/fav_pgc_item.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
@@ -142,7 +143,7 @@ class _FavPgcChildPageState extends State<FavPgcChildPage>
                     ),
                     const Spacer(),
                     if (panel != null)
-                      PopupMenuButton<int>(
+                      glassPopupButton<int>(
                         onSelected: setStatus,
                         itemBuilder: (_) => [
                           for (final item in otherStatuses)
@@ -239,8 +240,12 @@ class _FavPgcChildPageState extends State<FavPgcChildPage>
                 },
                 itemCount: response.length,
               )
-            : HttpError(onReload: _favPgcController.onReload),
+            : HttpError(
+                scene: GlassScene.favorite,
+                onReload: _favPgcController.onReload,
+              ),
       Error(:final errMsg) => HttpError(
+        scene: GlassScene.favorite,
         errMsg: errMsg,
         onReload: _favPgcController.onReload,
       ),

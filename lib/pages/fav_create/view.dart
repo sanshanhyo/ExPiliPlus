@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 
 import 'dart:io' show File;
@@ -25,9 +27,19 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CreateFavPage extends StatefulWidget {
-  const CreateFavPage({super.key}) : mediaId = null, _useRouteParameters = true;
+  final ValueChanged<FavFolderInfo?>? onFinished;
+  const CreateFavPage.inline({super.key, required this.onFinished})
+    : mediaId = null,
+      _useRouteParameters = false;
 
-  const CreateFavPage._panel({this.mediaId}) : _useRouteParameters = false;
+  const CreateFavPage({super.key})
+    : mediaId = null,
+      _useRouteParameters = true,
+      onFinished = null;
+
+  const CreateFavPage._panel({this.mediaId})
+    : _useRouteParameters = false,
+      onFinished = null;
 
   final String? mediaId;
   final bool _useRouteParameters;
@@ -112,7 +124,9 @@ class _CreateFavPageState extends State<CreateFavPage> {
     final l10n = context.l10n;
     return SimpleScaffold(
       appBar: AppBar(
-        leading: panel?.leading(context),
+        leading: widget.onFinished == null
+            ? panel?.leading(context)
+            : BackButton(onPressed: () => widget.onFinished!(null)),
         title: Text(
           _mediaId != null
               ? context.l10n.commonEdit
@@ -140,7 +154,9 @@ class _CreateFavPageState extends State<CreateFavPage> {
                         : l10n.favoriteFolderCreated,
                   );
                   if (mounted) {
-                    if (panel == null) {
+                    if (widget.onFinished case final done?) {
+                      done(response);
+                    } else if (panel == null) {
                       Get.back(result: response);
                     } else {
                       panel.back(response);
@@ -230,7 +246,7 @@ class _CreateFavPageState extends State<CreateFavPage> {
 
   void _onEditCover(BuildContext context) {
     if (_cover?.isNotEmpty == true) {
-      showDialog(
+      showGlassDialog(
         context: context,
         builder: (_) => SimpleDialog(
           clipBehavior: Clip.hardEdge,
@@ -351,18 +367,21 @@ class _CreateFavPageState extends State<CreateFavPage> {
                     inputFormatters: [
                       LengthLimitingTextInputFormatter(20),
                     ],
-                    decoration: InputDecoration(
-                      isDense: true,
-                      hintText: context.l10n.favoriteName,
-                      hintStyle: TextStyle(
-                        fontSize: 14,
-                        color: theme.colorScheme.outline,
+                    decoration: glassInput(
+                      context,
+                      InputDecoration(
+                        isDense: true,
+                        hintText: context.l10n.favoriteName,
+                        hintStyle: TextStyle(
+                          fontSize: 14,
+                          color: theme.colorScheme.outline,
+                        ),
+                        border: const OutlineInputBorder(
+                          borderSide: BorderSide.none,
+                          gapPadding: 0,
+                        ),
+                        contentPadding: const EdgeInsets.all(10),
                       ),
-                      border: const OutlineInputBorder(
-                        borderSide: BorderSide.none,
-                        gapPadding: 0,
-                      ),
-                      contentPadding: EdgeInsets.zero,
                     ),
                   ),
                 ),
@@ -394,18 +413,21 @@ class _CreateFavPageState extends State<CreateFavPage> {
                       inputFormatters: [
                         LengthLimitingTextInputFormatter(200),
                       ],
-                      decoration: InputDecoration(
-                        isDense: true,
-                        hintText: context.l10n.favoriteIntroHint,
-                        hintStyle: TextStyle(
-                          fontSize: 14,
-                          color: theme.colorScheme.outline,
+                      decoration: glassInput(
+                        context,
+                        InputDecoration(
+                          isDense: true,
+                          hintText: context.l10n.favoriteIntroHint,
+                          hintStyle: TextStyle(
+                            fontSize: 14,
+                            color: theme.colorScheme.outline,
+                          ),
+                          border: const OutlineInputBorder(
+                            borderSide: BorderSide.none,
+                            gapPadding: 0,
+                          ),
+                          contentPadding: const EdgeInsets.all(10),
                         ),
-                        border: const OutlineInputBorder(
-                          borderSide: BorderSide.none,
-                          gapPadding: 0,
-                        ),
-                        contentPadding: EdgeInsets.zero,
                       ),
                     ),
                   ),

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
@@ -51,7 +52,7 @@ class SeasonInfoItem extends StatelessWidget {
 
     void onLongPress() => enableMultiSelect
         ? null
-        : showDialog(
+        : showGlassDialog(
             context: context,
             builder: (context) => SimpleDialog(
               clipBehavior: Clip.hardEdge,

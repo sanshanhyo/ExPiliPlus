@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/models/common/enum_with_label.dart';
 import 'package:ex_piliplus/pages/setting/models/setting_preference_reset.dart';
@@ -263,7 +265,7 @@ SettingsModel getBanWordModel({
         banWord.isEmpty ? context.l10n.settingsTapToAdd : banWord,
     onTap: (context, setState) {
       String editValue = banWord;
-      showDialog(
+      showGlassDialog(
         context: context,
         builder: (context) => AlertDialog(
           constraints: Style.dialogFixedConstraints,
@@ -352,7 +354,7 @@ SettingsModel getVideoFilterSelectModel({
                 )
         : null,
     onTap: (context, setState) async {
-      var result = await showDialog<int>(
+      var result = await showGlassDialog<int>(
         context: context,
         builder: (context) => SelectDialog<int>(
           title: context.l10n.settingsChooseFilterValue(
@@ -372,7 +374,7 @@ SettingsModel getVideoFilterSelectModel({
       if (result != null) {
         if (result == -1 && context.mounted) {
           String valueStr = '';
-          await showDialog(
+          await showGlassDialog(
             context: context,
             builder: (context) => AlertDialog(
               title: Text(context.l10n.settingsCustomNamedValue(title)),
@@ -381,7 +383,10 @@ SettingsModel getVideoFilterSelectModel({
                 onChanged: (value) => valueStr = value,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(suffixText: suffix),
+                decoration: glassInput(
+                  context,
+                  InputDecoration(suffixText: suffix),
+                ),
               ),
               actions: [
                 TextButton(

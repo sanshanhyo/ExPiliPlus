@@ -15,6 +15,7 @@
  * along with PiliPlus.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:io' show File, Platform;
 
@@ -197,9 +198,7 @@ class _GalleryViewerState extends State<GalleryViewer>
     });
 
     _animateController = AnimationController(
-      duration: const Duration(
-        milliseconds: 750,
-      ), // reverse only if value <= 0.2
+      duration: const Duration(milliseconds: 180),
       vsync: this,
     );
 
@@ -279,7 +278,12 @@ class _GalleryViewerState extends State<GalleryViewer>
     _dragging = true;
 
     if (_animateController.isAnimating) {
+      // Resume at the visible position, not at the previous pointer release.
       _animateController.stop();
+      if (_offset.dy != 0) {
+        _offset *=
+            _animateController.value * _containerSize.height / _offset.dy.abs();
+      }
     } else {
       _offset = Offset.zero;
       _animateController.value = 0.0;
@@ -308,10 +312,18 @@ class _GalleryViewerState extends State<GalleryViewer>
     _dragging = false;
 
     if (!_animateController.isDismissed) {
-      if (_animateController.value > 0.2) {
+      final velocity = details.velocity.pixelsPerSecond.dy * _offset.dy.sign;
+      if (_animateController.value > 0.2 ||
+          (_offset.dy.abs() > 28 && velocity > 900)) {
         Get.back();
       } else {
-        _animateController.reverse();
+        _animateController.animateBack(
+          0,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+        );
       }
     }
   }
@@ -627,7 +639,7 @@ class _GalleryViewerState extends State<GalleryViewer>
     final item = widget.sources[_currIndex.value];
     if (item.sourceType == .fileImage) return;
     HapticFeedback.mediumImpact();
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => SimpleDialog(
         clipBehavior: Clip.hardEdge,
@@ -713,7 +725,7 @@ class _GalleryViewerState extends State<GalleryViewer>
 
   void _showDesktopMenu(TapUpDetails details) {
     final item = widget.sources[_currIndex.value];
-    showMenu(
+    showGlassMenu(
       context: context,
       position: PageUtils.menuPosition(details.globalPosition),
       items: [

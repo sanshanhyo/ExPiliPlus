@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:math';
 
 import 'package:ex_piliplus/common/assets.dart';
@@ -296,7 +297,7 @@ class AuthorPanel extends StatelessWidget {
         mid != null && Pref.dynamicBannedMids.contains(mid);
     final permanentBlockEnabled = Pref.enablePermanentDynamicBlock;
 
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -544,7 +545,7 @@ class AuthorPanel extends StatelessWidget {
                       );
                       if (res case Success(:final response)) {
                         if (context.mounted) {
-                          showDialog(
+                          showGlassDialog(
                             context: context,
                             builder: (context) {
                               final selection = response.upReplySelection;
@@ -628,7 +629,7 @@ class AuthorPanel extends StatelessWidget {
                         }
                       }
 
-                      showDialog(
+                      showGlassDialog(
                         context: context,
                         builder: (context) => SimpleDialog(
                           clipBehavior: Clip.hardEdge,
@@ -680,7 +681,7 @@ class AuthorPanel extends StatelessWidget {
                   ListTile(
                     onTap: () {
                       Get.back();
-                      showDialog(
+                      showGlassDialog(
                         context: context,
                         builder: (context) => AlertDialog(
                           title: Text(context.l10n.feedConfirmDeletePost),

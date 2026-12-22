@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/desktop_menu.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
@@ -56,7 +57,7 @@ class VideoPopupMenu extends StatelessWidget {
     final context = button.context;
     final items = button.widget.itemBuilder(context);
     if (items.isEmpty) return;
-    await showMenu(
+    await showGlassMenu(
       context: context,
       position: DesktopMenu.anchor(context, pointer),
       shape: DesktopMenu.shape,
@@ -71,7 +72,7 @@ class VideoPopupMenu extends StatelessWidget {
     required String link,
     VoidCallback? onSaveCover,
   }) async {
-    await showMenu<void>(
+    await showGlassMenu<void>(
       context: context,
       popUpAnimationStyle: PlatformUtils.isDesktop
           ? desktopPopupAnimationStyle(context)
@@ -110,7 +111,7 @@ class VideoPopupMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton(
+    return glassPopupButton(
       key: popupMenuKey,
       shape: PlatformUtils.isDesktop ? DesktopMenu.shape : null,
       popUpAnimationStyle: PlatformUtils.isDesktop
@@ -154,7 +155,7 @@ class VideoPopupMenu extends StatelessWidget {
                           videoItem.owner.mid,
                         );
                         if (res != null && context.mounted) {
-                          showDialog(
+                          showGlassDialog(
                             context: context,
                             builder: (context) => Dialog(
                               child: Padding(
@@ -235,7 +236,7 @@ class VideoPopupMenu extends StatelessWidget {
                           );
                         }
 
-                        showDialog(
+                        showGlassDialog(
                           context: context,
                           builder: (context) {
                             return SimpleDialog(
@@ -296,7 +297,7 @@ class VideoPopupMenu extends StatelessWidget {
                           },
                         );
                       } else {
-                        showDialog(
+                        showGlassDialog(
                           context: context,
                           builder: (context) => SimpleDialog(
                             contentPadding: const .all(24),
@@ -374,7 +375,7 @@ class VideoPopupMenu extends StatelessWidget {
                       videoItem.owner.name ?? '',
                     ),
                     const Icon(MdiIcons.cancel, size: 16),
-                    () => showDialog(
+                    () => showGlassDialog(
                       context: context,
                       builder: (context) {
                         return AlertDialog(

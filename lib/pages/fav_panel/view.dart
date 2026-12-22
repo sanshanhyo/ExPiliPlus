@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/fav_create/view.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models_new/fav/fav_folder/list.dart';
@@ -25,6 +26,22 @@ class FavPanel extends StatefulWidget {
 }
 
 class _FavPanelState extends State<FavPanel> {
+  bool creating = false;
+
+  void _finishCreation(FavFolderInfo? folder) {
+    if (!mounted) return;
+    final list = widget.ctr.favFolderData.value.list;
+    if (folder != null && list != null) {
+      list.insert(
+        list.isEmpty ? 0 : 1,
+        folder
+          ..favState = 1
+          ..mediaCount = 1,
+      );
+    }
+    setState(() => creating = false);
+  }
+
   LoadingState loadingState = LoadingState.loading();
   late ColorScheme colorScheme;
 
@@ -141,78 +158,97 @@ class _FavPanelState extends State<FavPanel> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        AppBar(
-          backgroundColor: Colors.transparent,
-          leading: IconButton(
-            tooltip: context.l10n.commonClose,
-            onPressed: Get.back,
-            icon: const Icon(Icons.close_outlined),
-          ),
-          title: Text(context.l10n.favoriteAddToFolder),
-          actions: [
-            TextButton.icon(
-              onPressed: () => Get.toNamed('/createFav')?.then((data) {
-                if (data is FavFolderInfo && mounted) {
-                  widget.ctr.favFolderData.value.list?.insert(
-                    1,
-                    data
-                      ..favState = 1
-                      ..mediaCount = 1,
-                  );
-                  setState(() {});
-                }
-              }),
-              icon: Icon(Icons.add, color: colorScheme.primary),
-              label: Text(context.l10n.favoriteNewFolder),
-              style: const ButtonStyle(
-                visualDensity: .compact,
-                padding: WidgetStatePropertyAll(
-                  .symmetric(horizontal: 18, vertical: 14),
+    return PopScope(
+      canPop: !creating,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && creating) _finishCreation(null);
+      },
+      child: AnimatedSwitcher(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position:
+                Tween(
+                  begin: Offset(child is CreateFavPage ? .14 : -.14, 0),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 16),
-          ],
-        ),
-        Expanded(child: _buildBody),
-        Divider(
-          height: 1,
-          color: colorScheme.outline.withValues(alpha: 0.1),
-        ),
-        Padding(
-          padding: .only(
-            left: 20,
-            right: 20,
-            top: 12,
-            bottom: MediaQuery.viewPaddingOf(context).bottom + 12,
-          ),
-          child: Row(
-            spacing: 25,
-            mainAxisAlignment: .end,
-            children: [
-              FilledButton.tonal(
-                onPressed: Get.back,
-                style: FilledButton.styleFrom(
-                  visualDensity: .compact,
-                  foregroundColor: colorScheme.outline,
-                  backgroundColor: colorScheme.onInverseSurface,
-                ),
-                child: Text(context.l10n.commonCancel),
-              ),
-              FilledButton.tonal(
-                onPressed: () {
-                  feedBack();
-                  widget.ctr.actionFavVideo();
-                },
-                style: const ButtonStyle(visualDensity: .compact),
-                child: Text(context.l10n.commonDone),
-              ),
-            ],
+            child: child,
           ),
         ),
-      ],
+        child: creating
+            ? CreateFavPage.inline(onFinished: _finishCreation)
+            : Column(
+                children: [
+                  AppBar(
+                    backgroundColor: Colors.transparent,
+                    leading: IconButton(
+                      tooltip: context.l10n.commonClose,
+                      onPressed: Get.back,
+                      icon: const Icon(Icons.close_outlined),
+                    ),
+                    title: Text(context.l10n.favoriteAddToFolder),
+                    actions: [
+                      TextButton.icon(
+                        onPressed: () => setState(() => creating = true),
+                        icon: Icon(Icons.add, color: colorScheme.primary),
+                        label: Text(context.l10n.favoriteNewFolder),
+                        style: const ButtonStyle(
+                          visualDensity: .compact,
+                          padding: WidgetStatePropertyAll(
+                            .symmetric(horizontal: 18, vertical: 14),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                    ],
+                  ),
+                  Expanded(child: _buildBody),
+                  Divider(
+                    height: 1,
+                    color: colorScheme.outline.withValues(alpha: 0.1),
+                  ),
+                  Padding(
+                    padding: .only(
+                      left: 20,
+                      right: 20,
+                      top: 12,
+                      bottom: MediaQuery.viewPaddingOf(context).bottom + 12,
+                    ),
+                    child: Row(
+                      spacing: 25,
+                      mainAxisAlignment: .end,
+                      children: [
+                        FilledButton.tonal(
+                          onPressed: Get.back,
+                          style: FilledButton.styleFrom(
+                            visualDensity: .compact,
+                            foregroundColor: colorScheme.outline,
+                            backgroundColor: colorScheme.onInverseSurface,
+                          ),
+                          child: Text(context.l10n.commonCancel),
+                        ),
+                        FilledButton.tonal(
+                          onPressed: () {
+                            feedBack();
+                            widget.ctr.actionFavVideo();
+                          },
+                          style: const ButtonStyle(visualDensity: .compact),
+                          child: Text(context.l10n.commonDone),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 }

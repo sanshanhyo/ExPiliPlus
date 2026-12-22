@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 
 import 'package:ex_piliplus/common/style.dart';
@@ -38,7 +40,7 @@ class DesktopRelatedVideoList extends StatelessWidget {
         switch (items) {
           Loading() => const SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: GlassMotion.dots()),
           ),
           Error(:final errMsg) => HttpError(
             errMsg: errMsg,

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async' show Timer;
 import 'dart:convert' show jsonDecode;
 
@@ -113,7 +114,7 @@ class _LogsPageState extends State<LogsPage> {
       appBar: AppBar(
         title: Text(context.l10n.logsTitle),
         actions: [
-          PopupMenuButton(
+          glassPopupButton(
             itemBuilder: (_) => [
               if (kDebugMode)
                 PopupMenuItem(

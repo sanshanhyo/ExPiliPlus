@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +44,36 @@ class _DesktopSettingNumberState extends State<DesktopSettingNumber> {
   late double _value = widget.value;
   late double _committed = widget.value;
   bool _dragging = false;
+  Timer? _repeat;
+
+  void _step(int direction) {
+    final step = widget.divisions != null && widget.divisions! > 0
+        ? (widget.max - widget.min) / widget.divisions!
+        : 1 / (math.pow(10, widget.digits) * widget.factor);
+    _commit((_value + direction * step).clamp(widget.min, widget.max));
+  }
+
+  Widget _stepper(int direction) => GestureDetector(
+    onLongPressStart: (_) {
+      _repeat?.cancel();
+      _step(direction);
+      _repeat = Timer.periodic(
+        const Duration(milliseconds: 110),
+        (_) => _step(direction),
+      );
+    },
+    onLongPressEnd: (_) => _repeat?.cancel(),
+    onLongPressCancel: () => _repeat?.cancel(),
+    child: IconButton(
+      constraints: const BoxConstraints.tightFor(width: 26, height: 32),
+      visualDensity: VisualDensity.compact,
+      padding: EdgeInsets.zero,
+      iconSize: 16,
+      tooltip: direction > 0 ? '+' : '−',
+      icon: Icon(direction > 0 ? Icons.add : Icons.remove),
+      onPressed: () => _step(direction),
+    ),
+  );
 
   String _format(double value) =>
       (value * widget.factor).toStringAsFixed(widget.digits);
@@ -87,6 +121,7 @@ class _DesktopSettingNumberState extends State<DesktopSettingNumber> {
 
   @override
   void dispose() {
+    _repeat?.cancel();
     _focus.removeListener(_onFocusChanged);
     _focus.dispose();
     _input.dispose();
@@ -99,69 +134,78 @@ class _DesktopSettingNumberState extends State<DesktopSettingNumber> {
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
       children: [
-        Row(
-          spacing: 10,
-          children: [
-            Expanded(
-              child: Slider(
-                padding: EdgeInsets.zero,
-                min: widget.min,
-                max: widget.max,
-                divisions: widget.divisions,
-                value: _value.clamp(widget.min, widget.max),
-                label: '${_format(_value)}${widget.suffix}',
-                onChangeStart: (_) => _dragging = true,
-                onChangeEnd: (value) {
-                  _dragging = false;
-                  _commit(value);
-                },
-                onChanged: (value) {
-                  setState(() {
-                    _value = value;
-                    _input.text = _format(value);
-                  });
-                  widget.onPreview?.call(value);
-                },
-              ),
-            ),
-            SizedBox(
-              width: 82,
-              child: Semantics(
-                label: widget.label,
-                child: TextField(
-                  focusNode: _focus,
-                  controller: _input,
-                  textAlign: TextAlign.end,
-                  style: Theme.of(context).textTheme.labelMedium,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  inputFormatters: [
-                    LengthLimitingTextInputFormatter(8),
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                  ],
-                  decoration: InputDecoration(
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 8,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(7),
-                    ),
-                    suffixText: widget.suffix.isEmpty ? null : widget.suffix,
-                  ),
-                  onSubmitted: (_) => _submit(),
-                  onChanged: (input) {
-                    if (_parse(input) case final value?) {
-                      setState(() => _value = value);
-                      widget.onPreview?.call(value);
-                    }
+        LayoutBuilder(
+          builder: (context, constraints) => Row(
+            spacing: 5,
+            children: [
+              Expanded(
+                child: Slider(
+                  padding: EdgeInsets.zero,
+                  min: widget.min,
+                  max: widget.max,
+                  divisions: widget.divisions,
+                  value: _value.clamp(widget.min, widget.max),
+                  label: '${_format(_value)}${widget.suffix}',
+                  onChangeStart: (_) => _dragging = true,
+                  onChangeEnd: (value) {
+                    _dragging = false;
+                    _commit(value);
+                  },
+                  onChanged: (value) {
+                    setState(() {
+                      _value = value;
+                      _input.text = _format(value);
+                    });
+                    widget.onPreview?.call(value);
                   },
                 ),
               ),
-            ),
-          ],
+              if (constraints.maxWidth >= 230) _stepper(-1),
+              SizedBox(
+                width: 82,
+                child: Semantics(
+                  label: widget.label,
+                  child: TextField(
+                    focusNode: _focus,
+                    controller: _input,
+                    textAlign: TextAlign.end,
+                    style: Theme.of(context).textTheme.labelMedium,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(8),
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                    ],
+                    decoration: glassInput(
+                      context,
+                      InputDecoration(
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 8,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        suffixText: widget.suffix.isEmpty
+                            ? null
+                            : widget.suffix,
+                      ),
+                    ),
+                    onSubmitted: (_) => _submit(),
+                    onChanged: (input) {
+                      if (_parse(input) case final value?) {
+                        setState(() => _value = value);
+                        widget.onPreview?.call(value);
+                      }
+                    },
+                  ),
+                ),
+              ),
+              if (constraints.maxWidth >= 230) _stepper(1),
+            ],
+          ),
         ),
         if (widget.preview case final preview?) preview(context, _value),
       ],

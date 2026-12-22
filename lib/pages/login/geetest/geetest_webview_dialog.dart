@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 import 'dart:convert' show jsonDecode;
 import 'dart:io' show Platform;
@@ -22,7 +25,7 @@ class GeetestWebviewDialog extends StatefulWidget {
   State<GeetestWebviewDialog> createState() => _GeetestWebviewDialogState();
 
   static Future<Map<String, dynamic>?> geetest(String gt, String challenge) {
-    return showDialog<Map<String, dynamic>>(
+    return showGlassDialog<Map<String, dynamic>>(
       context: Get.context!,
       builder: (context) => GeetestWebviewDialog(gt, challenge),
     );
@@ -223,7 +226,7 @@ class _GeetestWebviewDialogState extends State<GeetestWebviewDialog> {
         if (_loading && !_failed)
           const Positioned.fill(
             child: IgnorePointer(
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: GlassMotion.dots()),
             ),
           ),
         Positioned(

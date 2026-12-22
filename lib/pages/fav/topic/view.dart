@@ -127,8 +127,12 @@ class _FavTopicPageState extends State<FavTopicPage>
                 },
                 itemCount: response.length,
               )
-            : HttpError(onReload: _controller.onReload),
+            : HttpError(
+                scene: GlassScene.favorite,
+                onReload: _controller.onReload,
+              ),
       Error(:final errMsg) => HttpError(
+        scene: GlassScene.favorite,
         errMsg: errMsg,
         onReload: _controller.onReload,
       ),

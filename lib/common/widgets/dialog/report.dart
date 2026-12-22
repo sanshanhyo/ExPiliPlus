@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/radio_widget.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -66,7 +67,7 @@ Future<void> autoWrapReportDialog(
     );
   }
 
-  return showDialog(
+  return showGlassDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: title,

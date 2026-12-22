@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -371,6 +374,7 @@ class _DesktopSearchBarState extends State<DesktopSearchBar> {
   Future<void> _clearHistory() async {
     _dismiss();
     final confirmed = await showConfirmDialog(
+      actionType: ConfirmAction.clear,
       context: context,
       title: Text(context.l10n.searchClearHistoryConfirm),
     );
@@ -606,7 +610,7 @@ class _DesktopSearchBarState extends State<DesktopSearchBar> {
               child: const Align(
                 child: SizedBox.square(
                   dimension: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: GlassMotion.dots(),
                 ),
               ),
             ),
@@ -713,46 +717,50 @@ class _DesktopSearchBarState extends State<DesktopSearchBar> {
             maxLines: 1,
             style: theme.textTheme.bodyMedium,
             onTapOutside: (_) => _dismiss(),
-            decoration: InputDecoration(
-              isDense: true,
-              filled: true,
-              fillColor: theme.colorScheme.onSecondaryContainer.withValues(
-                alpha: 0.05,
+            decoration: glassInput(
+              context,
+              InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: theme.colorScheme.onSecondaryContainer.withValues(
+                  alpha: 0.05,
+                ),
+                hintText: widget.hintText?.isNotEmpty == true
+                    ? widget.hintText
+                    : context.l10n.commonSearch,
+                hintStyle: TextStyle(color: theme.colorScheme.outline),
+                border: border,
+                enabledBorder: border,
+                focusedBorder: border.copyWith(
+                  borderSide: BorderSide(color: theme.colorScheme.primary),
+                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                prefixIconConstraints: const BoxConstraints.tightFor(width: 36),
+                prefixIcon: IconButton(
+                  tooltip: context.l10n.commonSearch,
+                  onPressed: _submit,
+                  icon: const Icon(Icons.search_outlined, size: 20),
+                  padding: EdgeInsets.zero,
+                ),
+                suffixIconConstraints: const BoxConstraints.tightFor(width: 36),
+                suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _controller,
+                  builder: (context, value, _) => value.text.isEmpty
+                      ? IconButton(
+                          tooltip: context.l10n.searchHistory,
+                          onPressed: _focusNode.requestFocus,
+                          icon: const Icon(Icons.history, size: 18),
+                          padding: EdgeInsets.zero,
+                        )
+                      : IconButton(
+                          tooltip: context.l10n.commonClear,
+                          onPressed: _clearQuery,
+                          icon: const Icon(Icons.close, size: 17),
+                          padding: EdgeInsets.zero,
+                        ),
+                ),
               ),
-              hintText: widget.hintText?.isNotEmpty == true
-                  ? widget.hintText
-                  : context.l10n.commonSearch,
-              hintStyle: TextStyle(color: theme.colorScheme.outline),
-              border: border,
-              enabledBorder: border,
-              focusedBorder: border.copyWith(
-                borderSide: BorderSide(color: theme.colorScheme.primary),
-              ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 8),
-              prefixIconConstraints: const BoxConstraints.tightFor(width: 36),
-              prefixIcon: IconButton(
-                tooltip: context.l10n.commonSearch,
-                onPressed: _submit,
-                icon: const Icon(Icons.search_outlined, size: 20),
-                padding: EdgeInsets.zero,
-              ),
-              suffixIconConstraints: const BoxConstraints.tightFor(width: 36),
-              suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                valueListenable: _controller,
-                builder: (context, value, _) => value.text.isEmpty
-                    ? IconButton(
-                        tooltip: context.l10n.searchHistory,
-                        onPressed: _focusNode.requestFocus,
-                        icon: const Icon(Icons.history, size: 18),
-                        padding: EdgeInsets.zero,
-                      )
-                    : IconButton(
-                        tooltip: context.l10n.commonClear,
-                        onPressed: _clearQuery,
-                        icon: const Icon(Icons.close, size: 17),
-                        padding: EdgeInsets.zero,
-                      ),
-              ),
+              radius: 28,
             ),
             onSubmitted: (_) => _submit(_selectedKeyword),
           ),

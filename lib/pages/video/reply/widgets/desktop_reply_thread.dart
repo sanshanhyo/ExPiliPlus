@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
 
 import 'dart:math' show max;
@@ -323,7 +324,7 @@ class _DesktopReplyThreadState extends State<DesktopReplyThread>
       icon: pending
           ? const SizedBox.square(
               dimension: 14,
-              child: CircularProgressIndicator(strokeWidth: 1.5),
+              child: GlassMotion.dots(),
             )
           : AnimatedRotation(
               turns: _expanded ? .5 : 0,

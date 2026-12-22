@@ -1,6 +1,5 @@
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -14,22 +13,20 @@ import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/theme_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 abstract final class ReplyUtils {
-  static final _desktopNotice = DesktopReplyCheckNotice();
+  static final _notice = DesktopReplyCheckNotice();
 
-  static void _showDesktopResult(String message, {VoidCallback? onAppeal}) {
+  static void _showResult(String message, {VoidCallback? onAppeal}) {
     final overlay = Get.key.currentState?.overlay;
     if (overlay == null) return;
     final l10n = overlay.context.l10n;
-    _desktopNotice.show(
+    _notice.show(
       overlay,
       title: l10n.replyCheckResult,
       message: message,
@@ -66,11 +63,7 @@ abstract final class ReplyUtils {
         sourceId: sourceId,
       );
     } catch (e) {
-      if (PlatformUtils.isDesktop) {
-        _showDesktopResult(e.toString());
-      } else {
-        SmartDialog.showToast(e.toString());
-      }
+      _showResult(e.toString());
     }
   }
 
@@ -144,38 +137,7 @@ abstract final class ReplyUtils {
         );
       }
 
-      if (PlatformUtils.isDesktop) {
-        _showDesktopResult(message, onAppeal: isBan ? openAppeal : null);
-        return;
-      }
-
-      final actions = [
-        if (isBan)
-          TextButton(
-            onPressed: () {
-              Get.back();
-              openAppeal();
-            },
-            child: Text(l10n.replyAppeal),
-          ),
-        if (!isManual)
-          TextButton(
-            onPressed: Get.back,
-            child: Text(
-              l10n.commonClose,
-              style: TextStyle(color: theme.colorScheme.outline),
-            ),
-          ),
-      ];
-      showDialog(
-        context: Get.context!,
-        barrierDismissible: isManual,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.replyCheckResult),
-          content: SelectionText(message),
-          actions: actions.isEmpty ? null : actions,
-        ),
-      );
+      _showResult(message, onAppeal: isBan ? openAppeal : null);
     }
 
     // root reply
@@ -192,11 +154,7 @@ abstract final class ReplyUtils {
 
       if (res case Error(:final errMsg)) {
         final message = l10n.replyMainListError(errMsg ?? '');
-        if (PlatformUtils.isDesktop) {
-          _showDesktopResult(message);
-        } else {
-          SmartDialog.showToast(message);
-        }
+        _showResult(message);
         return;
       } else if (res case Success(:final response)) {
         final index =

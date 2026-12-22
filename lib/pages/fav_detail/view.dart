@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
@@ -238,7 +240,7 @@ class _FavDetailPageState extends State<FavDetailPage>
       pageOrderBtn,
       Obx(
         () {
-          return PopupMenuButton<FavOrderType>(
+          return glassPopupButton<FavOrderType>(
             icon: const Icon(Icons.sort),
             initialValue: controller.order.value,
             tooltip: context.l10n.favoriteSortMethod,
@@ -257,7 +259,7 @@ class _FavDetailPageState extends State<FavDetailPage>
         },
       ),
       if (controller.account.isLogin)
-        PopupMenuButton(
+        glassPopupButton(
           icon: const Icon(Icons.more_vert),
           itemBuilder: (context) {
             final isOwner = controller.isOwner;
@@ -295,7 +297,7 @@ class _FavDetailPageState extends State<FavDetailPage>
                 ),
               if (BiliUtils.isPublicFav(folderInfo.attr))
                 PopupMenuItem(
-                  onTap: () => showModalBottomSheet(
+                  onTap: () => showGlassSheet(
                     context: context,
                     isScrollControlled: true,
                     useSafeArea: true,
@@ -318,6 +320,7 @@ class _FavDetailPageState extends State<FavDetailPage>
                   const PopupMenuDivider(height: 12),
                   PopupMenuItem(
                     onTap: () => showConfirmDialog(
+                      actionType: ConfirmAction.delete,
                       context: context,
                       title: Text(context.l10n.favoriteDeleteFolderConfirm),
                       onConfirm: () =>
@@ -381,7 +384,7 @@ class _FavDetailPageState extends State<FavDetailPage>
     ];
     if (compact) {
       return [
-        PopupMenuButton<VoidCallback>(
+        glassPopupButton<VoidCallback>(
           onSelected: (action) => action(),
           itemBuilder: (_) => [
             for (final (label, invoke) in actions)
@@ -555,15 +558,9 @@ class _FavDetailPageState extends State<FavDetailPage>
                     return Container(
                       height: 60,
                       alignment: Alignment.center,
-                      child: Text(
-                        controller.isEnd
-                            ? context.l10n.commonNoMore
-                            : context.l10n.commonLoading,
-                        style: TextStyle(
-                          color: theme.colorScheme.outline,
-                          fontSize: 13,
-                        ),
-                      ),
+                      child: controller.isEnd
+                          ? const GlassListEnd()
+                          : const GlassMotion.dots(),
                     );
                   }
                   FavDetailItemModel item = response[index];
@@ -575,8 +572,12 @@ class _FavDetailPageState extends State<FavDetailPage>
                 },
                 itemCount: response.length + 1,
               )
-            : HttpError(onReload: controller.onReload),
+            : HttpError(
+                scene: GlassScene.favorite,
+                onReload: controller.onReload,
+              ),
       Error(:final errMsg) => HttpError(
+        scene: GlassScene.favorite,
         errMsg: errMsg,
         onReload: controller.onReload,
       ),

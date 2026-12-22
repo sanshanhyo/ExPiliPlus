@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -757,7 +760,7 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
                 icon: isOpeningVideo
                     ? const SizedBox.square(
                         dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: GlassMotion.ring(),
                       )
                     : const Icon(Icons.open_in_new),
               ),
@@ -784,7 +787,7 @@ Future<void> showSyncPlayPanel(
   SyncPlayNetworkStatusSource? networkStatusSource,
 }) async {
   final l10n = context.l10n;
-  await showDialog<void>(
+  await showGlassDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: l10n.syncPlayTitle,

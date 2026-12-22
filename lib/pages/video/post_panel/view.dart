@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 
 import 'dart:async';
@@ -133,7 +134,7 @@ class PostPanel extends CommonSlidePage {
                   ],
                 );
                 if (PlatformUtils.isDesktop || MediaQuery.isTabletOf(context)) {
-                  res = await showDialog<String>(
+                  res = await showGlassDialog<String>(
                     context: context,
                     builder: (context) => AlertDialog(
                       content: textField,
@@ -160,7 +161,7 @@ class PostPanel extends CommonSlidePage {
                     ),
                   );
                 } else {
-                  res = await showModalBottomSheet<String>(
+                  res = await showGlassSheet<String>(
                     context: context,
                     useSafeArea: true,
                     isScrollControlled: true,
@@ -341,7 +342,7 @@ class _PostPanelState extends State<PostPanel>
                 tooltip: context.l10n.commonSubmit,
                 onPressed: _posting
                     ? null
-                    : () => showDialog(
+                    : () => showGlassDialog(
                         context: context,
                         builder: (context) => AlertDialog(
                           title: Text(

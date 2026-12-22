@@ -1,4 +1,5 @@
-import 'package:ex_piliplus/common/widgets/custom_arc.dart';
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
@@ -8,38 +9,31 @@ class LoadingWidget extends StatelessWidget {
     this.msg = 'loading...',
     required this.progress,
   });
-
-  ///loading msg
   final String msg;
   final RxDouble progress;
-
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final onSurfaceVariant = theme.colorScheme.onSurfaceVariant;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-      decoration: BoxDecoration(
-        color: theme.dialogTheme.backgroundColor,
-        borderRadius: const BorderRadius.all(Radius.circular(15)),
-      ),
-      child: Column(
-        spacing: 20,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          //loading animation
-          Obx(
-            () => Arc(
-              size: 40,
-              color: onSurfaceVariant,
-              strokeWidth: 3,
-              progress: progress.value,
+  Widget build(BuildContext context) => GlassSurface(
+    padding: const EdgeInsets.all(20),
+    child: SizedBox(
+      width: 270,
+      child: Obx(() {
+        final raw = progress.value;
+        final n = raw.isFinite ? raw.clamp(0.0, 1.0) : 0.0;
+        return Column(
+          spacing: 14,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              spacing: 12,
+              children: [
+                Expanded(child: Text(msg)),
+                Text('${(n * 100).floor()}%'),
+              ],
             ),
-          ),
-          //msg
-          Text(msg, style: TextStyle(color: onSurfaceVariant)),
-        ],
-      ),
-    );
-  }
+            GlassProgress(value: n),
+          ],
+        );
+      }),
+    ),
+  );
 }

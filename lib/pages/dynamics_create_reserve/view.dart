@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/time_picker.dart';
 import 'package:ex_piliplus/pages/dynamics_create_reserve/controller.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
@@ -65,7 +66,7 @@ class _CreateReservePageState extends State<CreateReservePage> {
                 child: Text(context.l10n.reserveType, style: _leadingStyle),
               ),
               Obx(
-                () => PopupMenuButton(
+                () => glassPopupButton(
                   requestFocus: false,
                   initialValue: _controller.subType.value,
                   onSelected: _controller.subType.call,

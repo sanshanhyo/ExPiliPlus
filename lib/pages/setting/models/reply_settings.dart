@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 
 import 'dart:io' show Platform;
@@ -168,7 +170,7 @@ List<SettingsModel> replySettings(BuildContext context) => [
 
 void _showReplyLengthDialog(BuildContext context, VoidCallback setState) {
   String replyLengthLimit = ReplyItemGrpc.replyLengthLimit.toString();
-  showDialog(
+  showGlassDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.l10n.settingsCommentFoldLines),
@@ -178,7 +180,10 @@ void _showReplyLengthDialog(BuildContext context, VoidCallback setState) {
         keyboardType: TextInputType.number,
         onChanged: (value) => replyLengthLimit = value,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: InputDecoration(suffixText: context.l10n.settingsLineUnit),
+        decoration: glassInput(
+          context,
+          InputDecoration(suffixText: context.l10n.settingsLineUnit),
+        ),
       ),
       actions: [
         TextButton(
@@ -230,7 +235,7 @@ Future<void> _showReplyAtBlockDialog(
   }
 
   var countStr = Pref.blockReplyAtCount?.toString();
-  await showDialog<String>(
+  await showGlassDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.l10n.settingsReplyAtCountDialog),
@@ -276,7 +281,7 @@ Future<void> _showReplyDepthDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<double>(
+  final res = await showGlassDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: Text(context.l10n.settingsReplyFoldDepth),

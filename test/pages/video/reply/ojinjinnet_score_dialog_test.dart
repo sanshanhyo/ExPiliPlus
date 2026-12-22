@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'dart:async';
 
 import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
@@ -50,7 +51,7 @@ void main() {
       return result.future;
     });
     await showScore(tester);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(GlassMotion), findsOneWidget);
     expect(calls, 1);
     result.complete(0.123456);
     await tester.pumpAndSettle();

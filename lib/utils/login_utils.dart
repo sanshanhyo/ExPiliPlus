@@ -1,6 +1,8 @@
 import 'dart:async' show FutureOr;
 import 'dart:io' show Platform;
 
+import 'package:ex_piliplus/common/widgets/floating_notice.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/user.dart';
 import 'package:ex_piliplus/services/app_webview_environment.dart';
@@ -20,6 +22,7 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 abstract final class LoginUtils {
+  static final _loginNotice = NoticeChannel();
   static FutureOr setWebCookie([Account? account]) {
     if (Platform.isLinux) return null;
     final cookies = (account ?? Accounts.main).cookieJar.toList();
@@ -69,10 +72,17 @@ abstract final class LoginUtils {
       final errMsg = res.toString();
       if (errMsg == '账号未登录') {
         await Accounts.deleteAll({account});
-        SmartDialog.showNotify(
-          msg: Get.context!.l10n.loginCookieFailed(errMsg),
-          notifyType: .warning,
-        );
+        final overlay = Get.key.currentState?.overlay;
+        if (overlay != null && overlay.mounted) {
+          _loginNotice.show(
+            overlay,
+            duration: const Duration(seconds: 8),
+            notice: FloatingNotice(
+              icon: Icons.warning_amber_rounded,
+              message: overlay.context.l10n.loginCookieFailed(errMsg),
+            ),
+          );
+        }
       } else {
         SmartDialog.showToast(errMsg);
       }

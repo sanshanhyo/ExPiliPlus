@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
@@ -87,7 +89,7 @@ List<SettingsModel> dynSettings(BuildContext context) => [
 
 void _showDynDialog(BuildContext context) {
   String dynamicPeriod = Pref.dynamicPeriod.toString();
-  showDialog(
+  showGlassDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.l10n.settingsCheckInterval),
@@ -97,7 +99,7 @@ void _showDynDialog(BuildContext context) {
         keyboardType: TextInputType.number,
         onChanged: (value) => dynamicPeriod = value,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: InputDecoration(suffixText: 'min'),
+        decoration: glassInput(context, InputDecoration(suffixText: 'min')),
       ),
       actions: [
         TextButton(

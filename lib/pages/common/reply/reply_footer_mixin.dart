@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show FoldCard;
@@ -41,12 +42,7 @@ mixin ReplyFooterMixin<T extends StatefulWidget, R> on State<T> {
 
   Widget buildFooter() {
     if (controller.networkFailure.value != null) {
-      return Center(
-        child: TextButton(
-          onPressed: controller.retryComments,
-          child: Text(context.l10n.commonTapToRetry),
-        ),
-      );
+      return Center(child: GlassListEnd(retry: controller.retryComments));
     }
     final fold = controller.foldCard;
     if (controller.loadMorePaused) {
@@ -102,11 +98,7 @@ mixin ReplyFooterMixin<T extends StatefulWidget, R> on State<T> {
       height: 125,
       alignment: .center,
       margin: .only(bottom: padding.bottom),
-      child: Text(
-        controller.isEnd ? '没有更多了' : '加载中...',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 12, color: colorScheme.outline),
-      ),
+      child: controller.isEnd ? const GlassListEnd() : const GlassMotion.dots(),
     );
   }
 
@@ -125,7 +117,7 @@ mixin ReplyFooterMixin<T extends StatefulWidget, R> on State<T> {
       );
     }
     return HttpError(
-      errMsg: context.l10n.replyNoCommentsYet,
+      scene: GlassScene.comment,
       onReload: controller.onReload,
     );
   }

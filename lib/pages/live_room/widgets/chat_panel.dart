@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/common/widgets/desktop_menu.dart';
@@ -335,7 +336,7 @@ class LiveRoomChatPanel extends StatelessWidget {
     if (autoScroll) {
       liveRoomController.autoScroll = false;
     }
-    showMenu(
+    showGlassMenu(
       context: context,
       position: PlatformUtils.isDesktop
           ? DesktopMenu.anchor(context, details.globalPosition)

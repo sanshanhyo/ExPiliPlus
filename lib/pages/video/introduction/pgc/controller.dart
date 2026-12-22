@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -163,7 +164,7 @@ class PgcIntroController extends CommonIntroController {
     final l10n = context.l10n;
     String videoUrl =
         '${HttpString.baseUrl}/bangumi/play/ep$epId${videoDetailCtr.playedTimePos(false)}';
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (_) => SimpleDialog(
         clipBehavior: Clip.hardEdge,
@@ -213,7 +214,7 @@ class PgcIntroController extends CommonIntroController {
               onPressed: () {
                 Get.back();
                 final item = findEpisode(cid.value);
-                showModalBottomSheet(
+                showGlassSheet(
                   context: context,
                   isScrollControlled: true,
                   useSafeArea: true,

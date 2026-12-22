@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+
 import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
@@ -143,19 +145,21 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
     final switchBtn = Transform.scale(
       scale: 0.8,
       alignment: .centerRight,
-      child: Switch(
-        value: val,
-        onChanged: widget.enabled
-            ? switchChange
-            : (_) {
-                disabledTap();
-              },
-        thumbColor: widget.enabled
-            ? null
-            : WidgetStatePropertyAll(theme.colorScheme.outline),
-        trackColor: widget.enabled
-            ? null
-            : WidgetStatePropertyAll(theme.colorScheme.outlineVariant),
+      child: GlassSwitchShell(
+        child: Switch(
+          value: val,
+          onChanged: widget.enabled
+              ? switchChange
+              : (_) {
+                  disabledTap();
+                },
+          thumbColor: widget.enabled
+              ? null
+              : WidgetStatePropertyAll(theme.colorScheme.outline),
+          trackColor: widget.enabled
+              ? null
+              : WidgetStatePropertyAll(theme.colorScheme.outlineVariant),
+        ),
       ),
     );
 

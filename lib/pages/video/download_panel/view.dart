@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/style.dart';
@@ -124,7 +125,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                   style: textStyle,
                 ),
                 Builder(
-                  builder: (context) => PopupMenuButton<VideoQuality>(
+                  builder: (context) => glassPopupButton<VideoQuality>(
                     initialValue: _quality,
                     onSelected: (value) {
                       _quality = value;
@@ -145,7 +146,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                 ),
                 Text(context.l10n.playerAudioQualityLabel, style: textStyle),
                 Builder(
-                  builder: (context) => PopupMenuButton<AudioQuality>(
+                  builder: (context) => glassPopupButton<AudioQuality>(
                     initialValue: _audioQuality,
                     onSelected: (value) {
                       _audioQuality = value;

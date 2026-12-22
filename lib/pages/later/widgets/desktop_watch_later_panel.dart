@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -335,9 +337,7 @@ class _DesktopWatchLaterPanelState extends State<DesktopWatchLaterPanel> {
     }
     if (_items.isEmpty && !_hasMore && !_loadFailed) {
       return Center(
-        child: _loading
-            ? const CircularProgressIndicator()
-            : Text(l10n.commonNoData),
+        child: _loading ? const GlassMotion.dots() : Text(l10n.commonNoData),
       );
     }
     return ListView.builder(
@@ -351,7 +351,7 @@ class _DesktopWatchLaterPanelState extends State<DesktopWatchLaterPanel> {
                     padding: EdgeInsets.all(14),
                     child: SizedBox.square(
                       dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: GlassMotion.ring(),
                     ),
                   )
                 : _loadFailed
@@ -395,7 +395,7 @@ class _DesktopWatchLaterPanelState extends State<DesktopWatchLaterPanel> {
             icon: isRemoving
                 ? const SizedBox.square(
                     dimension: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: GlassMotion.ring(),
                   )
                 : const Icon(Icons.remove_circle_outline, size: 20),
           ),

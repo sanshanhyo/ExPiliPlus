@@ -1,7 +1,6 @@
 import 'dart:ui' as ui;
 
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:flutter/rendering.dart'
     show RenderShaderMask, ShaderCallback, PipelineOwner;
 import 'package:material_ui/material_ui.dart';
@@ -36,18 +35,17 @@ class _SkeletonState extends State<Skeleton>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (PlatformUtils.isDesktop &&
-        (DesktopMotion.reduced(context) ||
-            !TickerMode.valuesOf(context).enabled)) {
+    if (DesktopMotion.reduced(context) ||
+        !TickerMode.valuesOf(context).enabled) {
       _controller.stop();
     } else if (!_controller.isAnimating) {
       _controller.repeat(
         min: -0.5,
         max: 1.5,
-        period: const Duration(milliseconds: 1000),
+        period: const Duration(milliseconds: 1550),
       );
     }
-    color = ColorScheme.of(context).surface.withAlpha(10);
+    color = ColorScheme.of(context).primary.withAlpha(22);
   }
 
   @override

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
@@ -107,12 +108,18 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
 
   Widget _buildBody(LoadingState<List<T>?> loadingState) {
     return switch (loadingState) {
-      Loading() => const HttpError(),
+      Loading() => const SliverToBoxAdapter(
+        child: Center(child: GlassMotion.dots()),
+      ),
       Success(:final response) =>
         response != null && response.isNotEmpty
             ? buildList(response)
-            : HttpError(onReload: controller.onReload),
+            : HttpError(
+                scene: GlassScene.search,
+                onReload: controller.onReload,
+              ),
       Error(:final errMsg) => HttpError(
+        scene: GlassScene.search,
         errMsg: errMsg,
         onReload: controller.onReload,
       ),

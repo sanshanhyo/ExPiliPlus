@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
 import 'package:ex_piliplus/services/app_font_manager.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
@@ -44,10 +44,116 @@ abstract final class ThemeUtils {
       fontFamily: fontFamily,
       fontWeight: fontWeight,
     );
+    final accent = colorScheme.primary;
+    final ink = colorScheme.onSurface;
+    final rim = ink.withValues(alpha: .14);
+    final glassColor = Color.alphaBlend(
+      accent.withValues(alpha: .045),
+      colorScheme.surfaceContainer,
+    ).withValues(alpha: .94);
+    final selectedFill = WidgetStateProperty.resolveWith<Color?>(
+      (states) => states.contains(WidgetState.disabled)
+          ? null
+          : states.contains(WidgetState.selected)
+          ? accent
+          : null,
+    );
+    Widget pressedChild(
+      BuildContext context,
+      Set<WidgetState> states,
+      Widget? child,
+    ) => AnimatedScale(
+      scale: states.contains(WidgetState.pressed) ? .965 : 1,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 105),
+      child: child,
+    );
+    final glassButton = ButtonStyle(
+      foregroundBuilder: pressedChild,
+      backgroundBuilder: (context, states, child) => DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: const StadiumBorder(),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.white.withValues(alpha: isDark ? .095 : .32),
+              Colors.white.withValues(alpha: 0),
+            ],
+          ),
+        ),
+        child: child,
+      ),
+      elevation: const WidgetStatePropertyAll(0),
+      shape: const WidgetStatePropertyAll(StadiumBorder()),
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? ink.withValues(alpha: .05)
+            : accent.withValues(
+                alpha: states.contains(WidgetState.pressed) ? .27 : .17,
+              ),
+      ),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? ink.withValues(alpha: .38)
+            : accent,
+      ),
+      side: WidgetStateProperty.resolveWith(
+        (states) => BorderSide(
+          color: states.contains(WidgetState.disabled)
+              ? rim
+              : accent.withValues(alpha: .39),
+        ),
+      ),
+    );
     ThemeData themeData = ThemeData(
       colorScheme: colorScheme,
       fontFamily: fontFamily,
       useMaterial3: true,
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: accent,
+        selectionColor: accent.withValues(alpha: .24),
+        selectionHandleColor: accent,
+      ),
+      inputDecorationTheme: InputDecorationThemeData(
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
+        focusColor: accent.withValues(alpha: .08),
+        hoverColor: ink.withValues(alpha: .04),
+      ),
+      filledButtonTheme: FilledButtonThemeData(style: glassButton),
+      elevatedButtonTheme: ElevatedButtonThemeData(style: glassButton),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: glassButton.copyWith(
+          backgroundColor: WidgetStatePropertyAll(ink.withValues(alpha: .045)),
+          side: WidgetStatePropertyAll(BorderSide(color: rim)),
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          foregroundBuilder: pressedChild,
+          overlayColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.pressed)
+                ? accent.withValues(alpha: .21)
+                : states.contains(WidgetState.focused) ||
+                      states.contains(WidgetState.hovered)
+                ? accent.withValues(alpha: .12)
+                : null,
+          ),
+        ),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+        fillColor: selectedFill,
+      ),
+      radioTheme: RadioThemeData(fillColor: selectedFill),
+      chipTheme: ChipThemeData(
+        shape: const StadiumBorder(),
+        side: BorderSide(color: rim),
+        backgroundColor: ink.withValues(alpha: .05),
+        selectedColor: accent.withValues(alpha: .18),
+        checkmarkColor: accent,
+      ),
       textTheme: fontWeight == null
           ? null
           : TextTheme(
@@ -97,7 +203,13 @@ abstract final class ThemeUtils {
         elevation: 20,
       ),
       popupMenuTheme: PopupMenuThemeData(
-        surfaceTintColor: isDynamic ? colorScheme.onSurfaceVariant : null,
+        surfaceTintColor: Colors.transparent,
+        color: glassColor,
+        elevation: 4,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: rim),
+        ),
       ),
       cardTheme: CardThemeData(
         elevation: 1,
@@ -115,23 +227,35 @@ abstract final class ThemeUtils {
         refreshBackgroundColor: colorScheme.onSecondary,
       ),
       dialogTheme: DialogThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(26),
+          side: BorderSide(color: rim),
+        ),
+        surfaceTintColor: Colors.transparent,
         titleTextStyle: TextStyle(
           fontSize: 18,
           color: colorScheme.onSurface,
           fontFamily: fontFamily,
           fontWeight: fontWeight,
         ),
-        backgroundColor: colorScheme.surface,
+        backgroundColor: glassColor,
         constraints: const BoxConstraints(minWidth: 280, maxWidth: 420),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: colorScheme.surface,
+        backgroundColor: glassColor,
         shape: const RoundedRectangleBorder(
-          borderRadius: Style.bottomSheetRadius,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
       ),
-      // ignore: deprecated_member_use
-      sliderTheme: const SliderThemeData(year2023: false),
+      sliderTheme: SliderThemeData(
+        // ignore: deprecated_member_use
+        year2023: false,
+        trackHeight: 5,
+        thumbShape: const GlassSliderThumb(),
+        activeTrackColor: accent,
+        inactiveTrackColor: ink.withValues(alpha: .12),
+        overlayColor: accent.withValues(alpha: .11),
+      ),
       tooltipTheme: TooltipThemeData(
         textStyle: TextStyle(
           color: Colors.white,
@@ -140,21 +264,32 @@ abstract final class ThemeUtils {
         ),
         decoration: BoxDecoration(
           color: Colors.grey[700]!.withValues(alpha: 0.9),
-          borderRadius: const BorderRadius.all(Radius.circular(4)),
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
         ),
       ),
       cupertinoOverrideTheme: CupertinoThemeData(
         selectionHandleColor: colorScheme.primary,
       ),
-      switchTheme: const SwitchThemeData(
-        padding: .zero,
-        materialTapTargetSize: .shrinkWrap,
-        thumbIcon: WidgetStateProperty<Icon?>.fromMap(
-          <WidgetStatesConstraint, Icon?>{
-            WidgetState.selected: Icon(Icons.done),
-            WidgetState.any: null,
-          },
+      switchTheme: SwitchThemeData(
+        padding: EdgeInsets.zero,
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        trackOutlineWidth: const WidgetStatePropertyAll(1),
+        trackOutlineColor: WidgetStatePropertyAll(rim),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? null
+              : states.contains(WidgetState.selected)
+              ? accent.withValues(alpha: .82)
+              : ink.withValues(alpha: .17),
         ),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? null
+              : states.contains(WidgetState.selected)
+              ? colorScheme.onPrimary
+              : colorScheme.surface,
+        ),
+        overlayColor: WidgetStatePropertyAll(accent.withValues(alpha: .09)),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {

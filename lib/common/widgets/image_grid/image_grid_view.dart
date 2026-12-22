@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/scaffold/mini_scaffold.dart';
 /*
  * This file is part of PiliPlus
@@ -145,7 +146,7 @@ class ImageGridView extends StatelessWidget {
   void _showMenu(BuildContext context, int index, Offset offset) {
     HapticFeedback.mediumImpact();
     final item = picArr[index];
-    showMenu(
+    showGlassMenu(
       context: context,
       position: PageUtils.menuPosition(offset),
       items: [

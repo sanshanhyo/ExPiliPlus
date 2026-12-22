@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:math' show min;
 
 import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
@@ -57,7 +58,7 @@ extension VideoDownloadPresenter on VideoDetailController {
       final targetCid = isUgc ? ugcIntroCtr.seasonCid ?? cid.value : cid.value;
       final index = episodes.indexWhere((e) => e.cid == targetCid);
 
-      showModalBottomSheet(
+      showGlassSheet(
         context: context,
         useSafeArea: true,
         isScrollControlled: true,

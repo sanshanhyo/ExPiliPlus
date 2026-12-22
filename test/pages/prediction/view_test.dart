@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'dart:async';
 
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
@@ -49,7 +50,7 @@ void main() {
   ) async {
     final pending = Completer<PredictionSnapshot>();
     await tester.pumpWidget(app((_) => pending.future));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(GlassMotion), findsOneWidget);
     pending.complete(snapshot);
     await tester.pumpAndSettle();
     expect(find.text('测试公开题目'), findsOneWidget);

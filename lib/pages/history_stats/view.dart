@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -58,7 +61,7 @@ class _HistoryStatisticsPageState extends State<HistoryStatisticsPage> {
         leading: DesktopSidePanelScope.maybeOf(context)?.leading(context),
         title: Text(context.l10n.statisticsTitle),
         actions: [
-          PopupMenuButton<_StatisticsExportAction>(
+          glassPopupButton<_StatisticsExportAction>(
             tooltip: context.l10n.commonExport,
             onSelected: _export,
             itemBuilder: (context) => [
@@ -177,7 +180,7 @@ class _LoadingStatistics extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const CircularProgressIndicator(),
+          const GlassMotion.dots(),
           const SizedBox(height: 18),
           Text(
             loadedCount == 0
@@ -710,7 +713,8 @@ class _ActivityCalendar extends StatelessWidget {
         .toList(growable: false);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final dateFormat = DateFormat.yMMMMd(locale);
-    await showModalBottomSheet<void>(
+    await showGlassSheet<void>(
+      kind: SheetKind.immersive,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

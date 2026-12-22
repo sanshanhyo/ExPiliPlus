@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -196,7 +198,7 @@ class _DesktopAuthorHoverCardState extends State<DesktopAuthorHoverCard> {
                     if (snapshot.connectionState == ConnectionState.waiting)
                       const SizedBox.square(
                         dimension: 13,
-                        child: CircularProgressIndicator(strokeWidth: 1.5),
+                        child: GlassMotion.ring(),
                       ),
                   ],
                 ),

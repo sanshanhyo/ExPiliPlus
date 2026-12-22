@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:math';
 
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
@@ -57,7 +58,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
   // 添加自定义倍速
   void onAddSpeed() {
     String initialValue = '';
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.l10n.settingsPlaybackSpeedAdd),
@@ -117,7 +118,7 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
 
   // 设定倍速弹窗
   void showBottomSheet(ThemeData theme, int index) {
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,

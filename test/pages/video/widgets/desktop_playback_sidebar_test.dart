@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'dart:async';
 
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
@@ -162,7 +163,7 @@ void main() {
       expect(field.decoration?.filled, isFalse);
       expect(field.decoration?.focusedBorder, InputBorder.none);
       expect(field.textAlignVertical, TextAlignVertical.center);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(GlassMotion), findsOneWidget);
       await tester.testTextInput.receiveAction(TextInputAction.send);
       expect(attempts, hasLength(1));
 

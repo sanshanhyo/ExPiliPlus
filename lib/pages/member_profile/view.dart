@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:io' show File;
 
@@ -176,7 +177,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           _item(
             title: context.l10n.profileGender,
             text: _sex(response.sex!),
-            onTap: () => showDialog(
+            onTap: () => showGlassDialog(
               context: context,
               builder: (context_) => _sexDialog(response.sex!),
             ),
@@ -283,7 +284,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }) {
     _textController.text = text;
     final lines = type == ProfileType.uname ? 1 : 4;
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (BuildContext context) {
         final theme = Theme.of(context);

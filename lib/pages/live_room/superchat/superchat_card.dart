@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async' show Timer;
 
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -106,7 +107,7 @@ class _SuperChatCardState extends State<SuperChatCard> {
     if (flag) {
       _cancelTimer();
     }
-    showMenu(
+    showGlassMenu(
       context: context,
       position: PageUtils.menuPosition(offset),
       items: [

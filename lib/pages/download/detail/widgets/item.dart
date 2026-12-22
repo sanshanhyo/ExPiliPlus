@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -63,7 +66,7 @@ class DetailItem extends StatelessWidget {
         (item) => !item.isLocal || Pref.enableBiliSmartSkip,
       );
 
-  void showSegmentsDetail(BuildContext context) => showDialog(
+  void showSegmentsDetail(BuildContext context) => showGlassDialog(
     context: context,
     builder: (context) => SimpleDialog(
       clipBehavior: .hardEdge,
@@ -103,7 +106,7 @@ class DetailItem extends StatelessWidget {
     final canDel = onDelete != null;
     final enableMultiSelect = controller.enableMultiSelect.value;
     void onLongPress() => canDel && !enableMultiSelect
-        ? showDialog(
+        ? showGlassDialog(
             context: context,
             builder: (context) => SimpleDialog(
               clipBehavior: Clip.hardEdge,
@@ -113,6 +116,7 @@ class DetailItem extends StatelessWidget {
                   onPressed: () {
                     Get.back();
                     showConfirmDialog(
+                      actionType: ConfirmAction.delete,
                       context: context,
                       title: Text(context.l10n.downloadConfirmDelete),
                       onConfirm: onDelete,
@@ -535,13 +539,10 @@ class DetailItem extends StatelessWidget {
               ),
           ],
         ),
-        LinearProgressIndicator(
-          // ignore: deprecated_member_use
-          year2023: true,
-          minHeight: 2.5,
-          borderRadius: Style.mdRadius,
+        GlassProgress(
+          height: 3,
           color: color,
-          backgroundColor: highlightColor,
+          track: highlightColor,
           value: progress,
         ),
       ],

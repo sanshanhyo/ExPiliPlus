@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/skeleton/video_card_h.dart';
 import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
@@ -213,7 +214,7 @@ class _HistoryPageState extends State<HistoryPage>
               ),
         icon: const Icon(Icons.search_outlined),
       ),
-      PopupMenuButton(
+      glassPopupButton(
         itemBuilder: (_) => [
           if (panel != null)
             PopupMenuItem(
@@ -272,8 +273,12 @@ class _HistoryPageState extends State<HistoryPage>
       Success(:final response) =>
         response != null && response.isNotEmpty
             ? _historyEntries(response)
-            : HttpError(onReload: _historyController.onReload),
+            : HttpError(
+                scene: GlassScene.history,
+                onReload: _historyController.onReload,
+              ),
       Error(:final errMsg) => HttpError(
+        scene: GlassScene.history,
         errMsg: errMsg,
         onReload: _historyController.onReload,
       ),

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:math' as math;
 
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
@@ -442,7 +443,7 @@ class SettingsAccentChoices extends StatelessWidget {
   }
 
   void _pick(BuildContext context) {
-    showDialog<void>(
+    showGlassDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.l10n.settingsCustomThemeColor),

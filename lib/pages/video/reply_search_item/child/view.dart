@@ -67,8 +67,12 @@ class _ReplySearchChildPageState extends State<ReplySearchChildPage>
                 },
                 itemCount: response.length,
               )
-            : HttpError(onReload: _controller.onReload),
+            : HttpError(
+                scene: GlassScene.search,
+                onReload: _controller.onReload,
+              ),
       Error(:final errMsg) => HttpError(
+        scene: GlassScene.search,
         errMsg: errMsg,
         onReload: _controller.onReload,
       ),

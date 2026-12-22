@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -240,7 +242,7 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
         child: _pending == newer
             ? const SizedBox.square(
                 dimension: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: GlassMotion.dots(),
               )
             : TextButton.icon(
                 onPressed: () => _more(newer),
@@ -261,7 +263,7 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return const Center(child: GlassMotion.dots());
     if (_failed) {
       return Center(
         child: TextButton(

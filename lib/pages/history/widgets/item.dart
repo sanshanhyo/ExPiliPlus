@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:ex_piliplus/http/search.dart';
 import 'package:ex_piliplus/common/style.dart';
@@ -125,7 +126,7 @@ class HistoryItem extends StatelessWidget {
   );
 
   Widget _actions(BuildContext context, ThemeData theme, String? business) =>
-      PopupMenuButton(
+      glassPopupButton(
         padding: EdgeInsets.zero,
         tooltip: context.l10n.commonActionsMenu,
         icon: Icon(

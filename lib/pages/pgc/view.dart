@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:math';
 
 import 'package:ex_piliplus/common/style.dart';
@@ -249,7 +251,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
                   return const SliverToBoxAdapter(
                     child: SizedBox(
                       height: 200,
-                      child: Center(child: CircularProgressIndicator()),
+                      child: Center(child: GlassMotion.dots()),
                     ),
                   );
                 }

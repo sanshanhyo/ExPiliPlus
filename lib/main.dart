@@ -312,6 +312,11 @@ Future<void> _initializeApp({
   RequestUtils.syncHistoryStatus();
 
   SmartDialog.config.toast = SmartConfigToast(displayType: .onlyRefresh);
+  SmartDialog.config.loading = SmartConfigLoading(
+    maskWidget: const DelayedFeedback(
+      child: ColoredBox(color: Color(0x36000000)),
+    ),
+  );
 
   FocusManager.instance.addEarlyKeyEventHandler(_onKeyEvent);
   if (Platform.isMacOS) DesktopShortcutScope.installMacOSMenuHandler();

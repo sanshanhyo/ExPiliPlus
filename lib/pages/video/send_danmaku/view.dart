@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
@@ -378,12 +381,15 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
               textInputAction: TextInputAction.send,
               onSubmitted: onSubmitted,
               focusNode: focusNode,
-              decoration: InputDecoration(
-                hintText: context.l10n.playerDanmakuInputHint,
-                border: InputBorder.none,
-                hintStyle: TextStyle(
-                  fontSize: 15,
-                  color: themeData.colorScheme.outline,
+              decoration: glassInput(
+                context,
+                InputDecoration(
+                  hintText: context.l10n.playerDanmakuInputHint,
+                  border: InputBorder.none,
+                  hintStyle: TextStyle(
+                    fontSize: 15,
+                    color: themeData.colorScheme.outline,
+                  ),
                 ),
               ),
               style: themeData.textTheme.bodyLarge,
@@ -420,7 +426,7 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
   }
 
   void _showColorPicker() {
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         clipBehavior: Clip.hardEdge,

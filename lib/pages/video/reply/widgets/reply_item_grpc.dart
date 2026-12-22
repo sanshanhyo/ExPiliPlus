@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_menu.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_selection.dart';
@@ -393,7 +394,7 @@ Widget _morePanelLayout({
   final colorScheme = ColorScheme.of(context);
   return Padding(
     padding: EdgeInsets.only(
-      bottom: MediaQuery.viewPaddingOf(context).bottom + 20,
+      bottom: 12,
     ),
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -504,7 +505,8 @@ class ReplyItemGrpc extends StatelessWidget {
     if (PlatformUtils.isDesktop) {
       return DesktopReplyAnchor.show(context, builder);
     }
-    return showModalBottomSheet<void>(
+    return showGlassSheet<void>(
+      kind: SheetKind.actions,
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -1645,7 +1647,7 @@ class ReplyItemGrpc extends StatelessWidget {
             onTap: () {
               final navigator = Navigator.of(context, rootNavigator: true);
               Navigator.of(context).pop();
-              showDialog<void>(
+              showGlassDialog<void>(
                 context: navigator.context,
                 builder: (_) => OjinjinScoreDialog(text: message),
               );
@@ -1664,7 +1666,7 @@ class ReplyItemGrpc extends StatelessWidget {
             onTap: () async {
               final l10n = context.l10n;
               Navigator.of(context).pop();
-              bool? isDelete = await showDialog<bool>(
+              bool? isDelete = await showGlassDialog<bool>(
                 context: context,
                 builder: (context) {
                   final colorScheme = ColorScheme.of(context);

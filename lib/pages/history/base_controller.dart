@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/http/user.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -18,7 +19,7 @@ class HistoryBaseController extends GetxController {
   // 清空观看历史
   void onClearHistory(BuildContext context, VoidCallback onSuccess) {
     final l10n = context.l10n;
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.commonNotice),
@@ -55,7 +56,7 @@ class HistoryBaseController extends GetxController {
   void onPauseHistory(BuildContext context) {
     final l10n = context.l10n;
     final pauseStatus = !this.pauseStatus.value;
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.commonNotice),

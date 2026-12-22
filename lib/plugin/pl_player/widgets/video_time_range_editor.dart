@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:math';
 
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
@@ -98,7 +99,7 @@ class VideoTimeRangeEditor extends StatelessWidget {
                   ],
                 );
                 if (PlatformUtils.isDesktop || MediaQuery.isTabletOf(context)) {
-                  res = await showDialog<String>(
+                  res = await showGlassDialog<String>(
                     context: context,
                     builder: (context) => AlertDialog(
                       content: textField,
@@ -125,7 +126,7 @@ class VideoTimeRangeEditor extends StatelessWidget {
                     ),
                   );
                 } else {
-                  res = await showModalBottomSheet<String>(
+                  res = await showGlassSheet<String>(
                     context: context,
                     useSafeArea: true,
                     isScrollControlled: true,

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:io';
 
 import 'package:ex_piliplus/models/common/video/base_quality.dart';
@@ -242,7 +243,7 @@ List<SettingsModel> videoSettings(BuildContext context) {
 }
 
 Future<void> _showCDNDialog(BuildContext context, VoidCallback setState) async {
-  final res = await showDialog<CDNService>(
+  final res = await showGlassDialog<CDNService>(
     context: context,
     builder: (context) => const CdnSelectDialog(),
   );
@@ -258,7 +259,7 @@ Future<void> _showLiveCDNDialog(
   VoidCallback setState,
 ) async {
   String host = Pref.liveCdnUrl ?? '';
-  String? res = await showDialog<String>(
+  String? res = await showGlassDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.l10n.settingsEnterCdnHost),
@@ -301,7 +302,7 @@ Future<void> _showVideoQaDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showGlassDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: context.l10n.settingsDefaultVideoQuality,
@@ -321,7 +322,7 @@ Future<void> _showVideoCellularQaDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showGlassDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: context.l10n.settingsCellularVideoQuality,
@@ -344,7 +345,7 @@ Future<void> _showAudioQaDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showGlassDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: context.l10n.settingsDefaultAudioQuality,
@@ -364,7 +365,7 @@ Future<void> _showAudioCellularQaDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showGlassDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: context.l10n.settingsCellularAudioQuality,
@@ -387,7 +388,7 @@ Future<void> _showLiveQaDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showGlassDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: context.l10n.settingsDefaultLiveQuality,
@@ -407,7 +408,7 @@ Future<void> _showLiveCellularQaDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<int>(
+  final res = await showGlassDialog<int>(
     context: context,
     builder: (context) => SelectDialog<int>(
       title: context.l10n.settingsCellularLiveQuality,
@@ -427,7 +428,7 @@ Future<void> _showCodecsDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<List<VideoDecodeFormatType>>(
+  final res = await showGlassDialog<List<VideoDecodeFormatType>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<VideoDecodeFormatType>(
       title: Text(context.l10n.settingsPreferredCodecs),
@@ -448,7 +449,7 @@ Future<void> _showCellularCodecsDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<List<VideoDecodeFormatType>>(
+  final res = await showGlassDialog<List<VideoDecodeFormatType>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<VideoDecodeFormatType>(
       title: Text(context.l10n.settingsCellularPreferredCodecs),
@@ -469,7 +470,7 @@ Future<void> _showAudioOutputDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<List<String>>(
+  final res = await showGlassDialog<List<String>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<String>(
       title: Text(context.l10n.settingsAudioOutput),
@@ -492,7 +493,7 @@ Future<void> _showVideoSyncDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<String>(
+  final res = await showGlassDialog<String>(
     context: context,
     builder: (context) => SelectDialog<String>(
       title: context.l10n.settingsVideoSync,
@@ -520,7 +521,7 @@ Future<void> _showHwDecDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<List<String>>(
+  final res = await showGlassDialog<List<String>>(
     context: context,
     builder: (context) => OrderedMultiSelectDialog<String>(
       title: Text(context.l10n.settingsHardwareDecodingMode),
@@ -542,7 +543,7 @@ Future<void> _showHwDecDialog(
 
 void _showAutoSyncDialog(BuildContext context, VoidCallback setState) {
   String autosync = Pref.autosync.toString();
-  showDialog(
+  showGlassDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.l10n.settingsAutoSync),
@@ -589,7 +590,7 @@ void _showDecimalDialog(
   required String? suffix,
 }) {
   String value = (GStorage.setting.get(key) ?? defVal).toString();
-  showDialog(
+  showGlassDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(title),

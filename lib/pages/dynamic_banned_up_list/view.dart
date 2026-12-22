@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/models/common/dynamic/dynamic_banned_up.dart';
@@ -37,7 +38,7 @@ class _DynamicBannedUpListPageState extends State<DynamicBannedUpListPage> {
   }
 
   Future<void> _add() async {
-    final mid = await showDialog<int>(
+    final mid = await showGlassDialog<int>(
       context: context,
       builder: (_) => const _AddDynamicBannedUpDialog(),
     );

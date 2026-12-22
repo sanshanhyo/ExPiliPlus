@@ -1,11 +1,11 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/m3e_loading_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 
-const Widget m3eLoading = Center(child: M3ELoadingIndicator());
+const Widget m3eLoading = Center(child: GlassMotion.dots());
 
 const Widget linearLoading = SliverToBoxAdapter(
-  child: LinearProgressIndicator(),
+  child: Center(child: GlassMotion.dots()),
 );
 
 const Widget scrollableError = CustomScrollView(slivers: [HttpError()]);

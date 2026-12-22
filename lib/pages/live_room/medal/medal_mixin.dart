@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models_new/live/live_fans_medal/item.dart';
 import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
@@ -64,7 +65,7 @@ mixin LiveMedalMixin<T extends StatefulWidget>
     switch (medalController.loadingState.rawValue) {
       case Success(:final response):
         if (response != null && response.isNotEmpty) {
-          showDialog(
+          showGlassDialog(
             context: context,
             builder: (context) => Theme(
               data: ThemeUtils.darkTheme,

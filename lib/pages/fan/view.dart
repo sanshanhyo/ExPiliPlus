@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 
 import 'package:ex_piliplus/common/skeleton/msg_feed_top.dart';
@@ -249,7 +251,7 @@ class _FansPageState extends FollowTypePageState<FansPage> {
                   child: _loadingMore
                       ? const SizedBox.square(
                           dimension: 17,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: GlassMotion.ring(),
                         )
                       : Text(
                           _retryMore

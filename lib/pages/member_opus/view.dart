@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/skeleton/space_opus.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -96,7 +97,7 @@ class _MemberOpusState extends State<MemberOpus>
                   bottom: bottom + kFloatingActionButtonMargin,
                 ),
                 child: FloatingActionButton.extended(
-                  onPressed: () => showDialog(
+                  onPressed: () => showGlassDialog(
                     context: context,
                     builder: (context) => SimpleDialog(
                       clipBehavior: Clip.hardEdge,

@@ -4,6 +4,7 @@ import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
+import 'package:ex_piliplus/common/widgets/video_card/cover_flight.dart';
 import 'package:ex_piliplus/common/widgets/video_popup_menu.dart';
 import 'package:ex_piliplus/http/search.dart';
 import 'package:ex_piliplus/models/common/stat_type.dart';
@@ -34,7 +35,7 @@ class VideoCardV extends StatelessWidget {
     this.onRemove,
   });
 
-  Future<void> onPushDetail() async {
+  Future<void> onPushDetail([CoverFlight? flight]) async {
     switch (videoItem.goto) {
       case 'bangumi':
         PageUtils.viewPgc(epId: videoItem.param!);
@@ -58,6 +59,7 @@ class VideoCardV extends StatelessWidget {
         }
         if (cid != null) {
           PageUtils.toVideoPage(
+            extraArguments: {'coverFlight': ?flight},
             aid: videoItem.aid,
             bvid: bvid,
             cid: cid,
@@ -85,7 +87,9 @@ class VideoCardV extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final flight = CoverFlight.forCard(context, videoItem.cover);
     void onLongPress() => imageSaveDialog(
+      origin: context,
       title: videoItem.title,
       cover: videoItem.cover,
       bvid: videoItem.bvid,
@@ -96,7 +100,7 @@ class VideoCardV extends StatelessWidget {
         Card(
           clipBehavior: Clip.hardEdge,
           child: InkWell(
-            onTap: onPushDetail,
+            onTap: () => onPushDetail(flight),
             onLongPress: onLongPress,
             onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
             child: Column(
@@ -108,15 +112,16 @@ class VideoCardV extends StatelessWidget {
                     builder: (context, boxConstraints) {
                       double maxWidth = boxConstraints.maxWidth;
                       double maxHeight = boxConstraints.maxHeight;
+                      final image = NetworkImgLayer(
+                        src: videoItem.cover,
+                        width: maxWidth,
+                        height: maxHeight,
+                        type: .emote,
+                      );
                       return Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          NetworkImgLayer(
-                            src: videoItem.cover,
-                            width: maxWidth,
-                            height: maxHeight,
-                            type: .emote,
-                          ),
+                          flight?.thumbnail(image) ?? image,
                           if (videoItem.duration > 0)
                             PBadge(
                               bottom: 6,

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/pages/setting/models/bili_smart_skip_settings.dart';
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/models/common/app_language.dart';
@@ -118,7 +119,7 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       ),
       leading: const Icon(Icons.add_reaction_outlined),
       onTap: (context, setState) async {
-        final selected = await showDialog<CommentPlusOneMode>(
+        final selected = await showGlassDialog<CommentPlusOneMode>(
           context: context,
           builder: (context) => SelectDialog<CommentPlusOneMode>(
             title: l10n.settingsCommentPlusOneMode,
@@ -259,7 +260,7 @@ Future<void> _showAppLanguageDialog(
 ) async {
   final l10n = context.l10n;
   final current = Pref.appLanguage;
-  final selected = await showDialog<AppLanguage>(
+  final selected = await showGlassDialog<AppLanguage>(
     context: context,
     builder: (context) => SelectDialog<AppLanguage>(
       value: current,
@@ -280,7 +281,7 @@ Future<void> _showCustomThemeColorDialog(
 ) async {
   final l10n = context.l10n;
   final current = Pref.customThemeColor;
-  await showDialog<void>(
+  await showGlassDialog<void>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       clipBehavior: Clip.hardEdge,
@@ -316,7 +317,7 @@ Future<void> _showCustomThemeColorDialog(
 }
 
 Future<void> _showFontWeightDialog(BuildContext context) async {
-  final res = await showDialog<double>(
+  final res = await showGlassDialog<double>(
     context: context,
     builder: (context) => SliderDialog(
       title: Text(context.l10n.settingsAppFontWeight),
@@ -342,7 +343,7 @@ Future<void> showSettingsAppFontFamilyDialog(
   final current = Pref.appFontFamily;
   final res = pickFont != null
       ? await pickFont(current)
-      : await showDialog<AppFontFamily>(
+      : await showGlassDialog<AppFontFamily>(
           context: context,
           builder: (context) => AppFontFamilyDialog(value: current),
         );

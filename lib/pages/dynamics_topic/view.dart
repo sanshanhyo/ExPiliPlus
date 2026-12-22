@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/dynamic_sliver_app_bar/dynamic_sliver_app_bar.dart';
@@ -336,7 +337,7 @@ class _DynTopicPageState extends State<DynTopicPage>
             // https://www.bilibili.com/v/topic/detail?topic_id=${_controller.topicId}
             icon: const Icon(MdiIcons.share),
           ),
-          PopupMenuButton(
+          glassPopupButton(
             itemBuilder: (context) {
               return [
                 PopupMenuItem(

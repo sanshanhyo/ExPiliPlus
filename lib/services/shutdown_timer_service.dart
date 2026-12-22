@@ -1,4 +1,5 @@
 // 定时关闭服务
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -272,7 +273,7 @@ class ShutdownTimerService with WidgetsBindingObserver {
     final hourController = FixedExtentScrollController(initialItem: hour);
     final minuteController = FixedExtentScrollController(initialItem: minute);
 
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         contentPadding: const .fromLTRB(20, 6, 20, 0),

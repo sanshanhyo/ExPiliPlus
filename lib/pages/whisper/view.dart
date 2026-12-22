@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/skeleton/whisper_item.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -89,7 +90,7 @@ class _WhisperPageState extends State<WhisperPage> {
               );
             }
             if (items.isEmpty) return const SizedBox.shrink();
-            return PopupMenuButton(
+            return glassPopupButton(
               itemBuilder: (_) => [
                 for (final item in items)
                   PopupMenuItem(

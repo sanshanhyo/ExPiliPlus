@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/user.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
@@ -46,7 +47,7 @@ class _DesktopLiveCardState extends State<DesktopLiveCard> {
           height: DesktopMenu.itemHeight,
           child: DesktopMenu.label(Icon(icon), title),
         );
-    final result = await showMenu<Object>(
+    final result = await showGlassMenu<Object>(
       context: context,
       position: DesktopMenu.anchor(context, point),
       shape: DesktopMenu.shape,

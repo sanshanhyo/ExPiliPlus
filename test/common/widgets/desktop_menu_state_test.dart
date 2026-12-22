@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'dart:async';
 
 import 'package:ex_piliplus/common/skeleton/skeleton.dart';
@@ -68,7 +69,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('retry'));
     expect(count, 1);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(GlassMotion), findsOneWidget);
     pending.complete();
     await tester.pumpAndSettle();
     await tester.tap(find.text('retry'));

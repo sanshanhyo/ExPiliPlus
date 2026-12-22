@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/pages/setting/models/up_follower_filter_settings.dart';
 import 'package:ex_piliplus/http/video.dart';
 import 'package:ex_piliplus/models/common/rcmd_source.dart';
@@ -124,7 +125,7 @@ Future<void> _showRcmdSourceDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<RcmdSource>(
+  final res = await showGlassDialog<RcmdSource>(
     context: context,
     builder: (context) => SelectDialog<RcmdSource>(
       title: context.l10n.settingsHomeRecommendationSource,

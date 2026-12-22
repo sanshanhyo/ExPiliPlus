@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -62,7 +63,7 @@ class _CommentPlusOneButtonState extends State<CommentPlusOneButton> {
               if (_isSending)
                 const SizedBox.square(
                   dimension: 14,
-                  child: CircularProgressIndicator(strokeWidth: 1.8),
+                  child: GlassMotion.ring(),
                 )
               else
                 const Icon(Icons.add_reaction_outlined, size: 16),

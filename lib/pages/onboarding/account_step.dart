@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 
 import 'package:ex_piliplus/common/constants.dart';
@@ -367,7 +369,7 @@ class OnboardingAccountStepState extends State<OnboardingAccountStep> {
                         ? PrettyQrView.data(data: result.data.url)
                         : Center(
                             child: result is Loading && widget.loadQr
-                                ? const CircularProgressIndicator.adaptive()
+                                ? const GlassMotion.dots()
                                 : Icon(
                                     Icons.qr_code_2_rounded,
                                     size: 48,

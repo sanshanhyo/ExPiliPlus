@@ -19,6 +19,7 @@ import 'package:ex_piliplus/pages/mine/controller.dart';
 import 'package:ex_piliplus/pages/rcmd/controller.dart';
 import 'package:ex_piliplus/pages/rcmd/view.dart';
 import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_toolbar.dart';
+import 'package:ex_piliplus/pages/search/widgets/home_search_flight.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
 import 'package:ex_piliplus/utils/desktop_chrome.dart';
 import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
@@ -41,6 +42,7 @@ class _HomePageState extends CommonPageState<HomePage>
     with AutomaticKeepAliveClientMixin {
   final _homeController = Get.putOrFind(HomeController.new);
   final _mainController = Get.find<MainController>();
+  final _searchFlight = HomeSearchFlight();
   final _desktopSearchController = TextEditingController();
   final _desktopSearchFocus = FocusNode();
   late final _mouseNavigationHandler = _handleDesktopMouseNavigation;
@@ -120,6 +122,11 @@ class _HomePageState extends CommonPageState<HomePage>
           width: double.infinity,
           child: TabBar(
             controller: _homeController.tabController,
+            indicatorAnimation: isDesktop
+                ? null
+                : MediaQuery.disableAnimationsOf(context)
+                ? TabIndicatorAnimation.linear
+                : TabIndicatorAnimation.elastic,
             tabs: _homeController.tabs
                 .map((e) => Tab(text: e.localizedLabel(context.l10n)))
                 .toList(),
@@ -444,57 +451,62 @@ class _HomePageState extends CommonPageState<HomePage>
 
   Widget searchBar(ThemeData theme, {bool glass = false}) {
     const borderRadius = BorderRadius.all(Radius.circular(25));
-    return Expanded(
-      child: SizedBox(
-        height: 44,
-        child: Material(
-          borderRadius: glass ? null : borderRadius,
-          shape: glass
-              ? StadiumBorder(
-                  side: BorderSide(
-                    color: theme.colorScheme.onSurface.withValues(alpha: .09),
-                  ),
-                )
-              : null,
-          color: glass
-              ? theme.colorScheme.onSurface.withValues(alpha: .065)
-              : theme.colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
-          child: InkWell(
-            borderRadius: borderRadius,
-            splashColor: theme.colorScheme.primaryContainer.withValues(
-              alpha: 0.3,
-            ),
-            onTap: () => Get.toNamed(
-              '/search',
-              parameters: _homeController.enableSearchWord
-                  ? {'hintText': _homeController.defaultSearch.value}
-                  : null,
-            ),
-            child: Row(
-              children: [
-                const SizedBox(width: 14),
-                Icon(
-                  Icons.search_outlined,
-                  color: theme.colorScheme.onSecondaryContainer,
-                  semanticLabel: context.l10n.commonSearch,
+    final fly = glass && !MediaQuery.disableAnimationsOf(context);
+    final field = SizedBox(
+      height: 44,
+      child: Material(
+        borderRadius: glass ? null : borderRadius,
+        shape: glass
+            ? StadiumBorder(
+                side: BorderSide(
+                  color: theme.colorScheme.onSurface.withValues(alpha: .09),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Obx(
-                    () => Text(
-                      _homeController.defaultSearch.value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: theme.colorScheme.outline),
-                    ),
+              )
+            : null,
+        color: glass
+            ? theme.colorScheme.onSurface.withValues(alpha: .065)
+            : theme.colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
+        child: InkWell(
+          borderRadius: borderRadius,
+          splashColor: theme.colorScheme.primaryContainer.withValues(
+            alpha: 0.3,
+          ),
+          onTap: () => Get.toNamed(
+            '/search',
+            arguments: fly ? _searchFlight : null,
+            parameters: _homeController.enableSearchWord
+                ? {'hintText': _homeController.defaultSearch.value}
+                : null,
+          ),
+          child: Row(
+            children: [
+              const SizedBox(width: 14),
+              Icon(
+                Icons.search_outlined,
+                color: theme.colorScheme.onSecondaryContainer,
+                semanticLabel: context.l10n.commonSearch,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Obx(
+                  () => Text(
+                    _homeController.defaultSearch.value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: theme.colorScheme.outline),
                   ),
                 ),
-                const SizedBox(width: 5),
-              ],
-            ),
+              ),
+              const SizedBox(width: 5),
+            ],
           ),
         ),
       ),
+    );
+    return Expanded(
+      child: fly
+          ? _searchFlight.wrap(field, hint: _homeController.defaultSearch.value)
+          : field,
     );
   }
 }

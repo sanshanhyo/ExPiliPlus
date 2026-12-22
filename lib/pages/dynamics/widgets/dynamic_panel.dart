@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/avatars.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
@@ -193,7 +194,7 @@ class DynamicPanel extends StatelessWidget {
     ValueChanged<BuildContext> showMore,
   ) async {
     final cover = _getCover();
-    final action = await showMenu<_DynamicMenuAction>(
+    final action = await showGlassMenu<_DynamicMenuAction>(
       context: context,
       popUpAnimationStyle: desktopPopupAnimationStyle(context),
       position: PageUtils.menuPosition(position),

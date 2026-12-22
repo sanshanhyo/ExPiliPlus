@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/models/common/fav_order_type.dart';
 import 'package:ex_piliplus/models_new/fav/fav_detail/data.dart';
@@ -86,7 +87,7 @@ class _FavSearchPageState
   List<Widget>? get extraActions => [
     Obx(
       () {
-        return PopupMenuButton<FavOrderType>(
+        return glassPopupButton<FavOrderType>(
           icon: const Icon(Icons.sort),
           requestFocus: false,
           initialValue: controller.order.value,

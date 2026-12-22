@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+
 import 'dart:math' as math;
 
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
@@ -81,7 +83,7 @@ class _ReplyMenuRoute extends PopupRoute<void> {
         Material(
           key: const ValueKey('desktop-reply-menu'),
           elevation: 8,
-          color: colors.surfaceContainerHigh,
+          color: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
             side: BorderSide(
@@ -89,15 +91,18 @@ class _ReplyMenuRoute extends PopupRoute<void> {
             ),
           ),
           clipBehavior: Clip.antiAlias,
-          child: ListTileTheme.merge(
-            dense: true,
-            minTileHeight: 36,
-            horizontalTitleGap: 10,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+          child: GlassSurface(
+            radius: 14,
+            child: ListTileTheme.merge(
+              dense: true,
+              minTileHeight: 36,
+              horizontalTitleGap: 10,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Builder(builder: builder),
             ),
-            child: Builder(builder: builder),
           ),
         ),
         alignment: alignment,

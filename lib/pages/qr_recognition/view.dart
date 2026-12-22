@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/services/qr_image_recognizer.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
@@ -85,7 +86,7 @@ class _QrRecognitionPageState extends State<QrRecognitionPage> {
               ),
               if (_busy) ...[
                 const SizedBox(height: 24),
-                const Center(child: CircularProgressIndicator()),
+                const Center(child: GlassMotion.dots()),
               ],
               if (message != null) ...[
                 const SizedBox(height: 24),

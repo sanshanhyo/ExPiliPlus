@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+
 import 'dart:convert';
 
 import 'package:ex_piliplus/common/widgets/dialog/export_import.dart';
@@ -8,6 +10,7 @@ import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models_new/search/search_rcmd/data.dart';
 import 'package:ex_piliplus/pages/search/controller.dart';
 import 'package:ex_piliplus/pages/search/widgets/hot_keyword.dart';
+import 'package:ex_piliplus/pages/search/widgets/home_search_flight.dart';
 import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
 import 'package:ex_piliplus/utils/em.dart' show Em;
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -27,6 +30,7 @@ class SearchPage extends StatefulWidget {
 
 class _SearchPageState extends State<SearchPage> {
   final _tag = Utils.generateRandomString(6);
+  late final HomeSearchFlight? _flight;
   late final SSearchController _searchController;
   late ThemeData theme;
   late bool isPortrait;
@@ -35,6 +39,8 @@ class _SearchPageState extends State<SearchPage> {
   @override
   void initState() {
     super.initState();
+    final origin = Get.arguments;
+    _flight = origin is HomeSearchFlight ? origin : null;
     _searchController = Get.put(SSearchController(_tag), tag: _tag);
   }
 
@@ -116,20 +122,46 @@ class _SearchPageState extends State<SearchPage> {
       ),
       const SizedBox(width: 10),
     ],
-    title: TextField(
+    title: _searchField(),
+  );
+
+  Widget _searchField() {
+    final field = TextField(
       autofocus: true,
       focusNode: _searchController.searchFocusNode,
       controller: _searchController.controller,
       textInputAction: TextInputAction.search,
       onChanged: _searchController.onChange,
-      decoration: InputDecoration(
-        visualDensity: .standard,
-        hintText: _searchController.hintText ?? context.l10n.commonSearch,
-        border: InputBorder.none,
+      decoration: glassInput(
+        context,
+        InputDecoration(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 8,
+          ),
+          isDense: true,
+          visualDensity: .standard,
+          hintText: _searchController.hintText ?? context.l10n.commonSearch,
+          border: InputBorder.none,
+        ),
+        radius: 28,
       ),
       onSubmitted: (value) => _searchController.submit(),
-    ),
-  );
+    );
+    final flight = _flight;
+    if (flight == null) return field;
+    return flight.wrap(
+      Material(
+        color: theme.colorScheme.onSurface.withValues(alpha: .065),
+        shape: const StadiumBorder(),
+        child: Padding(
+          padding: EdgeInsets.zero,
+          child: field,
+        ),
+      ),
+      hint: _searchController.hintText ?? context.l10n.commonSearch,
+    );
+  }
 
   Widget _buildSearchSuggest() {
     return Obx(() {

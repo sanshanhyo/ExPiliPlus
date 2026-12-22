@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async' show FutureOr;
 import 'dart:convert' show utf8, jsonDecode;
 import 'dart:io';
@@ -85,7 +86,7 @@ Future<void> importFromClipBoard<T>(
       );
       late TextSpanRenderer renderer;
       bool? isDarkMode;
-      executeImport = await showDialog<bool>(
+      executeImport = await showGlassDialog<bool>(
         context: context,
         builder: (context) {
           final colorScheme = ColorScheme.of(context);
@@ -173,7 +174,7 @@ void importFromInput<T>(
   late T json;
   String? forceErrorText;
 
-  showDialog(
+  showGlassDialog(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(l10n.importInputTitle(title)),
@@ -307,7 +308,7 @@ Future<ImportResult?> importArchiveBytes(
     Future<bool> confirm(String title, String message) async {
       if (onConfirm != null) return onConfirm(title, message);
       if (!context.mounted) return false;
-      return await showDialog<bool>(
+      return await showGlassDialog<bool>(
             context: context,
             builder: (dialogContext) => AlertDialog(
               title: Text(title),
@@ -386,7 +387,7 @@ Future<void> refreshImportedSettings() async {
 
 Future<void> showDataImportExportDialog(BuildContext context) {
   final pageContext = context;
-  return showDialog(
+  return showGlassDialog(
     context: context,
     builder: (context) {
       const style = TextStyle(fontSize: 15);
@@ -424,7 +425,7 @@ Future<void> showImportExportDialog<T>(
   required ValueGetter<String> onExport,
   required FutureOr<void> Function(T json) onImport,
   required ValueGetter<String> localFileName,
-}) => showDialog(
+}) => showGlassDialog(
   context: context,
   builder: (context) {
     final l10n = context.l10n;

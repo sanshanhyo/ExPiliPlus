@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:io' show Platform, Process;
 
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
@@ -106,7 +107,7 @@ class BiliDownloadEntryInfo with MultiSelectData {
   Widget moreBtn(ColorScheme colorScheme) => SizedBox(
     width: 29,
     height: 29,
-    child: PopupMenuButton(
+    child: glassPopupButton(
       padding: EdgeInsets.zero,
       position: PopupMenuPosition.under,
       icon: Icon(

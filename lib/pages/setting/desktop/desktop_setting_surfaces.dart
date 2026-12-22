@@ -112,21 +112,75 @@ class DesktopSettingChoice<T extends Object> extends StatelessWidget {
         if (segmented) {
           return Align(
             alignment: AlignmentDirectional.centerStart,
-            child: SegmentedButton<T>(
-              segments: [
-                for (final (item, label) in items)
-                  ButtonSegment(value: item, label: Text(label)),
-              ],
-              selected: {value},
-              showSelectedIcon: false,
-              onSelectionChanged: (selection) => onSelected(selection.single),
-              style: ButtonStyle(
-                visualDensity: VisualDensity.compact,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                textStyle: WidgetStatePropertyAll(style),
-                padding: const WidgetStatePropertyAll(
-                  EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(30),
+                color: Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: .065),
+              ),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Padding(
+                      padding: const EdgeInsets.all(3),
+                      child: AnimatedAlign(
+                        alignment: AlignmentDirectional(
+                          -1 +
+                              2 *
+                                  items.indexWhere((item) => item.$1 == value) /
+                                  (items.length - 1),
+                          0,
+                        ),
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 205),
+                        curve: Curves.easeOutCubic,
+                        child: FractionallySizedBox(
+                          widthFactor: 1 / items.length,
+                          heightFactor: 1,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(28),
+                              color: Theme.of(context).colorScheme.primary
+                                  .withValues(alpha: .18),
+                              border: Border.all(
+                                color: Theme.of(context).colorScheme.primary
+                                    .withValues(alpha: .36),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SegmentedButton<T>(
+                    segments: [
+                      for (final (item, label) in items)
+                        ButtonSegment(value: item, label: Text(label)),
+                    ],
+                    selected: {value},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (selection) =>
+                        onSelected(selection.single),
+                    style: ButtonStyle(
+                      side: const WidgetStatePropertyAll(BorderSide.none),
+                      backgroundColor: const WidgetStatePropertyAll(
+                        Colors.transparent,
+                      ),
+                      foregroundColor: WidgetStateProperty.resolveWith(
+                        (states) => states.contains(WidgetState.selected)
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      textStyle: WidgetStatePropertyAll(style),
+                      padding: const WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           );
@@ -158,14 +212,14 @@ class DesktopSettingChoice<T extends Object> extends StatelessWidget {
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     );
-    var total = 0.0;
+    var widest = 0.0;
     for (final (_, label) in items) {
       painter
         ..text = TextSpan(text: label, style: style)
         ..layout();
-      total += (painter.width + 26).clamp(48, double.infinity);
+      widest = (painter.width + 26).clamp(widest, double.infinity);
     }
     painter.dispose();
-    return total;
+    return widest.clamp(48.0, double.infinity) * items.length;
   }
 }

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:typed_data';
 
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
@@ -230,7 +231,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
 
   void _showExportDialog() {
     const style = TextStyle(fontSize: 14);
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => SimpleDialog(
         clipBehavior: .hardEdge,
@@ -270,7 +271,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
 
   void _showImportDialog() {
     const style = TextStyle(fontSize: 14);
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => SimpleDialog(
         clipBehavior: .hardEdge,

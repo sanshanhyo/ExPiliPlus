@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 import 'dart:io' show Platform;
 
@@ -205,7 +208,7 @@ class _DesktopReplyComposerState
   }
 
   Future<void> _pickEmote() async {
-    final chosen = await showDialog<String>(
+    final chosen = await showGlassDialog<String>(
       context: context,
       builder: (context) => Dialog(
         child: SizedBox(
@@ -413,10 +416,17 @@ class _DesktopReplyComposerState
     final l10n = context.l10n;
     final expanded = _focus.hasFocus || widget.replyTo != null;
     final enabled = widget.enabled && !_busy;
-    return DecoratedBox(
+    return AnimatedContainer(
+      duration: DesktopMotion.durationOf(context, DesktopMotion.exit),
       decoration: BoxDecoration(
         color: colors.surface,
-        border: Border(top: BorderSide(color: colors.outlineVariant)),
+        border: Border(
+          top: BorderSide(
+            color: _focus.hasFocus
+                ? colors.primary.withValues(alpha: .55)
+                : colors.outlineVariant,
+          ),
+        ),
       ),
       child: TextFieldTapRegion(
         child: AnimatedSize(
@@ -589,7 +599,7 @@ class _DesktopReplyComposerState
         icon: _sending
             ? const SizedBox.square(
                 dimension: 16,
-                child: CircularProgressIndicator(strokeWidth: 1.5),
+                child: GlassMotion.ring(),
               )
             : const Icon(Icons.send_outlined, size: 18),
       );

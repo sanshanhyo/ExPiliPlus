@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/season.dart'
     as ugc;
 import 'package:ex_piliplus/common/widgets/extended_visibility_detector.dart';
@@ -6,7 +7,7 @@ import 'dart:async' show unawaited;
 import 'dart:io' show Platform;
 import 'dart:math';
 
-import 'package:ex_piliplus/common/assets.dart';
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
@@ -20,6 +21,7 @@ import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
     show tabBarView, platformAlwaysClampingPhysics, platformClampingPhysics;
 import 'package:ex_piliplus/common/widgets/sliver/video_header.dart';
 import 'package:ex_piliplus/common/widgets/svg/play_icon.dart';
+import 'package:ex_piliplus/common/widgets/video_card/cover_flight.dart';
 import 'package:ex_piliplus/models/common/episode_panel_type.dart';
 import 'package:ex_piliplus/models/common/pgc_episode_type.dart';
 import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
@@ -107,6 +109,7 @@ class VideoDetailPageV extends StatefulWidget {
 class _VideoDetailPageVState extends State<VideoDetailPageV>
     with RouteAware, RouteAwareMixin, WidgetsBindingObserver {
   final heroTag = Get.arguments['heroTag'];
+  final CoverFlight? _coverFlight = Get.arguments['coverFlight'];
 
   late final VideoDetailController videoDetailController;
   late final VideoReplyController _videoReplyController;
@@ -1406,7 +1409,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     return const SizedBox.shrink();
   });
 
-  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => PopupMenuButton(
+  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => glassPopupButton(
     icon: Icon(
       size: 22,
       Icons.more_vert,
@@ -1974,8 +1977,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                     width: width,
                     height: height,
                     cacheWidth: true,
-                    getPlaceHolder: () => Center(
-                      child: Image.asset(Assets.loading),
+                    getPlaceHolder: () => const Center(
+                      child: GlassMotion.dots(),
                     ),
                   ),
                 ),
@@ -1985,6 +1988,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           return const SizedBox.shrink();
         }),
         manualPlayerWidget,
+        if (!isFullScreen && !isPipMode && _coverFlight != null)
+          _coverFlight.playerAnchor,
 
         if (videoDetailController.plPlayerController.enableBlock ||
             videoDetailController.continuePlayingPart)

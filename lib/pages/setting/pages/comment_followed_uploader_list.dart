@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
@@ -18,7 +19,7 @@ class _CommentFollowedUploaderListPageState
   Future<void> _add() async {
     final form = GlobalKey<FormState>();
     var input = '';
-    final mid = await showDialog<int>(
+    final mid = await showGlassDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
@@ -66,7 +67,7 @@ class _CommentFollowedUploaderListPageState
   }
 
   Future<void> _remove(int mid) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.l10n.commentPlusOneRemoveUploaderConfirm('$mid')),

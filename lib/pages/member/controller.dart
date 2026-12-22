@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:math';
 
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -228,7 +229,7 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
       SmartDialog.showToast(context.l10n.accountPleaseSignIn);
       return;
     }
-    showDialog(
+    showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.l10n.commonNotice),

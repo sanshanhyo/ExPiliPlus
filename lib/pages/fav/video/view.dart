@@ -81,8 +81,12 @@ class _FavVideoPageState extends State<FavVideoPage>
                 },
                 itemCount: response.length,
               )
-            : HttpError(onReload: _favController.onReload),
+            : HttpError(
+                scene: GlassScene.favorite,
+                onReload: _favController.onReload,
+              ),
       Error(:final errMsg) => HttpError(
+        scene: GlassScene.favorite,
         errMsg: errMsg,
         onReload: _favController.onReload,
       ),

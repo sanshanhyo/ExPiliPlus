@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:math';
 
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -128,7 +129,7 @@ class _PopularSeriesPageState extends State<PopularSeriesPage> with GridMixin {
         final controller = ScrollController(
           initialScrollOffset: max(0, currIndex * 44 + 34 - width / 2),
         );
-        showDialog(
+        showGlassDialog(
           context: context,
           builder: (context) => Dialog(
             clipBehavior: Clip.hardEdge,

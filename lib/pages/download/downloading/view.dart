@@ -98,7 +98,9 @@ class _DownloadingPageState extends State<DownloadingPage>
                       },
                     );
                   }
-                  return const HttpError();
+                  return const HttpError(
+                    scene: GlassScene.download,
+                  );
                 }),
               ),
             ],
@@ -111,6 +113,7 @@ class _DownloadingPageState extends State<DownloadingPage>
   @override
   void onRemove() {
     showConfirmDialog(
+      actionType: ConfirmAction.delete,
       context: context,
       title: Text(context.l10n.downloadDeleteSelectedConfirm),
       onConfirm: () async {

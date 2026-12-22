@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
 import 'package:ex_piliplus/utils/desktop_chrome.dart';
@@ -263,7 +264,7 @@ class GuideShell extends StatelessWidget {
         if (busy)
           const SizedBox.square(
             dimension: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: GlassMotion.ring(),
           )
         else if (!_last)
           const Icon(Icons.arrow_forward_rounded, size: 19),

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:io' show Platform;
 
 import 'package:ex_piliplus/common/widgets/selection_text.dart';
@@ -182,7 +183,7 @@ class _WebviewPageState extends State<WebviewPage> {
     if (_externalLinkConfirmationOpen || !mounted) return;
     _externalLinkConfirmationOpen = true;
     try {
-      final open = await showDialog<bool>(
+      final open = await showGlassDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           content: Text(context.l10n.webExternalLinkConfirm),
@@ -247,7 +248,7 @@ class _WebviewPageState extends State<WebviewPage> {
                     onPressed: _openPredictionQuestion,
                     icon: const Icon(Icons.my_location),
                   ),
-                PopupMenuButton(
+                glassPopupButton(
                   onSelected: (item) async {
                     final l10n = context.l10n;
                     switch (item) {
@@ -427,7 +428,7 @@ class _WebviewPageState extends State<WebviewPage> {
                 },
                 onDownloadStartRequest: Platform.isAndroid
                     ? (controller, request) {
-                        showDialog(
+                        showGlassDialog(
                           context: context,
                           builder: (context) {
                             String suggestedFilename = request.suggestedFilename

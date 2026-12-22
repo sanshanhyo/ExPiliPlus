@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -276,7 +277,7 @@ void main() {
       (_) => completer.future,
       settle: false,
     );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(GlassMotion), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(find.text(l10n.onboardingAppearanceTitle), findsNothing);
@@ -291,7 +292,7 @@ void main() {
     expect(tester.widget<FilledButton>(button).onPressed, isNull);
     completer.complete(null);
     await tester.pumpAndSettle();
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(GlassMotion), findsNothing);
     expect(find.text(l10n.onboardingImportBackup), findsOneWidget);
     await closePage(tester);
   });

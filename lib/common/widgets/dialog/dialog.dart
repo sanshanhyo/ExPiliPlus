@@ -1,38 +1,73 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
+enum ConfirmAction { confirm, delete, clear }
+
 Future<bool> showConfirmDialog({
+  ConfirmAction actionType = ConfirmAction.confirm,
   required BuildContext context,
   required Widget title,
   Widget? content,
   // @Deprecated('use `bool result = await showConfirmDialog()` instead')
   VoidCallback? onConfirm,
 }) async {
-  return await showDialog<bool>(
+  return await showGlassDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: title,
-          content: content,
-          actions: [
-            TextButton(
-              onPressed: Get.back,
-              child: Text(
-                context.l10n.commonCancel,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.outline,
+        builder: (context) {
+          final colors = ColorScheme.of(context);
+          Widget action(bool confirm) {
+            final tint = confirm
+                ? (actionType == ConfirmAction.confirm
+                      ? colors.primary
+                      : colors.error)
+                : colors.onSurface;
+            return Expanded(
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: tint,
+                  backgroundColor: tint.withValues(alpha: confirm ? .16 : .065),
+                  shape: const StadiumBorder(),
+                  minimumSize: const Size(0, 44),
+                  side: BorderSide(
+                    color: tint.withValues(alpha: .18),
+                    width: .7,
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.of(context).pop(confirm);
+                  if (confirm) onConfirm?.call();
+                },
+                child: Text(
+                  confirm
+                      ? switch (actionType) {
+                          ConfirmAction.confirm => context.l10n.commonConfirm,
+                          ConfirmAction.delete => context.l10n.commonDelete,
+                          ConfirmAction.clear => context.l10n.commonClear,
+                        }
+                      : context.l10n.commonCancel,
+                  textAlign: TextAlign.center,
                 ),
               ),
+            );
+          }
+
+          return AlertDialog(
+            title: Row(
+              spacing: 10,
+              children: [
+                Icon(Icons.info_outline_rounded, color: colors.primary),
+                Flexible(child: title),
+              ],
             ),
-            TextButton(
-              onPressed: () {
-                Get.back(result: true);
-                onConfirm?.call();
-              },
-              child: Text(context.l10n.commonConfirm),
-            ),
-          ],
-        ),
+            content: content,
+            actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            actions: [
+              Row(spacing: 12, children: [action(false), action(true)]),
+            ],
+          );
+        },
       ) ??
       false;
 }
@@ -64,7 +99,7 @@ void showPgcFollowDialog({
   required ValueChanged<int> onUpdateStatus,
 }) {
   final l10n = context.l10n;
-  showDialog(
+  showGlassDialog(
     context: context,
     builder: (context) => SimpleDialog(
       clipBehavior: Clip.hardEdge,

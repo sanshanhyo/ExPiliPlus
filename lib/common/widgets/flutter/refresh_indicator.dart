@@ -4,6 +4,8 @@
 
 // ignore_for_file: prefer_initializing_formals
 
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async' show Completer;
 
 import 'package:ex_piliplus/common/widgets/scroll_behavior.dart';
@@ -547,12 +549,26 @@ class RefreshIndicatorState extends State<RefreshIndicator>
                     scale: _scaleFactor,
                     child: AnimatedBuilder(
                       animation: _positionController,
-                      builder: (context, child) => RefreshProgressIndicator(
-                        value: showIndeterminateIndicator ? null : _value.value,
-                        valueColor: _valueColor,
-                        backgroundColor: widget.backgroundColor,
-                        strokeWidth: widget.strokeWidth,
+                      builder: (context, child) => Material(
+                        type: MaterialType.circle,
                         elevation: widget.elevation,
+                        color:
+                            widget.backgroundColor ??
+                            ColorScheme.of(context).surface,
+                        child: SizedBox.square(
+                          dimension: 42,
+                          child: Center(
+                            child: Transform.scale(
+                              scale: showIndeterminateIndicator
+                                  ? 1
+                                  : _value.value.clamp(.35, 1.0),
+                              child: GlassMotion.dots(
+                                size: 30,
+                                color: _valueColor.value,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

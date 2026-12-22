@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/models/common/app_font_family.dart';
 import 'package:ex_piliplus/services/app_font_manager.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
@@ -23,7 +24,7 @@ class AppFontFamilyDialog extends StatelessWidget {
     AppFontFamily font,
   ) async {
     if (font.licenseUrl == null) return true;
-    return await showDialog<bool>(
+    return await showGlassDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
             title: Text(

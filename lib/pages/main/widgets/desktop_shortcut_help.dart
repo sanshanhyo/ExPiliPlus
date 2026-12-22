@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async' show Timer, unawaited;
 
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
@@ -158,7 +160,7 @@ class _DesktopShortcutScopeState extends State<DesktopShortcutScope> {
     }
     final notice = OverlayEntry(
       builder: (context) => Positioned(
-        top: MediaQuery.paddingOf(context).top + kToolbarHeight + 12,
+        bottom: MediaQuery.paddingOf(context).bottom + 16,
         right: 16,
         child: IgnorePointer(
           child: SizedBox(
@@ -230,7 +232,7 @@ Future<void> showDesktopShortcutHelp(
   bool canRefresh = false,
   bool canBackToTop = false,
   bool? isMacOS,
-}) => showDialog<void>(
+}) => showGlassDialog<void>(
   context: context,
   animationStyle: desktopPopupAnimationStyle(context),
   builder: (context) {

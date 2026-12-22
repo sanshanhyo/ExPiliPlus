@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
@@ -247,7 +248,7 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
           if (plPlayerController.videoPlayerController case final player?)
             SizedBox.square(
               dimension: 30,
-              child: PopupMenuButton(
+              child: glassPopupButton(
                 iconSize: 18,
                 padding: .zero,
                 iconColor: Colors.white,
@@ -314,7 +315,7 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
 
   void _showLiveStreamDialog() {
     final controller = widget.liveController;
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,

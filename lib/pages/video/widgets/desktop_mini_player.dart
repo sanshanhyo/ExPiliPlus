@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -322,7 +324,7 @@ class _DesktopMiniPlayerState extends State<_DesktopMiniPlayer> {
         return const Center(
           child: SizedBox.square(
             dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: GlassMotion.wave(size: 26, color: Colors.white),
           ),
         );
       }

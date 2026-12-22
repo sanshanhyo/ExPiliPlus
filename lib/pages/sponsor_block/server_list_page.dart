@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -95,7 +96,7 @@ class _SponsorBlockServerListPageState
   }
 
   Future<void> _add() async {
-    final server = await showDialog<String>(
+    final server = await showGlassDialog<String>(
       context: context,
       builder: (context) => _AddServerDialog(servers: _servers),
     );

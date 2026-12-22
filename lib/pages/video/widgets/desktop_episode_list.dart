@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:collection/collection.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -197,7 +198,7 @@ class _DesktopEpisodeListState extends State<DesktopEpisodeList> {
                       ),
               ),
               if (groups.length > 1)
-                PopupMenuButton<String>(
+                glassPopupButton<String>(
                   tooltip: context.l10n.videoPlaylist,
                   initialValue: selected?.id,
                   icon: const Icon(Icons.playlist_play, size: 21),
@@ -211,7 +212,7 @@ class _DesktopEpisodeListState extends State<DesktopEpisodeList> {
                       ),
                   ],
                 ),
-              PopupMenuButton<PlayRepeat>(
+              glassPopupButton<PlayRepeat>(
                 tooltip: player.playRepeat.localizedLabel(context.l10n),
                 icon: Icon(
                   player.playRepeat == .singleCycle
@@ -262,7 +263,7 @@ class _DesktopEpisodeListState extends State<DesktopEpisodeList> {
     final seasons = intro.pgcItem.seasons!;
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: PopupMenuButton<int>(
+      child: glassPopupButton<int>(
         tooltip: context.l10n.videoPlaylist,
         enabled: !intro.changingSeason,
         onSelected: (index) async {

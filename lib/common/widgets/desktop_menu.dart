@@ -6,7 +6,7 @@ abstract final class DesktopMenu {
   static const double iconGap = 10;
   static const double iconSize = 17;
   static const shape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(10)),
+    borderRadius: BorderRadius.all(Radius.circular(16)),
   );
 
   static RelativeRect anchor(

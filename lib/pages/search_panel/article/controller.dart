@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:math';
 
 import 'package:ex_piliplus/models/common/search/article_search_type.dart';
@@ -39,7 +40,8 @@ class SearchArticleController
   Rx<ArticleOrderType> articleOrderType = ArticleOrderType.totalrank.obs;
 
   void onShowFilterDialog(BuildContext context) {
-    showModalBottomSheet(
+    showGlassSheet(
+      kind: SheetKind.actions,
       context: context,
       useSafeArea: true,
       isScrollControlled: true,

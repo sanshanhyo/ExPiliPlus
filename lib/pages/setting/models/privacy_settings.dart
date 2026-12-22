@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/stateful_builder.dart';
 import 'package:ex_piliplus/models/common/account_type.dart';
@@ -43,7 +44,7 @@ List<SettingsModel> privacySettings(BuildContext context) => [
   NormalModel(
     desktopId: 'accountModes',
     onTap: (context, setState) {
-      showDialog(
+      showGlassDialog(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(context.l10n.settingsAccountModeDetails),
@@ -106,7 +107,7 @@ void _showBuvidDialog(BuildContext context, VoidCallback setState) {
       (i) => (i, TextEditingController(text: i.buvid)),
     ),
   ];
-  showDialog<bool>(
+  showGlassDialog<bool>(
     context: context,
     builder: (context) {
       final theme = Theme.of(context);

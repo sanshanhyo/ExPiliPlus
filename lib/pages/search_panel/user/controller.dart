@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:math';
 
 import 'package:ex_piliplus/models/common/search/user_search_type.dart';
@@ -24,7 +25,8 @@ class SearchUserController
   }
 
   void onShowFilterDialog(BuildContext context) {
-    showModalBottomSheet(
+    showGlassSheet(
+      kind: SheetKind.actions,
       context: context,
       useSafeArea: true,
       isScrollControlled: true,

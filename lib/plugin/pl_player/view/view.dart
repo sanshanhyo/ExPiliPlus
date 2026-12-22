@@ -1,9 +1,11 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
@@ -60,7 +62,6 @@ import 'package:ex_piliplus/plugin/pl_player/utils/playback_quality.dart';
 import 'package:ex_piliplus/plugin/pl_player/widgets/video_shot_image.dart';
 import 'package:ex_piliplus/utils/desktop/window_controller.dart';
 import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/feed_back.dart';
@@ -490,7 +491,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final offset = box.localToGlobal(Offset.zero, ancestor: overlay);
     _holdMenuControls();
     try {
-      final selected = await showMenu<T>(
+      final selected = await showGlassMenu<T>(
         context: context,
         popUpAnimationStyle: desktopPopupAnimationStyle(context),
         position: RelativeRect.fromSize(offset & box.size, overlay.size),
@@ -541,7 +542,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       ),
     );
 
-    return PopupMenuButton<VoidCallback>(
+    return glassPopupButton<VoidCallback>(
       key: _desktopSettingsKey,
       tooltip: l10n.playerMoreSettings,
       popUpAnimationStyle: desktopPopupAnimationStyle(context),
@@ -798,7 +799,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       BottomControlType.superResolution => Obx(
         () {
           final type = plPlayerController.superResolutionType.value;
-          return PopupMenuButton<SuperResolutionType>(
+          return glassPopupButton<SuperResolutionType>(
             popUpAnimationStyle: desktop
                 ? desktopPopupAnimationStyle(context)
                 : null,
@@ -885,7 +886,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       BottomControlType.fit => Obx(
         () {
           final fit = plPlayerController.videoFit.value;
-          return PopupMenuButton<VideoFitType>(
+          return glassPopupButton<VideoFitType>(
             popUpAnimationStyle: desktop
                 ? desktopPopupAnimationStyle(context)
                 : null,
@@ -927,7 +928,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         () {
           final list = videoDetailController.languages.value;
           if (list != null && list.isNotEmpty) {
-            return PopupMenuButton<String>(
+            return glassPopupButton<String>(
               tooltip: l10n.playerTranslation,
               popUpAnimationStyle: desktop
                   ? desktopPopupAnimationStyle(context)
@@ -976,7 +977,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         () {
           if (videoDetailController.subtitles.isNotEmpty) {
             final val = videoDetailController.vttSubtitlesIndex.value;
-            return PopupMenuButton<int>(
+            return glassPopupButton<int>(
               tooltip: l10n.playerSubtitles,
               popUpAnimationStyle: desktop
                   ? desktopPopupAnimationStyle(context)
@@ -1039,7 +1040,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
       /// 播放速度
       BottomControlType.speed => Obx(
-        () => PopupMenuButton<double>(
+        () => glassPopupButton<double>(
           tooltip: l10n.playerPlaybackSpeed,
           popUpAnimationStyle: desktop
               ? desktopPopupAnimationStyle(context)
@@ -1100,7 +1101,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             return const SizedBox.shrink();
           }
           final availableQa = videoStreams.availableVideoQualities;
-          return PopupMenuButton<int>(
+          return glassPopupButton<int>(
             tooltip: l10n.playerVideoQuality,
             popUpAnimationStyle: desktop
                 ? desktopPopupAnimationStyle(context)
@@ -2420,12 +2421,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Image.asset(
-                        Assets.buffering,
-                        height: 25,
-                        cacheHeight: 25.cacheSize(context),
-                        semanticLabel: l10n.commonLoading,
-                        color: Colors.white,
+                      Semantics(
+                        label: l10n.commonLoading,
+                        child: const GlassMotion.wave(color: Colors.white),
                       ),
                       if (plPlayerController.isBuffering.value)
                         Obx(() {
@@ -2658,7 +2656,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       return;
     }
 
-    final options = await showDialog<GifRecordOptions>(
+    final options = await showGlassDialog<GifRecordOptions>(
       context: context,
       builder: (context) {
         final state = ctr.videoPlayerController?.state;
@@ -2799,7 +2797,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     WebpPreset preset = WebpPreset.def;
 
     final success =
-        await showDialog<bool>(
+        await showGlassDialog<bool>(
           context: Get.context!,
           builder: (context) => AlertDialog(
             title: Text(l10n.playerAnimatedScreenshot),

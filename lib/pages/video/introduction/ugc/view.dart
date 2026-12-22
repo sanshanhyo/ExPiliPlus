@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/constants.dart';
 import 'package:ex_piliplus/common/style.dart';
@@ -693,7 +694,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
 
   Widget _desktopMoreActions(BuildContext context, bool isLoading) {
     final l10n = context.l10n;
-    return PopupMenuButton<VoidCallback>(
+    return glassPopupButton<VoidCallback>(
       tooltip: l10n.commonSeeMore,
       enabled: !isLoading,
       icon: const Icon(Icons.more_horiz_rounded, size: 20),

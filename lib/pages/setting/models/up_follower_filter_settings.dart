@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/pages/rcmd/controller.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -27,7 +28,7 @@ Future<void> _showFollowerThreshold(
 ) async {
   final formKey = GlobalKey<FormState>();
   var input = Pref.minUpFollowerCountForRecommend.toString();
-  final minimum = await showDialog<int>(
+  final minimum = await showGlassDialog<int>(
     context: context,
     builder: (context) => AlertDialog(
       scrollable: true,

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/router/mobile_page_route.dart';
 import 'package:ex_piliplus/pages/member/desktop_member_route.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_center.dart';
@@ -7,7 +8,7 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Keep GetX's route matching, redirect and binding logic and customize the
-/// resulting desktop route's animation only.
+/// resulting page route's animation only.
 class AppMaterialApp extends GetMaterialApp {
   const AppMaterialApp({
     super.key,
@@ -32,9 +33,9 @@ class AppMaterialApp extends GetMaterialApp {
   @override
   Route<dynamic> generator(RouteSettings settings) {
     final route = super.generator(settings);
-    if (!PlatformUtils.isDesktop || route is! GetPageRoute<dynamic>) {
-      return route;
-    }
+    if (route is! GetPageRoute<dynamic>) return route;
+    if (PlatformUtils.isMobile) return MobilePageRoute<dynamic>.from(route);
+    if (!PlatformUtils.isDesktop) return route;
     if (Uri.tryParse(route.settings.name ?? '')?.path == '/onboarding') {
       return OnboardingRoute(settings: route.settings);
     }
@@ -53,6 +54,7 @@ class AppMaterialApp extends GetMaterialApp {
 
   @override
   List<Route<dynamic>> initialRoutesGenerate(String name) {
+    if (PlatformUtils.isMobile) return [generator(RouteSettings(name: name))];
     if (!PlatformUtils.isDesktop) return super.initialRoutesGenerate(name);
     final first = generator(RouteSettings(name: name));
     if ((first is DesktopSettingsRoute ||

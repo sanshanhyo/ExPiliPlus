@@ -130,6 +130,7 @@ class _FavNoteChildPageState extends State<FavNoteChildPage>
                       onPressed: () {
                         if (_favNoteController.checkedCount != 0) {
                           showConfirmDialog(
+                            actionType: ConfirmAction.delete,
                             context: context,
                             title: Text(
                               context.l10n.favoriteDeleteSelectedNotesConfirm,
@@ -179,8 +180,12 @@ class _FavNoteChildPageState extends State<FavNoteChildPage>
                 },
                 itemCount: response.length,
               )
-            : HttpError(onReload: _favNoteController.onReload),
+            : HttpError(
+                scene: GlassScene.favorite,
+                onReload: _favNoteController.onReload,
+              ),
       Error(:final errMsg) => HttpError(
+        scene: GlassScene.favorite,
         errMsg: errMsg,
         onReload: _favNoteController.onReload,
       ),

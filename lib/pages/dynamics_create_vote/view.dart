@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:io' show File;
 
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
@@ -195,7 +196,7 @@ class _CreateVotePageState extends State<CreateVotePage> {
                 return Listener(
                   onPointerDown: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
-                  child: PopupMenuButton<int>(
+                  child: glassPopupButton<int>(
                     initialValue: choiceCnt,
                     requestFocus: false,
                     onSelected: _controller.choiceCnt.call,

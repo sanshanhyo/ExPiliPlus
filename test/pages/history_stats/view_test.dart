@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/pages/history_stats/controller.dart';
 import 'package:get/get.dart';
@@ -44,7 +45,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(GlassMotion), findsOneWidget);
       for (final state in <LoadingState<HistoryStatistics>>[
         LoadingState.loading(),
         Error('test error'),

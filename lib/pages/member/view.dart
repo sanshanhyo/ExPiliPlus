@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
@@ -218,9 +221,7 @@ class _MemberPageState extends State<MemberPage> {
                       child: isLoading
                           ? const SizedBox.square(
                               dimension: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
+                              child: GlassMotion.ring(),
                             )
                           : const Icon(Icons.shuffle),
                     );
@@ -250,7 +251,7 @@ class _MemberPageState extends State<MemberPage> {
   }
 
   void _showReserveList(List<ReservationCardItem> list) {
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -534,7 +535,7 @@ class _MemberPageState extends State<MemberPage> {
         onPressed: _searchMember,
         icon: const Icon(Icons.search_outlined),
       ),
-    PopupMenuButton(
+    glassPopupButton(
       icon: const Icon(Icons.more_vert),
       itemBuilder: (_) => <PopupMenuEntry>[
         if (_userController.account.mid != _mid) ...[
@@ -805,7 +806,7 @@ class _MemberPageState extends State<MemberPage> {
     final l10n = context.l10n;
     void onShow() {
       if (!mounted) return;
-      showDialog(
+      showGlassDialog(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(_userController.username ?? ''),
@@ -845,7 +846,7 @@ class _MemberPageState extends State<MemberPage> {
   Future<void> _showLiveMedalWall() async {
     void onShow() {
       if (!mounted) return;
-      showDialog(
+      showGlassDialog(
         context: context,
         builder: (context) => MedalWall(response: _cacheMedalData!),
       );

@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 
 import 'package:ex_piliplus/models/prediction/prediction_snapshot.dart';
@@ -153,7 +155,7 @@ class _PredictionPageState extends State<PredictionPage> {
           future: _snapshot,
           builder: (context, state) {
             if (state.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: GlassMotion.dots());
             }
             if (!state.hasData) {
               return Center(
@@ -193,7 +195,7 @@ class _PredictionPageState extends State<PredictionPage> {
                       children: [
                         if (_moreFailed) Text(l10n.predictionSquareMoreFailed),
                         if (_pendingMore)
-                          const CircularProgressIndicator()
+                          const GlassMotion.dots()
                         else if (!snapshot.hasMore)
                           Text(l10n.predictionSquareNoMore)
                         else if (widget.loadMore != null)

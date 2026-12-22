@@ -100,6 +100,7 @@ class _AtMePageState extends State<AtMePage> {
                   }
                   final item = response[index];
                   void onLongPress() => showConfirmDialog(
+                    actionType: ConfirmAction.delete,
                     context: context,
                     title: Text(
                       context.l10n.messagesDeleteNotificationConfirm,

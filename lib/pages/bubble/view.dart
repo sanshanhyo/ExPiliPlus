@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/keep_alive_wrapper.dart';
@@ -91,7 +92,7 @@ class _BubblePageState extends State<BubblePage>
                 if (item != null) {
                   return FloatingActionButton.extended(
                     tooltip: context.l10n.commonSort,
-                    onPressed: () => showDialog(
+                    onPressed: () => showGlassDialog(
                       context: context,
                       builder: (context) => SimpleDialog(
                         clipBehavior: .hardEdge,

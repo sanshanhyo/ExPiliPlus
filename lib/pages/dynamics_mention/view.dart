@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -37,7 +38,8 @@ class DynMentionPanel extends StatefulWidget {
     ValueChanged<double>? onCachePos,
     MentionItem? top,
   }) {
-    return showModalBottomSheet(
+    return showGlassSheet(
+      kind: SheetKind.immersive,
       context: Get.context!,
       useSafeArea: true,
       isScrollControlled: true,

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:async';
 
 import 'package:ex_piliplus/common/widgets/avatars.dart';
@@ -156,7 +157,7 @@ class _VotePanelState extends State<VotePanel> {
               return GestureDetector(
                 behavior: .opaque,
                 onTap: () {
-                  showDialog(
+                  showGlassDialog(
                     context: context,
                     builder: (context) {
                       final colorScheme = ColorScheme.of(context);
@@ -556,7 +557,7 @@ Future<void> showVoteDialog(
   final voteInfo = await DynamicsHttp.voteInfo(voteId);
   if (context.mounted) {
     if (voteInfo case Success(:final response)) {
-      showDialog(
+      showGlassDialog(
         context: context,
         builder: (context) => Dialog(
           constraints: const BoxConstraints(minWidth: 280, maxWidth: 625),

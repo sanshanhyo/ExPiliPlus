@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:math' show min;
 
 import 'package:ex_piliplus/common/assets.dart';
@@ -121,7 +122,7 @@ class _AudioPageState extends State<AudioPage> {
             }),
           Builder(
             builder: (context) {
-              return PopupMenuButton<ListOrder>(
+              return glassPopupButton<ListOrder>(
                 tooltip: context.l10n.commonSort,
                 icon: const Icon(Icons.sort, size: 22),
                 initialValue: _controller.order,
@@ -214,7 +215,7 @@ class _AudioPageState extends State<AudioPage> {
       final scrollController = ScrollController(
         initialScrollOffset: initialScrollOffset,
       );
-      showModalBottomSheet(
+      showGlassSheet(
         context: context,
         useSafeArea: true,
         isScrollControlled: true,
@@ -468,7 +469,7 @@ class _AudioPageState extends State<AudioPage> {
   }
 
   void _showPlaySettings() {
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
@@ -602,7 +603,7 @@ class _AudioPageState extends State<AudioPage> {
   }
 
   void _showMore() {
-    showModalBottomSheet(
+    showGlassSheet(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,

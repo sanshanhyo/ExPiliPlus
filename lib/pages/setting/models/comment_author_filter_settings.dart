@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/grpc/reply.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
@@ -88,7 +89,7 @@ Future<void> _showMinLevelDialog(
   VoidCallback setState,
 ) async {
   final selectedLevel = Pref.replyMinLevel;
-  final value = await showDialog<int>(
+  final value = await showGlassDialog<int>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.l10n.settingsReplyMinLevel),
@@ -144,7 +145,7 @@ Future<void> _showUsernameFilterDialog(
   VoidCallback setState,
 ) async {
   var editValue = Pref.replyUsernameFilterList;
-  final value = await showDialog<String>(
+  final value = await showGlassDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
       constraints: Style.dialogFixedConstraints,
@@ -188,7 +189,7 @@ Future<void> _showUidLengthLimitDialog(
 ) async {
   final formKey = GlobalKey<FormState>();
   var editValue = Pref.replyUidLengthLimit.toString();
-  final value = await showDialog<int>(
+  final value = await showGlassDialog<int>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(context.l10n.settingsReplyUidLengthLimit),

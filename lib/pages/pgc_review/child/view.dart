@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/skeleton/video_reply.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
@@ -122,7 +123,7 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
   }
 
   Widget _itemWidget(ThemeData theme, int index, PgcReviewItemModel item) {
-    void showMore() => showDialog(
+    void showMore() => showGlassDialog(
       context: context,
       builder: (context) => SimpleDialog(
         clipBehavior: Clip.hardEdge,
@@ -136,7 +137,7 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
               ),
               onPressed: () {
                 Get.back();
-                showModalBottomSheet(
+                showGlassSheet(
                   context: context,
                   useSafeArea: true,
                   isScrollControlled: true,
@@ -160,6 +161,7 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
               onPressed: () {
                 Get.back();
                 showConfirmDialog(
+                  actionType: ConfirmAction.delete,
                   context: context,
                   title: Text(context.l10n.reviewDeleteConfirm),
                   onConfirm: () => _controller.onDel(index, item.reviewId!),
