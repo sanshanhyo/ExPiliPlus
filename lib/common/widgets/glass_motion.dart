@@ -193,7 +193,52 @@ class _MotionPainter extends CustomPainter {
   }
 }
 
-class GlassProgress extends StatelessWidget {
+/// Paint a fixed-size track. Animating its fill must not relayout a list or
+/// invalidate the glass backdrop underneath a countdown.
+class GlassProgressPaint extends CustomPainter {
+  GlassProgressPaint(this.progress, this.tint, {this.track, this.rtl = false})
+    : super(repaint: progress);
+  final Animation<double> progress;
+  final Color tint;
+  final Color? track;
+  final bool rtl;
+  @override
+  bool shouldRepaint(GlassProgressPaint old) =>
+      progress != old.progress ||
+      tint != old.tint ||
+      track != old.track ||
+      rtl != old.rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = Radius.circular(size.height);
+    final brush = Paint();
+    if (track case final color?) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, radius),
+        brush..color = color,
+      );
+    }
+    final width = size.width * progress.value.clamp(0.0, 1.0);
+    if (width <= 0) return;
+    final rect = Rect.fromLTWH(
+      rtl ? size.width - width : 0,
+      0,
+      width,
+      size.height,
+    );
+    brush.color = tint;
+    if (track != null) {
+      brush.shader = LinearGradient(
+        colors: [tint, Color.lerp(tint, Colors.white, .28)!, tint],
+        stops: const [0, .78, 1],
+      ).createShader(rect);
+    }
+    canvas.drawRRect(RRect.fromRectAndRadius(rect, radius), brush);
+  }
+}
+
+class GlassProgress extends StatefulWidget {
   const GlassProgress({
     super.key,
     required this.value,
@@ -204,35 +249,56 @@ class GlassProgress extends StatelessWidget {
   final double value;
   final double height;
   final Color? color, track;
+  double get _target => value.isFinite ? value.clamp(0.0, 1.0) : 0.0;
+
+  @override
+  State<GlassProgress> createState() => _GlassProgressState();
+}
+
+class _GlassProgressState extends State<GlassProgress>
+    with SingleTickerProviderStateMixin {
+  late final _fill = AnimationController(vsync: this, value: widget._target);
+  bool reduced = false;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    reduced = MediaQuery.disableAnimationsOf(context);
+    if (reduced) _fill.value = widget._target;
+  }
+
+  @override
+  void didUpdateWidget(GlassProgress oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget._target == oldWidget._target) return;
+    if (reduced) {
+      _fill.value = widget._target;
+    } else {
+      _fill.animateTo(
+        widget._target,
+        duration: const Duration(milliseconds: 180),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _fill.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final tint = color ?? ColorScheme.of(context).primary;
-    final n = value.isFinite ? value.clamp(0.0, 1.0) : 0.0;
+    final tint = widget.color ?? ColorScheme.of(context).primary;
     return Semantics(
-      value: '${(100 * n).round()}%',
-      child: Container(
-        height: height,
-        alignment: AlignmentDirectional.centerStart,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(height),
-          color: track ?? tint.withValues(alpha: .16),
-        ),
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: n),
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 180),
-          builder: (context, t, child) =>
-              FractionallySizedBox(widthFactor: t, child: child),
-          child: Container(
-            height: height,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(height),
-              gradient: LinearGradient(
-                colors: [tint, Color.lerp(tint, Colors.white, .28)!, tint],
-                stops: const [0, .78, 1],
-              ),
-            ),
+      value: '${(100 * widget._target).round()}%',
+      child: RepaintBoundary(
+        child: CustomPaint(
+          size: Size(double.infinity, widget.height),
+          painter: GlassProgressPaint(
+            _fill,
+            tint,
+            track: widget.track ?? tint.withValues(alpha: .16),
+            rtl: Directionality.of(context) == TextDirection.rtl,
           ),
         ),
       ),

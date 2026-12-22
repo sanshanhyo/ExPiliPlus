@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/setting/mobile_settings_panel.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
 import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
@@ -96,6 +98,7 @@ class _SettingPageState extends State<SettingPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) return const MobileSettingsPanel();
     final l10n = context.l10n;
     return Scaffold(
       // Keep the desktop split view opaque all the way to the bottom. The
@@ -179,7 +182,6 @@ class _SettingPageState extends State<SettingPage> {
           .exPiliPlusSetting => CommonSetting(settingType: type),
           .webdavSetting => const WebDavSettingPage(),
           .about => const AboutPage(),
-          _ => CommonSetting(settingType: type),
         },
       );
     } else {

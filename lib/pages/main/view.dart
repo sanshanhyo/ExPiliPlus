@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+
 import 'dart:async' show unawaited;
 import 'dart:io';
 
@@ -93,6 +95,9 @@ class _MainAppState extends PopScopeState<MainApp>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _padding = MediaQuery.viewPaddingOf(context);
+    if (_mainController.usePhoneNavigation) {
+      _mainController.phonePages.effects = VisualEffects.of(context);
+    }
     _mainController.reduceMotion = MediaQuery.disableAnimationsOf(context);
     theme = Theme.of(context);
     final brightness = theme.brightness;
@@ -511,7 +516,10 @@ class _MainAppState extends PopScopeState<MainApp>
       bottomNavigationBar: bottomNav,
     );
     if (_mainController.usePhoneNavigation) {
-      child = MobileDrawerHost(key: _mainController.drawerHostKey, child: child);
+      child = MobileDrawerHost(
+        key: _mainController.drawerHostKey,
+        child: child,
+      );
     }
     if (DesktopChrome.showWindowsCaption) {
       child = Stack(

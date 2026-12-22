@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoRouteTransitionMixin;
 import 'package:get/get.dart';
@@ -23,13 +24,23 @@ class MobilePageRoute<T> extends GetPageRoute<T> {
         middlewares: route.middlewares,
       );
 
+  bool get _settingsPanel {
+    final path = Uri.tryParse(settings.name ?? '')?.path;
+    return path == '/setting' || path == '/settingsSearch';
+  }
+
+  @override
+  bool get opaque => !_settingsPanel;
+
   bool get _shared {
     final args = settings.arguments;
     return args is SharedElementFlight ||
         (args is Map && args['coverFlight'] != null);
   }
 
+  VisualEffects get _effects => VisualEffects.read(navigator?.context);
   bool get _reduced =>
+      _effects.reduced ||
       Get.defaultTransition == Transition.noTransition ||
       WidgetsBinding
           .instance
@@ -43,7 +54,7 @@ class MobilePageRoute<T> extends GetPageRoute<T> {
     if (Get.defaultTransition != Transition.native) {
       return super.transitionDuration;
     }
-    return Duration(milliseconds: _shared ? 340 : 270);
+    return _effects.duration(_shared ? 340 : 270);
   }
 
   @override
@@ -52,7 +63,7 @@ class MobilePageRoute<T> extends GetPageRoute<T> {
     if (Get.defaultTransition != Transition.native) {
       return super.reverseTransitionDuration;
     }
-    return Duration(milliseconds: _shared ? 280 : 230);
+    return _effects.duration(_shared ? 280 : 230);
   }
 
   @override
@@ -60,7 +71,9 @@ class MobilePageRoute<T> extends GetPageRoute<T> {
     if (Get.defaultTransition == Transition.native &&
         nextRoute is MobilePageRoute) {
       // Keep the source stationary under a flying cover or search field.
-      return !nextRoute._shared && !nextRoute.fullscreenDialog;
+      return !nextRoute._settingsPanel &&
+          !nextRoute._shared &&
+          !nextRoute.fullscreenDialog;
     }
     return super.canTransitionTo(nextRoute);
   }
@@ -73,6 +86,18 @@ class MobilePageRoute<T> extends GetPageRoute<T> {
     Widget child,
   ) {
     final reduced = _reduced || MediaQuery.disableAnimationsOf(context);
+    if (_settingsPanel) {
+      if (reduced) return child;
+      return SlideTransition(
+        position: animation.drive(
+          Tween(
+            begin: const Offset(0, 1),
+            end: Offset.zero,
+          ).chain(CurveTween(curve: Curves.easeOutCubic)),
+        ),
+        child: child,
+      );
+    }
     if (Get.defaultTransition != Transition.native) {
       return reduced
           ? child

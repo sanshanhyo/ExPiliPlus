@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
@@ -32,7 +34,8 @@ class GlassSurface extends StatelessWidget {
       GlassLevel.medium => (.81, 15.0),
       GlassLevel.heavy => (.91, 19.0),
     };
-    final highContrast = MediaQuery.highContrastOf(context);
+    final effects = VisualEffects.of(context);
+    final highContrast = MediaQuery.highContrastOf(context) || !effects.blur;
     final base =
         color ??
         Color.alphaBlend(
@@ -42,7 +45,9 @@ class GlassSurface extends StatelessWidget {
     final corners = BorderRadius.circular(radius);
     final pane = DecoratedBox(
       decoration: BoxDecoration(
-        color: base.withValues(alpha: highContrast ? 1 : alpha),
+        color: base.withValues(
+          alpha: highContrast ? 1 : effects.opacity(alpha),
+        ),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,

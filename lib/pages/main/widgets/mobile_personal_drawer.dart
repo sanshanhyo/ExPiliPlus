@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
@@ -33,6 +35,7 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
   late final _detail = AnimationController(vsync: this);
   _Section _section = .tools;
   bool? _dragOrigin;
+  bool _mountedMenu = false;
   bool get isDrawerOpen => _progress.value > 0 || _progress.isAnimating;
   bool get _reduced => MediaQuery.disableAnimationsOf(context);
 
@@ -46,7 +49,9 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
             .round();
     _progress.animateTo(
       target,
-      duration: _reduced ? Duration.zero : Duration(milliseconds: ms),
+      duration: _reduced
+          ? Duration.zero
+          : VisualEffects.read(context).duration(ms),
       curve: Curves.easeOutCubic,
     );
   }
@@ -68,7 +73,7 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
       forward ? 1 : 0,
       duration: _reduced
           ? Duration.zero
-          : Duration(milliseconds: forward ? 260 : 210),
+          : VisualEffects.read(context).duration(forward ? 260 : 210),
       curve: Curves.easeOutCubic,
     );
   }
@@ -77,6 +82,7 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
   void initState() {
     super.initState();
     _progress.addListener(() {
+      if (_progress.value > 0) _mountedMenu = true;
       if (_progress.value == 0 && _detail.value != 0) _detail.reset();
     });
   }
@@ -109,22 +115,25 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
     final dark = theme.brightness == Brightness.dark;
     final base = dark ? Colors.black : colors.surface;
     final reduced = MediaQuery.disableAnimationsOf(context);
+    final effects = VisualEffects.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final menuWidth = math.min(380.0, width * .82);
     return Stack(
       fit: StackFit.expand,
       children: [
-        widget.child,
+        RepaintBoundary(child: widget.child),
         AnimatedBuilder(
           animation: _progress,
           child: Material(
             type: MaterialType.transparency,
-            child: SafeArea(child: _sections()),
+            child: RepaintBoundary(child: SafeArea(child: _sections())),
           ),
           builder: (context, child) {
             final t = _progress.value;
             final shown = t > 0;
-            final sigma = 15 * t;
+            // The tint already obscures most of the backdrop. Cap the
+            // kernel early while retaining a gradual fade at the swipe edge.
+            final sigma = math.min(10.0, 15 * t);
             return Align(
               alignment: Alignment.centerLeft,
               child: SizedBox(
@@ -153,62 +162,93 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
                     _dragOrigin = null;
                     if (origin != null) _settle(origin ? 1 : 0);
                   },
-                  child: !shown
+                  child: !_mountedMenu
                       ? null
-                      : BlockSemantics(
-                          child: ClipRect(
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(
-                                sigmaX: sigma,
-                                sigmaY: sigma,
-                              ),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.centerLeft,
-                                    end: Alignment.centerRight,
-                                    stops: const [0, .48, .83, 1],
-                                    colors: [
-                                      (dark
-                                              ? const Color(0xff1c1c1e)
-                                              : colors.surfaceContainerLow)
-                                          .withValues(alpha: .96 * t),
-                                      base.withValues(alpha: .88 * t),
-                                      base.withValues(alpha: .75 * t),
-                                      base.withValues(alpha: .59 * t),
-                                    ],
+                      : OverflowBox(
+                          alignment: Alignment.centerLeft,
+                          minWidth: width,
+                          maxWidth: width,
+                          child: Offstage(
+                            offstage: !shown,
+                            child: ExcludeFocus(
+                              excluding: !shown,
+                              child: TickerMode(
+                                enabled: shown,
+                                child: BlockSemantics(
+                                  child: ClipRect(
+                                    child: BackdropFilter(
+                                      enabled: shown && effects.blur,
+                                      filter: ImageFilter.blur(
+                                        sigmaX: sigma,
+                                        sigmaY: sigma,
+                                      ),
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            begin: Alignment.centerLeft,
+                                            end: Alignment.centerRight,
+                                            stops: const [0, .48, .83, 1],
+                                            colors: [
+                                              (dark
+                                                      ? const Color(0xff1c1c1e)
+                                                      : colors
+                                                            .surfaceContainerLow)
+                                                  .withValues(
+                                                    alpha:
+                                                        effects.opacity(.96) *
+                                                        t,
+                                                  ),
+                                              base.withValues(
+                                                alpha: effects.opacity(.88) * t,
+                                              ),
+                                              base.withValues(
+                                                alpha: effects.opacity(.75) * t,
+                                              ),
+                                              base.withValues(
+                                                alpha: effects.opacity(.59) * t,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            SizedBox(
+                                              width: menuWidth,
+                                              child: Transform.translate(
+                                                offset: Offset(
+                                                  reduced
+                                                      ? 0
+                                                      : -menuWidth *
+                                                            .26 *
+                                                            (1 - t),
+                                                  0,
+                                                ),
+                                                child: Opacity(
+                                                  opacity: t,
+                                                  child: child,
+                                                ),
+                                              ),
+                                            ),
+                                            Expanded(
+                                              child: Semantics(
+                                                label: MaterialLocalizations.of(
+                                                  context,
+                                                ).modalBarrierDismissLabel,
+                                                button: true,
+                                                child: GestureDetector(
+                                                  behavior:
+                                                      HitTestBehavior.opaque,
+                                                  onTap: closeDrawer,
+                                                  child:
+                                                      const SizedBox.expand(),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    SizedBox(
-                                      width: menuWidth,
-                                      child: Transform.translate(
-                                        offset: Offset(
-                                          reduced
-                                              ? 0
-                                              : -menuWidth * .26 * (1 - t),
-                                          0,
-                                        ),
-                                        child: Opacity(
-                                          opacity: t,
-                                          child: child,
-                                        ),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Semantics(
-                                        label: MaterialLocalizations.of(context)
-                                            .modalBarrierDismissLabel,
-                                        button: true,
-                                        child: GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onTap: closeDrawer,
-                                          child: const SizedBox.expand(),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
                                 ),
                               ),
                             ),
@@ -271,9 +311,13 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
           sliver: SliverList.list(
             children: [
               if (section == .main) ...[
-                _Profile(
-                  onOpen: _open,
-                  following: _label('正在关注', '正在關注', l.mineFollowing),
+                ValueListenableBuilder<int>(
+                  valueListenable: Accounts.mainRevision,
+                  builder: (_, revision, _) => _Profile(
+                    key: ValueKey(revision),
+                    onOpen: _open,
+                    following: _label('正在关注', '正在關注', l.mineFollowing),
+                  ),
                 ),
                 divider,
                 _row(
@@ -445,7 +489,7 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
 }
 
 class _Profile extends StatefulWidget {
-  const _Profile({required this.onOpen, required this.following});
+  const _Profile({super.key, required this.onOpen, required this.following});
   final ValueChanged<String> onOpen;
   final String following;
   @override
@@ -457,10 +501,16 @@ class _ProfileState extends State<_Profile> {
   UserInfoData? _profile;
   UserStat _stats = const UserStat();
 
+  final _age = Stopwatch();
+
   @override
-  void initState() {
-    super.initState();
-    if (!_account.isLogin) return;
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!TickerMode.valuesOf(context).enabled || !_account.isLogin) return;
+    if (_age.isRunning && _age.elapsed < const Duration(minutes: 1)) return;
+    _age
+      ..reset()
+      ..start();
     final cached = Pref.userInfoCache;
     if (cached?.mid == _account.mid) _profile = cached;
     if (_profile == null) unawaited(_loadProfile());

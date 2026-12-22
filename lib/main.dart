@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+
 import 'dart:async' show unawaited;
 import 'dart:io';
 
@@ -541,7 +543,7 @@ class MyApp extends StatelessWidget {
         child: DesktopMiniPlayerHost(child: child),
       );
     }
-    return child;
+    return VisualEffectsHost(child: child);
   }
 }
 

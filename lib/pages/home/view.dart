@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+
 import 'dart:async' show unawaited;
 import 'dart:ui' show ImageFilter;
 
@@ -219,8 +221,11 @@ class _HomePageState extends CommonPageState<HomePage>
     );
   }
 
+  static final _toolbarBlur = ImageFilter.blur(sigmaX: 12, sigmaY: 12);
+
   Widget _phoneHome(ThemeData theme, Widget tabs) {
     final colors = theme.colorScheme;
+    final effects = VisualEffects.of(context);
     final tabHeight = _homeController.tabs.length > 1 ? 46.0 : 6.0;
     final toolbar = Padding(
       padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
@@ -262,6 +267,10 @@ class _HomePageState extends CommonPageState<HomePage>
         ],
       ),
     );
+    final tabPages = [
+      for (final tab in _homeController.tabs)
+        if (tab == HomeTabType.rcmd) null else tab.page,
+    ];
     Widget layout(double visible) {
       final inset = visible + tabHeight;
       return Stack(
@@ -271,13 +280,13 @@ class _HomePageState extends CommonPageState<HomePage>
             tabBarView(
               controller: _homeController.tabController,
               children: [
-                for (final tab in _homeController.tabs)
-                  if (tab == HomeTabType.rcmd)
+                for (final page in tabPages)
+                  if (page == null)
                     RcmdPage(topInset: inset)
                   else
                     Padding(
                       padding: EdgeInsets.only(top: inset),
-                      child: tab.page,
+                      child: page,
                     ),
               ],
             ),
@@ -288,16 +297,17 @@ class _HomePageState extends CommonPageState<HomePage>
             right: 0,
             child: ClipRect(
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                enabled: effects.blur,
+                filter: _toolbarBlur,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        colors.surface.withValues(alpha: .94),
-                        colors.surface.withValues(alpha: .78),
-                        colors.surface.withValues(alpha: .66),
+                        colors.surface.withValues(alpha: effects.opacity(.94)),
+                        colors.surface.withValues(alpha: effects.opacity(.78)),
+                        colors.surface.withValues(alpha: effects.opacity(.66)),
                       ],
                     ),
                   ),

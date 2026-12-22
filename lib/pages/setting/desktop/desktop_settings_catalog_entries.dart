@@ -23,7 +23,10 @@ import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
-Map<String, SettingsModel> desktopSpecialSettingModels(BuildContext context) {
+Map<String, SettingsModel> desktopSpecialSettingModels(
+  BuildContext context, {
+  bool mobile = false,
+}) {
   final l10n = context.l10n;
 
   NormalModel placeholder(String title) => NormalModel(title: title);
@@ -44,59 +47,63 @@ Map<String, SettingsModel> desktopSpecialSettingModels(BuildContext context) {
   );
 
   return {
-    SettingBoxKey.desktopHoverVideoPreview: browseSwitch(
-      SettingBoxKey.desktopHoverVideoPreview,
-      l10n.desktopSettingsHoverPreview,
-      l10n.desktopSettingsHoverPreviewDescription,
-      Icons.preview_outlined,
-    ),
-    SettingBoxKey.desktopCoverWatchProgress: browseSwitch(
-      SettingBoxKey.desktopCoverWatchProgress,
-      l10n.desktopSettingsCoverProgress,
-      l10n.desktopSettingsCoverProgressDescription,
-      Icons.timelapse_outlined,
-    ),
-    SettingBoxKey.desktopDynamicsReadingMemory: browseSwitch(
-      SettingBoxKey.desktopDynamicsReadingMemory,
-      l10n.desktopSettingsDynamicsReading,
-      l10n.desktopSettingsDynamicsReadingDescription,
-      Icons.bookmark_outline,
-    ),
-    SettingBoxKey.desktopDynamicsUpdateNotice: browseSwitch(
-      SettingBoxKey.desktopDynamicsUpdateNotice,
-      l10n.desktopSettingsDynamicsUpdates,
-      l10n.desktopSettingsDynamicsUpdatesDescription,
-      Icons.notifications_outlined,
-    ),
-    SettingBoxKey.showDesktopDynamicsFollowRail: browseSwitch(
-      SettingBoxKey.showDesktopDynamicsFollowRail,
-      l10n.desktopSettingsFollowRail,
-      l10n.desktopSettingsFollowRailDescription,
-      Icons.people_outline,
-    ),
-    SettingBoxKey.desktopDynamicsRailCollapsed: browseSwitch(
-      SettingBoxKey.desktopDynamicsRailCollapsed,
-      l10n.desktopSettingsCollapseFollowRail,
-      l10n.desktopSettingsCollapseFollowRailDescription,
-      Icons.view_sidebar_outlined,
-      defaultValue: false,
-    ),
-    'desktopRecommendCardWidth': placeholder(
-      l10n.desktopSettingsHomeCardDensity,
-    ),
-    'desktopSearchCardDensity': placeholder(
-      l10n.desktopSettingsSearchCardDensity,
-    ),
-    SettingBoxKey.danmakuOpacity: placeholder(
-      l10n.desktopSettingsDanmakuOpacity,
-    ),
-    SettingBoxKey.danmakuFontScale: placeholder(
-      l10n.desktopSettingsDanmakuSize,
-    ),
-    SettingBoxKey.danmakuShowArea: placeholder(l10n.desktopSettingsDanmakuArea),
-    SettingBoxKey.danmakuDuration: placeholder(
-      l10n.desktopSettingsDanmakuDuration,
-    ),
+    if (!mobile) ...{
+      SettingBoxKey.desktopHoverVideoPreview: browseSwitch(
+        SettingBoxKey.desktopHoverVideoPreview,
+        l10n.desktopSettingsHoverPreview,
+        l10n.desktopSettingsHoverPreviewDescription,
+        Icons.preview_outlined,
+      ),
+      SettingBoxKey.desktopCoverWatchProgress: browseSwitch(
+        SettingBoxKey.desktopCoverWatchProgress,
+        l10n.desktopSettingsCoverProgress,
+        l10n.desktopSettingsCoverProgressDescription,
+        Icons.timelapse_outlined,
+      ),
+      SettingBoxKey.desktopDynamicsReadingMemory: browseSwitch(
+        SettingBoxKey.desktopDynamicsReadingMemory,
+        l10n.desktopSettingsDynamicsReading,
+        l10n.desktopSettingsDynamicsReadingDescription,
+        Icons.bookmark_outline,
+      ),
+      SettingBoxKey.desktopDynamicsUpdateNotice: browseSwitch(
+        SettingBoxKey.desktopDynamicsUpdateNotice,
+        l10n.desktopSettingsDynamicsUpdates,
+        l10n.desktopSettingsDynamicsUpdatesDescription,
+        Icons.notifications_outlined,
+      ),
+      SettingBoxKey.showDesktopDynamicsFollowRail: browseSwitch(
+        SettingBoxKey.showDesktopDynamicsFollowRail,
+        l10n.desktopSettingsFollowRail,
+        l10n.desktopSettingsFollowRailDescription,
+        Icons.people_outline,
+      ),
+      SettingBoxKey.desktopDynamicsRailCollapsed: browseSwitch(
+        SettingBoxKey.desktopDynamicsRailCollapsed,
+        l10n.desktopSettingsCollapseFollowRail,
+        l10n.desktopSettingsCollapseFollowRailDescription,
+        Icons.view_sidebar_outlined,
+        defaultValue: false,
+      ),
+      'desktopRecommendCardWidth': placeholder(
+        l10n.desktopSettingsHomeCardDensity,
+      ),
+      'desktopSearchCardDensity': placeholder(
+        l10n.desktopSettingsSearchCardDensity,
+      ),
+      SettingBoxKey.danmakuOpacity: placeholder(
+        l10n.desktopSettingsDanmakuOpacity,
+      ),
+      SettingBoxKey.danmakuFontScale: placeholder(
+        l10n.desktopSettingsDanmakuSize,
+      ),
+      SettingBoxKey.danmakuShowArea: placeholder(
+        l10n.desktopSettingsDanmakuArea,
+      ),
+      SettingBoxKey.danmakuDuration: placeholder(
+        l10n.desktopSettingsDanmakuDuration,
+      ),
+    },
     'switchAccount': NormalModel(
       title: l10n.settingsSwitchAccount,
       leading: const Icon(Icons.switch_account_outlined),
@@ -118,20 +125,35 @@ Map<String, SettingsModel> desktopSpecialSettingModels(BuildContext context) {
     'watchHistory': NormalModel(
       title: l10n.historyTitle,
       leading: const Icon(Icons.history),
-      onTap: (context, _) =>
-          DesktopAccountMenuActions.invoke(context, .history),
+      onTap: (context, _) {
+        if (mobile) {
+          Get.toNamed<void>('/history');
+        } else {
+          DesktopAccountMenuActions.invoke(context, .history);
+        }
+      },
     ),
     'commentHistory': NormalModel(
       title: l10n.desktopSettingsCommentHistory,
       leading: const Icon(Icons.comment_outlined),
-      onTap: (context, _) =>
-          DesktopAccountMenuActions.invoke(context, .comments),
+      onTap: (context, _) {
+        if (mobile) {
+          Get.toNamed<void>('/myReply');
+        } else {
+          DesktopAccountMenuActions.invoke(context, .comments);
+        }
+      },
     ),
     'offline': NormalModel(
       title: l10n.desktopSettingsOffline,
       leading: const Icon(Icons.download_outlined),
-      onTap: (context, _) =>
-          DesktopAccountMenuActions.invoke(context, .offline),
+      onTap: (context, _) {
+        if (mobile) {
+          Get.toNamed<void>('/download');
+        } else {
+          DesktopAccountMenuActions.invoke(context, .offline);
+        }
+      },
     ),
     'clearCache': NormalModel(
       title: l10n.aboutClearCache,

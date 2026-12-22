@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
@@ -35,9 +37,9 @@ Future<T?> showGlassDialog<T>({
     animationStyle: reduced
         ? AnimationStyle.noAnimation
         : animationStyle ??
-              const AnimationStyle(
-                duration: Duration(milliseconds: 240),
-                reverseDuration: Duration(milliseconds: 180),
+              AnimationStyle(
+                duration: VisualEffects.read(context).duration(240),
+                reverseDuration: VisualEffects.read(context).duration(180),
                 curve: Curves.easeOutCubic,
                 reverseCurve: Curves.easeInCubic,
               ),
@@ -46,6 +48,7 @@ Future<T?> showGlassDialog<T>({
       if (fullscreenDialog || barrierColor == Colors.transparent) return child;
       return ClipRect(
         child: BackdropFilter(
+          enabled: VisualEffects.of(ctx).blur,
           filter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
           child: child,
         ),

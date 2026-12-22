@@ -93,8 +93,56 @@ void main() {
     await tester.tap(restore);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Reset'));
-    await tester.pumpAndSettle();
+    // Do not settle the entire four-second notification countdown.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
   }
+
+  testWidgets(
+    'mobile directory preserves groups, search and platform boundaries',
+    (tester) async {
+      await openCatalog(tester, locale: const Locale('zh'));
+      catalog = DesktopSettingsCatalog.mobile(settingsContext);
+      expect(
+        catalog.categories.map((c) => c.id),
+        DesktopSettingsCategoryId.values,
+      );
+      expect(catalog.unassignedLegacyIds, isEmpty);
+      final ids = catalog.categories
+          .expand((c) => c.sections)
+          .expand((s) => s.entries)
+          .map((e) => e.id)
+          .toList();
+      expect(ids.toSet().length, ids.length);
+      expect(
+        ids,
+        containsAll([
+          'offline',
+          'switchAccount',
+          'clearCache',
+          'webdav',
+          SettingBoxKey.mobileGlass,
+          'defaultVideoQaCellular',
+          'fullScreenMode',
+        ]),
+      );
+      expect(ids, isNot(contains(SettingBoxKey.desktopHoverVideoPreview)));
+      expect(ids, isNot(contains(SettingBoxKey.keyboardControl)));
+      expect(
+        catalog.search('清晰度').first.category.id,
+        DesktopSettingsCategoryId.playback,
+      );
+      expect(
+        catalog.search('毛玻璃').first.category.id,
+        DesktopSettingsCategoryId.appearance,
+      );
+      expect(
+        catalog.search('手势与操作').first.category.id,
+        DesktopSettingsCategoryId.shortcuts,
+      );
+    },
+  );
 
   testWidgets(
     'desktop preferences have unique entries in explicit categories',
@@ -179,7 +227,9 @@ void main() {
     },
   );
 
-  testWidgets('trending carousel defaults off and can be reset', (tester) async {
+  testWidgets('trending carousel defaults off and can be reset', (
+    tester,
+  ) async {
     const key = SettingBoxKey.desktopShowHotBanner;
     await openCatalog(tester, locale: const Locale('zh'));
     expect(catalog.search('热门轮播').single.entry.id, key);
@@ -296,7 +346,7 @@ void main() {
     expect(find.byType(FloatingNotice), findsOneWidget);
     final box = tester.getRect(find.byType(FloatingNotice));
     expect(box.right, greaterThan(780));
-    expect(box.top, lessThan(100));
+    expect(box.bottom, greaterThan(550));
     await tester.pump(const Duration(seconds: 5));
     expect(find.byType(FloatingNotice), findsNothing);
   });

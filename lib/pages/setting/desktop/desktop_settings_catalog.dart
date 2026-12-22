@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/setting/models/visual_effect_settings.dart';
+import 'package:ex_piliplus/utils/device_utils.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/models/common/desktop_sidebar_shortcut.dart';
 import 'package:ex_piliplus/models/common/setting_type.dart';
@@ -143,7 +145,20 @@ class DesktopSettingsCatalog {
   /// A coverage test requires current entries to have an explicit home.
   final List<String> unassignedLegacyIds;
 
-  factory DesktopSettingsCatalog.of(BuildContext context) {
+  factory DesktopSettingsCatalog.of(BuildContext context) =>
+      DesktopSettingsCatalog._build(context, mobile: false);
+
+  factory DesktopSettingsCatalog.mobile(BuildContext context) =>
+      DesktopSettingsCatalog._build(context, mobile: true);
+
+  factory DesktopSettingsCatalog._build(
+    BuildContext context, {
+    required bool mobile,
+  }) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final handheld = mobile && !DeviceUtils.isTablet;
+    final effects = <String>[];
+
     final l10n = context.l10n;
     final remaining = <String, SettingsModel>{};
     for (final type in SettingType.values) {
@@ -156,12 +171,22 @@ class DesktopSettingsCatalog {
           SplitModel(:final switchModel) => switchModel.setKey,
           _ => model.desktopId ?? 'legacy.${type.name}.$index',
         };
-        if (!_desktopHiddenIds.contains(id)) {
+        if (mobile
+            ? !_desktopOnly.contains(id) &&
+                  !(handheld && _legacyBottomBar.contains(id))
+            : !_desktopHiddenIds.contains(id)) {
           remaining.putIfAbsent(id, () => model);
         }
       }
     }
-    remaining.addAll(desktopSpecialSettingModels(context));
+    remaining.addAll(desktopSpecialSettingModels(context, mobile: mobile));
+    if (mobile) {
+      for (final model in visualEffectSettings(context)) {
+        final id = model is SwitchModel ? model.setKey : model.desktopId!;
+        effects.add(id);
+        remaining[id] = model;
+      }
+    }
 
     DesktopSettingsSection section(
       String id,
@@ -189,20 +214,25 @@ class DesktopSettingsCatalog {
         SettingBoxKey.autoUpdate,
         'onboarding',
       ]),
-      section('window', l10n.desktopSettingsWindow, [
-        SettingBoxKey.showWindowTitleBar,
-        SettingBoxKey.minimizeOnExit,
-        SettingBoxKey.showTrayIcon,
-        'useServerSideDecoration',
-        SettingBoxKey.directExitOnBack,
-        SettingBoxKey.openInBrowser,
-      ]),
-      section('gestures', l10n.desktopSettingsNavigation, [
-        'touchSlopH',
-        'refreshDragPercentage',
-        'refreshDisplacement',
-        SettingBoxKey.slideDismissReplyPage,
-      ], advanced: true),
+      section(
+        'window',
+        mobile ? l10n.desktopSettingsNavigation : l10n.desktopSettingsWindow,
+        [
+          SettingBoxKey.showWindowTitleBar,
+          SettingBoxKey.minimizeOnExit,
+          SettingBoxKey.showTrayIcon,
+          'useServerSideDecoration',
+          SettingBoxKey.directExitOnBack,
+          SettingBoxKey.openInBrowser,
+        ],
+      ),
+      if (!mobile)
+        section('gestures', l10n.desktopSettingsNavigation, [
+          'touchSlopH',
+          'refreshDragPercentage',
+          'refreshDisplacement',
+          SettingBoxKey.slideDismissReplyPage,
+        ], advanced: true),
       section('network', l10n.desktopSettingsNetwork, [
         SettingBoxKey.enableSystemProxy,
         SettingBoxKey.badCertificateCallback,
@@ -213,30 +243,32 @@ class DesktopSettingsCatalog {
     ]);
 
     final shortcutSections = <String, List<DesktopSettingsEntry>>{};
-    for (final item in desktopShortcutSettingsEntries(context)) {
-      shortcutSections
-          .putIfAbsent(item.group, () => [])
-          .add(
-            DesktopSettingsEntry(
-              id: item.id,
-              title: item.title,
-              aliases: item.aliases,
-              builder: item.builder,
-              reset: !item.isEditable
-                  ? null
-                  : SettingPreferenceReset(
-                      isModified: item.isModified,
-                      restore: item.restoreFrom,
-                    ),
-            ),
-          );
+    if (!mobile) {
+      for (final item in desktopShortcutSettingsEntries(context)) {
+        shortcutSections
+            .putIfAbsent(item.group, () => [])
+            .add(
+              DesktopSettingsEntry(
+                id: item.id,
+                title: item.title,
+                aliases: item.aliases,
+                builder: item.builder,
+                reset: !item.isEditable
+                    ? null
+                    : SettingPreferenceReset(
+                        isModified: item.isModified,
+                        restore: item.restoreFrom,
+                      ),
+              ),
+            );
+      }
     }
 
     final categories = [
       DesktopSettingsCategory(
         id: .general,
         group: .application,
-        title: l10n.settingsGeneralTitle,
+        title: mobile && zh ? '常规' : l10n.settingsGeneralTitle,
         icon: Icons.tune_rounded,
         sections: general,
       ),
@@ -273,7 +305,7 @@ class DesktopSettingsCatalog {
       DesktopSettingsCategory(
         id: .appearance,
         group: .application,
-        title: l10n.settingsAppearanceTitle,
+        title: mobile && zh ? '外观' : l10n.settingsAppearanceTitle,
         icon: Icons.palette_outlined,
         sections: sections([
           section('theme', l10n.desktopSettingsTheme, [
@@ -297,10 +329,31 @@ class DesktopSettingsCatalog {
             'memberTab',
             SettingBoxKey.showMemberShop,
           ]),
-          section('motion', l10n.desktopSettingsMotion, [
-            'pageTransition',
-            SettingBoxKey.mainTabBarView,
-          ]),
+          if (mobile)
+            section('layout', zh ? '屏幕与导航栏' : 'Display & navigation', [
+              SettingBoxKey.horizontalScreen,
+              SettingBoxKey.horizontalMemberPage,
+              SettingBoxKey.optTabletNav,
+              SettingBoxKey.useSideBar,
+              SettingBoxKey.hideSideBarLabel,
+              ..._legacyBottomBar,
+              'barHideType',
+              SettingBoxKey.hideTopBar,
+              SettingBoxKey.hideBottomBar,
+              'displayMode',
+              'mineTabs',
+            ]),
+          section(
+            'motion',
+            mobile
+                ? (zh ? '动画与视觉效果' : 'Motion & visual effects')
+                : l10n.desktopSettingsMotion,
+            [
+              ...effects,
+              'pageTransition',
+              SettingBoxKey.mainTabBarView,
+            ],
+          ),
           section('media', l10n.desktopSettingsImages, [
             'defaultPicQa',
             'previewQuality',
@@ -316,27 +369,56 @@ class DesktopSettingsCatalog {
           ], advanced: true),
         ]),
       ),
-      DesktopSettingsCategory(
-        id: .shortcuts,
-        group: .application,
-        title: l10n.desktopSettingsShortcutsCategory,
-        icon: Icons.keyboard_outlined,
-        restoreAll: () async {
-          await restoreAllDesktopShortcuts();
-          await GStorage.setting.delete(SettingBoxKey.keyboardControl);
-        },
-        sections: [
-          section('keyboard', l10n.desktopSettingsShortcutsCategory, [
-            SettingBoxKey.keyboardControl,
+      if (mobile)
+        DesktopSettingsCategory(
+          id: .shortcuts,
+          group: .application,
+          title: zh ? '手势与操作' : 'Gestures & controls',
+          icon: Icons.touch_app_outlined,
+          sections: sections([
+            section('gestures', l10n.desktopSettingsNavigation, [
+              SettingBoxKey.feedBackEnable,
+              SettingBoxKey.slideDismissReplyPage,
+              'touchSlopH',
+              'refreshDragPercentage',
+              'refreshDisplacement',
+            ]),
+            section('playerGestures', l10n.settingsPlayerTitle, [
+              SettingBoxKey.enableQuickDouble,
+              SettingBoxKey.enableSlideVolumeBrightness,
+              SettingBoxKey.setSystemBrightness,
+              SettingBoxKey.enableSlideFS,
+              SettingBoxKey.fullScreenGestureReverse,
+              SettingBoxKey.enableShrinkVideoSize,
+              SettingBoxKey.useRelativeSlide,
+              SettingBoxKey.sliderDuration,
+              SettingBoxKey.fastForBackwardDuration,
+              'tiltAngleThreshold',
+            ]),
           ]),
-          for (final (index, group) in shortcutSections.entries.indexed)
-            DesktopSettingsSection(
-              id: 'shortcuts.$index',
-              title: group.key,
-              entries: group.value,
-            ),
-        ],
-      ),
+        )
+      else
+        DesktopSettingsCategory(
+          id: .shortcuts,
+          group: .application,
+          title: l10n.desktopSettingsShortcutsCategory,
+          icon: Icons.keyboard_outlined,
+          restoreAll: () async {
+            await restoreAllDesktopShortcuts();
+            await GStorage.setting.delete(SettingBoxKey.keyboardControl);
+          },
+          sections: [
+            section('keyboard', l10n.desktopSettingsShortcutsCategory, [
+              SettingBoxKey.keyboardControl,
+            ]),
+            for (final (index, group) in shortcutSections.entries.indexed)
+              DesktopSettingsSection(
+                id: 'shortcuts.$index',
+                title: group.key,
+                entries: group.value,
+              ),
+          ],
+        ),
       DesktopSettingsCategory(
         id: .home,
         group: .content,
@@ -349,6 +431,7 @@ class DesktopSettingsCatalog {
             SettingBoxKey.desktopHoverVideoPreview,
             SettingBoxKey.desktopCoverWatchProgress,
             SettingBoxKey.enableSaveLastData,
+            SettingBoxKey.savedRcmdTip,
             SettingBoxKey.showRefreshFAB,
             SettingBoxKey.showHotRcmd,
             'tabBarSort',
@@ -376,10 +459,11 @@ class DesktopSettingsCatalog {
       DesktopSettingsCategory(
         id: .dynamics,
         group: .content,
-        title: l10n.settingsDynamicsTitle,
+        title: mobile && zh ? '动态' : l10n.settingsDynamicsTitle,
         icon: Icons.motion_photos_on_outlined,
         sections: sections([
           section('reading', l10n.desktopSettingsReading, [
+            if (mobile) ...['defaultDynamicType', 'upPanelPosition'],
             SettingBoxKey.desktopDynamicsReadingMemory,
             SettingBoxKey.desktopDynamicsUpdateNotice,
             SettingBoxKey.checkDynamic,
@@ -411,6 +495,15 @@ class DesktopSettingsCatalog {
         icon: Icons.play_circle_outline,
         sections: sections([
           section('playbackBehavior', l10n.desktopSettingsPlaybackBehavior, [
+            if (mobile) ...[
+              'playerVolume',
+              'fullScreenMode',
+              SettingBoxKey.continuePlayInBackground,
+              SettingBoxKey.autoPiP,
+              SettingBoxKey.pipNoDanmaku,
+              SettingBoxKey.enableBackgroundPlay,
+              SettingBoxKey.mixAudioWithOtherApps,
+            ],
             'playSpeedDefault',
             SettingBoxKey.autoPlayEnable,
             'audioPlayMode',
@@ -423,6 +516,12 @@ class DesktopSettingsCatalog {
             SettingBoxKey.tempPlayerConf,
           ]),
           section('quality', l10n.desktopSettingsPlaybackQuality, [
+            if (mobile) ...[
+              'defaultVideoQaCellular',
+              'defaultAudioQaCellular',
+              'preferCodecsCellular',
+              'bilibiliDataPlan',
+            ],
             'defaultVideoQa',
             'defaultAudioQa',
             SettingBoxKey.enableHA,
@@ -430,6 +529,7 @@ class DesktopSettingsCatalog {
             'preferCodecs',
           ]),
           section('playerLayout', l10n.desktopSettingsPlayerLayout, [
+            if (mobile) ...[SettingBoxKey.showNetworkType],
             SettingBoxKey.showDesktopDanmakuBar,
             'automaticSubtitles',
             SettingBoxKey.enableDragSubtitle,
@@ -457,6 +557,7 @@ class DesktopSettingsCatalog {
             SettingBoxKey.enableVerticalExpand,
           ]),
           section('live', l10n.desktopSettingsLive, [
+            if (mobile) ...['liveQualityCellular'],
             'liveQuality',
             'superChat',
             'fullScreenSuperChatSize',
@@ -492,10 +593,11 @@ class DesktopSettingsCatalog {
       DesktopSettingsCategory(
         id: .danmaku,
         group: .content,
-        title: l10n.settingsDanmakuTitle,
+        title: mobile && zh ? '弹幕' : l10n.settingsDanmakuTitle,
         icon: Icons.subtitles_outlined,
         sections: sections([
           section('danmakuDisplay', l10n.desktopSettingsDanmakuDisplay, [
+            if (mobile) ...[SettingBoxKey.enableTapDm],
             SettingBoxKey.enableShowDanmaku,
             SettingBoxKey.danmakuOpacity,
             SettingBoxKey.danmakuFontScale,
@@ -510,7 +612,7 @@ class DesktopSettingsCatalog {
       DesktopSettingsCategory(
         id: .comments,
         group: .content,
-        title: l10n.settingsReplyTitle,
+        title: mobile && zh ? '评论' : l10n.settingsReplyTitle,
         icon: Icons.chat_bubble_outline,
         sections: sections([
           section('commentDisplay', l10n.desktopSettingsReading, [
@@ -532,6 +634,7 @@ class DesktopSettingsCatalog {
             SettingBoxKey.enableCommAntifraud,
           ]),
           section('commentFilters', l10n.desktopSettingsContentFilters, [
+            if (mobile) ...[SettingBoxKey.biliSendCommAntifraud],
             SettingBoxKey.antiGoodsReply,
             'blockReplyAtCount',
             SettingBoxKey.blockAtOnlyReply,
@@ -548,7 +651,7 @@ class DesktopSettingsCatalog {
       DesktopSettingsCategory(
         id: .enhancements,
         group: .management,
-        title: l10n.settingsExPiliPlusTitle,
+        title: mobile && zh ? 'ExPiliPlus' : l10n.settingsExPiliPlusTitle,
         icon: Icons.auto_awesome_outlined,
         sections: sections([
           section('tools', l10n.desktopSettingsTools, [
@@ -586,6 +689,7 @@ class DesktopSettingsCatalog {
         icon: Icons.folder_outlined,
         sections: sections([
           section('downloads', l10n.desktopSettingsDownloadsCategory, [
+            if (mobile) ...[SettingBoxKey.enableDocProvider],
             'offline',
             'downloadPath',
             SettingBoxKey.silentDownImg,
@@ -713,6 +817,10 @@ DesktopSettingsEntry _createEntry(
     title: model.effectiveTitle,
     subtitle: model.effectiveSubtitle,
     aliases: switch (id) {
+      'defaultVideoQa' ||
+      'defaultVideoQaCellular' ||
+      'liveQuality' ||
+      'liveQualityCellular' => const ['清晰度', '画质', 'resolution', 'quality'],
       'incognito' => l10n.desktopSettingsAliasIncognito.split('|'),
       'themeMode' || 'customColor' => l10n.desktopSettingsAliasTheme.split('|'),
       'navBarSort' => l10n.desktopSettingsAliasSidebar.split('|'),
@@ -757,4 +865,25 @@ const _desktopHiddenIds = {
   'liveQualityCellular',
   'preferCodecsCellular',
   'fullScreenMode',
+};
+
+const _legacyBottomBar = {
+  SettingBoxKey.enableMYBar,
+  SettingBoxKey.showHomeSearchButton,
+  SettingBoxKey.floatingNavBar,
+};
+const _desktopOnly = {
+  SettingBoxKey.showWindowTitleBar,
+  SettingBoxKey.minimizeOnExit,
+  SettingBoxKey.showTrayIcon,
+  'useServerSideDecoration',
+  SettingBoxKey.desktopSidebarShortcuts,
+  SettingBoxKey.desktopLivePreview,
+  SettingBoxKey.desktopShowHotBanner,
+  SettingBoxKey.pauseOnMinimize,
+  SettingBoxKey.showDesktopDanmakuBar,
+  'maxVolume',
+  SettingBoxKey.keyboardControl,
+  SettingBoxKey.enableScrollVolume,
+  'downloadPath',
 };

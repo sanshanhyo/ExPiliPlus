@@ -1,63 +1,58 @@
 import 'dart:ui' as ui;
 
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/rendering.dart'
     show RenderShaderMask, ShaderCallback, PipelineOwner;
 import 'package:material_ui/material_ui.dart';
 
-class Skeleton extends StatefulWidget {
-  final Widget child;
+/// Only attached, motion-enabled masks subscribe. A single
+/// frame callback drives the visible placeholders regardless of grid size.
+class _ShimmerClock extends ChangeNotifier {
+  static final shared = _ShimmerClock();
+  late final Ticker _ticker = Ticker(_tick);
+  double value = -.5;
+  void _tick(Duration elapsed) {
+    value = (elapsed.inMicroseconds % 1550000) / 775000 - .5;
+    notifyListeners();
+  }
 
+  @override
+  void addListener(VoidCallback listener) {
+    super.addListener(listener);
+    if (!_ticker.isActive) _ticker.start();
+  }
+
+  @override
+  void removeListener(VoidCallback listener) {
+    super.removeListener(listener);
+    if (!hasListeners) _ticker.stop();
+  }
+}
+
+class Skeleton extends StatelessWidget {
+  final Widget child;
   const Skeleton({super.key, required this.child});
 
   @override
-  State<Skeleton> createState() => _SkeletonState();
-}
-
-class _SkeletonState extends State<Skeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late Color color;
-  final matrix = Matrix4.identity();
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController.unbounded(vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (DesktopMotion.reduced(context) ||
-        !TickerMode.valuesOf(context).enabled) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat(
-        min: -0.5,
-        max: 1.5,
-        period: const Duration(milliseconds: 1550),
-      );
-    }
-    color = ColorScheme.of(context).primary.withAlpha(22);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (!_controller.isAnimating) return widget.child;
+    if (VisualEffects.of(context).lightweight ||
+        DesktopMotion.reduced(context) ||
+        !TickerMode.valuesOf(context).enabled) {
+      return child;
+    }
+    final color = ColorScheme.of(context).primary.withAlpha(22);
+    final matrix = Matrix4.identity();
+    final clock = _ShimmerClock.shared;
     final colors = [Colors.transparent, color, color, Colors.transparent];
     return _Shimmer(
-      animation: _controller,
+      animation: clock,
       shaderCallback: (Rect bounds) {
         final width = bounds.width;
         final height = bounds.height;
-        matrix[12] = width * _controller.value;
+        matrix[12] = width * clock.value;
         return ui.Gradient.linear(
           Offset(0, 0.35 * height),
           Offset(width, 0.95 * height),
@@ -67,7 +62,7 @@ class _SkeletonState extends State<Skeleton>
           matrix.storage,
         );
       },
-      child: widget.child,
+      child: child,
     );
   }
 }
@@ -80,7 +75,7 @@ class _Shimmer extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  final Animation<double> animation;
+  final Listenable animation;
   final ShaderCallback shaderCallback;
 
   @override
@@ -102,9 +97,9 @@ class _ShimmerRenderBox extends RenderShaderMask {
   _ShimmerRenderBox(this._animation, ShaderCallback callback)
     : super(shaderCallback: callback, blendMode: BlendMode.srcATop);
 
-  Animation<double> _animation;
+  Listenable _animation;
 
-  set animation(Animation<double> next) {
+  set animation(Listenable next) {
     if (identical(next, _animation)) return;
     if (attached) _animation.removeListener(markNeedsPaint);
     _animation = next;

@@ -72,6 +72,8 @@ abstract final class SettingsImportSchema {
   }
 
   static final _indexLengths = {
+    SettingBoxKey.mobileTransparency: 3,
+    SettingBoxKey.mobileMotionSpeed: 5,
     SettingBoxKey.memberTab: MemberTabType.values.length,
     SettingBoxKey.dynamicBadgeMode: DynamicBadgeMode.values.length,
     SettingBoxKey.msgBadgeMode: DynamicBadgeMode.values.length,
@@ -257,6 +259,9 @@ abstract final class SettingsImportSchema {
   };
 
   static const _booleans = {
+    SettingBoxKey.mobileGlass,
+    SettingBoxKey.mobileReduceMotion,
+    SettingBoxKey.mobileLowCost,
     SettingBoxKey.replyFollowedUploaderDebug,
     SettingBoxKey.replyUsernameFilter,
     SettingBoxKey.feedBackEnable,

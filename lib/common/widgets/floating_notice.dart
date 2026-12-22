@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/common/widgets/glass_surface.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -284,20 +285,12 @@ class _CountdownCardState extends State<_CountdownCard>
                 left: 14,
                 right: 14,
                 bottom: 0,
-                child: AnimatedBuilder(
-                  animation: clock,
-                  builder: (context, child) => Align(
-                    alignment: Alignment.centerLeft,
-                    child: FractionallySizedBox(
-                      widthFactor: 1 - clock.value,
-                      child: child,
-                    ),
-                  ),
-                  child: Container(
-                    height: 2.5,
-                    decoration: BoxDecoration(
-                      color: widget.notice.iconColor ?? colors.primary,
-                      borderRadius: BorderRadius.circular(3),
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    size: const Size(double.infinity, 2.5),
+                    painter: GlassProgressPaint(
+                      ReverseAnimation(clock),
+                      widget.notice.iconColor ?? colors.primary,
                     ),
                   ),
                 ),
