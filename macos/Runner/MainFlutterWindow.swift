@@ -26,7 +26,32 @@ class MainFlutterWindow: NSWindow {
     }
   }
 
+  // AppKit restores its own spacing after titlebar layout and fullscreen transitions.
+  @objc private func alignSidebarControls() {
+    guard styleMask.contains(.fullSizeContentView), !styleMask.contains(.fullScreen),
+          titlebarAppearsTransparent,
+          let close = standardWindowButton(.closeButton),
+          let mini = standardWindowButton(.miniaturizeButton),
+          let zoom = standardWindowButton(.zoomButton),
+          let container = close.superview,
+          mini.superview === container, zoom.superview === container else { return }
+
+    // Match DesktopChrome.sideBarWidth without changing native hit areas or height.
+    let center = container.convert(NSPoint(x: 32, y: 0), from: nil).x
+    let step = max(19, close.frame.width, mini.frame.width, zoom.frame.width)
+    for (button, x) in [(close, center - step), (mini, center), (zoom, center + step)] {
+      let left = x - button.frame.width / 2
+      if abs(button.frame.minX - left) > 0.1 {
+        button.setFrameOrigin(NSPoint(x: left, y: button.frame.minY))
+      }
+    }
+  }
+
   override func awakeFromNib() {
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(alignSidebarControls),
+      name: NSWindow.didUpdateNotification, object: self
+    )
     let flutterViewController = FlutterViewController.init()
     // 先不显示窗口
     self.isReleasedWhenClosed = false

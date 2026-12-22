@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:ex_piliplus/models/common/desktop_sidebar_shortcut.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
@@ -45,7 +47,7 @@ class _DesktopMainSidebarState extends State<DesktopMainSidebar> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final controller = widget.controller;
-    return SizedBox(
+    return _SidebarGlass(
       width: DesktopChrome.sideBarWidth + viewPadding.left,
       child: Padding(
         padding: EdgeInsets.only(
@@ -217,4 +219,84 @@ Widget mainDestinationIcon(
           );
         })
       : icon;
+}
+
+// Both the main and search layouts reserve a separate column for the rail.
+// Blur a stationary layer of theme colours behind the glass so scrolling
+// neighbouring pages never forces a full-height backdrop blur.
+class _SidebarGlass extends StatelessWidget {
+  const _SidebarGlass({required this.width, required this.child});
+
+  final double width;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final dark = colors.brightness == Brightness.dark;
+    return SizedBox(
+      width: width,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          RepaintBoundary(
+            child: ClipRect(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ColoredBox(color: colors.surface),
+                  ImageFiltered(
+                    imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 48),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          top: -40,
+                          left: -48,
+                          child: _glow(colors.primary),
+                        ),
+                        Positioned(
+                          bottom: 12,
+                          right: -64,
+                          child: _glow(colors.tertiary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          colors.surfaceContainerHigh.withValues(alpha: .86),
+                          colors.surfaceContainerLow.withValues(alpha: .93),
+                          colors.surfaceContainer.withValues(alpha: .88),
+                        ],
+                      ),
+                      border: Border(
+                        right: BorderSide(
+                          color: Colors.white.withValues(
+                            alpha: dark ? .08 : .52,
+                          ),
+                          width: 0,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Material(type: MaterialType.transparency, child: child),
+        ],
+      ),
+    );
+  }
+
+  Widget _glow(Color color) => DecoratedBox(
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    child: const SizedBox.square(dimension: 148),
+  );
 }
