@@ -185,11 +185,11 @@ class DesktopDanmakuBarState extends State<DesktopDanmakuBar> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final player = _controller.plPlayerController;
+    final accent = widget.overlay && colors.brightness == Brightness.light
+        ? colors.inversePrimary
+        : colors.primary;
     return Material(
-      color: widget.overlay
-          ? colors.surface.withValues(alpha: 0.94)
-          : Colors.transparent,
-      borderRadius: widget.overlay ? BorderRadius.circular(8) : null,
+      type: MaterialType.transparency,
       child: SizedBox(
         height: 40,
         child: Padding(
@@ -205,7 +205,11 @@ class DesktopDanmakuBarState extends State<DesktopDanmakuBar> {
                       ? l10n.playerTurnOffDanmaku
                       : l10n.playerTurnOnDanmaku,
                   iconSize: 20,
-                  color: enabled ? colors.primary : colors.onSurfaceVariant,
+                  color: enabled
+                      ? accent
+                      : widget.overlay
+                      ? Colors.white70
+                      : colors.onSurfaceVariant,
                   icon: Icon(enabled ? CustomIcons.dm_on : CustomIcons.dm_off),
                   onPressed: () {
                     player.enableShowDanmakuAdaptive.value = !enabled;
@@ -223,6 +227,7 @@ class DesktopDanmakuBarState extends State<DesktopDanmakuBar> {
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: l10n.playerDanmakuSettings,
+                color: widget.overlay ? Colors.white : null,
                 iconSize: 17,
                 icon: const Icon(Icons.tune_rounded),
                 onPressed: widget.onOpenSettings,
@@ -230,6 +235,7 @@ class DesktopDanmakuBarState extends State<DesktopDanmakuBar> {
               Builder(
                 builder: (anchorContext) => IconButton(
                   tooltip: l10n.playerDanmakuStyle,
+                  color: widget.overlay ? Colors.white : null,
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.text_format_rounded, size: 20),
                   onPressed: () => unawaited(_showStylePanel(anchorContext)),
@@ -243,10 +249,16 @@ class DesktopDanmakuBarState extends State<DesktopDanmakuBar> {
                   onSubmitted: (_) => _submit(),
                   inputFormatters: [LengthLimitingTextInputFormatter(100)],
                   textInputAction: TextInputAction.send,
-                  style: theme.textTheme.bodySmall,
+                  style: widget.overlay
+                      ? theme.textTheme.bodySmall?.copyWith(color: Colors.white)
+                      : theme.textTheme.bodySmall,
+                  cursorColor: widget.overlay ? accent : null,
                   textAlignVertical: TextAlignVertical.center,
                   decoration: InputDecoration(
                     hintText: l10n.playerDanmakuInputHint,
+                    hintStyle: widget.overlay
+                        ? const TextStyle(color: Colors.white70)
+                        : null,
                     isDense: true,
                     filled: false,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -265,7 +277,8 @@ class DesktopDanmakuBarState extends State<DesktopDanmakuBar> {
                   visualDensity: VisualDensity.compact,
                   tooltip: l10n.commonSend,
                   iconSize: 17,
-                  color: colors.primary,
+                  color: accent,
+                  disabledColor: widget.overlay ? Colors.white38 : null,
                   onPressed: sending || !hasText ? null : _submit,
                   icon: sending
                       ? const SizedBox.square(

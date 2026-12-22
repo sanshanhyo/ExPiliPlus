@@ -96,6 +96,45 @@ void main() {
     },
   );
 
+  testWidgets('fullscreen input occupies the gap between desktop controls', (
+    tester,
+  ) async {
+    const play = ValueKey('play');
+    const input = ValueKey('input');
+    const options = ValueKey('options');
+    for (final width in [800.0, 676.0, 550.0, 360.0]) {
+      await tester.pumpWidget(
+        _app(
+          SizedBox(
+            width: width,
+            child: const DesktopPlaybackControls(
+              playback: [SizedBox(key: play, width: 190, height: 32)],
+              composer: SizedBox(
+                key: input,
+                width: double.infinity,
+                height: 40,
+              ),
+              options: [SizedBox(key: options, width: 190, height: 32)],
+              window: [SizedBox(width: 68, height: 32)],
+            ),
+          ),
+        ),
+      );
+      final left = tester.getRect(find.byKey(play));
+      final middle = tester.getRect(find.byKey(input));
+      final right = tester.getRect(find.byKey(options));
+      expect(middle.overlaps(left), isFalse);
+      expect(middle.overlaps(right), isFalse);
+      if (width >= 676) {
+        expect(middle.center.dy, left.center.dy);
+        expect(middle.center.dy, right.center.dy);
+        expect(middle.left, greaterThanOrEqualTo(left.right));
+        expect(middle.right, lessThanOrEqualTo(right.left));
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('narrow controls keep options in a second row', (tester) async {
     const play = ValueKey('playback');
     const options = ValueKey('options');

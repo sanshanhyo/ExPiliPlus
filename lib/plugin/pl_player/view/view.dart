@@ -284,7 +284,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     var minPadding = 70;
     if (usesDesktopControls) {
       if (widget.maxWidth < 696) minPadding += 32;
-      if (_showsDesktopFullscreenComposer) minPadding += 40;
+      if (_showsDesktopFullscreenComposer) {
+        minPadding += widget.maxWidth < 520 ? 40 : 8;
+      }
       minPadding = math.min(minPadding, (widget.maxHeight * 0.55).round());
     }
     final player = plPlayerController;
@@ -1196,6 +1198,21 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
     if (desktop) {
       return DesktopPlaybackControls(
+        composer: _showsDesktopFullscreenComposer
+            ? Focus(
+                canRequestFocus: false,
+                onFocusChange: (focused) =>
+                    plPlayerController.holdDesktopControls(
+                      _danmakuControlHolder,
+                      focused,
+                    ),
+                child: DesktopDanmakuBar(
+                  controller: videoDetailController,
+                  onOpenSettings: () => _videoHeader?.showSetDanmaku(),
+                  overlay: true,
+                ),
+              )
+            : null,
         playback: [
           if (!isNotFileSource || anySeason) progressWidget(.pre),
           progressWidget(.playOrPause),
@@ -1777,27 +1794,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       return FocusScope(
         descendantsAreFocusable: visible,
         descendantsAreTraversable: visible,
-        child: Column(
-          key: _desktopControlsKey,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_showsDesktopFullscreenComposer)
-              Focus(
-                canRequestFocus: false,
-                onFocusChange: (focused) =>
-                    plPlayerController.holdDesktopControls(
-                      _danmakuControlHolder,
-                      focused,
-                    ),
-                child: DesktopDanmakuBar(
-                  controller: videoDetailController,
-                  onOpenSettings: () => _videoHeader?.showSetDanmaku(),
-                  overlay: true,
-                ),
-              ),
-            control,
-          ],
-        ),
+        child: KeyedSubtree(key: _desktopControlsKey, child: control),
       );
     });
   }

@@ -15,22 +15,46 @@ class DesktopPlaybackControls extends StatelessWidget {
     required this.playback,
     required this.options,
     required this.window,
+    this.composer,
   });
 
   final List<Widget> playback;
   final List<Widget> options;
   final List<Widget> window;
+  final Widget? composer;
 
   @override
   Widget build(BuildContext context) {
     Widget group(List<Widget> children) =>
         Row(mainAxisSize: MainAxisSize.min, children: children);
 
+    final input = composer;
+    final center = input == null
+        ? null
+        : LayoutBuilder(
+            builder: (context, space) {
+              if (space.maxWidth < 260) {
+                return FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(width: 260, child: input),
+                );
+              }
+              return Align(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: input,
+                ),
+              );
+            },
+          );
+
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= 676) {
           return PlayerBar(
             left: group(playback),
+            title: center,
             right: group([...options, ...window]),
           );
         }
@@ -40,7 +64,12 @@ class DesktopPlaybackControls extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PlayerBar(left: group(playback), right: group(window)),
-            PlayerBar(left: const SizedBox.shrink(), right: group(options)),
+            if (center != null && constraints.maxWidth < 500) center,
+            PlayerBar(
+              left: const SizedBox.shrink(),
+              title: constraints.maxWidth >= 500 ? center : null,
+              right: group(options),
+            ),
           ],
         );
       },
