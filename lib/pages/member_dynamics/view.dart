@@ -5,16 +5,13 @@ import 'package:ex_piliplus/models/dynamics/result.dart';
 import 'package:ex_piliplus/pages/dynamics/widgets/dynamic_panel.dart';
 import 'package:ex_piliplus/pages/member_dynamics/controller.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:ex_piliplus/utils/waterfall.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:get/get.dart';
-import 'package:waterfall_flow/waterfall_flow.dart'
-    hide SliverWaterfallFlowDelegateWithMaxCrossAxisExtent;
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
-
 
 class MemberDynamicsPage extends StatefulWidget {
   const MemberDynamicsPage({super.key, this.mid});
@@ -82,22 +79,24 @@ class _MemberDynamicsPageState extends State<MemberDynamicsPage>
   );
 
   Widget _buildContent(LoadingState<List<DynamicItemModel>?> loadingState) {
+    final waterfall = GlobalData().dynamicsWaterfallFlow;
     return switch (loadingState) {
       Loading() => dynSkeleton,
       Success(:final response) =>
         response != null && response.isNotEmpty
-            ? GlobalData().dynamicsWaterfallFlow
+            ? waterfall
                   ? SliverMasonryGrid(
                       crossAxisSpacing: 4,
                       gridDelegate: dynGridDelegate,
                       delegate: SliverChildBuilderDelegate(
-                        (context, index) => _itemBuilder(response, index),
+                        (context, index) =>
+                            _itemBuilder(response, index, waterfall),
                         childCount: response.length,
                       ),
                     )
                   : SliverList.builder(
                       itemBuilder: (context, index) =>
-                          _itemBuilder(response, index),
+                          _itemBuilder(response, index, waterfall),
                       itemCount: response.length,
                     )
             : HttpError(onReload: _memberDynamicController.onReload),
@@ -108,12 +107,13 @@ class _MemberDynamicsPageState extends State<MemberDynamicsPage>
     };
   }
 
-  Widget _itemBuilder(List<DynamicItemModel> list, int index) {
+  Widget _itemBuilder(List<DynamicItemModel> list, int index, bool waterfall) {
     if (index == list.length - 1) {
       _memberDynamicController.onLoadMore();
     }
     return DynamicPanel(
       item: list[index],
+      mobileWaterfall: PlatformUtils.isMobile ? waterfall : null,
       onRemove: _memberDynamicController.onRemove,
       onSetTop: _memberDynamicController.onSetTop,
     );

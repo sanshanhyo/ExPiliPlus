@@ -49,7 +49,12 @@ class MemberVideoCtr
   bool isLoadPrevious = false;
   bool? hasPrev;
 
-  @override
+  Future<void>? _firstPage;
+  Future<void> ensureFirstPage() {
+    if (loadingState.value.isSuccess) return Future.value();
+    return _firstPage ??= queryData().whenComplete(() => _firstPage = null);
+  }
+
   @override
   Future<void> onRefresh() async {
     if (isLocating.value) {
@@ -75,7 +80,7 @@ class MemberVideoCtr
       fromViewAid = Get.parameters['from_view_aid'];
     }
     page = 0;
-    queryData();
+    ensureFirstPage();
   }
 
   @override

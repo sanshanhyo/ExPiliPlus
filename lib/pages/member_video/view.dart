@@ -1,10 +1,16 @@
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/pages/member_video/mobile_upload_orders.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
 import 'package:ex_piliplus/common/widgets/sliver/sliver_floating_header.dart';
 import 'package:ex_piliplus/common/widgets/video_card/desktop_video_thumbnail.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
+import 'package:ex_piliplus/models/common/member/archive_order_type_app.dart';
 import 'package:ex_piliplus/models/common/member/contribute_type.dart';
 import 'package:ex_piliplus/models_new/space/space_archive/item.dart';
 import 'package:ex_piliplus/pages/common/fab_mixin.dart';
@@ -29,6 +35,7 @@ class MemberVideo extends StatefulWidget {
     this.seriesId,
     this.title,
     this.isSingle = false,
+    this.categoryBuilder,
   });
 
   final ContributeType type;
@@ -38,6 +45,7 @@ class MemberVideo extends StatefulWidget {
   final int? seriesId;
   final String? title;
   final bool isSingle;
+  final Widget Function(int?)? categoryBuilder;
 
   @override
   State<MemberVideo> createState() => _MemberVideoState();
@@ -53,7 +61,9 @@ class _MemberVideoState extends State<MemberVideo>
   @override
   bool get wantKeepAlive => true;
 
-  late final MemberVideoCtr _controller;
+  late final MemberVideoCtr _initial;
+  MobileUploadOrders? _orders;
+  MemberVideoCtr get _controller => _orders?.visible ?? _initial;
 
   bool _vertical = PlatformUtils.isDesktop;
   late final _verticalGrid = SliverGridDelegateWithExtentAndRatio(
@@ -86,57 +96,209 @@ class _MemberVideoState extends State<MemberVideo>
   @override
   void initState() {
     super.initState();
-    _controller = Get.put(
-      MemberVideoCtr(
-        type: widget.type,
-        mid: widget.mid,
-        seasonId: widget.seasonId,
-        seriesId: widget.seriesId,
-        username: Get.find<MemberController>(tag: widget.heroTag).username,
-        title: widget.title,
-      ),
-      tag:
-          '${widget.heroTag}${widget.type.name}${widget.seasonId}${widget.seriesId}',
-    );
+    final member = Get.find<MemberController>(tag: widget.heroTag);
+    MemberVideoCtr create(ArchiveOrderTypeApp order) {
+      final tag =
+          '${widget.heroTag}${widget.type.name}${widget.seasonId}${widget.seriesId}';
+      final controller = Get.put(
+        MemberVideoCtr(
+          type: widget.type,
+          mid: widget.mid,
+          seasonId: widget.seasonId,
+          seriesId: widget.seriesId,
+          username: member.username,
+          title: widget.title,
+        )..order = order,
+        tag: order == .click ? '$tag-popular' : tag,
+      );
+      if (controller.isVideo && PlatformUtils.isMobile) {
+        controller.fromViewAid = member.fromViewAid;
+      }
+      return controller;
+    }
+
+    _initial = create(.pubdate);
+    if (widget.categoryBuilder != null && _initial.isVideo) {
+      _orders = MobileUploadOrders(
+        _initial,
+        create,
+        onFailure: () {
+          if (mounted) {
+            SmartDialog.showToast(context.l10n.commonResourceLoadFailed);
+          }
+        },
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _orders?.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
     final theme = Theme.of(context);
+    if (widget.categoryBuilder == null) {
+      return _withLocate(
+        _buildList(theme, _controller),
+        MediaQuery.viewPaddingOf(context),
+      );
+    }
+    final orders = _orders;
+    if (orders == null) return _mobileContent(theme);
+    return ListenableBuilder(
+      listenable: orders,
+      builder: (context, _) => _mobileContent(theme),
+    );
+  }
+
+  Widget _mobileContent(ThemeData theme) {
+    final controller = _controller;
+    final effects = VisualEffects.of(context);
+    final instant =
+        effects.lightweight || MediaQuery.disableAnimationsOf(context);
+    final list = KeyedSubtree(
+      key: ObjectKey(controller),
+      child: _buildList(theme, controller),
+    );
+    return Column(
+      children: [
+        Obx(() {
+          // Metadata and the sorted list are published atomically.
+          final loaded = controller.loadingState.value.isSuccess;
+          final orders = _orders;
+          final play = controller.episodicButton;
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: widget.categoryBuilder!(controller.count),
+                  ),
+                ),
+                if (orders?.showLoading == true)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4),
+                    child: GlassMotion.dots(size: 23),
+                  ),
+                if (loaded && play?.uri?.isNotEmpty == true)
+                  IconButton(
+                    tooltip: play!.text ?? context.l10n.commonPlayAll,
+                    onPressed: controller.toViewPlayAll,
+                    style: IconButton.styleFrom(
+                      fixedSize: const Size.square(44),
+                      padding: EdgeInsets.zero,
+                    ),
+                    icon: GlassSurface(
+                      level: GlassLevel.light,
+                      radius: 17,
+                      child: SizedBox.square(
+                        dimension: 32,
+                        child: Icon(
+                          Icons.play_arrow_rounded,
+                          size: 22,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                const SizedBox(width: 6),
+                if (orders != null)
+                  MemberUploadSort(
+                    order: orders.selected,
+                    onSelected: orders.select,
+                  )
+                else
+                  _buildSortBtn(theme),
+              ],
+            ),
+          );
+        }),
+        Expanded(
+          child: _withLocate(
+            instant || _orders == null
+                ? list
+                : AnimatedSwitcher(
+                    duration: effects.duration(165),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    layoutBuilder: (current, outgoing) => Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (outgoing.isNotEmpty)
+                          IgnorePointer(
+                            child: ExcludeSemantics(child: outgoing.last),
+                          ),
+                        ?current,
+                      ],
+                    ),
+                    child: list,
+                  ),
+            MediaQuery.viewPaddingOf(context),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildList(ThemeData theme, MemberVideoCtr controller) {
     final padding = MediaQuery.viewPaddingOf(context);
     final child = refreshIndicator(
       onRefresh: () async {
-        final count = _controller.loadingState.value.dataOrNull?.length;
-        await _controller.onRefresh();
-        if (_controller.isLocating.value && mounted) {
-          final newCount = _controller.loadingState.value.dataOrNull?.length;
+        final count = controller.loadingState.value.dataOrNull?.length;
+        await controller.onRefresh();
+        if (controller == _controller &&
+            controller.isLocating.value &&
+            mounted) {
+          final newCount = controller.loadingState.value.dataOrNull?.length;
           if (count != null && newCount != null && newCount > count) {
             SchedulerBinding.instance.addPostFrameCallback((_) {
-              _jumpToIndex(newCount - count);
+              if (mounted && controller == _controller) {
+                _jumpToIndex(newCount - count);
+              }
             });
           }
         }
       },
       child: CustomScrollView(
-        physics: ReloadScrollPhysics(controller: _controller),
+        key: widget.categoryBuilder == null
+            ? null
+            : PageStorageKey((
+                widget.heroTag,
+                widget.type,
+                widget.seasonId,
+                widget.seriesId,
+                controller.order,
+              )),
+        physics: ReloadScrollPhysics(controller: controller),
         slivers: [
           SliverPadding(
             padding: EdgeInsets.only(bottom: padding.bottom + 100),
             sliver: Obx(
-              () => _buildBody(theme, _controller.loadingState.value),
+              () =>
+                  _buildBody(theme, controller.loadingState.value, controller),
             ),
           ),
         ],
       ),
     );
-    if (_controller.isVideo && _controller.fromViewAid?.isNotEmpty == true) {
+    return child;
+  }
+
+  Widget _withLocate(Widget child, EdgeInsets padding) {
+    final controller = _controller;
+    if (controller.isVideo && controller.fromViewAid?.isNotEmpty == true) {
       return Stack(
         clipBehavior: Clip.none,
         children: [
           fabAnimWrapper(child: child),
           Obx(
-            () => !_controller.isLocating.value
+            () => !controller.isLocating.value
                 ? Positioned(
                     right: kFloatingActionButtonMargin,
                     bottom: 0,
@@ -148,16 +310,16 @@ class _MemberVideoState extends State<MemberVideo>
                         ),
                         child: FloatingActionButton.extended(
                           onPressed: () {
-                            final fromViewAid = _controller.fromViewAid;
-                            _controller.isLocating.value = true;
+                            final fromViewAid = controller.fromViewAid;
+                            controller.isLocating.value = true;
                             final locatedIndex =
-                                _controller.loadingState.value.dataOrNull
+                                controller.loadingState.value.dataOrNull
                                     ?.indexWhere(
                                       (i) => i.param == fromViewAid,
                                     ) ??
                                 -1;
                             if (locatedIndex == -1) {
-                              _controller
+                              controller
                                 ..lastAid = fromViewAid
                                 ..reload = true
                                 ..page = 0
@@ -189,6 +351,7 @@ class _MemberVideoState extends State<MemberVideo>
   Widget _buildBody(
     ThemeData theme,
     LoadingState<List<SpaceArchiveItem>?> loadingState,
+    MemberVideoCtr controller,
   ) {
     return switch (loadingState) {
       Loading() => gridSkeleton,
@@ -196,28 +359,28 @@ class _MemberVideoState extends State<MemberVideo>
         response != null && response.isNotEmpty
             ? SliverMainAxisGroup(
                 slivers: [
-                  _buildHeader(theme),
+                  if (widget.categoryBuilder == null) _buildHeader(theme),
                   SliverGrid.builder(
                     gridDelegate: _vertical ? _verticalGrid : gridDelegate,
                     itemBuilder: (context, index) {
                       if (widget.type != .season &&
                           index == response.length - 1) {
-                        _controller.onLoadMore();
+                        if (controller == _controller) controller.onLoadMore();
                       }
                       return VideoCardHMemberVideo(
                         videoItem: response[index],
                         vertical: _vertical,
-                        fromViewAid: _controller.fromViewAid,
+                        fromViewAid: controller.fromViewAid,
                       );
                     },
                     itemCount: response.length,
                   ),
                 ],
               )
-            : HttpError(onReload: _controller.onReload),
+            : HttpError(onReload: controller.onReload),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
-        onReload: _controller.onReload,
+        onReload: controller.onReload,
       ),
     };
   }
@@ -306,6 +469,93 @@ class _MemberVideoState extends State<MemberVideo>
           fontSize: 13,
           color: theme.colorScheme.secondary,
         ),
+      ),
+    );
+  }
+}
+
+class MemberUploadSort extends StatelessWidget {
+  const MemberUploadSort({
+    super.key,
+    required this.order,
+    required this.onSelected,
+  });
+
+  final ArchiveOrderTypeApp order;
+  final ValueChanged<ArchiveOrderTypeApp> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ColorScheme.of(context);
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    return SizedBox(
+      height: 44,
+      width: zh ? 112 : 134,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            top: 6,
+            bottom: 6,
+            child: GlassSurface(
+              level: GlassLevel.light,
+              padding: const EdgeInsets.all(3),
+              child: AnimatedAlign(
+                alignment: order == .pubdate
+                    ? AlignmentDirectional.centerStart
+                    : AlignmentDirectional.centerEnd,
+                duration: VisualEffects.of(context).duration(180),
+                curve: Curves.easeOutCubic,
+                child: FractionallySizedBox(
+                  widthFactor: .5,
+                  heightFactor: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      color: colors.primary.withValues(alpha: .18),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              for (final value in ArchiveOrderTypeApp.values)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: value == order,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onSelected(value),
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              value == .pubdate
+                                  ? (zh ? '最新' : 'Latest')
+                                  : (zh ? '热门' : 'Popular'),
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: value == order
+                                    ? colors.primary
+                                    : colors.onSurfaceVariant,
+                                fontWeight: value == order
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -1,4 +1,7 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/hit_test.dart';
+import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:ex_piliplus/models/common/member/contribute_type.dart';
 import 'package:ex_piliplus/models_new/space/space/tab2.dart';
@@ -51,6 +54,17 @@ class _MemberContributeState extends State<MemberContribute>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    if (PlatformUtils.isMobile) {
+      final items = _controller.items!;
+      if (items.length == 1) return _mobilePage(items.first, 0);
+      return TabBarView(
+        physics: const NeverScrollableScrollPhysics(),
+        controller: _controller.tabController,
+        children: [
+          for (final (index, item) in items.indexed) _mobilePage(item, index),
+        ],
+      );
+    }
     final theme = Theme.of(context);
     return _controller.tabs != null
         ? Column(
@@ -101,10 +115,47 @@ class _MemberContributeState extends State<MemberContribute>
         : scrollableError;
   }
 
-  Widget _getPageFromType(SpaceTab2Item item) {
+  Widget _mobilePage(SpaceTab2Item item, int index) {
+    Widget picker(int? count) => MemberUploadPicker(
+      items: _controller.items!,
+      index: index,
+      count: count,
+      onSelected: (selected) => _controller.tabController?.animateTo(selected),
+    );
+    final video = const {
+      'video',
+      'charging_video',
+      'season_video',
+      'series',
+    }.contains(item.param);
+    final page = _getPageFromType(item, categoryBuilder: video ? picker : null);
+    return KeyedSubtree(
+      key: PageStorageKey('member-upload-${widget.heroTag}-$index'),
+      child: video
+          ? page
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: picker(null),
+                  ),
+                ),
+                Expanded(child: page),
+              ],
+            ),
+    );
+  }
+
+  Widget _getPageFromType(
+    SpaceTab2Item item, {
+    Widget Function(int?)? categoryBuilder,
+  }) {
     final isSingle = _controller.tabs == null;
     return switch (item.param) {
       'video' => MemberVideo(
+        categoryBuilder: categoryBuilder,
         type: ContributeType.video,
         heroTag: widget.heroTag,
         mid: widget.mid,
@@ -112,6 +163,7 @@ class _MemberContributeState extends State<MemberContribute>
         isSingle: isSingle,
       ),
       'charging_video' => MemberVideo(
+        categoryBuilder: categoryBuilder,
         type: ContributeType.charging,
         heroTag: widget.heroTag,
         mid: widget.mid,
@@ -135,6 +187,7 @@ class _MemberContributeState extends State<MemberContribute>
         mid: widget.mid,
       ),
       'season_video' => MemberVideo(
+        categoryBuilder: categoryBuilder,
         type: ContributeType.season,
         heroTag: widget.heroTag,
         mid: widget.mid,
@@ -142,6 +195,7 @@ class _MemberContributeState extends State<MemberContribute>
         title: item.title,
       ),
       'series' => MemberVideo(
+        categoryBuilder: categoryBuilder,
         type: ContributeType.series,
         heroTag: widget.heroTag,
         mid: widget.mid,
@@ -154,5 +208,84 @@ class _MemberContributeState extends State<MemberContribute>
       ),
       _ => Center(child: Text(item.title!)),
     };
+  }
+}
+
+class MemberUploadPicker extends StatelessWidget {
+  const MemberUploadPicker({
+    super.key,
+    required this.items,
+    required this.index,
+    required this.count,
+    required this.onSelected,
+  });
+  final List<SpaceTab2Item> items;
+  final int index;
+  final int? count;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    String title(SpaceTab2Item item) => item.title?.trim().isNotEmpty == true
+        ? item.title!
+        : item.param == 'video'
+        ? context.l10n.commonVideos
+        : context.l10n.memberTabUploads;
+    final colors = ColorScheme.of(context);
+    final label = SizedBox(
+      height: 44,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              title(items[index]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            ),
+          ),
+          if (count != null) ...[
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                '$count',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13, color: colors.onSurfaceVariant),
+              ),
+            ),
+          ],
+          if (items.length > 1)
+            const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
+        ],
+      ),
+    );
+    if (items.length == 1) return label;
+    return glassPopupButton<int>(
+      position: PopupMenuPosition.under,
+      onSelected: onSelected,
+      padding: EdgeInsets.zero,
+      itemBuilder: (context) => [
+        for (final (i, item) in items.indexed)
+          PopupMenuItem(
+            value: i,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title(item),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (i == index)
+                  Icon(Icons.check_rounded, size: 19, color: colors.primary),
+              ],
+            ),
+          ),
+      ],
+      child: label,
+    );
   }
 }

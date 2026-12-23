@@ -2,7 +2,10 @@ import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/models_new/fav/fav_folder/list.dart';
 import 'package:ex_piliplus/models_new/space/space_fav/list.dart';
+import 'package:ex_piliplus/pages/fav/video/widgets/library_folder.dart';
 import 'package:ex_piliplus/pages/subscription_detail/view.dart';
 import 'package:ex_piliplus/utils/bili_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -13,9 +16,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 class MemberFavItem extends StatelessWidget {
-  const MemberFavItem({super.key, required this.item, this.onDelete});
+  const MemberFavItem({
+    super.key,
+    required this.item,
+    this.onDelete,
+    this.mobileTag,
+  });
 
   final SpaceFavItemModel item;
+  final String? mobileTag;
   final ValueChanged<bool?>? onDelete;
 
   @override
@@ -25,31 +34,62 @@ class MemberFavItem extends StatelessWidget {
       title: item.title,
       cover: item.cover,
     );
+    Future<void> open() async {
+      final id = item.id ?? item.mediaId;
+      if (item.state == 1 || id == null) return;
+      if (item.type == 0 || item.type == 11) {
+        final isDeleted = await Get.toNamed<dynamic>(
+          '/favDetail',
+          parameters: {
+            'mediaId': id.toString(),
+            'heroTag': mobileTag ?? Utils.makeHeroTag(id),
+          },
+        );
+        onDelete?.call(isDeleted == true);
+      } else {
+        SubDetailPage.toSubDetailPage(id, subInfo: item, heroTag: mobileTag);
+      }
+    }
+
+    if (mobileTag case final tag?) {
+      final folder = FavFolderInfo(
+        id: item.id ?? item.mediaId ?? 0,
+        title: item.title ?? '',
+        cover: item.cover ?? '',
+        attr: item.attr ?? 0,
+        mediaCount: item.mediaCount ?? item.count ?? 0,
+      );
+      if (item.type == 0) {
+        return LibraryFolder(
+          item: folder,
+          layout: LibraryLayout.grid,
+          heroTag: tag,
+          onTap: open,
+        );
+      }
+      return LibraryItem(
+        layout: LibraryLayout.grid,
+        cover: LibraryFolderCover(item: folder, heroTag: tag),
+        title: Text(folder.title, overflow: TextOverflow.ellipsis, maxLines: 2),
+        subtitle: Text(
+          [
+            if (item.type == 21)
+              context.l10n.favoriteCollectionBadge
+            else if (item.type == 11)
+              context.l10n.favoriteFolderBadge,
+            if (item.upper?.name case final name? when name.isNotEmpty) name,
+          ].join(' · '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        onTap: open,
+        onLongPress: onLongPress,
+      );
+    }
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
-        onTap: () async {
-          if (item.state == 1) {
-            // invalid
-            return;
-          }
-
-          if (item.type == 0 || item.type == 11) {
-            final isDeleted = await Get.toNamed(
-              '/favDetail',
-              parameters: {
-                'mediaId': item.id.toString(),
-                'heroTag': Utils.makeHeroTag(item.id),
-              },
-            );
-            onDelete?.call(isDeleted);
-          } else {
-            SubDetailPage.toSubDetailPage(
-              item.id!,
-              subInfo: item,
-            );
-          }
-        },
+        onTap: open,
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
         child: Padding(

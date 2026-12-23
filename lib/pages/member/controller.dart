@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:math';
 
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -127,65 +128,56 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
                   : card?.relation?.status ?? 2
             : data.relation ?? 0;
     }
-    tab2 = data.tab2;
     live = data.live;
     silence = card?.silence;
-    if ((data.ugcSeason?.count != null && data.ugcSeason?.count != 0) ||
-        data.series?.item?.isNotEmpty == true) {
-      hasSeasonOrSeries = true;
-    }
-    tab2?.retainWhere(
-      (item) => item.param != null && MemberTabType.contains(item.param!),
-    );
-    // Desktop also has profile details and independently loaded pinned content.
-    if (PlatformUtils.isDesktop &&
-        data.card != null &&
-        tab2?.any((tab) => tab.param == 'home') != true) {
-      tab2 = [const SpaceTab2(param: 'home'), ...?tab2];
-    }
-    if (tab2?.isNotEmpty == true) {
-      if (!PlatformUtils.isDesktop &&
-          data.hasItem != true &&
-          tab2!.first.param == 'home') {
-        // remove empty home tab
-        tab2!.removeAt(0);
-      }
-      if (tab2!.isNotEmpty) {
-        int initialIndex = -1;
-        final memberTab =
-            Pref.memberTab == MemberTabType.def && PlatformUtils.isDesktop
-            ? MemberTabType.home
-            : Pref.memberTab;
-        if (memberTab != MemberTabType.def) {
-          initialIndex = tab2!.indexWhere((item) {
-            return item.param == memberTab.name;
-          });
-        }
-        if (initialIndex == -1) {
-          if (data.defaultTab == 'video') {
-            data.defaultTab = 'contribute';
-          }
-          initialIndex = tab2!.indexWhere((item) {
-            return item.param == data.defaultTab;
-          });
-        }
-        final l10n = Get.context!.l10n;
-        tabs = tab2!
-            .map(
-              (item) => Tab(
-                text: MemberTabType.values
-                    .firstWhere((type) => type.name == item.param)
+    hasSeasonOrSeries =
+        (data.ugcSeason?.count ?? 0) > 0 ||
+        data.ugcSeason?.item?.isNotEmpty == true ||
+        data.series?.item?.isNotEmpty == true;
+    final sections = PlatformUtils.isDesktop
+        ? [
+            if (data.card != null &&
+                data.tab2?.any((tab) => tab.param == 'home') != true)
+              const SpaceTab2(param: 'home'),
+            ...?data.tab2?.where(
+              (tab) => tab.param != null && MemberTabType.contains(tab.param!),
+            ),
+          ]
+        : mobileMemberSections(data);
+    tab2 = sections;
+    tabController?.dispose();
+    tabController = null;
+    final l10n = Get.context!.l10n;
+    tabs = [
+      for (final section in sections)
+        Tab(
+          text: section.param == 'ugcSeason'
+              ? l10n.videoCollectionLabel
+              : MemberTabType.values
+                    .byName(section.param!)
                     .localizedTitle(l10n),
-              ),
-            )
-            .toList();
-        tabController?.dispose();
-        tabController = TabController(
-          vsync: this,
-          length: tabs.length,
-          initialIndex: max(0, initialIndex),
-        );
+        ),
+    ];
+    if (sections.isNotEmpty) {
+      final preferred = Pref.memberTab;
+      final preferredName =
+          preferred == MemberTabType.def && PlatformUtils.isDesktop
+          ? 'home'
+          : preferred.name;
+      int initialIndex = sections.indexWhere(
+        (tab) => tab.param == preferredName,
+      );
+      if (initialIndex < 0) {
+        final fallback = data.defaultTab == 'video'
+            ? 'contribute'
+            : data.defaultTab;
+        initialIndex = sections.indexWhere((tab) => tab.param == fallback);
       }
+      tabController = TabController(
+        vsync: this,
+        length: sections.length,
+        initialIndex: max(0, initialIndex),
+      );
     }
     if (mid == account.mid) {
       spaceSetting = data.setting;
@@ -281,17 +273,17 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
     }
   }
 
-  void onFollow(BuildContext context) {
+  Future<void> onFollow(BuildContext context) async {
     if (mid == account.mid) {
       Get.toNamed('/editProfile');
     } else if (relation.value == 128) {
-      _onBlock();
+      await _onBlock();
     } else {
       if (!account.isLogin) {
         SmartDialog.showToast(context.l10n.accountPleaseSignIn);
         return;
       }
-      RequestUtils.actionRelationMod(
+      await RequestUtils.actionRelationMod(
         context: context,
         mid: mid,
         isFollow: isFollow,
@@ -416,4 +408,44 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
       randomVideoLoading.value = false;
     }
   }
+}
+
+/// Only show categories advertised by the member's space. The app API can
+/// expose collections as an upload subcategory, or as separate content.
+List<SpaceTab2> mobileMemberSections(SpaceData data) {
+  final available = {
+    for (final tab in data.tab2 ?? const <SpaceTab2>[])
+      if (tab.param != null &&
+          tab.param != 'home' &&
+          (MemberTabType.contains(tab.param!) || tab.param == 'ugcSeason'))
+        tab.param!: tab,
+  };
+  if (data.archive?.item?.isNotEmpty == true) {
+    available.putIfAbsent(
+      'contribute',
+      () => const SpaceTab2(param: 'contribute'),
+    );
+  }
+  if (data.favourite2?.item?.isNotEmpty == true) {
+    available.putIfAbsent('favorite', () => const SpaceTab2(param: 'favorite'));
+  }
+  if ((data.ugcSeason?.count ?? 0) > 0 ||
+      data.ugcSeason?.item?.isNotEmpty == true ||
+      data.series?.item?.isNotEmpty == true ||
+      available['contribute']?.items?.any((e) => e.param == 'ugcSeason') ==
+          true) {
+    available['ugcSeason'] = const SpaceTab2(param: 'ugcSeason');
+  }
+  return [
+    for (final key in const [
+      'dynamic',
+      'contribute',
+      'ugcSeason',
+      'favorite',
+      'bangumi',
+      'cheese',
+      'shop',
+    ])
+      ?available[key],
+  ];
 }

@@ -1,7 +1,9 @@
 import 'package:ex_piliplus/common/skeleton/video_card_h.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
+import 'package:ex_piliplus/common/widgets/media_library.dart';
 import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models_new/space/space_fav/data.dart';
 import 'package:ex_piliplus/pages/member_favorite/controller.dart';
@@ -168,25 +170,36 @@ class _MemberFavoriteState extends State<MemberFavorite>
             return const SliverToBoxAdapter();
           }
           if (list != null && list.isNotEmpty) {
+            Widget buildItem(BuildContext context, int index) {
+              final item = list[index];
+              return MemberFavItem(
+                item: item,
+                mobileTag: PlatformUtils.isMobile
+                    ? 'member-folder-${widget.heroTag}-$isFav-${item.id}-$index'
+                    : null,
+                onDelete: (deleted) {
+                  if (deleted == true) {
+                    data
+                      ..value.mediaListResponse?.list?.remove(item)
+                      ..refresh();
+                  }
+                },
+              );
+            }
+
+            if (PlatformUtils.isMobile) {
+              return LibrarySliver(
+                layout: LibraryLayout.grid,
+                gridCaptionExtent:
+                    MediaQuery.textScalerOf(context).scale(15) * 3.8 + 18,
+                itemCount: list.length,
+                itemBuilder: buildItem,
+              );
+            }
             return SliverGrid.builder(
               gridDelegate: gridDelegate,
               itemCount: list.length,
-              itemBuilder: (context, index) {
-                final item = list[index];
-                return SizedBox(
-                  height: 110,
-                  child: MemberFavItem(
-                    item: item,
-                    onDelete: (isDeleted) {
-                      if (isDeleted ?? false) {
-                        _controller.favState
-                          ..value.mediaListResponse?.list?.remove(item)
-                          ..refresh();
-                      }
-                    },
-                  ),
-                );
-              },
+              itemBuilder: buildItem,
             );
           }
           return const SliverToBoxAdapter();

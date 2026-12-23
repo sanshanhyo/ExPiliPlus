@@ -1,3 +1,10 @@
+import 'package:ex_piliplus/pages/member_coin_arc/view.dart';
+import 'package:ex_piliplus/pages/member_like_arc/view.dart';
+import 'package:ex_piliplus/models_new/space/space/data.dart';
+import 'package:ex_piliplus/models_new/space/space/images.dart';
+import 'package:ex_piliplus/pages/member/widget/mobile_member_hero.dart';
+import 'package:ex_piliplus/pages/member/widget/mobile_member_shell.dart';
+import 'package:ex_piliplus/pages/member_season_series/view.dart';
 import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 
@@ -7,7 +14,6 @@ import 'dart:math' as math;
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/dialog/report_member.dart';
-import 'package:ex_piliplus/common/widgets/dynamic_sliver_app_bar/dynamic_sliver_app_bar.dart';
 import 'package:ex_piliplus/common/widgets/gesture/tap_gesture_recognizer.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:ex_piliplus/common/widgets/scroll_behavior.dart'
@@ -114,6 +120,8 @@ class _MemberPageState extends State<MemberPage> {
       child: Obx(
         () => switch (_userController.loadingState.value) {
           Loading() => m3eLoading,
+          Success(:final response?) when !desktop && response.card != null =>
+            _mobileOverview(response, theme),
           Success(:final response) => Stack(
             children: [
               ExtendedNestedScrollView(
@@ -133,34 +141,6 @@ class _MemberPageState extends State<MemberPage> {
                         data: response,
                         actions: _actions(theme, includeSearch: false),
                         onMedal: _showLiveMedalWall,
-                      ),
-                    ];
-                  }
-                  if (response != null) {
-                    return [
-                      DynamicSliverAppBar.medium(
-                        actions: _actions(theme),
-                        title: Text(_userController.username ?? ''),
-                        flexibleSpace: Obx(
-                          () => UserInfoCard(
-                            isOwner:
-                                _userController.mid ==
-                                _userController.account.mid,
-                            relation: _userController.relation.value,
-                            card: response.card!,
-                            images: response.images!,
-                            onFollow: () => _userController.onFollow(context),
-                            live: _userController.live,
-                            silence: _userController.silence,
-                            headerControllerBuilder: getHeaderController,
-                            showLiveMedalWall: _showLiveMedalWall,
-                            charges: _userController.charges,
-                            chargeCount: _userController.chargeCount,
-                            guards: _userController.guards,
-                            guardCount: _userController.guardCount,
-                            hasMedal: _userController.medal == 1,
-                          ),
-                        ),
                       ),
                     ];
                   }
@@ -234,6 +214,58 @@ class _MemberPageState extends State<MemberPage> {
             onReload: _userController.onReload,
           ),
         },
+      ),
+    );
+  }
+
+  Widget _mobileOverview(SpaceData data, ColorScheme colors) {
+    final controller = _userController;
+    final hasTabs = controller.tab2?.isNotEmpty == true;
+    return MobileMemberShell(
+      name: controller.username ?? '',
+      onShare: controller.shareUser,
+      menu: _moreButton(colors, overview: data),
+      heroBuilder: (overscroll) => MobileMemberHero(
+        controller: controller,
+        data: data,
+        overscroll: overscroll,
+        onMedal: _showLiveMedalWall,
+      ),
+      scrollKey: controller.scrollKey,
+      tabController: controller.tabController,
+      tabs: controller.tabs,
+      onTap: controller.onTapTab,
+      content: hasTabs ? _buildBody : scrollableError,
+    );
+  }
+
+  void _profileDetails(SpaceData data) {
+    showGlassSheet(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Obx(
+            () => UserInfoCard(
+              isOwner: _userController.mid == _userController.account.mid,
+              relation: _userController.relation.value,
+              card: data.card!,
+              images: data.images ?? SpaceImages(),
+              onFollow: () => _userController.onFollow(context),
+              live: _userController.live,
+              silence: _userController.silence,
+              headerControllerBuilder: getHeaderController,
+              showLiveMedalWall: _showLiveMedalWall,
+              charges: _userController.charges,
+              chargeCount: _userController.chargeCount,
+              guards: _userController.guards,
+              guardCount: _userController.guardCount,
+              hasMedal: _userController.medal == 1,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -535,39 +567,96 @@ class _MemberPageState extends State<MemberPage> {
         onPressed: _searchMember,
         icon: const Icon(Icons.search_outlined),
       ),
-    glassPopupButton(
-      icon: const Icon(Icons.more_vert),
-      itemBuilder: (_) => <PopupMenuEntry>[
-        if (_userController.account.mid != _mid) ...[
+    _moreButton(theme),
+    const SizedBox(width: 4),
+  ];
+
+  Widget _moreButton(
+    ColorScheme theme, {
+    SpaceData? overview,
+  }) => glassPopupButton(
+    icon: Icon(overview == null ? Icons.more_vert : Icons.more_horiz_rounded),
+    itemBuilder: (_) => <PopupMenuEntry>[
+      if (overview != null) ...[
+        _mobileMenuItem(
+          Icons.search_rounded,
+          context.l10n.commonSearch,
+          _searchMember,
+        ),
+        _mobileMenuItem(
+          Icons.person_outline_rounded,
+          context.l10n.profileTitle,
+          () => _profileDetails(overview),
+        ),
+        if (overview.live?.roomStatus == 1 && (overview.live?.roomid ?? 0) > 0)
+          _mobileMenuItem(
+            Icons.live_tv_rounded,
+            overview.live?.liveStatus == 1
+                ? context.l10n.liveNow
+                : context.l10n.commonLiveRooms,
+            () => PageUtils.toLiveRoom(overview.live!.roomid),
+          ),
+        if (overview.coinArchive?.item?.isNotEmpty == true)
+          _mobileMenuItem(
+            Icons.monetization_on_outlined,
+            context.l10n.memberHomeRecentCoinedVideos,
+            () => Get.to(
+              MemberCoinArcPage(mid: _mid, name: _userController.username),
+            ),
+          ),
+        if (overview.likeArchive?.item?.isNotEmpty == true)
+          _mobileMenuItem(
+            Icons.thumb_up_outlined,
+            context.l10n.memberHomeRecentLikedVideos,
+            () => Get.to(
+              MemberLikeArcPage(mid: _mid, name: _userController.username),
+            ),
+          ),
+        if (_userController.reserves?.isNotEmpty == true)
+          _mobileMenuItem(
+            Icons.notifications_none,
+            context.l10n.memberReservation,
+            () => _showReserveList(_userController.reserves!),
+          ),
+        if (Pref.showRandomVideoButton &&
+            _userController.fromViewAid?.isNotEmpty != true)
+          _mobileMenuItem(
+            Icons.shuffle,
+            context.l10n.memberRandomPlay,
+            _userController.playRandomVideo,
+          ),
+        const PopupMenuDivider(),
+      ],
+      if (_userController.account.mid != _mid) ...[
+        PopupMenuItem(
+          onTap: () => _userController.blockUser(context),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.block, size: 19),
+              const SizedBox(width: 10),
+              Text(
+                _userController.relation.value != 128
+                    ? context.l10n.memberAddToBlocked
+                    : context.l10n.memberRemoveFromBlocked,
+              ),
+            ],
+          ),
+        ),
+        if (_userController.account.isLogin && _userController.isFollowed == 1)
           PopupMenuItem(
-            onTap: () => _userController.blockUser(context),
+            onTap: _userController.onRemoveFan,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.block, size: 19),
+                const Icon(Icons.remove_circle_outline_outlined, size: 19),
                 const SizedBox(width: 10),
-                Text(
-                  _userController.relation.value != 128
-                      ? context.l10n.memberAddToBlocked
-                      : context.l10n.memberRemoveFromBlocked,
-                ),
+                Text(context.l10n.memberRemoveFollower),
               ],
             ),
           ),
-          if (_userController.account.isLogin &&
-              _userController.isFollowed == 1)
-            PopupMenuItem(
-              onTap: _userController.onRemoveFan,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.remove_circle_outline_outlined, size: 19),
-                  const SizedBox(width: 10),
-                  Text(context.l10n.memberRemoveFollower),
-                ],
-              ),
-            ),
-        ],
+      ],
+      if (overview == null)
         PopupMenuItem(
           onTap: _userController.shareUser,
           child: Row(
@@ -583,223 +672,245 @@ class _MemberPageState extends State<MemberPage> {
             ],
           ),
         ),
-        if (PlatformUtils.isMobile)
+      if (PlatformUtils.isMobile)
+        PopupMenuItem(
+          onTap: _createShortcut,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.add_box_outlined, size: 19),
+              const SizedBox(width: 10),
+              Text(context.l10n.memberAddToHomeScreen),
+            ],
+          ),
+        ),
+      // if (_userController.hasCharge)
+      //   PopupMenuItem(
+      //     onTap: () => UpowerRankPage.toUpowerRank(
+      //       mid: _userController.mid,
+      //       name: _userController.username ?? '',
+      //       count: _userController.chargeCount,
+      //     ),
+      //     child: const Row(
+      //       mainAxisSize: MainAxisSize.min,
+      //       children: [
+      //         Icon(Icons.electric_bolt, size: 19),
+      //         SizedBox(width: 10),
+      //         Text('充电排行榜'),
+      //       ],
+      //     ),
+      //   ),
+      // if (_userController.hasGuard)
+      //   PopupMenuItem(
+      //     onTap: () => MemberGuard.toMemberGuard(
+      //       mid: _userController.mid,
+      //       name: _userController.username ?? '',
+      //       count: _userController.guardCount,
+      //     ),
+      //     child: const Row(
+      //       mainAxisSize: MainAxisSize.min,
+      //       children: [
+      //         Icon(Icons.anchor, size: 19),
+      //         SizedBox(width: 10),
+      //         Text('大航海舰队'),
+      //       ],
+      //     ),
+      //   ),
+      if (Get.isRegistered<MemberContributeCtr>(tag: _heroTag))
+        PopupMenuItem(
+          onTap: _toWebArchive,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.extension_outlined, size: 19),
+              const SizedBox(width: 10),
+              Text(context.l10n.memberWebUploads),
+            ],
+          ),
+        ),
+      if (_userController.account.isLogin)
+        if (_userController.mid == _userController.account.mid) ...[
+          if ((_userController
+                      .loadingState
+                      .value
+                      .dataOrNull
+                      ?.card
+                      ?.vip
+                      ?.status ??
+                  0) >
+              0)
+            PopupMenuItem(
+              onTap: _userController.vipExpAdd,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.upcoming_outlined, size: 19),
+                  const SizedBox(width: 10),
+                  Text(context.l10n.memberPremiumXp),
+                ],
+              ),
+            ),
           PopupMenuItem(
-            onTap: _createShortcut,
+            onTap: () => Get.to(const LoginDevicesPage()),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.add_box_outlined, size: 19),
+                const Icon(Icons.devices, size: 18),
                 const SizedBox(width: 10),
-                Text(context.l10n.memberAddToHomeScreen),
+                Text(context.l10n.loginDevicesTitle),
               ],
             ),
           ),
-        // if (_userController.hasCharge)
-        //   PopupMenuItem(
-        //     onTap: () => UpowerRankPage.toUpowerRank(
-        //       mid: _userController.mid,
-        //       name: _userController.username ?? '',
-        //       count: _userController.chargeCount,
-        //     ),
-        //     child: const Row(
-        //       mainAxisSize: MainAxisSize.min,
-        //       children: [
-        //         Icon(Icons.electric_bolt, size: 19),
-        //         SizedBox(width: 10),
-        //         Text('充电排行榜'),
-        //       ],
-        //     ),
-        //   ),
-        // if (_userController.hasGuard)
-        //   PopupMenuItem(
-        //     onTap: () => MemberGuard.toMemberGuard(
-        //       mid: _userController.mid,
-        //       name: _userController.username ?? '',
-        //       count: _userController.guardCount,
-        //     ),
-        //     child: const Row(
-        //       mainAxisSize: MainAxisSize.min,
-        //       children: [
-        //         Icon(Icons.anchor, size: 19),
-        //         SizedBox(width: 10),
-        //         Text('大航海舰队'),
-        //       ],
-        //     ),
-        //   ),
-        if (Get.isRegistered<MemberContributeCtr>(tag: _heroTag))
           PopupMenuItem(
-            onTap: _toWebArchive,
+            onTap: () => Get.to(
+              const LogPage(),
+              arguments: LoginLogController(),
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.extension_outlined, size: 19),
+                const Icon(Icons.login, size: 18),
                 const SizedBox(width: 10),
-                Text(context.l10n.memberWebUploads),
+                Text(context.l10n.memberSignInHistory),
               ],
             ),
           ),
-        if (_userController.account.isLogin)
-          if (_userController.mid == _userController.account.mid) ...[
-            if ((_userController
-                        .loadingState
-                        .value
-                        .dataOrNull
-                        ?.card
-                        ?.vip
-                        ?.status ??
-                    0) >
-                0)
-              PopupMenuItem(
-                onTap: _userController.vipExpAdd,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.upcoming_outlined, size: 19),
-                    const SizedBox(width: 10),
-                    Text(context.l10n.memberPremiumXp),
-                  ],
+          PopupMenuItem(
+            onTap: () => Get.to(
+              const LogPage(),
+              arguments: CoinLogController(),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(FontAwesomeIcons.b, size: 16),
+                const SizedBox(width: 10),
+                Text(context.l10n.memberCoinHistory),
+              ],
+            ),
+          ),
+          PopupMenuItem(
+            onTap: () => Get.to(
+              const LogPage(),
+              arguments: ExpLogController(),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.linear_scale, size: 18),
+                const SizedBox(width: 10),
+                Text(context.l10n.memberXpHistory),
+              ],
+            ),
+          ),
+          PopupMenuItem(
+            onTap: () => Get.toNamed('/spaceSetting'),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.settings_outlined, size: 19),
+                const SizedBox(width: 10),
+                Text(context.l10n.memberSpaceSettings),
+              ],
+            ),
+          ),
+        ] else ...[
+          if (_userController.isFollow)
+            PopupMenuItem(
+              onTap: _showFollowTime,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.more_time_outlined, size: 19),
+                  const SizedBox(width: 10),
+                  Text(context.l10n.memberFollowingTime),
+                ],
+              ),
+            ),
+          const PopupMenuDivider(),
+          PopupMenuItem(
+            onTap: () => showMemberReportDialog(
+              context,
+              name: _userController.username,
+              mid: _mid,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  size: 19,
+                  color: theme.error,
                 ),
-              ),
-            PopupMenuItem(
-              onTap: () => Get.to(const LoginDevicesPage()),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.devices, size: 18),
-                  const SizedBox(width: 10),
-                  Text(context.l10n.loginDevicesTitle),
-                ],
-              ),
-            ),
-            PopupMenuItem(
-              onTap: () => Get.to(
-                const LogPage(),
-                arguments: LoginLogController(),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.login, size: 18),
-                  const SizedBox(width: 10),
-                  Text(context.l10n.memberSignInHistory),
-                ],
-              ),
-            ),
-            PopupMenuItem(
-              onTap: () => Get.to(
-                const LogPage(),
-                arguments: CoinLogController(),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(FontAwesomeIcons.b, size: 16),
-                  const SizedBox(width: 10),
-                  Text(context.l10n.memberCoinHistory),
-                ],
-              ),
-            ),
-            PopupMenuItem(
-              onTap: () => Get.to(
-                const LogPage(),
-                arguments: ExpLogController(),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.linear_scale, size: 18),
-                  const SizedBox(width: 10),
-                  Text(context.l10n.memberXpHistory),
-                ],
-              ),
-            ),
-            PopupMenuItem(
-              onTap: () => Get.toNamed('/spaceSetting'),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.settings_outlined, size: 19),
-                  const SizedBox(width: 10),
-                  Text(context.l10n.memberSpaceSettings),
-                ],
-              ),
-            ),
-          ] else ...[
-            if (_userController.isFollow)
-              PopupMenuItem(
-                onTap: _showFollowTime,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.more_time_outlined, size: 19),
-                    const SizedBox(width: 10),
-                    Text(context.l10n.memberFollowingTime),
-                  ],
+                const SizedBox(width: 10),
+                Text(
+                  context.l10n.commonReport,
+                  style: TextStyle(color: theme.error),
                 ),
-              ),
-            const PopupMenuDivider(),
-            PopupMenuItem(
-              onTap: () => showMemberReportDialog(
-                context,
-                name: _userController.username,
-                mid: _mid,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.error_outline,
-                    size: 19,
-                    color: theme.error,
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    context.l10n.commonReport,
-                    style: TextStyle(color: theme.error),
-                  ),
-                ],
-              ),
+              ],
             ),
-          ],
+          ),
+        ],
+    ],
+  );
+
+  PopupMenuItem _mobileMenuItem(
+    IconData icon,
+    String text,
+    VoidCallback action,
+  ) => PopupMenuItem(
+    onTap: action,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 19),
+        const SizedBox(width: 10),
+        Flexible(child: Text(text)),
       ],
     ),
-    const SizedBox(width: 4),
-  ];
+  );
 
   Widget get _buildBody => tabBarView(
     controller: _userController.tabController,
-    children: _userController.tab2!.map((item) {
-      return switch (item.param!) {
-        'home' => MemberHome(heroTag: _heroTag),
-        'dynamic' => MemberDynamicsPage(mid: _mid),
-        'contribute' => Obx(
-          () => MemberContribute(
-            heroTag: _heroTag,
-            initialIndex: _userController.contributeInitialIndex.value,
-            mid: _mid,
+    children: _userController.tab2!
+        .map(
+          (item) => KeyedSubtree(
+            key: PageStorageKey('member-$_heroTag-${item.param}'),
+            child: _sectionBody(item.param!, item.title),
           ),
-        ),
-        'bangumi' => MemberBangumi(
-          heroTag: _heroTag,
-          mid: _mid,
-        ),
-        'favorite' => MemberFavorite(
-          heroTag: _heroTag,
-          mid: _mid,
-        ),
-        'cheese' => MemberCheese(
-          heroTag: _heroTag,
-          mid: _mid,
-        ),
-        'shop' => MemberShop(
-          heroTag: _heroTag,
-          mid: _mid,
-        ),
-        _ => Center(child: Text(item.title ?? '')),
-      };
-    }).toList(),
+        )
+        .toList(),
   );
+
+  Widget _sectionBody(String param, String? title) => switch (param) {
+    'home' => MemberHome(heroTag: _heroTag),
+    'ugcSeason' => SeasonSeriesPage(mid: _mid, heroTag: _heroTag),
+    'dynamic' => MemberDynamicsPage(mid: _mid),
+    'contribute' => Obx(
+      () => MemberContribute(
+        heroTag: _heroTag,
+        initialIndex: _userController.contributeInitialIndex.value,
+        mid: _mid,
+      ),
+    ),
+    'bangumi' => MemberBangumi(
+      heroTag: _heroTag,
+      mid: _mid,
+    ),
+    'favorite' => MemberFavorite(
+      heroTag: _heroTag,
+      mid: _mid,
+    ),
+    'cheese' => MemberCheese(
+      heroTag: _heroTag,
+      mid: _mid,
+    ),
+    'shop' => MemberShop(
+      heroTag: _heroTag,
+      mid: _mid,
+    ),
+    _ => Center(child: Text(title ?? '')),
+  };
 
   String? _cacheFollowTime;
   Future<void> _showFollowTime() async {
