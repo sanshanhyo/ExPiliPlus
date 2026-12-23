@@ -7,9 +7,11 @@ import 'package:ex_piliplus/models/common/image_type.dart';
 import 'package:ex_piliplus/models_new/blacklist/list.dart';
 import 'package:ex_piliplus/pages/blacklist/controller.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/router/mobile_page_route.dart';
+import 'package:ex_piliplus/pages/blacklist/mobile_blacklist.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
 import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
@@ -45,6 +47,9 @@ class _BlackListPageState extends State<BlackListPage>
     super.initState();
     _tabController = TabController(
       length: _BlockType.values.length,
+      animationDuration: PlatformUtils.isMobile
+          ? MobilePageRoute.tabDuration(context)
+          : null,
       vsync: this,
     );
   }
@@ -57,17 +62,20 @@ class _BlackListPageState extends State<BlackListPage>
 
   @override
   void dispose() {
-    if (_blackListController.loadingState.value case Success(:final response)) {
-      final blackMids = response?.map((e) => e.mid!).toSet() ?? {};
-      GlobalData().blackMids = blackMids;
-      Pref.blackMids = blackMids;
-    }
     _tabController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      return MobileBlacklist(
+        controller: _blackListController,
+        tabs: _tabController,
+        add: _showAddMidDialog,
+        transfer: _showImportExportDialog,
+      );
+    }
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
@@ -233,7 +241,9 @@ class _BlackListPageState extends State<BlackListPage>
                       onTap: (mid) => Get.toNamed('/member?mid=$mid'),
                       onLongPress: (_) => showConfirmDialog(
                         context: context,
-                        title: Text(context.l10n.blacklistRemoveConfirm(mid.toString())),
+                        title: Text(
+                          context.l10n.blacklistRemoveConfirm(mid.toString()),
+                        ),
                         onConfirm: () {
                           _blackListController.blackMids.remove(mid);
                           setState(() {});

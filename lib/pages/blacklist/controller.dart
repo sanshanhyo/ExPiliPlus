@@ -9,11 +9,9 @@ import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/global_data.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
-
 
 class BlackListController
     extends CommonListController<BlackListData, BlackListItem> {
@@ -46,11 +44,19 @@ class BlackListController
   }
 
   Future<bool> onRemove(BuildContext context, int index, name, mid) async {
+    final account = Accounts.main;
+    final removed = context.l10n.blacklistRemoved;
     final confirm = await showConfirmDialog(
       context: context,
       title: Text(context.l10n.blacklistRemoveConfirm('$name')),
     );
-    if (!confirm) return false;
+    if (!confirm ||
+        isClosed ||
+        !account.isLogin ||
+        account != Accounts.main ||
+        mid == null) {
+      return false;
+    }
 
     final result = await VideoHttp.relationMod(mid: mid, act: 6, reSrc: 11);
     if (!result.isSuccess) {
@@ -58,14 +64,17 @@ class BlackListController
       return false;
     }
 
-    loadingState
-      ..value.data!.removeAt(index)
-      ..refresh();
+    if (isClosed || account != Accounts.main) return true;
+    final users = loadingState.value.dataOrNull;
+    if (users == null || !users.any((user) => user.mid == mid)) return true;
+    users.removeWhere((user) => user.mid == mid);
+    blackMids.remove(mid);
+    loadingState.refresh();
     if (_total != null) {
       _total = _total! - 1;
       total.value = _total!;
     }
-    SmartDialog.showToast(context.l10n.blacklistRemoved);
+    SmartDialog.showToast(removed);
     return true;
   }
 
@@ -77,7 +86,7 @@ class BlackListController
   void onClose() {
     super.onClose();
     if (loadingState.value case Success(:final response?)) {
-      blackMids.addAll(response.map((e) => e.mid!));
+      blackMids.addAll(response.map((e) => e.mid).whereType<int>());
     }
     Pref.blackMids = blackMids;
   }

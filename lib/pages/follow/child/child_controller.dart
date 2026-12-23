@@ -25,6 +25,7 @@ class FollowChildController
   final int mid;
   final bool useParentSort;
   int? total;
+  int? sharedTotal;
 
   late final loadSameFollow = controller?.isOwner == false;
   late final Rx<LoadingState<List<FollowItemModel>?>> sameState =
@@ -100,6 +101,7 @@ class FollowChildController
   Future<void> _loadSameFollow() async {
     final res = await UserHttp.sameFollowing(mid: mid);
     if (res case Success(:final response)) {
+      sharedTotal = response.total;
       sameState.value = Success(response.list);
     }
   }

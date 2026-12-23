@@ -101,7 +101,7 @@ class _MobileMemberShellState extends State<MobileMemberShell> {
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           splashFactory: NoSplash.splashFactory,
           indicatorSize: TabBarIndicatorSize.tab,
-          indicator: _ProfileIndicator(_pin, colors.onSurface, flat),
+          indicator: MobileProfileIndicator(_pin, colors.onSurface, flat),
           onTap: widget.onTap,
           tabs: widget.tabs,
         ),
@@ -318,8 +318,8 @@ class _MobileMemberShellState extends State<MobileMemberShell> {
 
 /// Horizontal motion comes from TabBar's own elastic indicator bounds.
 /// Vertical collapse repaints the same shape, without rebuilding TabBar.
-class _ProfileIndicator extends Decoration {
-  const _ProfileIndicator(this.pin, this.ink, this.flat);
+class MobileProfileIndicator extends Decoration {
+  const MobileProfileIndicator(this.pin, this.ink, this.flat);
   final ValueListenable<double> pin;
   final Color ink;
   final bool flat;
@@ -333,7 +333,7 @@ class _ProfilePainter extends BoxPainter {
   _ProfilePainter(this.indicator, super.onChanged) {
     indicator.pin.addListener(_invalidate);
   }
-  final _ProfileIndicator indicator;
+  final MobileProfileIndicator indicator;
 
   void _invalidate() => onChanged?.call();
 

@@ -7,6 +7,9 @@ import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_setting_content.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_setting_previews.dart';
 import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_catalog.dart';
+import 'package:ex_piliplus/pages/setting/models/model.dart';
+import 'package:ex_piliplus/pages/setting/models/follow_wheel_setting.dart';
+import 'package:ex_piliplus/utils/settings_import_schema.dart';
 import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/accounts/account.dart';
@@ -143,6 +146,38 @@ void main() {
       );
     },
   );
+
+  testWidgets('follow wheel is mobile-only, searchable and restorable', (
+    tester,
+  ) async {
+    await openCatalog(tester, locale: const Locale('zh'));
+    const key = SettingBoxKey.followWheelAuthors;
+    expect(catalog.search('关注页轮盘'), isEmpty);
+    catalog = DesktopSettingsCatalog.mobile(settingsContext);
+    final item = entry(key);
+    expect(item.title, '关注页轮盘');
+    expect(catalog.search('关注分组').any((m) => m.entry.id == key), isTrue);
+    expect(
+      catalog.search('关注的 UP 主').first.category.id,
+      DesktopSettingsCategoryId.shortcuts,
+    );
+    final model = item.model! as PopupModel<FollowWheelMode>;
+    expect(model.value(), FollowWheelMode.groups);
+    expect(model.labelFor(model.value()), '关注分组');
+    model.select(FollowWheelMode.creators, () {});
+    await tester.pumpAndSettle();
+    expect(Pref.followWheelAuthors, isTrue);
+    expect(model.labelFor(model.value()), '关注的 UP 主');
+    expect(item.isModified, isTrue);
+    SettingsImportSchema.validateSettings({key: true});
+    expect(
+      () => SettingsImportSchema.validateSettings({key: 1}),
+      throwsFormatException,
+    );
+    await item.restoreDefault(settingsContext);
+    expect(Pref.followWheelAuthors, isFalse);
+    expect(item.isModified, isFalse);
+  });
 
   testWidgets(
     'desktop preferences have unique entries in explicit categories',

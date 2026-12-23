@@ -5,6 +5,35 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   tearDown(Get.reset);
+  testWidgets('panel and shared destinations leave the parent stationary', (
+    tester,
+  ) async {
+    MobilePageRoute<void> route(String name, [Object? arguments]) =>
+        MobilePageRoute.from(
+          GetPageRoute<void>(
+            settings: RouteSettings(name: name, arguments: arguments),
+            page: () => const SizedBox(),
+          ),
+        );
+    for (final preference in [Transition.native, Transition.cupertino]) {
+      Get.rootController.defaultTransition = preference;
+      final member = route('/member?mid=1');
+      final relations = route('/follow');
+      expect(member.canTransitionTo(relations), isTrue);
+      expect(relations.canTransitionTo(route('/blackListPage')), isTrue);
+      expect(member.canTransitionTo(route('/setting')), isFalse);
+      expect(
+        member.canTransitionTo(route('/video', {'coverFlight': Object()})),
+        isFalse,
+      );
+      expect(relations.transitionDuration, MobilePageRoute.tabDuration(null));
+    }
+    Get.rootController.defaultTransition = Transition.noTransition;
+    final page = route('/member');
+    expect(page.transitionDuration, Duration.zero);
+    expect(page.reverseTransitionDuration, Duration.zero);
+    expect(MobilePageRoute.tabDuration(null), Duration.zero);
+  });
   for (final shared in [false, true]) {
     testWidgets(
       'mobile route handles swipe cancel and return (shared: $shared)',

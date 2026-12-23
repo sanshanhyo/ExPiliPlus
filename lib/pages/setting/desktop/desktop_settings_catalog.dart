@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/setting/models/follow_wheel_setting.dart';
 import 'package:ex_piliplus/pages/setting/models/visual_effect_settings.dart';
 import 'package:ex_piliplus/utils/device_utils.dart';
 import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
@@ -181,6 +182,7 @@ class DesktopSettingsCatalog {
     }
     remaining.addAll(desktopSpecialSettingModels(context, mobile: mobile));
     if (mobile) {
+      remaining[SettingBoxKey.followWheelAuthors] = followWheelSetting(l10n);
       for (final model in visualEffectSettings(context)) {
         final id = model is SwitchModel ? model.setKey : model.desktopId!;
         effects.add(id);
@@ -379,6 +381,7 @@ class DesktopSettingsCatalog {
             section('gestures', l10n.desktopSettingsNavigation, [
               SettingBoxKey.feedBackEnable,
               SettingBoxKey.authorWheelHaptics,
+              SettingBoxKey.followWheelAuthors,
               SettingBoxKey.slideDismissReplyPage,
               'touchSlopH',
               'refreshDragPercentage',
@@ -829,6 +832,12 @@ DesktopSettingsEntry _createEntry(
       SettingBoxKey.desktopSidebarShortcuts => [
         for (final item in DesktopSidebarShortcut.values)
           item.localizedLabel(l10n),
+      ],
+      SettingBoxKey.followWheelAuthors => [
+        l10n.followWheelGroups,
+        l10n.followWheelCreators,
+        l10n.followWheelCreators.replaceAll(' ', ''),
+        'UP',
       ],
       'pageTransition' => l10n.desktopSettingsAliasMotion.split('|'),
       'watchHistory' => l10n.desktopSettingsAliasHistory.split('|'),

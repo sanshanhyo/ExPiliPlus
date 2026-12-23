@@ -39,13 +39,20 @@ class FollowPage extends StatefulWidget {
   @override
   State<FollowPage> createState() => _FollowPageState();
 
-  static void toFollowPage({dynamic mid, String? name}) {
+  static void toFollowPage({
+    dynamic mid,
+    String? name,
+    int? following,
+    int? followers,
+  }) {
     if (mid == null) return;
     Get.toNamed(
       '/follow',
       arguments: {
         'mid': safeToInt(mid),
         'name': name,
+        'following': ?following,
+        'followers': ?followers,
       },
     );
   }

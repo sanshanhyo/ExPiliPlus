@@ -46,6 +46,7 @@ class FansController extends FollowTypeController {
     );
     if (isClosed) return;
     if (res.isSuccess) {
+      if (total.value > 0) total.value--;
       loadingState
         ..value.dataOrNull?.removeWhere((item) => item.mid == mid)
         ..refresh();

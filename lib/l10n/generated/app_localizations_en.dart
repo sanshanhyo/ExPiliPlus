@@ -2609,6 +2609,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get followShared => 'Followed by both';
 
   @override
+  String get followSearchFollowing => 'Search following';
+
+  @override
+  String get followFilterLoadedFollowing => 'Filter loaded following';
+
+  @override
+  String get followFilterLoadedFans => 'Filter loaded followers';
+
+  @override
+  String get followActionBack => 'Follow back';
+
+  @override
+  String get followActionMutual => 'Mutual';
+
+  @override
+  String get followWheelTitle => 'Following wheel';
+
+  @override
+  String get followWheelGroups => 'Following groups';
+
+  @override
+  String get followWheelCreators => 'Followed creators';
+
+  @override
   String get followAll => 'All following';
 
   @override

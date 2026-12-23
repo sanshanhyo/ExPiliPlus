@@ -12,6 +12,7 @@ import 'package:ex_piliplus/pages/common/fab_mixin.dart';
 import 'package:ex_piliplus/pages/follow/child/child_controller.dart';
 import 'package:ex_piliplus/pages/follow/controller.dart';
 import 'package:ex_piliplus/pages/follow/widgets/follow_item.dart';
+import 'package:ex_piliplus/pages/follow/widgets/mobile_relation_item.dart';
 import 'package:ex_piliplus/pages/follow_type/follow_same/view.dart';
 import 'package:ex_piliplus/pages/share/view.dart' show UserModel;
 import 'package:ex_piliplus/utils/utils.dart';
@@ -28,6 +29,8 @@ class FollowChildPage extends StatefulWidget {
     this.tagid,
     this.onSelect,
     this.useParentSort = false,
+    this.mobileRelations = false,
+    this.query = '',
   });
 
   final String? tag;
@@ -36,6 +39,8 @@ class FollowChildPage extends StatefulWidget {
   final int? tagid;
   final ValueChanged<UserModel>? onSelect;
   final bool useParentSort;
+  final bool mobileRelations;
+  final String query;
 
   @override
   State<FollowChildPage> createState() => _FollowChildPageState();
@@ -92,15 +97,20 @@ class _FollowChildPageState extends State<FollowChildPage>
     final inPanel = DesktopSidePanelScope.maybeOf(context) != null;
     final colorScheme = ColorScheme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
+    final filtering = widget.mobileRelations && widget.query.trim().isNotEmpty;
     Widget child = Padding(
       padding: EdgeInsets.only(left: padding.left, right: padding.right),
       child: refreshIndicator(
         onRefresh: _followController.onRefresh,
         child: CustomScrollView(
-          controller: _followController.scrollController,
+          key: widget.mobileRelations
+              ? PageStorageKey((_tag, filtering))
+              : null,
+          primary: filtering ? false : null,
+          controller: filtering ? null : _followController.scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            if (_followController.loadSameFollow)
+            if (_followController.loadSameFollow && widget.query.trim().isEmpty)
               Obx(
                 () => _buildSameFollowing(
                   colorScheme,
@@ -109,7 +119,9 @@ class _FollowChildPageState extends State<FollowChildPage>
               ),
             SliverPadding(
               padding: EdgeInsets.only(
-                bottom: padding.bottom + (inPanel ? 12 : 100),
+                bottom:
+                    padding.bottom +
+                    (inPanel || widget.mobileRelations ? 12 : 100),
               ),
               sliver: Obx(
                 () => _buildBody(_followController.loadingState.value),
@@ -119,7 +131,7 @@ class _FollowChildPageState extends State<FollowChildPage>
         ),
       ),
     );
-    if (inPanel) return child;
+    if (inPanel || widget.mobileRelations) return child;
     if (widget.onSelect != null ||
         (widget.controller?.isOwner == true && widget.tagid == null)) {
       return Stack(
@@ -162,6 +174,25 @@ class _FollowChildPageState extends State<FollowChildPage>
   }
 
   Widget _buildBody(LoadingState<List<FollowItemModel>?> loadingState) {
+    final query = widget.query.trim().toLowerCase();
+    if (widget.mobileRelations &&
+        query.isNotEmpty &&
+        loadingState is Success<List<FollowItemModel>?>) {
+      final matches = loadingState.response
+          ?.where(
+            (item) =>
+                (item.uname ?? '').toLowerCase().contains(query) ||
+                item.mid.toString().contains(query),
+          )
+          .toList();
+      if (matches == null || matches.isEmpty) {
+        return const HttpError(scene: GlassScene.search);
+      }
+      return SliverList.builder(
+        itemCount: matches.length,
+        itemBuilder: (_, index) => _mobileRow(matches[index]),
+      );
+    }
     return switch (loadingState) {
       Loading() => SliverList.builder(
         itemCount: 12,
@@ -176,6 +207,7 @@ class _FollowChildPageState extends State<FollowChildPage>
                     _followController.onLoadMore();
                   }
                   final item = response[index];
+                  if (widget.mobileRelations) return _mobileRow(item);
                   return FollowItem(
                     item: item,
                     isOwner: widget.controller?.isOwner,
@@ -195,10 +227,31 @@ class _FollowChildPageState extends State<FollowChildPage>
     };
   }
 
+  Widget _mobileRow(FollowItemModel item) => MobileRelationItem(
+    key: ValueKey(item.mid),
+    item: item,
+    isOwner: widget.controller?.isOwner ?? false,
+    onChanged: () => _followController.loadingState.refresh(),
+  );
+
   Widget _buildSameFollowing(
     ColorScheme colorScheme,
     LoadingState<List<FollowItemModel>?> state,
   ) {
+    if (widget.mobileRelations) {
+      final items = state.dataOrNull;
+      if (items == null || items.isEmpty) return const SliverToBoxAdapter();
+      return SliverToBoxAdapter(
+        child: MobileSharedFollowing(
+          items: items,
+          total: _followController.sharedTotal,
+          onTap: () => FollowSamePage.toFollowSamePage(
+            mid: _followController.mid,
+            name: widget.controller?.name.value,
+          ),
+        ),
+      );
+    }
     return switch (state) {
       Success(:final response) =>
         response != null && response.isNotEmpty

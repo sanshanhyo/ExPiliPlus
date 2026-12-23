@@ -37,6 +37,7 @@ abstract final class SettingBoxKey {
       feedBackEnable = 'feedBackEnable',
       mobileLibraryLayouts = 'mobileLibraryLayouts',
       authorWheelHaptics = 'authorWheelHaptics',
+      followWheelAuthors = 'followWheelAuthors',
       enableLongShowControl = 'enableLongShowControl',
       horizontalScreen = 'horizontalScreen',
       CDNService = 'CDNService',

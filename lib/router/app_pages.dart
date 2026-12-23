@@ -18,6 +18,8 @@ import 'package:ex_piliplus/pages/fav_create/view.dart';
 import 'package:ex_piliplus/pages/fav_detail/view.dart';
 import 'package:ex_piliplus/pages/fav_search/view.dart';
 import 'package:ex_piliplus/pages/follow/view.dart';
+import 'package:ex_piliplus/pages/follow/mobile_relations.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/pages/follow_search/view.dart';
 import 'package:ex_piliplus/pages/follow_type/follow_same/view.dart';
 import 'package:ex_piliplus/pages/follow_type/followed/view.dart';
@@ -179,9 +181,19 @@ class Routes {
     // 动态详情
     GetPage(name: '/dynamicDetail', page: () => const DynamicDetailPage()),
     // 关注
-    GetPage(name: '/follow', page: () => const FollowPage()),
+    GetPage(
+      name: '/follow',
+      page: () => PlatformUtils.isMobile
+          ? const MobileRelationsPage(fansFirst: false)
+          : const FollowPage(),
+    ),
     // 粉丝
-    GetPage(name: '/fan', page: () => const FansPage()),
+    GetPage(
+      name: '/fan',
+      page: () => PlatformUtils.isMobile
+          ? const MobileRelationsPage(fansFirst: true)
+          : const FansPage(),
+    ),
     // 直播详情
     GetPage(name: '/liveRoom', page: () => const LiveRoomPage()),
     // 用户中心

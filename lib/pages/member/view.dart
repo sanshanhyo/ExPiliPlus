@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/router/mobile_page_route.dart';
 import 'package:ex_piliplus/pages/member_coin_arc/view.dart';
 import 'package:ex_piliplus/pages/member_like_arc/view.dart';
 import 'package:ex_piliplus/models_new/space/space/data.dart';
@@ -600,7 +601,7 @@ class _MemberPageState extends State<MemberPage> {
           _mobileMenuItem(
             Icons.monetization_on_outlined,
             context.l10n.memberHomeRecentCoinedVideos,
-            () => Get.to(
+            () => MobilePageRoute.open(
               MemberCoinArcPage(mid: _mid, name: _userController.username),
             ),
           ),
@@ -608,7 +609,7 @@ class _MemberPageState extends State<MemberPage> {
           _mobileMenuItem(
             Icons.thumb_up_outlined,
             context.l10n.memberHomeRecentLikedVideos,
-            () => Get.to(
+            () => MobilePageRoute.open(
               MemberLikeArcPage(mid: _mid, name: _userController.username),
             ),
           ),
@@ -751,7 +752,7 @@ class _MemberPageState extends State<MemberPage> {
               ),
             ),
           PopupMenuItem(
-            onTap: () => Get.to(const LoginDevicesPage()),
+            onTap: () => MobilePageRoute.open(const LoginDevicesPage()),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -762,7 +763,7 @@ class _MemberPageState extends State<MemberPage> {
             ),
           ),
           PopupMenuItem(
-            onTap: () => Get.to(
+            onTap: () => MobilePageRoute.open(
               const LogPage(),
               arguments: LoginLogController(),
             ),
@@ -776,7 +777,7 @@ class _MemberPageState extends State<MemberPage> {
             ),
           ),
           PopupMenuItem(
-            onTap: () => Get.to(
+            onTap: () => MobilePageRoute.open(
               const LogPage(),
               arguments: CoinLogController(),
             ),
@@ -790,7 +791,7 @@ class _MemberPageState extends State<MemberPage> {
             ),
           ),
           PopupMenuItem(
-            onTap: () => Get.to(
+            onTap: () => MobilePageRoute.open(
               const LogPage(),
               arguments: ExpLogController(),
             ),

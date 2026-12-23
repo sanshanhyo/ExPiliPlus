@@ -1,6 +1,9 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPage;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPage, CupertinoRouteTransitionMixin;
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:get/get.dart' show Get, Transition, GetNavigation;
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/glass_surface.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -9,6 +12,64 @@ import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Keep the outer sheet stationary while the category route owns the sole
+/// horizontal transition, including interactive swipe-back cancellation.
+class _SettingsPage extends CupertinoPage<void> {
+  const _SettingsPage({required super.child, required super.key});
+
+  @override
+  Route<void> createRoute(BuildContext context) => _SettingsRoute(this);
+}
+
+class _SettingsRoute extends PageRoute<void>
+    with CupertinoRouteTransitionMixin<void> {
+  _SettingsRoute(_SettingsPage page) : super(settings: page);
+
+  @override
+  Widget buildContent(BuildContext context) =>
+      (settings as _SettingsPage).child;
+
+  @override
+  bool get maintainState => true;
+
+  @override
+  String? get title => null;
+
+  bool get _reduced =>
+      Get.defaultTransition == Transition.noTransition ||
+      VisualEffects.read(navigator?.context).reduced ||
+      WidgetsBinding
+          .instance
+          .platformDispatcher
+          .accessibilityFeatures
+          .disableAnimations;
+
+  @override
+  Duration get transitionDuration => _reduced
+      ? Duration.zero
+      : VisualEffects.read(navigator?.context).duration(270);
+  @override
+  Duration get reverseTransitionDuration => _reduced
+      ? Duration.zero
+      : VisualEffects.read(navigator?.context).duration(230);
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final reduced = _reduced || MediaQuery.disableAnimationsOf(context);
+    return super.buildTransitions(
+      context,
+      reduced ? kAlwaysCompleteAnimation : animation,
+      reduced ? kAlwaysDismissedAnimation : secondaryAnimation,
+      child,
+    );
+  }
+}
 
 class MobileSettingsPanel extends StatefulWidget {
   const MobileSettingsPanel({super.key, this.autofocusSearch = false});
@@ -96,75 +157,70 @@ class _MobileSettingsPanelState extends State<MobileSettingsPanel> {
         child: Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Material(
-            color: Colors.transparent,
+            color: colors.surface,
             clipBehavior: Clip.antiAlias,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-            child: GlassSurface(
-              level: GlassLevel.heavy,
-              color: colors.surface,
-              radius: 0,
-              child: LayoutBuilder(
-                builder: (context, size) {
-                  final wide = size.maxWidth >= 720;
-                  final detail = _Detail(
-                    key: ValueKey(selected.id),
-                    category: selected,
-                    target: _target,
-                    revision: _revision,
-                    wide: wide,
-                    onRestore: () => setState(() => _catalog = null),
-                  );
-                  final directory = _directory(
-                    catalog,
-                    wide ? selected.id : null,
-                  );
-                  return PopScope(
-                    canPop: _query.isEmpty || (!wide && _selected != null),
-                    onPopInvokedWithResult: (didPop, _) {
-                      if (!didPop && (wide || _selected == null)) _clear();
-                    },
-                    child: wide
-                        ? Row(
-                            children: [
-                              SizedBox(width: 298, child: directory),
-                              const VerticalDivider(width: 1),
-                              Expanded(child: detail),
+            child: LayoutBuilder(
+              builder: (context, size) {
+                final wide = size.maxWidth >= 720;
+                final detail = _Detail(
+                  key: ValueKey(selected.id),
+                  category: selected,
+                  target: _target,
+                  revision: _revision,
+                  wide: wide,
+                  onRestore: () => setState(() => _catalog = null),
+                );
+                final directory = _directory(
+                  catalog,
+                  wide ? selected.id : null,
+                );
+                return PopScope(
+                  canPop: _query.isEmpty || (!wide && _selected != null),
+                  onPopInvokedWithResult: (didPop, _) {
+                    if (!didPop && (wide || _selected == null)) _clear();
+                  },
+                  child: wide
+                      ? Row(
+                          children: [
+                            SizedBox(width: 298, child: directory),
+                            const VerticalDivider(width: 1),
+                            Expanded(child: detail),
+                          ],
+                        )
+                      : NavigatorPopHandler(
+                          onPopWithResult: (result) {
+                            if (_nav.currentState?.canPop() == true) {
+                              _nav.currentState!.pop();
+                            }
+                          },
+                          child: Navigator(
+                            key: _nav,
+                            pages: [
+                              _SettingsPage(
+                                key: const ValueKey('directory'),
+                                child: directory,
+                              ),
+                              if (_selected != null)
+                                _SettingsPage(
+                                  key: ValueKey(selected.id),
+                                  child: detail,
+                                ),
                             ],
-                          )
-                        : NavigatorPopHandler(
-                            onPopWithResult: (result) {
-                              if (_nav.currentState?.canPop() == true) {
-                                _nav.currentState!.pop();
+                            onDidRemovePage: (page) {
+                              if (mounted &&
+                                  _selected != null &&
+                                  page.key == ValueKey(_selected!)) {
+                                setState(() {
+                                  _selected = null;
+                                  _target = null;
+                                });
                               }
                             },
-                            child: Navigator(
-                              key: _nav,
-                              pages: [
-                                CupertinoPage<void>(
-                                  key: const ValueKey('directory'),
-                                  child: directory,
-                                ),
-                                if (_selected != null)
-                                  CupertinoPage<void>(
-                                    key: ValueKey(selected.id),
-                                    child: detail,
-                                  ),
-                              ],
-                              onDidRemovePage: (page) {
-                                if (mounted &&
-                                    _selected != null &&
-                                    page.key == ValueKey(_selected!)) {
-                                  setState(() {
-                                    _selected = null;
-                                    _target = null;
-                                  });
-                                }
-                              },
-                            ),
                           ),
-                  );
-                },
-              ),
+                        ),
+                );
+              },
             ),
           ),
         ),
@@ -181,7 +237,7 @@ class _MobileSettingsPanelState extends State<MobileSettingsPanel> {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context);
     return Material(
-      color: Colors.transparent,
+      color: theme.colorScheme.surface,
       child: Column(
         children: [
           _Header(

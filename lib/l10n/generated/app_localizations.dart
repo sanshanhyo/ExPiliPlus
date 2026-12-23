@@ -4539,6 +4539,54 @@ abstract class AppLocalizations {
   /// **'我们的共同关注'**
   String get followShared;
 
+  /// No description provided for @followSearchFollowing.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索关注'**
+  String get followSearchFollowing;
+
+  /// No description provided for @followFilterLoadedFollowing.
+  ///
+  /// In zh, this message translates to:
+  /// **'筛选已加载的关注'**
+  String get followFilterLoadedFollowing;
+
+  /// No description provided for @followFilterLoadedFans.
+  ///
+  /// In zh, this message translates to:
+  /// **'筛选已加载的粉丝'**
+  String get followFilterLoadedFans;
+
+  /// No description provided for @followActionBack.
+  ///
+  /// In zh, this message translates to:
+  /// **'回关'**
+  String get followActionBack;
+
+  /// No description provided for @followActionMutual.
+  ///
+  /// In zh, this message translates to:
+  /// **'互关'**
+  String get followActionMutual;
+
+  /// No description provided for @followWheelTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注页轮盘'**
+  String get followWheelTitle;
+
+  /// No description provided for @followWheelGroups.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注分组'**
+  String get followWheelGroups;
+
+  /// No description provided for @followWheelCreators.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注的 UP 主'**
+  String get followWheelCreators;
+
   /// No description provided for @followAll.
   ///
   /// In zh, this message translates to:

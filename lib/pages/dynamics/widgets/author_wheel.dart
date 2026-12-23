@@ -23,6 +23,7 @@ class AuthorWheel extends StatefulWidget {
     required this.select,
     this.pulse,
     this.loadMore,
+    this.itemBuilder,
   });
   factory AuthorWheel.forFeed({
     required DynamicsController owner,
@@ -87,6 +88,7 @@ class AuthorWheel extends StatefulWidget {
     },
   );
   final Future<void> Function()? loadMore;
+  final Widget Function(UpItem item, Color accent)? itemBuilder;
   final Widget child;
   final WheelData? Function(BuildContext) data;
   final void Function(UpItem, int) select;
@@ -282,6 +284,7 @@ class _AuthorWheelState extends State<AuthorWheel>
                 }
                 return _Arc(
                   data: data!,
+                  itemBuilder: widget.itemBuilder,
                   motion: m,
                   offset: _offset,
                   progress: _animation.value,
@@ -301,6 +304,7 @@ class _Arc extends StatelessWidget {
   const _Arc({
     required this.data,
     required this.motion,
+    required this.itemBuilder,
     required this.offset,
     required this.progress,
     required this.center,
@@ -308,6 +312,7 @@ class _Arc extends StatelessWidget {
   });
   final WheelData data;
   final AuthorWheelMotion motion;
+  final Widget Function(UpItem item, Color accent)? itemBuilder;
   final ValueNotifier<double> offset;
   final double progress, center;
   final VisualEffects effects;
@@ -399,7 +404,9 @@ class _Arc extends StatelessWidget {
                   fit: StackFit.expand,
                   clipBehavior: Clip.none,
                   children: [
-                    if (author.mid < 0 || author.face?.isNotEmpty != true)
+                    if (itemBuilder != null)
+                      itemBuilder!(author, accent)
+                    else if (author.mid < 0 || author.face?.isNotEmpty != true)
                       Center(
                         child: Icon(
                           author.mid < 0

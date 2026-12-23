@@ -36,7 +36,12 @@ class FansPage extends StatefulWidget {
   @override
   State<FansPage> createState() => _FansPageState();
 
-  static void toFansPage({dynamic mid, String? name}) {
+  static void toFansPage({
+    dynamic mid,
+    String? name,
+    int? following,
+    int? followers,
+  }) {
     if (mid == null) {
       return;
     }
@@ -45,6 +50,8 @@ class FansPage extends StatefulWidget {
       arguments: {
         'mid': safeToInt(mid),
         'name': name,
+        'following': ?following,
+        'followers': ?followers,
       },
     );
   }

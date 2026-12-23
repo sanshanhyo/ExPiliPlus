@@ -43,6 +43,36 @@ void main() {
     await directory.delete(recursive: true);
   });
 
+  testWidgets('system back returns to results before clearing search', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      const GetMaterialApp(
+        locale: Locale('zh'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MobileSettingsPanel(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final search = find.byKey(const ValueKey('mobile-settings-search'));
+    await tester.enterText(search, '毛玻璃');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ListTile).first);
+    await tester.pumpAndSettle();
+    final page = ModalRoute.of(tester.element(find.text('动画与视觉效果').first))!;
+    expect(page.transitionDuration, const Duration(milliseconds: 270));
+    expect(page.reverseTransitionDuration, const Duration(milliseconds: 230));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(search).controller!.text, '毛玻璃');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(search).controller!.text, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets(
     'phone opens and returns from settings, searches and adapts to wide view',
     (tester) async {

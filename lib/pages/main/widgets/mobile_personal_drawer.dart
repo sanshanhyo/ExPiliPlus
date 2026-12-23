@@ -571,7 +571,16 @@ class _ProfileState extends State<_Profile> {
     Widget count(String label, int? value, String route) => Expanded(
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => widget.onOpen('/$route?mid=${_account.mid}'),
+        onTap: () => widget.onOpen(
+          Uri(
+            path: '/$route',
+            queryParameters: {
+              'mid': '${_account.mid}',
+              if (_stats.following != null) 'following': '${_stats.following}',
+              if (_stats.follower != null) 'followers': '${_stats.follower}',
+            },
+          ).toString(),
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           child: Column(

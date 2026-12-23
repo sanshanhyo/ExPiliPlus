@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/router/mobile_page_route.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 
 import 'dart:math';
@@ -174,6 +175,9 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
         initialIndex = sections.indexWhere((tab) => tab.param == fallback);
       }
       tabController = TabController(
+        animationDuration: PlatformUtils.isMobile
+            ? MobilePageRoute.tabDuration(Get.context)
+            : null,
         vsync: this,
         length: sections.length,
         initialIndex: max(0, initialIndex),
@@ -202,6 +206,9 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
     tabs = tab2!.map((item) => Tab(text: item.title)).toList();
     tabController?.dispose();
     tabController = TabController(
+      animationDuration: PlatformUtils.isMobile
+          ? MobilePageRoute.tabDuration(Get.context)
+          : null,
       vsync: this,
       length: tabs.length,
     );

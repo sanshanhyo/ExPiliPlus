@@ -2,6 +2,7 @@ import 'package:ex_piliplus/common/widgets/visual_effects.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoRouteTransitionMixin;
 import 'package:get/get.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Route arguments that identify a shared source and destination.
@@ -23,6 +24,41 @@ class MobilePageRoute<T> extends GetPageRoute<T> {
         maintainState: route.maintainState,
         middlewares: route.middlewares,
       );
+
+  /// Widget-based Get.to bypasses AppMaterialApp.generator. Use the same
+  /// transition as named pages while preserving GetX's argument lookup.
+  static Future<void>? open(Widget page, {Object? arguments}) {
+    if (!PlatformUtils.isMobile) {
+      return Get.to<void>(page, arguments: arguments);
+    }
+    final name = '/${page.runtimeType}';
+    if (Get.currentRoute == name) return null;
+    return Get.key.currentState?.push<void>(
+      MobilePageRoute<void>.from(
+        GetPageRoute<void>(
+          page: () => page,
+          routeName: name,
+          settings: RouteSettings(name: name, arguments: arguments),
+        ),
+      ),
+    );
+  }
+
+  static Duration tabDuration(BuildContext? context) {
+    if (Get.defaultTransition == Transition.noTransition ||
+        WidgetsBinding
+            .instance
+            .platformDispatcher
+            .accessibilityFeatures
+            .disableAnimations) {
+      return Duration.zero;
+    }
+    return VisualEffects.read(context).duration(270);
+  }
+
+  bool get _push =>
+      Get.defaultTransition == Transition.native ||
+      Get.defaultTransition == Transition.cupertino;
 
   bool get _settingsPanel {
     final path = Uri.tryParse(settings.name ?? '')?.path;
@@ -51,8 +87,8 @@ class MobilePageRoute<T> extends GetPageRoute<T> {
   @override
   Duration get transitionDuration {
     if (_reduced) return Duration.zero;
-    if (Get.defaultTransition != Transition.native) {
-      return super.transitionDuration;
+    if (!_push && !_shared && !_settingsPanel) {
+      return _effects.duration(super.transitionDuration.inMilliseconds);
     }
     return _effects.duration(_shared ? 340 : 270);
   }
@@ -60,20 +96,22 @@ class MobilePageRoute<T> extends GetPageRoute<T> {
   @override
   Duration get reverseTransitionDuration {
     if (_reduced) return Duration.zero;
-    if (Get.defaultTransition != Transition.native) {
-      return super.reverseTransitionDuration;
+    if (!_push && !_shared && !_settingsPanel) {
+      return _effects.duration(super.transitionDuration.inMilliseconds);
     }
     return _effects.duration(_shared ? 280 : 230);
   }
 
   @override
+  DelegatedTransitionBuilder? get delegatedTransition =>
+      _push || _shared || _settingsPanel ? null : super.delegatedTransition;
+
+  @override
   bool canTransitionTo(TransitionRoute<dynamic> nextRoute) {
-    if (Get.defaultTransition == Transition.native &&
-        nextRoute is MobilePageRoute) {
+    if (nextRoute is MobilePageRoute) {
       // Keep the source stationary under a flying cover or search field.
-      return !nextRoute._settingsPanel &&
-          !nextRoute._shared &&
-          !nextRoute.fullscreenDialog;
+      if (nextRoute._settingsPanel || nextRoute._shared) return false;
+      if (_push) return !nextRoute.fullscreenDialog;
     }
     return super.canTransitionTo(nextRoute);
   }
@@ -98,7 +136,7 @@ class MobilePageRoute<T> extends GetPageRoute<T> {
         child: child,
       );
     }
-    if (Get.defaultTransition != Transition.native) {
+    if (!_push && !_shared) {
       return reduced
           ? child
           : super.buildTransitions(

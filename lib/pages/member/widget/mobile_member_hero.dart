@@ -781,13 +781,22 @@ class _MobileMemberHeroState extends State<MobileMemberHero> {
           stat(
             card.attention,
             l.mineFollowing,
-            () =>
-                FollowPage.toFollowPage(mid: _controller.mid, name: card.name),
+            () => FollowPage.toFollowPage(
+              mid: _controller.mid,
+              name: card.name,
+              following: card.attention,
+              followers: card.fans,
+            ),
           ),
           stat(
             card.fans,
             l.mineFollowers,
-            () => FansPage.toFansPage(mid: _controller.mid, name: card.name),
+            () => FansPage.toFansPage(
+              mid: _controller.mid,
+              name: card.name,
+              following: card.attention,
+              followers: card.fans,
+            ),
           ),
           stat(card.likes?.likeNum, l.memberLikesReceived),
         ],

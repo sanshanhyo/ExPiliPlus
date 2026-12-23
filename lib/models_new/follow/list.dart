@@ -3,12 +3,14 @@ import 'package:ex_piliplus/models/model_avatar.dart';
 
 class FollowItemModel extends UpItem {
   int? attribute;
+  bool special;
   String? sign;
   BaseOfficialVerify? officialVerify;
 
   FollowItemModel({
     required super.mid,
     this.attribute,
+    this.special = false,
     super.uname,
     super.face,
     this.sign,
@@ -19,6 +21,7 @@ class FollowItemModel extends UpItem {
       FollowItemModel(
         mid: json['mid'] as int? ?? 0,
         attribute: json['attribute'] as int?,
+        special: json['special'] == 1 || json['special'] == true,
         uname: json['uname'] as String?,
         face: json['face'] as String?,
         sign: json['sign'] as String?,

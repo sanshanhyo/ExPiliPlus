@@ -2547,6 +2547,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get followShared => '我们的共同关注';
 
   @override
+  String get followSearchFollowing => '搜索关注';
+
+  @override
+  String get followFilterLoadedFollowing => '筛选已加载的关注';
+
+  @override
+  String get followFilterLoadedFans => '筛选已加载的粉丝';
+
+  @override
+  String get followActionBack => '回关';
+
+  @override
+  String get followActionMutual => '互关';
+
+  @override
+  String get followWheelTitle => '关注页轮盘';
+
+  @override
+  String get followWheelGroups => '关注分组';
+
+  @override
+  String get followWheelCreators => '关注的 UP 主';
+
+  @override
   String get followAll => '全部关注';
 
   @override
@@ -11382,6 +11406,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get followShared => '我們的共同關注';
+
+  @override
+  String get followSearchFollowing => '搜尋關注';
+
+  @override
+  String get followFilterLoadedFollowing => '篩選已載入的關注';
+
+  @override
+  String get followFilterLoadedFans => '篩選已載入的粉絲';
+
+  @override
+  String get followActionBack => '回關';
+
+  @override
+  String get followActionMutual => '互關';
+
+  @override
+  String get followWheelTitle => '關注頁輪盤';
+
+  @override
+  String get followWheelGroups => '關注分組';
+
+  @override
+  String get followWheelCreators => '關注的 UP 主';
 
   @override
   String get followAll => '全部關注';
