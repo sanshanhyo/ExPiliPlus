@@ -9217,6 +9217,48 @@ abstract class AppLocalizations {
   /// **'更新弹幕'**
   String get downloadUpdateDanmaku;
 
+  /// No description provided for @inboxSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索已加载的会话'**
+  String get inboxSearch;
+
+  /// No description provided for @inboxUnread.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅未读'**
+  String get inboxUnread;
+
+  /// No description provided for @inboxMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'加载更多会话'**
+  String get inboxMore;
+
+  /// No description provided for @inboxRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'已读'**
+  String get inboxRead;
+
+  /// No description provided for @inboxMute.
+  ///
+  /// In zh, this message translates to:
+  /// **'免打扰'**
+  String get inboxMute;
+
+  /// No description provided for @inboxUnmute.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消静音'**
+  String get inboxUnmute;
+
+  /// No description provided for @inboxNoUnread.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无未读会话'**
+  String get inboxNoUnread;
+
   /// No description provided for @messagesTitle.
   ///
   /// In zh, this message translates to:

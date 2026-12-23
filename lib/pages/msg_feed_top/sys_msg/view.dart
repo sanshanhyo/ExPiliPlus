@@ -1,8 +1,7 @@
+import 'package:ex_piliplus/pages/msg_feed_top/mobile_notice.dart';
 import 'package:ex_piliplus/common/skeleton/msg_feed_sys_msg_.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/gesture/tap_gesture_recognizer.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -34,30 +33,11 @@ class _SysMsgPageState extends State<SysMsgPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final panel = DesktopSidePanelScope.maybeOf(context);
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        leading: panel?.leading(context),
-        title: Text(context.l10n.messagesSystemNotifications),
-      ),
-      body: refreshIndicator(
-        onRefresh: _sysMsgController.onRefresh,
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.only(
-                bottom:
-                    MediaQuery.viewPaddingOf(context).bottom +
-                    (panel != null ? 12 : 100),
-              ),
-              sliver: Obx(
-                () => _buildBody(theme, _sysMsgController.loadingState.value),
-              ),
-            ),
-          ],
-        ),
+    return NoticeScaffold(
+      title: context.l10n.messagesSystemNotifications,
+      onRefresh: _sysMsgController.onRefresh,
+      sliver: Obx(
+        () => _buildBody(theme, _sysMsgController.loadingState.value),
       ),
     );
   }
@@ -66,12 +46,14 @@ class _SysMsgPageState extends State<SysMsgPage> {
     ThemeData theme,
     LoadingState<List<MsgSysItem>?> loadingState,
   ) {
-    late final divider = Divider(
-      indent: 72,
-      endIndent: 20,
-      height: 6,
-      color: Colors.grey.withValues(alpha: 0.1),
-    );
+    late final divider = PlatformUtils.isMobile
+        ? const SizedBox.shrink()
+        : Divider(
+            indent: 72,
+            endIndent: 20,
+            height: 6,
+            color: Colors.grey.withValues(alpha: 0.1),
+          );
     return switch (loadingState) {
       Loading() => SliverSafeArea(
         sliver: SliverList.builder(
@@ -96,6 +78,24 @@ class _SysMsgPageState extends State<SysMsgPage> {
                     ),
                     onConfirm: () => _sysMsgController.onRemove(item.id, index),
                   );
+                  if (PlatformUtils.isMobile) {
+                    return MobileNotice(
+                      name: item.title ?? '',
+                      originalTime: item.timeAt,
+                      date: systemNoticeDate(item.timeAt),
+                      previous: index == 0
+                          ? null
+                          : systemNoticeDate(response[index - 1].timeAt),
+                      onDelete: item.id == null ? null : onLongPress,
+                      content: item.content,
+                      systemBody: Text.rich(
+                        _buildContent(theme, item.content ?? ''),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          height: 1.55,
+                        ),
+                      ),
+                    );
+                  }
                   return ListTile(
                     safeArea: true,
                     onLongPress: onLongPress,

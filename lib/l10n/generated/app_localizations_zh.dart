@@ -5094,6 +5094,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get downloadUpdateDanmaku => '更新弹幕';
 
   @override
+  String get inboxSearch => '搜索已加载的会话';
+
+  @override
+  String get inboxUnread => '仅未读';
+
+  @override
+  String get inboxMore => '加载更多会话';
+
+  @override
+  String get inboxRead => '已读';
+
+  @override
+  String get inboxMute => '免打扰';
+
+  @override
+  String get inboxUnmute => '取消静音';
+
+  @override
+  String get inboxNoUnread => '暂无未读会话';
+
+  @override
   String get messagesTitle => '消息';
 
   @override
@@ -13954,6 +13975,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get downloadUpdateDanmaku => '更新彈幕';
+
+  @override
+  String get inboxSearch => '搜尋已載入的對話';
+
+  @override
+  String get inboxUnread => '僅未讀';
+
+  @override
+  String get inboxMore => '載入更多對話';
+
+  @override
+  String get inboxRead => '已讀';
+
+  @override
+  String get inboxMute => '勿擾';
+
+  @override
+  String get inboxUnmute => '取消靜音';
+
+  @override
+  String get inboxNoUnread => '暫無未讀對話';
 
   @override
   String get messagesTitle => '訊息';

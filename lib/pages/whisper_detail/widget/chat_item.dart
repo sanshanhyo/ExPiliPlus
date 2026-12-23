@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:ex_piliplus/pages/whisper_detail/widget/mobile_chat.dart';
 
 import 'dart:convert';
 import 'dart:math' as math;
@@ -43,6 +44,10 @@ class ChatItem extends StatelessWidget {
     required this.onLongPress,
     required this.onSecondaryTapUp,
     required this.isOwner,
+    this.mobileAvatar,
+    this.newer,
+    this.older,
+    this.mobileAction,
   });
 
   final Msg item;
@@ -50,6 +55,9 @@ class ChatItem extends StatelessWidget {
   final VoidCallback onLongPress;
   final GestureTapUpCallback? onSecondaryTapUp;
   final bool isOwner;
+  final Widget? mobileAvatar;
+  final Msg? newer, older;
+  final VoidCallback? mobileAction;
 
   // 消息来源
   // enum MsgSource {
@@ -70,14 +78,41 @@ class ChatItem extends StatelessWidget {
     late final Color textColor = isOwner
         ? theme.colorScheme.onSecondaryContainer
         : theme.colorScheme.onSurfaceVariant;
-    late final dynamic content = jsonDecode(item.content);
+    dynamic content;
+    try {
+      content = jsonDecode(item.content);
+    } on FormatException {
+      content = {'content': item.content};
+    }
 
     Widget child = messageContent(
       context: context,
       theme: theme,
       content: content,
-      textColor: textColor,
+      textColor: mobileAvatar != null
+          ? (isOwner && !isChatNotice(item)
+                ? theme.colorScheme.onPrimaryContainer
+                : theme.colorScheme.onSurface)
+          : textColor,
     );
+
+    if (mobileAvatar != null) {
+      return MobileChatBubble(
+        message: item,
+        owner: isOwner,
+        avatar: mobileAvatar!,
+        older: older,
+        newer: newer,
+        onAction: mobileAction,
+        text:
+            item.msgType == MsgType.EN_MSG_TYPE_TEXT.value &&
+                content is Map &&
+                content['content'] is String
+            ? content['content'] as String
+            : null,
+        child: child,
+      );
+    }
 
     final isSystem =
         msgType == MsgType.EN_MSG_TYPE_VIDEO_CARD.value ||
@@ -267,10 +302,12 @@ class ChatItem extends StatelessWidget {
             Row(
               children: [
                 for (final url in urls)
-                  NetworkImgLayer(
-                    width: 130,
-                    height: 73.125,
-                    src: url,
+                  Flexible(
+                    child: NetworkImgLayer(
+                      width: 130,
+                      height: 73.125,
+                      src: url,
+                    ),
                   ),
               ],
             ),
@@ -734,6 +771,7 @@ class ChatItem extends StatelessWidget {
         return '';
       },
     );
+    if (mobileAvatar != null) return Text.rich(TextSpan(children: children));
     return SelectionText.rich(TextSpan(children: children));
   }
 

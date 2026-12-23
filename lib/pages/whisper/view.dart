@@ -11,6 +11,8 @@ import 'package:ex_piliplus/pages/msg_feed_top/reply_me/view.dart';
 import 'package:ex_piliplus/pages/msg_feed_top/sys_msg/view.dart';
 import 'package:ex_piliplus/pages/whisper/controller.dart';
 import 'package:ex_piliplus/pages/whisper/widgets/item.dart';
+import 'package:ex_piliplus/pages/whisper/widgets/mobile_inbox.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/three_dot_ext.dart';
@@ -34,6 +36,13 @@ class _WhisperPageState extends State<WhisperPage> {
     final theme = Theme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
     final panel = DesktopSidePanelScope.maybeOf(context);
+    if (panel == null && PlatformUtils.isMobile) {
+      return MobileInbox(
+        controller: _controller,
+        openFeed: (route) => _openFeed(route, null),
+        runAction: _runAction,
+      );
+    }
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(

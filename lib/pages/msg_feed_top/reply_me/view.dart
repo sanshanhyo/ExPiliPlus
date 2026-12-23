@@ -1,8 +1,7 @@
+import 'package:ex_piliplus/pages/msg_feed_top/mobile_notice.dart';
 import 'package:ex_piliplus/common/skeleton/msg_feed_top.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pbenum.dart'
@@ -32,45 +31,16 @@ class _ReplyMePageState extends State<ReplyMePage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final panel = DesktopSidePanelScope.maybeOf(context);
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        leading: panel?.leading(context),
-        title: Text(context.l10n.messagesRepliesToMe),
-        actions: [
-          IconButton(
-            onPressed: () => Get.to(
-              const WhisperSettingsPage(
-                imSettingType: IMSettingType.SETTING_TYPE_OLD_REPLY_ME,
-              ),
-            ),
-            icon: Icon(
-              size: 20,
-              Icons.settings,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
-            ),
-          ),
-          const SizedBox(width: 10),
-        ],
-      ),
-      body: refreshIndicator(
-        onRefresh: _replyMeController.onRefresh,
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.only(
-                bottom:
-                    MediaQuery.viewPaddingOf(context).bottom +
-                    (panel != null ? 12 : 100),
-              ),
-              sliver: Obx(
-                () => _buildBody(theme, _replyMeController.loadingState.value),
-              ),
-            ),
-          ],
+    return NoticeScaffold(
+      title: context.l10n.messagesRepliesToMe,
+      onRefresh: _replyMeController.onRefresh,
+      settings: () => Get.to(
+        const WhisperSettingsPage(
+          imSettingType: IMSettingType.SETTING_TYPE_OLD_REPLY_ME,
         ),
+      ),
+      sliver: Obx(
+        () => _buildBody(theme, _replyMeController.loadingState.value),
       ),
     );
   }
@@ -79,12 +49,14 @@ class _ReplyMePageState extends State<ReplyMePage> {
     ThemeData theme,
     LoadingState<List<MsgReplyItem>?> loadingState,
   ) {
-    late final divider = Divider(
-      indent: 72,
-      endIndent: 20,
-      height: 6,
-      color: Colors.grey.withValues(alpha: 0.1),
-    );
+    late final divider = PlatformUtils.isMobile
+        ? const SizedBox.shrink()
+        : Divider(
+            indent: 72,
+            endIndent: 20,
+            height: 6,
+            color: Colors.grey.withValues(alpha: 0.1),
+          );
     return switch (loadingState) {
       Loading() => SliverList.builder(
         itemCount: 12,
@@ -111,32 +83,63 @@ class _ReplyMePageState extends State<ReplyMePage> {
                         _replyMeController.onRemove(item.id, index),
                   );
 
+                  void onTap() {
+                    String? nativeUri = item.item?.nativeUri;
+                    if (nativeUri == null ||
+                        nativeUri.isEmpty ||
+                        nativeUri.startsWith('?')) {
+                      return;
+                    }
+                    PiliScheme.routePushFromUrl(
+                      nativeUri,
+                      businessId: item.item?.businessId,
+                      oid: item.item?.subjectId,
+                    );
+                  }
+
+                  final avatar = GestureDetector(
+                    onTap: () => Get.toNamed('/member?mid=${item.user?.mid}'),
+                    child: NetworkImgLayer(
+                      width: 45,
+                      height: 45,
+                      type: ImageType.avatar,
+                      src: item.user?.avatar,
+                    ),
+                  );
+                  if (PlatformUtils.isMobile) {
+                    return MobileNotice(
+                      avatar: avatar,
+                      name: item.user?.nickname ?? '',
+                      date: noticeDate(item.replyTime),
+                      previous: index == 0
+                          ? null
+                          : noticeDate(response[index - 1].replyTime),
+                      onTap: onTap,
+                      onDelete: item.id == null ? null : onLongPress,
+                      content: item.item?.sourceContent,
+                      action: [
+                        if (item.isMulti == 1) context.l10n.messagesAndOthers,
+                        context.l10n.messagesCommentsOnMyItem(
+                          item.item?.business ?? '',
+                          (item.counts ?? 1).toString(),
+                        ),
+                      ].join(),
+                      quote:
+                          {
+                                item.item?.targetReplyContent,
+                                item.item?.rootReplyContent,
+                              }
+                              .whereType<String>()
+                              .where((line) => line.trim().isNotEmpty)
+                              .join('\n'),
+                    );
+                  }
                   return ListTile(
                     safeArea: true,
-                    onTap: () {
-                      String? nativeUri = item.item?.nativeUri;
-                      if (nativeUri == null ||
-                          nativeUri.isEmpty ||
-                          nativeUri.startsWith('?')) {
-                        return;
-                      }
-                      PiliScheme.routePushFromUrl(
-                        nativeUri,
-                        businessId: item.item?.businessId,
-                        oid: item.item?.subjectId,
-                      );
-                    },
+                    onTap: onTap,
                     onLongPress: onLongPress,
-                    onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-                    leading: GestureDetector(
-                      onTap: () => Get.toNamed('/member?mid=${item.user?.mid}'),
-                      child: NetworkImgLayer(
-                        width: 45,
-                        height: 45,
-                        type: ImageType.avatar,
-                        src: item.user?.avatar,
-                      ),
-                    ),
+                    onSecondaryTap: onLongPress,
+                    leading: avatar,
                     title: Text.rich(
                       TextSpan(
                         children: [

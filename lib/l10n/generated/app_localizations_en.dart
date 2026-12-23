@@ -5298,6 +5298,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get downloadUpdateDanmaku => 'Update danmaku';
 
   @override
+  String get inboxSearch => 'Search loaded chats';
+
+  @override
+  String get inboxUnread => 'Unread';
+
+  @override
+  String get inboxMore => 'Load more chats';
+
+  @override
+  String get inboxRead => 'Read';
+
+  @override
+  String get inboxMute => 'Mute';
+
+  @override
+  String get inboxUnmute => 'Unmute';
+
+  @override
+  String get inboxNoUnread => 'No unread chats';
+
+  @override
   String get messagesTitle => 'Messages';
 
   @override

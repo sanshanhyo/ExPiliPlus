@@ -1,10 +1,10 @@
+import 'package:ex_piliplus/pages/msg_feed_top/mobile_notice.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/skeleton/msg_feed_top.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/pair.dart';
@@ -36,56 +36,29 @@ class _LikeMePageState extends State<LikeMePage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final panel = DesktopSidePanelScope.maybeOf(context);
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        leading: panel?.leading(context),
-        title: Text(context.l10n.messagesReceivedLikes),
-        actions: [
-          IconButton(
-            onPressed: () => Get.to(
-              const WhisperSettingsPage(
-                imSettingType: IMSettingType.SETTING_TYPE_OLD_RECEIVE_LIKE,
-              ),
-            ),
-            icon: Icon(
-              size: 20,
-              Icons.settings,
-              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
-            ),
-          ),
-          const SizedBox(width: 10),
-        ],
-      ),
-      body: refreshIndicator(
-        onRefresh: _likeMeController.onRefresh,
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.only(
-                bottom:
-                    MediaQuery.viewPaddingOf(context).bottom +
-                    (panel != null ? 12 : 100),
-              ),
-              sliver: Obx(
-                () => _buildBody(theme, _likeMeController.loadingState.value),
-              ),
-            ),
-          ],
+    return NoticeScaffold(
+      title: context.l10n.messagesReceivedLikes,
+      onRefresh: _likeMeController.onRefresh,
+      settings: () => Get.to(
+        const WhisperSettingsPage(
+          imSettingType: IMSettingType.SETTING_TYPE_OLD_RECEIVE_LIKE,
         ),
+      ),
+      sliver: Obx(
+        () => _buildBody(theme, _likeMeController.loadingState.value),
       ),
     );
   }
 
   Widget _buildBody(ThemeData theme, LoadingState loadingState) {
-    late final divider = Divider(
-      indent: 72,
-      endIndent: 20,
-      height: 6,
-      color: Colors.grey.withValues(alpha: 0.1),
-    );
+    late final divider = PlatformUtils.isMobile
+        ? const SizedBox.shrink()
+        : Divider(
+            indent: 72,
+            endIndent: 20,
+            height: 6,
+            color: Colors.grey.withValues(alpha: 0.1),
+          );
     return switch (loadingState) {
       Loading() => SliverList.builder(
         itemCount: 12,
@@ -106,9 +79,16 @@ class _LikeMePageState extends State<LikeMePage> {
                       if (total.isEmpty && index == latest.length - 1) {
                         _likeMeController.onLoadMore();
                       }
-                      return _buildItem(theme, latest[index], (id) {
-                        _likeMeController.onRemove(id, index, true);
-                      });
+                      return _buildItem(
+                        theme,
+                        latest[index],
+                        index == 0
+                            ? null
+                            : noticeDate(latest[index - 1].likeTime),
+                        (id) {
+                          _likeMeController.onRemove(id, index, true);
+                        },
+                      );
                     },
                     itemCount: latest.length,
                     separatorBuilder: (context, index) => divider,
@@ -121,9 +101,16 @@ class _LikeMePageState extends State<LikeMePage> {
                       if (index == total.length - 1) {
                         _likeMeController.onLoadMore();
                       }
-                      return _buildItem(theme, total[index], (id) {
-                        _likeMeController.onRemove(id, index, false);
-                      });
+                      return _buildItem(
+                        theme,
+                        total[index],
+                        index == 0
+                            ? null
+                            : noticeDate(total[index - 1].likeTime),
+                        (id) {
+                          _likeMeController.onRemove(id, index, false);
+                        },
+                      );
                     },
                     itemCount: total.length,
                     separatorBuilder: (context, index) => divider,
@@ -163,11 +150,17 @@ class _LikeMePageState extends State<LikeMePage> {
   Widget _buildItem(
     ThemeData theme,
     MsgLikeItem item,
+    DateTime? previous,
     ValueChanged<int?> onRemove,
   ) {
-    final firstUser = item.users!.first;
+    final firstUser = item.users?.firstOrNull;
     Widget avatar;
-    if (item.users!.length == 1) {
+    if (firstUser == null) {
+      avatar = const SizedBox.square(
+        dimension: 45,
+        child: Icon(Icons.favorite_rounded),
+      );
+    } else if (item.users!.length == 1) {
       avatar = GestureDetector(
         onTap: () => Get.toNamed('/member?mid=${firstUser.mid}'),
         child: NetworkImgLayer(
@@ -200,88 +193,107 @@ class _LikeMePageState extends State<LikeMePage> {
         ),
       );
     }
+    void onTap() {
+      String? nativeUri = item.item?.nativeUri;
+      bool isInvalid =
+          nativeUri == null || nativeUri.isEmpty || nativeUri.startsWith('?');
+      if ((item.counts ?? 1) > 1 && item.id != null) {
+        final arguments = <String, Object?>{
+          'id': item.id!.toString(),
+          if (!isInvalid) 'uri': nativeUri,
+          'counts': item.counts,
+        };
+        final panel = DesktopSidePanelScope.maybeOf(context);
+        if (panel != null) {
+          panel.push<void>(
+            (_) => LikeDetailPage(arguments: arguments),
+            name: '/whisperPanel/likeDetails',
+          );
+        } else {
+          Get.toNamed('/msgLikeDetail', arguments: arguments);
+        }
+        return;
+      }
+      if (isInvalid) {
+        return;
+      }
+      PiliScheme.routePushFromUrl(nativeUri);
+    }
+
+    final isNotice = item.noticeState == 0;
+    void remove() => showConfirmDialog(
+      actionType: ConfirmAction.delete,
+      context: context,
+      title: Text(context.l10n.commonDelete),
+      content: Text(context.l10n.messagesDeleteLikeNoticeConfirm),
+      onConfirm: () => onRemove(item.id),
+    );
+    void toggleMute() {
+      if (isNotice) {
+        showConfirmDialog(
+          context: context,
+          title: Text(context.l10n.messagesStopNotifications),
+          content: Text(context.l10n.messagesStopNotificationsConfirm),
+          onConfirm: () => _likeMeController.onSetNotice(item, isNotice),
+        );
+      } else {
+        _likeMeController.onSetNotice(item, isNotice);
+      }
+    }
+
+    if (PlatformUtils.isMobile) {
+      return MobileNotice(
+        name: [
+          firstUser?.nickname ?? '',
+          if ((item.counts ?? 1) > 1)
+            context.l10n.messagesAndPeople(item.counts.toString()),
+        ].join(),
+        date: noticeDate(item.likeTime),
+        previous: previous,
+        avatar: avatar,
+        action: context.l10n.messagesLikedMyItem(item.item?.business ?? ''),
+        quote: item.item?.title,
+        image: item.item?.image,
+        muted: item.noticeState == 1,
+        onTap: onTap,
+        onDelete: item.id == null ? null : remove,
+        onToggleMute: item.id == null ? null : toggleMute,
+      );
+    }
     void onLongPress() => showGlassDialog(
       context: context,
-      builder: (context) {
-        final isNotice = item.noticeState == 0;
-        return SimpleDialog(
-          clipBehavior: Clip.hardEdge,
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
-          children: [
-            DialogOption(
-              onPressed: () {
-                Get.back();
-                showConfirmDialog(
-                  actionType: ConfirmAction.delete,
-                  context: context,
-                  title: Text(context.l10n.commonDelete),
-                  content: Text(
-                    context.l10n.messagesDeleteLikeNoticeConfirm,
-                  ),
-                  onConfirm: () => onRemove(item.id),
-                );
-              },
-              child: Text(
-                context.l10n.commonDelete,
-                style: const TextStyle(fontSize: 14),
-              ),
+      builder: (context) => SimpleDialog(
+        clipBehavior: Clip.hardEdge,
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        children: [
+          DialogOption(
+            onPressed: () {
+              Get.back();
+              remove();
+            },
+            child: Text(
+              context.l10n.commonDelete,
+              style: const TextStyle(fontSize: 14),
             ),
-            DialogOption(
-              onPressed: () {
-                Get.back();
-                if (isNotice) {
-                  showConfirmDialog(
-                    context: context,
-                    title: Text(context.l10n.messagesStopNotifications),
-                    content: Text(
-                      context.l10n.messagesStopNotificationsConfirm,
-                    ),
-                    onConfirm: () =>
-                        _likeMeController.onSetNotice(item, isNotice),
-                  );
-                } else {
-                  _likeMeController.onSetNotice(item, isNotice);
-                }
-              },
-              child: Text(
-                isNotice
-                    ? context.l10n.messagesStopNotifications
-                    : context.l10n.messagesReceiveNotifications,
-                style: const TextStyle(fontSize: 14),
-              ),
+          ),
+          DialogOption(
+            onPressed: () {
+              Get.back();
+              toggleMute();
+            },
+            child: Text(
+              isNotice
+                  ? context.l10n.messagesStopNotifications
+                  : context.l10n.messagesReceiveNotifications,
+              style: const TextStyle(fontSize: 14),
             ),
-          ],
-        );
-      },
+          ),
+        ],
+      ),
     );
     return ListTile(
       safeArea: true,
-      onTap: () {
-        String? nativeUri = item.item?.nativeUri;
-        bool isInvalid =
-            nativeUri == null || nativeUri.isEmpty || nativeUri.startsWith('?');
-        if (item.counts! > 1) {
-          final arguments = <String, Object?>{
-            'id': item.id!.toString(),
-            if (!isInvalid) 'uri': nativeUri,
-            'counts': item.counts,
-          };
-          final panel = DesktopSidePanelScope.maybeOf(context);
-          if (panel != null) {
-            panel.push<void>(
-              (_) => LikeDetailPage(arguments: arguments),
-              name: '/whisperPanel/likeDetails',
-            );
-          } else {
-            Get.toNamed('/msgLikeDetail', arguments: arguments);
-          }
-          return;
-        }
-        if (isInvalid) {
-          return;
-        }
-        PiliScheme.routePushFromUrl(nativeUri);
-      },
+      onTap: onTap,
       onLongPress: onLongPress,
       onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
       leading: avatar,
@@ -289,13 +301,13 @@ class _LikeMePageState extends State<LikeMePage> {
         TextSpan(
           children: [
             TextSpan(
-              text: firstUser.nickname,
+              text: firstUser?.nickname,
               style: theme.textTheme.titleSmall!.copyWith(
                 height: 1.5,
                 color: theme.colorScheme.primary,
               ),
             ),
-            if (item.counts! > 1)
+            if ((item.counts ?? 1) > 1 && item.id != null)
               TextSpan(
                 text: context.l10n.messagesAndPeople(item.counts.toString()),
                 style: theme.textTheme.titleSmall!.copyWith(

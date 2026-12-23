@@ -111,37 +111,47 @@ class WhisperDetailController extends CommonListController<RspSessionMsg, Msg> {
     assert((message != null) ^ (picMsg != null));
     if (_isSending) return;
     _isSending = true;
-    feedBack();
-    SmartDialog.dismiss();
-    if (!account.isLogin) {
-      SmartDialog.showToast(Get.context!.l10n.accountPleaseSignIn);
-      return;
-    }
-    final res = await ImGrpc.sendMsg(
-      senderUid: account.mid,
-      receiverId: mid!,
-      content: msgType == .EN_MSG_TYPE_DRAW_BACK
-          ? message!
-          : jsonEncode(picMsg ?? {"content": message!}),
-      msgType:
-          msgType ?? (picMsg != null ? .EN_MSG_TYPE_PIC : .EN_MSG_TYPE_TEXT),
-    );
-    SmartDialog.dismiss();
-    if (res.isSuccess) {
-      if (msgType == .EN_MSG_TYPE_DRAW_BACK) {
-        loadingState
-          ..value.data![index!].msgStatus = 1
-          ..refresh();
-        SmartDialog.showToast(Get.context!.l10n.messagesRecalled);
-      } else {
-        onRefresh();
-        onClearText();
-        SmartDialog.showToast(Get.context!.l10n.messagesSent);
+    try {
+      feedBack();
+      SmartDialog.dismiss();
+      if (!account.isLogin) {
+        SmartDialog.showToast(Get.context!.l10n.accountPleaseSignIn);
+        return;
       }
-    } else {
-      res.toast();
+      final res = await ImGrpc.sendMsg(
+        senderUid: account.mid,
+        receiverId: mid!,
+        content: msgType == .EN_MSG_TYPE_DRAW_BACK
+            ? message!
+            : jsonEncode(picMsg ?? {"content": message!}),
+        msgType:
+            msgType ?? (picMsg != null ? .EN_MSG_TYPE_PIC : .EN_MSG_TYPE_TEXT),
+      );
+      SmartDialog.dismiss();
+      if (res.isSuccess) {
+        if (msgType == .EN_MSG_TYPE_DRAW_BACK) {
+          final messages = loadingState.value.dataOrNull;
+          final target = messages
+              ?.where(
+                (m) => m.msgKey.toString() == message,
+              )
+              .firstOrNull;
+          if (target != null) {
+            target.msgStatus = 1;
+            loadingState.refresh();
+          }
+          SmartDialog.showToast(Get.context!.l10n.messagesRecalled);
+        } else {
+          onRefresh();
+          onClearText();
+          SmartDialog.showToast(Get.context!.l10n.messagesSent);
+        }
+      } else {
+        res.toast();
+      }
+    } finally {
+      _isSending = false;
     }
-    _isSending = false;
   }
 
   @override

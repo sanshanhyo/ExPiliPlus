@@ -17,9 +17,18 @@ abstract class CommonWhisperController<R>
   Future<void> onRemove(int index, int talkerId) async {
     final res = await MsgHttp.removeMsg(talkerId);
     if (res.isSuccess) {
-      loadingState
-        ..value.data!.removeAt(index)
-        ..refresh();
+      if (isClosed) return;
+      final list = loadingState.value.dataOrNull;
+      if (list == null) return;
+      // The inbox can refresh, reorder or filter while the request is pending.
+      final current = list.indexWhere(
+        (row) =>
+            row.id.privateId.hasTalkerUid() &&
+            row.id.privateId.talkerUid.toInt() == talkerId,
+      );
+      if (current < 0) return;
+      list.removeAt(current);
+      loadingState.refresh();
       SmartDialog.showToast(Get.context!.l10n.commonDeleteSucceeded);
     } else {
       res.toast();
@@ -37,10 +46,14 @@ abstract class CommonWhisperController<R>
         : await ImGrpc.pinSession(sessionId: sessionId);
 
     if (res.isSuccess) {
-      List<Session> list = loadingState.value.data!;
-      item.isPinned = isTop ? false : true;
+      if (isClosed) return;
+      final list = loadingState.value.dataOrNull;
+      if (list == null) return;
+      final current = list.indexWhere((row) => row.id == sessionId);
+      if (current < 0) return;
+      list[current].isPinned = !isTop;
       if (!isTop) {
-        list.insert(0, list.removeAt(index));
+        list.insert(0, list.removeAt(current));
       }
       loadingState.refresh();
       SmartDialog.showToast(
@@ -58,7 +71,12 @@ abstract class CommonWhisperController<R>
       dndUid: talkerUid,
     );
     if (res.isSuccess) {
-      item.isMuted = !isMuted;
+      if (isClosed) return;
+      final list = loadingState.value.dataOrNull;
+      if (list == null) return;
+      final current = list.indexWhere((row) => row.id == item.id);
+      if (current < 0) return;
+      list[current].isMuted = !isMuted;
       loadingState.refresh();
       SmartDialog.showToast(Get.context!.l10n.settingsSucceeded);
     } else {

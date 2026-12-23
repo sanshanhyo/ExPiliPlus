@@ -7,6 +7,8 @@ import 'package:ex_piliplus/pages/whisper_link_setting/controller.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/utils.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
@@ -37,6 +39,7 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    if (PlatformUtils.isMobile) return _mobileSettings(theme);
     final divider = Divider(
       height: 12,
       thickness: 12,
@@ -90,6 +93,119 @@ class _WhisperLinkSettingPageState extends State<WhisperLinkSettingPage> {
           ),
           divider,
         ],
+      ),
+    );
+  }
+
+  Widget _mobileSettings(ThemeData theme) {
+    final colors = theme.colorScheme;
+    final l10n = context.l10n;
+    Widget group(List<Widget> rows) => Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Material(
+        color: colors.surfaceContainer,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.circular(22),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (index, row) in rows.indexed) ...[
+              if (index != 0)
+                Divider(
+                  height: 1,
+                  thickness: .5,
+                  indent: 56,
+                  color: colors.outlineVariant,
+                ),
+              row,
+            ],
+          ],
+        ),
+      ),
+    );
+    Widget option(
+      IconData icon,
+      String label,
+      bool value,
+      VoidCallback change,
+    ) => ListTile(
+      leading: Icon(icon, size: 21),
+      title: Text(label),
+      onTap: change,
+      trailing: Switch(value: value, onChanged: (_) => change()),
+    );
+    return Scaffold(
+      backgroundColor: colors.surface,
+      appBar: AppBar(
+        backgroundColor: colors.surface,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        title: Text(l10n.messagesChatSettings),
+      ),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+          children: [
+            Obx(() {
+              final data = _controller.userState.value;
+              if (data is Loading) return const SizedBox.shrink();
+              return group([
+                _buildUserInfo(theme, const SizedBox.shrink(), data),
+              ]);
+            }),
+            Obx(() {
+              final session = _controller.sessionSs.value;
+              if (session is Loading) return m3eLoading;
+              if (session case Error(:final errMsg)) {
+                return _errWidget(errMsg, _controller.getSessionSs);
+              }
+              final info = session.data;
+              final muted = _controller.msgDnd.value;
+              final setting = muted.dataOrNull?.firstOrNull;
+              return group([
+                option(
+                  Icons.push_pin_outlined,
+                  l10n.messagesPinChat,
+                  _controller.isPinned.value,
+                  _controller.setPin,
+                ),
+                if (setting != null)
+                  option(
+                    Icons.notifications_off_outlined,
+                    l10n.messagesMute,
+                    setting.setting == 1,
+                    () => _controller.setMute(setting.setting == 1),
+                  )
+                else if (muted case Error(:final errMsg))
+                  _errWidget(errMsg, _controller.getMsgDnd),
+                if (info.showPushSetting == 1)
+                  option(
+                    Icons.notifications_active_outlined,
+                    l10n.messagesReceivePush,
+                    info.pushSetting == 0,
+                    () => _controller.setPush(info.pushSetting == 0),
+                  ),
+                option(
+                  Icons.block_rounded,
+                  l10n.messagesAddToBlocked,
+                  info.followStatus == 128,
+                  () => _controller.setBlock(info.followStatus == 128),
+                ),
+              ]);
+            }),
+            group([
+              ListTile(
+                onTap: _controller.report,
+                leading: const Icon(Icons.flag_outlined, size: 21),
+                title: Text(l10n.commonReport),
+                textColor: colors.error,
+                iconColor: colors.error,
+                trailing: const Icon(Icons.chevron_right_rounded),
+              ),
+            ]),
+          ],
+        ),
       ),
     );
   }
