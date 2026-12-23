@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
+final _extraLineBreaks = RegExp(r'(?:\r?\n[ \t]*){2,}');
 const _linkFoldedText = '网页链接';
 
 // 富文本
@@ -30,7 +31,10 @@ TextSpan? richNode(
   required bool isDetail,
   required bool isSave,
   required DynamicItemModel item,
+  bool timeline = false,
 }) {
+  String? preview(String? text) =>
+      timeline ? text?.replaceAll(_extraLineBreaks, '\n') : text;
   try {
     late final style = TextStyle(color: theme.colorScheme.primary);
     final List<InlineSpan> spanChildren = [];
@@ -41,7 +45,7 @@ TextSpan? richNode(
     if (moduleDynamic?.desc case final desc?) {
       richTextNodes = desc.richTextNodes;
       if (richTextNodes == null || richTextNodes.isEmpty) {
-        return TextSpan(text: desc.text);
+        return TextSpan(text: preview(desc.text));
       }
     } else if (opus case DynamicOpusModel(
       :final title,
@@ -79,7 +83,7 @@ TextSpan? richNode(
               TextSpan(
                 text: i.origText == _linkFoldedText
                     ? context.l10n.feedWebLink
-                    : i.origText,
+                    : preview(i.origText),
               ),
             );
             break;
@@ -400,7 +404,7 @@ TextSpan? richNode(
       }
       return TextSpan(
         children: spanChildren,
-        style: const TextStyle(height: 1.65),
+        style: TextStyle(height: timeline ? 1.48 : 1.65),
       );
     }
   } catch (err) {

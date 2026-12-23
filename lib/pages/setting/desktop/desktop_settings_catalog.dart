@@ -378,6 +378,7 @@ class DesktopSettingsCatalog {
           sections: sections([
             section('gestures', l10n.desktopSettingsNavigation, [
               SettingBoxKey.feedBackEnable,
+              SettingBoxKey.authorWheelHaptics,
               SettingBoxKey.slideDismissReplyPage,
               'touchSlopH',
               'refreshDragPercentage',
@@ -475,6 +476,7 @@ class DesktopSettingsCatalog {
           section('followRail', l10n.desktopSettingsFollowRailSection, [
             SettingBoxKey.showDesktopDynamicsFollowRail,
             SettingBoxKey.desktopDynamicsRailCollapsed,
+            if (mobile) SettingBoxKey.largeFeedAvatars,
             SettingBoxKey.dynamicsShowAllFollowedUp,
             SettingBoxKey.expandDynLivePanel,
           ]),
@@ -856,6 +858,7 @@ const _desktopHiddenIds = {
   SettingBoxKey.hideBottomBar,
   SettingBoxKey.showHomeSearchButton,
   SettingBoxKey.feedBackEnable,
+  SettingBoxKey.authorWheelHaptics,
   SettingBoxKey.showNetworkType,
   SettingBoxKey.setSystemBrightness,
   'barHideType',

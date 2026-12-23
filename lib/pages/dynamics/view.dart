@@ -1,3 +1,10 @@
+import 'package:ex_piliplus/pages/dynamics/widgets/author_wheel.dart';
+
+import 'dart:ui' as ui;
+
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:ex_piliplus/pages/dynamics/widgets/mobile_feed_header.dart';
+
 import 'dart:async' show unawaited;
 
 import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
@@ -109,7 +116,7 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
       Container(
         width: 34,
         height: 34,
-        margin: isRight ? const .only(right: 16) : const .only(left: 16),
+        margin: isRight ? const .only(right: 10) : const .only(left: 16),
         child: IconButton(
           tooltip: context.l10n.feedCreatePost,
           style: ButtonStyle(
@@ -212,26 +219,57 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
     Widget? leading;
     Widget actions;
 
-    Widget child = tabBarView(
-      controller: _dynamicsController.tabController,
-      children: DynamicsTabType.values
-          .map((e) => DynamicsTabPage(dynamicsType: e))
-          .toList(),
-    );
+    final compact =
+        _mainController.usePhoneNavigation && upPanelPosition == .top;
+    Widget child = compact
+        ? ListenableBuilder(
+            listenable: _dynamicsController.tabController,
+            builder: (_, _) {
+              final filtered = _dynamicsController.currentMid > 0;
+              return IndexedStack(
+                index: filtered ? 1 : 0,
+                children: [
+                  TickerMode(
+                    enabled: !filtered,
+                    child: const DynamicsTabPage(
+                      dynamicsType: DynamicsTabType.all,
+                      underToolbar: true,
+                    ),
+                  ),
+                  if (_dynamicsController.hostMid > 0)
+                    TickerMode(
+                      enabled: filtered,
+                      child: const DynamicsTabPage(
+                        dynamicsType: DynamicsTabType.up,
+                        underToolbar: true,
+                      ),
+                    ),
+                ],
+              );
+            },
+          )
+        : tabBarView(
+            controller: _dynamicsController.tabController,
+            children: DynamicsTabType.values
+                .map(
+                  (e) => DynamicsTabPage(
+                    dynamicsType: e,
+                    header: !compact && upPanelPosition == .top
+                        ? upPanelPart(colorScheme)
+                        : null,
+                    underToolbar: _mainController.usePhoneNavigation,
+                  ),
+                )
+                .toList(),
+          );
 
     switch (upPanelPosition) {
       case UpPanelPosition.top:
-        child = Column(
-          children: [
-            upPanelPart(colorScheme),
-            Expanded(child: child),
-          ],
-        );
         actions = _createDynamicBtn(colorScheme);
       case .leftFixed:
         child = Row(
           children: [
-            upPanelPart(colorScheme),
+            SafeArea(bottom: false, child: upPanelPart(colorScheme)),
             Expanded(child: child),
           ],
         );
@@ -240,7 +278,7 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
         child = Row(
           children: [
             Expanded(child: child),
-            upPanelPart(colorScheme),
+            SafeArea(bottom: false, child: upPanelPart(colorScheme)),
           ],
         );
         actions = _createDynamicBtn(colorScheme);
@@ -250,68 +288,130 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
         leading = const DrawerButton();
       case .rightDrawer:
         endDrawer = upPanelPart(colorScheme);
-        leading = _createDynamicBtn(colorScheme, isRight: false);
+        if (!_mainController.usePhoneNavigation) {
+          leading = _createDynamicBtn(colorScheme, isRight: false);
+        }
         actions = const EndDrawerButton();
     }
 
-    return Scaffold(
+    final effects = VisualEffects.of(context);
+    final phone = _mainController.usePhoneNavigation;
+    final feedBody = compact
+        ? AuthorWheel.forFeed(
+            owner: _dynamicsController,
+            child: onBuild(child),
+          )
+        : onBuild(child);
+    Widget layout(bool large) => Scaffold(
+      extendBodyBehindAppBar: phone,
       resizeToAvoidBottomInset: false,
       backgroundColor: Colors.transparent,
       appBar: PreferredSize(
-        preferredSize: const .fromHeight(50),
-        child: Row(
-          children: [
-            if (_mainController.usePhoneNavigation &&
-                !_mainController.useSideBar &&
-                _mainController.useBottomNav)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 10),
-                child: SizedBox.square(
-                  dimension: 44,
-                  child: Center(
-                    child: userAvatar(
-                      theme: Theme.of(context),
-                      mainController: _mainController,
-                      l10n: context.l10n,
-                      onPressed: _mainController.toMinePage,
+        preferredSize: Size.fromHeight(
+          compact ? MobileFeedHeader.heightFor(large) : 50,
+        ),
+        child: compact
+            ? MobileFeedHeader(
+                large: large,
+                owner: _dynamicsController,
+                main: _mainController,
+              )
+            : SafeArea(
+                bottom: false,
+                child: ClipRect(
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                    enabled: phone && effects.blur,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            colorScheme.surface.withValues(
+                              alpha: effects.opacity(.94),
+                            ),
+                            colorScheme.surface.withValues(
+                              alpha: effects.opacity(.76),
+                            ),
+                          ],
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          if (_mainController.usePhoneNavigation &&
+                              !_mainController.useSideBar &&
+                              _mainController.useBottomNav)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: 10,
+                              ),
+                              child: SizedBox.square(
+                                dimension: 44,
+                                child: Center(
+                                  child: userAvatar(
+                                    theme: Theme.of(context),
+                                    mainController: _mainController,
+                                    l10n: context.l10n,
+                                    onPressed: _mainController.toMinePage,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ?leading,
+                          Expanded(
+                            child: TabBar(
+                              dividerHeight: 0,
+                              isScrollable: true,
+                              tabAlignment: .start,
+                              labelPadding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              indicatorAnimation: TabIndicatorAnimation.elastic,
+                              dividerColor: Colors.transparent,
+                              labelColor: colorScheme.primary,
+                              indicatorColor: colorScheme.primary,
+                              controller: _dynamicsController.tabController,
+                              unselectedLabelColor: colorScheme.onSurface,
+                              labelStyle:
+                                  TabBarTheme.of(context).labelStyle
+                                      ?.copyWith(fontSize: 13) ??
+                                  const TextStyle(fontSize: 13),
+                              tabs: DynamicsTabType.values
+                                  .map(
+                                    (e) => Tab(
+                                      text: e.localizedLabel(context.l10n),
+                                    ),
+                                  )
+                                  .toList(),
+                              onTap: (index) {
+                                if (!_dynamicsController
+                                    .tabController
+                                    .indexIsChanging) {
+                                  _dynamicsController.animateToTop();
+                                }
+                              },
+                            ),
+                          ),
+                          if (phone)
+                            MobileFeedActions(owner: _dynamicsController),
+                          if (!phone || upPanelPosition == .rightDrawer)
+                            actions,
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ?leading,
-            Expanded(
-              child: TabBar(
-                dividerHeight: 0,
-                isScrollable: true,
-                tabAlignment: .start,
-                dividerColor: Colors.transparent,
-                labelColor: colorScheme.primary,
-                indicatorColor: colorScheme.primary,
-                controller: _dynamicsController.tabController,
-                unselectedLabelColor: colorScheme.onSurface,
-                labelStyle:
-                    TabBarTheme.of(context).labelStyle
-                        ?.copyWith(fontSize: 13) ??
-                    const TextStyle(fontSize: 13),
-                tabs: DynamicsTabType.values
-                    .map((e) => Tab(text: e.localizedLabel(context.l10n)))
-                    .toList(),
-                onTap: (index) {
-                  if (!_dynamicsController.tabController.indexIsChanging) {
-                    _dynamicsController.animateToTop();
-                  }
-                },
-              ),
-            ),
-            actions,
-          ],
-        ),
       ),
       drawer: drawer,
       drawerEnableOpenDragGesture: !_mainController.usePhoneNavigation,
       endDrawer: endDrawer,
-      body: onBuild(child),
+      body: feedBody,
     );
+    return compact
+        ? Obx(() => layout(_dynamicsController.largeAvatars.value))
+        : layout(false);
   }
 
   Widget _buildDesktop(bool foreground) {

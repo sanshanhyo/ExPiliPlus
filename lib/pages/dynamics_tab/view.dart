@@ -10,14 +10,21 @@ import 'package:ex_piliplus/pages/dynamics/widgets/dynamic_panel.dart';
 import 'package:ex_piliplus/pages/dynamics_tab/controller.dart';
 import 'package:ex_piliplus/pages/main/controller.dart';
 import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
+
 import 'package:ex_piliplus/utils/waterfall.dart';
 import 'package:get/get.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DynamicsTabPage extends StatefulWidget {
-  const DynamicsTabPage({super.key, required this.dynamicsType});
+  const DynamicsTabPage({
+    super.key,
+    required this.dynamicsType,
+    this.header,
+    this.underToolbar = false,
+  });
+  final Widget? header;
+  final bool underToolbar;
 
   final DynamicsTabType dynamicsType;
 
@@ -63,34 +70,50 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
         physics: const AlwaysScrollableScrollPhysics(),
         controller: controller.scrollController,
         slivers: [
+          if (widget.underToolbar)
+            SliverToBoxAdapter(
+              child: SizedBox(height: MediaQuery.paddingOf(context).top),
+            ),
+          if (widget.header case final header?)
+            SliverToBoxAdapter(child: header),
           SliverPadding(
             padding: const EdgeInsets.only(bottom: 100),
-            sliver: buildPage(
-              Obx(() => _buildBody(controller.loadingState.value)),
-            ),
+            sliver: Obx(() {
+              final waterfall = dynamicsController.waterfall.value;
+              final body = _buildBody(controller.loadingState.value, waterfall);
+              return waterfall ? body : buildPage(body);
+            }),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildBody(LoadingState<List<DynamicItemModel>?> loadingState) {
+  Widget _buildBody(
+    LoadingState<List<DynamicItemModel>?> loadingState,
+    bool waterfall,
+  ) {
     return switch (loadingState) {
       Loading() => dynSkeleton,
       Success(:final response) =>
         response != null && response.isNotEmpty
-            ? GlobalData().dynamicsWaterfallFlow
+            ? waterfall
                   ? SliverMasonryGrid(
                       crossAxisSpacing: 4,
-                      gridDelegate: dynGridDelegate,
+                      gridDelegate: widget.underToolbar
+                          ? const SliverSimpleGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                            )
+                          : dynGridDelegate,
                       delegate: SliverChildBuilderDelegate(
-                        (context, index) => _itemBuilder(response, index),
+                        (context, index) =>
+                            _itemBuilder(response, index, waterfall),
                         childCount: response.length,
                       ),
                     )
                   : SliverList.builder(
                       itemBuilder: (context, index) =>
-                          _itemBuilder(response, index),
+                          _itemBuilder(response, index, waterfall),
                       itemCount: response.length,
                     )
             : HttpError(
@@ -105,13 +128,14 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
     };
   }
 
-  Widget _itemBuilder(List<DynamicItemModel> list, int index) {
+  Widget _itemBuilder(List<DynamicItemModel> list, int index, bool waterfall) {
     if (index == list.length - 1) {
       controller.onLoadMore();
     }
     final item = list[index];
     return DynamicPanel(
       item: item,
+      mobileWaterfall: waterfall,
       onRemove: (idStr) => controller.onRemove(index, idStr),
       onBlock: () => controller.onBlock(index),
       onUnfold: () => controller.onUnfold(item, index),

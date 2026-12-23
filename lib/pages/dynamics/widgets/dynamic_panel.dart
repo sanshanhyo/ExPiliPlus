@@ -30,6 +30,8 @@ class DynamicPanel extends StatelessWidget {
   final DynamicItemModel item;
   final bool isDetail;
   final bool desktopFeed;
+  // Only the main feed selects a layout. Other hosts keep their existing style.
+  final bool? mobileWaterfall;
   final ValueChanged<Object>? onRemove;
   final bool isSave;
   final void Function(bool isTop, Object dynId)? onSetTop;
@@ -46,6 +48,7 @@ class DynamicPanel extends StatelessWidget {
     required this.item,
     this.isDetail = false,
     this.desktopFeed = false,
+    this.mobileWaterfall,
     this.onRemove,
     this.isSave = false,
     this.onSetTop,
@@ -63,10 +66,14 @@ class DynamicPanel extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final theme = Theme.of(context);
+    final mobile = PlatformUtils.isMobile && !isSave && !desktopFeed;
+    final timeline = mobile && !isDetail && mobileWaterfall == false;
     final authorWidget = AuthorPanel(
       onSave: save,
       item: item,
       compact: desktopFeed,
+      narrow: mobileWaterfall == true,
+      timeline: timeline,
       isDetail: isDetail,
       onRemove: onRemove,
       isSave: isSave,
@@ -111,7 +118,13 @@ class DynamicPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+              padding: mobile
+                  ? (mobileWaterfall == true
+                        ? const EdgeInsets.fromLTRB(10, 8, 6, 6)
+                        : timeline
+                        ? const EdgeInsets.fromLTRB(12, 10, 8, 5)
+                        : const EdgeInsets.fromLTRB(12, 14, 8, 8))
+                  : const EdgeInsets.fromLTRB(12, 12, 12, 6),
               child: authorWidget,
             ),
             if (item.modules.moduleDispute case final moduleDispute?)
@@ -123,6 +136,7 @@ class DynamicPanel extends StatelessWidget {
               isDetail: isDetail,
               item: item,
               floor: 1,
+              timeline: timeline,
               desktopFeed: desktopFeed,
             ),
             const SizedBox(height: 2),
@@ -135,7 +149,7 @@ class DynamicPanel extends StatelessWidget {
                     theme: theme,
                     items: items,
                   ),
-              ActionPanel(item: item),
+              ActionPanel(item: item, timeline: timeline),
               if (item.modules.moduleFold case final moduleFold?) ...[
                 Divider(
                   height: 1,
@@ -151,6 +165,38 @@ class DynamicPanel extends StatelessWidget {
     );
     if (isSave || (isDetail && !isDetailPortraitW)) {
       return child;
+    }
+    if (mobile) {
+      if (mobileWaterfall == true) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(2, 2, 2, 6),
+          child: Material(
+            color: theme.colorScheme.surfaceContainerLow,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: theme.colorScheme.outlineVariant.withValues(alpha: .32),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: child,
+          ),
+        );
+      }
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: .5),
+              width: .5,
+            ),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 3),
+          child: child,
+        ),
+      );
     }
     if (desktopFeed) {
       return Padding(

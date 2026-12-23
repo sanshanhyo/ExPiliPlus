@@ -13,6 +13,7 @@ List<Widget> dynContent(
   required bool isSave,
   required bool isDetail,
   bool desktopFeed = false,
+  bool timeline = false,
 }) {
   final moduleDynamic = item.modules.moduleDynamic;
   return [
@@ -20,6 +21,7 @@ List<Widget> dynContent(
       content(
         context,
         theme: theme,
+        timeline: timeline,
         isSave: isSave,
         isDetail: isDetail,
         item: item,
@@ -40,6 +42,7 @@ List<Widget> dynContent(
         context,
         idStr: item.idStr,
         additional: additional,
+        timeline: timeline,
         floor: floor,
       ),
     if (moduleDynamic?.major?.blocked case final blocked?)

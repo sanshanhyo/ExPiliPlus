@@ -79,34 +79,36 @@ mixin DesktopReplySection<T extends StatefulWidget> on State<T> {
     super.dispose();
   }
 
-  Widget desktopReplyComposer({bool mobile = false}) => Obx(() {
-    if (!controller.desktopSubjectReady) return const SizedBox.shrink();
-    final disabled = switch (controller.loadingState.value) {
-      Error(code: 12061 || 12002) => true,
-      _ => controller.subjectControl?.inputDisable ?? false,
-    };
-    final destination = _replyDestination?.isCurrent == true
-        ? _replyDestination!
-        : DesktopReplyDestination(
-            controller: controller,
-            onPublished: controller.addDesktopComment,
-            mentionItem: controller.mentionItem,
-          );
-    final target = destination.target;
-    return DesktopReplyComposer(
-      mobile: mobile,
-      key: ValueKey(controller.oid),
-      focusNode: _desktopFocus,
-      enabled: !disabled,
-      destination: destination,
-      replyTo: target == null
-          ? null
-          : '${context.l10n.commonReply} @${target.member.name}',
-      onCancelReply: target == null
-          ? null
-          : () => setState(() => _replyDestination = null),
-    );
-  });
+  Widget desktopReplyComposer({bool mobile = false, Widget? mobileActions}) =>
+      Obx(() {
+        if (!controller.desktopSubjectReady) return const SizedBox.shrink();
+        final disabled = switch (controller.loadingState.value) {
+          Error(code: 12061 || 12002) => true,
+          _ => controller.subjectControl?.inputDisable ?? false,
+        };
+        final destination = _replyDestination?.isCurrent == true
+            ? _replyDestination!
+            : DesktopReplyDestination(
+                controller: controller,
+                onPublished: controller.addDesktopComment,
+                mentionItem: controller.mentionItem,
+              );
+        final target = destination.target;
+        return DesktopReplyComposer(
+          mobile: mobile,
+          mobileActions: mobileActions,
+          key: ValueKey(controller.oid),
+          focusNode: _desktopFocus,
+          enabled: !disabled,
+          destination: destination,
+          replyTo: target == null
+              ? null
+              : '${context.l10n.commonReply} @${target.member.name}',
+          onCancelReply: target == null
+              ? null
+              : () => setState(() => _replyDestination = null),
+        );
+      });
 
   Widget desktopThread(ReplyInfo root, {bool mobile = false}) {
     final owner = controller;

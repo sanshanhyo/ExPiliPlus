@@ -17,6 +17,19 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
 
 List<SettingsModel> dynSettings(BuildContext context) => [
+  if (Pref.usesPhoneDrawer && Pref.upPanelPosition == .top)
+    SwitchModel(
+      title: switch (Localizations.localeOf(context).languageCode) {
+        'zh' =>
+          Localizations.localeOf(context).scriptCode == 'Hant'
+              ? '關注欄大頭像與暱稱'
+              : '关注栏大头像与昵称',
+        _ => 'Large avatars and names in following bar',
+      },
+      leading: const Icon(Icons.account_circle_outlined),
+      setKey: SettingBoxKey.largeFeedAvatars,
+      defaultVal: false,
+    ),
   SplitModel(
     normalModel: NormalModel.split(
       title: context.l10n.settingsCheckUnreadFeed,
@@ -66,7 +79,8 @@ List<SettingsModel> dynSettings(BuildContext context) => [
     setKey: SettingBoxKey.showDynActionBar,
     defaultVal: true,
   ),
-  if (!PlatformUtils.isDesktop)
+  if (!PlatformUtils.isDesktop &&
+      !(Pref.usesPhoneDrawer && Pref.upPanelPosition == .top))
     PopupModel(
       desktopId: 'defaultDynamicType',
       title: context.l10n.settingsFeedDisplay,

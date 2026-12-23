@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/models/dynamics/result.dart';
 import 'package:ex_piliplus/pages/dynamics_repost/view.dart';
@@ -12,21 +13,33 @@ class ActionPanel extends StatelessWidget {
   const ActionPanel({
     super.key,
     required this.item,
+    this.timeline = false,
   });
   final DynamicItemModel item;
+  final bool timeline;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final mobile = PlatformUtils.isMobile;
     final primary = theme.colorScheme.primary;
-    final outline = theme.colorScheme.outline;
+    final outline = timeline
+        ? theme.colorScheme.onSurface.withValues(alpha: .82)
+        : mobile
+        ? theme.colorScheme.onSurfaceVariant
+        : theme.colorScheme.outline;
     final moduleStat = item.modules.moduleStat!;
     final forward = moduleStat.forward!;
     final comment = moduleStat.comment!;
     final like = moduleStat.like!;
     final btnStyle = TextButton.styleFrom(
       tapTargetSize: .padded,
-      padding: const EdgeInsets.symmetric(horizontal: 15),
+      padding: EdgeInsets.symmetric(horizontal: mobile ? 2 : 15),
+      textStyle: timeline
+          ? theme.textTheme.labelLarge
+          : mobile
+          ? theme.textTheme.labelMedium
+          : null,
       foregroundColor: outline,
     );
     return Row(
@@ -54,13 +67,17 @@ class ActionPanel extends StatelessWidget {
                   ),
                 ),
                 icon: Icon(
-                  FontAwesomeIcons.shareFromSquare,
-                  size: 16,
+                  mobile
+                      ? Icons.repeat_rounded
+                      : FontAwesomeIcons.shareFromSquare,
+                  size: mobile ? 19 : 16,
                   color: outline,
                   semanticLabel: context.l10n.commonRepost,
                 ),
                 style: btnStyle,
                 label: Text(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   forward.count != null
                       ? NumUtils.numFormat(forward.count)
                       : context.l10n.commonRepost,
@@ -77,13 +94,17 @@ class ActionPanel extends StatelessWidget {
               viewComment: true,
             ),
             icon: Icon(
-              FontAwesomeIcons.comment,
-              size: 16,
+              mobile
+                  ? Icons.chat_bubble_outline_rounded
+                  : FontAwesomeIcons.comment,
+              size: mobile ? 19 : 16,
               color: outline,
               semanticLabel: context.l10n.feedComment,
             ),
             style: btnStyle,
             label: Text(
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               comment.count != null
                   ? NumUtils.numFormat(comment.count)
                   : context.l10n.feedComment,
@@ -97,24 +118,28 @@ class ActionPanel extends StatelessWidget {
               final Color color;
               final String label;
               if (like.status ?? false) {
-                icon = FontAwesomeIcons.solidThumbsUp;
+                icon = mobile
+                    ? Icons.thumb_up_rounded
+                    : FontAwesomeIcons.solidThumbsUp;
                 color = primary;
                 label = context.l10n.commonLiked;
               } else {
-                icon = FontAwesomeIcons.thumbsUp;
+                icon = mobile
+                    ? Icons.thumb_up_outlined
+                    : FontAwesomeIcons.thumbsUp;
                 color = outline;
                 label = context.l10n.commonLike;
               }
               final likeIcon = Icon(
                 icon,
-                size: 16,
+                size: mobile ? 19 : 16,
                 color: color,
                 semanticLabel: label,
               );
               return TextButton.icon(
                 onPressed: () => RequestUtils.onLikeDynamic(
                   item,
-                  likeIcon.color == primary,
+                  like.status ?? false,
                   () {
                     if (context.mounted) {
                       (context as Element?)?.markNeedsBuild();
@@ -128,11 +153,15 @@ class ActionPanel extends StatelessWidget {
                   transitionBuilder: (child, animation) =>
                       ScaleTransition(scale: animation, child: child),
                   child: Text(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     like.count != null
                         ? NumUtils.numFormat(like.count)
                         : context.l10n.commonLike,
                     key: ValueKey<int?>(like.count),
-                    style: TextStyle(color: like.status! ? primary : outline),
+                    style: TextStyle(
+                      color: like.status == true ? primary : outline,
+                    ),
                   ),
                 ),
               );

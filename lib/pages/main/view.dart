@@ -12,6 +12,7 @@ import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/ios_liquid_glass_bottom_bar.dart';
 import 'package:ex_piliplus/common/widgets/route_aware_mixin.dart';
 import 'package:ex_piliplus/models/common/nav_bar_config.dart';
+import 'package:ex_piliplus/pages/dynamics/controller.dart';
 import 'package:ex_piliplus/pages/home/view.dart';
 import 'package:ex_piliplus/pages/main/controller.dart';
 import 'package:ex_piliplus/pages/main/widgets/desktop_main_sidebar.dart';
@@ -518,6 +519,13 @@ class _MainAppState extends PopScopeState<MainApp>
     if (_mainController.usePhoneNavigation) {
       child = MobileDrawerHost(
         key: _mainController.drawerHostKey,
+        hasAuthorWheel: () =>
+            _mainController.navigationBars[_mainController
+                    .selectedIndex
+                    .value] ==
+                NavigationBarType.dynamics &&
+            Get.isRegistered<DynamicsController>() &&
+            Get.find<DynamicsController>().canUseAuthorWheel,
         child: child,
       );
     }

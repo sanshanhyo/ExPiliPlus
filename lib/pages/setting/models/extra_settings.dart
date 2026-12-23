@@ -375,6 +375,15 @@ List<SettingsModel> extraSettings(BuildContext context) {
       title: l10n.settingsHapticFeedback,
       subtitle: l10n.settingsHapticFeedbackDescription,
     ),
+    if (!PlatformUtils.isDesktop)
+      SwitchModel(
+        setKey: SettingBoxKey.authorWheelHaptics,
+        defaultVal: Pref.authorWheelHapticsDefault,
+        leading: const Icon(Icons.vibration_outlined),
+        title: Localizations.localeOf(context).languageCode == 'zh'
+            ? '动态轮盘触觉反馈'
+            : 'Feed wheel haptics',
+      ),
     SwitchModel(
       title: l10n.settingsTrendingSearches,
       subtitle: l10n.settingsTrendingSearchesDescription,

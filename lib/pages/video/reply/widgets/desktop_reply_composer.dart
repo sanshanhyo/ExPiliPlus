@@ -72,6 +72,7 @@ class DesktopReplyComposer extends CommonRichTextPubPage {
     this.onCancelReply,
     this.enabled = true,
     this.mobile = false,
+    this.mobileActions,
   }) : assert(destination != null || (onSend != null && onOpenEditor != null)),
        super(autofocus: false);
 
@@ -83,6 +84,7 @@ class DesktopReplyComposer extends CommonRichTextPubPage {
   final VoidCallback? onCancelReply;
   final bool enabled;
   final bool mobile;
+  final Widget? mobileActions;
 
   // The application handles Escape before Flutter dispatches field shortcuts.
   static KeyEventResult? handleEscape() {
@@ -433,13 +435,17 @@ class _DesktopReplyComposerState
     final colors = theme.colorScheme;
     final l10n = context.l10n;
     final expanded = _focus.hasFocus || widget.replyTo != null;
+    final compact = widget.mobile && widget.mobileActions != null && !expanded;
     final enabled = widget.enabled && !_busy;
     final editor = TextFieldTapRegion(
       child: AnimatedSize(
         duration: DesktopMotion.durationOf(context, DesktopMotion.exit),
         alignment: Alignment.bottomCenter,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+          padding: EdgeInsets.symmetric(
+            vertical: compact ? 0 : 6,
+            horizontal: 8,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -489,7 +495,9 @@ class _DesktopReplyComposerState
                             : TextInputAction.send,
                         maxLength: _limit,
                         minLines: expanded ? 2 : 1,
-                        maxLines: expanded || widget.mobile ? 4 : 1,
+                        maxLines: expanded || (widget.mobile && !compact)
+                            ? 4
+                            : 1,
                         onSubmitted: widget.mobile ? null : (_) => _send(),
                         onTapOutside: widget.mobile
                             ? (_) => _focus.unfocus()
@@ -523,7 +531,7 @@ class _DesktopReplyComposerState
                       onPressed: enabled ? _openEditor : null,
                       icon: const Icon(Icons.open_in_full, size: 17),
                     ),
-                  if (!expanded && widget.mobile) ...[
+                  if (!expanded && widget.mobile && !compact) ...[
                     IconButton(
                       tooltip: l10n.commonEmoji,
                       onPressed: enabled ? _pickEmote : null,
@@ -538,7 +546,7 @@ class _DesktopReplyComposerState
                           : null,
                       icon: const Icon(Icons.image_outlined, size: 22),
                     ),
-                  ] else if (!expanded)
+                  ] else if (!expanded && !widget.mobile)
                     _sendButton(),
                 ],
               ),
@@ -619,11 +627,26 @@ class _DesktopReplyComposerState
     if (widget.mobile) {
       return SafeArea(
         top: false,
-        minimum: const EdgeInsets.fromLTRB(12, 6, 12, 8),
-        child: GlassSurface(
-          level: GlassLevel.medium,
-          radius: 24,
-          child: Material(type: MaterialType.transparency, child: editor),
+        minimum: widget.mobileActions == null
+            ? const EdgeInsets.fromLTRB(12, 6, 12, 8)
+            : const EdgeInsets.fromLTRB(12, 4, 8, 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: GlassSurface(
+                level: GlassLevel.medium,
+                radius: 24,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: editor,
+                  ),
+                ),
+              ),
+            ),
+            if (compact) ...[const SizedBox(width: 6), widget.mobileActions!],
+          ],
         ),
       );
     }

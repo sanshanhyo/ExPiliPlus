@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/dynamics/widgets/feed_picker.dart';
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/models/common/dynamic/up_panel_position.dart';
@@ -39,10 +40,11 @@ class _UpPanelState extends State<UpPanel> {
     final upData = widget.upData;
     final upList = upData.upList;
     final liveList = upData.liveUsers?.items;
-    return CustomScrollView(
+    final strip = CustomScrollView(
       scrollDirection: isTop ? .horizontal : .vertical,
       physics: const AlwaysScrollableScrollPhysics(),
-      controller: controller.scrollController,
+      controller: isTop ? null : controller.scrollController,
+      primary: false,
       slivers: [
         SliverToBoxAdapter(
           child: InkWell(
@@ -130,12 +132,45 @@ class _UpPanelState extends State<UpPanel> {
         if (!isTop) const SliverToBoxAdapter(child: SizedBox(height: 200)),
       ],
     );
+    if (!isTop) return strip;
+    return Row(
+      children: [
+        Expanded(child: strip),
+        SizedBox(
+          width: 54,
+          child: InkWell(
+            onTap: () => showFeedPicker(context, controller, authors: true),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 5,
+              children: [
+                CircleAvatar(
+                  radius: 19,
+                  backgroundColor: theme.colorScheme.surfaceContainerHigh,
+                  child: Icon(
+                    Icons.people_outline_rounded,
+                    color: theme.colorScheme.onSurfaceVariant,
+                    size: 21,
+                  ),
+                ),
+                Text(
+                  context.l10n.feedAll,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   void _onSelect(UpItem item) {
     item.hasUpdate = false;
     controller.onSelectUp(item.mid);
-    setState(() {});
+    controller.loadingState.refresh();
   }
 
   Widget upItemBuild(ThemeData theme, UpItem item) {
@@ -188,6 +223,20 @@ class _UpPanelState extends State<UpPanel> {
             ),
           ],
         );
+      } else if (isTop && (item.hasUpdate == true || currentMid == item.mid)) {
+        avatar = Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(width: 1.5, color: theme.colorScheme.primary),
+          ),
+          child: NetworkImgLayer(
+            width: 36,
+            height: 36,
+            src: item.face,
+            type: .avatar,
+          ),
+        );
       } else if (item.hasUpdate ?? false) {
         avatar = Stack(
           clipBehavior: .none,
@@ -232,8 +281,8 @@ class _UpPanelState extends State<UpPanel> {
               Padding(
                 padding: const .symmetric(horizontal: 4),
                 child: Text(
-                  isTop ? '${item.uname}\n' : item.uname!,
-                  maxLines: 2,
+                  item.uname ?? '',
+                  maxLines: isTop ? 1 : 2,
                   textAlign: .center,
                   overflow: .ellipsis,
                   style: TextStyle(

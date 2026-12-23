@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'package:ex_piliplus/utils/global_data.dart';
+import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
+
 import 'package:ex_piliplus/http/dynamics.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
@@ -36,7 +40,23 @@ class DynamicsController
   late int hostMid = -1, currentMid = -1;
   late bool showLiveUp = Pref.expandDynLivePanel;
 
+  late final waterfall = Pref.dynamicsWaterfallFlow.obs;
+  late final largeAvatars = Pref.largeFeedAvatars.obs;
+  StreamSubscription? _avatarChanges;
+  StreamSubscription? _layoutChanges;
+  void _syncLayout() {
+    GlobalData().dynamicsWaterfallFlow = waterfall.value =
+        Pref.dynamicsWaterfallFlow;
+  }
+
   final upPanelPosition = Pref.upPanelPosition;
+  bool get canUseAuthorWheel {
+    if (!Pref.usesPhoneDrawer || upPanelPosition != .top) return false;
+    final data = loadingState.value.dataOrNull;
+    return data?.upList?.isNotEmpty == true ||
+        data?.liveUsers?.items?.isNotEmpty == true;
+  }
+
   DesktopDynamicsController? desktopFeedController;
 
   @override
@@ -56,10 +76,25 @@ class DynamicsController
   @override
   void onInit() {
     super.onInit();
+    if (!PlatformUtils.isDesktop) {
+      if (Pref.usesPhoneDrawer) {
+        _avatarChanges = GStorage.setting
+            .watch(key: SettingBoxKey.largeFeedAvatars)
+            .listen((_) => largeAvatars.value = Pref.largeFeedAvatars);
+      }
+      _syncLayout();
+      _layoutChanges = GStorage.setting
+          .watch(key: SettingBoxKey.dynamicsWaterfallFlow)
+          .listen((_) => _syncLayout());
+    }
     tabController = TabController(
       vsync: this,
       length: DynamicsTabType.values.length,
-      initialIndex: PlatformUtils.isDesktop ? 0 : Pref.defaultDynamicTypeIndex,
+      initialIndex:
+          PlatformUtils.isDesktop ||
+              (Pref.usesPhoneDrawer && upPanelPosition == .top)
+          ? 0
+          : Pref.defaultDynamicTypeIndex,
     );
     queryData();
   }
@@ -175,6 +210,8 @@ class DynamicsController
 
   @override
   void onClose() {
+    _avatarChanges?.cancel();
+    _layoutChanges?.cancel();
     tabController.dispose();
     super.onClose();
   }

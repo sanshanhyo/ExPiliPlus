@@ -18,6 +18,7 @@ Widget? addWidget(
   required ThemeData theme,
   required Object idStr,
   required DynamicAddModel additional,
+  bool timeline = false,
 }) {
   final type = additional.type;
   late final Color bgColor = floor == 1
@@ -312,6 +313,9 @@ Widget? addWidget(
       // 商品
       case 'ADDITIONAL_TYPE_GOODS' when (additional.goods != null):
         final content = additional.goods!;
+        if (timeline && (content.items?.length ?? 0) > 1) {
+          return TimelineGoods(key: ValueKey(idStr), items: content.items!);
+        }
         if (content.items?.isNotEmpty == true) {
           child = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -703,6 +707,106 @@ id: $idStr
 type: $type
 err: $e''',
       ),
+    );
+  }
+}
+
+class TimelineGoods extends StatelessWidget {
+  const TimelineGoods({super.key, required this.items});
+  final List<GoodItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final scale = MediaQuery.textScalerOf(context);
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final width = (bounds.maxWidth - 24).clamp(0.0, 360.0) * .84;
+        return SizedBox(
+          height:
+              14 +
+              (scale.scale(13) * 1.3 + scale.scale(12) * 1.3 + 2).clamp(
+                38.0,
+                double.infinity,
+              ),
+          child: ListView.separated(
+            primary: false,
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final item = items[index];
+              final url = item.jumpUrl;
+              return SizedBox(
+                width: width,
+                child: Material(
+                  color: colors.surfaceContainerHighest.withValues(alpha: .48),
+                  borderRadius: BorderRadius.circular(12),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: url == null || url.isEmpty
+                        ? null
+                        : () => PiliScheme.routePushFromUrl(url),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Row(
+                        children: [
+                          if (item.cover?.isNotEmpty == true) ...[
+                            NetworkImgLayer(
+                              width: 36,
+                              height: 36,
+                              src: item.cover,
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.name ?? '',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    height: 1.3,
+                                  ),
+                                ),
+                                if (item.price?.isNotEmpty == true)
+                                  Text(
+                                    '${item.price} ${context.l10n.feedPriceFrom}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: colors.primary,
+                                      fontSize: 12,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (url != null && url.isNotEmpty)
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: 18,
+                              color: colors.onSurfaceVariant,
+                              semanticLabel: item.jumpDesc,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }

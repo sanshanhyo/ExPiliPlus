@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 
 import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
@@ -108,6 +109,37 @@ void main() {
     GStorage.localCache = _MemoryBox();
     GStorage.userInfo = _MemoryBox<UserInfoData>();
     Accounts.account = _MemoryBox<LoginAccount>();
+  });
+
+  testWidgets('dynamic actions share one row and make room for editing', (
+    tester,
+  ) async {
+    const actions = ValueKey('dynamic-actions');
+    await tester.pumpWidget(
+      _app(
+        DesktopReplyComposer(
+          mobile: true,
+          mobileActions: const SizedBox(key: actions, width: 144, height: 44),
+          onSend: (_) async => false,
+          onOpenEditor: () {},
+        ),
+      ),
+    );
+    final input = find.byType(TextField);
+    expect(
+      tester.getCenter(input).dy,
+      closeTo(tester.getCenter(find.byKey(actions)).dy, 1),
+    );
+    expect(
+      tester.getSize(find.byType(DesktopReplyComposer)).height,
+      lessThan(70),
+    );
+    await tester.tap(input);
+    await tester.pumpAndSettle();
+    expect(find.byKey(actions), findsNothing);
+    expect(find.byIcon(Icons.image_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.emoji_emotions_outlined), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('mobile composer expands, keeps newlines and rejected drafts', (

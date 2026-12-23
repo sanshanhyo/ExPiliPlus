@@ -1,9 +1,10 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-
 import 'dart:async';
 import 'dart:math';
 
 import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/flutter/text_field/controller.dart';
@@ -60,6 +61,11 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
   late final DynRepostController _repostController;
   late final DynLikeController _likeController;
 
+  final _nested = GlobalKey<NestedScrollViewState>();
+  final _readingReplies = ValueNotifier(false);
+
+  bool get _mobilePortrait => isPortrait && !desktopReplies;
+
   late final RxBool _isRefreshing = false.obs;
 
   void _stopRefresh() {
@@ -82,7 +88,9 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
     final item = args['item'] as DynamicItemModel;
     final id = item.idStr.toString();
     if (args['viewComment'] == true || args.containsKey(rootRpIdKey)) {
-      WidgetsBinding.instance.addPostFrameCallback(_jumpToComment);
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _jumpToComment(null, immediate: true),
+      );
     }
     final stat = item.modules.moduleStat;
     controller = Get.putOrFind<DynamicDetailController>(
@@ -101,6 +109,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
 
   @override
   void dispose() {
+    _readingReplies.dispose();
     _isRefreshing.close();
     super.dispose();
   }
@@ -111,7 +120,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
       isScrolling: () => false,
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        appBar: _buildAppBar(),
+        appBar: _mobilePortrait ? _mobileBar() : _buildAppBar(),
         body: Padding(
           padding: EdgeInsets.only(left: padding.left, right: padding.right),
           child: isPortrait
@@ -133,7 +142,9 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (controller.showDynActionBar && keyboard == 0)
+                        if (controller.showDynActionBar &&
+                            keyboard == 0 &&
+                            !editingTab)
                           _buildBottom(),
                         if (editingTab)
                           Flexible(
@@ -141,7 +152,12 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                             child: SingleChildScrollView(
                               primary: false,
                               reverse: true,
-                              child: desktopReplyComposer(mobile: true),
+                              child: desktopReplyComposer(
+                                mobile: true,
+                                mobileActions: controller.showDynActionBar
+                                    ? _buildBottom(compact: true)
+                                    : null,
+                              ),
                             ),
                           ),
                       ],
@@ -286,6 +302,57 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
         );
       },
     );
+  }
+
+  void _share() => ShareUtils.shareText(
+    '${HttpString.dynamicShareBaseUrl}/${controller.dynItem.idStr}',
+  );
+
+  PreferredSizeWidget _mobileBar() {
+    final colors = theme.colorScheme;
+    return AppBar(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: true,
+      toolbarHeight: 50,
+      leading: const BackButton(),
+      flexibleSpace: GlassSurface(
+        level: GlassLevel.light,
+        radius: 0,
+        color: colors.surface,
+        child: const SizedBox.expand(),
+      ),
+      title: ValueListenableBuilder<bool>(
+        valueListenable: _readingReplies,
+        builder: (context, reading, _) => DynamicSectionTabs(
+          readingReplies: reading,
+          onBody: () => _scrollToSection(false),
+          onReplies: () => _jumpToComment(null),
+        ),
+      ),
+      actions: [
+        IconButton(
+          tooltip: context.l10n.commonShare,
+          icon: const Icon(Icons.ios_share_rounded, size: 22),
+          onPressed: _share,
+        ),
+        const SizedBox(width: 4),
+      ],
+    );
+  }
+
+  void _scrollToSection(bool replies, {bool immediate = false}) {
+    final scroll = _nested.currentState?.outerController;
+    if (scroll == null || !scroll.hasClients) return;
+    final target = replies ? scroll.position.maxScrollExtent : 0.0;
+    final duration = VisualEffects.read(context).duration(260);
+    if (immediate || duration == Duration.zero) {
+      scroll.jumpTo(target);
+    } else {
+      scroll.animateTo(target, duration: duration, curve: Curves.easeOutCubic);
+    }
   }
 
   PreferredSizeWidget _buildAppBar() => AppBar(
@@ -433,29 +500,42 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
   Widget _buildPortrait(double padding) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: padding),
-      child: NestedScrollView(
-        scrollBehavior: const NoOverscrollIndicator(),
-        headerSliverBuilder: (context, innerBoxIsScrolled) {
-          return [
-            SliverToBoxWithOffsetAdapter(
-              offset: 55,
-              onVisibilityChanged: controller.showTitle.call,
-              child: DynamicPanel(
-                item: controller.dynItem,
-                isDetail: true,
-                isDetailPortraitW: isPortrait,
-                onSetPubSetting: controller.onSetPubSetting,
-                onEdit: _onEdit,
-                onSetReplySubject: controller.onSetReplySubject,
-              ),
-            ),
-          ];
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (_mobilePortrait &&
+              notification.depth == 0 &&
+              notification.metrics.axis == Axis.vertical) {
+            final position = notification.metrics;
+            _readingReplies.value = position.extentAfter < 1;
+          }
+          return false;
         },
-        body: Column(
-          children: [
-            _buildTabBar(),
-            Expanded(child: _buildTabBody()),
-          ],
+        child: NestedScrollView(
+          key: _nested,
+          scrollBehavior: const NoOverscrollIndicator(),
+          headerSliverBuilder: (context, innerBoxIsScrolled) {
+            return [
+              SliverToBoxWithOffsetAdapter(
+                offset: 55,
+                onVisibilityChanged: controller.showTitle.call,
+                child: DynamicPanel(
+                  item: controller.dynItem,
+                  isDetail: true,
+                  isDetailPortraitW: isPortrait,
+                  onSetPubSetting: controller.onSetPubSetting,
+                  onEdit: _onEdit,
+                  onSetReplySubject: controller.onSetReplySubject,
+                ),
+              ),
+              if (_mobilePortrait) SliverToBoxAdapter(child: _buildTabBar()),
+            ];
+          },
+          body: Column(
+            children: [
+              if (!_mobilePortrait) _buildTabBar(),
+              Expanded(child: _buildTabBody()),
+            ],
+          ),
         ),
       ),
     );
@@ -525,7 +605,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
     return fabAnimWrapper(child: child);
   }
 
-  Widget _buildBottom() {
+  Widget _buildBottom({bool compact = false}) {
     final primary = theme.colorScheme.primary;
     final outline = theme.colorScheme.outline;
     final btnStyle = TextButton.styleFrom(
@@ -551,7 +631,39 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
         count = text;
       }
       final color = status ? primary : outline;
-      final child = Icon(status ? activatedIcon : icon, size: 16, color: color);
+      final child = Icon(
+        status ? activatedIcon ?? icon : icon,
+        size: 16,
+        color: color,
+      );
+      if (compact) {
+        return Semantics(
+          label: text,
+          button: true,
+          selected: status,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => onPressed(color),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                child,
+                const SizedBox(height: 2),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      count,
+                      maxLines: 1,
+                      style: TextStyle(color: color, fontSize: 11, height: 1.2),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
       return TextButton.icon(
         icon: child,
         style: btnStyle,
@@ -562,107 +674,100 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
 
     final dynItem = controller.dynItem;
     final moduleStat = dynItem.modules.moduleStat;
-    return Padding(
-      padding: .only(left: padding.left, right: padding.right),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              border: Border(
-                top: BorderSide(
-                  color: theme.colorScheme.outline.withValues(alpha: 0.08),
-                ),
-              ),
-            ),
-            padding: EdgeInsets.only(
-              bottom:
-                  !desktopReplies && tabController.index == DynType.reply.index
-                  ? 0
-                  : padding.bottom,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Builder(
-                    builder: (btnContext) {
-                      final forward = moduleStat?.forward;
-                      return textIconButton(
-                        icon: FontAwesomeIcons.shareFromSquare,
-                        text: context.l10n.commonRepost,
-                        stat: forward,
-                        onPressed: (_) => showGlassSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          useSafeArea: true,
-                          builder: (context) => RepostPanel(
-                            item: dynItem,
-                            onSuccess: () {
-                              if (forward != null) {
-                                int count = forward.count ?? 0;
-                                forward.count = count + 1;
-                                if (btnContext.mounted) {
-                                  (btnContext as Element).markNeedsBuild();
-                                }
-                              }
-                            },
-                            replyInfo: (
-                              oid: controller.oid,
-                              replyType: controller.replyType,
-                            ),
-                            mentionItem:
-                                dynItem.modules.moduleAuthor?.mentionItem,
-                          ),
-                        ),
-                      );
+    final actions = Row(
+      children: [
+        Expanded(
+          child: Builder(
+            builder: (btnContext) {
+              final forward = moduleStat?.forward;
+              return textIconButton(
+                icon: FontAwesomeIcons.shareFromSquare,
+                text: context.l10n.commonRepost,
+                stat: forward,
+                onPressed: (_) => showGlassSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  builder: (context) => RepostPanel(
+                    item: dynItem,
+                    onSuccess: () {
+                      if (forward != null) {
+                        int count = forward.count ?? 0;
+                        forward.count = count + 1;
+                        if (btnContext.mounted) {
+                          (btnContext as Element).markNeedsBuild();
+                        }
+                      }
                     },
-                  ),
-                ),
-                Expanded(
-                  child: textIconButton(
-                    icon: CustomIcons.share_node,
-                    text: context.l10n.commonShare,
-                    stat: null,
-                    onPressed: (_) => ShareUtils.shareText(
-                      '${HttpString.dynamicShareBaseUrl}/${controller.dynItem.idStr}',
+                    replyInfo: (
+                      oid: controller.oid,
+                      replyType: controller.replyType,
                     ),
+                    mentionItem: dynItem.modules.moduleAuthor?.mentionItem,
                   ),
                 ),
-                Expanded(
-                  child: textIconButton(
-                    icon: FontAwesomeIcons.comment,
-                    text: context.l10n.feedComment,
-                    stat: moduleStat?.comment,
-                    onPressed: _jumpToComment,
-                  ),
-                ),
-                Expanded(
-                  child: Builder(
-                    builder: (context) {
-                      return textIconButton(
-                        icon: FontAwesomeIcons.thumbsUp,
-                        activatedIcon: FontAwesomeIcons.solidThumbsUp,
-                        text: context.l10n.commonLike,
-                        stat: moduleStat?.like,
-                        onPressed: (iconColor) => RequestUtils.onLikeDynamic(
-                          dynItem,
-                          iconColor == primary,
-                          () {
-                            if (context.mounted) {
-                              (context as Element).markNeedsBuild();
-                            }
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
+              );
+            },
+          ),
+        ),
+        if (!_mobilePortrait)
+          Expanded(
+            child: textIconButton(
+              icon: CustomIcons.share_node,
+              text: context.l10n.commonShare,
+              stat: null,
+              onPressed: (_) => _share(),
             ),
           ),
-        ],
+        Expanded(
+          child: textIconButton(
+            icon: FontAwesomeIcons.comment,
+            text: context.l10n.feedComment,
+            stat: moduleStat?.comment,
+            onPressed: _jumpToComment,
+          ),
+        ),
+        Expanded(
+          child: Builder(
+            builder: (context) {
+              return textIconButton(
+                icon: FontAwesomeIcons.thumbsUp,
+                activatedIcon: FontAwesomeIcons.solidThumbsUp,
+                text: context.l10n.commonLike,
+                stat: moduleStat?.like,
+                onPressed: (iconColor) => RequestUtils.onLikeDynamic(
+                  dynItem,
+                  iconColor == primary,
+                  () {
+                    if (context.mounted) {
+                      (context as Element).markNeedsBuild();
+                    }
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+    if (compact) {
+      return SizedBox(
+        width: _mobilePortrait ? 144 : 192,
+        height: 44,
+        child: actions,
+      );
+    }
+    return Padding(
+      padding: EdgeInsets.only(left: padding.left, right: padding.right),
+      child: Container(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          border: Border(
+            top: BorderSide(color: outline.withValues(alpha: .08)),
+          ),
+        ),
+        padding: EdgeInsets.only(bottom: padding.bottom),
+        child: actions,
       ),
     );
   }
@@ -680,13 +785,95 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
     );
   }
 
-  void _jumpToComment([_]) {
+  void _jumpToComment(Object? _, {bool immediate = false}) {
     if (!mounted) return;
     tabController.animateTo(DynType.reply.index);
     if (!isPortrait) return;
+    if (_mobilePortrait) {
+      _scrollToSection(true, immediate: immediate);
+      return;
+    }
     try {
       final position = PrimaryScrollController.of(context).position;
       position.jumpTo(position.maxScrollExtent);
     } catch (_) {}
+  }
+}
+
+class DynamicSectionTabs extends StatelessWidget {
+  const DynamicSectionTabs({
+    super.key,
+    required this.readingReplies,
+    required this.onBody,
+    required this.onReplies,
+  });
+
+  final bool readingReplies;
+  final VoidCallback onBody;
+  final VoidCallback onReplies;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ColorScheme.of(context);
+    final duration = VisualEffects.of(context).duration(180);
+    final chinese = Localizations.localeOf(context).languageCode == 'zh';
+    Widget tab(String label, bool selected, VoidCallback action) => Expanded(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: action,
+          child: Center(
+            child: AnimatedDefaultTextStyle(
+              duration: duration,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                color: selected ? colors.onSurface : colors.onSurfaceVariant,
+              ),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+            ),
+          ),
+        ),
+      ),
+    );
+    return SizedBox(
+      height: 50,
+      width: chinese ? 176 : 224,
+      child: Stack(
+        children: [
+          Row(
+            children: [
+              tab(chinese ? '正文' : 'Post', !readingReplies, onBody),
+              tab(context.l10n.feedComment, readingReplies, onReplies),
+            ],
+          ),
+          PositionedDirectional(
+            bottom: 0,
+            start: 0,
+            end: 0,
+            child: AnimatedAlign(
+              duration: duration,
+              curve: Curves.easeOutCubic,
+              alignment: AlignmentDirectional(readingReplies ? 1 : -1, 0),
+              child: FractionallySizedBox(
+                widthFactor: .5,
+                child: Center(
+                  child: Container(
+                    width: 26,
+                    height: 2.5,
+                    decoration: BoxDecoration(
+                      color: colors.onSurface,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

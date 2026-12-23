@@ -10,6 +10,8 @@ import 'package:ex_piliplus/models/user/info.dart';
 import 'package:ex_piliplus/models/user/stat.dart';
 import 'package:ex_piliplus/pages/login/controller.dart';
 import 'package:ex_piliplus/pages/mine/controller.dart';
+import 'package:ex_piliplus/pages/main/widgets/mobile_edge_zones.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox, BoxHitTestResult;
 import 'package:ex_piliplus/services/account_service.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -22,7 +24,8 @@ enum _Section { main, tools, more }
 
 /// One reversible timeline drives the entire surface, including edge swipes.
 class MobileDrawerHost extends StatefulWidget {
-  const MobileDrawerHost({super.key, required this.child});
+  const MobileDrawerHost({super.key, required this.child, this.hasAuthorWheel});
+  final bool Function()? hasAuthorWheel;
   final Widget child;
 
   @override
@@ -38,6 +41,17 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
   bool _mountedMenu = false;
   bool get isDrawerOpen => _progress.value > 0 || _progress.isAnimating;
   bool get _reduced => MediaQuery.disableAnimationsOf(context);
+
+  Widget _edgeGate(bool shown, Widget child) => _DrawerHitGate(
+    allow: (position) =>
+        shown ||
+        widget.hasAuthorWheel?.call() != true ||
+        MobileEdgeZones.drawerZone(
+          MediaQueryData.fromView(View.of(context)),
+          position,
+        ),
+    child: child,
+  );
 
   void _settle(double target, {double velocity = 0}) {
     final distance = (_progress.value - target).abs();
@@ -134,12 +148,14 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
             // The tint already obscures most of the backdrop. Cap the
             // kernel early while retaining a gradual fade at the swipe edge.
             final sigma = math.min(10.0, 15 * t);
-            return Align(
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                width: shown ? width : 20 + MediaQuery.paddingOf(context).left,
-                height: double.infinity,
-                child: GestureDetector(
+            return Positioned(
+              top: 0,
+              bottom: 0,
+              left: 0,
+              width: shown ? width : 20 + MediaQuery.paddingOf(context).left,
+              child: _edgeGate(
+                shown,
+                GestureDetector(
                   excludeFromSemantics: true,
                   behavior: shown
                       ? HitTestBehavior.opaque
@@ -190,7 +206,9 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
                                             stops: const [0, .48, .83, 1],
                                             colors: [
                                               (dark
-                                                      ? const Color(0xff1c1c1e)
+                                                      ? const Color(
+                                                          0xff1c1c1e,
+                                                        )
                                                       : colors
                                                             .surfaceContainerLow)
                                                   .withValues(
@@ -634,4 +652,30 @@ class _ProfileState extends State<_Profile> {
       ),
     );
   }
+}
+
+// Decline before the gesture arena, so a drag cannot switch owners midway.
+class _DrawerHitGate extends SingleChildRenderObjectWidget {
+  const _DrawerHitGate({required this.allow, required super.child});
+  final bool Function(Offset) allow;
+
+  @override
+  _DrawerHitBox createRenderObject(BuildContext context) =>
+      _DrawerHitBox(allow);
+
+  @override
+  void updateRenderObject(BuildContext context, _DrawerHitBox renderObject) {
+    renderObject.allow = allow;
+  }
+}
+
+class _DrawerHitBox extends RenderProxyBox {
+  _DrawerHitBox(this.allow);
+  bool Function(Offset) allow;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      size.contains(position) &&
+      allow(localToGlobal(position)) &&
+      super.hitTest(result, position: position);
 }

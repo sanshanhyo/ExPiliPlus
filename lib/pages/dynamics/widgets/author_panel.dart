@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:math';
 
 import 'package:ex_piliplus/common/assets.dart';
@@ -43,6 +44,8 @@ class AuthorPanel extends StatelessWidget {
   final ValueChanged<DynamicItemModel> onSave;
   final bool isSave;
   final bool compact;
+  final bool narrow;
+  final bool timeline;
   final bool isDetail;
   final ValueChanged<Object>? onRemove;
   final void Function(bool isTop, Object dynId)? onSetTop;
@@ -58,6 +61,8 @@ class AuthorPanel extends StatelessWidget {
     required this.onSave,
     this.isDetail = false,
     this.compact = false,
+    this.narrow = false,
+    this.timeline = false,
     this.onRemove,
     this.isSave = false,
     this.onSetTop,
@@ -70,6 +75,7 @@ class AuthorPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final mobile = PlatformUtils.isMobile && !isSave;
     final moduleAuthor = item.modules.moduleAuthor!;
     final pubTime = moduleAuthor.pubTs != null
         ? isSave
@@ -82,20 +88,25 @@ class AuthorPanel extends StatelessWidget {
     Widget? pubTs;
     if (pubTime != null) {
       pubTs = Text(
-        '$pubTime${!compact && moduleAuthor.pubAction != null ? ' ${context.l10n.localizedDynamicAction(moduleAuthor.pubAction!)}' : ''}',
-        maxLines: compact ? 1 : null,
-        overflow: compact ? TextOverflow.ellipsis : null,
+        '$pubTime${!compact && !narrow && moduleAuthor.pubAction != null ? ' ${context.l10n.localizedDynamicAction(moduleAuthor.pubAction!)}' : ''}',
+        maxLines: compact || mobile ? 1 : null,
+        overflow: compact || mobile ? TextOverflow.ellipsis : null,
         style: TextStyle(
-          color: theme.colorScheme.outline,
-          fontSize: theme.textTheme.labelSmall!.fontSize,
+          color: timeline
+              ? theme.colorScheme.onSurfaceVariant
+              : theme.colorScheme.outline,
+          fontSize: mobile
+              ? (narrow ? 11 : 12)
+              : theme.textTheme.labelSmall!.fontSize,
         ),
       );
-      if (moduleAuthor.badgeText case final badgeText? when !compact) {
+      if (moduleAuthor.badgeText case final badgeText?
+          when !compact && !narrow) {
         pubTs = Row(
           mainAxisSize: .min,
           spacing: 5,
           children: [
-            pubTs,
+            Flexible(child: pubTs),
             Text(
               context.l10n.localizedDynamicAction(badgeText),
               style: TextStyle(
@@ -108,9 +119,19 @@ class AuthorPanel extends StatelessWidget {
       }
     }
     Widget avatar = PendantAvatar(
-      size: compact ? 32 : 40,
+      size: timeline
+          ? 36
+          : narrow
+          ? 28
+          : compact
+          ? 32
+          : mobile
+          ? 38
+          : 40,
       moduleAuthor.face,
-      pendantImage: compact ? null : moduleAuthor.pendant?.image,
+      pendantImage: compact || narrow || timeline
+          ? null
+          : moduleAuthor.pendant?.image,
     );
     final authorMid = moduleAuthor.mid;
     if (compact &&
@@ -143,7 +164,10 @@ class AuthorPanel extends StatelessWidget {
                         moduleAuthor.vip!.type == 2
                     ? theme.colorScheme.vipColor
                     : theme.colorScheme.onSurface,
-                fontSize: theme.textTheme.titleSmall!.fontSize,
+                fontSize: mobile
+                    ? (narrow ? 13 : 15)
+                    : theme.textTheme.titleSmall!.fontSize,
+                fontWeight: mobile ? FontWeight.w600 : null,
               ),
             ),
             ?pubTs,
@@ -159,30 +183,36 @@ class AuthorPanel extends StatelessWidget {
           Get.toNamed('/member?mid=${moduleAuthor.mid}'),
         },
         child: TranslucentRow(
-          spacing: 10,
+          spacing: narrow ? 6 : 10,
           extraWidth: 50,
           children: children,
         ),
       );
     } else {
-      header = Row(spacing: 10, children: children);
+      header = Row(spacing: narrow ? 6 : 10, children: children);
     }
     Widget? moreBtn = isSave
         ? null
         : SizedBox(
-            width: 32,
-            height: 32,
+            width: mobile && !narrow ? 40 : 32,
+            height: mobile ? 40 : 32,
             child: IconButton(
               tooltip: context.l10n.feedMoreActions,
               style: const ButtonStyle(
                 padding: WidgetStatePropertyAll(EdgeInsets.zero),
               ),
               onPressed: () => morePanel(context),
-              icon: const Icon(Icons.more_vert_outlined, size: 18),
+              icon: mobile
+                  ? Icon(
+                      Icons.more_horiz_rounded,
+                      size: 21,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    )
+                  : const Icon(Icons.more_vert_outlined, size: 18),
             ),
           );
     final moduleTagText = !isDetail ? item.modules.moduleTag?.text : null;
-    if (moduleTagText != null) {
+    if (moduleTagText != null && !narrow) {
       header = Row(
         children: [
           Expanded(child: header),
@@ -205,7 +235,10 @@ class AuthorPanel extends StatelessWidget {
           ?moreBtn,
         ],
       );
-    } else if (!compact && moduleAuthor.decorate != null) {
+    } else if (!compact &&
+        !narrow &&
+        !timeline &&
+        moduleAuthor.decorate != null) {
       const height = 32.0;
       header = Stack(
         clipBehavior: .none,

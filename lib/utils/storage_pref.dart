@@ -258,6 +258,14 @@ abstract final class Pref {
     }).toList();
   }
 
+  // An explicit wheel preference overrides the legacy vibration preference.
+  static bool get authorWheelHapticsDefault =>
+      _setting.get(SettingBoxKey.feedBackEnable, defaultValue: true);
+  static bool get authorWheelHaptics => _setting.get(
+    SettingBoxKey.authorWheelHaptics,
+    defaultValue: authorWheelHapticsDefault,
+  );
+
   static bool get feedBackEnable =>
       _setting.get(SettingBoxKey.feedBackEnable, defaultValue: false);
 
@@ -332,7 +340,9 @@ abstract final class Pref {
   static UpPanelPosition get upPanelPosition =>
       UpPanelPosition.values[_setting.get(
         SettingBoxKey.upPanelPosition,
-        defaultValue: UpPanelPosition.leftFixed.index,
+        defaultValue:
+            (usesPhoneDrawer ? UpPanelPosition.top : UpPanelPosition.leftFixed)
+                .index,
       )];
 
   static FullScreenMode get fullScreenMode {
@@ -726,6 +736,9 @@ abstract final class Pref {
 
   static bool get antiGoodsReply =>
       PreferencePolicy.antiGoodsReply.read(_setting);
+
+  static bool get largeFeedAvatars =>
+      _setting.get(SettingBoxKey.largeFeedAvatars, defaultValue: false);
 
   static bool get expandDynLivePanel =>
       _setting.get(SettingBoxKey.expandDynLivePanel, defaultValue: false);

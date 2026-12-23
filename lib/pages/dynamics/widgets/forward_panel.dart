@@ -17,6 +17,7 @@ Widget forwardPanel(
   required bool isDetail,
   bool desktopFeed = false,
 }) {
+  final mobile = PlatformUtils.isMobile && !isSave;
   final moduleDynamic = orig.modules.moduleDynamic;
   final major = moduleDynamic?.major;
   final isNoneMajor = major?.type == 'MAJOR_TYPE_NONE';
@@ -34,7 +35,7 @@ Widget forwardPanel(
           theme: theme,
           moduleAuthor: orig.modules.moduleAuthor!,
           isSave: isSave,
-          compact: desktopFeed,
+          compact: desktopFeed || mobile,
         ),
         const SizedBox(height: 5),
         ...dynContent(
@@ -51,8 +52,24 @@ Widget forwardPanel(
   }
 
   child = Container(
-    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-    color: theme.dividerColor.withValues(alpha: 0.08),
+    margin: mobile && floor == 2
+        ? const EdgeInsets.symmetric(horizontal: 12, vertical: 4)
+        : null,
+    padding: mobile
+        ? EdgeInsets.all(floor > 2 ? 4 : 10)
+        : const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+    decoration: mobile
+        ? BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHighest.withValues(
+              alpha: .20,
+            ),
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: .58),
+              width: .75,
+            ),
+            borderRadius: BorderRadius.circular(14),
+          )
+        : BoxDecoration(color: theme.dividerColor.withValues(alpha: .08)),
     child: child,
   );
 
@@ -123,22 +140,25 @@ Widget _forwardAuthor({
       style: TextStyle(color: theme.colorScheme.primary),
     ),
   );
+  final time = Text(
+    isSave
+        ? DateFormatUtils.format(
+            moduleAuthor.pubTs,
+            format: DateFormatUtils.longFormatDs,
+          )
+        : DateFormatUtils.dateFormat(moduleAuthor.pubTs),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(
+      color: theme.colorScheme.outline,
+      fontSize: theme.textTheme.labelSmall!.fontSize,
+    ),
+  );
   return Row(
     children: [
       if (compact) Flexible(child: name) else name,
       const SizedBox(width: 6),
-      Text(
-        isSave
-            ? DateFormatUtils.format(
-                moduleAuthor.pubTs,
-                format: DateFormatUtils.longFormatDs,
-              )
-            : DateFormatUtils.dateFormat(moduleAuthor.pubTs),
-        style: TextStyle(
-          color: theme.colorScheme.outline,
-          fontSize: theme.textTheme.labelSmall!.fontSize,
-        ),
-      ),
+      if (PlatformUtils.isMobile && !isSave) Flexible(child: time) else time,
     ],
   );
 }

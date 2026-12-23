@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/utils/platform_utils.dart';
 // 视频or合集
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
@@ -36,6 +37,7 @@ Widget videoSeasonWidget(
     return const SizedBox.shrink();
   }
 
+  final mobile = PlatformUtils.isMobile && !isSave;
   EdgeInsets padding;
   if (floor == 1) {
     padding = const EdgeInsets.symmetric(horizontal: 12);
@@ -117,35 +119,60 @@ Widget videoSeasonWidget(
                       fontSize: theme.textTheme.labelMedium!.fontSize,
                       color: Colors.white,
                     ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        if (video.durationText case final durationText?) ...[
-                          DecoratedBox(
-                            decoration: const BoxDecoration(
-                              color: Colors.black45,
-                              borderRadius: .all(.circular(4)),
-                            ),
-                            child: Text(' $durationText '),
-                          ),
-                          const SizedBox(width: 6),
-                        ],
-                        if (video.stat case final stat?) ...[
-                          Text(
-                            context.l10n.feedPlayCount(
-                              NumUtils.numFormat(stat.play),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            context.l10n.feedDanmakuCount(
-                              NumUtils.numFormat(stat.danmu),
-                            ),
-                          ),
-                        ],
-                        const Spacer(),
-                        const PlayIcon(size: 50),
-                      ],
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final tight =
+                            mobile &&
+                            constraints.maxWidth <
+                                275 *
+                                    MediaQuery.textScalerOf(context).scale(12) /
+                                    12;
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            if (video.durationText
+                                case final durationText?) ...[
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: tight
+                                      ? (constraints.maxWidth - 30).clamp(
+                                          0.0,
+                                          double.infinity,
+                                        )
+                                      : double.infinity,
+                                ),
+                                child: DecoratedBox(
+                                  decoration: const BoxDecoration(
+                                    color: Colors.black45,
+                                    borderRadius: .all(.circular(4)),
+                                  ),
+                                  child: Text(
+                                    ' $durationText ',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                            ],
+                            if (video.stat case final stat? when !tight) ...[
+                              Text(
+                                context.l10n.feedPlayCount(
+                                  NumUtils.numFormat(stat.play),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                context.l10n.feedDanmakuCount(
+                                  NumUtils.numFormat(stat.danmu),
+                                ),
+                              ),
+                            ],
+                            const Spacer(),
+                            PlayIcon(size: mobile ? (tight ? 24 : 36) : 50),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -155,8 +182,18 @@ Widget videoSeasonWidget(
         if (video.title case final title?)
           Text(
             title,
-            maxLines: isDetail ? null : 1,
-            style: const TextStyle(fontWeight: FontWeight.bold),
+            maxLines: isDetail
+                ? null
+                : mobile
+                ? 2
+                : 1,
+            style: mobile
+                ? const TextStyle(
+                    fontSize: 15,
+                    height: 1.4,
+                    fontWeight: FontWeight.w600,
+                  )
+                : const TextStyle(fontWeight: FontWeight.bold),
             overflow: isDetail ? null : TextOverflow.ellipsis,
           ),
       ],
