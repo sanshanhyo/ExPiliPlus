@@ -263,7 +263,7 @@ class FavDetailController
       cid: item.ugc!.firstCid!,
       cover: item.cover,
       title: item.title,
-      extraArguments: isPlayAll.value
+      extraArguments: index == null || isPlayAll.value
           ? {
               'sourceType': SourceType.fav,
               'mediaId': folder.id,

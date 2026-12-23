@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -44,6 +46,7 @@ class SubDetailPage extends StatefulWidget {
 class _SubDetailPageState extends State<SubDetailPage>
     with
         GridMixin,
+        LibraryLayoutMixin<SubDetailPage>,
         PageOrderBtnMixin<SubDetailPage, SubDetailData, SubDetailItemModel> {
   @override
   late final SubDetailController controller;
@@ -61,10 +64,59 @@ class _SubDetailPageState extends State<SubDetailPage>
   }
 
   @override
+  String get libraryKey => 'subDetail';
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
     final panel = DesktopSidePanelScope.maybeOf(context);
+    final mobile = PlatformUtils.isMobile && panel == null;
+    if (mobile) {
+      return Scaffold(
+        appBar: LibraryAppBar(
+          title: Obx(() {
+            final info = controller.loadingState.value.isSuccess
+                ? controller.subInfo
+                : widget.initialItem;
+            return Text(
+              info?.title ?? context.l10n.mineSubscriptions,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            );
+          }),
+          actions: [pageOrderBtn, libraryLayoutButton()],
+        ),
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: refreshIndicator(
+            onRefresh: controller.onRefresh,
+            child: CustomScrollView(
+              controller: controller.scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Obx(() {
+                    final info = controller.loadingState.value.isSuccess
+                        ? controller.subInfo
+                        : widget.initialItem;
+                    return info == null
+                        ? const SizedBox.shrink()
+                        : _mobileIntro(context, info);
+                  }),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.only(bottom: padding.bottom + 14),
+                  sliver: Obx(
+                    () => _buildBody(controller.loadingState.value, panel),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Material(
       color: theme.colorScheme.surface,
       child: refreshIndicator(
@@ -102,26 +154,85 @@ class _SubDetailPageState extends State<SubDetailPage>
             : gridSkeletonWith(DesktopSidePanelScope.listGridDelegate),
       Success(:final response) =>
         response != null && response.isNotEmpty
-            ? SliverGrid.builder(
-                gridDelegate: panel == null
-                    ? gridDelegate
-                    : DesktopSidePanelScope.listGridDelegate,
-                itemBuilder: (context, index) {
-                  if (index == response.length - 1) {
-                    controller.onLoadMore();
-                  }
-                  return SubVideoCardH(
-                    videoItem: response[index],
-                  );
-                },
-                itemCount: response.length,
-              )
+            ? PlatformUtils.isMobile && panel == null
+                  ? LibrarySliver(
+                      layout: libraryLayout,
+                      itemCount: response.length,
+                      itemBuilder: (context, index) {
+                        if (index == response.length - 1) {
+                          controller.onLoadMore();
+                        }
+                        return SubVideoCardH(
+                          videoItem: response[index],
+                          layout: libraryLayout,
+                        );
+                      },
+                    )
+                  : SliverGrid.builder(
+                      gridDelegate: panel == null
+                          ? gridDelegate
+                          : DesktopSidePanelScope.listGridDelegate,
+                      itemBuilder: (context, index) {
+                        if (index == response.length - 1) {
+                          controller.onLoadMore();
+                        }
+                        return SubVideoCardH(
+                          videoItem: response[index],
+                        );
+                      },
+                      itemCount: response.length,
+                    )
             : HttpError(onReload: controller.onReload),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
         onReload: controller.onReload,
       ),
     };
+  }
+
+  Widget _mobileIntro(BuildContext context, SubItemModel info) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 18),
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [scheme.primary.withValues(alpha: .08), scheme.surface],
+        ),
+      ),
+      child: LibraryItem(
+        layout: LibraryLayout.list,
+        cover: LayoutBuilder(
+          builder: (_, box) {
+            final image = NetworkImgLayer(
+              src: info.cover,
+              width: box.maxWidth,
+              height: box.maxHeight,
+            );
+            return controller.heroTag == null
+                ? image
+                : Hero(tag: controller.heroTag!, child: image);
+          },
+        ),
+        title: Text(info.title ?? ''),
+        subtitle: info.upper == null
+            ? null
+            : InkWell(
+                onTap: info.upper?.mid == null
+                    ? null
+                    : () => Get.toNamed('/member?mid=${info.upper!.mid}'),
+                child: Text(
+                  info.upper!.name ?? '',
+                  style: TextStyle(color: scheme.primary),
+                ),
+              ),
+        detail: Text(
+          '${context.l10n.subscriptionTotalVideos(NumUtils.numFormat(info.mediaCount))} · ${context.l10n.subscriptionPlayCount(NumUtils.numFormat(info.viewCount ?? info.cntInfo?.play))}',
+        ),
+      ),
+    );
   }
 
   Widget _appBar(

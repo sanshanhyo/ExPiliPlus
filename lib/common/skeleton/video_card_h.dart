@@ -51,16 +51,14 @@ class VideoCardHSkeleton extends StatelessWidget {
                   Row(
                     spacing: 8,
                     children: [
-                      Container(
-                        color: color,
-                        width: 40,
-                        height: 13,
-                      ),
-                      Container(
-                        color: color,
-                        width: 40,
-                        height: 13,
-                      ),
+                      for (var i = 0; i < 2; i++)
+                        Flexible(
+                          child: Container(
+                            color: color,
+                            width: 40,
+                            height: 13,
+                          ),
+                        ),
                     ],
                   ),
                 ],

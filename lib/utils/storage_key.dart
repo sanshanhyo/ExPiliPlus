@@ -35,6 +35,7 @@ abstract final class SettingBoxKey {
 
   static const String enableVerticalExpand = 'enableVerticalExpand',
       feedBackEnable = 'feedBackEnable',
+      mobileLibraryLayouts = 'mobileLibraryLayouts',
       authorWheelHaptics = 'authorWheelHaptics',
       enableLongShowControl = 'enableLongShowControl',
       horizontalScreen = 'horizontalScreen',

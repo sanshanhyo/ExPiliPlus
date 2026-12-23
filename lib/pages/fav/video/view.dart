@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/pages/fav/video/widgets/library_folder.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -12,7 +14,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 class FavVideoPage extends StatefulWidget {
-  const FavVideoPage({super.key});
+  const FavVideoPage({super.key, this.layout});
+  final LibraryLayout? layout;
 
   @override
   State<FavVideoPage> createState() => _FavVideoPageState();
@@ -55,6 +58,7 @@ class _FavVideoPageState extends State<FavVideoPage>
     LoadingState<List<FavFolderInfo>?> loadingState,
     DesktopSidePanelScope? panel,
   ) {
+    final text = MediaQuery.textScalerOf(context);
     return switch (loadingState) {
       Loading() =>
         panel == null
@@ -62,25 +66,45 @@ class _FavVideoPageState extends State<FavVideoPage>
             : gridSkeletonWith(DesktopSidePanelScope.listGridDelegate),
       Success(:final response) =>
         response != null && response.isNotEmpty
-            ? SliverGrid.builder(
-                gridDelegate: panel == null
-                    ? gridDelegate
-                    : DesktopSidePanelScope.listGridDelegate,
-                itemBuilder: (BuildContext context, int index) {
-                  if (index == response.length - 1) {
-                    _favController.onLoadMore();
-                  }
-                  final item = response[index];
-                  String heroTag = Utils.makeHeroTag(item.fid);
-                  return FavVideoItem(
-                    heroTag: heroTag,
-                    item: item,
-                    onTap: () => _openFolder(item, heroTag, panel),
-                    compact: panel != null,
-                  );
-                },
-                itemCount: response.length,
-              )
+            ? widget.layout != null
+                  ? LibrarySliver(
+                      layout: widget.layout!,
+                      gridCaptionExtent: text.scale(15) * 2.8 + 18,
+                      itemCount: response.length,
+                      itemBuilder: (context, index) {
+                        if (index == response.length - 1) {
+                          _favController.onLoadMore();
+                        }
+                        final item = response[index];
+                        final tag = 'library-folder-${item.id}-$index';
+                        return LibraryFolder(
+                          key: ValueKey(tag),
+                          item: item,
+                          layout: widget.layout!,
+                          heroTag: tag,
+                          onTap: () => _openFolder(item, tag, panel),
+                        );
+                      },
+                    )
+                  : SliverGrid.builder(
+                      gridDelegate: panel == null
+                          ? gridDelegate
+                          : DesktopSidePanelScope.listGridDelegate,
+                      itemBuilder: (BuildContext context, int index) {
+                        if (index == response.length - 1) {
+                          _favController.onLoadMore();
+                        }
+                        final item = response[index];
+                        String heroTag = Utils.makeHeroTag(item.fid);
+                        return FavVideoItem(
+                          heroTag: heroTag,
+                          item: item,
+                          onTap: () => _openFolder(item, heroTag, panel),
+                          compact: panel != null,
+                        );
+                      },
+                      itemCount: response.length,
+                    )
             : HttpError(
                 scene: GlassScene.favorite,
                 onReload: _favController.onReload,
@@ -99,7 +123,7 @@ class _FavVideoPageState extends State<FavVideoPage>
     DesktopSidePanelScope? panel,
   ) async {
     final deleted = await (panel == null
-        ? Get.toNamed<bool>(
+        ? Get.toNamed<dynamic>(
             '/favDetail',
             arguments: item,
             parameters: {

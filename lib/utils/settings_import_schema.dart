@@ -148,6 +148,15 @@ abstract final class SettingsImportSchema {
     Map<String, dynamic> output,
   ) {
     switch (key) {
+      case SettingBoxKey.mobileLibraryLayouts:
+        if (value is! Map ||
+            value.entries.any(
+              (entry) =>
+                  entry.key is! String ||
+                  !const {'list', 'grid', 'compact'}.contains(entry.value),
+            )) {
+          _invalid(key);
+        }
       case SettingBoxKey.quickFavId:
       case SettingBoxKey.reduceLuxColor:
         if (value != null && value is! int) _invalid(key);

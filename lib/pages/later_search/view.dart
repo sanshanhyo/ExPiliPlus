@@ -11,10 +11,10 @@ import 'package:ex_piliplus/utils/request_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:get/get.dart';
 
 class LaterSearchPage extends StatefulWidget {
-  const LaterSearchPage({super.key});
+  const LaterSearchPage({super.key, this.query});
+  final ({int mid, int count})? query;
 
   @override
   State<LaterSearchPage> createState() => _LaterSearchPageState();
@@ -26,8 +26,8 @@ class _LaterSearchPageState
   late final enablePlayAll = Pref.enablePlayAll;
 
   @override
-  final LaterSearchController controller = Get.put(
-    LaterSearchController(),
+  late final LaterSearchController controller = ownSearch(
+    LaterSearchController(query: widget.query),
     tag: Utils.generateRandomString(8),
   );
 

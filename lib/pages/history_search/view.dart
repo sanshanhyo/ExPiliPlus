@@ -7,7 +7,6 @@ import 'package:ex_piliplus/pages/history_search/controller.dart';
 import 'package:ex_piliplus/utils/grid.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 
 class HistorySearchPage extends StatefulWidget {
   const HistorySearchPage({super.key});
@@ -21,7 +20,7 @@ class _HistorySearchPageState
         CommonSearchPageState<HistorySearchPage, HistoryData, HistoryItemModel>
     with GridMixin {
   @override
-  final HistorySearchController controller = Get.put(
+  late final HistorySearchController controller = ownSearch(
     HistorySearchController(),
     tag: Utils.generateRandomString(8),
   );

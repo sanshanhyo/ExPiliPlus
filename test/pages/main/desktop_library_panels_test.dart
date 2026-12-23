@@ -1,3 +1,8 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/pages/fav/video/controller.dart';
+import 'package:ex_piliplus/pages/fav/video/view.dart';
+import 'package:ex_piliplus/pages/fav_create/view.dart';
+import 'package:ex_piliplus/router/mobile_page_route.dart';
 import 'package:dio/dio.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/http/api.dart';
@@ -25,6 +30,45 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
+
+// Exercise the actual dynamic route type, even when running on a desktop host.
+class _MobileLibraryApp extends GetMaterialApp {
+  _MobileLibraryApp()
+    : super(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        initialRoute: '/',
+        getPages: [
+          GetPage(
+            name: '/',
+            binding: BindingsBuilder(() {
+              Get.put(FavController());
+            }),
+            page: () => Scaffold(
+              appBar: AppBar(
+                actions: [
+                  Builder(
+                    builder: (context) => TextButton(
+                      onPressed: () => CreateFavPage.open(context),
+                      child: const Text('New folder'),
+                    ),
+                  ),
+                ],
+              ),
+              body: const FavVideoPage(layout: LibraryLayout.grid),
+            ),
+          ),
+          GetPage(name: '/favDetail', page: () => const FavDetailPage()),
+          GetPage(name: '/createFav', page: () => const CreateFavPage()),
+        ],
+      );
+  @override
+  Route<dynamic> generator(RouteSettings settings) =>
+      MobilePageRoute<dynamic>.from(
+        super.generator(settings) as GetPageRoute<dynamic>,
+      );
+}
 
 class _StorageBox<T> implements Box<T> {
   _StorageBox([this.entries = const {}]);
@@ -197,6 +241,35 @@ void main() {
   });
 
   tearDown(Get.reset);
+
+  testWidgets(
+    'mobile named routes open a favorite folder, return, and open create',
+    (tester) async {
+      await tester.pumpWidget(_MobileLibraryApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reading folder'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(FavDetailPage), findsOneWidget);
+      expect(find.text('A saved video'), findsOneWidget);
+      expect(
+        requests
+            .singleWhere((r) => r.path == Api.favResourceList)
+            .queryParameters['media_id'],
+        32,
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Reading folder'), findsOneWidget);
+      await tester.tap(find.text('New folder'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CreateFavPage), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Reading folder'), findsOneWidget);
+    },
+  );
 
   testWidgets('subscriptions open both kinds of details in the same panel', (
     tester,

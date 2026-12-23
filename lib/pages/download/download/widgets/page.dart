@@ -1,5 +1,6 @@
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/media_library.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
@@ -21,6 +22,7 @@ import 'package:material_ui/material_ui.dart';
 class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
   const PageInfoItem({
     super.key,
+    this.layout,
     required this.controller,
     required this.downloadService,
     required this.seasonInfo,
@@ -45,6 +47,8 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
   final ValueChanged<DownloadPageInfo> updatePageVolume;
   final ValueChanged<DownloadPageInfo> updatePagePlayInfo;
   final ValueChanged<DownloadPageInfo> updatePageSeasonInfo;
+
+  final LibraryLayout? layout;
 
   @override
   Widget build(BuildContext context) {
@@ -116,25 +120,75 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
             ),
           );
 
+    final cover = Stack(
+      clipBehavior: .none,
+      children: [
+        AspectRatio(
+          aspectRatio: Style.aspectRatio,
+          child: LayoutBuilder(
+            builder: (context, constraints) => NetworkImgLayer(
+              src: pageInfo.cover,
+              width: constraints.maxWidth,
+              height: constraints.maxHeight,
+            ),
+          ),
+        ),
+        PBadge(
+          text: '${pageInfo.entries.length}个视频',
+          right: 6.0,
+          bottom: 6.0,
+          isBold: false,
+          type: .gray,
+        ),
+        if (pageInfo.seasonType case final pgcType?
+            when layout != LibraryLayout.compact)
+          PBadge(
+            text: BiliUtils.pgcType2Label(pgcType),
+            right: 6.0,
+            top: 6.0,
+          ),
+        Positioned.fill(
+          child: selectMask(colorScheme, seasonInfo.checked),
+        ),
+      ],
+    );
+    void onTap() {
+      if (controller.enableMultiSelect.value) {
+        controller.onSelect(seasonInfo);
+        return;
+      }
+      final page = DownloadDetailPage(
+        pageId: pageInfo.pageId,
+        title: pageInfo.title,
+        progress: progress,
+      );
+      if (panel == null) {
+        Get.to(page);
+      } else {
+        panel.push<void>((_) => page);
+      }
+    }
+
+    if (layout case final display?) {
+      final bytes = pageInfo.entries.fold<int>(
+        0,
+        (sum, e) => sum + e.totalBytes,
+      );
+      final first = pageInfo.entries.first;
+      return LibraryItem(
+        layout: display,
+        cover: cover,
+        title: Text(pageInfo.title),
+        subtitle: Text([bytes.formatSize, ?first.ownerName].join(' · ')),
+        trailing: enableMultiSelect ? null : first.moreBtn(colorScheme),
+        onTap: onTap,
+        onLongPress: onLongPress,
+      );
+    }
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
-        onTap: () {
-          if (controller.enableMultiSelect.value) {
-            controller.onSelect(seasonInfo);
-            return;
-          }
-          final page = DownloadDetailPage(
-            pageId: pageInfo.pageId,
-            title: pageInfo.title,
-            progress: progress,
-          );
-          if (panel == null) {
-            Get.to(page);
-          } else {
-            panel.push<void>((_) => page);
-          }
-        },
+        onTap: onTap,
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
         child: Padding(
@@ -145,37 +199,7 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
           child: Row(
             spacing: 10,
             children: [
-              Stack(
-                clipBehavior: .none,
-                children: [
-                  AspectRatio(
-                    aspectRatio: Style.aspectRatio,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) => NetworkImgLayer(
-                        src: pageInfo.cover,
-                        width: constraints.maxWidth,
-                        height: constraints.maxHeight,
-                      ),
-                    ),
-                  ),
-                  PBadge(
-                    text: '${pageInfo.entries.length}个视频',
-                    right: 6.0,
-                    bottom: 6.0,
-                    isBold: false,
-                    type: .gray,
-                  ),
-                  if (pageInfo.seasonType case final pgcType?)
-                    PBadge(
-                      text: BiliUtils.pgcType2Label(pgcType),
-                      right: 6.0,
-                      top: 6.0,
-                    ),
-                  Positioned.fill(
-                    child: selectMask(colorScheme, seasonInfo.checked),
-                  ),
-                ],
-              ),
+              cover,
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

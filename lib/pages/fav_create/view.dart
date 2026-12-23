@@ -54,10 +54,12 @@ class CreateFavPage extends StatefulWidget {
         (_) => CreateFavPage._panel(mediaId: mediaId),
       );
     }
-    return Get.toNamed<FavFolderInfo>(
+    // Named routes are generated as Route<dynamic>; narrow the returned
+    // value instead of asking Navigator to cast the route itself.
+    return Get.toNamed<dynamic>(
       '/createFav',
       parameters: mediaId == null ? null : {'mediaId': mediaId},
-    );
+    )?.then((value) => value is FavFolderInfo ? value : null);
   }
 
   @override

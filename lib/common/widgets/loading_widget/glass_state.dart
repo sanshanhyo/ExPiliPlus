@@ -5,22 +5,22 @@ import 'package:material_ui/material_ui.dart';
 part 'state_art.dart';
 
 enum GlassScene {
-  favorite('还没有收藏', '喜欢的视频，可以先收藏起来。'),
-  comment('还没有评论', '说说你的想法，来发第一条评论吧。'),
-  history('暂无观看记录', '看过的视频会出现在这里。'),
-  dynamicFeed('还没有新动态', '关注感兴趣的 UP 主，在这里查看更新。'),
-  download('暂无下载任务', '缓存视频后，离线也能观看。'),
-  search('没有找到相关结果', '试试其他关键词，或减少筛选条件。'),
-  network('网络连接失败', '请检查网络连接，然后再试一次。'),
-  service('服务暂时不可用', '请稍后重试。'),
-  permission('访问受限', ''),
-  login('请先登录', ''),
-  unavailable('视频暂时无法播放', '视频可能已删除，或发布者调整了访问权限。'),
-  end('已经到底了', ''),
-  pagination('下一页加载失败', '已加载的内容仍然可以浏览。');
+  favorite('还没有收藏'),
+  comment('还没有评论'),
+  history('暂无观看记录'),
+  dynamicFeed('还没有新动态'),
+  download('暂无下载任务'),
+  search('没有找到相关结果'),
+  network('网络连接失败'),
+  service('服务暂时不可用'),
+  permission('访问受限'),
+  login('请先登录'),
+  unavailable('视频暂时无法播放'),
+  end('已经到底了'),
+  pagination('下一页加载失败');
 
-  const GlassScene(this.title, this.hint);
-  final String title, hint;
+  const GlassScene(this.title);
+  final String title;
   static GlassScene forMessage(String message) {
     final s = message.toLowerCase();
     if (RegExp('未登录|请先登录|登录失效|登录过期|not logged|unauthorized').hasMatch(s)) {

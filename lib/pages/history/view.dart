@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/pages/history/widgets/history_dates.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/skeleton/video_card_h.dart';
 import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
@@ -23,7 +26,9 @@ import 'package:material_ui/material_ui.dart' hide TabBarView;
 import 'package:get/get.dart';
 
 class HistoryPage extends StatefulWidget {
-  const HistoryPage({super.key, this.type});
+  const HistoryPage({super.key, this.type, this.layout});
+
+  final LibraryLayout? layout;
 
   final String? type;
 
@@ -32,7 +37,16 @@ class HistoryPage extends StatefulWidget {
 }
 
 class _HistoryPageState extends State<HistoryPage>
-    with AutomaticKeepAliveClientMixin, GridMixin {
+    with
+        AutomaticKeepAliveClientMixin,
+        GridMixin,
+        LibraryLayoutMixin<HistoryPage> {
+  @override
+  String get libraryKey => 'history';
+
+  bool get _mobile => PlatformUtils.isMobile && !_inPanel;
+  LibraryLayout get _layout => widget.layout ?? libraryLayout;
+
   late final HistoryController _historyController;
   bool _inPanel = false;
 
@@ -91,7 +105,7 @@ class _HistoryPageState extends State<HistoryPage>
           SliverPadding(
             padding: EdgeInsets.only(
               top: 7,
-              bottom: padding.bottom + (panel != null ? 12 : 100),
+              bottom: padding.bottom + (_mobile || panel != null ? 12 : 100),
             ),
             sliver: Obx(
               () => _buildBody(_historyController.loadingState.value),
@@ -115,69 +129,152 @@ class _HistoryPageState extends State<HistoryPage>
               currCtr().handleSelect();
             }
           },
-          child: Scaffold(
-            resizeToAvoidBottomInset: false,
-            appBar: MultiSelectAppBarWidget(
-              visible: enableMultiSelect,
-              ctr: currCtr(),
-              child: _buildAppBar(panel),
-            ),
-            body: Padding(
-              padding: EdgeInsets.only(
-                left: padding.left,
-                right: padding.right,
-              ),
-              child: Obx(() {
-                final tabs = _historyController.tabs;
-                if (tabs.isEmpty) {
-                  return child;
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TabBar(
-                      controller: _historyController.tabController,
-                      isScrollable: panel != null,
-                      tabAlignment: panel != null ? TabAlignment.start : null,
-                      onTap: (index) {
-                        if (!_historyController
-                            .tabController!
-                            .indexIsChanging) {
-                          currCtr().scrollController.animToTop();
-                        } else {
-                          if (enableMultiSelect) {
-                            currCtr(
-                              _historyController.tabController!.previousIndex,
-                            ).handleSelect();
-                          }
-                        }
-                      },
-                      tabs: [
-                        Tab(text: context.l10n.historyAll),
-                        ...tabs.map((item) => Tab(text: item.name)),
-                      ],
+          child: wrapLibrarySearch(
+            Scaffold(
+              resizeToAvoidBottomInset: false,
+              appBar: _mobile
+                  ? _mobileAppBar(enableMultiSelect)
+                  : MultiSelectAppBarWidget(
+                      visible: enableMultiSelect,
+                      ctr: currCtr(),
+                      child: _buildAppBar(panel),
                     ),
-                    Expanded(
-                      child: TabBarView<CustomHorizontalDragGestureRecognizer>(
-                        physics: enableMultiSelect
-                            ? const NeverScrollableScrollPhysics()
-                            : clampingScrollPhysics,
+              bottomNavigationBar: _mobile && enableMultiSelect
+                  ? LibraryBottomBar(
+                      child: Obx(() {
+                        final ctr = currCtr();
+                        return TextButton.icon(
+                          onPressed: ctr.checkedCount > 0 ? ctr.onRemove : null,
+                          icon: const Icon(Icons.delete_outline),
+                          label: Text(context.l10n.commonRemove),
+                          style: TextButton.styleFrom(
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .error,
+                          ),
+                        );
+                      }),
+                    )
+                  : null,
+              body: Padding(
+                padding: EdgeInsets.only(
+                  left: padding.left,
+                  right: padding.right,
+                ),
+                child: Obx(() {
+                  final tabs = _historyController.tabs;
+                  if (tabs.isEmpty) {
+                    return child;
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TabBar(
                         controller: _historyController.tabController,
-                        horizontalDragGestureRecognizer:
-                            CustomHorizontalDragGestureRecognizer.new,
-                        children: [
-                          KeepAliveWrapper(child: child),
-                          ...tabs.map((item) => HistoryPage(type: item.type)),
+                        isScrollable: _mobile || panel != null,
+                        tabAlignment: _mobile || panel != null
+                            ? TabAlignment.start
+                            : null,
+                        onTap: (index) {
+                          if (!_historyController
+                              .tabController!
+                              .indexIsChanging) {
+                            currCtr().scrollController.animToTop();
+                          } else {
+                            if (enableMultiSelect) {
+                              currCtr(
+                                _historyController.tabController!.previousIndex,
+                              ).handleSelect();
+                            }
+                          }
+                        },
+                        tabs: [
+                          Tab(text: context.l10n.historyAll),
+                          ...tabs.map((item) => Tab(text: item.name)),
                         ],
                       ),
-                    ),
-                  ],
-                );
-              }),
+                      Expanded(
+                        child:
+                            TabBarView<CustomHorizontalDragGestureRecognizer>(
+                              physics: enableMultiSelect
+                                  ? const NeverScrollableScrollPhysics()
+                                  : clampingScrollPhysics,
+                              controller: _historyController.tabController,
+                              horizontalDragGestureRecognizer:
+                                  CustomHorizontalDragGestureRecognizer.new,
+                              children: [
+                                KeepAliveWrapper(child: child),
+                                ...tabs.map(
+                                  (item) => HistoryPage(
+                                    type: item.type,
+                                    layout: _mobile ? libraryLayout : null,
+                                  ),
+                                ),
+                              ],
+                            ),
+                      ),
+                    ],
+                  );
+                }),
+              ),
             ),
           ),
         );
       },
+    );
+  }
+
+  PreferredSizeWidget _mobileAppBar(bool selecting) {
+    final ctr = currCtr();
+    if (selecting) {
+      return LibraryAppBar(
+        leading: IconButton(
+          tooltip: context.l10n.commonCancel,
+          onPressed: ctr.handleSelect,
+          icon: const Icon(Icons.close),
+        ),
+        title: Obx(
+          () => Text(context.l10n.commonSelectedCount(ctr.checkedCount)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => ctr.handleSelect(checked: true),
+            child: Text(context.l10n.commonSelectAll),
+          ),
+        ],
+      );
+    }
+    return LibraryAppBar(
+      title: Text(context.l10n.historyTitle),
+      bottom: _buildPauseTip,
+      actions: [
+        IconButton(
+          tooltip: context.l10n.commonSearch,
+          onPressed: () => showLibrarySearch(const HistorySearchPage()),
+          icon: const Icon(Icons.search_rounded),
+        ),
+        libraryLayoutButton(),
+        glassPopupButton(
+          tooltip: context.l10n.commonActionsMenu,
+          itemBuilder: (_) => [
+            PopupMenuItem(
+              onTap: () => Get.toNamed('/historyStats'),
+              child: Text(context.l10n.statisticsTitle),
+            ),
+            PopupMenuItem(
+              enabled:
+                  currCtr().loadingState.value.dataOrNull?.isNotEmpty == true,
+              onTap: () {
+                final current = currCtr();
+                current.enableMultiSelect.value = true;
+                current.handleSelect(disableSelect: false);
+              },
+              child: Text(context.l10n.commonMultiSelect),
+            ),
+            ..._historyActions(null),
+          ],
+        ),
+      ],
     );
   }
 
@@ -215,50 +312,52 @@ class _HistoryPageState extends State<HistoryPage>
         icon: const Icon(Icons.search_outlined),
       ),
       glassPopupButton(
-        itemBuilder: (_) => [
-          if (panel != null)
-            PopupMenuItem(
-              onTap: () => currCtr().onReload(),
-              child: Text(context.l10n.commonRefresh),
-            ),
-          PopupMenuItem(
-            onTap: () => _historyController.baseCtr.onPauseHistory(context),
-            child: Text(
-              !_historyController.baseCtr.pauseStatus.value
-                  ? context.l10n.historyPause
-                  : context.l10n.historyResume,
-            ),
-          ),
-          PopupMenuItem(
-            onTap: () => _historyController.baseCtr.onClearHistory(
-              context,
-              () {
-                _historyController.loadingState.value = const Success(null);
-                if (_historyController.tabController != null) {
-                  for (final item in _historyController.tabs) {
-                    try {
-                      Get.find<HistoryController>(
-                        tag: item.type,
-                      ).loadingState.value = const Success(
-                        null,
-                      );
-                    } catch (_) {}
-                  }
-                }
-              },
-            ),
-            child: Text(context.l10n.historyClear),
-          ),
-          PopupMenuItem(
-            onTap: currCtr().onDelViewedHistory,
-            child: Text(context.l10n.historyDeleteWatched),
-          ),
-        ],
+        itemBuilder: (_) => _historyActions(panel),
       ),
       if (panel != null) panel.leading(context),
       const SizedBox(width: 6),
     ],
   );
+
+  List<PopupMenuEntry<void>> _historyActions(DesktopSidePanelScope? panel) => [
+    if (panel != null)
+      PopupMenuItem(
+        onTap: () => currCtr().onReload(),
+        child: Text(context.l10n.commonRefresh),
+      ),
+    PopupMenuItem(
+      onTap: () => _historyController.baseCtr.onPauseHistory(context),
+      child: Text(
+        !_historyController.baseCtr.pauseStatus.value
+            ? context.l10n.historyPause
+            : context.l10n.historyResume,
+      ),
+    ),
+    PopupMenuItem(
+      onTap: () => _historyController.baseCtr.onClearHistory(
+        context,
+        () {
+          _historyController.loadingState.value = const Success(null);
+          if (_historyController.tabController != null) {
+            for (final item in _historyController.tabs) {
+              try {
+                Get.find<HistoryController>(
+                  tag: item.type,
+                ).loadingState.value = const Success(
+                  null,
+                );
+              } catch (_) {}
+            }
+          }
+        },
+      ),
+      child: Text(context.l10n.historyClear),
+    ),
+    PopupMenuItem(
+      onTap: currCtr().onDelViewedHistory,
+      child: Text(context.l10n.historyDeleteWatched),
+    ),
+  ];
 
   Widget _buildBody(LoadingState<List<HistoryItemModel>?> loadingState) {
     return switch (loadingState) {
@@ -287,7 +386,7 @@ class _HistoryPageState extends State<HistoryPage>
 
   Widget _historyEntries(List<HistoryItemModel> entries) {
     Widget itemBuilder(BuildContext context, int index) {
-      if (index == entries.length - 1) {
+      if (!_mobile && index == entries.length - 1) {
         _historyController.onLoadMore();
       }
       final item = entries[index];
@@ -295,10 +394,43 @@ class _HistoryPageState extends State<HistoryPage>
         item: item,
         ctr: _historyController,
         compact: _inPanel,
+        libraryLayout: _mobile ? _layout : null,
         onDelete: (kid, business) => _historyController.delHistory(item),
       );
     }
 
+    if (_mobile) {
+      final now = DateTime.now();
+      return SliverMainAxisGroup(
+        slivers: [
+          for (final group in historyGroups(entries, now))
+            SliverMainAxisGroup(
+              slivers: [
+                PinnedHeaderSliver(
+                  child: HistoryDateHeader(group: group, now: now),
+                ),
+                LibrarySliver(
+                  layout: _layout,
+                  itemCount: group.count,
+                  itemBuilder: (context, i) =>
+                      itemBuilder(context, group.start + i),
+                ),
+              ],
+            ),
+          // A grid may probe the first child of every group during layout.
+          // Only request the next page when the footer enters the cache.
+          SliverLayoutBuilder(
+            builder: (_, constraints) {
+              if (constraints.remainingCacheExtent > 0 &&
+                  !_historyController.isEnd) {
+                _historyController.onLoadMore();
+              }
+              return const SliverToBoxAdapter(child: SizedBox(height: 1));
+            },
+          ),
+        ],
+      );
+    }
     if (_inPanel) {
       return SliverList.builder(
         itemBuilder: itemBuilder,

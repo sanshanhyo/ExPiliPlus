@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
@@ -17,11 +18,13 @@ import 'package:material_ui/material_ui.dart';
 class SubVideoCardH extends StatelessWidget {
   final SubDetailItemModel videoItem;
   final int? searchType;
+  final LibraryLayout? layout;
 
   const SubVideoCardH({
     super.key,
     required this.videoItem,
     this.searchType,
+    this.layout,
   });
 
   @override
@@ -31,22 +34,68 @@ class SubVideoCardH extends StatelessWidget {
       cover: videoItem.cover,
       bvid: videoItem.bvid,
     );
+    Future<void> openVideo() async {
+      final res = await SearchHttp.ab2cWithDimension(bvid: videoItem.bvid);
+      final cid = res?.cid;
+      if (cid != null) {
+        PageUtils.toVideoPage(
+          bvid: videoItem.bvid,
+          cid: cid,
+          cover: videoItem.cover,
+          title: videoItem.title,
+          dimension: res!.dimension,
+        );
+      }
+    }
+
+    if (layout case final mode?) {
+      return LibraryItem(
+        layout: mode,
+        title: Text(videoItem.title ?? ''),
+        subtitle: Text(DateFormatUtils.dateFormat(videoItem.pubtime)),
+        detail: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                StatWidget(type: StatType.play, value: videoItem.cntInfo?.play),
+                StatWidget(
+                  type: StatType.danmaku,
+                  value: videoItem.cntInfo?.danmaku,
+                ),
+              ],
+            ),
+          ),
+        ),
+        cover: LayoutBuilder(
+          builder: (_, box) => Stack(
+            fit: StackFit.expand,
+            children: [
+              NetworkImgLayer(
+                src: videoItem.cover,
+                width: box.maxWidth,
+                height: box.maxHeight,
+              ),
+              PBadge(
+                text: DurationUtils.formatDuration(videoItem.duration),
+                right: 5,
+                bottom: 5,
+                type: PBadgeType.gray,
+              ),
+            ],
+          ),
+        ),
+        onTap: openVideo,
+        onLongPress: onLongPress,
+      );
+    }
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
-        onTap: () async {
-          final res = await SearchHttp.ab2cWithDimension(bvid: videoItem.bvid);
-          final cid = res?.cid;
-          if (cid != null) {
-            PageUtils.toVideoPage(
-              bvid: videoItem.bvid,
-              cid: cid,
-              cover: videoItem.cover,
-              title: videoItem.title,
-              dimension: res!.dimension,
-            );
-          }
-        },
+        onTap: openVideo,
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
         child: Padding(

@@ -19,7 +19,15 @@ class FavSearchPage extends StatefulWidget {
 
   final FavSearchQuery? query;
 
-  static void open(BuildContext context, FavSearchQuery query) {
+  static void open(
+    BuildContext context,
+    FavSearchQuery query, {
+    ValueChanged<Widget>? showInline,
+  }) {
+    if (showInline != null) {
+      showInline(FavSearchPage(query: query));
+      return;
+    }
     final panel = DesktopSidePanelScope.maybeOf(context);
     if (panel != null) {
       panel.push<void>((_) => FavSearchPage(query: query));
@@ -46,7 +54,7 @@ class _FavSearchPageState
         CommonSearchPageState<FavSearchPage, FavDetailData, FavDetailItemModel>
     with GridMixin {
   @override
-  late final FavSearchController controller = Get.put(
+  late final FavSearchController controller = ownSearch(
     FavSearchController(query: widget.query),
     tag: Utils.generateRandomString(8),
   );

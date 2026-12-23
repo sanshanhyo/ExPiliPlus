@@ -1,3 +1,7 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/pages/later/child_view.dart';
+import 'package:ex_piliplus/pages/later_search/view.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
 import 'package:ex_piliplus/common/widgets/flutter/page/tabs.dart';
@@ -28,7 +32,10 @@ class LaterPage extends StatefulWidget {
 }
 
 class _LaterPageState extends State<LaterPage>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, LibraryLayoutMixin<LaterPage> {
+  @override
+  String get libraryKey => 'later';
+
   final LaterBaseController _baseCtr = Get.put(LaterBaseController());
   late final TabController _tabController;
 
@@ -75,83 +82,240 @@ class _LaterPageState extends State<LaterPage>
               currCtr().handleSelect();
             }
           },
-          child: Scaffold(
-            resizeToAvoidBottomInset: false,
-            appBar: _buildAppbar(enableMultiSelect),
-            floatingActionButtonLocation: const NoRightMarginFabLocation(),
-            floatingActionButton: Padding(
-              padding: const .only(right: kFloatingActionButtonMargin),
-              child: Obx(
-                () => currCtr().loadingState.value.isSuccess
-                    ? AnimatedSlide(
-                        offset: _baseCtr.isPlayAll.value
-                            ? Offset.zero
-                            : const Offset(0.75, 0),
-                        duration: const Duration(milliseconds: 120),
-                        child: GestureDetector(
-                          onHorizontalDragDown: (details) =>
-                              _baseCtr.dx = details.localPosition.dx,
-                          onHorizontalDragStart: (details) =>
-                              _baseCtr.setIsPlayAll(
-                                details.localPosition.dx < _baseCtr.dx,
-                              ),
-                          child: FloatingActionButton.extended(
-                            onPressed: () {
-                              if (_baseCtr.isPlayAll.value) {
-                                currCtr().toViewPlayAll();
-                              } else {
-                                _baseCtr.setIsPlayAll(true);
-                              }
-                            },
-                            label: Text(context.l10n.commonPlayAll),
-                            icon: const Icon(Icons.playlist_play),
-                          ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ),
-            body: ViewSafeArea(
-              child: Column(
-                children: [
-                  TabBar(
-                    // isScrollable: true,
-                    // tabAlignment: TabAlignment.start,
-                    controller: _tabController,
-                    tabs: LaterViewType.values.map((item) {
-                      final count = _baseCtr.counts[item.index];
-                      return Tab(
-                        text:
-                            '${item.localizedTitle(context.l10n)}${count != -1 ? '($count)' : ''}',
-                      );
-                    }).toList(),
-                    onTap: (_) {
-                      if (!_tabController.indexIsChanging) {
-                        currCtr().scrollController.animToTop();
-                      } else if (enableMultiSelect) {
-                        currCtr(_tabController.previousIndex).handleSelect();
-                      }
-                    },
-                  ),
-                  Expanded(
-                    child: TabBarView<CustomHorizontalDragGestureRecognizer>(
-                      physics: enableMultiSelect
-                          ? const NeverScrollableScrollPhysics()
-                          : clampingScrollPhysics,
-                      controller: _tabController,
-                      horizontalDragGestureRecognizer:
-                          CustomHorizontalDragGestureRecognizer.new,
-                      children: LaterViewType.values
-                          .map((item) => item.page)
-                          .toList(),
+          child: wrapLibrarySearch(
+            Scaffold(
+              resizeToAvoidBottomInset: false,
+              appBar: PlatformUtils.isMobile
+                  ? _libraryBar(enableMultiSelect)
+                  : _buildAppbar(enableMultiSelect),
+              bottomNavigationBar: PlatformUtils.isMobile && enableMultiSelect
+                  ? _selectionTools()
+                  : null,
+              floatingActionButtonLocation: const NoRightMarginFabLocation(),
+              floatingActionButton: PlatformUtils.isMobile
+                  ? null
+                  : Padding(
+                      padding: const .only(right: kFloatingActionButtonMargin),
+                      child: Obx(
+                        () => currCtr().loadingState.value.isSuccess
+                            ? AnimatedSlide(
+                                offset: _baseCtr.isPlayAll.value
+                                    ? Offset.zero
+                                    : const Offset(0.75, 0),
+                                duration: const Duration(milliseconds: 120),
+                                child: GestureDetector(
+                                  onHorizontalDragDown: (details) =>
+                                      _baseCtr.dx = details.localPosition.dx,
+                                  onHorizontalDragStart: (details) =>
+                                      _baseCtr.setIsPlayAll(
+                                        details.localPosition.dx < _baseCtr.dx,
+                                      ),
+                                  child: FloatingActionButton.extended(
+                                    onPressed: () {
+                                      if (_baseCtr.isPlayAll.value) {
+                                        currCtr().toViewPlayAll();
+                                      } else {
+                                        _baseCtr.setIsPlayAll(true);
+                                      }
+                                    },
+                                    label: Text(context.l10n.commonPlayAll),
+                                    icon: const Icon(Icons.playlist_play),
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                     ),
-                  ),
-                ],
+              body: ViewSafeArea(
+                child: Column(
+                  children: [
+                    TabBar(
+                      // isScrollable: true,
+                      // tabAlignment: TabAlignment.start,
+                      controller: _tabController,
+                      tabs: LaterViewType.values.map((item) {
+                        final count = _baseCtr.counts[item.index];
+                        return Tab(
+                          text:
+                              '${item.localizedTitle(context.l10n)}${count != -1 ? '($count)' : ''}',
+                        );
+                      }).toList(),
+                      onTap: (_) {
+                        if (!_tabController.indexIsChanging) {
+                          currCtr().scrollController.animToTop();
+                        } else if (enableMultiSelect) {
+                          currCtr(_tabController.previousIndex).handleSelect();
+                        }
+                      },
+                    ),
+                    Expanded(
+                      child: TabBarView<CustomHorizontalDragGestureRecognizer>(
+                        physics: enableMultiSelect
+                            ? const NeverScrollableScrollPhysics()
+                            : clampingScrollPhysics,
+                        controller: _tabController,
+                        horizontalDragGestureRecognizer:
+                            CustomHorizontalDragGestureRecognizer.new,
+                        children: LaterViewType.values
+                            .map(
+                              (item) => PlatformUtils.isMobile
+                                  ? LaterViewChildPage(
+                                      laterViewType: item,
+                                      layout: libraryLayout,
+                                    )
+                                  : item.page,
+                            )
+                            .toList(),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         );
       },
+    );
+  }
+
+  void _search() {
+    final mid = Accounts.main.mid;
+    if (PlatformUtils.isMobile) {
+      showLibrarySearch(
+        LaterSearchPage(
+          query: (mid: mid, count: _baseCtr.counts[LaterViewType.all.index]),
+        ),
+      );
+      return;
+    }
+    Get.toNamed(
+      '/laterSearch',
+      arguments: {
+        'type': 0,
+        'mediaId': mid,
+        'mid': mid,
+        'title': context.l10n.mineWatchLater,
+        'count': _baseCtr.counts[LaterViewType.all.index],
+      },
+    );
+  }
+
+  List<PopupMenuEntry<void>> _clearActions() => [
+    PopupMenuItem(
+      onTap: () => currCtr().toViewClear(context, 1),
+      child: Text(context.l10n.laterClearInvalid),
+    ),
+    PopupMenuItem(
+      onTap: () => currCtr().toViewClear(context, 2),
+      child: Text(context.l10n.laterClearWatched),
+    ),
+    PopupMenuItem(
+      onTap: () => currCtr().toViewClear(context),
+      child: Text(context.l10n.laterClearAll),
+    ),
+  ];
+
+  PreferredSizeWidget _libraryBar(bool selecting) {
+    final l10n = context.l10n;
+    if (selecting) {
+      return LibraryAppBar(
+        leading: IconButton(
+          onPressed: () => currCtr().handleSelect(),
+          tooltip: l10n.commonCancel,
+          icon: const Icon(Icons.close),
+        ),
+        title: Obx(
+          () => Text(l10n.commonSelectedCount(_baseCtr.checkedCount.value)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => currCtr().handleSelect(checked: true),
+            child: Text(l10n.commonSelectAll),
+          ),
+        ],
+      );
+    }
+    return LibraryAppBar(
+      title: Text(l10n.mineWatchLater),
+      actions: [
+        IconButton(
+          tooltip: l10n.commonSearch,
+          onPressed: _search,
+          icon: const Icon(Icons.search_rounded),
+        ),
+        libraryLayoutButton(),
+        glassPopupButton<void>(
+          tooltip: l10n.commonActionsMenu,
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              enabled:
+                  currCtr().loadingState.value.dataOrNull?.isNotEmpty == true,
+              onTap: () {
+                final ctr = currCtr();
+                ctr.enableMultiSelect.value = true;
+                ctr.handleSelect(disableSelect: false);
+              },
+              child: Text(l10n.commonMultiSelect),
+            ),
+            CheckedPopupMenuItem(
+              checked: _baseCtr.isPlayAll.value,
+              onTap: () => _baseCtr.setIsPlayAll(!_baseCtr.isPlayAll.value),
+              child: Text(
+                Localizations.localeOf(context).languageCode == 'en'
+                    ? 'Continue with playlist'
+                    : '连续播放列表',
+              ),
+            ),
+            const PopupMenuDivider(),
+            ..._clearActions(),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _selectionTools() {
+    final l10n = context.l10n;
+    return LibraryBottomBar(
+      child: Obx(() {
+        final ctr = currCtr();
+        final enabled = ctr.checkedCount > 0;
+        void copyOrMove(bool copy) {
+          RequestUtils.onCopyOrMove<LaterItemModel>(
+            context: context,
+            isCopy: copy,
+            ctr: ctr,
+            mediaId: null,
+            mid: ctr.mid,
+          );
+        }
+
+        return Row(
+          children: [
+            Expanded(
+              child: TextButton(
+                onPressed: enabled ? () => copyOrMove(true) : null,
+                child: Text(l10n.commonCopy),
+              ),
+            ),
+            Expanded(
+              child: TextButton(
+                onPressed: enabled ? () => copyOrMove(false) : null,
+                child: Text(l10n.commonMove),
+              ),
+            ),
+            Expanded(
+              child: TextButton(
+                onPressed: enabled ? ctr.onRemove : null,
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
+                child: Text(l10n.commonRemove),
+              ),
+            ),
+          ],
+        );
+      }),
     );
   }
 
@@ -198,19 +362,7 @@ class _LaterPageState extends State<LaterPage>
         actions: [
           IconButton(
             tooltip: context.l10n.commonSearch,
-            onPressed: () {
-              final mid = Accounts.main.mid;
-              Get.toNamed(
-                '/laterSearch',
-                arguments: {
-                  'type': 0,
-                  'mediaId': mid,
-                  'mid': mid,
-                  'title': context.l10n.mineWatchLater,
-                  'count': _baseCtr.counts[LaterViewType.all.index],
-                },
-              );
-            },
+            onPressed: _search,
             icon: const Icon(Icons.search),
           ),
           Builder(
@@ -294,20 +446,7 @@ class _LaterPageState extends State<LaterPage>
                 ),
               ),
             ),
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                onTap: () => currCtr().toViewClear(context, 1),
-                child: Text(context.l10n.laterClearInvalid),
-              ),
-              PopupMenuItem(
-                onTap: () => currCtr().toViewClear(context, 2),
-                child: Text(context.l10n.laterClearWatched),
-              ),
-              PopupMenuItem(
-                onTap: () => currCtr().toViewClear(context),
-                child: Text(context.l10n.laterClearAll),
-              ),
-            ],
+            itemBuilder: (_) => _clearActions(),
           ),
           const SizedBox(width: 8),
         ],

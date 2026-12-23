@@ -1,3 +1,7 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/models_new/fav/fav_folder/list.dart';
+import 'package:ex_piliplus/pages/fav/video/widgets/library_folder.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
@@ -43,16 +47,25 @@ class FavDetailPage extends StatefulWidget {
 
 class _FavDetailPageState extends State<FavDetailPage>
     with
+        LibraryLayoutMixin<FavDetailPage>,
         GridMixin,
         PageOrderBtnMixin<FavDetailPage, FavDetailData, FavDetailItemModel> {
   @override
   late final FavDetailController controller;
   late String mediaId;
+  FavFolderInfo? _initialFolder;
+
+  @override
+  String get libraryKey => 'favDetail';
 
   @override
   void initState() {
     super.initState();
     mediaId = widget.mediaId?.toString() ?? Get.parameters['mediaId']!;
+    if (Get.arguments case final FavFolderInfo initial
+        when initial.id.toString() == mediaId) {
+      _initialFolder = initial;
+    }
     controller = Get.put(
       FavDetailController(
         initialMediaId: widget.mediaId,
@@ -72,7 +85,9 @@ class _FavDetailPageState extends State<FavDetailPage>
     return Obx(
       () {
         final enableMultiSelect = controller.enableMultiSelect.value;
-        return popScope(
+        final mobile = PlatformUtils.isMobile && panel == null;
+        final l10n = context.l10n;
+        final page = popScope(
           canPop: !enableMultiSelect,
           useLocalRoute: panel != null,
           onPopInvokedWithResult: (didPop, result) {
@@ -82,53 +97,115 @@ class _FavDetailPageState extends State<FavDetailPage>
           },
           child: Scaffold(
             resizeToAvoidBottomInset: false,
-            floatingActionButtonLocation: const NoRightMarginFabLocation(),
-            floatingActionButton: Padding(
-              padding: const EdgeInsets.only(
-                right: kFloatingActionButtonMargin,
-              ),
-              child: Obx(
-                () => controller.folderInfo.value.mediaCount > 0
-                    ? AnimatedSlide(
-                        offset: controller.isPlayAll.value
-                            ? Offset.zero
-                            : const Offset(0.75, 0),
-                        duration: const Duration(milliseconds: 120),
-                        child: GestureDetector(
-                          onHorizontalDragDown: (details) =>
-                              controller.dx = details.localPosition.dx,
-                          onHorizontalDragStart: (details) =>
-                              controller.setIsPlayAll(
-                                details.localPosition.dx < controller.dx,
-                              ),
-                          child: FloatingActionButton.extended(
-                            onPressed: () {
-                              if (controller.isPlayAll.value) {
-                                controller.toViewPlayAll();
-                              } else {
-                                controller.setIsPlayAll(true);
-                              }
-                            },
-                            label: Text(context.l10n.commonPlayAll),
-                            icon: const Icon(Icons.playlist_play),
+            appBar: mobile
+                ? LibraryAppBar(
+                    title: Text(
+                      enableMultiSelect
+                          ? l10n.commonSelectedCount(controller.checkedCount)
+                          : l10n.favoriteFolderBadge,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    leading: enableMultiSelect
+                        ? IconButton(
+                            onPressed: controller.handleSelect,
+                            tooltip: l10n.commonCancel,
+                            icon: const Icon(Icons.close_rounded),
+                          )
+                        : null,
+                    actions: enableMultiSelect
+                        ? [
+                            TextButton(
+                              onPressed: () =>
+                                  controller.handleSelect(checked: true),
+                              child: Text(l10n.commonSelectAll),
+                            ),
+                          ]
+                        : _actions(theme, panel, mobile: true),
+                  )
+                : null,
+            bottomNavigationBar: mobile && enableMultiSelect
+                ? LibraryBottomBar(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        for (final (label, callback)
+                            in _selectionCommands().skip(1))
+                          Expanded(
+                            child: TextButton(
+                              onPressed: controller.checkedCount == 0
+                                  ? null
+                                  : callback,
+                              style: label == l10n.commonDelete
+                                  ? TextButton.styleFrom(
+                                      foregroundColor: theme.colorScheme.error,
+                                    )
+                                  : null,
+                              child: Text(label),
+                            ),
                           ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ),
+                      ],
+                    ),
+                  )
+                : null,
+            floatingActionButtonLocation: const NoRightMarginFabLocation(),
+            floatingActionButton: mobile
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(
+                      right: kFloatingActionButtonMargin,
+                    ),
+                    child: Obx(
+                      () => controller.folderInfo.value.mediaCount > 0
+                          ? AnimatedSlide(
+                              offset: controller.isPlayAll.value
+                                  ? Offset.zero
+                                  : const Offset(0.75, 0),
+                              duration: const Duration(milliseconds: 120),
+                              child: GestureDetector(
+                                onHorizontalDragDown: (details) =>
+                                    controller.dx = details.localPosition.dx,
+                                onHorizontalDragStart: (details) =>
+                                    controller.setIsPlayAll(
+                                      details.localPosition.dx < controller.dx,
+                                    ),
+                                child: FloatingActionButton.extended(
+                                  onPressed: () {
+                                    if (controller.isPlayAll.value) {
+                                      controller.toViewPlayAll();
+                                    } else {
+                                      controller.setIsPlayAll(true);
+                                    }
+                                  },
+                                  label: Text(context.l10n.commonPlayAll),
+                                  icon: const Icon(Icons.playlist_play),
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
             body: refreshIndicator(
-              onRefresh: controller.onRefresh,
+              onRefresh: mobile && enableMultiSelect
+                  ? () async {}
+                  : controller.onRefresh,
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 controller: controller.scrollController,
                 slivers: [
-                  _buildHeader(enableMultiSelect, theme, panel),
+                  if (mobile)
+                    SliverToBoxAdapter(
+                      child: _mobileIntro(context, enableMultiSelect),
+                    )
+                  else
+                    _buildHeader(enableMultiSelect, theme, panel),
                   SliverPadding(
                     padding: EdgeInsets.only(
                       left: padding.left,
                       right: padding.right,
-                      bottom: padding.bottom + 100,
+                      bottom: mobile
+                          ? (enableMultiSelect ? 12 : padding.bottom + 16)
+                          : padding.bottom + 100,
                     ),
                     sliver: Obx(
                       () => _buildBody(
@@ -143,6 +220,7 @@ class _FavDetailPageState extends State<FavDetailPage>
             ),
           ),
         );
+        return mobile ? wrapLibrarySearch(page) : page;
       },
     );
   }
@@ -204,7 +282,11 @@ class _FavDetailPageState extends State<FavDetailPage>
     );
   }
 
-  List<Widget> _actions(ThemeData theme, DesktopSidePanelScope? panel) {
+  List<Widget> _actions(
+    ThemeData theme,
+    DesktopSidePanelScope? panel, {
+    bool mobile = false,
+  }) {
     final l10n = context.l10n;
     return [
       IconButton(
@@ -220,44 +302,12 @@ class _FavDetailPageState extends State<FavDetailPage>
               count: folderInfo.mediaCount,
               isOwner: controller.isOwner,
             ),
+            showInline: mobile ? showLibrarySearch : null,
           );
         },
         icon: const Icon(Icons.search_outlined),
       ),
-      Obx(() {
-        final attr = controller.folderInfo.value.attr;
-        return attr == -1 || !BiliUtils.isPublicFav(attr)
-            ? const SizedBox.shrink()
-            : IconButton(
-                iconSize: 22,
-                tooltip: context.l10n.commonShare,
-                onPressed: () => ShareUtils.shareText(
-                  'https://www.bilibili.com/medialist/detail/ml${controller.mediaId}',
-                ),
-                icon: const Icon(Icons.share),
-              );
-      }),
-      pageOrderBtn,
-      Obx(
-        () {
-          return glassPopupButton<FavOrderType>(
-            icon: const Icon(Icons.sort),
-            initialValue: controller.order.value,
-            tooltip: context.l10n.favoriteSortMethod,
-            onSelected: (value) => controller
-              ..order.value = value
-              ..onReload(),
-            itemBuilder: (context) => FavOrderType.values
-                .map(
-                  (e) => PopupMenuItem(
-                    value: e,
-                    child: Text(e.localizedLabel(context.l10n)),
-                  ),
-                )
-                .toList(),
-          );
-        },
-      ),
+      if (mobile) libraryLayoutButton() else ..._browseActions(),
       if (controller.account.isLogin)
         glassPopupButton(
           icon: const Icon(Icons.more_vert),
@@ -266,6 +316,13 @@ class _FavDetailPageState extends State<FavDetailPage>
             final folderInfo = controller.folderInfo.value;
             return [
               if (isOwner) ...[
+                if (mobile &&
+                    controller.loadingState.value.dataOrNull?.isNotEmpty ==
+                        true)
+                  PopupMenuItem(
+                    onTap: () => controller.enableMultiSelect.value = true,
+                    child: Text(l10n.commonMultiSelect),
+                  ),
                 PopupMenuItem(
                   onTap: () => controller.onSort(
                     openPage: panel == null
@@ -352,13 +409,13 @@ class _FavDetailPageState extends State<FavDetailPage>
             ];
           },
         ),
-      const SizedBox(width: 10),
+      if (!mobile) const SizedBox(width: 10),
     ];
   }
 
-  List<Widget> _selectActions(ThemeData theme, {required bool compact}) {
+  List<(String, VoidCallback)> _selectionCommands() {
     final l10n = context.l10n;
-    final actions = <(String, VoidCallback)>[
+    return <(String, VoidCallback)>[
       (l10n.commonSelectAll, () => controller.handleSelect(checked: true)),
       (
         l10n.commonCopy,
@@ -382,6 +439,11 @@ class _FavDetailPageState extends State<FavDetailPage>
       ),
       (l10n.commonDelete, controller.onRemove),
     ];
+  }
+
+  List<Widget> _selectActions(ThemeData theme, {required bool compact}) {
+    final l10n = context.l10n;
+    final actions = _selectionCommands();
     if (compact) {
       return [
         glassPopupButton<VoidCallback>(
@@ -412,6 +474,187 @@ class _FavDetailPageState extends State<FavDetailPage>
         ),
       const SizedBox(width: 10),
     ];
+  }
+
+  List<Widget> _browseActions() => [
+    Obx(() {
+      final attr = controller.folderInfo.value.attr;
+      return attr == -1 || !BiliUtils.isPublicFav(attr)
+          ? const SizedBox.shrink()
+          : IconButton(
+              iconSize: 22,
+              tooltip: context.l10n.commonShare,
+              onPressed: () => ShareUtils.shareText(
+                'https://www.bilibili.com/medialist/detail/ml${controller.mediaId}',
+              ),
+              icon: const Icon(Icons.share),
+            );
+    }),
+    pageOrderBtn,
+    Obx(
+      () {
+        return glassPopupButton<FavOrderType>(
+          icon: const Icon(Icons.sort),
+          initialValue: controller.order.value,
+          tooltip: context.l10n.favoriteSortMethod,
+          onSelected: (value) => controller
+            ..order.value = value
+            ..onReload(),
+          itemBuilder: (context) => FavOrderType.values
+              .map(
+                (e) => PopupMenuItem(
+                  value: e,
+                  child: Text(e.localizedLabel(context.l10n)),
+                ),
+              )
+              .toList(),
+        );
+      },
+    ),
+  ];
+
+  Widget _mobileIntro(BuildContext context, bool selecting) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = context.l10n;
+    final loaded = controller.folderInfo.value;
+    final folder = loaded.id == 0 ? _initialFolder ?? loaded : loaded;
+    final owner = folder.upper;
+    final ready = controller.loadingState.value.dataOrNull?.isNotEmpty == true;
+    return SafeArea(
+      top: false,
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    scheme.primary.withValues(alpha: .14),
+                    scheme.surfaceContainerLow,
+                  ],
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          flex: 4,
+                          child: AspectRatio(
+                            aspectRatio: 1.55,
+                            child: LibraryFolderCover(
+                              item: folder,
+                              heroTag: controller.heroTag,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          flex: 5,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                folder.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (owner?.name != null && owner?.mid != null)
+                                InkWell(
+                                  onTap: () =>
+                                      Get.toNamed('/member?mid=${owner.mid}'),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 5,
+                                    ),
+                                    child: Text(
+                                      owner!.name!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(color: scheme.primary),
+                                    ),
+                                  ),
+                                ),
+                              if (folder.attr != -1)
+                                Text(
+                                  l10n.favoriteFolderSummary(
+                                    folder.mediaCount,
+                                    BiliUtils.isPublicFav(folder.attr)
+                                        ? l10n.favoritePublic
+                                        : l10n.favoritePrivate,
+                                  ),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (folder.intro?.trim().isNotEmpty == true) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        folder.intro!,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            AbsorbPointer(
+              absorbing: selecting,
+              child: Opacity(
+                opacity: selecting ? .45 : 1,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FilledButton.tonalIcon(
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                          ),
+                          onPressed: ready ? controller.toViewPlayAll : null,
+                          icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                          label: Text(
+                            l10n.commonPlayAll,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ),
+                    ..._browseActions(),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _flexibleSpace(ThemeData theme) {
@@ -548,30 +791,61 @@ class _FavDetailPageState extends State<FavDetailPage>
             : gridSkeletonWith(DesktopSidePanelScope.listGridDelegate),
       Success(:final response) =>
         response != null && response.isNotEmpty
-            ? SliverGrid.builder(
-                gridDelegate: panel == null
-                    ? gridDelegate
-                    : DesktopSidePanelScope.listGridDelegate,
-                itemBuilder: (context, index) {
-                  if (index == response.length) {
-                    controller.onLoadMore();
-                    return Container(
-                      height: 60,
-                      alignment: Alignment.center,
-                      child: controller.isEnd
-                          ? const GlassListEnd()
-                          : const GlassMotion.dots(),
-                    );
-                  }
-                  FavDetailItemModel item = response[index];
-                  return FavVideoCardH(
-                    item: item,
-                    index: index,
-                    ctr: controller,
-                  );
-                },
-                itemCount: response.length + 1,
-              )
+            ? PlatformUtils.isMobile && panel == null
+                  ? SliverMainAxisGroup(
+                      slivers: [
+                        LibrarySliver(
+                          layout: libraryLayout,
+                          itemCount: response.length,
+                          itemBuilder: (context, index) {
+                            if (index == response.length - 1 &&
+                                !controller.isEnd) {
+                              controller.onLoadMore();
+                            }
+                            return FavVideoCardH(
+                              item: response[index],
+                              index: index,
+                              ctr: controller,
+                              libraryLayout: libraryLayout,
+                            );
+                          },
+                        ),
+                        SliverToBoxAdapter(
+                          child: SizedBox(
+                            height: 56,
+                            child: Center(
+                              child: controller.isEnd
+                                  ? const GlassListEnd()
+                                  : const GlassMotion.dots(),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : SliverGrid.builder(
+                      gridDelegate: panel == null
+                          ? gridDelegate
+                          : DesktopSidePanelScope.listGridDelegate,
+                      itemBuilder: (context, index) {
+                        if (index == response.length) {
+                          controller.onLoadMore();
+                          return Container(
+                            height: 60,
+                            alignment: Alignment.center,
+                            child: controller.isEnd
+                                ? const GlassListEnd()
+                                : const GlassMotion.dots(),
+                          );
+                        }
+                        FavDetailItemModel item = response[index];
+                        return FavVideoCardH(
+                          item: item,
+                          index: index,
+                          ctr: controller,
+                        );
+                      },
+                      itemCount: response.length + 1,
+                    )
             : HttpError(
                 scene: GlassScene.favorite,
                 onReload: controller.onReload,

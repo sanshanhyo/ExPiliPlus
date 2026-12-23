@@ -40,7 +40,10 @@ class _DownloadSearchPageState
         BaseDownloadActionMixin<DownloadSearchPage, BiliDownloadEntryInfo>,
         CommonDownloadActionMixin<DownloadSearchPage> {
   @override
-  DownloadSearchController controller = Get.put(DownloadSearchController());
+  late final DownloadSearchController controller = ownSearch(
+    DownloadSearchController(),
+    tag: UniqueKey().toString(),
+  );
 
   @override
   final downloadService = Get.find<DownloadService>();

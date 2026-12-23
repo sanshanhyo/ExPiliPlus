@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
 import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
@@ -15,12 +17,44 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
     extends State<S> {
   CommonSearchController<R, T> get controller;
 
+  bool _submitted = false;
+  VoidCallback? _release;
+
+  // Embedded searches have no independent route to own their controller.
+  C ownSearch<C extends CommonSearchController<R, T>>(
+    C value, {
+    required String tag,
+  }) {
+    if (context.getInheritedWidgetOfExactType<LibrarySearchScope>() != null) {
+      _release = () => Get.delete<C>(tag: tag);
+    }
+    return Get.put<C>(value, tag: tag);
+  }
+
+  @override
+  void dispose() {
+    _release?.call();
+    super.dispose();
+  }
+
   List<Widget>? get extraActions => null;
 
   List<Widget>? get multiSelectActions => null;
 
   @override
   Widget build(BuildContext context) {
+    final inline = LibrarySearchScope.maybeOf(context);
+    if (inline != null) {
+      if (controller case final MultiSelectBase current) {
+        return Obx(
+          () => _inline(
+            inline,
+            current.enableMultiSelect.value ? current : null,
+          ),
+        );
+      }
+      return _inline(inline, null);
+    }
     if (controller case final MultiSelectBase multiCtr) {
       return Obx(() {
         final enableMultiSelect = multiCtr.enableMultiSelect.value;
@@ -39,6 +73,161 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
     return _build(false);
   }
 
+  Widget _inline(LibrarySearchScope scope, MultiSelectBase? selection) {
+    final l10n = context.l10n;
+    final colors = ColorScheme.of(context);
+    void close() {
+      if (selection != null) {
+        selection.handleSelect();
+      } else {
+        controller.focusNode.unfocus();
+        scope.close();
+      }
+    }
+
+    void clear() {
+      controller.editController.clear();
+      controller.focusNode.requestFocus();
+      setState(() => _submitted = false);
+    }
+
+    void search() {
+      if (controller.editController.text.trim().isEmpty) {
+        clear();
+        return;
+      }
+      controller.focusNode.unfocus();
+      setState(() => _submitted = true);
+      controller.onReload();
+    }
+
+    final bar = LibraryAppBar(
+      leading: IconButton(
+        tooltip: l10n.commonCancel,
+        onPressed: close,
+        icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+      ),
+      title: selection != null
+          ? Text(l10n.commonSelectedCount(selection.checkedCount))
+          : TextField(
+              controller: controller.editController,
+              focusNode: controller.focusNode,
+              autofocus: true,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => search(),
+              onChanged: (text) {
+                if (text.isEmpty && _submitted) {
+                  setState(() => _submitted = false);
+                }
+              },
+              textAlignVertical: TextAlignVertical.center,
+              decoration: glassInput(
+                context,
+                InputDecoration(
+                  hintText: l10n.commonSearch,
+                  isDense: true,
+                  contentPadding: const EdgeInsetsDirectional.only(
+                    start: 14,
+                    top: 10,
+                    bottom: 10,
+                  ),
+                  suffixIconConstraints: const BoxConstraints.tightFor(
+                    width: 40,
+                    height: 40,
+                  ),
+                  suffixIcon: IconButton(
+                    tooltip: l10n.commonClear,
+                    icon: const Icon(Icons.cancel_rounded, size: 18),
+                    onPressed: () => controller.editController.text.isEmpty
+                        ? close()
+                        : clear(),
+                  ),
+                ),
+                radius: 24,
+              ),
+            ),
+      actions: selection != null
+          ? [
+              TextButton(
+                onPressed: () => selection.handleSelect(checked: true),
+                child: Text(l10n.commonSelectAll),
+              ),
+            ]
+          : [
+              IconButton(
+                onPressed: search,
+                tooltip: l10n.commonSearch,
+                icon: const Icon(Icons.search_rounded),
+              ),
+              ...?extraActions,
+            ],
+    );
+    return popScope(
+      canPop: false,
+      useLocalRoute: true,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) close();
+      },
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+            SizedBox(
+              height:
+                  MediaQuery.paddingOf(context).top + bar.preferredSize.height,
+              child: ColoredBox(color: colors.surface, child: bar),
+            ),
+            Expanded(
+              child: !_submitted
+                  ? GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: close,
+                    )
+                  : ColoredBox(
+                      color: colors.surface,
+                      child: SafeArea(
+                        top: false,
+                        bottom: false,
+                        child: CustomScrollView(
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          controller: controller.scrollController,
+                          slivers: [
+                            ViewSliverSafeArea(
+                              sliver: Obx(
+                                () => _buildBody(controller.loadingState.value),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+            ),
+            if (selection != null)
+              LibraryBottomBar(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    ...?multiSelectActions,
+                    TextButton(
+                      onPressed: selection.checkedCount > 0
+                          ? selection.onRemove
+                          : null,
+                      child: Text(
+                        l10n.commonRemove,
+                        style: TextStyle(color: colors.error),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            SizedBox(height: MediaQuery.viewInsetsOf(context).bottom),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _build(bool multiSelect) {
     return Scaffold(
       appBar: _buildBar(multiSelect),
@@ -54,6 +243,13 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
     );
   }
 
+  void _submit() {
+    controller.onRefresh();
+    // The initial state is already Loading, so the first request does not
+    // trigger an Rx change until it finishes.
+    if (mounted && controller.loadingState.value is Loading) setState(() {});
+  }
+
   PreferredSizeWidget _buildBar(bool multiSelect) {
     final panel = DesktopSidePanelScope.maybeOf(context);
     final AppBar bar = AppBar(
@@ -62,7 +258,7 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
       actions: [
         IconButton(
           tooltip: context.l10n.commonSearch,
-          onPressed: controller.onRefresh,
+          onPressed: _submit,
           icon: const Icon(Icons.search_outlined, size: 22),
         ),
         ...?extraActions,
@@ -90,10 +286,11 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
                 ..loadingState.value = LoadingState.loading()
                 ..onClear()
                 ..focusNode.requestFocus();
+              if (mounted) setState(() {});
             },
           ),
         ),
-        onSubmitted: (value) => controller.onRefresh(),
+        onSubmitted: (_) => _submit(),
       ),
     );
     if (multiSelect) {
@@ -108,6 +305,10 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
 
   Widget _buildBody(LoadingState<List<T>?> loadingState) {
     return switch (loadingState) {
+      Loading()
+          when !controller.isLoading ||
+              controller.editController.text.isEmpty =>
+        const SliverToBoxAdapter(),
       Loading() => const SliverToBoxAdapter(
         child: Center(child: GlassMotion.dots()),
       ),

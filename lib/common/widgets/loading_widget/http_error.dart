@@ -14,6 +14,7 @@ class HttpError extends StatelessWidget {
     this.isSliver = true,
     this.errMsg,
     this.scene,
+    this.subtitle,
     this.onReload,
     this.btnText,
     this.safeArea = true,
@@ -22,6 +23,7 @@ class HttpError extends StatelessWidget {
   final bool isSliver;
   final String? errMsg;
   final GlassScene? scene;
+  final String? subtitle;
   final VoidCallback? onReload;
   final String? btnText;
   final bool safeArea;
@@ -52,9 +54,6 @@ class HttpError extends StatelessWidget {
         : technical
         ? (zh ? kind.title : l10n.commonServerError)
         : message;
-    final hint = zh && (empty || technical) && kind != GlassScene.end
-        ? kind.hint
-        : '';
     // Never pass request bodies, URLs, or raw exceptions to the details view.
     final code = RegExp(
       r'\b(?:http|status(?:code)?)[\s:=/]+([45]\d\d)\b',
@@ -92,9 +91,9 @@ class HttpError extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium,
               ),
-              if (hint.isNotEmpty)
+              if (subtitle case final text?)
                 Text(
-                  hint,
+                  text,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,

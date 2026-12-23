@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/media_library.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
@@ -38,6 +39,7 @@ import 'package:path/path.dart' as path;
 class DetailItem extends StatelessWidget {
   const DetailItem({
     super.key,
+    this.layout,
     required this.entry,
     this.progress,
     required this.downloadService,
@@ -96,6 +98,8 @@ class DetailItem extends StatelessWidget {
       SmartDialog.showToast(Get.context!.l10n.commonUpdateFailed);
     }
   }
+
+  final LibraryLayout? layout;
 
   @override
   Widget build(BuildContext context) {
@@ -183,57 +187,192 @@ class DetailItem extends StatelessWidget {
           )
         : null;
 
+    final cover = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        AspectRatio(
+          aspectRatio: Style.aspectRatio,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final cover = File(
+                path.join(entry.entryDirPath, PathUtils.coverName),
+              );
+              final maxWidth = constraints.maxWidth;
+              final maxHeight = constraints.maxHeight;
+              int? cacheWidth, cacheHeight;
+              if (entry.pageData?.cacheWidth ?? false) {
+                cacheWidth = maxWidth.cacheSize(context);
+              } else {
+                cacheHeight = maxHeight.cacheSize(context);
+              }
+              return cover.existsSync()
+                  ? ClipRRect(
+                      borderRadius: Style.mdRadius,
+                      child: Image.file(
+                        cover,
+                        width: maxWidth,
+                        height: maxHeight,
+                        fit: BoxFit.cover,
+                        cacheWidth: cacheWidth,
+                        cacheHeight: cacheHeight,
+                        colorBlendMode: NetworkImgLayer.reduce
+                            ? BlendMode.modulate
+                            : null,
+                        color: NetworkImgLayer.reduce
+                            ? NetworkImgLayer.reduceLuxColor
+                            : null,
+                      ),
+                    )
+                  : NetworkImgLayer(
+                      src: entry.cover,
+                      width: maxWidth,
+                      height: maxHeight,
+                      cacheWidth: entry.pageData?.cacheWidth,
+                    );
+            },
+          ),
+        ),
+        if (layout != LibraryLayout.compact) entry.qaBadge,
+        if (progress != null)
+          ListenableBuilder(
+            listenable: progress!,
+            builder: (_, _) {
+              final progress = GStorage.watchProgress.get(
+                cid.toString(),
+              );
+              if (progress != null && entry.totalTimeMilli > 0) {
+                return Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      VideoProgressIndicator(
+                        color: theme.colorScheme.primary,
+                        backgroundColor: theme.colorScheme.secondaryContainer,
+                        progress: progress / entry.totalTimeMilli,
+                      ),
+                      PBadge(
+                        text: layout == LibraryLayout.compact
+                            ? DurationUtils.formatDuration(progress ~/ 1000)
+                            : progress >= entry.totalTimeMilli - 400
+                            ? context.l10n.downloadWatched
+                            : '${DurationUtils.formatDuration(
+                                    progress ~/ 1000,
+                                  )}/'
+                                  '${DurationUtils.formatDuration(
+                                    entry.totalTimeMilli ~/ 1000,
+                                  )}',
+                        right: 6,
+                        bottom: 7,
+                        type: PBadgeType.gray,
+                      ),
+                    ],
+                  ),
+                );
+              }
+              return PBadge(
+                text: DurationUtils.formatDuration(
+                  entry.totalTimeMilli ~/ 1000,
+                ),
+                right: 6.0,
+                bottom: 7.0,
+                type: PBadgeType.gray,
+              );
+            },
+          )
+        else if (entry.totalTimeMilli != 0)
+          PBadge(
+            text: DurationUtils.formatDuration(
+              entry.totalTimeMilli ~/ 1000,
+            ),
+            right: 6,
+            bottom: 7,
+            type: PBadgeType.gray,
+          ),
+        Positioned.fill(
+          child: selectMask(
+            theme.colorScheme,
+            checked ?? entry.checked,
+          ),
+        ),
+      ],
+    );
+    Future<void> onTap() async {
+      if (!canDel) {
+        if (panel == null) {
+          Get.to(const DownloadingPage());
+        } else {
+          panel.push<void>((_) => const DownloadingPage());
+        }
+        return;
+      }
+      if (enableMultiSelect) {
+        (onSelect ?? controller.onSelect).call(entry);
+        return;
+      }
+      if (entry.isCompleted) {
+        await PageUtils.toVideoPage(
+          aid: entry.avid,
+          cid: cid!,
+          cover: entry.cover,
+          title: context.l10n.localizedEpisodeTitle(entry.showTitle),
+          isVertical: entry.pageData?.isVertical ?? false,
+          extraArguments: {
+            'sourceType': SourceType.file,
+            'entry': entry,
+            'dirPath': entry.entryDirPath,
+          },
+        );
+        if (context.mounted) {
+          Timer(const Duration(milliseconds: 400), () {
+            if (context.mounted) {
+              // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+              progress?.notifyListeners();
+            }
+          });
+        }
+      } else {
+        final curDownload = downloadService.curDownload.value;
+        if (curDownload != null &&
+            curDownload.cid == cid &&
+            curDownload.status.isDownloading) {
+          downloadService.cancelDownload(
+            isDelete: false,
+            downloadNext: false,
+          );
+        } else {
+          downloadService.queueDownload(entry);
+        }
+      }
+    }
+
+    if (layout case final display?) {
+      final subtitle = [
+        if (showTitle && entry.showTitle != entry.title)
+          context.l10n.localizedEpisodeTitle(entry.showTitle),
+        entry.totalBytes.formatSize,
+        ?entry.ownerName,
+      ].join(' · ');
+      return LibraryItem(
+        layout: display,
+        cover: cover,
+        title: Text(
+          showTitle
+              ? entry.title
+              : context.l10n.localizedEpisodeTitle(entry.showTitle),
+        ),
+        subtitle: Text(subtitle),
+        trailing: enableMultiSelect ? null : entry.moreBtn(theme.colorScheme),
+        onTap: onTap,
+        onLongPress: onLongPress,
+      );
+    }
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
-        onTap: () async {
-          if (!canDel) {
-            if (panel == null) {
-              Get.to(const DownloadingPage());
-            } else {
-              panel.push<void>((_) => const DownloadingPage());
-            }
-            return;
-          }
-          if (enableMultiSelect) {
-            (onSelect ?? controller.onSelect).call(entry);
-            return;
-          }
-          if (entry.isCompleted) {
-            await PageUtils.toVideoPage(
-              aid: entry.avid,
-              cid: cid!,
-              cover: entry.cover,
-              title: context.l10n.localizedEpisodeTitle(entry.showTitle),
-              isVertical: entry.pageData?.isVertical ?? false,
-              extraArguments: {
-                'sourceType': SourceType.file,
-                'entry': entry,
-                'dirPath': entry.entryDirPath,
-              },
-            );
-            if (context.mounted) {
-              Timer(const Duration(milliseconds: 400), () {
-                if (context.mounted) {
-                  // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
-                  progress?.notifyListeners();
-                }
-              });
-            }
-          } else {
-            final curDownload = downloadService.curDownload.value;
-            if (curDownload != null &&
-                curDownload.cid == cid &&
-                curDownload.status.isDownloading) {
-              downloadService.cancelDownload(
-                isDelete: false,
-                downloadNext: false,
-              );
-            } else {
-              downloadService.queueDownload(entry);
-            }
-          }
-        },
+        onTap: onTap,
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
         child: Padding(
@@ -244,117 +383,7 @@ class DetailItem extends StatelessWidget {
           child: Row(
             spacing: 10,
             children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  AspectRatio(
-                    aspectRatio: Style.aspectRatio,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final cover = File(
-                          path.join(entry.entryDirPath, PathUtils.coverName),
-                        );
-                        final maxWidth = constraints.maxWidth;
-                        final maxHeight = constraints.maxHeight;
-                        int? cacheWidth, cacheHeight;
-                        if (entry.pageData?.cacheWidth ?? false) {
-                          cacheWidth = maxWidth.cacheSize(context);
-                        } else {
-                          cacheHeight = maxHeight.cacheSize(context);
-                        }
-                        return cover.existsSync()
-                            ? ClipRRect(
-                                borderRadius: Style.mdRadius,
-                                child: Image.file(
-                                  cover,
-                                  width: maxWidth,
-                                  height: maxHeight,
-                                  fit: BoxFit.cover,
-                                  cacheWidth: cacheWidth,
-                                  cacheHeight: cacheHeight,
-                                  colorBlendMode: NetworkImgLayer.reduce
-                                      ? BlendMode.modulate
-                                      : null,
-                                  color: NetworkImgLayer.reduce
-                                      ? NetworkImgLayer.reduceLuxColor
-                                      : null,
-                                ),
-                              )
-                            : NetworkImgLayer(
-                                src: entry.cover,
-                                width: maxWidth,
-                                height: maxHeight,
-                                cacheWidth: entry.pageData?.cacheWidth,
-                              );
-                      },
-                    ),
-                  ),
-                  entry.qaBadge,
-                  if (progress != null)
-                    ListenableBuilder(
-                      listenable: progress!,
-                      builder: (_, _) {
-                        final progress = GStorage.watchProgress.get(
-                          cid.toString(),
-                        );
-                        if (progress != null) {
-                          return Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                VideoProgressIndicator(
-                                  color: theme.colorScheme.primary,
-                                  backgroundColor:
-                                      theme.colorScheme.secondaryContainer,
-                                  progress: progress / entry.totalTimeMilli,
-                                ),
-                                PBadge(
-                                  text: progress >= entry.totalTimeMilli - 400
-                                      ? context.l10n.downloadWatched
-                                      : '${DurationUtils.formatDuration(
-                                              progress ~/ 1000,
-                                            )}/'
-                                            '${DurationUtils.formatDuration(
-                                              entry.totalTimeMilli ~/ 1000,
-                                            )}',
-                                  right: 6,
-                                  bottom: 7,
-                                  type: PBadgeType.gray,
-                                ),
-                              ],
-                            ),
-                          );
-                        }
-                        return PBadge(
-                          text: DurationUtils.formatDuration(
-                            entry.totalTimeMilli ~/ 1000,
-                          ),
-                          right: 6.0,
-                          bottom: 7.0,
-                          type: PBadgeType.gray,
-                        );
-                      },
-                    )
-                  else if (entry.totalTimeMilli != 0)
-                    PBadge(
-                      text: DurationUtils.formatDuration(
-                        entry.totalTimeMilli ~/ 1000,
-                      ),
-                      right: 6,
-                      bottom: 7,
-                      type: PBadgeType.gray,
-                    ),
-                  Positioned.fill(
-                    child: selectMask(
-                      theme.colorScheme,
-                      checked ?? entry.checked,
-                    ),
-                  ),
-                ],
-              ),
+              cover,
               Expanded(
                 child: Stack(
                   clipBehavior: Clip.none,

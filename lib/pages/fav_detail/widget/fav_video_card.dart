@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
@@ -26,12 +28,14 @@ class FavVideoCardH extends StatelessWidget {
   final FavDetailItemModel item;
   final int? index;
   final BaseFavController? ctr;
+  final LibraryLayout? libraryLayout;
 
   const FavVideoCardH({
     super.key,
     required this.item,
     this.index,
     this.ctr,
+    this.libraryLayout,
   }) : assert(ctr == null || index != null);
 
   bool get isSort => ctr == null;
@@ -82,6 +86,118 @@ class FavVideoCardH extends StatelessWidget {
             cover: item.cover,
             bvid: item.bvid,
           );
+
+    if (libraryLayout case final layout?) {
+      return LibraryItem(
+        layout: layout,
+        onTap: enableMultiSelect ? () => ctr!.onSelect(item) : _onTap,
+        onLongPress: onLongPress,
+        title: Text(
+          item.title ?? '',
+          maxLines: layout == LibraryLayout.compact ? 1 : 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          [
+            if (item.upper?.name?.isNotEmpty == true) item.upper!.name!,
+            if (item.favTime != null) DateFormatUtils.dateFormat(item.favTime),
+          ].join(' · '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        detail: layout != LibraryLayout.list
+            ? null
+            : item.type == 24
+            ? Text(
+                item.intro ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              )
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
+                  children: [
+                    StatWidget(type: StatType.play, value: item.cntInfo?.play),
+                    StatWidget(
+                      type: StatType.danmaku,
+                      value: item.cntInfo?.danmaku,
+                    ),
+                  ],
+                ),
+              ),
+        cover: LayoutBuilder(
+          builder: (context, box) => Stack(
+            fit: StackFit.expand,
+            children: [
+              NetworkImgLayer(
+                src: item.cover,
+                width: box.maxWidth,
+                height: box.maxHeight,
+              ),
+              PBadge(
+                text: DurationUtils.formatDuration(item.duration),
+                right: 5,
+                bottom: 5,
+                type: PBadgeType.gray,
+              ),
+              PBadge(
+                text: item.type == 12
+                    ? context.l10n.favoriteAudio
+                    : item.ogv?.typeName,
+                top: 5,
+                right: 5,
+              ),
+              if (enableMultiSelect)
+                Positioned.fill(
+                  child: ColoredBox(
+                    color: item.checked ? Colors.black38 : Colors.transparent,
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: Checkbox(
+                        value: item.checked,
+                        onChanged: (_) => ctr!.onSelect(item),
+                        fillColor: WidgetStateProperty.resolveWith(
+                          (states) => states.contains(WidgetState.selected)
+                              ? colorScheme.primary
+                              : Colors.white70,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        trailing: !isOwner || enableMultiSelect
+            ? null
+            : glassPopupButton<VoidCallback>(
+                icon: const Icon(Icons.more_horiz_rounded),
+                onSelected: (run) => run(),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: onLongPress,
+                    child: Text(context.l10n.commonMultiSelect),
+                  ),
+                  PopupMenuItem(
+                    value: () => showConfirmDialog(
+                      context: context,
+                      title: Text(context.l10n.favoriteRemoveConfirm),
+                      actionType: ConfirmAction.delete,
+                      onConfirm: () =>
+                          ctr!.onCancelFav(index!, item.id!, item.type!),
+                    ),
+                    child: Text(
+                      context.l10n.commonRemoveFromFavorites,
+                      style: TextStyle(color: colorScheme.error),
+                    ),
+                  ),
+                ],
+              ),
+      );
+    }
 
     return Material(
       type: MaterialType.transparency,

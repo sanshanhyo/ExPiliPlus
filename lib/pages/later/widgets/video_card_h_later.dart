@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -21,8 +22,10 @@ class VideoCardHLater extends StatelessWidget {
     required this.index,
     required this.videoItem,
     required this.onViewLater,
+    this.libraryLayout,
   });
   final int index;
+  final LibraryLayout? libraryLayout;
   final BaseLaterController ctr;
   final LaterItemModel videoItem;
   final ValueChanged<int> onViewLater;
@@ -37,6 +40,60 @@ class VideoCardHLater extends StatelessWidget {
         : () => ctr
             ..enableMultiSelect.value = true
             ..onSelect(videoItem);
+
+    if (libraryLayout case final layout?) {
+      final pgc = videoItem.isPgc == true && videoItem.bangumi != null;
+      return LibraryItem(
+        layout: layout,
+        cover: _cover(theme),
+        title: Text(
+          (pgc ? videoItem.bangumi?.season?.title : null) ??
+              videoItem.title ??
+              '',
+        ),
+        subtitle: Text(
+          (pgc ? videoItem.subtitle : videoItem.owner?.name) ?? '',
+        ),
+        detail: videoItem.stat == null
+            ? null
+            : Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 10,
+                    children: [
+                      StatWidget(
+                        type: StatType.play,
+                        value: videoItem.stat?.view,
+                      ),
+                      StatWidget(
+                        type: StatType.danmaku,
+                        value: videoItem.stat?.danmaku,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+        trailing: enableMultiSelect
+            ? Checkbox(
+                value: videoItem.checked,
+                onChanged: (_) => ctr.onSelect(videoItem),
+              )
+            : IconButton(
+                tooltip: context.l10n.commonRemove,
+                icon: const Icon(Icons.close_rounded, size: 18),
+                onPressed: videoItem.aid == null
+                    ? null
+                    : () => ctr.toViewDel(context, index, videoItem.aid!),
+              ),
+        onLongPress: onLongPress,
+        onTap: enableMultiSelect
+            ? () => ctr.onSelect(videoItem)
+            : () => onPushLater(videoItem, onViewLater: onViewLater),
+      );
+    }
 
     return Material(
       type: MaterialType.transparency,
@@ -56,31 +113,7 @@ class VideoCardHLater extends StatelessWidget {
             children: <Widget>[
               AspectRatio(
                 aspectRatio: Style.aspectRatio,
-                child: LayoutBuilder(
-                  builder: (context, boxConstraints) {
-                    final double maxWidth = boxConstraints.maxWidth;
-                    final double maxHeight = boxConstraints.maxHeight;
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        NetworkImgLayer(
-                          src: videoItem.pic,
-                          width: maxWidth,
-                          height: maxHeight,
-                          cacheWidth: videoItem.dimension?.cacheWidth,
-                        ),
-                        videoItem.label,
-                        ...videoItem.progressIndicator(theme.colorScheme),
-                        Positioned.fill(
-                          child: selectMask(
-                            theme.colorScheme,
-                            videoItem.checked,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
+                child: _cover(theme),
               ),
               const SizedBox(width: 10),
               content(context, theme),
@@ -90,6 +123,33 @@ class VideoCardHLater extends StatelessWidget {
       ),
     );
   }
+
+  Widget _cover(ThemeData theme) => LayoutBuilder(
+    builder: (context, boxConstraints) {
+      final double maxWidth = boxConstraints.maxWidth;
+      final double maxHeight = boxConstraints.maxHeight;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          NetworkImgLayer(
+            src: videoItem.pic,
+            width: maxWidth,
+            height: maxHeight,
+            cacheWidth: videoItem.dimension?.cacheWidth,
+          ),
+          videoItem.label,
+          if ((videoItem.duration ?? 0) > 0)
+            ...videoItem.progressIndicator(theme.colorScheme),
+          Positioned.fill(
+            child: selectMask(
+              theme.colorScheme,
+              videoItem.checked,
+            ),
+          ),
+        ],
+      );
+    },
+  );
 
   Widget content(BuildContext context, ThemeData theme) {
     final isPgc = videoItem.isPgc == true && videoItem.bangumi != null;

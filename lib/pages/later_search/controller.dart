@@ -4,7 +4,8 @@ import 'package:ex_piliplus/models_new/later/data.dart';
 import 'package:ex_piliplus/models_new/later/list.dart';
 import 'package:ex_piliplus/pages/common/multi_select/base.dart';
 import 'package:ex_piliplus/pages/common/search/common_search_controller.dart';
-import 'package:ex_piliplus/pages/later/controller.dart' show BaseLaterController;
+import 'package:ex_piliplus/pages/later/controller.dart'
+    show BaseLaterController;
 import 'package:get/get.dart';
 
 class LaterSearchController
@@ -13,14 +14,15 @@ class LaterSearchController
         CommonMultiSelectMixin<LaterItemModel>,
         DeleteItemMixin,
         BaseLaterController {
+  LaterSearchController({this.query});
+  final ({int mid, int count})? query;
   dynamic mid;
   dynamic count;
 
   @override
   void onInit() {
-    final args = Get.arguments;
-    mid = args['mid'];
-    count = args['count'];
+    mid = query?.mid ?? Get.arguments['mid'];
+    count = query?.count ?? Get.arguments['count'];
     super.onInit();
   }
 

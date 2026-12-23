@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:ex_piliplus/http/search.dart';
@@ -24,6 +25,7 @@ class HistoryItem extends StatelessWidget {
   final HistoryItemModel item;
   final MultiSelectBase ctr;
   final bool compact;
+  final LibraryLayout? libraryLayout;
   final void Function(int kid, String business) onDelete;
 
   const HistoryItem({
@@ -32,6 +34,7 @@ class HistoryItem extends StatelessWidget {
     required this.ctr,
     required this.onDelete,
     this.compact = false,
+    this.libraryLayout,
   });
 
   @override
@@ -45,6 +48,55 @@ class HistoryItem extends StatelessWidget {
         : () => ctr
             ..enableMultiSelect.value = true
             ..onSelect(item);
+
+    if (libraryLayout case final layout?) {
+      final watched = item.viewAt;
+      final episode = item.showTitle;
+      final date = watched == null || watched <= 0
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(watched * 1000);
+      final clock = date == null
+          ? null
+          : MaterialLocalizations.of(context).formatTimeOfDay(
+              TimeOfDay.fromDateTime(date),
+              alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
+                context,
+              ),
+            );
+      final now = DateTime.now();
+      final time =
+          date != null &&
+              clock != null &&
+              date.isBefore(DateTime(now.year, now.month, now.day - 1))
+          ? '${DateFormatUtils.shortFormat.format(date)} $clock'
+          : clock;
+      final metadata = [
+        if (item.authorName?.isNotEmpty == true) item.authorName!,
+        if (episode != null && episode.isNotEmpty)
+          context.l10n.localizedEpisodeTitle(episode),
+      ].join(' · ');
+      return LibraryItem(
+        layout: layout,
+        cover: _cover(theme),
+        title: Text(item.title ?? ''),
+        subtitle: Text(
+          [
+            ?time,
+            if (metadata.isNotEmpty) metadata,
+          ].join(' · '),
+        ),
+        trailing: enableMultiSelect
+            ? Checkbox(
+                value: item.checked,
+                onChanged: (_) => ctr.onSelect(item),
+              )
+            : _actions(context, theme, business),
+        onTap: enableMultiSelect
+            ? () => ctr.onSelect(item)
+            : () => HistoryItemNavigation.open(context, item),
+        onLongPress: onLongPress,
+      );
+    }
 
     return Material(
       type: MaterialType.transparency,

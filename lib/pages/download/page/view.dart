@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
@@ -43,7 +45,11 @@ class _DownloadPagePageState extends State<DownloadPagePage>
     with
         BaseMultiSelectMixin<DownloadPageInfo>,
         GridMixin,
+        LibraryLayoutMixin<DownloadPagePage>,
         BaseDownloadActionMixin<DownloadPagePage, DownloadPageInfo> {
+  @override
+  String get libraryKey => 'downloadCollection';
+
   StreamSubscription? _sub;
   final _pages = RxList<DownloadPageInfo>();
   final _controller = Get.find<DownloadController>();
@@ -144,6 +150,8 @@ class _DownloadPagePageState extends State<DownloadPagePage>
   @override
   Widget build(BuildContext context) {
     final panel = DesktopSidePanelScope.maybeOf(context);
+    final mobile = PlatformUtils.isMobile && panel == null;
+    final mobileLayout = mobile ? libraryLayout : null;
     return Obx(() {
       final enableMultiSelect = this.enableMultiSelect.value;
       return popScope(
@@ -155,74 +163,101 @@ class _DownloadPagePageState extends State<DownloadPagePage>
           }
         },
         child: SimpleScaffold(
-          appBar: MultiSelectAppBarWidget(
-            ctr: this,
-            actions: [updateBtn()],
-            child: AppBar(
-              leading: panel?.leading(context),
-              title: Text(widget.seasonInfo.title),
-              actions: [
-                IconButton(
-                  tooltip: context.l10n.commonMultiSelect,
-                  onPressed: () {
-                    if (enableMultiSelect) {
-                      handleSelect();
-                    } else {
-                      this.enableMultiSelect.value = true;
-                    }
-                  },
-                  icon: const Icon(Icons.edit_note),
+          appBar: mobile && !enableMultiSelect
+              ? LibraryAppBar(
+                  title: Text(
+                    widget.seasonInfo.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  actions: [
+                    libraryLayoutButton(),
+                    IconButton(
+                      tooltip: context.l10n.commonMultiSelect,
+                      onPressed: () => this.enableMultiSelect.value = true,
+                      icon: const Icon(Icons.checklist_rounded),
+                    ),
+                  ],
+                )
+              : MultiSelectAppBarWidget(
+                  ctr: this,
+                  actions: [updateBtn()],
+                  child: AppBar(
+                    leading: panel?.leading(context),
+                    title: Text(widget.seasonInfo.title),
+                    actions: [
+                      IconButton(
+                        tooltip: context.l10n.commonMultiSelect,
+                        onPressed: () {
+                          if (enableMultiSelect) {
+                            handleSelect();
+                          } else {
+                            this.enableMultiSelect.value = true;
+                          }
+                        },
+                        icon: const Icon(Icons.edit_note),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                  ),
                 ),
-                const SizedBox(width: 6),
-              ],
-            ),
-          ),
           body: CustomScrollView(
             slivers: [
               ViewSliverSafeArea(
                 sliver: Obx(() {
                   if (_pages.isNotEmpty) {
+                    Widget buildItem(BuildContext context, int index) {
+                      final page = list[index];
+                      if (page.entries.length == 1) {
+                        final entry = page.entries.first;
+                        return DetailItem(
+                          layout: mobileLayout,
+                          entry: entry,
+                          progress: widget.progress,
+                          downloadService: downloadService,
+                          showTitle: true,
+                          onDelete: () {
+                            downloadService.deleteDownload(
+                              entry: entry,
+                              removeList: true,
+                            );
+                            GStorage.watchProgress.delete(
+                              entry.cid.toString(),
+                            );
+                          },
+                          checked: page.checked,
+                          onSelect: (_) => onSelect(page),
+                          controller: this,
+                        );
+                      }
+                      return PageInfoItem(
+                        layout: mobileLayout,
+                        controller: this,
+                        downloadService: downloadService,
+                        seasonInfo: page,
+                        pageInfo: page,
+                        enableMultiSelect: enableMultiSelect,
+                        progress: widget.progress,
+                        updatePageDm: updatePageDm,
+                        updatePageSeg: updatePageSeg,
+                        updatePageVolume: updatePageVolume,
+                        updatePagePlayInfo: updatePagePlayInfo,
+                        updatePageSeasonInfo: updatePageSeasonInfo,
+                      );
+                    }
+
+                    if (mobileLayout != null) {
+                      return LibrarySliver(
+                        layout: mobileLayout,
+                        itemCount: _pages.length,
+                        itemBuilder: buildItem,
+                      );
+                    }
                     return SliverGrid.builder(
                       gridDelegate: panel == null
                           ? gridDelegate
                           : DesktopSidePanelScope.listGridDelegate,
-                      itemBuilder: (context, index) {
-                        final page = list[index];
-                        if (page.entries.length == 1) {
-                          final entry = page.entries.first;
-                          return DetailItem(
-                            entry: entry,
-                            progress: widget.progress,
-                            downloadService: downloadService,
-                            showTitle: true,
-                            onDelete: () {
-                              downloadService.deleteDownload(
-                                entry: entry,
-                                removeList: true,
-                              );
-                              GStorage.watchProgress.delete(
-                                entry.cid.toString(),
-                              );
-                            },
-                            checked: page.checked,
-                            onSelect: (_) => onSelect(page),
-                            controller: this,
-                          );
-                        }
-                        return PageInfoItem(
-                          controller: this,
-                          downloadService: downloadService,
-                          seasonInfo: page,
-                          pageInfo: page,
-                          enableMultiSelect: enableMultiSelect,
-                          progress: widget.progress,
-                          updatePageDm: updatePageDm,
-                          updatePageSeg: updatePageSeg,
-                          updatePageVolume: updatePageVolume,
-                          updatePagePlayInfo: updatePagePlayInfo,
-                          updatePageSeasonInfo: updatePageSeasonInfo,
-                        );
-                      },
+                      itemBuilder: buildItem,
                       itemCount: _pages.length,
                     );
                   }

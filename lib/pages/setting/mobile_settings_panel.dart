@@ -179,6 +179,7 @@ class _MobileSettingsPanelState extends State<MobileSettingsPanel> {
     final l = context.l10n;
     final results = catalog.search(_query);
     final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context);
     return Material(
       color: Colors.transparent,
       child: Column(
@@ -255,7 +256,15 @@ class _MobileSettingsPanelState extends State<MobileSettingsPanel> {
                     ),
                   ]
                 else if (results.isEmpty)
-                  const HttpError(isSliver: false, scene: GlassScene.search)
+                  HttpError(
+                    isSliver: false,
+                    scene: GlassScene.search,
+                    subtitle:
+                        locale.languageCode == 'zh' &&
+                            locale.scriptCode != 'Hant'
+                        ? '试试其他关键词，或减少筛选条件。'
+                        : null,
+                  )
                 else ...[
                   const SizedBox(height: 16),
                   for (final r in results)

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
@@ -17,9 +18,11 @@ import 'package:get/get.dart';
 class SubItem extends StatelessWidget {
   final SubItemModel item;
   final VoidCallback cancelSub;
+  final LibraryLayout? layout;
   const SubItem({
     super.key,
     required this.item,
+    this.layout,
     required this.cancelSub,
   });
 
@@ -37,6 +40,41 @@ class SubItem extends StatelessWidget {
       title: item.title,
       cover: item.cover,
     );
+    if (layout case final mode?) {
+      return LibraryItem(
+        layout: mode,
+        cover: LayoutBuilder(
+          builder: (_, box) => Stack(
+            fit: StackFit.expand,
+            children: [
+              Hero(
+                tag: heroTag,
+                child: NetworkImgLayer(
+                  src: item.cover,
+                  width: box.maxWidth,
+                  height: box.maxHeight,
+                ),
+              ),
+              PBadge(right: 5, bottom: 5, text: type),
+            ],
+          ),
+        ),
+        title: Text(item.title ?? ''),
+        subtitle: Text(item.upper?.name ?? ''),
+        detail: Text(
+          context.l10n.subscriptionVideoCount(
+            NumUtils.numFormat(item.mediaCount),
+          ),
+        ),
+        trailing: IconButton(
+          tooltip: context.l10n.commonRemove,
+          onPressed: item.id != null && item.type != null ? cancelSub : null,
+          icon: const Icon(Icons.bookmark_remove_outlined, size: 20),
+        ),
+        onTap: () => onPushSub(type, heroTag, item),
+        onLongPress: onLongPress,
+      );
+    }
     return Material(
       type: MaterialType.transparency,
       child: InkWell(

@@ -1,5 +1,7 @@
+import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/media_library.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
@@ -20,6 +22,7 @@ import 'package:material_ui/material_ui.dart';
 class SeasonInfoItem extends StatelessWidget {
   const SeasonInfoItem({
     super.key,
+    this.layout,
     required this.controller,
     required this.downloadService,
     required this.season,
@@ -44,6 +47,8 @@ class SeasonInfoItem extends StatelessWidget {
   final ValueChanged<DownloadSeasonInfo> updateSeasonVolume;
   final ValueChanged<DownloadSeasonInfo> updateSeasonPlayInfo;
   final ValueChanged<DownloadSeasonInfo> updateSeasonSeasonInfo;
+
+  final LibraryLayout? layout;
 
   @override
   Widget build(BuildContext context) {
@@ -117,24 +122,66 @@ class SeasonInfoItem extends StatelessWidget {
             ),
           );
 
+    final cover = Stack(
+      clipBehavior: .none,
+      children: [
+        AspectRatio(
+          aspectRatio: Style.aspectRatio,
+          child: LayoutBuilder(
+            builder: (context, constraints) => NetworkImgLayer(
+              src: seasonInfo.cover,
+              width: constraints.maxWidth,
+              height: constraints.maxHeight,
+            ),
+          ),
+        ),
+        if (layout != LibraryLayout.compact)
+          const PBadge(text: '合集', top: 6.0, right: 6.0),
+        PBadge(
+          text: '${season.pages.fold(0, (a, b) => a + b.entries.length)}个视频',
+          right: 6.0,
+          bottom: 6.0,
+          isBold: false,
+          type: .gray,
+        ),
+        Positioned.fill(
+          child: selectMask(colorScheme, season.checked),
+        ),
+      ],
+    );
+    void onTap() {
+      if (controller.enableMultiSelect.value) {
+        controller.onSelect(season);
+        return;
+      }
+      final page = DownloadPagePage(
+        seasonInfo: seasonInfo,
+        progress: progress,
+      );
+      if (panel == null) {
+        Get.to(page);
+      } else {
+        panel.push<void>((_) => page);
+      }
+    }
+
+    if (layout case final display?) {
+      final bytes = season.pages
+          .expand((page) => page.entries)
+          .fold<int>(0, (sum, e) => sum + e.totalBytes);
+      return LibraryItem(
+        layout: display,
+        cover: cover,
+        title: Text(seasonInfo.title),
+        subtitle: Text('${bytes.formatSize} · ${seasonInfo.uname}'),
+        onTap: onTap,
+        onLongPress: onLongPress,
+      );
+    }
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
-        onTap: () {
-          if (controller.enableMultiSelect.value) {
-            controller.onSelect(season);
-            return;
-          }
-          final page = DownloadPagePage(
-            seasonInfo: seasonInfo,
-            progress: progress,
-          );
-          if (panel == null) {
-            Get.to(page);
-          } else {
-            panel.push<void>((_) => page);
-          }
-        },
+        onTap: onTap,
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
         child: Padding(
@@ -145,33 +192,7 @@ class SeasonInfoItem extends StatelessWidget {
           child: Row(
             spacing: 10,
             children: [
-              Stack(
-                clipBehavior: .none,
-                children: [
-                  AspectRatio(
-                    aspectRatio: Style.aspectRatio,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) => NetworkImgLayer(
-                        src: seasonInfo.cover,
-                        width: constraints.maxWidth,
-                        height: constraints.maxHeight,
-                      ),
-                    ),
-                  ),
-                  const PBadge(text: '合集', top: 6.0, right: 6.0),
-                  PBadge(
-                    text:
-                        '${season.pages.fold(0, (a, b) => a + b.entries.length)}个视频',
-                    right: 6.0,
-                    bottom: 6.0,
-                    isBold: false,
-                    type: .gray,
-                  ),
-                  Positioned.fill(
-                    child: selectMask(colorScheme, season.checked),
-                  ),
-                ],
-              ),
+              cover,
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
