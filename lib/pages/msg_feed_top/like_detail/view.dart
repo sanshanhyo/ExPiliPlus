@@ -121,7 +121,7 @@ class _LikeDetailPageState extends State<LikeDetailPage> {
               clipBehavior: Clip.antiAlias,
               child: ListTile(
                 title: Text(
-                  [card.business, card.title].whereType<String>().join(' · '),
+                  [card.business, card.title].whereType<String>().join(' '),
                 ),
                 onTap: _controller.uri == null
                     ? null

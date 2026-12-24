@@ -226,7 +226,7 @@ class DesktopReplyToolbar extends StatelessWidget {
               onPressed: controller.retryComments,
               icon: const Icon(Icons.refresh_rounded, size: 16),
               label: Text(
-                '${failure.errMsg ?? l10n.commonResourceLoadFailed} · ${l10n.commonTapToRetry}',
+                '${failure.errMsg ?? l10n.commonResourceLoadFailed} ${l10n.commonTapToRetry}',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),

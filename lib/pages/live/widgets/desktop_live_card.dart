@@ -233,7 +233,7 @@ class _DesktopLiveCardState extends State<DesktopLiveCard> {
                         [room.uname, room.areaName]
                             .whereType<String>()
                             .where((s) => s.isNotEmpty)
-                            .join(' · '),
+                            .join(' '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

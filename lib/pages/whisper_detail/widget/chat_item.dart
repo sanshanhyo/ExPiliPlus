@@ -661,7 +661,7 @@ class ChatItem extends StatelessWidget {
           if (content['author'] != null) ...[
             const SizedBox(height: 1),
             Text(
-              '${content['author']}${type != null ? ' · $type' : ''}',
+              '${content['author']}${type != null ? ' $type' : ''}',
               style: TextStyle(
                 letterSpacing: 0.6,
                 height: 1.5,

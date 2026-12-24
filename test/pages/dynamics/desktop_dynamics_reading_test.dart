@@ -363,12 +363,12 @@ void main() {
         tester.getTopLeft(find.text('上次看到这里')).dy,
         inInclusiveRange(16, 55),
       );
-      expect(find.text('有 1 条新动态 · 回到最新'), findsOneWidget);
+      expect(find.text('有 1 条新动态 回到最新'), findsOneWidget);
 
-      await tester.tap(find.text('有 1 条新动态 · 回到最新'));
+      await tester.tap(find.text('有 1 条新动态 回到最新'));
       await tester.pumpAndSettle();
       expect(controller.scrollController.offset, 0);
-      expect(find.text('有 1 条新动态 · 回到最新'), findsNothing);
+      expect(find.text('有 1 条新动态 回到最新'), findsNothing);
       expect(store.read(1, -1)?.headId, '1050');
 
       controller.scrollController.jumpTo(900);

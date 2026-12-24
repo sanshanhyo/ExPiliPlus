@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/mobile_episode_rail.dart';
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/episode.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/ugc_season.dart';
@@ -9,12 +10,14 @@ import 'package:material_ui/material_ui.dart';
 class SeasonPanel extends StatefulWidget {
   const SeasonPanel({
     super.key,
+    this.mobileGlass = false,
     this.canTap = true,
     required this.showEpisodes,
     required this.ugcIntroController,
   });
 
   final bool canTap;
+  final bool mobileGlass;
   final ShowEpisodes showEpisodes;
   final UgcIntroController ugcIntroController;
 
@@ -64,6 +67,23 @@ class _SeasonPanelState extends State<SeasonPanel> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.mobileGlass) {
+      final episodes = _ugcSeason.sections
+          ?.elementAtOrNull(_sectionIndex)
+          ?.episodes;
+      if (episodes == null || episodes.isEmpty) return const SizedBox.shrink();
+      final name = _ugcSeason.title;
+      return MobileEpisodeRail(
+        title: name == null || name.isEmpty
+            ? context.l10n.videoCollectionLabel
+            : context.l10n.videoCollection(name),
+        current: _seasonIndex,
+        episodes: episodes,
+        onOpen: () => widget.showEpisodes(type: .season),
+        onSelect: (index) => _ugcController.onChangeEpisode(episodes[index]),
+        progress: mobileEpisodeProgress(_ugcController),
+      );
+    }
     return Padding(
       padding: const .only(top: 8, left: 2, right: 2),
       child: Material(

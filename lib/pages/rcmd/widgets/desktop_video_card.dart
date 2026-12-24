@@ -250,7 +250,7 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
       if (recommendation?.rcmdReason?.isNotEmpty == true)
         recommendation!.rcmdReason!,
       if (searchResult?.badge?.isNotEmpty == true) searchResult!.badge!,
-    ].join(' · ');
+    ].join(' ');
 
     final titleStyle = theme.textTheme.bodyMedium?.copyWith(
       height: 1.35,

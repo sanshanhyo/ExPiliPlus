@@ -229,7 +229,7 @@ class _SubDetailPageState extends State<SubDetailPage>
                 ),
               ),
         detail: Text(
-          '${context.l10n.subscriptionTotalVideos(NumUtils.numFormat(info.mediaCount))} · ${context.l10n.subscriptionPlayCount(NumUtils.numFormat(info.viewCount ?? info.cntInfo?.play))}',
+          '${context.l10n.subscriptionTotalVideos(NumUtils.numFormat(info.mediaCount))} ${context.l10n.subscriptionPlayCount(NumUtils.numFormat(info.viewCount ?? info.cntInfo?.play))}',
         ),
       ),
     );

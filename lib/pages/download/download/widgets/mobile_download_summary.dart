@@ -203,7 +203,7 @@ class DownloadQueuePreview extends StatelessWidget {
                                 ),
                                 if (current.totalBytes > 0)
                                   Text(
-                                    '${(progress * 100).floor()}% · ${current.downloadedBytes.formatSize}/${current.totalBytes.formatSize}',
+                                    '${(progress * 100).floor()}% ${current.downloadedBytes.formatSize}/${current.totalBytes.formatSize}',
                                     style: theme.textTheme.bodySmall,
                                   ),
                                 if (isRunning &&

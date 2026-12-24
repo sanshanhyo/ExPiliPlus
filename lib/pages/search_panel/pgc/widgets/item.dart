@@ -90,7 +90,7 @@ class SearchPgcItem extends StatelessWidget {
                       TextSpan(
                         children: [
                           if (item.areas?.isNotEmpty == true)
-                            TextSpan(text: '${item.areas!}  ·  '),
+                            TextSpan(text: '${item.areas!} '),
                           TextSpan(
                             text: DateFormatUtils.dateFormat(item.pubtime),
                           ),
@@ -102,7 +102,7 @@ class SearchPgcItem extends StatelessWidget {
                       TextSpan(
                         children: [
                           if (item.styles?.isNotEmpty == true)
-                            TextSpan(text: '${item.styles!}  ·  '),
+                            TextSpan(text: '${item.styles!} '),
                           if (item.indexShow?.isNotEmpty == true)
                             TextSpan(text: item.indexShow!),
                         ],

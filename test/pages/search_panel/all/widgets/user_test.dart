@@ -92,7 +92,7 @@ void main() {
       expect(renderedText('测试作者').text.style!.color, textColor);
       expect(renderedText('测试视频标题').text.style!.color, textColor);
       expect(
-        renderedText('10粉丝 · 1个视频').text.style!.color,
+        renderedText('10粉丝 1个视频').text.style!.color,
         actualTheme.colorScheme.outline,
       );
       expect(

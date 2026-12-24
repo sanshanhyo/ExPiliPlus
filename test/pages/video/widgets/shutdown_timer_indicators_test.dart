@@ -46,7 +46,7 @@ void main() {
       tester.widget<mui.CircularProgressIndicator>(ring).value,
       closeTo(29.5 / 60, .001),
     );
-    expect(find.byTooltip('定时停止播放 · 还剩 00:29'), findsOneWidget);
+    expect(find.byTooltip('定时停止播放 还剩 00:29'), findsOneWidget);
     countdown.value = ShutdownTimerSnapshot(
       updatedAt: now,
       isTimerActive: false,

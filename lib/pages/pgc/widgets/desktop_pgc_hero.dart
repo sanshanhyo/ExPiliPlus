@@ -216,7 +216,7 @@ class _DesktopPgcHeroState extends State<DesktopPgcHero> {
             ...info.tags,
             item.indexShow,
             item.badge,
-          ].whereType<String>().where((e) => e.isNotEmpty).join('   ·   ');
+          ].whereType<String>().where((e) => e.isNotEmpty).join(' ');
           final added = info.followed == true || _added.contains(id);
           final follow = widget.isBangumi
               ? context.l10n.videoFollowAnime

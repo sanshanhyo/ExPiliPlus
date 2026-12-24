@@ -78,7 +78,7 @@ class MemberFavItem extends StatelessWidget {
             else if (item.type == 11)
               context.l10n.favoriteFolderBadge,
             if (item.upper?.name case final name? when name.isNotEmpty) name,
-          ].join(' · '),
+          ].join(' '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

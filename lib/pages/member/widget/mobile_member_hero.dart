@@ -720,7 +720,7 @@ class _MobileMemberHeroState extends State<MobileMemberHero> {
     final l = context.l10n;
     Widget stat(int? value, String label, [VoidCallback? onTap]) {
       void exact() {
-        if (value != null) SmartDialog.showToast('$label · $value');
+        if (value != null) SmartDialog.showToast('$label $value');
       }
 
       return Expanded(

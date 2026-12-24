@@ -477,7 +477,7 @@ class _DesktopFollowRailState extends State<DesktopFollowRail> {
     final colors = Theme.of(context).colorScheme;
     if (collapsed) {
       return Tooltip(
-        message: count == null ? title : '$title · $count',
+        message: count == null ? title : '$title $count',
         child: SizedBox(
           height: 30,
           child: Center(

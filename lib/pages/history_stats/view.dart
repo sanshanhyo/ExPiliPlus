@@ -1335,7 +1335,7 @@ class _PieLegendItem extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Text(
-          '$value · $percentageText%',
+          '$value $percentageText%',
           style: theme.textTheme.labelSmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -1893,6 +1893,6 @@ extension on HistoryStatisticsContentGroup {
         type == HistoryStatisticsContentType.video ||
         type == HistoryStatisticsContentType.live;
     if (!hasPartition) return typeLabel;
-    return '$typeLabel · ${partition ?? l10n.statisticsUncategorized}';
+    return '$typeLabel ${partition ?? l10n.statisticsUncategorized}';
   }
 }

@@ -179,7 +179,7 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
         layout: display,
         cover: cover,
         title: Text(pageInfo.title),
-        subtitle: Text([bytes.formatSize, ?first.ownerName].join(' · ')),
+        subtitle: Text([bytes.formatSize, ?first.ownerName].join(' ')),
         trailing: enableMultiSelect ? null : first.moreBtn(colorScheme),
         onTap: onTap,
         onLongPress: onLongPress,

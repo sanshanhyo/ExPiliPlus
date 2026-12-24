@@ -1463,7 +1463,7 @@ Widget opusCollection(ColorScheme colorScheme, ModuleCollection item) {
                             ),
                           ),
                           TextSpan(
-                            text: '${item.name} · ${item.count}',
+                            text: '${item.name} ${item.count}',
                             style: TextStyle(
                               fontSize: 13,
                               color: colorScheme.outline,

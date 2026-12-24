@@ -90,7 +90,7 @@ class SearchArticleItem extends StatelessWidget {
                           ),
                           style: textStyle,
                         ),
-                        Text(' • ', style: textStyle),
+                        const SizedBox(width: 8),
                         Text(
                           context.l10n.videoCommentsCount(
                             item.reply?.toString() ?? '0',

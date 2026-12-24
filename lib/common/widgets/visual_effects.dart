@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 enum VisualSpeed with EnumWithLabel {
   half(.5, '0.5×'),
   slower(.75, '0.75×'),
-  normal(1, '标准 · 1×'),
+  normal(1, '标准 1×'),
   fast(1.25, '1.25×'),
   faster(1.5, '1.5×');
 

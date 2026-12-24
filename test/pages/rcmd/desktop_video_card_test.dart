@@ -140,7 +140,7 @@ void main() {
     await mouse.moveTo(tester.getCenter(find.byType(DesktopVideoCard)));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.open_in_new), findsNothing);
-    expect(find.byTooltip('在浏览器中打开 · 鼠标中键'), findsNothing);
+    expect(find.byTooltip('在浏览器中打开 鼠标中键'), findsNothing);
     expect(find.byTooltip('添加到稍后再看'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await mouse.removePointer();

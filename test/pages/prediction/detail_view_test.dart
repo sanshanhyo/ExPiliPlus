@@ -5,6 +5,7 @@ import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
 import 'package:ex_piliplus/models/prediction/prediction_form.dart';
 import 'package:ex_piliplus/models/prediction/prediction_snapshot.dart';
 import 'package:ex_piliplus/pages/prediction/detail_view.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,6 +42,29 @@ void main() {
       refreshAccountBalance: refresh,
     ),
   );
+  Future<void> expectResultNotice(WidgetTester tester, String message) async {
+    // Let the submission resolve and paint without settling the countdown.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final notice = find.byKey(const ValueKey('predictionResultNotice'));
+    expect(notice, findsOneWidget);
+    expect(
+      find.descendant(of: notice, matching: find.text(message)),
+      findsOneWidget,
+    );
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    final rect = tester.getRect(notice);
+    if (PlatformUtils.isDesktop) {
+      expect(rect.right, closeTo(screen.width - 16, 1));
+      expect(rect.bottom, closeTo(screen.height - 16, 1));
+    } else {
+      expect(rect.center.dx, closeTo(screen.width / 2, 1));
+      expect(rect.top, closeTo(16, 1));
+    }
+    await tester.pump(const Duration(seconds: 4));
+    expect(notice, findsOneWidget);
+  }
+
   Future<void> prepare(WidgetTester tester) async {
     await tester.tap(find.text('会'));
     await tester.enterText(find.byType(TextField), '10');
@@ -71,7 +95,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       await prepare(tester);
-      expect(find.text('提交预测 · 10 硬币'), findsOneWidget);
+      expect(find.text('提交预测 10 硬币'), findsOneWidget);
       await tester.tap(find.byKey(button));
       await tester.tap(find.byKey(button));
       await tester.pump();
@@ -94,11 +118,8 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await expectResultNotice(tester, '官方已确认参与');
       final notice = find.byKey(const ValueKey('predictionResultNotice'));
-      expect(notice, findsOneWidget);
-      expect(tester.getTopRight(notice).dx, greaterThan(650));
-      expect(tester.getTopLeft(notice).dy, lessThan(100));
       expect(refreshes, 1);
       await tester.scrollUntilVisible(
         find.text('硬币余额：10.7'),
@@ -112,7 +133,8 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(tester.widget<FilledButton>(find.byKey(button)).onPressed, isNull);
-      await tester.pump(const Duration(seconds: 6));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
       expect(notice, findsNothing);
     },
   );
@@ -170,10 +192,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(button));
-      await tester.pumpAndSettle();
+      await expectResultNotice(tester, '官方结果未确认');
       expect(count, 1);
-      expect(find.text('官方结果未确认'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 6));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
       expect(find.text('官方结果未确认'), findsNothing);
       expect(
         tester

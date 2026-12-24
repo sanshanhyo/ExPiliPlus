@@ -332,8 +332,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count videos · $visibility',
-      one: '1 video · $visibility',
+      other: '$count videos $visibility',
+      one: '1 video $visibility',
     );
     return '$_temp0';
   }
@@ -1005,7 +1005,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String memberFollowersAndVideos(String followers, String videos) {
-    return '$followers followers · $videos videos';
+    return '$followers followers $videos videos';
   }
 
   @override
@@ -2298,7 +2298,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String videoCoinBalanceAndCoined(String balance) {
-    return 'Coin balance: $balance · 1 Coin given';
+    return 'Coin balance: $balance 1 Coin given';
   }
 
   @override
@@ -2336,7 +2336,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String videoOngoingUpdatedTo(String episode) {
-    return 'Ongoing · Updated to $episode';
+    return 'Ongoing Updated to $episode';
   }
 
   @override
@@ -4438,7 +4438,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsDownloadedWithSize(String size) {
-    return 'Downloaded · $size';
+    return 'Downloaded $size';
   }
 
   @override
@@ -5108,7 +5108,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statisticsRecordCoverage(int count, String start, String end) {
-    return 'Latest $count records · $start – $end';
+    return 'Latest $count records $start – $end';
   }
 
   @override
@@ -5182,7 +5182,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count records',
       one: '$count record',
     );
-    return '$date · $_temp0';
+    return '$date $_temp0';
   }
 
   @override
@@ -5194,7 +5194,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statisticsHourTooltip(int hour, int count) {
-    return '$hour:00 · $count items';
+    return '$hour:00 $count items';
   }
 
   @override
@@ -5213,7 +5213,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statisticsUploaderSummary(int contentCount, int completedCount) {
-    return '$contentCount viewed · $completedCount completed';
+    return '$contentCount viewed $completedCount completed';
   }
 
   @override
@@ -5221,7 +5221,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String statisticsRemainingTotal(int count, String duration) {
-    return '$count items · about $duration remaining';
+    return '$count items about $duration remaining';
   }
 
   @override
@@ -6169,8 +6169,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items · $visibility',
-      one: '1 item · $visibility',
+      other: '$count items $visibility',
+      one: '1 item $visibility',
     );
     return '$_temp0';
   }
@@ -6259,7 +6259,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String favoriteUploaderCollectionSummary(Object count, Object name) {
-    return '$count items · $name';
+    return '$count items $name';
   }
 
   @override
@@ -6268,7 +6268,7 @@ class AppLocalizationsEn extends AppLocalizations {
     Object name,
     Object views,
   ) {
-    return 'Creator: $name\n$count videos · $views views';
+    return 'Creator: $name\n$count videos $views views';
   }
 
   @override
@@ -7085,7 +7085,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String topicStats(String views, String discussions) {
-    return '$views views · $discussions discussions';
+    return '$views views $discussions discussions';
   }
 
   @override
@@ -7188,7 +7188,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String matchEndedAt(String date) {
-    return '$date · Ended';
+    return '$date Ended';
   }
 
   @override
@@ -7560,7 +7560,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String messagesLiveBy(String author) {
-    return '$author · Live';
+    return '$author Live';
   }
 
   @override
@@ -7684,7 +7684,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String articleAuthorReads(String author, int count) {
-    return '$author · $count reads';
+    return '$author $count reads';
   }
 
   @override
@@ -7740,7 +7740,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String liveSearchUserStats(String area, String followers) {
-    return 'Category: $area · $followers followers';
+    return 'Category: $area $followers followers';
   }
 
   @override
@@ -8650,7 +8650,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String predictionFormSubmitAmount(int amount) {
-    return 'Submit prediction · $amount coins';
+    return 'Submit prediction $amount coins';
   }
 
   @override
@@ -9137,14 +9137,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count new updates · Jump to latest',
-      one: '1 new update · Jump to latest',
+      other: '$count new updates Jump to latest',
+      one: '1 new update Jump to latest',
     );
     return '$_temp0';
   }
 
   @override
-  String get desktopDynamicsNewUpdates => 'New updates · Jump to latest';
+  String get desktopDynamicsNewUpdates => 'New updates Jump to latest';
 
   @override
   String get desktopDynamicsKeepLooking => 'Keep looking for your place';

@@ -96,7 +96,7 @@
   "mineFavorites": "Favorites",
   "favoritePublic": "Public",
   "favoritePrivate": "Private",
-  "favoriteFolderSummary": "{count, plural, =1{1 video · {visibility}} other{{count} videos · {visibility}}}",
+  "favoriteFolderSummary": "{count, plural, =1{1 video {visibility}} other{{count} videos {visibility}}}",
   "onboardingAiCredit": "Thanks to LiJiaHua1024 / OjinjinNet",
   "onboardingSyncCredit": "Thanks to sky1wu / Bili-SyncPlay",
   "onboardingMoreFeatures": "More features",
@@ -293,7 +293,7 @@
   "memberBlocked": "Blocked",
   "memberSpecialFollow": "Priority follow",
   "memberFollow": "Follow",
-  "memberFollowersAndVideos": "{followers} followers · {videos} videos",
+  "memberFollowersAndVideos": "{followers} followers {videos} videos",
   "memberEditProfile": "Edit profile",
   "memberViewProfile": "View profile",
   "playerSuperResolutionEfficiency": "Performance",
@@ -664,7 +664,7 @@
   "videoNotEnoughCoins": "Not enough Coins",
   "videoCoinBalance": "Coin balance: {balance}",
   "videoAlreadyCoinedOne": "1 Coin given",
-  "videoCoinBalanceAndCoined": "Coin balance: {balance} · 1 Coin given",
+  "videoCoinBalanceAndCoined": "Coin balance: {balance} 1 Coin given",
   "videoCoinAndLike": "Like too",
   "videoEpisodes": "Episodes",
   "videoNoEpisodes": "No episodes are available",
@@ -672,7 +672,7 @@
   "videoCollection": "Collection: {title}",
   "videoCollectionLabel": "Collection",
   "videoEpisodePosition": "Episode {current} of {total}",
-  "videoOngoingUpdatedTo": "Ongoing · Updated to {episode}",
+  "videoOngoingUpdatedTo": "Ongoing Updated to {episode}",
   "videoEpisodeNumber": "Episode {number}",
   "videoReviews": "Reviews",
   "videoSummary": "Summary",
@@ -1304,7 +1304,7 @@
   "settingsFontDownloaded": "{font} downloaded",
   "settingsFontDownloading": "Downloading {progress}%",
   "settingsFontConnecting": "Connecting to download source",
-  "settingsDownloadedWithSize": "Downloaded · {size}",
+  "settingsDownloadedWithSize": "Downloaded {size}",
   "settingsDownloaded": "Downloaded",
   "settingsDownloadFont": "Download font",
   "settingsFontErrorIncompleteFile": "The font file is incomplete. Download it again",
@@ -1508,7 +1508,7 @@
   "statisticsEmpty": "No watch history is available to analyze",
   "statisticsOverview": "Recent viewing overview",
   "statisticsDateRange": "{start} – {end}",
-  "statisticsRecordCoverage": "Latest {count} records · {start} – {end}",
+  "statisticsRecordCoverage": "Latest {count} records {start} – {end}",
   "statisticsRecordLimitReached": "Reached bilibili's 1,200-record query limit",
   "statisticsDistinctContent": "Different items viewed",
   "statisticsCompleted": "Completed",
@@ -1528,7 +1528,7 @@
   "statisticsActivity": "Activity",
   "statisticsActivityDescription": "The full date span covered by the available records",
   "statisticsActivityTooltip": "{date}: {count} items",
-  "statisticsActivityRecords": "{date} · {count, plural, =1{{count} record} other{{count} records}}",
+  "statisticsActivityRecords": "{date} {count, plural, =1{{count} record} other{{count} records}}",
   "@statisticsActivityRecords": {
     "placeholders": {
       "date": {
@@ -1541,14 +1541,14 @@
   },
   "statisticsRecordTime": "Active hours",
   "statisticsRecordTimeDescription": "Based on when each history entry was last updated",
-  "statisticsHourTooltip": "{hour}:00 · {count} items",
+  "statisticsHourTooltip": "{hour}:00 {count} items",
   "statisticsContentTypes": "Content types",
   "statisticsContentTypesDescription": "The content mix in the available records",
   "statisticsTopUploaders": "Top uploaders",
   "statisticsTopUploadersDescription": "Ranked by the number of different items viewed",
-  "statisticsUploaderSummary": "{contentCount} viewed · {completedCount} completed",
+  "statisticsUploaderSummary": "{contentCount} viewed {completedCount} completed",
   "statisticsContinueWatching": "Continue watching",
-  "statisticsRemainingTotal": "{count} items · about {duration} remaining",
+  "statisticsRemainingTotal": "{count} items about {duration} remaining",
   "statisticsRemaining": "{duration} remaining",
   "statisticsDataSourceNotice": "Based on up to the latest 1,200 cross-platform history records currently available from bilibili. Paused, cleared, or unrecorded history isn't included; record times and remaining durations don't represent actual watch time.",
   "statisticsTypeVideo": "Videos",
@@ -1869,7 +1869,7 @@
   "commonCreate": "Create",
   "favoriteSortMethod": "Sort by",
   "favoriteContentCount": "{count, plural, =1{1 item} other{{count} items}}",
-  "favoriteContentSummary": "{count, plural, =1{1 item · {visibility}} other{{count} items · {visibility}}}",
+  "favoriteContentSummary": "{count, plural, =1{1 item {visibility}} other{{count} items {visibility}}}",
   "favoriteEditInfo": "Edit details",
   "favoriteShareToPost": "Share to post",
   "favoriteClearUnavailable": "Clear unavailable items",
@@ -1897,8 +1897,8 @@
   "favoritePublicSetting": "Public",
   "favoriteCollectionBadge": "Collection",
   "favoriteFolderBadge": "Favorites folder",
-  "favoriteUploaderCollectionSummary": "{count} items · {name}",
-  "favoriteCreatedCollectionSummary": "Creator: {name}\n{count} videos · {views} views",
+  "favoriteUploaderCollectionSummary": "{count} items {name}",
+  "favoriteCreatedCollectionSummary": "Creator: {name}\n{count} videos {views} views",
   "favoriteOrderRecentlyAdded": "Recently added",
   "favoriteOrderMostPlayed": "Most played",
   "favoriteOrderRecentlyPublished": "Recently published",
@@ -2161,7 +2161,7 @@
   "downloadVideoCachedNotification": "Video downloaded",
   "topicJoin": "Join topic",
   "topicStarted": "Started this topic",
-  "topicStats": "{views} views · {discussions} discussions",
+  "topicStats": "{views} views {discussions} discussions",
   "@topicStats": {
     "placeholders": {
       "views": {
@@ -2261,7 +2261,7 @@
   "followFollowerRemoved": "Follower removed",
   "matchDetails": "Match details",
   "matchWatchLive": "Watch live",
-  "matchEndedAt": "{date} · Ended",
+  "matchEndedAt": "{date} Ended",
   "@matchEndedAt": {
     "placeholders": {
       "date": {
@@ -2457,7 +2457,7 @@
   "commonAlbum": "Album",
   "commonArticle": "Article",
   "messagesAutoReply": "This is an automated reply",
-  "messagesLiveBy": "{author} · Live",
+  "messagesLiveBy": "{author} Live",
   "@messagesLiveBy": {
     "placeholders": {
       "author": {
@@ -2571,7 +2571,7 @@
       }
     }
   },
-  "articleAuthorReads": "{author} · {count} reads",
+  "articleAuthorReads": "{author} {count} reads",
   "@articleAuthorReads": {
     "placeholders": {
       "author": {
@@ -2640,7 +2640,7 @@
   },
   "memberSupport": "Support",
   "memberSupportDaysSuffix": " days",
-  "liveSearchUserStats": "Category: {area} · {followers} followers",
+  "liveSearchUserStats": "Category: {area} {followers} followers",
   "@liveSearchUserStats": {
     "placeholders": {
       "area": {
@@ -3050,7 +3050,7 @@
   "predictionFormAvailableCoins": "Up to {amount} whole coins available for this entry",
   "@predictionFormAvailableCoins": {"placeholders": {"amount": {"type": "int"}}},
   "predictionFormSubmit": "Submit prediction",
-  "predictionFormSubmitAmount": "Submit prediction · {amount} coins",
+  "predictionFormSubmitAmount": "Submit prediction {amount} coins",
   "@predictionFormSubmitAmount": {"placeholders": {"amount": {"type": "int"}}},
   "predictionFormBalance": "Coin balance {balance}",
   "@predictionFormBalance": {"placeholders": {"balance": {"type": "String"}}},
@@ -3219,7 +3219,7 @@
   "desktopPlayerCopyTimedLink": "Copy link at current time",
   "desktopPlayerCopyBv": "Copy BV ID",
   "desktopPlayerCopyAv": "Copy AV ID",
-  "desktopDynamicsUpdatesCount": "{count, plural, =1{1 new update · Jump to latest} other{{count} new updates · Jump to latest}}",
+  "desktopDynamicsUpdatesCount": "{count, plural, =1{1 new update Jump to latest} other{{count} new updates Jump to latest}}",
   "@desktopDynamicsUpdatesCount": {
     "placeholders": {
       "count": {
@@ -3227,7 +3227,7 @@
       }
     }
   },
-  "desktopDynamicsNewUpdates": "New updates · Jump to latest",
+  "desktopDynamicsNewUpdates": "New updates Jump to latest",
   "desktopDynamicsKeepLooking": "Keep looking for your place",
   "desktopDynamicsReadMarker": "Where you left off",
   "desktopDynamicsContinue": "Continue loading",

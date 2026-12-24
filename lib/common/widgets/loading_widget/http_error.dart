@@ -67,7 +67,7 @@ class HttpError extends StatelessWidget {
       if (message.contains('HandshakeException')) 'TLS handshake',
       if (message.contains('FormatException')) 'FormatException',
       if (message.contains('DioException')) 'DioException',
-    ].join(' · ');
+    ].join(' ');
     final body = Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),

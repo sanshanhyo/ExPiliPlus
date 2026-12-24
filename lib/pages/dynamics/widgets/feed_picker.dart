@@ -157,7 +157,7 @@ class _PickerState extends State<_Picker> {
                   InputDecoration(
                     prefixIcon: const Icon(Icons.search),
                     hintText: widget.authors
-                        ? '${l.commonSearch} · ${l.mineFollowing}'
+                        ? '${l.commonSearch} ${l.mineFollowing}'
                         : zh
                         ? '搜索当前已加载的动态'
                         : 'Search loaded posts',

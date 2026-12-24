@@ -202,7 +202,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Record on Tuesday'), findsOneWidget);
-    expect(find.text('August 4, 2026 · 1 record'), findsOneWidget);
+    expect(find.text('August 4, 2026 1 record'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -290,9 +290,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Videos · Animation'), findsOneWidget);
-    expect(find.text('Videos · Uncategorized'), findsOneWidget);
-    expect(find.text('Live · Games'), findsOneWidget);
+    expect(find.text('Videos Animation'), findsOneWidget);
+    expect(find.text('Videos Uncategorized'), findsOneWidget);
+    expect(find.text('Live Games'), findsOneWidget);
     expect(find.text('Anime & TV'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('statistics-content-legend-scroll')),

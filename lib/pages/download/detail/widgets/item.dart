@@ -354,7 +354,7 @@ class DetailItem extends StatelessWidget {
           context.l10n.localizedEpisodeTitle(entry.showTitle),
         entry.totalBytes.formatSize,
         ?entry.ownerName,
-      ].join(' · ');
+      ].join(' ');
       return LibraryItem(
         layout: display,
         cover: cover,

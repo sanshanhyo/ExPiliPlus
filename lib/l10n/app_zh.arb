@@ -145,7 +145,7 @@
   "mineFavorites": "我的收藏",
   "favoritePublic": "公开",
   "favoritePrivate": "私密",
-  "favoriteFolderSummary": "{count, plural, =0{共 0 条视频 · {visibility}} =1{共 1 条视频 · {visibility}} other{共 {count} 条视频 · {visibility}}}",
+  "favoriteFolderSummary": "{count, plural, =0{共 0 条视频 {visibility}} =1{共 1 条视频 {visibility}} other{共 {count} 条视频 {visibility}}}",
   "@favoriteFolderSummary": {
     "placeholders": {
       "count": {
@@ -470,7 +470,7 @@
   "memberBlocked": "已拉黑",
   "memberSpecialFollow": "特别关注",
   "memberFollow": "关注",
-  "memberFollowersAndVideos": "{followers} 粉丝 · {videos} 个视频",
+  "memberFollowersAndVideos": "{followers} 粉丝 {videos} 个视频",
   "@memberFollowersAndVideos": {
     "placeholders": {
       "followers": {
@@ -2599,7 +2599,7 @@
     }
   },
   "settingsFontConnecting": "正在连接下载源",
-  "settingsDownloadedWithSize": "已下载 · {size}",
+  "settingsDownloadedWithSize": "已下载 {size}",
   "@settingsDownloadedWithSize": {
     "placeholders": {
       "size": {
@@ -2841,7 +2841,7 @@
       }
     }
   },
-  "statisticsRecordCoverage": "最近 {count} 条记录 · {start} – {end}",
+  "statisticsRecordCoverage": "最近 {count} 条记录 {start} – {end}",
   "@statisticsRecordCoverage": {
     "placeholders": {
       "count": {
@@ -2884,7 +2884,7 @@
       }
     }
   },
-  "statisticsActivityRecords": "{date} · {count} 条记录",
+  "statisticsActivityRecords": "{date} {count} 条记录",
   "@statisticsActivityRecords": {
     "placeholders": {
       "date": {
@@ -2897,7 +2897,7 @@
   },
   "statisticsRecordTime": "活跃时段",
   "statisticsRecordTimeDescription": "按观看记录最后更新时间统计",
-  "statisticsHourTooltip": "{hour}:00 · {count} 个内容",
+  "statisticsHourTooltip": "{hour}:00 {count} 个内容",
   "@statisticsHourTooltip": {
     "placeholders": {
       "hour": {
@@ -2912,7 +2912,7 @@
   "statisticsContentTypesDescription": "当前可查询记录中的内容构成",
   "statisticsTopUploaders": "常看 UP 主",
   "statisticsTopUploadersDescription": "按浏览过的不同内容数量排序",
-  "statisticsUploaderSummary": "{contentCount} 个内容 · {completedCount} 个看完",
+  "statisticsUploaderSummary": "{contentCount} 个内容 {completedCount} 个看完",
   "@statisticsUploaderSummary": {
     "placeholders": {
       "contentCount": {
@@ -2924,7 +2924,7 @@
     }
   },
   "statisticsContinueWatching": "继续观看",
-  "statisticsRemainingTotal": "{count} 个内容 · 预计剩余 {duration}",
+  "statisticsRemainingTotal": "{count} 个内容 预计剩余 {duration}",
   "@statisticsRemainingTotal": {
     "placeholders": {
       "count": {
@@ -3262,7 +3262,7 @@
   "commonCreate": "创建",
   "favoriteSortMethod": "排序方式",
   "favoriteContentCount": "{count}个内容",
-  "favoriteContentSummary": "{count}个内容 · {visibility}",
+  "favoriteContentSummary": "{count}个内容 {visibility}",
   "favoriteEditInfo": "编辑信息",
   "favoriteShareToPost": "分享至动态",
   "favoriteClearUnavailable": "清除失效内容",
@@ -3290,8 +3290,8 @@
   "favoritePublicSetting": "公开",
   "favoriteCollectionBadge": "合集",
   "favoriteFolderBadge": "收藏夹",
-  "favoriteUploaderCollectionSummary": "{count}个内容 · {name}",
-  "favoriteCreatedCollectionSummary": "创建者：{name}\n{count}个视频 · {views}播放",
+  "favoriteUploaderCollectionSummary": "{count}个内容 {name}",
+  "favoriteCreatedCollectionSummary": "创建者：{name}\n{count}个视频 {views}播放",
   "favoriteOrderRecentlyAdded": "最近收藏",
   "favoriteOrderMostPlayed": "最多播放",
   "favoriteOrderRecentlyPublished": "最近投稿",
@@ -3554,7 +3554,7 @@
   "downloadVideoCachedNotification": "视频已缓存完成",
   "topicJoin": "参与话题",
   "topicStarted": "发起",
-  "topicStats": "{views} 浏览 · {discussions} 讨论",
+  "topicStats": "{views} 浏览 {discussions} 讨论",
   "@topicStats": {
     "placeholders": {
       "views": {
@@ -3654,7 +3654,7 @@
   "followFollowerRemoved": "移除成功",
   "matchDetails": "比赛详情",
   "matchWatchLive": "看直播",
-  "matchEndedAt": "{date} · 已结束",
+  "matchEndedAt": "{date} 已结束",
   "@matchEndedAt": {
     "placeholders": {
       "date": {
@@ -3850,7 +3850,7 @@
   "commonAlbum": "相簿",
   "commonArticle": "专栏",
   "messagesAutoReply": "此条消息为自动回复",
-  "messagesLiveBy": "{author} · 直播",
+  "messagesLiveBy": "{author} 直播",
   "@messagesLiveBy": {
     "placeholders": {
       "author": {
@@ -3964,7 +3964,7 @@
       }
     }
   },
-  "articleAuthorReads": "{author} · {count} 阅读",
+  "articleAuthorReads": "{author} {count} 阅读",
   "@articleAuthorReads": {
     "placeholders": {
       "author": {
@@ -4033,7 +4033,7 @@
   },
   "memberSupport": "充电",
   "memberSupportDaysSuffix": " 天",
-  "liveSearchUserStats": "分区：{area} · 关注数：{followers}",
+  "liveSearchUserStats": "分区：{area} 关注数：{followers}",
   "@liveSearchUserStats": {
     "placeholders": {
       "area": {
@@ -4451,7 +4451,7 @@
   "predictionFormAvailableCoins": "本次可投入的整数硬币上限为 {amount}",
   "@predictionFormAvailableCoins": {"placeholders": {"amount": {"type": "int"}}},
   "predictionFormSubmit": "提交预测",
-  "predictionFormSubmitAmount": "提交预测 · {amount} 硬币",
+  "predictionFormSubmitAmount": "提交预测 {amount} 硬币",
   "@predictionFormSubmitAmount": {"placeholders": {"amount": {"type": "int"}}},
   "predictionFormBalance": "硬币余额 {balance}",
   "@predictionFormBalance": {"placeholders": {"balance": {"type": "String"}}},
@@ -4620,7 +4620,7 @@
   "desktopPlayerCopyTimedLink": "复制当前时间链接",
   "desktopPlayerCopyBv": "复制 BV 号",
   "desktopPlayerCopyAv": "复制 AV 号",
-  "desktopDynamicsUpdatesCount": "有 {count} 条新动态 · 回到最新",
+  "desktopDynamicsUpdatesCount": "有 {count} 条新动态 回到最新",
   "@desktopDynamicsUpdatesCount": {
     "placeholders": {
       "count": {
@@ -4628,7 +4628,7 @@
       }
     }
   },
-  "desktopDynamicsNewUpdates": "有新动态 · 回到最新",
+  "desktopDynamicsNewUpdates": "有新动态 回到最新",
   "desktopDynamicsKeepLooking": "继续查找上次阅读位置",
   "desktopDynamicsReadMarker": "上次看到这里",
   "desktopDynamicsContinue": "继续加载",

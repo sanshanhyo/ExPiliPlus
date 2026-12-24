@@ -207,7 +207,7 @@ class _MobileRelationItemState extends State<MobileRelationItem> {
         title: Text(
           action == .block
               ? (blocked ? l.memberUnblockConfirm : l.memberBlockConfirm)
-              : '${l.followUnfollow} · $_name',
+              : '${l.followUnfollow} $_name',
         ),
       );
       if (!confirm || !current()) return;

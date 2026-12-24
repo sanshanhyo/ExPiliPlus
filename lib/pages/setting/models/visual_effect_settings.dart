@@ -22,7 +22,7 @@ PopupModel<T> _choice<T extends EnumWithLabel>(
   labelBuilder: (value) => zh
       ? value.label
       : switch (value.label) {
-          '标准 · 1×' => 'Normal · 1×',
+          '标准 1×' => 'Normal 1×',
           '低' => 'Low',
           '标准' => 'Standard',
           '高' => 'High',

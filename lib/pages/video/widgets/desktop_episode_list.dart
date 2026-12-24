@@ -473,7 +473,7 @@ class _DesktopEpisodeListState extends State<DesktopEpisodeList> {
       if (current) l10n.playerNowPlaying,
       if (seconds > 0) DurationUtils.formatDuration(seconds),
       if (finished && !current) l10n.downloadWatched,
-    ].join(' · ');
+    ].join(' ');
     return Column(
       spacing: 2,
       crossAxisAlignment: CrossAxisAlignment.start,

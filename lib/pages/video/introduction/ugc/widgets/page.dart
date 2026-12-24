@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/mobile_episode_rail.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/models_new/video/video_detail/episode.dart';
@@ -11,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 class PagePanel extends StatefulWidget {
   const PagePanel({
     super.key,
+    this.mobileGlass = false,
     this.parts,
     this.bvid,
     this.cover,
@@ -35,6 +37,7 @@ class PagePanel extends StatefulWidget {
   final bool showList; // ugc side panel
   final VoidCallback? onBack; // episode panel
 
+  final bool mobileGlass;
   final ShowEpisodes? showEpisodes;
   final UgcIntroController ugcIntroController;
 
@@ -79,12 +82,13 @@ class _PagePanelState extends State<PagePanel> {
     super.initState();
     _reset();
     _scrollController = ScrollController(keepScrollOffset: false);
-    if (_isCurr && _index > 0) {
+    if (!widget.mobileGlass && _isCurr && _index > 0) {
       WidgetsBinding.instance.addPostFrameCallback(_jumpToCurrent);
     }
   }
 
   void _jumpToCurrent([_, bool anim = false]) {
+    if (!mounted || !_scrollController.hasClients) return;
     final position = _scrollController.position;
     final scrollOffset = calcPageItemOffset(
       index: _index,
@@ -127,6 +131,7 @@ class _PagePanelState extends State<PagePanel> {
     if (dispose) return;
     if (!mounted) return;
     setState(() {});
+    if (widget.mobileGlass) return;
     if (bvidChanged) {
       _jumpToCurrent();
     } else {
@@ -136,6 +141,16 @@ class _PagePanelState extends State<PagePanel> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.mobileGlass && widget.showEpisodes != null) {
+      return MobileEpisodeRail(
+        title: context.l10n.videoEpisodes,
+        current: _index,
+        episodes: _parts,
+        onOpen: () => widget.showEpisodes!(type: .part),
+        onSelect: _selectPart,
+        progress: mobileEpisodeProgress(_ugcController),
+      );
+    }
     final child = widget.showList
         ? SizedBox(
             height: 45,
@@ -191,6 +206,21 @@ class _PagePanelState extends State<PagePanel> {
     return child!;
   }
 
+  void _selectPart(int index) {
+    final item = _parts[index];
+    if (widget.onDownload case final onDownload?) {
+      if (onDownload(item) && mounted) setState(() {});
+      return;
+    }
+    widget.onBack?.call();
+    if (_isCurr && _index == index) return;
+    _ugcController.onChangeEpisode(
+      item
+        ..bvid ??= widget.bvid
+        ..cover ??= widget.cover,
+    );
+  }
+
   Widget _buildItem(int index) {
     final isCurr = _isCurr && _index == index;
     final item = _parts[index];
@@ -202,21 +232,7 @@ class _PagePanelState extends State<PagePanel> {
         borderRadius: const .all(.circular(6)),
         child: InkWell(
           borderRadius: const .all(.circular(6)),
-          onTap: () {
-            if (widget.onDownload case final onDownload?) {
-              if (onDownload(item) && mounted) {
-                setState(() {});
-              }
-              return;
-            }
-            widget.onBack?.call();
-            if (isCurr) return;
-            _ugcController.onChangeEpisode(
-              item
-                ..bvid ??= widget.bvid
-                ..cover ??= widget.cover,
-            );
-          },
+          onTap: () => _selectPart(index),
           child: Stack(
             clipBehavior: .none,
             children: [

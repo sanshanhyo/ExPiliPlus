@@ -360,7 +360,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
                     ),
                   ),
                   Text(
-                    '${tribee.dynCountText ?? ''} · ${tribee.latestTimeText ?? ''}',
+                    '${tribee.dynCountText ?? ''} ${tribee.latestTimeText ?? ''}',
                     style: TextStyle(
                       fontSize: 13,
                       color: colorScheme.onSurfaceVariant,

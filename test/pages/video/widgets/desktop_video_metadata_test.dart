@@ -11,7 +11,7 @@ const _firstAid = 117762903049360;
 const _secondBvid = 'BV1dCCnz1Ea2';
 const _secondAid = 456789;
 const _metadataKey = ValueKey('video statistics');
-const _statsLabel = '28.4万播放  ·  275弹幕  ·  202人正在看';
+const _statsLabel = '28.4万播放 275弹幕 202人正在看';
 
 Widget _app({
   String bvid = _firstBvid,

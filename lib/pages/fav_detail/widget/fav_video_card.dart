@@ -101,7 +101,7 @@ class FavVideoCardH extends StatelessWidget {
           [
             if (item.upper?.name?.isNotEmpty == true) item.upper!.name!,
             if (item.favTime != null) DateFormatUtils.dateFormat(item.favTime),
-          ].join(' · '),
+          ].join(' '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

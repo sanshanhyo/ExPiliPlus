@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/mobile_intro_sheet.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/constants.dart';
@@ -116,6 +117,14 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         ),
       );
     }
+    if (_mobile) {
+      return SliverPadding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+        sliver: SliverToBoxAdapter(
+          child: Obx(() => _mobileDetails(introController.videoDetail.value)),
+        ),
+      );
+    }
     final isPortrait = widget.isPortrait;
     final isHorizontal = !isPortrait && widget.isHorizontal;
     return SliverPadding(
@@ -176,25 +185,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                         ),
                       ),
                     ),
-                  Obx(
-                    () => introController.status.value
-                        ? const SizedBox.shrink()
-                        : Center(
-                            child: TextButton.icon(
-                              icon: const Icon(Icons.refresh),
-                              onPressed: () {
-                                introController
-                                  ..status.value = true
-                                  ..queryVideoIntro();
-                                if (videoDetailCtr.videoUrl.isNullOrEmpty &&
-                                    !videoDetailCtr.isQuerying) {
-                                  videoDetailCtr.queryVideoUrl();
-                                }
-                              },
-                              label: Text(context.l10n.commonTapToReload),
-                            ),
-                          ),
-                  ),
+                  _retry(),
                   // 点赞收藏转发 布局样式2
                   if (!isHorizontal) ...[
                     const SizedBox(height: 8),
@@ -235,6 +226,221 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
       ),
     );
   }
+
+  bool get _mobile =>
+      !widget.desktop && PlatformUtils.isMobile && widget.isPortrait;
+
+  Widget _mobileDetails(VideoDetailData detail) {
+    final isLoading = detail.bvid == null;
+    final staff = detail.staff;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: isLoading ? null : () => _openDescription(detail),
+          onLongPress: isLoading
+              ? null
+              : () {
+                  Feedback.forLongPress(context);
+                  Utils.copyText(detail.title ?? '');
+                },
+          child: Row(
+            children: [
+              Expanded(child: _buildVideoTitle(detail)),
+              if (!isLoading)
+                IconButton(
+                  onPressed: () => _openDescription(detail),
+                  tooltip: context.l10n.videoDescription,
+                  icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                ),
+            ],
+          ),
+        ),
+        Row(
+          children: [
+            Expanded(child: _buildInfo(detail.stat, detail.pubdate)),
+            if (introController.enableAi && !isLoading)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: _buildAiButton(),
+              ),
+          ],
+        ),
+        if (introController.showArgueMsg)
+          if (detail.argueInfo?.argueMsg case final value?
+              when value.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: _buildArgueInfo(value),
+            ),
+        if (!isLoading && Pref.alwaysExpandIntroPanel)
+          ..._descriptionContent(detail),
+        const SizedBox(height: 12),
+        if (staff != null && staff.isNotEmpty)
+          _mobileStaff(staff, detail.owner?.mid)
+        else
+          _buildOwnerInfo(isLoading, true, false, detail),
+        _retry(),
+        const SizedBox(height: 10),
+        actionGrid(context, isLoading, introController, detail.stat),
+        if (!isLoading && detail.hasSeason)
+          SeasonPanel(
+            mobileGlass: true,
+            showEpisodes: widget.showEpisodes,
+            ugcIntroController: introController,
+          ),
+        if (!isLoading && detail.hasParts)
+          PagePanel(
+            mobileGlass: true,
+            ugcIntroController: introController,
+            bvid: introController.bvid,
+            showEpisodes: widget.showEpisodes,
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _descriptionContent(VideoDetailData detail) {
+    final rich = detail.descV2;
+    final parts = rich != null && rich.isNotEmpty
+        ? rich
+        : [
+            if (detail.desc?.trim().isNotEmpty == true)
+              DescV2(type: 1, rawText: detail.desc),
+          ];
+    return [
+      if (parts.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 12, bottom: 6),
+          child: SelectionText.rich(
+            buildDesc(parts),
+            style: const TextStyle(fontSize: 15, height: 1.54),
+          ),
+        ),
+      Obx(() {
+        final tags = introController.videoTags.value;
+        return tags != null && tags.isNotEmpty
+            ? _buildTags(tags)
+            : const SizedBox.shrink();
+      }),
+    ];
+  }
+
+  void _openDescription(VideoDetailData detail) {
+    feedBack();
+    final ids = videoDetailCtr.activeVideoIds;
+    showMobileIntroSheet(
+      context,
+      title: context.l10n.videoDescription,
+      playerHeight: videoDetailCtr.videoHeight,
+      onCopy: () => Utils.copyText(detail.title ?? ''),
+      children: [
+        _buildVideoTitle(detail, isSelectable: true),
+        const SizedBox(height: 10),
+        DesktopVideoMetadata(
+          statistics: _buildInfo(detail.stat, detail.pubdate),
+          bvid: ids.bvid,
+          aid: ids.aid,
+        ),
+        ..._descriptionContent(detail),
+      ],
+    );
+  }
+
+  Widget _mobileStaff(List<Staff> staff, int? ownerMid) {
+    final preview = staff.take(3).toList();
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => showMobileIntroSheet(
+          context,
+          title: context.l10n.videoCooperation,
+          playerHeight: videoDetailCtr.videoHeight,
+          children: [
+            for (final item in staff)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: _buildStaff(true, ownerMid, item),
+              ),
+          ],
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              height: 44,
+              width: 40 + 24.0 * (preview.length - 1),
+              child: Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  for (var i = 0; i < preview.length; i++)
+                    Positioned(
+                      left: i * 24.0,
+                      child: CircleAvatar(
+                        radius: 20,
+                        backgroundColor: colorScheme.surface,
+                        child: NetworkImgLayer(
+                          type: .avatar,
+                          src: preview[i].face,
+                          width: 36,
+                          height: 36,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    preview.map((e) => e.name).join(' '),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    context.l10n.videoCooperation,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _retry() => Obx(
+    () => introController.status.value
+        ? const SizedBox.shrink()
+        : Center(
+            child: TextButton.icon(
+              icon: const Icon(Icons.refresh),
+              onPressed: () {
+                introController
+                  ..status.value = true
+                  ..queryVideoIntro();
+                if (videoDetailCtr.videoUrl.isNullOrEmpty &&
+                    !videoDetailCtr.isQuerying) {
+                  videoDetailCtr.queryVideoUrl();
+                }
+              },
+              label: Text(context.l10n.commonTapToReload),
+            ),
+          ),
+  );
 
   Widget _desktopDetails(VideoDetailData detail) {
     final isLoading = detail.bvid == null;
@@ -523,7 +729,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
       if (isSelectable) {
         return SelectionText.rich(
           textSpan,
-          style: widget.desktop
+          style: widget.desktop || _mobile
               ? Theme.of(context).textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.w700)
               : const TextStyle(fontSize: 16),
@@ -533,7 +739,13 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         textSpan,
         maxLines: isExpand ? null : 2,
         overflow: isExpand ? null : .ellipsis,
-        style: const TextStyle(fontSize: 16),
+        style: _mobile
+            ? const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                height: 1.32,
+              )
+            : const TextStyle(fontSize: 16),
       );
     }
 
@@ -549,16 +761,33 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         int attr = introController.followStatus.value.attribute ?? 0;
         return TextButton(
           onPressed: () => introController.actionRelationMod(context),
-          style: TextButton.styleFrom(
-            tapTargetSize: .shrinkWrap,
-            visualDensity: const VisualDensity(vertical: -2.8),
-            foregroundColor: attr != 0
-                ? colorScheme.outline
-                : colorScheme.onSecondaryContainer,
-            backgroundColor: attr != 0
-                ? colorScheme.onInverseSurface
-                : colorScheme.secondaryContainer,
-          ),
+          style: _mobile
+              ? TextButton.styleFrom(
+                  shape: const StadiumBorder(),
+                  minimumSize: const Size(72, 40),
+                  foregroundColor: attr == 0
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
+                  backgroundColor: attr == 0
+                      ? colorScheme.primary.withValues(alpha: .13)
+                      : colorScheme.onSurface.withValues(alpha: .06),
+                  side: BorderSide(
+                    color: attr == 0
+                        ? colorScheme.primary.withValues(alpha: .22)
+                        : colorScheme.outlineVariant,
+                    width: .7,
+                  ),
+                )
+              : TextButton.styleFrom(
+                  tapTargetSize: .shrinkWrap,
+                  visualDensity: const VisualDensity(vertical: -2.8),
+                  foregroundColor: attr != 0
+                      ? colorScheme.outline
+                      : colorScheme.onSecondaryContainer,
+                  backgroundColor: attr != 0
+                      ? colorScheme.onInverseSurface
+                      : colorScheme.secondaryContainer,
+                ),
           child: Text(
             switch (attr) {
               1 => context.l10n.memberQuietlyFollowing,
@@ -582,12 +811,14 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     VideoStat? stat,
   ) {
     final desktop = widget.desktop;
+    final mobile = _mobile;
     return StreamBuilder(
       stream: _introActionSettings,
       builder: (context, snapshot) {
         final actions = <Widget>[
           Obx(
             () => ActionItem(
+              mobile: mobile,
               horizontal: desktop,
               animation: introController.tripleAnimation,
               icon: const Icon(FontAwesomeIcons.thumbsUp),
@@ -603,6 +834,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           Obx(
             () => ActionItem(
+              mobile: mobile,
               horizontal: desktop,
               icon: const Icon(FontAwesomeIcons.thumbsDown),
               selectIcon: const Icon(FontAwesomeIcons.solidThumbsDown),
@@ -616,6 +848,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           Obx(
             () => ActionItem(
+              mobile: mobile,
               horizontal: desktop,
               animation: introController.tripleAnimation,
               icon: const Icon(FontAwesomeIcons.b),
@@ -630,6 +863,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           Obx(
             () => ActionItem(
+              mobile: mobile,
               horizontal: desktop,
               animation: introController.tripleAnimation,
               icon: const Icon(FontAwesomeIcons.star),
@@ -648,6 +882,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           if (!desktop && Pref.showIntroDownload)
             ActionItem(
+              mobile: mobile,
               icon: const Icon(CustomIcons.download),
               onTap: () => videoDetailCtr.onDownload(context),
               text: context.l10n.videoDownload,
@@ -656,6 +891,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           if (!desktop && Pref.showIntroWatchLater)
             Obx(
               () => ActionItem(
+                mobile: mobile,
                 icon: const Icon(FontAwesomeIcons.clock),
                 selectIcon: const Icon(FontAwesomeIcons.solidClock),
                 onTap: () =>
@@ -666,6 +902,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
               ),
             ),
           ActionItem(
+            mobile: mobile,
             horizontal: desktop,
             icon: const Icon(FontAwesomeIcons.shareFromSquare),
             onTap: () => introController.actionShareVideo(context),
@@ -677,6 +914,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           if (desktop) _desktopMoreActions(context, isLoading),
         ];
+        if (mobile) return MobileVideoActions(actions: actions);
         return desktop
             ? Wrap(
                 spacing: 4,
@@ -870,7 +1108,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
               ),
             ),
           ),
-          followButton(context),
+          if (!_mobile || !isLoading) followButton(context),
         ],
         if (isHorizontal) ...[
           const SizedBox(width: 10),
@@ -915,6 +1153,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ? onTap
           : null,
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Stack(
             clipBehavior: .none,
@@ -991,26 +1230,29 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
             ],
           ),
           const SizedBox(width: 8),
-          Column(
-            mainAxisSize: .min,
-            crossAxisAlignment: .start,
-            children: [
-              Text(
-                item.name!,
-                maxLines: 1,
-                overflow: .ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: (item.vip?.status ?? 0) > 0 && item.vip?.type == 2
-                      ? colorScheme.vipColor
-                      : null,
+          Flexible(
+            fit: FlexFit.loose,
+            child: Column(
+              mainAxisSize: .min,
+              crossAxisAlignment: .start,
+              children: [
+                Text(
+                  item.name ?? '',
+                  maxLines: 1,
+                  overflow: .ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: (item.vip?.status ?? 0) > 0 && item.vip?.type == 2
+                        ? colorScheme.vipColor
+                        : null,
+                  ),
                 ),
-              ),
-              Text(
-                item.title!,
-                style: TextStyle(fontSize: 12, color: colorScheme.outline),
-              ),
-            ],
+                Text(
+                  item.title ?? '',
+                  style: TextStyle(fontSize: 12, color: colorScheme.outline),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1029,7 +1271,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     final userStat = introController.userStat.value;
     final card = userStat.card;
     final isVip = (card?.vip?.status ?? 0) > 0;
-    final owner = widget.desktop
+    final owner = widget.desktop || _mobile
         ? introController.videoDetail.value.owner
         : null;
     final name = card?.name ?? owner?.name ?? '';
@@ -1043,18 +1285,19 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           maxLines: 1,
           overflow: .ellipsis,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: _mobile ? 15 : 13,
+            fontWeight: _mobile ? FontWeight.w600 : null,
             color: isVip && card?.vip?.type == 2 ? colorScheme.vipColor : null,
           ),
         ),
-        if (!widget.desktop || card != null)
+        if ((!widget.desktop && !_mobile) || card != null)
           Text(
             context.l10n.memberFollowersAndVideos(
               NumUtils.numFormat(userStat.follower),
               NumUtils.numFormat(userStat.archiveCount),
             ),
-            maxLines: widget.desktop ? 1 : null,
-            overflow: widget.desktop ? TextOverflow.ellipsis : null,
+            maxLines: widget.desktop || _mobile ? 1 : null,
+            overflow: widget.desktop || _mobile ? TextOverflow.ellipsis : null,
             style: TextStyle(fontSize: 12, color: colorScheme.outline),
           ),
       ],
@@ -1075,17 +1318,17 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         children: [
           PendantAvatar(
             face,
-            size: 35,
+            size: _mobile ? 40 : 35,
             badgeSize: 14,
             vipStatus: card?.vip?.status,
             officialType: card?.official?.type,
           ),
-          if (widget.desktop) Flexible(child: labels) else labels,
+          if (widget.desktop || _mobile) Flexible(child: labels) else labels,
         ],
       ),
     );
     final mid = owner?.mid;
-    return mid != null && mid > 0
+    return widget.desktop && mid != null && mid > 0
         ? DesktopAuthorHoverCard(
             mid: mid,
             name: name,
@@ -1130,7 +1373,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         ),
       if (widget.desktop && introController.enableAi) _buildAiButton(),
     ];
-    return widget.desktop
+    return widget.desktop || _mobile
         ? Wrap(
             spacing: 10,
             runSpacing: 4,

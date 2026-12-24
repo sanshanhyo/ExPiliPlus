@@ -87,8 +87,9 @@ class FavArticleItem extends StatelessWidget {
                               value: item.stat!.like,
                               color: theme.colorScheme.outline,
                             ),
+                            const SizedBox(width: 8),
                             Text(
-                              '  ·  ${item.pubTime}',
+                              '${item.pubTime}',
                               maxLines: 1,
                               style: TextStyle(
                                 fontSize: 13,

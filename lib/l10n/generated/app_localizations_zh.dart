@@ -324,9 +324,9 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '共 $count 条视频 · $visibility',
-      one: '共 1 条视频 · $visibility',
-      zero: '共 0 条视频 · $visibility',
+      other: '共 $count 条视频 $visibility',
+      one: '共 1 条视频 $visibility',
+      zero: '共 0 条视频 $visibility',
     );
     return '$_temp0';
   }
@@ -980,7 +980,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String memberFollowersAndVideos(String followers, String videos) {
-    return '$followers 粉丝 · $videos 个视频';
+    return '$followers 粉丝 $videos 个视频';
   }
 
   @override
@@ -4273,7 +4273,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String settingsDownloadedWithSize(String size) {
-    return '已下载 · $size';
+    return '已下载 $size';
   }
 
   @override
@@ -4917,7 +4917,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String statisticsRecordCoverage(int count, String start, String end) {
-    return '最近 $count 条记录 · $start – $end';
+    return '最近 $count 条记录 $start – $end';
   }
 
   @override
@@ -4981,7 +4981,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String statisticsActivityRecords(String date, int count) {
-    return '$date · $count 条记录';
+    return '$date $count 条记录';
   }
 
   @override
@@ -4992,7 +4992,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String statisticsHourTooltip(int hour, int count) {
-    return '$hour:00 · $count 个内容';
+    return '$hour:00 $count 个内容';
   }
 
   @override
@@ -5009,7 +5009,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String statisticsUploaderSummary(int contentCount, int completedCount) {
-    return '$contentCount 个内容 · $completedCount 个看完';
+    return '$contentCount 个内容 $completedCount 个看完';
   }
 
   @override
@@ -5017,7 +5017,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String statisticsRemainingTotal(int count, String duration) {
-    return '$count 个内容 · 预计剩余 $duration';
+    return '$count 个内容 预计剩余 $duration';
   }
 
   @override
@@ -5938,7 +5938,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String favoriteContentSummary(num count, Object visibility) {
-    return '$count个内容 · $visibility';
+    return '$count个内容 $visibility';
   }
 
   @override
@@ -6024,7 +6024,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String favoriteUploaderCollectionSummary(Object count, Object name) {
-    return '$count个内容 · $name';
+    return '$count个内容 $name';
   }
 
   @override
@@ -6033,7 +6033,7 @@ class AppLocalizationsZh extends AppLocalizations {
     Object name,
     Object views,
   ) {
-    return '创建者：$name\n$count个视频 · $views播放';
+    return '创建者：$name\n$count个视频 $views播放';
   }
 
   @override
@@ -6836,7 +6836,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String topicStats(String views, String discussions) {
-    return '$views 浏览 · $discussions 讨论';
+    return '$views 浏览 $discussions 讨论';
   }
 
   @override
@@ -6937,7 +6937,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String matchEndedAt(String date) {
-    return '$date · 已结束';
+    return '$date 已结束';
   }
 
   @override
@@ -7307,7 +7307,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String messagesLiveBy(String author) {
-    return '$author · 直播';
+    return '$author 直播';
   }
 
   @override
@@ -7431,7 +7431,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String articleAuthorReads(String author, int count) {
-    return '$author · $count 阅读';
+    return '$author $count 阅读';
   }
 
   @override
@@ -7487,7 +7487,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String liveSearchUserStats(String area, String followers) {
-    return '分区：$area · 关注数：$followers';
+    return '分区：$area 关注数：$followers';
   }
 
   @override
@@ -8331,7 +8331,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String predictionFormSubmitAmount(int amount) {
-    return '提交预测 · $amount 硬币';
+    return '提交预测 $amount 硬币';
   }
 
   @override
@@ -8798,11 +8798,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String desktopDynamicsUpdatesCount(int count) {
-    return '有 $count 条新动态 · 回到最新';
+    return '有 $count 条新动态 回到最新';
   }
 
   @override
-  String get desktopDynamicsNewUpdates => '有新动态 · 回到最新';
+  String get desktopDynamicsNewUpdates => '有新动态 回到最新';
 
   @override
   String get desktopDynamicsKeepLooking => '继续查找上次阅读位置';
@@ -9206,9 +9206,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '共 $count 部影片 · $visibility',
-      one: '共 1 部影片 · $visibility',
-      zero: '共 0 部影片 · $visibility',
+      other: '共 $count 部影片 $visibility',
+      one: '共 1 部影片 $visibility',
+      zero: '共 0 部影片 $visibility',
     );
     return '$_temp0';
   }
@@ -9862,7 +9862,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String memberFollowersAndVideos(String followers, String videos) {
-    return '$followers 位粉絲 · $videos 部影片';
+    return '$followers 位粉絲 $videos 部影片';
   }
 
   @override
@@ -13156,7 +13156,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String settingsDownloadedWithSize(String size) {
-    return '已下載 · $size';
+    return '已下載 $size';
   }
 
   @override
@@ -13800,7 +13800,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String statisticsRecordCoverage(int count, String start, String end) {
-    return '最近 $count 筆記錄 · $start – $end';
+    return '最近 $count 筆記錄 $start – $end';
   }
 
   @override
@@ -13864,7 +13864,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String statisticsActivityRecords(String date, int count) {
-    return '$date · $count 筆記錄';
+    return '$date $count 筆記錄';
   }
 
   @override
@@ -13875,7 +13875,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String statisticsHourTooltip(int hour, int count) {
-    return '$hour:00 · $count 個內容';
+    return '$hour:00 $count 個內容';
   }
 
   @override
@@ -13892,7 +13892,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String statisticsUploaderSummary(int contentCount, int completedCount) {
-    return '$contentCount 個內容 · $completedCount 個看完';
+    return '$contentCount 個內容 $completedCount 個看完';
   }
 
   @override
@@ -13900,7 +13900,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String statisticsRemainingTotal(int count, String duration) {
-    return '$count 個內容 · 預計剩餘 $duration';
+    return '$count 個內容 預計剩餘 $duration';
   }
 
   @override
@@ -14821,7 +14821,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String favoriteContentSummary(num count, Object visibility) {
-    return '$count個內容 · $visibility';
+    return '$count個內容 $visibility';
   }
 
   @override
@@ -14907,7 +14907,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String favoriteUploaderCollectionSummary(Object count, Object name) {
-    return '$count個內容 · $name';
+    return '$count個內容 $name';
   }
 
   @override
@@ -14916,7 +14916,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     Object name,
     Object views,
   ) {
-    return '建立者：$name\n$count個影片 · $views播放';
+    return '建立者：$name\n$count個影片 $views播放';
   }
 
   @override
@@ -15719,7 +15719,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String topicStats(String views, String discussions) {
-    return '$views 次瀏覽 · $discussions 則討論';
+    return '$views 次瀏覽 $discussions 則討論';
   }
 
   @override
@@ -15820,7 +15820,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String matchEndedAt(String date) {
-    return '$date · 已結束';
+    return '$date 已結束';
   }
 
   @override
@@ -16190,7 +16190,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String messagesLiveBy(String author) {
-    return '$author · 直播';
+    return '$author 直播';
   }
 
   @override
@@ -16314,7 +16314,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String articleAuthorReads(String author, int count) {
-    return '$author · $count 次閱讀';
+    return '$author $count 次閱讀';
   }
 
   @override
@@ -16370,7 +16370,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String liveSearchUserStats(String area, String followers) {
-    return '分區：$area · 關注數：$followers';
+    return '分區：$area 關注數：$followers';
   }
 
   @override
@@ -17215,7 +17215,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String predictionFormSubmitAmount(int amount) {
-    return '提交預測 · $amount 硬幣';
+    return '提交預測 $amount 硬幣';
   }
 
   @override
@@ -17682,11 +17682,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String desktopDynamicsUpdatesCount(int count) {
-    return '有 $count 則新動態 · 回到最新';
+    return '有 $count 則新動態 回到最新';
   }
 
   @override
-  String get desktopDynamicsNewUpdates => '有新動態 · 回到最新';
+  String get desktopDynamicsNewUpdates => '有新動態 回到最新';
 
   @override
   String get desktopDynamicsKeepLooking => '繼續尋找上次閱讀位置';

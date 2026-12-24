@@ -76,7 +76,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
         body: SingleChildScrollView(
           child: HttpError(
             isSliver: false,
-            errMsg: '${l10n.settingsSaveComments} · ${l10n.commonDisabled}',
+            errMsg: '${l10n.settingsSaveComments} ${l10n.commonDisabled}',
             btnText: l10n.settingsTitle,
             onReload: () => PlatformUtils.isDesktop
                 ? Get.toNamed<void>('/setting?category=comments')

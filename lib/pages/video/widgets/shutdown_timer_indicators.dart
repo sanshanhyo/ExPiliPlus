@@ -165,7 +165,7 @@ class DesktopShutdownTimerButton extends StatelessWidget {
         padding: EdgeInsets.zero,
         tooltip: label == null
             ? l10n.playerSleepTimer
-            : '${l10n.playerSleepTimer} · $label',
+            : '${l10n.playerSleepTimer} $label',
         onPressed: onPressed,
         icon: SizedBox.square(
           dimension: 24,

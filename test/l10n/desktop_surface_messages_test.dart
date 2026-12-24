@@ -14,14 +14,14 @@ void main() {
     final traditional = AppLocalizationsZhHant();
     expect(
       english.desktopDynamicsUpdatesCount(1),
-      '1 new update · Jump to latest',
+      '1 new update Jump to latest',
     );
     expect(
       english.desktopDynamicsUpdatesCount(3),
-      '3 new updates · Jump to latest',
+      '3 new updates Jump to latest',
     );
-    expect(simplified.desktopDynamicsUpdatesCount(3), '有 3 条新动态 · 回到最新');
-    expect(traditional.desktopDynamicsUpdatesCount(3), '有 3 則新動態 · 回到最新');
+    expect(simplified.desktopDynamicsUpdatesCount(3), '有 3 条新动态 回到最新');
+    expect(traditional.desktopDynamicsUpdatesCount(3), '有 3 則新動態 回到最新');
     expect(traditional.desktopFollowingExpand, '展開關注清單');
     expect(traditional.desktopPlayerExitWide, '退出寬螢幕');
   });

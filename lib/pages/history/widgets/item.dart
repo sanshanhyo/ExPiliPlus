@@ -74,7 +74,7 @@ class HistoryItem extends StatelessWidget {
         if (item.authorName?.isNotEmpty == true) item.authorName!,
         if (episode != null && episode.isNotEmpty)
           context.l10n.localizedEpisodeTitle(episode),
-      ].join(' · ');
+      ].join(' ');
       return LibraryItem(
         layout: layout,
         cover: _cover(theme),
@@ -83,7 +83,7 @@ class HistoryItem extends StatelessWidget {
           [
             ?time,
             if (metadata.isNotEmpty) metadata,
-          ].join(' · '),
+          ].join(' '),
         ),
         trailing: enableMultiSelect
             ? Checkbox(

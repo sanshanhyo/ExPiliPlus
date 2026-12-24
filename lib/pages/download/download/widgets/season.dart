@@ -173,7 +173,7 @@ class SeasonInfoItem extends StatelessWidget {
         layout: display,
         cover: cover,
         title: Text(seasonInfo.title),
-        subtitle: Text('${bytes.formatSize} · ${seasonInfo.uname}'),
+        subtitle: Text('${bytes.formatSize} ${seasonInfo.uname}'),
         onTap: onTap,
         onLongPress: onLongPress,
       );

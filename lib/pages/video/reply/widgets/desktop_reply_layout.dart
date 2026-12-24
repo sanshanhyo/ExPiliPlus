@@ -281,7 +281,7 @@ class _DesktopReplyLayoutState extends State<DesktopReplyLayout> {
       localizations: context.l10n,
     );
     final location = reply.replyControl.location;
-    final timestamp = location.isEmpty ? date : '$date · $location';
+    final timestamp = location.isEmpty ? date : '$date $location';
     final isOwner = widget.isOwner && mid > 0;
     final nested = widget.nested;
     return ZanButtonGrpc(

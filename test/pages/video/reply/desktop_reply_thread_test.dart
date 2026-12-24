@@ -155,7 +155,7 @@ void main() {
       expect(first.maxLines, 2);
       expect(
         first.textSpan!.toPlainText(),
-        contains('User 2: Comment 2  2023-07-12 · Location'),
+        contains('User 2: Comment 2  2023-07-12 Location'),
       );
       final paper = tester.widget<Material>(surface);
       expect(paper.elevation, 0);

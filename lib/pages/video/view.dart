@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/video/widgets/mobile_video_details.dart';
+import 'package:ex_piliplus/router/mobile_page_route.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/season.dart'
     as ugc;
@@ -726,36 +728,46 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     return Obx(
       () {
         final isFullScreen = this.isFullScreen;
-        return Scaffold(
+        final mobileDetails =
+            isPortrait &&
+            videoDetailController.isUgc &&
+            !videoDetailController.isFileSource;
+        final page = Scaffold(
           resizeToAvoidBottomInset: false,
           appBar: removeAppBar(isFullScreen)
               ? null
               : PreferredSize(
                   preferredSize: const Size.fromHeight(0),
-                  child: Obx(
-                    () {
-                      final scrollRatio =
-                          videoDetailController.scrollRatio.value;
-                      return AppBar(
-                        toolbarHeight: 0,
-                        backgroundColor: isPortrait && scrollRatio > 0
-                            ? Color.lerp(
-                                Colors.black,
-                                themeData.colorScheme.surface,
-                                scrollRatio,
-                              )
-                            : Colors.black,
-                        systemOverlayStyle: Platform.isAndroid
-                            ? SystemUiOverlayStyle(
-                                statusBarIconBrightness:
-                                    isPortrait && scrollRatio >= 0.5
-                                    ? themeData.brightness.reverse
-                                    : .light,
-                                systemNavigationBarIconBrightness:
-                                    themeData.brightness.reverse,
-                              )
-                            : null,
-                      );
+                  child: Builder(
+                    builder: (barContext) {
+                      final edge = VideoCoverTint.edge(barContext);
+                      return Obx(() {
+                        final scrollRatio =
+                            videoDetailController.scrollRatio.value;
+                        return AppBar(
+                          toolbarHeight: 0,
+                          elevation: 0,
+                          scrolledUnderElevation: 0,
+                          surfaceTintColor: Colors.transparent,
+                          backgroundColor: isPortrait && scrollRatio > 0
+                              ? Color.lerp(
+                                  Colors.black,
+                                  edge,
+                                  scrollRatio,
+                                )
+                              : Colors.black,
+                          systemOverlayStyle: Platform.isAndroid
+                              ? SystemUiOverlayStyle(
+                                  statusBarIconBrightness:
+                                      isPortrait && scrollRatio >= 0.5
+                                      ? themeData.brightness.reverse
+                                      : .light,
+                                  systemNavigationBarIconBrightness:
+                                      themeData.brightness.reverse,
+                                )
+                              : null,
+                        );
+                      });
                     },
                   ),
                 ),
@@ -822,28 +834,50 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               key: videoDetailController.childKey,
               resizeToAvoidBottomInset: false,
               backgroundColor: Colors.transparent,
-              body: Column(
+              body: Stack(
+                fit: StackFit.expand,
                 children: [
-                  buildTabBar(onTap: videoDetailController.animToTop),
-                  Expanded(
-                    child: tabBarView(
-                      controller: videoDetailController.tabCtr,
-                      children: [
-                        videoIntro(
-                          isHorizontal: false,
-                          needCtr: false,
-                          isNested: true,
-                        ),
-                        if (videoDetailController.showReply)
-                          videoReplyPanel(isNested: true),
-                        if (_shouldShowSeasonPanel) seasonPanel,
-                      ],
+                  if (mobileDetails && !isFullScreen)
+                    const Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: 156,
+                      child: VideoCoverFade(),
                     ),
+                  Column(
+                    children: [
+                      buildTabBar(
+                        onTap: videoDetailController.animToTop,
+                        mobile: mobileDetails,
+                      ),
+                      Expanded(
+                        child: tabBarView(
+                          controller: videoDetailController.tabCtr,
+                          children: [
+                            videoIntro(
+                              isHorizontal: false,
+                              needCtr: false,
+                              isNested: true,
+                            ),
+                            if (videoDetailController.showReply)
+                              videoReplyPanel(isNested: true),
+                            if (_shouldShowSeasonPanel) seasonPanel,
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
           ),
+        );
+        return VideoCoverTint(
+          cover: mobileDetails && !isFullScreen
+              ? videoDetailController.cover.value
+              : '',
+          child: page,
         );
       },
     );
@@ -863,21 +897,25 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       icon = Icons.play_arrow_rounded;
       playLabel = l10n.videoResumePlayback;
     }
+    final labelColor = Color.lerp(
+      themeData.colorScheme.onSurface,
+      themeData.colorScheme.primary,
+      .28,
+    );
     final playBtn = Row(
       spacing: 2,
       mainAxisSize: .min,
       children: [
-        Icon(icon, color: themeData.colorScheme.primary),
+        Icon(icon, color: labelColor, size: 21),
         Text(
           playLabel,
-          style: TextStyle(color: themeData.colorScheme.primary),
+          style: TextStyle(color: labelColor, fontWeight: FontWeight.w600),
         ),
       ],
     );
-    return Opacity(
-      opacity: videoDetailController.scrollRatio.value,
-      child: Container(
-        color: themeData.colorScheme.surface,
+    return VideoCollapsedGlass(
+      progress: scrollRatio,
+      child: Align(
         alignment: .topCenter,
         child: SizedBox(
           height: kToolbarHeight,
@@ -919,7 +957,12 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                   ],
                 ),
               ),
-              Center(child: playBtn),
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 86),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: playBtn),
+                ),
+              ),
               Align(
                 alignment: .centerRight,
                 child: videoDetailController.playedTime == null
@@ -951,6 +994,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
+  // The poster and the player surface both overscan by one logical pixel.
+  // The collapsed glass must cover that strip on high-density displays too.
+  static const _posterBleed = 1.0;
+
   Widget _buildHeaderOverlay() {
     return Obx(
       () {
@@ -959,7 +1006,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           return const SizedBox.shrink();
         }
         return Positioned.fill(
-          bottom: -2,
+          bottom: -_posterBleed,
           child: GestureDetector(
             onTap: () {
               if (!videoDetailController.isFileSource) {
@@ -1784,6 +1831,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   Widget buildTabBar({
+    bool mobile = false,
     bool needIndicator = true,
     String? introText,
     bool showIntro = true,
@@ -1803,14 +1851,92 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       if (_shouldShowSeasonPanel)
         (type: VideoDetailTabType.playlist, label: l10n.videoPlaylist),
     ];
-    if (videoDetailController.tabCtr.length != tabs.length) {
+    final tabDuration = mobile ? MobilePageRoute.tabDuration(context) : null;
+    if (videoDetailController.tabCtr.length != tabs.length ||
+        (mobile &&
+            videoDetailController.tabCtr.animationDuration != tabDuration)) {
+      final oldIndex = videoDetailController.tabCtr.index;
       videoDetailController.tabCtr.dispose();
       videoDetailController.tabCtr = TabController(
         vsync: videoDetailController,
         length: tabs.length,
-        initialIndex: tabs.isEmpty
-            ? 0
-            : videoDetailController.tabCtr.index.clamp(0, tabs.length - 1),
+        animationDuration: tabDuration,
+        initialIndex: tabs.isEmpty ? 0 : oldIndex.clamp(0, tabs.length - 1),
+      );
+    }
+
+    List<Widget> actions() => [
+      SizedBox(
+        height: mobile ? 44 : 32,
+        width: mobile ? 68 : null,
+        child: TextButton(
+          style: const ButtonStyle(
+            padding: WidgetStatePropertyAll(.zero),
+          ),
+          onPressed: videoDetailController.showShootDanmakuSheet,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              l10n.videoSendDanmaku,
+              style: TextStyle(
+                fontSize: 12,
+                color: themeData.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      ),
+      SizedBox.square(
+        dimension: mobile ? 44 : 38,
+        child: Obx(
+          () {
+            final ctr = videoDetailController.plPlayerController;
+            final enableShowDanmaku = ctr.enableShowDanmaku.value;
+            return IconButton(
+              onPressed: () {
+                final newVal = !enableShowDanmaku;
+                ctr.enableShowDanmaku.value = newVal;
+                if (!ctr.tempPlayerConf) {
+                  GStorage.setting.put(
+                    SettingBoxKey.enableShowDanmaku,
+                    newVal,
+                  );
+                }
+              },
+              icon: Icon(
+                size: 22,
+                enableShowDanmaku ? CustomIcons.dm_on : CustomIcons.dm_off,
+                color: enableShowDanmaku
+                    ? themeData.colorScheme.secondary
+                    : themeData.colorScheme.outline,
+              ),
+            );
+          },
+        ),
+      ),
+    ];
+
+    if (mobile) {
+      return MobileVideoTabs(
+        controller: videoDetailController.tabCtr,
+        onTap: (_) {
+          if (!videoDetailController.tabCtr.indexIsChanging) onTap?.call();
+        },
+        labels: [
+          for (final tab in tabs)
+            if (tab.type == VideoDetailTabType.comments)
+              Obx(() {
+                final count = _videoReplyController.count.value;
+                return Text(
+                  count == -1
+                      ? l10n.videoComments
+                      : l10n.videoCommentsCount(NumUtils.numFormat(count)),
+                );
+              })
+            else
+              Text(tab.label),
+        ],
+        actions: actions(),
       );
     }
 
@@ -1896,52 +2022,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                   ),
                 ),
               ),
-            SizedBox(
-              height: 32,
-              child: TextButton(
-                style: const ButtonStyle(
-                  padding: WidgetStatePropertyAll(.zero),
-                ),
-                onPressed: videoDetailController.showShootDanmakuSheet,
-                child: Text(
-                  l10n.videoSendDanmaku,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: themeData.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox.square(
-              dimension: 38,
-              child: Obx(
-                () {
-                  final ctr = videoDetailController.plPlayerController;
-                  final enableShowDanmaku = ctr.enableShowDanmaku.value;
-                  return IconButton(
-                    onPressed: () {
-                      final newVal = !enableShowDanmaku;
-                      ctr.enableShowDanmaku.value = newVal;
-                      if (!ctr.tempPlayerConf) {
-                        GStorage.setting.put(
-                          SettingBoxKey.enableShowDanmaku,
-                          newVal,
-                        );
-                      }
-                    },
-                    icon: Icon(
-                      size: 22,
-                      enableShowDanmaku
-                          ? CustomIcons.dm_on
-                          : CustomIcons.dm_off,
-                      color: enableShowDanmaku
-                          ? themeData.colorScheme.secondary
-                          : themeData.colorScheme.outline,
-                    ),
-                  );
-                },
-              ),
-            ),
+            ...actions(),
             const SizedBox(width: 14),
           ],
         ),
@@ -1965,7 +2046,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         Obx(() {
           if (!videoDetailController.autoPlay) {
             return Positioned.fill(
-              bottom: -1,
+              bottom: -_posterBleed,
               child: GestureDetector(
                 onTap: handlePlay,
                 behavior: .opaque,
@@ -2177,7 +2258,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                   ),
                 ),
               ),
-              RelatedVideoPanel(key: videoRelatedKey, heroTag: heroTag),
+              RelatedVideoPanel(
+                key: videoRelatedKey,
+                heroTag: heroTag,
+                mobile: !desktop && isPortrait && PlatformUtils.isMobile,
+              ),
             ],
           ] else
             PgcIntroPage(

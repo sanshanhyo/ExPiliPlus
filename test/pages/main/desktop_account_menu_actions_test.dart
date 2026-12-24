@@ -429,7 +429,7 @@ void main() {
       if (action == DesktopAccountMenuAction.comments) {
         final l10n = AppLocalizations.of(tester.element(page));
         expect(
-          find.text('${l10n.settingsSaveComments} · ${l10n.commonDisabled}'),
+          find.text('${l10n.settingsSaveComments} ${l10n.commonDisabled}'),
           findsOneWidget,
         );
       }

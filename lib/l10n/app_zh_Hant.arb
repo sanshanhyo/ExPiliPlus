@@ -96,7 +96,7 @@
   "mineFavorites": "我的收藏",
   "favoritePublic": "公開",
   "favoritePrivate": "私人",
-  "favoriteFolderSummary": "{count, plural, =0{共 0 部影片 · {visibility}} =1{共 1 部影片 · {visibility}} other{共 {count} 部影片 · {visibility}}}",
+  "favoriteFolderSummary": "{count, plural, =0{共 0 部影片 {visibility}} =1{共 1 部影片 {visibility}} other{共 {count} 部影片 {visibility}}}",
   "onboardingAiCredit": "鳴謝 LiJiaHua1024 / OjinjinNet",
   "onboardingSyncCredit": "鳴謝 sky1wu / Bili-SyncPlay",
   "onboardingMoreFeatures": "更多功能",
@@ -293,7 +293,7 @@
   "memberBlocked": "已封鎖",
   "memberSpecialFollow": "特別關注",
   "memberFollow": "關注",
-  "memberFollowersAndVideos": "{followers} 位粉絲 · {videos} 部影片",
+  "memberFollowersAndVideos": "{followers} 位粉絲 {videos} 部影片",
   "memberEditProfile": "編輯個人資料",
   "memberViewProfile": "查看主頁",
   "playerSuperResolutionEfficiency": "效率",
@@ -1304,7 +1304,7 @@
   "settingsFontDownloaded": "{font} 下載完成",
   "settingsFontDownloading": "正在下載 {progress}%",
   "settingsFontConnecting": "正在連線下載來源",
-  "settingsDownloadedWithSize": "已下載 · {size}",
+  "settingsDownloadedWithSize": "已下載 {size}",
   "settingsDownloaded": "已下載",
   "settingsDownloadFont": "下載字型",
   "settingsFontErrorIncompleteFile": "字型檔案不完整，請重新下載",
@@ -1508,7 +1508,7 @@
   "statisticsEmpty": "目前沒有可統計的觀看記錄",
   "statisticsOverview": "最近觀看概覽",
   "statisticsDateRange": "{start} – {end}",
-  "statisticsRecordCoverage": "最近 {count} 筆記錄 · {start} – {end}",
+  "statisticsRecordCoverage": "最近 {count} 筆記錄 {start} – {end}",
   "statisticsRecordLimitReached": "已達到 bilibili 可查詢上限（1200 筆）",
   "statisticsDistinctContent": "瀏覽過的不同內容",
   "statisticsCompleted": "已看完",
@@ -1528,7 +1528,7 @@
   "statisticsActivity": "活躍日期",
   "statisticsActivityDescription": "涵蓋目前可查詢記錄的完整日期範圍",
   "statisticsActivityTooltip": "{date}：{count} 個內容",
-  "statisticsActivityRecords": "{date} · {count} 筆記錄",
+  "statisticsActivityRecords": "{date} {count} 筆記錄",
   "@statisticsActivityRecords": {
     "placeholders": {
       "date": {
@@ -1541,14 +1541,14 @@
   },
   "statisticsRecordTime": "活躍時段",
   "statisticsRecordTimeDescription": "按觀看記錄最後更新時間統計",
-  "statisticsHourTooltip": "{hour}:00 · {count} 個內容",
+  "statisticsHourTooltip": "{hour}:00 {count} 個內容",
   "statisticsContentTypes": "內容類型",
   "statisticsContentTypesDescription": "目前可查詢記錄中的內容構成",
   "statisticsTopUploaders": "常看 UP 主",
   "statisticsTopUploadersDescription": "按瀏覽過的不同內容數量排序",
-  "statisticsUploaderSummary": "{contentCount} 個內容 · {completedCount} 個看完",
+  "statisticsUploaderSummary": "{contentCount} 個內容 {completedCount} 個看完",
   "statisticsContinueWatching": "繼續觀看",
-  "statisticsRemainingTotal": "{count} 個內容 · 預計剩餘 {duration}",
+  "statisticsRemainingTotal": "{count} 個內容 預計剩餘 {duration}",
   "statisticsRemaining": "還剩 {duration}",
   "statisticsDataSourceNotice": "資料基於 bilibili 目前最多可查詢的最近 1200 筆跨平台觀看記錄。暫停、清除或未記錄的歷史不會納入，記錄時間與剩餘時長也不代表實際觀看時長。",
   "statisticsTypeVideo": "影片",
@@ -1869,7 +1869,7 @@
   "commonCreate": "建立",
   "favoriteSortMethod": "排序方式",
   "favoriteContentCount": "{count}個內容",
-  "favoriteContentSummary": "{count}個內容 · {visibility}",
+  "favoriteContentSummary": "{count}個內容 {visibility}",
   "favoriteEditInfo": "編輯資訊",
   "favoriteShareToPost": "分享到動態",
   "favoriteClearUnavailable": "清除失效內容",
@@ -1897,8 +1897,8 @@
   "favoritePublicSetting": "公開",
   "favoriteCollectionBadge": "合集",
   "favoriteFolderBadge": "收藏夾",
-  "favoriteUploaderCollectionSummary": "{count}個內容 · {name}",
-  "favoriteCreatedCollectionSummary": "建立者：{name}\n{count}個影片 · {views}播放",
+  "favoriteUploaderCollectionSummary": "{count}個內容 {name}",
+  "favoriteCreatedCollectionSummary": "建立者：{name}\n{count}個影片 {views}播放",
   "favoriteOrderRecentlyAdded": "最近收藏",
   "favoriteOrderMostPlayed": "最多播放",
   "favoriteOrderRecentlyPublished": "最近投稿",
@@ -2161,7 +2161,7 @@
   "downloadVideoCachedNotification": "影片已快取完成",
   "topicJoin": "參與話題",
   "topicStarted": "發起",
-  "topicStats": "{views} 次瀏覽 · {discussions} 則討論",
+  "topicStats": "{views} 次瀏覽 {discussions} 則討論",
   "@topicStats": {
     "placeholders": {
       "views": {
@@ -2261,7 +2261,7 @@
   "followFollowerRemoved": "移除成功",
   "matchDetails": "比賽詳情",
   "matchWatchLive": "觀看直播",
-  "matchEndedAt": "{date} · 已結束",
+  "matchEndedAt": "{date} 已結束",
   "@matchEndedAt": {
     "placeholders": {
       "date": {
@@ -2457,7 +2457,7 @@
   "commonAlbum": "相簿",
   "commonArticle": "專欄",
   "messagesAutoReply": "此訊息為自動回覆",
-  "messagesLiveBy": "{author} · 直播",
+  "messagesLiveBy": "{author} 直播",
   "@messagesLiveBy": {
     "placeholders": {
       "author": {
@@ -2571,7 +2571,7 @@
       }
     }
   },
-  "articleAuthorReads": "{author} · {count} 次閱讀",
+  "articleAuthorReads": "{author} {count} 次閱讀",
   "@articleAuthorReads": {
     "placeholders": {
       "author": {
@@ -2640,7 +2640,7 @@
   },
   "memberSupport": "充電",
   "memberSupportDaysSuffix": " 天",
-  "liveSearchUserStats": "分區：{area} · 關注數：{followers}",
+  "liveSearchUserStats": "分區：{area} 關注數：{followers}",
   "@liveSearchUserStats": {
     "placeholders": {
       "area": {
@@ -3050,7 +3050,7 @@
   "predictionFormAvailableCoins": "本次可投入的整數硬幣上限為 {amount}",
   "@predictionFormAvailableCoins": {"placeholders": {"amount": {"type": "int"}}},
   "predictionFormSubmit": "提交預測",
-  "predictionFormSubmitAmount": "提交預測 · {amount} 硬幣",
+  "predictionFormSubmitAmount": "提交預測 {amount} 硬幣",
   "@predictionFormSubmitAmount": {"placeholders": {"amount": {"type": "int"}}},
   "predictionFormBalance": "硬幣餘額 {balance}",
   "@predictionFormBalance": {"placeholders": {"balance": {"type": "String"}}},
@@ -3219,7 +3219,7 @@
   "desktopPlayerCopyTimedLink": "複製目前時間的連結",
   "desktopPlayerCopyBv": "複製 BV 號",
   "desktopPlayerCopyAv": "複製 AV 號",
-  "desktopDynamicsUpdatesCount": "有 {count} 則新動態 · 回到最新",
+  "desktopDynamicsUpdatesCount": "有 {count} 則新動態 回到最新",
   "@desktopDynamicsUpdatesCount": {
     "placeholders": {
       "count": {
@@ -3227,7 +3227,7 @@
       }
     }
   },
-  "desktopDynamicsNewUpdates": "有新動態 · 回到最新",
+  "desktopDynamicsNewUpdates": "有新動態 回到最新",
   "desktopDynamicsKeepLooking": "繼續尋找上次閱讀位置",
   "desktopDynamicsReadMarker": "上次看到這裡",
   "desktopDynamicsContinue": "繼續載入",

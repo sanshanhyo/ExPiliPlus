@@ -15,6 +15,7 @@ class ActionItem extends StatelessWidget {
     required this.semanticsLabel,
     this.expand = true,
     this.horizontal = false,
+    this.mobile = false,
     this.animation,
     this.onStartTriple,
     this.onCancelTriple,
@@ -30,6 +31,7 @@ class ActionItem extends StatelessWidget {
   final String semanticsLabel;
   final bool expand;
   final bool horizontal;
+  final bool mobile;
   final Animation<double>? animation;
   final VoidCallback? onStartTriple;
   final void Function([bool])? onCancelTriple;
@@ -44,8 +46,11 @@ class ActionItem extends StatelessWidget {
         : colorScheme.primary;
     Widget child = Icon(
       selectStatus ? selectIcon!.icon! : icon.icon,
-      size: 18,
-      color: selectStatus ? primary : icon.color ?? colorScheme.outline,
+      size: mobile ? 20 : 18,
+      color: selectStatus
+          ? primary
+          : icon.color ??
+                (mobile ? colorScheme.onSurfaceVariant : colorScheme.outline),
       semanticLabel: semanticsLabel,
     );
 
@@ -90,11 +95,31 @@ class ActionItem extends StatelessWidget {
             : expand
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [child, _buildText(theme)],
+                children: [
+                  child,
+                  if (mobile)
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _buildText(theme),
+                      ),
+                    )
+                  else
+                    _buildText(theme),
+                ],
               )
             : child,
       ),
     );
+    if (mobile) {
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: selectStatus,
+          child: child,
+        ),
+      );
+    }
     return horizontal
         ? Tooltip(message: semanticsLabel, child: child)
         : expand
@@ -110,6 +135,8 @@ class ActionItem extends StatelessWidget {
       style: TextStyle(
         color: selectStatus
             ? theme.colorScheme.primary
+            : mobile
+            ? theme.colorScheme.onSurfaceVariant
             : theme.colorScheme.outline,
         fontSize: theme.textTheme.labelSmall!.fontSize,
       ),
@@ -123,5 +150,34 @@ class ActionItem extends StatelessWidget {
       );
     }
     return child;
+  }
+}
+
+/// Preserve the full row when possible, scrolling only below touch-target width.
+class MobileVideoActions extends StatelessWidget {
+  const MobileVideoActions({super.key, required this.actions});
+
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(12).clamp(12.0, 20.0);
+    final minWidth = actions.length * (44 + (scale - 12) * 2);
+    return SizedBox(
+      height: 48 + scale - 12,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final row = Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: actions,
+          );
+          if (constraints.maxWidth >= minWidth) return row;
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(width: minWidth, child: row),
+          );
+        },
+      ),
+    );
   }
 }

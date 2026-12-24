@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
@@ -24,8 +25,10 @@ class VideoCardH extends StatelessWidget {
     this.onTap,
     this.onViewLater,
     this.onRemove,
+    this.libraryLayout,
   });
   final HorizontalVideoModel videoItem;
+  final LibraryLayout? libraryLayout;
   final VoidCallback? onTap;
   final ValueChanged<int>? onViewLater;
   final VoidCallback? onRemove;
@@ -41,6 +44,108 @@ class VideoCardH extends StatelessWidget {
   Widget build(BuildContext context) {
     final flight = CoverFlight.forCard(context, videoItem.cover);
     final theme = Theme.of(context);
+    final cover = LayoutBuilder(
+      builder: (context, boxConstraints) {
+        final double maxWidth = boxConstraints.maxWidth;
+        final double maxHeight = boxConstraints.maxHeight;
+
+        final progress = videoItem.progress;
+
+        final image = NetworkImgLayer(
+          src: videoItem.cover,
+          width: maxWidth,
+          height: maxHeight,
+        );
+        return Stack(
+          clipBehavior: .none,
+          children: [
+            flight?.thumbnail(image) ?? image,
+            if (videoItem.badge case final badge?)
+              PBadge(
+                text: badge,
+                top: 6.0,
+                right: 6.0,
+                type: switch (badge) {
+                  '充电专属' => .error,
+                  _ => .primary,
+                },
+              ),
+            if (progress != null &&
+                (progress == -1 ||
+                    (progress > 0 && videoItem.duration > 0))) ...[
+              PBadge(
+                text: progress == -1
+                    ? context.l10n.videoStatusWatched
+                    : '${DurationUtils.formatDuration(progress)}/${DurationUtils.formatDuration(videoItem.duration)}',
+                right: 6,
+                bottom: 8,
+                type: .gray,
+              ),
+              Positioned(
+                left: 0,
+                bottom: 0,
+                right: 0,
+                child: VideoProgressIndicator(
+                  color: theme.colorScheme.primary,
+                  backgroundColor: theme.colorScheme.secondaryContainer,
+                  progress: progress == -1
+                      ? 1
+                      : (progress / videoItem.duration).clamp(0.0, 1.0),
+                ),
+              ),
+            ] else if (videoItem.duration > 0)
+              PBadge(
+                text: DurationUtils.formatDuration(
+                  videoItem.duration,
+                ),
+                right: 6.0,
+                bottom: 6.0,
+                type: .gray,
+              ),
+          ],
+        );
+      },
+    );
+    if (libraryLayout case final layout?) {
+      final date = videoItem.pubdate == null
+          ? ''
+          : DateFormatUtils.dateFormat(videoItem.pubdate!);
+      return LibraryItem(
+        layout: layout,
+        cover: cover,
+        title: Text(videoItem.title),
+        subtitle: Text(
+          [
+            if (videoItem.owner.name?.isNotEmpty == true) videoItem.owner.name,
+            if (date.isNotEmpty) date,
+          ].join(' '),
+        ),
+        detail: layout == LibraryLayout.compact || videoItem.isLive == true
+            ? null
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
+                  children: [
+                    StatWidget(type: .play, value: videoItem.stat.view),
+                    StatWidget(type: .danmaku, value: videoItem.stat.danmu),
+                  ],
+                ),
+              ),
+        trailing: SizedBox(
+          width: 32,
+          height: 44,
+          child: VideoPopupMenu(
+            iconSize: 18,
+            videoItem: videoItem,
+            onRemove: onRemove,
+          ),
+        ),
+        onTap: onTap ?? () => pushVideoH(videoItem, flight: flight),
+        onLongPress: () => onLongPress(context),
+      );
+    }
     return Material(
       type: .transparency,
       child: Stack(
@@ -62,67 +167,7 @@ class VideoCardH extends StatelessWidget {
                 children: [
                   AspectRatio(
                     aspectRatio: Style.aspectRatio,
-                    child: LayoutBuilder(
-                      builder: (context, boxConstraints) {
-                        final double maxWidth = boxConstraints.maxWidth;
-                        final double maxHeight = boxConstraints.maxHeight;
-
-                        final progress = videoItem.progress;
-
-                        final image = NetworkImgLayer(
-                          src: videoItem.cover,
-                          width: maxWidth,
-                          height: maxHeight,
-                        );
-                        return Stack(
-                          clipBehavior: .none,
-                          children: [
-                            flight?.thumbnail(image) ?? image,
-                            if (videoItem.badge case final badge?)
-                              PBadge(
-                                text: badge,
-                                top: 6.0,
-                                right: 6.0,
-                                type: switch (badge) {
-                                  '充电专属' => .error,
-                                  _ => .primary,
-                                },
-                              ),
-                            if (progress != null && progress != 0) ...[
-                              PBadge(
-                                text: progress == -1
-                                    ? context.l10n.videoStatusWatched
-                                    : '${DurationUtils.formatDuration(progress)}/${DurationUtils.formatDuration(videoItem.duration)}',
-                                right: 6,
-                                bottom: 8,
-                                type: .gray,
-                              ),
-                              Positioned(
-                                left: 0,
-                                bottom: 0,
-                                right: 0,
-                                child: VideoProgressIndicator(
-                                  color: theme.colorScheme.primary,
-                                  backgroundColor:
-                                      theme.colorScheme.secondaryContainer,
-                                  progress: progress == -1
-                                      ? 1
-                                      : progress / videoItem.duration,
-                                ),
-                              ),
-                            ] else if (videoItem.duration > 0)
-                              PBadge(
-                                text: DurationUtils.formatDuration(
-                                  videoItem.duration,
-                                ),
-                                right: 6.0,
-                                bottom: 6.0,
-                                type: .gray,
-                              ),
-                          ],
-                        );
-                      },
-                    ),
+                    child: cover,
                   ),
                   const SizedBox(width: 10),
                   content(theme),

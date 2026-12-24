@@ -334,7 +334,7 @@ class _DesktopLiveHeroState extends State<DesktopLiveHero> {
                                           [r.areaName, r.watchedShow?.textLarge]
                                               .whereType<String>()
                                               .where((e) => e.isNotEmpty)
-                                              .join('   ·   '),
+                                              .join(' '),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(

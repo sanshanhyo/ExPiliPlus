@@ -862,7 +862,7 @@ class ReplyItemGrpc extends StatelessWidget {
           children: replyItem.replyControl.hasLocation()
               ? [
                   TextSpan(
-                    text: ' • ${replyItem.replyControl.location}',
+                    text: ' ${replyItem.replyControl.location}',
                   ),
                 ]
               : null,
@@ -1242,7 +1242,7 @@ class ReplyItemGrpc extends StatelessWidget {
               localizations: context.l10n,
             ),
             childReply.replyControl.location,
-          ].where((label) => label.isNotEmpty).join(' · ')
+          ].where((label) => label.isNotEmpty).join(' ')
         : '';
 
     void showMore() => _openActions(
@@ -1950,7 +1950,7 @@ class ReplyItemGrpc extends StatelessWidget {
             minLeadingWidth: 0,
             leading: const Icon(Icons.forum_outlined, size: 19),
             title: Text(
-              '${context.l10n.replySaveComment} · ${context.l10n.replyConversation}',
+              '${context.l10n.replySaveComment} ${context.l10n.replyConversation}',
               style: style,
             ),
           ),

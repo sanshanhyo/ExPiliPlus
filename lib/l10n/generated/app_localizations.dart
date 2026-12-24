@@ -678,7 +678,7 @@ abstract class AppLocalizations {
   /// No description provided for @favoriteFolderSummary.
   ///
   /// In zh, this message translates to:
-  /// **'{count, plural, =0{共 0 条视频 · {visibility}} =1{共 1 条视频 · {visibility}} other{共 {count} 条视频 · {visibility}}}'**
+  /// **'{count, plural, =0{共 0 条视频 {visibility}} =1{共 1 条视频 {visibility}} other{共 {count} 条视频 {visibility}}}'**
   String favoriteFolderSummary(int count, String visibility);
 
   /// No description provided for @onboardingAiCredit.
@@ -1860,7 +1860,7 @@ abstract class AppLocalizations {
   /// No description provided for @memberFollowersAndVideos.
   ///
   /// In zh, this message translates to:
-  /// **'{followers} 粉丝 · {videos} 个视频'**
+  /// **'{followers} 粉丝 {videos} 个视频'**
   String memberFollowersAndVideos(String followers, String videos);
 
   /// No description provided for @memberEditProfile.
@@ -7716,7 +7716,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDownloadedWithSize.
   ///
   /// In zh, this message translates to:
-  /// **'已下载 · {size}'**
+  /// **'已下载 {size}'**
   String settingsDownloadedWithSize(String size);
 
   /// No description provided for @settingsDownloaded.
@@ -8902,7 +8902,7 @@ abstract class AppLocalizations {
   /// No description provided for @statisticsRecordCoverage.
   ///
   /// In zh, this message translates to:
-  /// **'最近 {count} 条记录 · {start} – {end}'**
+  /// **'最近 {count} 条记录 {start} – {end}'**
   String statisticsRecordCoverage(int count, String start, String end);
 
   /// No description provided for @statisticsRecordLimitReached.
@@ -9022,7 +9022,7 @@ abstract class AppLocalizations {
   /// No description provided for @statisticsActivityRecords.
   ///
   /// In zh, this message translates to:
-  /// **'{date} · {count} 条记录'**
+  /// **'{date} {count} 条记录'**
   String statisticsActivityRecords(String date, int count);
 
   /// No description provided for @statisticsRecordTime.
@@ -9040,7 +9040,7 @@ abstract class AppLocalizations {
   /// No description provided for @statisticsHourTooltip.
   ///
   /// In zh, this message translates to:
-  /// **'{hour}:00 · {count} 个内容'**
+  /// **'{hour}:00 {count} 个内容'**
   String statisticsHourTooltip(int hour, int count);
 
   /// No description provided for @statisticsContentTypes.
@@ -9070,7 +9070,7 @@ abstract class AppLocalizations {
   /// No description provided for @statisticsUploaderSummary.
   ///
   /// In zh, this message translates to:
-  /// **'{contentCount} 个内容 · {completedCount} 个看完'**
+  /// **'{contentCount} 个内容 {completedCount} 个看完'**
   String statisticsUploaderSummary(int contentCount, int completedCount);
 
   /// No description provided for @statisticsContinueWatching.
@@ -9082,7 +9082,7 @@ abstract class AppLocalizations {
   /// No description provided for @statisticsRemainingTotal.
   ///
   /// In zh, this message translates to:
-  /// **'{count} 个内容 · 预计剩余 {duration}'**
+  /// **'{count} 个内容 预计剩余 {duration}'**
   String statisticsRemainingTotal(int count, String duration);
 
   /// No description provided for @statisticsRemaining.
@@ -10750,7 +10750,7 @@ abstract class AppLocalizations {
   /// No description provided for @favoriteContentSummary.
   ///
   /// In zh, this message translates to:
-  /// **'{count}个内容 · {visibility}'**
+  /// **'{count}个内容 {visibility}'**
   String favoriteContentSummary(num count, Object visibility);
 
   /// No description provided for @favoriteEditInfo.
@@ -10918,13 +10918,13 @@ abstract class AppLocalizations {
   /// No description provided for @favoriteUploaderCollectionSummary.
   ///
   /// In zh, this message translates to:
-  /// **'{count}个内容 · {name}'**
+  /// **'{count}个内容 {name}'**
   String favoriteUploaderCollectionSummary(Object count, Object name);
 
   /// No description provided for @favoriteCreatedCollectionSummary.
   ///
   /// In zh, this message translates to:
-  /// **'创建者：{name}\n{count}个视频 · {views}播放'**
+  /// **'创建者：{name}\n{count}个视频 {views}播放'**
   String favoriteCreatedCollectionSummary(
     Object count,
     Object name,
@@ -12404,7 +12404,7 @@ abstract class AppLocalizations {
   /// No description provided for @topicStats.
   ///
   /// In zh, this message translates to:
-  /// **'{views} 浏览 · {discussions} 讨论'**
+  /// **'{views} 浏览 {discussions} 讨论'**
   String topicStats(String views, String discussions);
 
   /// No description provided for @replyPinned.
@@ -12566,7 +12566,7 @@ abstract class AppLocalizations {
   /// No description provided for @matchEndedAt.
   ///
   /// In zh, this message translates to:
-  /// **'{date} · 已结束'**
+  /// **'{date} 已结束'**
   String matchEndedAt(String date);
 
   /// No description provided for @castNoDevices.
@@ -13238,7 +13238,7 @@ abstract class AppLocalizations {
   /// No description provided for @messagesLiveBy.
   ///
   /// In zh, this message translates to:
-  /// **'{author} · 直播'**
+  /// **'{author} 直播'**
   String messagesLiveBy(String author);
 
   /// No description provided for @liveNow.
@@ -13442,7 +13442,7 @@ abstract class AppLocalizations {
   /// No description provided for @articleAuthorReads.
   ///
   /// In zh, this message translates to:
-  /// **'{author} · {count} 阅读'**
+  /// **'{author} {count} 阅读'**
   String articleAuthorReads(String author, int count);
 
   /// No description provided for @articlePriceFrom.
@@ -13526,7 +13526,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveSearchUserStats.
   ///
   /// In zh, this message translates to:
-  /// **'分区：{area} · 关注数：{followers}'**
+  /// **'分区：{area} 关注数：{followers}'**
   String liveSearchUserStats(String area, String followers);
 
   /// No description provided for @bubbleSiteTitle.
@@ -15068,7 +15068,7 @@ abstract class AppLocalizations {
   /// No description provided for @predictionFormSubmitAmount.
   ///
   /// In zh, this message translates to:
-  /// **'提交预测 · {amount} 硬币'**
+  /// **'提交预测 {amount} 硬币'**
   String predictionFormSubmitAmount(int amount);
 
   /// No description provided for @predictionFormBalance.
@@ -15974,13 +15974,13 @@ abstract class AppLocalizations {
   /// No description provided for @desktopDynamicsUpdatesCount.
   ///
   /// In zh, this message translates to:
-  /// **'有 {count} 条新动态 · 回到最新'**
+  /// **'有 {count} 条新动态 回到最新'**
   String desktopDynamicsUpdatesCount(int count);
 
   /// No description provided for @desktopDynamicsNewUpdates.
   ///
   /// In zh, this message translates to:
-  /// **'有新动态 · 回到最新'**
+  /// **'有新动态 回到最新'**
   String get desktopDynamicsNewUpdates;
 
   /// No description provided for @desktopDynamicsKeepLooking.

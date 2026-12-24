@@ -230,7 +230,7 @@ class _InfoCard extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(
-                  text: '• ${entry.key}: ',
+                  text: '${entry.key}: ',
                   style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
                 TextSpan(

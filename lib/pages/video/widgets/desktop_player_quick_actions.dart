@@ -83,7 +83,7 @@ class _DesktopPlayerQuickActionsState extends State<DesktopPlayerQuickActions> {
                           width: constraints.maxWidth / count,
                           child: Tooltip(
                             message: action.run == null
-                                ? '${action.title} · ${context.l10n.playerQuickActionsUnavailable}'
+                                ? '${action.title} ${context.l10n.playerQuickActionsUnavailable}'
                                 : action.title,
                             child: TextButton(
                               key: ValueKey('desktop-quick-${action.id}'),
