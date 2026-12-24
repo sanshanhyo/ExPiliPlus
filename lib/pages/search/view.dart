@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/search/widgets/mobile_discovery.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_surface.dart';
 
 import 'dart:convert';
@@ -31,6 +33,7 @@ class SearchPage extends StatefulWidget {
 class _SearchPageState extends State<SearchPage> {
   final _tag = Utils.generateRandomString(6);
   late final HomeSearchFlight? _flight;
+  late final bool _autofocus;
   late final SSearchController _searchController;
   late ThemeData theme;
   late bool isPortrait;
@@ -42,6 +45,9 @@ class _SearchPageState extends State<SearchPage> {
     final origin = Get.arguments;
     _flight = origin is HomeSearchFlight ? origin : null;
     _searchController = Get.put(SSearchController(_tag), tag: _tag);
+    _autofocus =
+        Get.parameters['focus'] != '0' ||
+        _searchController.controller.text.isNotEmpty;
   }
 
   @override
@@ -54,6 +60,15 @@ class _SearchPageState extends State<SearchPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      return MobileSearchHome(
+        search: _searchController,
+        flight: _flight,
+        autofocus: _autofocus,
+        toggleRecording: _toggleRecording,
+        manageHistory: _manageHistory,
+      );
+    }
     final trending = _searchController.enableTrending
         ? _buildHotSearch()
         : null;
@@ -407,7 +422,7 @@ class _SearchPageState extends State<SearchPage> {
 
   Widget get _recordBtn => Obx(
     () {
-      bool enable = _searchController.recordSearchHistory.value;
+      final enable = _searchController.recordSearchHistory.value;
       return IconButton(
         iconSize: 22,
         tooltip: enable
@@ -425,14 +440,7 @@ class _SearchPageState extends State<SearchPage> {
           tapTargetSize: .shrinkWrap,
           padding: WidgetStatePropertyAll(.zero),
         ),
-        onPressed: () {
-          enable = !enable;
-          _searchController.recordSearchHistory.value = enable;
-          GStorage.setting.put(
-            SettingBoxKey.recordSearchHistory,
-            enable,
-          );
-        },
+        onPressed: _toggleRecording,
       );
     },
   );
@@ -449,17 +457,22 @@ class _SearchPageState extends State<SearchPage> {
       tapTargetSize: .shrinkWrap,
       padding: WidgetStatePropertyAll(.zero),
     ),
-    onPressed: () => showImportExportDialog<List>(
-      context,
-      title: context.l10n.searchHistory,
-      localFileName: () => 'search',
-      onExport: () => jsonEncode(_searchController.historyList),
-      onImport: (json) {
-        final list = List<String>.from(json);
-        _searchController.historyList.value = list;
-        GStorage.historyWord.put('cacheList', list);
-      },
-    ),
+    onPressed: _manageHistory,
+  );
+
+  void _toggleRecording() {
+    final next = !_searchController.recordSearchHistory.value;
+    _searchController.recordSearchHistory.value = next;
+    GStorage.setting.put(SettingBoxKey.recordSearchHistory, next);
+  }
+
+  void _manageHistory() => showImportExportDialog<List>(
+    context,
+    title: context.l10n.searchHistory,
+    localFileName: () => 'search',
+    onExport: () => jsonEncode(_searchController.historyList),
+    onImport: (json) =>
+        _searchController.replaceHistory(List<String>.from(json)),
   );
 
   Widget _buildHotKey(

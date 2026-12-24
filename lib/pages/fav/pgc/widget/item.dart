@@ -45,7 +45,7 @@ class FavPgcItem extends StatelessWidget {
                 onSelect();
                 return;
               }
-              PageUtils.viewPgc(seasonId: item.seasonId);
+              PageUtils.browsePgc(seasonId: item.seasonId);
             },
             onLongPress: onLongPress,
             onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,

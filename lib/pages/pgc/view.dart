@@ -3,27 +3,24 @@ import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'dart:math';
 
 import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/button/more_btn.dart';
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/pages/pgc/widgets/mobile_pgc_shelves.dart';
+import 'package:ex_piliplus/pages/pgc/widgets/mobile_pgc_spotlight.dart';
+import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
 import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/fav_type.dart';
 import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/models_new/fav/fav_pgc/list.dart';
 import 'package:ex_piliplus/models_new/pgc/pgc_index_result/list.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_timeline/result.dart';
 import 'package:ex_piliplus/pages/pgc/controller.dart';
 import 'package:ex_piliplus/pages/pgc/widgets/desktop_pgc_hero.dart';
 import 'package:ex_piliplus/pages/pgc/widgets/desktop_pgc_rows.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/pages/pgc/widgets/pgc_card_v.dart';
-import 'package:ex_piliplus/pages/pgc/widgets/pgc_card_v_timeline.dart';
 import 'package:ex_piliplus/pages/pgc_index/controller.dart';
 import 'package:ex_piliplus/pages/pgc_index/view.dart';
-import 'package:ex_piliplus/pages/pgc_index/widgets/pgc_card_v_pgc_index.dart';
 import 'package:ex_piliplus/utils/grid.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,7 +59,6 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
   Widget build(BuildContext context) {
     super.build(context);
     if (PlatformUtils.isDesktop) return _desktop(context);
-    final ThemeData theme = Theme.of(context);
     return refreshIndicator(
       key: controller.refreshKey,
       onRefresh: controller.onRefresh,
@@ -70,19 +66,54 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
         controller: controller.scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          _buildFollow(theme),
+          SliverToBoxAdapter(
+            child: Obx(() {
+              final items = controller.loadingState.value.dataOrNull;
+              if (items == null || items.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return MobilePgcSpotlight(
+                key: ValueKey(controller.accountEpoch.value),
+                items: items,
+                anime: widget.tabType == HomeTabType.bangumi,
+                onFollowChanged: controller.refreshPgcFollow,
+                onBrowse: (id) => PageUtils.browsePgc(seasonId: id),
+                onPlay: (id) => PageUtils.viewPgc(seasonId: id),
+              );
+            }),
+          ),
+          SliverToBoxAdapter(
+            child: Obx(
+              () => MobilePgcContinue(items: controller.history.value),
+            ),
+          ),
+          SliverToBoxAdapter(child: Obx(_follow)),
           if (controller.showPgcTimeline)
             SliverToBoxAdapter(
-              child: SizedBox(
-                height:
-                    Grid.smallCardWidth / 2 / 0.75 +
-                    MediaQuery.textScalerOf(context).scale(96),
-                child: Obx(
-                  () => _buildTimeline(theme, controller.timelineState.value),
-                ),
-              ),
+              child: Obx(() {
+                final state = controller.timelineState.value;
+                if (state is Error) {
+                  return TextButton.icon(
+                    onPressed: controller.queryPgcTimeline,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(context.l10n.homePgcSchedule),
+                  );
+                }
+                final days = state.dataOrNull;
+                if (days == null || days.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return MobilePgcCalendar(
+                  key: ValueKey((
+                    controller.accountEpoch.value,
+                    days.first.dateTs,
+                  )),
+                  days: days,
+                  onFollowChanged: controller.refreshPgcFollow,
+                );
+              }),
             ),
-          ..._buildRcmd(theme),
+          ..._buildRcmd(),
         ],
       ),
     );
@@ -103,9 +134,9 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
       Get.to(
         Scaffold(
           resizeToAvoidBottomInset: false,
-          appBar: AppBar(
-            title: Text(context.l10n.homeMediaIndex),
-          ),
+          appBar: PlatformUtils.isDesktop
+              ? AppBar(title: Text(context.l10n.homeMediaIndex))
+              : LibraryAppBar(title: Text(context.l10n.homeMediaIndex)),
           body: DefaultTabController(
             length: types.length,
             initialIndex: selected,
@@ -115,7 +146,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
                   children: [
                     ViewSafeArea(
                       child: TabBar(
-                        isScrollable: PlatformUtils.isDesktop,
+                        isScrollable: true,
                         tabs: titles.map((title) => Tab(text: title)).toList(),
                         onTap: (index) {
                           try {
@@ -283,136 +314,85 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
     },
   );
 
-  Widget _buildTimeline(
-    ThemeData theme,
-    LoadingState<List<TimelineResult>?> loadingState,
-  ) => switch (loadingState) {
-    Loading() => m3eLoading,
-    Success(:final response) =>
-      response != null && response.isNotEmpty
-          ? Builder(
-              builder: (context) {
-                final initialIndex = max(
-                  0,
-                  response.indexWhere((item) => item.isToday == 1),
-                );
-                return DefaultTabController(
-                  initialIndex: initialIndex,
-                  length: response.length,
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          const SizedBox(width: 16),
-                          Text(
-                            context.l10n.homePgcSchedule,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: TabBar(
-                              isScrollable: true,
-                              tabAlignment: TabAlignment.start,
-                              dividerHeight: 0,
-                              overlayColor: const WidgetStatePropertyAll(
-                                Colors.transparent,
-                              ),
-                              splashFactory: NoSplash.splashFactory,
-                              padding: const EdgeInsets.only(right: 10),
-                              indicatorPadding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 10,
-                              ),
-                              indicator: BoxDecoration(
-                                color: theme.colorScheme.secondaryContainer,
-                                borderRadius: const BorderRadius.all(
-                                  Radius.circular(20),
-                                ),
-                              ),
-                              indicatorSize: TabBarIndicatorSize.tab,
-                              labelColor:
-                                  theme.colorScheme.onSecondaryContainer,
-                              labelStyle:
-                                  TabBarTheme.of(
-                                    context,
-                                  ).labelStyle?.copyWith(fontSize: 14) ??
-                                  const TextStyle(fontSize: 14),
-                              dividerColor: Colors.transparent,
-                              tabs: response.map(
-                                (item) {
-                                  return Tab(
-                                    text:
-                                        '${item.date} ${item.isToday == 1 ? context.l10n.homeToday : context.l10n.homeWeekday(
-                                                [
-                                                  context.l10n.weekdayMondayShort,
-                                                  context.l10n.weekdayTuesdayShort,
-                                                  context.l10n.weekdayWednesdayShort,
-                                                  context.l10n.weekdayThursdayShort,
-                                                  context.l10n.weekdayFridayShort,
-                                                  context.l10n.weekdaySaturdayShort,
-                                                  context.l10n.weekdaySundayShort,
-                                                ][item.dayOfWeek! - 1],
-                                              )}',
-                                  );
-                                },
-                              ).toList(),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Expanded(
-                        child: TabBarView(
-                          physics: const NeverScrollableScrollPhysics(),
-                          children: response.map((item) {
-                            final episodes = item.episodes;
-                            if (episodes == null || episodes.isEmpty) {
-                              return const SizedBox.shrink();
-                            }
-                            return ListView.builder(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              scrollDirection: Axis.horizontal,
-                              itemCount: episodes.length,
-                              padding: EdgeInsets.zero,
-                              itemBuilder: (context, index) {
-                                return Container(
-                                  width: Grid.smallCardWidth / 2,
-                                  margin: EdgeInsets.only(
-                                    left: Style.safeSpace,
-                                    right: index == episodes.length - 1
-                                        ? Style.safeSpace
-                                        : 0,
-                                  ),
-                                  child: PgcCardVTimeline(
-                                    item: episodes[index],
-                                  ),
-                                );
-                              },
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            )
-          : const SizedBox.shrink(),
-    Error(:final errMsg) => GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: controller.queryPgcTimeline,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        alignment: Alignment.center,
-        child: Text(
-          errMsg ?? '',
-          textAlign: TextAlign.center,
+  Widget _follow() {
+    if (!controller.accountService.isLogin.value) {
+      return const SizedBox.shrink();
+    }
+    final l = context.l10n;
+    final anime = widget.tabType == HomeTabType.bangumi;
+    final count = controller.followCount.value;
+    final suffix = count > 0 ? '  $count' : '';
+    final state = controller.followState.value;
+    final items = state.dataOrNull;
+    return Column(
+      children: [
+        PgcShelfHeading(
+          anime ? l.homeRecentAnime(suffix) : l.homeRecentSeries(suffix),
+          onTap: () => Get.toNamed(
+            '/fav',
+            arguments: (anime ? FavTabType.bangumi : FavTabType.cinema).index,
+          ),
+          onRefresh: controller.refreshPgcFollow,
         ),
+        if (state is Loading)
+          const GlassMotion.dots()
+        else if (state is Error)
+          TextButton(
+            onPressed: controller.refreshPgcFollow,
+            child: Text(l.commonRefresh),
+          )
+        else if (items != null && items.isNotEmpty)
+          PgcShelfList(
+            controller: controller.followController,
+            count: items.length,
+            builder: (context, i) {
+              if (i == items.length - 1) controller.queryPgcFollow(false);
+              final item = items[i];
+              return MobilePgcTile(
+                title: item.title,
+                cover: item.cover,
+                subtitle: item.progress ?? item.newEp?.indexShow,
+                badge: item.badge,
+                corner: item.isFinish == 0 ? item.renewalTime : null,
+                onTap: () => PageUtils.browsePgc(seasonId: item.seasonId),
+              );
+            },
+          )
+        else
+          Text(anime ? l.homeNoAnime : l.homeNoSeries),
+      ],
+    );
+  }
+
+  List<Widget> _buildRcmd() => [
+    SliverToBoxAdapter(
+      child: PgcShelfHeading(
+        context.l10n.homeRecommendations,
+        onTap: _openIndex,
       ),
     ),
-  };
-
-  List<Widget> _buildRcmd(ThemeData theme) => [
-    _buildRcmdTitle(theme),
+    if (widget.tabType == HomeTabType.cinema)
+      SliverToBoxAdapter(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          child: Row(
+            spacing: 8,
+            children: [
+              for (final (index, title) in [
+                context.l10n.homeMovies,
+                context.l10n.homeTvShows,
+                context.l10n.homeDocumentaries,
+                context.l10n.homeVarietyShows,
+              ].indexed)
+                ActionChip(
+                  label: Text(title),
+                  onPressed: () => _openIndex(index + 1),
+                ),
+            ],
+          ),
+        ),
+      ),
     SliverPadding(
       padding: const EdgeInsets.only(
         left: Style.safeSpace,
@@ -425,32 +405,6 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
     ),
   ];
 
-  Widget _buildRcmdTitle(ThemeData theme) => SliverToBoxAdapter(
-    child: Padding(
-      padding: const EdgeInsets.only(
-        top: 10,
-        bottom: 10,
-        left: 16,
-        right: 10,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            context.l10n.homeRecommendations,
-            style: theme.textTheme.titleMedium,
-          ),
-          moreTextButton(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            onTap: _openIndex,
-            text: context.l10n.commonViewAll,
-            color: theme.colorScheme.secondary,
-          ),
-        ],
-      ),
-    ),
-  );
-
   late final gridDelegate = SliverGridDelegateWithExtentAndRatio(
     mainAxisSpacing: Style.cardSpace,
     crossAxisSpacing: Style.cardSpace,
@@ -461,7 +415,9 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
 
   Widget _buildRcmdBody(LoadingState<List<PgcIndexItem>?> loadingState) {
     return switch (loadingState) {
-      Loading() => const SliverToBoxAdapter(),
+      Loading() => const SliverToBoxAdapter(
+        child: SizedBox(height: 180, child: Center(child: GlassMotion.dots())),
+      ),
       Success(:final response) =>
         response != null && response.isNotEmpty
             ? SliverGrid.builder(
@@ -470,7 +426,15 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
                   if (index == response.length - 1) {
                     controller.onLoadMore();
                   }
-                  return PgcCardVPgcIndex(item: response[index]);
+                  final item = response[index];
+                  return MobilePgcTile(
+                    title: item.title,
+                    cover: item.cover,
+                    subtitle: item.indexShow,
+                    badge: item.badge,
+                    corner: item.order,
+                    onTap: () => PageUtils.browsePgc(seasonId: item.seasonId),
+                  );
                 },
                 itemCount: response.length,
               )
@@ -478,122 +442,6 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
         onReload: controller.onReload,
-      ),
-    };
-  }
-
-  Widget _buildFollow(ThemeData theme) => SliverToBoxAdapter(
-    child: Obx(
-      () => controller.accountService.isLogin.value
-          ? Column(
-              children: [
-                _buildFollowTitle(theme),
-                SizedBox(
-                  height:
-                      Grid.smallCardWidth / 2 / 0.75 +
-                      MediaQuery.textScalerOf(context).scale(50),
-                  child: Obx(
-                    () => _buildFollowBody(controller.followState.value),
-                  ),
-                ),
-              ],
-            )
-          : const SizedBox.shrink(),
-    ),
-  );
-
-  Widget _buildFollowTitle(ThemeData theme) => Padding(
-    padding: const EdgeInsets.only(left: 16),
-    child: Row(
-      children: [
-        Obx(
-          () => Text(
-            widget.tabType == HomeTabType.bangumi
-                ? context.l10n.homeRecentAnime(
-                    controller.followCount.value == -1
-                        ? ''
-                        : ' ${controller.followCount.value}',
-                  )
-                : context.l10n.homeRecentSeries(
-                    controller.followCount.value == -1
-                        ? ''
-                        : ' ${controller.followCount.value}',
-                  ),
-            style: theme.textTheme.titleMedium,
-          ),
-        ),
-        const Spacer(),
-        IconButton(
-          tooltip: context.l10n.commonRefresh,
-          onPressed: () => controller
-            ..followPage = 1
-            ..followEnd = false
-            ..queryPgcFollow(),
-          icon: const Icon(
-            Icons.refresh,
-            size: 20,
-          ),
-        ),
-        Obx(
-          () => controller.accountService.isLogin.value
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: moreTextButton(
-                    text: context.l10n.commonViewAll,
-                    onTap: () => Get.toNamed(
-                      '/fav',
-                      arguments: widget.tabType == HomeTabType.bangumi
-                          ? FavTabType.bangumi.index
-                          : FavTabType.cinema.index,
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    color: theme.colorScheme.secondary,
-                  ),
-                )
-              : const SizedBox.shrink(),
-        ),
-      ],
-    ),
-  );
-
-  Widget _buildFollowBody(LoadingState<List<FavPgcItemModel>?> loadingState) {
-    return switch (loadingState) {
-      Loading() => m3eLoading,
-      Success(:final response) =>
-        response != null && response.isNotEmpty
-            ? ListView.builder(
-                controller: controller.followController,
-                scrollDirection: Axis.horizontal,
-                itemCount: response.length,
-                padding: EdgeInsets.zero,
-                itemBuilder: (context, index) {
-                  if (index == response.length - 1) {
-                    controller.queryPgcFollow(false);
-                  }
-                  return Container(
-                    width: Grid.smallCardWidth / 2,
-                    margin: EdgeInsets.only(
-                      left: Style.safeSpace,
-                      right: index == response.length - 1 ? Style.safeSpace : 0,
-                    ),
-                    child: PgcCardV(item: response[index]),
-                  );
-                },
-              )
-            : Center(
-                child: Text(
-                  widget.tabType == HomeTabType.bangumi
-                      ? context.l10n.homeNoAnime
-                      : context.l10n.homeNoSeries,
-                ),
-              ),
-      Error(:final errMsg) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        alignment: Alignment.center,
-        child: Text(
-          errMsg ?? '',
-          textAlign: TextAlign.center,
-        ),
       ),
     };
   }

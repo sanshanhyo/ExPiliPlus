@@ -17,6 +17,8 @@ class PgcInfoModel {
   String? actors;
   List<Area>? areas;
   String? cover;
+  String? landscapeCover;
+  List<String> styles;
   List<EpisodeItem>? episodes;
   String? evaluate;
   int? mediaId;
@@ -61,7 +63,7 @@ class PgcInfoModel {
 
     if (sections != null && sections!.isNotEmpty) {
       for (final (index, section) in sections!.indexed) {
-        for (final episode in section.episodes!) {
+        for (final episode in section.episodes ?? const <EpisodeItem>[]) {
           if (episode.epId == epId) {
             return (episode, index);
           }
@@ -80,6 +82,8 @@ class PgcInfoModel {
     this.actors,
     this.areas,
     this.cover,
+    this.landscapeCover,
+    this.styles = const [],
     this.episodes,
     this.evaluate,
     this.mediaId,
@@ -106,6 +110,18 @@ class PgcInfoModel {
         ?.map((e) => Area.fromJson(e as Map<String, dynamic>))
         .toList(),
     cover: json['cover'] as String?,
+    landscapeCover: [
+      json['horizontal_cover_169'],
+      json['square_cover'],
+      json['background'],
+    ].whereType<String>().where((s) => s.trim().isNotEmpty).firstOrNull,
+    styles:
+        (json['styles'] as List?)
+            ?.map((s) => s is Map ? s['name'] : s)
+            .whereType<String>()
+            .where((s) => s.isNotEmpty)
+            .toList() ??
+        const [],
     episodes: (json['episodes'] as List<dynamic>?)
         ?.map((e) => EpisodeItem.fromJson(e as Map<String, dynamic>))
         .toList(),

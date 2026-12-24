@@ -424,10 +424,13 @@ abstract final class ConfigArchive {
 
   static Future<void> _importSearch(List<dynamic> list) async {
     final history = List<String>.from(list);
-    await GStorage.historyWord.put(_searchCacheKey, history);
-    // 同步刷新内存单例，避免被旧列表覆盖
     if (Get.isRegistered<BaseSearchController>()) {
-      Get.find<BaseSearchController>().historyList.assignAll(history);
+      await Get.find<BaseSearchController>().replaceHistory(history);
+    } else {
+      await GStorage.historyWord.putAll({
+        _searchCacheKey: history,
+        BaseSearchController.pinnedKey: BaseSearchController.validPins(history),
+      });
     }
   }
 }

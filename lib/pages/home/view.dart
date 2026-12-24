@@ -476,17 +476,19 @@ class _HomePageState extends CommonPageState<HomePage>
         color: glass
             ? theme.colorScheme.onSurface.withValues(alpha: .065)
             : theme.colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
-        child: InkWell(
+        child: HomeSearchTrigger(
           borderRadius: borderRadius,
           splashColor: theme.colorScheme.primaryContainer.withValues(
             alpha: 0.3,
           ),
-          onTap: () => Get.toNamed(
+          onOpen: (focus) => Get.toNamed(
             '/search',
             arguments: fly ? _searchFlight : null,
-            parameters: _homeController.enableSearchWord
-                ? {'hintText': _homeController.defaultSearch.value}
-                : null,
+            parameters: {
+              'focus': focus ? '1' : '0',
+              if (_homeController.enableSearchWord)
+                'hintText': _homeController.defaultSearch.value,
+            },
           ),
           child: Row(
             children: [

@@ -1,4 +1,8 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/pages/hot/mobile_discovery.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:math';
 
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -30,17 +34,18 @@ class _PopularSeriesPageState extends State<PopularSeriesPage> with GridMixin {
 
   @override
   Widget build(BuildContext context) {
+    final title = Obx(
+      () => Text(
+        _controller.config.value?.name ?? context.l10n.homeWeeklyMustWatch,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        title: Obx(() {
-          final config = _controller.config.value;
-          if (config != null) {
-            return Text(config.name!);
-          }
-          return Text(context.l10n.homeWeeklyMustWatch);
-        }),
-      ),
+      appBar: PlatformUtils.isMobile
+          ? LibraryAppBar(title: title)
+          : AppBar(title: title),
       body: refreshIndicator(
         onRefresh: _controller.onRefresh,
         child: CustomScrollView(
@@ -62,13 +67,14 @@ class _PopularSeriesPageState extends State<PopularSeriesPage> with GridMixin {
       case Success<List<HotVideoItemModel>?>(:final response):
         Widget sliver;
         if (response != null && response.isNotEmpty) {
-          sliver = SliverGrid.builder(
+          sliver = DiscoveryFeed(
             gridDelegate: gridDelegate,
             itemCount: response.length,
-            itemBuilder: (context, index) {
+            itemBuilder: (context, index, layout) {
               final item = response[index];
               return VideoCardH(
                 videoItem: item,
+                libraryLayout: layout,
                 onTap: () {
                   final config = _controller.config.value;
                   PageUtils.toVideoPage(
@@ -197,10 +203,14 @@ class _PopularSeriesPageState extends State<PopularSeriesPage> with GridMixin {
       child = Row(
         spacing: 16,
         children: [
-          child,
-          Text(
-            reminder,
-            style: TextStyle(color: colorScheme.outline),
+          Flexible(child: child),
+          Flexible(
+            child: Text(
+              reminder,
+              style: TextStyle(color: colorScheme.outline),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
           ),
         ],
       );

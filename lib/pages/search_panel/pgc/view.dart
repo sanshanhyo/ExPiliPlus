@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/skeleton/media_bangumi.dart';
 import 'package:ex_piliplus/models/search/result.dart';
 import 'package:ex_piliplus/pages/search_panel/controller.dart';
@@ -50,6 +52,17 @@ class _SearchPgcPanelState
 
   @override
   Widget buildList(List<SearchPgcItemModel> list) {
+    if (PlatformUtils.isMobile) {
+      return LibrarySliver(
+        layout: LibraryLayout.list,
+        padding: EdgeInsets.zero,
+        itemCount: list.length,
+        itemBuilder: (_, index) {
+          if (index == list.length - 1) controller.onLoadMore();
+          return SearchPgcItem(item: list[index]);
+        },
+      );
+    }
     return SliverGrid.builder(
       gridDelegate: gridDelegate,
       itemBuilder: (BuildContext context, int index) {

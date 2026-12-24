@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/search_panel/mobile_result_items.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -24,6 +25,14 @@ class SearchArticleItem extends StatelessWidget {
       title: item.title.map((item) => item.text).join(),
       cover: item.imageUrls?.firstOrNull,
     );
+    if (PlatformUtils.isMobile) {
+      return MobileArticleResult(
+        item: item,
+        onTap: () =>
+            ArticlePage.toArticlePage(id: item.id.toString(), type: .read),
+        onLongPress: onLongPress,
+      );
+    }
     return Material(
       type: MaterialType.transparency,
       child: InkWell(

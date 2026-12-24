@@ -1,6 +1,17 @@
 import 'dart:math';
 
+import 'package:collection/collection.dart';
+
 import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/pages/video/introduction/pgc/widgets/mobile_pgc_episodes.dart';
+import 'package:ex_piliplus/plugin/pl_player/controller.dart';
+import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
+import 'package:ex_piliplus/utils/accounts.dart';
+import 'package:ex_piliplus/utils/app_scheme.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
@@ -107,6 +118,9 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
         );
       });
     }
+    if (introController.isPgc && widget.isPortrait && PlatformUtils.isMobile) {
+      return Obx(() => _mobileIntroduction(videoDetailCtr.cid.value));
+    }
     final item = introController.pgcItem;
     final isPortrait = widget.isPortrait;
     Widget sliver = SliverToBoxAdapter(
@@ -168,6 +182,183 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
         Style.safeSpace + 50,
       ),
       sliver: sliver,
+    );
+  }
+
+  Widget _mobileIntroduction(int cid) {
+    final item = introController.pgcItem;
+    final player = videoDetailCtr.plPlayerController;
+    final playing = introController.episodes.firstWhereOrNull(
+      (episode) => episode.cid == cid,
+    );
+    final metadata = [
+      if (item.areas?.firstOrNull?.name case final String area) area,
+      if (item.publish?.pubTimeShow case final String date) date,
+      if (item.newEp?.desc case final String update) update,
+    ].where((value) => value.trim().isNotEmpty).join('  ');
+    final summary = (item.evaluate ?? item.subtitle ?? '').trim();
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GlassSurface(
+                  level: GlassLevel.light,
+                  radius: 20,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: () => widget.showIntroDetail(
+                        item,
+                        introController.videoTags.value,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 12,
+                          children: [
+                            if (item.cover?.isNotEmpty == true)
+                              _buildCover(item, mobile: true),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 5,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          item.title ?? '',
+                                          style: const TextStyle(
+                                            fontSize: 17,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const Icon(
+                                        Icons.chevron_right_rounded,
+                                        size: 18,
+                                      ),
+                                    ],
+                                  ),
+                                  if (metadata.isNotEmpty)
+                                    Text(
+                                      metadata,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  if (item.stat case final stat?)
+                                    Wrap(
+                                      spacing: 8,
+                                      runSpacing: 2,
+                                      children: [
+                                        StatWidget(
+                                          type: .play,
+                                          value: stat.view,
+                                        ),
+                                        StatWidget(
+                                          type: .danmaku,
+                                          value: stat.danmaku,
+                                        ),
+                                      ],
+                                    ),
+                                  _subscribeButton(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (summary.isNotEmpty)
+                  InkWell(
+                    onTap: () => widget.showIntroDetail(
+                      item,
+                      introController.videoTags.value,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(3, 10, 3, 6),
+                      child: Text(
+                        summary,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.4,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (item.stat case final stat?)
+                  actionGrid(stat, introController),
+              ],
+            ),
+          ),
+        ),
+        MobilePgcEpisodes(
+          item: item,
+          current: playing,
+          sliver: true,
+          playingIndicator: _PlaybackIndicator(player: player),
+          liveProgress: Obx(() {
+            final duration = player.duration.value;
+            if (player.cid != cid || duration <= 0) {
+              return const SizedBox.shrink();
+            }
+            return GlassProgress(
+              value: player.position.value / duration,
+              height: 3,
+            );
+          }),
+          onOpenAll: item.hasEpisodes
+              ? () => widget.showEpisodes(type: .pgc, episodeType: .episode)
+              : null,
+          onSeason: (id) async {
+            final index =
+                item.seasons?.indexWhere((season) => season.seasonId == id) ??
+                -1;
+            if (index >= 0 &&
+                await introController.changeSeason(id, index) &&
+                mounted) {
+              setState(() {});
+            }
+          },
+          onPlay: (episode) {
+            if (episode.cid == cid) return;
+            final section =
+                item.sections?.indexWhere(
+                  (s) => s.episodes?.contains(episode) == true,
+                ) ??
+                -1;
+            if (section >= 0 && (episode.cid ?? 0) == 0) {
+              PiliScheme.videoPush(episode.aid, episode.bvid);
+              return;
+            }
+            if (episode.epId == null && episode.id == null) return;
+            if (episode.badge == '会员' && !Accounts.isVideoVip) {
+              SmartDialog.showToast(context.l10n.videoPremiumRequired);
+            }
+            introController.onChangeEpisode(
+              episode,
+              episodeType: section < 0 ? .episode : .section,
+              sectionIndex: section < 0 ? null : section,
+            );
+          },
+        ),
+      ],
     );
   }
 
@@ -276,7 +467,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
     return null;
   }
 
-  Widget _buildCover(PgcInfoModel item) {
+  Widget _buildCover(PgcInfoModel item, {bool mobile = false}) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -287,13 +478,13 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           child: fromHero(
             tag: item.cover!,
             child: NetworkImgLayer(
-              width: 115,
-              height: 153,
+              width: mobile ? 88 : 115,
+              height: mobile ? 120 : 153,
               src: item.cover!,
             ),
           ),
         ),
-        if (item.rating != null)
+        if (item.rating?.score != null)
           PBadge(
             text: context.l10n.videoRating(item.rating!.score!.toString()),
             top: null,
@@ -532,6 +723,11 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
 
   Widget actionGrid(PgcStat stat, PgcIntroController introController) {
     final desktop = widget.desktop;
+    final mobile =
+        !desktop &&
+        widget.isPortrait &&
+        PlatformUtils.isMobile &&
+        introController.isPgc;
     return StreamBuilder(
       stream: _introActionSettings,
       builder: (context, snapshot) {
@@ -539,6 +735,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           Obx(
             () => ActionItem(
               horizontal: desktop,
+              mobile: mobile,
               animation: introController.tripleAnimation,
               icon: const Icon(FontAwesomeIcons.thumbsUp),
               selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
@@ -552,6 +749,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           Obx(
             () => ActionItem(
               horizontal: desktop,
+              mobile: mobile,
               animation: introController.tripleAnimation,
               icon: const Icon(FontAwesomeIcons.b),
               selectIcon: const Icon(FontAwesomeIcons.b),
@@ -564,6 +762,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           Obx(
             () => ActionItem(
               horizontal: desktop,
+              mobile: mobile,
               animation: introController.tripleAnimation,
               icon: const Icon(FontAwesomeIcons.star),
               selectIcon: const Icon(FontAwesomeIcons.solidStar),
@@ -580,6 +779,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           if (Pref.showIntroDownload)
             ActionItem(
               horizontal: desktop,
+              mobile: mobile,
               icon: const Icon(CustomIcons.download),
               onTap: () => videoDetailCtr.onDownload(context),
               text: context.l10n.videoDownload,
@@ -589,6 +789,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
             Obx(
               () => ActionItem(
                 horizontal: desktop,
+                mobile: mobile,
                 icon: const Icon(FontAwesomeIcons.clock),
                 selectIcon: const Icon(FontAwesomeIcons.solidClock),
                 onTap: () =>
@@ -600,6 +801,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
             ),
           ActionItem(
             horizontal: desktop,
+            mobile: mobile,
             icon: const Icon(FontAwesomeIcons.shareFromSquare),
             onTap: () => introController.actionShareVideo(context),
             selectStatus: false,
@@ -620,5 +822,53 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
               );
       },
     );
+  }
+}
+
+class _PlaybackIndicator extends StatefulWidget {
+  const _PlaybackIndicator({required this.player});
+  final PlPlayerController player;
+  @override
+  State<_PlaybackIndicator> createState() => _PlaybackIndicatorState();
+}
+
+class _PlaybackIndicatorState extends State<_PlaybackIndicator> {
+  late bool _playing;
+
+  void _onStatus(PlayerStatus value) {
+    if (mounted && _playing != value.isPlaying) {
+      setState(() => _playing = value.isPlaying);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _playing = widget.player.playerStatus.isPlaying;
+    widget.player.addStatusLister(_onStatus);
+  }
+
+  @override
+  void didUpdateWidget(_PlaybackIndicator oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.player != widget.player) {
+      oldWidget.player.removeStatusLister(_onStatus);
+      _playing = widget.player.playerStatus.isPlaying;
+      widget.player.addStatusLister(_onStatus);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.player.removeStatusLister(_onStatus);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = ColorScheme.of(context).primary;
+    return _playing
+        ? ExcludeSemantics(child: GlassMotion.wave(size: 16, color: color))
+        : Icon(Icons.pause_rounded, size: 16, color: color);
   }
 }

@@ -26,9 +26,11 @@ class VideoCardH extends StatelessWidget {
     this.onViewLater,
     this.onRemove,
     this.libraryLayout,
+    this.libraryTitle,
   });
   final HorizontalVideoModel videoItem;
   final LibraryLayout? libraryLayout;
+  final Widget? libraryTitle;
   final VoidCallback? onTap;
   final ValueChanged<int>? onViewLater;
   final VoidCallback? onRemove;
@@ -113,7 +115,7 @@ class VideoCardH extends StatelessWidget {
       return LibraryItem(
         layout: layout,
         cover: cover,
-        title: Text(videoItem.title),
+        title: libraryTitle ?? Text(videoItem.title),
         subtitle: Text(
           [
             if (videoItem.owner.name?.isNotEmpty == true) videoItem.owner.name,

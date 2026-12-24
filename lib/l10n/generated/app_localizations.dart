@@ -11471,6 +11471,54 @@ abstract class AppLocalizations {
   /// **'导入或导出搜索历史'**
   String get searchImportExportHistory;
 
+  /// No description provided for @searchTrendingChart.
+  ///
+  /// In zh, this message translates to:
+  /// **'热搜榜'**
+  String get searchTrendingChart;
+
+  /// No description provided for @searchSuggestionsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索建议'**
+  String get searchSuggestionsTitle;
+
+  /// No description provided for @searchFillText.
+  ///
+  /// In zh, this message translates to:
+  /// **'填入搜索框'**
+  String get searchFillText;
+
+  /// No description provided for @searchRecentTerms.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近搜索'**
+  String get searchRecentTerms;
+
+  /// No description provided for @searchPauseRecording.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停记录搜索'**
+  String get searchPauseRecording;
+
+  /// No description provided for @searchResumeRecording.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复记录搜索'**
+  String get searchResumeRecording;
+
+  /// No description provided for @searchDeleteSelectionConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除选中的搜索记录？'**
+  String get searchDeleteSelectionConfirm;
+
+  /// No description provided for @settingsHomeSearchAutoFocus.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击首页搜索框直接输入'**
+  String get settingsHomeSearchAutoFocus;
+
   /// No description provided for @searchClearHistoryConfirm.
   ///
   /// In zh, this message translates to:

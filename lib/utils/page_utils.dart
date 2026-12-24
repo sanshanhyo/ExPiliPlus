@@ -23,6 +23,7 @@ import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
 import 'package:ex_piliplus/pages/contact/view.dart';
 import 'package:ex_piliplus/pages/fav_panel/view.dart';
 import 'package:ex_piliplus/pages/share/view.dart';
+import 'package:ex_piliplus/router/pgc_destination.dart';
 import 'package:ex_piliplus/utils/android/android_helper.dart';
 import 'package:ex_piliplus/utils/app_scheme.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -624,6 +625,29 @@ abstract final class PageUtils {
     }
   }
 
+  static Future<void> browsePgc({
+    Object? seasonId,
+    int? epId,
+    String? url,
+    String? fallbackUrl,
+  }) async {
+    final poster = PgcDestination.id(seasonId) == null && epId == null
+        ? PgcDestination.poster(url) ?? PgcDestination.poster(fallbackUrl)
+        : null;
+    final route = PgcDestination.browse(
+      mobile: PlatformUtils.isMobile,
+      seasonId: poster?.seasonId ?? seasonId,
+      epId: poster?.epId ?? epId,
+    );
+    if (route != null) {
+      await Get.toNamed<void>(route);
+    } else if (!PlatformUtils.isMobile) {
+      await viewPgc(seasonId: seasonId, epId: epId);
+    } else if (url != null && url.isNotEmpty) {
+      await PiliScheme.routePushFromUrl(url);
+    }
+  }
+
   static final _pgcRegex = RegExp(r'(ep|ss)(\d+)');
   static bool viewPgcFromUri(
     String uri, {
@@ -638,6 +662,15 @@ abstract final class PageUtils {
       bool isSeason = match.group(1) == 'ss';
       String id = match.group(2)!;
       if (isPgc) {
+        if (PgcDestination.isSeasonPreview(
+          isSeason: isSeason,
+          progress: progress,
+          off: off,
+          viewLater: viewLater,
+        )) {
+          browsePgc(seasonId: id);
+          return true;
+        }
         viewPgc(
           seasonId: isSeason ? id : null,
           epId: isSeason ? null : .parse(id),

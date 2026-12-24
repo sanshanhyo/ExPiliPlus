@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/search_panel/mobile_result_items.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
@@ -24,6 +25,17 @@ class SearchPgcItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      return MobilePgcResult(
+        item: item,
+        onTap: () => PageUtils.browsePgc(
+          seasonId: item.seasonId,
+          url: item.url,
+          fallbackUrl: item.gotoUrl,
+        ),
+        onLongPress: onLongPress,
+      );
+    }
     final ThemeData theme = Theme.of(context);
     const TextStyle style = TextStyle(fontSize: 13);
     return Material(

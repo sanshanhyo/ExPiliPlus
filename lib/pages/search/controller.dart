@@ -54,9 +54,37 @@ abstract class DebounceStreamState<T extends StatefulWidget, S> extends State<T>
 }
 
 class BaseSearchController extends GetxController {
-  final historyList = List<String>.from(
-    GStorage.historyWord.get('cacheList') ?? const <String>[],
+  // Keep the legacy chronological list intact for desktop and JSON imports.
+  static const pinnedKey = 'pinnedSearchTerms';
+  static List<String> _words(Iterable<String> values) =>
+      values.where((word) => word.trim().isNotEmpty).toSet().toList();
+
+  final historyList = _words(
+    List<String>.from(GStorage.historyWord.get('cacheList') ?? const []),
   ).obs;
+
+  late final pinned = validPins(historyList).obs;
+
+  static List<String> validPins(Iterable<String> words) {
+    final stored = GStorage.historyWord.get(pinnedKey);
+    if (stored is! List || stored.isEmpty) return [];
+    final allowed = words.toSet();
+    return stored.whereType<String>().where(allowed.contains).toSet().toList();
+  }
+
+  Future<void> replaceHistory(Iterable<String> values) async {
+    final next = _words(values);
+    final allowed = next.toSet();
+    final kept = pinned.where(allowed.contains).toList();
+    historyList.assignAll(next);
+    pinned.assignAll(kept);
+    final box = GStorage.historyWord;
+    if (next.isEmpty) {
+      await box.deleteAll(['cacheList', pinnedKey]);
+    } else {
+      await box.putAll({'cacheList': next, pinnedKey: kept});
+    }
+  }
 
   late final Rx<LoadingState<SearchTrendingData>> trendingState;
 
@@ -101,6 +129,40 @@ class SSearchController extends GetxController
   RxBool get recordSearchHistory => _baseCtr.recordSearchHistory;
   RxList<String> get historyList => _baseCtr.historyList;
 
+  List<String> get orderedHistory {
+    final pinned = _baseCtr.pinned.toSet();
+    return [...pinned, ...historyList.where((word) => !pinned.contains(word))];
+  }
+
+  Set<String> get pinnedHistory => _baseCtr.pinned.toSet();
+
+  bool isPinned(String word) => _baseCtr.pinned.contains(word);
+
+  Future<void> togglePin(String word) async {
+    if (!historyList.contains(word)) return;
+    final pins = _baseCtr.pinned;
+    if (!pins.remove(word)) pins.insert(0, word);
+    await GStorage.historyWord.put(
+      BaseSearchController.pinnedKey,
+      pins.toList(),
+    );
+  }
+
+  Future<void> replaceHistory(Iterable<String> values) =>
+      _baseCtr.replaceHistory(values);
+
+  Future<void> removeHistory(Set<String> selected) =>
+      replaceHistory(historyList.where((word) => !selected.contains(word)));
+
+  List<String> matchingHistory(String query, {int limit = 4}) {
+    final needle = query.trim().toLowerCase();
+    if (needle.isEmpty || !recordSearchHistory.value || limit <= 0) return [];
+    return orderedHistory
+        .where((word) => word.toLowerCase().contains(needle))
+        .take(limit)
+        .toList(growable: false);
+  }
+
   // suggestion
   bool get searchSuggestion => _baseCtr.searchSuggestion;
   late final RxList<SearchSuggestItem> searchSuggestList;
@@ -125,6 +187,7 @@ class SSearchController extends GetxController
     final text = params['text'];
     if (text != null) {
       controller.text = text;
+      validateUid();
     }
 
     if (searchSuggestion) {
@@ -152,6 +215,15 @@ class SSearchController extends GetxController
         searchSuggestList.clear();
       }
     }
+  }
+
+  void fillSuggestion(String term) {
+    controller.value = TextEditingValue(
+      text: term,
+      selection: TextSelection.collapsed(offset: term.length),
+    );
+    onChange(term);
+    searchFocusNode.requestFocus();
   }
 
   void onClear() {
@@ -238,12 +310,13 @@ class SSearchController extends GetxController
     }
     if (res case Success(:final response)) {
       searchSuggestList.value = response.tag ?? [];
+    } else {
+      searchSuggestList.clear();
     }
   }
 
   void onLongSelect(String word) {
-    historyList.remove(word);
-    GStorage.historyWord.put('cacheList', historyList);
+    unawaited(removeHistory({word}));
   }
 
   void onClearHistory() {
@@ -252,8 +325,7 @@ class SSearchController extends GetxController
       context: Get.context!,
       title: Text(Get.context!.l10n.searchClearHistoryConfirm),
       onConfirm: () {
-        historyList.clear();
-        GStorage.historyWord.delete('cacheList');
+        unawaited(replaceHistory(const []));
       },
     );
   }

@@ -103,7 +103,7 @@ class _IntroDetailState extends State<PgcIntroPanel>
       children: [
         KeepAliveWrapper(child: _buildInfo()),
         PgcReviewPage(
-          name: widget.item.title!,
+          name: widget.item.title ?? widget.item.seasonTitle ?? '',
           mediaId: widget.item.mediaId,
         ),
       ],
@@ -129,40 +129,30 @@ class _IntroDetailState extends State<PgcIntroPanel>
       ),
       children: [
         SelectionText(
-          widget.item.title!,
+          widget.item.title ?? widget.item.seasonTitle ?? '',
           style: const TextStyle(fontSize: 16),
         ),
         const SizedBox(height: 4),
-        Row(
+        if (widget.item.stat case final stat?) ...[
+          Wrap(
+            spacing: 6,
+            children: [
+              StatWidget(type: StatType.play, value: stat.view),
+              StatWidget(type: StatType.danmaku, value: stat.danmaku),
+            ],
+          ),
+          const SizedBox(height: 4),
+        ],
+        Wrap(
           spacing: 6,
+          runSpacing: 3,
           children: [
-            StatWidget(
-              type: StatType.play,
-              value: widget.item.stat!.view,
-            ),
-            StatWidget(
-              type: StatType.danmaku,
-              value: widget.item.stat!.danmaku,
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Row(
-          spacing: 6,
-          children: [
-            if (widget.item.areas?.isNotEmpty ?? false)
-              Text(
-                widget.item.areas!.first.name!,
-                style: smallTitle,
-              ),
-            Text(
-              widget.item.publish!.pubTimeShow!,
-              style: smallTitle,
-            ),
-            Text(
-              widget.item.newEp!.desc!,
-              style: smallTitle,
-            ),
+            for (final value in [
+              widget.item.areas?.firstOrNull?.name,
+              widget.item.publish?.pubTimeShow,
+              widget.item.newEp?.desc,
+            ].whereType<String>())
+              if (value.isNotEmpty) Text(value, style: smallTitle),
           ],
         ),
         if (widget.item.evaluate?.isNotEmpty == true) ...[
@@ -195,6 +185,7 @@ class _IntroDetailState extends State<PgcIntroPanel>
             spacing: 8,
             runSpacing: 8,
             children: widget.videoTags!
+                .where((tag) => tag.tagName?.isNotEmpty == true)
                 .map(
                   (item) => SearchText(
                     fontSize: 13,

@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/pages/pgc/widgets/mobile_pgc_shelves.dart';
 import 'package:ex_piliplus/common/widgets/badge.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -21,6 +22,16 @@ class PgcCardVPgcIndex extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      return MobilePgcTile(
+        title: item.title,
+        cover: item.cover,
+        subtitle: item.indexShow,
+        badge: item.badge,
+        corner: item.order,
+        onTap: () => PageUtils.browsePgc(seasonId: item.seasonId),
+      );
+    }
     return Card(
       shape: const RoundedRectangleBorder(borderRadius: Style.mdRadius),
       child: InkWell(

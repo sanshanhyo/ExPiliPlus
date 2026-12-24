@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/search_panel/mobile_result_items.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -20,6 +21,13 @@ class LiveItem extends StatelessWidget {
       title: liveItem.title.map((item) => item.text).join(),
       cover: liveItem.cover,
     );
+    if (PlatformUtils.isMobile) {
+      return MobileLiveResult(
+        item: liveItem,
+        onTap: () => PageUtils.toLiveRoom(liveItem.roomid),
+        onLongPress: onLongPress,
+      );
+    }
     return Card(
       clipBehavior: Clip.hardEdge,
       child: InkWell(

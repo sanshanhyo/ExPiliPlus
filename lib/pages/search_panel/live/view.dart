@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/models/search/result.dart';
@@ -43,18 +44,26 @@ class _SearchLivePanelState
     );
   }
 
-  late final gridDelegate = SliverGridDelegateWithExtentAndRatio(
-    maxCrossAxisExtent: Grid.smallCardWidth,
-    crossAxisSpacing: Style.cardSpace,
-    mainAxisSpacing: Style.cardSpace,
-    childAspectRatio: Style.aspectRatio,
-    mainAxisExtent: MediaQuery.textScalerOf(context).scale(80),
-  );
+  SliverGridDelegateWithExtentAndRatio get gridDelegate =>
+      SliverGridDelegateWithExtentAndRatio(
+        maxCrossAxisExtent: Grid.smallCardWidth,
+        crossAxisSpacing: Style.cardSpace,
+        mainAxisSpacing: Style.cardSpace,
+        childAspectRatio: Style.aspectRatio,
+        mainAxisExtent: PlatformUtils.isMobile
+            ? (MediaQuery.textScalerOf(context).scale(14) * 4.15 + 17).clamp(
+                80.0,
+                double.infinity,
+              )
+            : MediaQuery.textScalerOf(context).scale(80),
+      );
 
   @override
   Widget buildList(List<SearchLiveItemModel> list) {
     return SliverPadding(
-      padding: const .only(left: Style.safeSpace, right: Style.safeSpace),
+      padding: PlatformUtils.isMobile
+          ? const EdgeInsets.fromLTRB(14, 8, 14, 0)
+          : const .only(left: Style.safeSpace, right: Style.safeSpace),
       sliver: SliverGrid.builder(
         gridDelegate: gridDelegate,
         itemBuilder: (context, index) {
@@ -70,7 +79,9 @@ class _SearchLivePanelState
 
   @override
   Widget get buildLoading => SliverPadding(
-    padding: const .only(left: Style.safeSpace, right: Style.safeSpace),
+    padding: PlatformUtils.isMobile
+        ? const EdgeInsets.fromLTRB(14, 8, 14, 0)
+        : const .only(left: Style.safeSpace, right: Style.safeSpace),
     sliver: SliverGrid(
       gridDelegate: gridDelegate,
       delegate: const SliverSingleChildDelegate(

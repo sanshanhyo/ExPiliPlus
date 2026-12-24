@@ -22,6 +22,7 @@ import 'package:ex_piliplus/utils/bili_utils.dart';
 import 'package:ex_piliplus/utils/desktop/window_controller.dart';
 import 'package:ex_piliplus/utils/id_utils.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/router/pgc_destination.dart';
 import 'package:ex_piliplus/utils/page_utils.dart';
 import 'package:ex_piliplus/utils/parse_string.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
@@ -132,11 +133,20 @@ abstract final class PiliScheme {
             String? id = uriDigitRegExp.firstMatch(path)?.group(1);
             if (id != null) {
               bool isEp = path.contains('/ep/');
-              PageUtils.viewPgc(
-                seasonId: isEp ? null : id,
-                epId: isEp ? .parse(id) : null,
-                progress: _videoProgress(uri.queryParameters),
-              );
+              final progress = _videoProgress(uri.queryParameters);
+              if (PgcDestination.isSeasonPreview(
+                isSeason: !isEp,
+                progress: progress,
+                off: off,
+              )) {
+                PageUtils.browsePgc(seasonId: id);
+              } else {
+                PageUtils.viewPgc(
+                  seasonId: isEp ? null : id,
+                  epId: isEp ? .parse(id) : null,
+                  progress: progress,
+                );
+              }
               return true;
             }
             return false;
@@ -198,7 +208,12 @@ abstract final class PiliScheme {
             if (path.startsWith('/season')) {
               String? seasonId = uriDigitRegExp.firstMatch(path)?.group(1);
               if (seasonId != null) {
-                PageUtils.viewPgc(seasonId: seasonId, epId: null);
+                final progress = _videoProgress(uri.queryParameters);
+                if (progress == null && !off) {
+                  PageUtils.browsePgc(seasonId: seasonId);
+                } else {
+                  PageUtils.viewPgc(seasonId: seasonId, progress: progress);
+                }
                 return true;
               }
             }
@@ -398,13 +413,7 @@ abstract final class PiliScheme {
             );
             return true;
           case 'rank':
-            Get.to(
-              Scaffold(
-                resizeToAvoidBottomInset: false,
-                appBar: AppBar(title: Text(Get.context!.l10n.rankingTitle)),
-                body: const ViewSafeArea(child: RankPage()),
-              ),
-            );
+            Get.to(RankPage.standalone(Get.context!.l10n.rankingTitle));
             return true;
           case 'login':
             Get.toNamed('/loginPage');

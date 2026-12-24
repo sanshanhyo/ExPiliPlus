@@ -6,6 +6,8 @@ import 'package:ex_piliplus/pages/common/multi_select/base.dart';
 
 // 稍后再看, 排行榜等网页返回也使用该类
 class HotVideoItemModel extends HorizontalVideoModel with MultiSelectData {
+  /// Position in the server ranking, before local content filters.
+  final int? rankPosition;
   int? videos;
   int? tid;
   String? tname;
@@ -15,7 +17,7 @@ class HotVideoItemModel extends HorizontalVideoModel with MultiSelectData {
   String? firstFrame;
   String? pubLocation;
 
-  HotVideoItemModel.fromJson(Map<String, dynamic> json) {
+  HotVideoItemModel.fromJson(Map<String, dynamic> json, {this.rankPosition}) {
     aid = json["aid"];
     cid = json["cid"];
     bvid = json["bvid"];

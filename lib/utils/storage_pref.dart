@@ -700,6 +700,9 @@ abstract final class Pref {
     defaultValue: PlatformUtils.isDesktop || usesPhoneDrawer,
   );
 
+  static bool get homeSearchAutoFocus =>
+      _setting.get(SettingBoxKey.homeSearchAutoFocus, defaultValue: false);
+
   static bool get searchSuggestion =>
       _setting.get(SettingBoxKey.searchSuggestion, defaultValue: true);
 

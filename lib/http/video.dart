@@ -997,9 +997,14 @@ abstract final class VideoHttp {
     );
     if (res.data['code'] == 0) {
       return Success(
-        (res.data['data']['list'] as List)
-            .where(_filterHotAndRank)
-            .map((e) => HotVideoItemModel.fromJson(e))
+        (res.data['data']['list'] as List).indexed
+            .where((entry) => _filterHotAndRank(entry.$2))
+            .map(
+              (entry) => HotVideoItemModel.fromJson(
+                entry.$2,
+                rankPosition: entry.$1 + 1,
+              ),
+            )
             .toList(),
       );
     } else {

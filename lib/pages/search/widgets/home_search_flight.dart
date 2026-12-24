@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/router/mobile_page_route.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Only searches opened from a visible home field share its geometry.
@@ -42,6 +43,31 @@ final class HomeSearchFlight implements SharedElementFlight {
         ),
       );
     },
+    child: child,
+  );
+}
+
+/// The focus request travels independently of the optional shared element.
+class HomeSearchTrigger extends StatelessWidget {
+  const HomeSearchTrigger({
+    super.key,
+    required this.child,
+    required this.onOpen,
+    required this.borderRadius,
+    required this.splashColor,
+  });
+
+  final Widget child;
+  final ValueChanged<bool> onOpen;
+  final BorderRadius borderRadius;
+  final Color splashColor;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    borderRadius: borderRadius,
+    splashColor: splashColor,
+    onTap: () => onOpen(Pref.homeSearchAutoFocus),
+    onLongPress: () => onOpen(true),
     child: child,
   );
 }

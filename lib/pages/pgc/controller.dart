@@ -1,7 +1,6 @@
 import 'package:ex_piliplus/http/fav.dart';
 import 'package:ex_piliplus/models_new/history/list.dart';
 import 'package:ex_piliplus/pages/pgc/desktop_pgc_history.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/http/pgc.dart';
 import 'package:ex_piliplus/models/common/home_tab_type.dart';
@@ -63,7 +62,6 @@ class PgcController
   int _followGeneration = 0;
 
   Future<void> refreshHistory() async {
-    if (!PlatformUtils.isDesktop) return;
     final generation = ++_historyGeneration;
     if (!accountService.isLogin.value) {
       history.value = const [];
@@ -103,6 +101,10 @@ class PgcController
       PgcHttp.pgcTimeline(types: 4, before: 6, after: 6),
     ]);
     if (isClosed || generation != _timelineGeneration) return;
+    if (res.first is Error && res.last is Error) {
+      timelineState.value = res.first;
+      return;
+    }
     final list1 = res.first.dataOrNull;
     final list2 = res[1].dataOrNull;
     if (list1 != null &&
@@ -113,7 +115,7 @@ class PgcController
         list1[i].addAll(list2[i]);
       }
     }
-    timelineState.value = Success(list1 ?? list2);
+    timelineState.value = Success(list1?.isNotEmpty == true ? list1 : list2);
   }
 
   // 我的订阅

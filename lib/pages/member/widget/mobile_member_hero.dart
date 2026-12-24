@@ -50,6 +50,19 @@ class MobileMemberBackdrop extends StatefulWidget {
     this.hasTabs = true,
   });
 
+  /// Share the exact animated header colour with non-profile artwork.
+  static Color colorOf(BuildContext context) {
+    final colors = ColorScheme.of(context);
+    return context.dependOnInheritedWidgetOfExactType<_MemberPalette>()?.tint ??
+        _profileTint(colors.primary, colors.brightness);
+  }
+
+  static void setSeed(BuildContext context, Color seed) {
+    context.findAncestorStateOfType<_MobileMemberBackdropState>()?._setTint(
+      _profileTint(seed, ColorScheme.of(context).brightness),
+    );
+  }
+
   final ValueListenable<double> collapse;
   final bool hasTabs;
   final Widget child;

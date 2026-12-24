@@ -120,6 +120,7 @@ abstract final class SettingBoxKey {
       superResolutionType = 'superResolutionType',
       preInitPlayer = 'preInitPlayer',
       mainTabBarView = 'mainTabBarView',
+      homeSearchAutoFocus = 'homeSearchAutoFocus',
       searchSuggestion = 'searchSuggestion',
       showDecorate = 'showDynDecorate',
       showMedal = 'showMedal',

@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/search_result/mobile_filters.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'dart:math';
 
@@ -171,6 +173,10 @@ class SearchVideoController
   }
 
   void onShowFilterDialog(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      showMobileResultFilters(context, this);
+      return;
+    }
     showGlassSheet(
       kind: SheetKind.actions,
       context: context,

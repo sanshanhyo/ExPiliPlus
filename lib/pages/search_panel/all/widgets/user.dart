@@ -12,6 +12,7 @@ import 'package:ex_piliplus/utils/bili_utils.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
 import 'package:ex_piliplus/utils/duration_utils.dart';
 import 'package:ex_piliplus/utils/num_utils.dart';
+import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -27,14 +28,19 @@ class SearchAllUserItem extends StatelessWidget {
   const SearchAllUserItem({
     super.key,
     required this.item,
+    this.mobile = false,
   });
 
   final SearchUser item;
+  final bool mobile;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
-    final descStyle = TextStyle(color: colorScheme.outline, fontSize: 12.5);
+    final descStyle = TextStyle(
+      color: mobile ? colorScheme.onSurfaceVariant : colorScheme.outline,
+      fontSize: 12.5,
+    );
     return Material(
       type: .transparency,
       child: Column(
@@ -44,7 +50,10 @@ class SearchAllUserItem extends StatelessWidget {
           InkWell(
             onTap: () => Get.toNamed('/member?mid=${item.mid}'),
             child: Padding(
-              padding: const .symmetric(horizontal: 12, vertical: 5),
+              padding: EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: mobile ? 12 : 5,
+              ),
               child: Row(
                 spacing: 10,
                 children: [
@@ -64,19 +73,36 @@ class SearchAllUserItem extends StatelessWidget {
                         Row(
                           spacing: 6,
                           children: [
-                            Flexible(child: Text(item.uname!)),
-                            BiliUtils.levelPicture(
-                              item.level!,
-                              isSeniorMember: item.isSeniorMember == 1,
-                              height: 11,
+                            Flexible(
+                              child: Text(
+                                item.uname ?? '',
+                                maxLines: mobile ? 1 : null,
+                                overflow: mobile ? TextOverflow.ellipsis : null,
+                                style: mobile
+                                    ? Theme.of(context).textTheme.titleMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          )
+                                    : null,
+                              ),
                             ),
+                            if (item.level case final level?)
+                              BiliUtils.levelPicture(
+                                level,
+                                isSeniorMember: item.isSeniorMember == 1,
+                                height: 11,
+                              ),
                           ],
                         ),
                         const SizedBox(height: 2),
                         Text.rich(
                           TextSpan(
-                            text:
-                                '${NumUtils.numFormat(item.fans)}粉丝 ${NumUtils.numFormat(item.videos)}个视频',
+                            text: mobile
+                                ? context.l10n.memberFollowersAndVideos(
+                                    NumUtils.numFormat(item.fans),
+                                    NumUtils.numFormat(item.videos),
+                                  )
+                                : '${NumUtils.numFormat(item.fans)}粉丝 ${NumUtils.numFormat(item.videos)}个视频',
                             children: item.officialVerify?.desc != null
                                 ? [
                                     TextSpan(
@@ -99,13 +125,21 @@ class SearchAllUserItem extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (mobile)
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                 ],
               ),
             ),
           ),
           if (item.res case final list? when list.isNotEmpty)
             Padding(
-              padding: const .only(top: 5),
+              padding: mobile
+                  ? const EdgeInsets.only(bottom: 12)
+                  : const EdgeInsets.only(top: 5),
               child: SizedBox(
                 height:
                     _kItemHeight + MediaQuery.textScalerOf(context).scale(60),
@@ -123,15 +157,17 @@ class SearchAllUserItem extends StatelessWidget {
                           ? const .only(right: 12)
                           : const .only(right: 10),
                       video,
+                      mobile: mobile,
                     );
                   },
                 ),
               ),
             ),
-          Divider(
-            height: 14,
-            color: colorScheme.outline.withValues(alpha: 0.1),
-          ),
+          if (!mobile)
+            Divider(
+              height: 14,
+              color: colorScheme.outline.withValues(alpha: 0.1),
+            ),
         ],
       ),
     );
@@ -141,8 +177,9 @@ class SearchAllUserItem extends StatelessWidget {
 Widget _buildVideoItem(
   ColorScheme colorScheme,
   EdgeInsets padding,
-  SearchVideoItemModel video,
-) {
+  SearchVideoItemModel video, {
+  required bool mobile,
+}) {
   void onLongPress() => imageSaveDialog(
     title: video.title,
     cover: video.cover,
@@ -175,7 +212,9 @@ Widget _buildVideoItem(
                   src: video.cover,
                   width: _kItemWidth,
                   height: _kItemHeight,
-                  borderRadius: _kBorderRadius,
+                  borderRadius: mobile
+                      ? BorderRadius.circular(11)
+                      : _kBorderRadius,
                 ),
                 Positioned(
                   left: 0,
@@ -184,31 +223,41 @@ Widget _buildVideoItem(
                   child: Container(
                     alignment: .bottomLeft,
                     padding: const .fromLTRB(8, 6, 8, 4),
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
                         begin: .bottomCenter,
                         end: .topCenter,
                         colors: [Colors.black54, Colors.transparent],
                       ),
-                      borderRadius: .vertical(bottom: _kRadius),
+                      borderRadius: BorderRadius.vertical(
+                        bottom: mobile ? const Radius.circular(11) : _kRadius,
+                      ),
                     ),
-                    child: Row(
-                      crossAxisAlignment: .end,
-                      mainAxisAlignment: .spaceBetween,
-                      children: [
-                        StatWidget(
-                          type: .play,
-                          value: video.stat.view,
-                          color: Colors.white,
-                        ),
-                        Text(
-                          DurationUtils.formatDuration(video.duration),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.white,
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: mobile ? 1.15 : double.infinity,
+                      child: Row(
+                        crossAxisAlignment: .end,
+                        mainAxisAlignment: .spaceBetween,
+                        children: [
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: StatWidget(
+                                type: .play,
+                                value: video.stat.view,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                          Text(
+                            DurationUtils.formatDuration(video.duration),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

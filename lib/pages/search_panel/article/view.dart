@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/pages/search_panel/mobile_result_items.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:get/get.dart';
 import 'package:ex_piliplus/common/widgets/sliver/sliver_floating_header.dart';
 import 'package:ex_piliplus/models/search/result.dart';
@@ -45,6 +48,22 @@ class _SearchArticlePanelState
 
   @override
   Widget buildHeader() {
+    if (PlatformUtils.isMobile) {
+      return SliverFloatingHeaderWidget(
+        backgroundColor: colorScheme.surface,
+        child: Obx(
+          () => MobileResultFilters(
+            order: controller.articleOrderType.value.localizedLabel(
+              context.l10n,
+            ),
+            category: controller.articleZoneType!.value.localizedLabel(
+              context.l10n,
+            ),
+            onTap: () => controller.onShowFilterDialog(context),
+          ),
+        ),
+      );
+    }
     return SliverFloatingHeaderWidget(
       backgroundColor: colorScheme.surface,
       child: Padding(
@@ -99,6 +118,17 @@ class _SearchArticlePanelState
 
   @override
   Widget buildList(List<SearchArticleItemModel> list) {
+    if (PlatformUtils.isMobile) {
+      return LibrarySliver(
+        layout: LibraryLayout.list,
+
+        itemCount: list.length,
+        itemBuilder: (_, index) {
+          if (index == list.length - 1) controller.onLoadMore();
+          return SearchArticleItem(item: list[index]);
+        },
+      );
+    }
     return SliverGrid.builder(
       gridDelegate: gridDelegate,
       itemBuilder: (context, index) {

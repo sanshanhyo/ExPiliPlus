@@ -1,4 +1,6 @@
 import 'package:ex_piliplus/common/style.dart';
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:ex_piliplus/common/widgets/self_sized_horizontal_list.dart';
@@ -47,7 +49,9 @@ class _PgcIndexPageState extends State<PgcIndexPage>
     return widget.indexType == null
         ? Scaffold(
             resizeToAvoidBottomInset: false,
-            appBar: AppBar(title: Text(context.l10n.homeMediaIndex)),
+            appBar: PlatformUtils.isMobile
+                ? LibraryAppBar(title: Text(context.l10n.homeMediaIndex))
+                : AppBar(title: Text(context.l10n.homeMediaIndex)),
             body: Obx(() => _buildBody(theme, _ctr.conditionState.value)),
           )
         : Obx(() => _buildBody(theme, _ctr.conditionState.value));

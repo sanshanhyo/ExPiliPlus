@@ -51,6 +51,8 @@ import 'package:ex_piliplus/pages/msg_feed_top/sys_msg/view.dart';
 import 'package:ex_piliplus/pages/music/view.dart';
 import 'package:ex_piliplus/pages/my_reply/view.dart';
 import 'package:ex_piliplus/pages/onboarding/view.dart';
+import 'package:ex_piliplus/pages/pgc_detail/view.dart';
+import 'package:ex_piliplus/router/pgc_destination.dart';
 import 'package:ex_piliplus/pages/popular_precious/view.dart';
 import 'package:ex_piliplus/pages/popular_series/view.dart';
 import 'package:ex_piliplus/pages/prediction/view.dart';
@@ -92,6 +94,13 @@ class Routes {
     GetPage(name: '/home', page: () => const HomePage()),
     // 热门
     GetPage(name: '/hot', page: () => const HotPage()),
+    GetPage(
+      name: PgcDestination.path,
+      page: () => MobilePgcDetailPage(
+        seasonId: PgcDestination.id(Get.parameters['seasonId']),
+        epId: PgcDestination.id(Get.parameters['epId']),
+      ),
+    ),
     // 视频详情
     GetPage(name: '/videoV', page: () => const VideoDetailPageV()),
     GetPage(name: '/syncPlay', page: () => const SyncPlayPage()),

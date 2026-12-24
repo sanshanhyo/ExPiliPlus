@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/pages/search_panel/mobile_result_items.dart';
 import 'package:ex_piliplus/common/widgets/pendant_avatar.dart';
 import 'package:ex_piliplus/models/search/result.dart';
 import 'package:ex_piliplus/utils/bili_utils.dart';
@@ -17,6 +19,12 @@ class SearchUserItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      return MobileUserResult(
+        item: item,
+        onTap: () => Get.toNamed('/member?mid=${item.mid}'),
+      );
+    }
     final theme = Theme.of(context);
     final style = TextStyle(
       fontSize: theme.textTheme.labelSmall!.fontSize,

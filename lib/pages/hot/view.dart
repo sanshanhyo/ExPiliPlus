@@ -1,8 +1,9 @@
+import 'package:ex_piliplus/pages/hot/mobile_discovery.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/video_card/video_card_h.dart';
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/home_tab_type.dart';
 import 'package:ex_piliplus/models/model_hot_video_item.dart';
@@ -56,6 +57,18 @@ class _HotPageState extends State<HotPage>
     );
   }
 
+  void _openRank() {
+    if (Get.isRegistered<HomeController>()) {
+      final home = Get.find<HomeController>();
+      final index = home.tabs.indexOf(HomeTabType.rank);
+      if (index >= 0) {
+        home.tabController.animateTo(index);
+        return;
+      }
+    }
+    Get.to(RankPage.standalone(context.l10n.homeRankings));
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -66,7 +79,15 @@ class _HotPageState extends State<HotPage>
         physics: const AlwaysScrollableScrollPhysics(),
         controller: controller.scrollController,
         slivers: [
-          if (Pref.showHotRcmd)
+          if (Pref.showHotRcmd && PlatformUtils.isMobile)
+            SliverToBoxAdapter(
+              child: DiscoveryShortcuts(
+                openRank: _openRank,
+                openWeekly: () => Get.toNamed('/popularSeries'),
+                openEssentials: () => Get.toNamed('/popularPrecious'),
+              ),
+            )
+          else if (Pref.showHotRcmd)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const .only(left: 12, top: 12, right: 12),
@@ -74,40 +95,17 @@ class _HotPageState extends State<HotPage>
                   mainAxisAlignment: .spaceEvenly,
                   children: [
                     _buildEntranceItem(
-                      iconUrl:
-                          'https://i0.hdslb.com/bfs/archive/a3f11218aaf4521b4967db2ae164ecd3052586b9.png',
+                      iconUrl: 'https://i0.hdslb.com/bfs/archive/a3f11218aaf4521b4967db2ae164ecd3052586b9.png',
                       title: context.l10n.homeRankings,
-                      onTap: () {
-                        try {
-                          final homeController = Get.find<HomeController>();
-                          final index = homeController.tabs.indexOf(
-                            HomeTabType.rank,
-                          );
-                          if (index != -1) {
-                            homeController.tabController.animateTo(index);
-                          } else {
-                            Get.to(
-                              Scaffold(
-                                resizeToAvoidBottomInset: false,
-                                appBar: AppBar(
-                                  title: Text(context.l10n.homeRankings),
-                                ),
-                                body: const ViewSafeArea(child: RankPage()),
-                              ),
-                            );
-                          }
-                        } catch (_) {}
-                      },
+                      onTap: _openRank,
                     ),
                     _buildEntranceItem(
-                      iconUrl:
-                          'https://i0.hdslb.com/bfs/archive/552ebe8c4794aeef30ebd1568b59ad35f15e21ad.png',
+                      iconUrl: 'https://i0.hdslb.com/bfs/archive/552ebe8c4794aeef30ebd1568b59ad35f15e21ad.png',
                       title: context.l10n.homeWeeklyMustWatch,
                       onTap: () => Get.toNamed('/popularSeries'),
                     ),
                     _buildEntranceItem(
-                      iconUrl:
-                          'https://i0.hdslb.com/bfs/archive/3693ec9335b78ca57353ac0734f36a46f3d179a9.png',
+                      iconUrl: 'https://i0.hdslb.com/bfs/archive/3693ec9335b78ca57353ac0734f36a46f3d179a9.png',
                       title: context.l10n.homeEssentialVideos,
                       onTap: () => Get.toNamed('/popularPrecious'),
                     ),
@@ -131,26 +129,33 @@ class _HotPageState extends State<HotPage>
       Loading() => gridSkeleton,
       Success(:final response) =>
         response != null && response.isNotEmpty
-            ? SliverGrid.builder(
-                gridDelegate: gridDelegate,
-                itemBuilder: (context, index) {
-                  if (index == response.length - 1) {
-                    controller.onLoadMore();
-                  }
-                  return VideoCardH(
-                    videoItem: response[index],
-                    onRemove: () => controller.loadingState
-                      ..value.data!.removeAt(index)
-                      ..refresh(),
-                  );
-                },
-                itemCount: response.length,
-              )
+            ? _videos(response)
             : HttpError(onReload: controller.onReload),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
         onReload: controller.onReload,
       ),
     };
+  }
+
+  Widget _videos(List<HotVideoItemModel> videos) {
+    return DiscoveryFeed(
+      gridDelegate: gridDelegate,
+      itemCount: videos.length,
+      itemBuilder: (context, index, layout) {
+        if (index == videos.length - 1) controller.onLoadMore();
+        final item = videos[index];
+        return VideoCardH(
+          videoItem: item,
+          libraryLayout: layout,
+          onRemove: () {
+            if (controller.loadingState.value.dataOrNull?.remove(item) ==
+                true) {
+              controller.loadingState.refresh();
+            }
+          },
+        );
+      },
+    );
   }
 }

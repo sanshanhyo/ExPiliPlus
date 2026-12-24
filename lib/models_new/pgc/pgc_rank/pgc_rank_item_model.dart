@@ -2,6 +2,7 @@ import 'package:ex_piliplus/models_new/pgc/pgc_rank/new_ep.dart';
 import 'package:ex_piliplus/models_new/pgc/pgc_rank/stat.dart';
 
 class PgcRankItemModel {
+  final int? seasonId;
   String? cover;
   NewEp? newEp;
   Stat? stat;
@@ -9,6 +10,7 @@ class PgcRankItemModel {
   String? url;
 
   PgcRankItemModel({
+    this.seasonId,
     this.cover,
     this.newEp,
     this.stat,
@@ -18,6 +20,7 @@ class PgcRankItemModel {
 
   factory PgcRankItemModel.fromJson(Map<String, dynamic> json) =>
       PgcRankItemModel(
+        seasonId: int.tryParse('${json['season_id']}'),
         cover: json['cover'] as String?,
         newEp: json['new_ep'] == null
             ? null

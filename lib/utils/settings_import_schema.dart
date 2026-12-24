@@ -312,6 +312,7 @@ abstract final class SettingsImportSchema {
     SettingBoxKey.desktopShowHotBanner,
     SettingBoxKey.showHotRcmd,
     SettingBoxKey.preInitPlayer,
+    SettingBoxKey.homeSearchAutoFocus,
     SettingBoxKey.searchSuggestion,
     SettingBoxKey.showDecorate,
     SettingBoxKey.showMedal,

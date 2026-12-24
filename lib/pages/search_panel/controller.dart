@@ -77,11 +77,9 @@ class SearchPanelController<R extends SearchNumData<T>, T>
           scrollController.animToTop();
         }
       });
-      if (results.desktop) {
-        _refreshListener = results.refreshIndex.listen((index) {
-          if (index == searchType.index && !isClosed) unawaited(onReload());
-        });
-      }
+      _refreshListener = results.refreshIndex.listen((index) {
+        if (index == searchType.index && !isClosed) unawaited(onReload());
+      });
     } catch (_) {}
     queryData();
   }

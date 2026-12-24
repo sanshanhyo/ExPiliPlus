@@ -28,7 +28,11 @@ class PgcCardVSearch extends StatelessWidget {
         borderRadius: Style.mdRadius,
         onLongPress: onLongPress,
         onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-        onTap: () => PageUtils.viewPgc(seasonId: item.seasonId),
+        onTap: () => PageUtils.browsePgc(
+          seasonId: item.seasonId,
+          url: item.url,
+          fallbackUrl: item.gotoUrl,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

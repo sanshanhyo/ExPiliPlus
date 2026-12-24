@@ -182,6 +182,12 @@ class DesktopSettingsCatalog {
     }
     remaining.addAll(desktopSpecialSettingModels(context, mobile: mobile));
     if (mobile) {
+      remaining[SettingBoxKey.homeSearchAutoFocus] = SwitchModel(
+        title: l10n.settingsHomeSearchAutoFocus,
+        leading: const Icon(Icons.keyboard_outlined),
+        setKey: SettingBoxKey.homeSearchAutoFocus,
+        defaultVal: false,
+      );
       remaining[SettingBoxKey.followWheelAuthors] = followWheelSetting(l10n);
       for (final model in visualEffectSettings(context)) {
         final id = model is SwitchModel ? model.setKey : model.desktopId!;
@@ -443,6 +449,7 @@ class DesktopSettingsCatalog {
           ]),
           section('search', l10n.settingsSearch, [
             'desktopSearchCardDensity',
+            if (mobile) SettingBoxKey.homeSearchAutoFocus,
             SettingBoxKey.searchSuggestion,
             SettingBoxKey.enableHotKey,
             SettingBoxKey.enableSearchRcmd,

@@ -6339,6 +6339,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchImportExportHistory => '导入或导出搜索历史';
 
   @override
+  String get searchTrendingChart => '热搜榜';
+
+  @override
+  String get searchSuggestionsTitle => '搜索建议';
+
+  @override
+  String get searchFillText => '填入搜索框';
+
+  @override
+  String get searchRecentTerms => '最近搜索';
+
+  @override
+  String get searchPauseRecording => '暂停记录搜索';
+
+  @override
+  String get searchResumeRecording => '恢复记录搜索';
+
+  @override
+  String get searchDeleteSelectionConfirm => '删除选中的搜索记录？';
+
+  @override
+  String get settingsHomeSearchAutoFocus => '点击首页搜索框直接输入';
+
+  @override
   String get searchClearHistoryConfirm => '确定清空搜索历史？';
 
   @override
@@ -15220,6 +15244,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get searchImportExportHistory => '匯入或匯出搜尋記錄';
+
+  @override
+  String get searchTrendingChart => '熱搜榜';
+
+  @override
+  String get searchSuggestionsTitle => '搜尋建議';
+
+  @override
+  String get searchFillText => '填入搜尋框';
+
+  @override
+  String get searchRecentTerms => '最近搜尋';
+
+  @override
+  String get searchPauseRecording => '暫停記錄搜尋';
+
+  @override
+  String get searchResumeRecording => '恢復記錄搜尋';
+
+  @override
+  String get searchDeleteSelectionConfirm => '刪除已選的搜尋記錄？';
+
+  @override
+  String get settingsHomeSearchAutoFocus => '點擊首頁搜尋框直接輸入';
 
   @override
   String get searchClearHistoryConfirm => '確定清空搜尋記錄？';

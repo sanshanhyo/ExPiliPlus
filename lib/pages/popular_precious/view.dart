@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/pages/hot/mobile_discovery.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/video_card/video_card_h.dart';
@@ -27,7 +30,9 @@ class _PopularPreciousPageState extends State<PopularPreciousPage>
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text(context.l10n.homeEssentialVideos)),
+      appBar: PlatformUtils.isMobile
+          ? LibraryAppBar(title: Text(context.l10n.homeEssentialVideos))
+          : AppBar(title: Text(context.l10n.homeEssentialVideos)),
       body: refreshIndicator(
         onRefresh: _controller.onRefresh,
         child: CustomScrollView(
@@ -47,13 +52,17 @@ class _PopularPreciousPageState extends State<PopularPreciousPage>
       case Loading():
         return gridSkeleton;
       case Success<List<HotVideoItemModel>?>(:final response):
-        return SliverGrid.builder(
+        if (response == null || response.isEmpty) {
+          return HttpError(onReload: _controller.onReload);
+        }
+        return DiscoveryFeed(
           gridDelegate: gridDelegate,
-          itemCount: response!.length,
-          itemBuilder: (context, index) {
+          itemCount: response.length,
+          itemBuilder: (context, index, layout) {
             final item = response[index];
             return VideoCardH(
               videoItem: item,
+              libraryLayout: layout,
               onTap: () {
                 PageUtils.toVideoPage(
                   bvid: item.bvid,

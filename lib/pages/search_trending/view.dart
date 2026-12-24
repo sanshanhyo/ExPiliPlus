@@ -1,6 +1,9 @@
 import 'dart:math';
 
 import 'package:ex_piliplus/common/assets.dart';
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/pages/search/widgets/mobile_discovery.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -37,6 +40,40 @@ class _SearchTrendingPageState extends State<SearchTrendingPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (PlatformUtils.isMobile) {
+      return Scaffold(
+        appBar: LibraryAppBar(
+          title: Text(context.l10n.searchTrending),
+          actions: [
+            IconButton(
+              tooltip: context.l10n.commonRefresh,
+              onPressed: _controller.onRefresh,
+              icon: const Icon(Icons.refresh_rounded),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          top: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: refreshIndicator(
+                onRefresh: _controller.onRefresh,
+                child: CustomScrollView(
+                  controller: _controller.scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    Obx(
+                      () => _buildBody(theme, _controller.loadingState.value),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final padding = MediaQuery.viewPaddingOf(context);
     final size = MediaQuery.sizeOf(context);
     final maxWidth = size.width - padding.horizontal;
@@ -128,6 +165,16 @@ class _SearchTrendingPageState extends State<SearchTrendingPage> {
         return linearLoading;
       case Success(:final response):
         if (response != null && response.isNotEmpty) {
+          if (PlatformUtils.isMobile) {
+            return MobileSearchRanks(
+              items: response,
+              pinned: _controller.topCount,
+              onSelect: (keyword) => Get.toNamed(
+                '/searchResult',
+                parameters: {'keyword': keyword},
+              ),
+            );
+          }
           final divider = Divider(
             height: 1,
             indent: 48,

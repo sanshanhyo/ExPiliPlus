@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/pages/hot/mobile_discovery.dart';
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/video_card/video_card_h.dart';
@@ -59,27 +62,58 @@ class _ZonePageState extends State<ZonePage>
       Loading() => gridSkeleton,
       Success(:final response) =>
         response != null && response.isNotEmpty
-            ? SliverGrid.builder(
-                gridDelegate: gridDelegate,
-                itemBuilder: (context, index) {
-                  final item = response[index];
-                  if (item is HotVideoItemModel) {
-                    return VideoCardH(
-                      videoItem: item,
-                      onRemove: () => controller.loadingState
-                        ..value.data!.removeAt(index)
-                        ..refresh(),
-                    );
-                  }
-                  return PgcRankItem(item: item);
-                },
-                itemCount: response.length,
-              )
+            ? PlatformUtils.isMobile
+                  ? _mobileList(response)
+                  : SliverGrid.builder(
+                      gridDelegate: gridDelegate,
+                      itemBuilder: (context, index) {
+                        final item = response[index];
+                        if (item is HotVideoItemModel) {
+                          return VideoCardH(
+                            videoItem: item,
+                            onRemove: () => controller.loadingState
+                              ..value.data!.removeAt(index)
+                              ..refresh(),
+                          );
+                        }
+                        return PgcRankItem(item: item);
+                      },
+                      itemCount: response.length,
+                    )
             : HttpError(onReload: controller.onReload),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
         onReload: controller.onReload,
       ),
     };
+  }
+
+  Widget _mobileList(List<dynamic> items) {
+    return LibrarySliver(
+      layout: LibraryLayout.list,
+      itemCount: items.length,
+      padding: const EdgeInsetsDirectional.only(start: 8, end: 12),
+      itemBuilder: (context, index) {
+        final item = items[index];
+        final video = item is HotVideoItemModel ? item : null;
+        return DiscoveryRank(
+          position: video?.rankPosition ?? index + 1,
+          child: video == null
+              ? PgcRankItem(item: item, mobile: true)
+              : VideoCardH(
+                  videoItem: video,
+                  libraryLayout: LibraryLayout.list,
+                  onRemove: () {
+                    if (controller.loadingState.value.dataOrNull?.remove(
+                          video,
+                        ) ==
+                        true) {
+                      controller.loadingState.refresh();
+                    }
+                  },
+                ),
+        );
+      },
+    );
   }
 }

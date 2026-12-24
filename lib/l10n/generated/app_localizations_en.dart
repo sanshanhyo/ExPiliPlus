@@ -6578,6 +6578,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchImportExportHistory => 'Import or export search history';
 
   @override
+  String get searchTrendingChart => 'Trending searches';
+
+  @override
+  String get searchSuggestionsTitle => 'Suggestions';
+
+  @override
+  String get searchFillText => 'Fill search field';
+
+  @override
+  String get searchRecentTerms => 'Recent searches';
+
+  @override
+  String get searchPauseRecording => 'Pause search history';
+
+  @override
+  String get searchResumeRecording => 'Resume search history';
+
+  @override
+  String get searchDeleteSelectionConfirm => 'Delete selected searches?';
+
+  @override
+  String get settingsHomeSearchAutoFocus =>
+      'Show keyboard when tapping Home search';
+
+  @override
   String get searchClearHistoryConfirm => 'Clear search history?';
 
   @override
