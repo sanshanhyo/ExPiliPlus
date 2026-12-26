@@ -3262,5 +3262,11 @@
   "desktopLivePreviewHover": "On hover",
   "desktopLivePreviewAuto": "Automatic",
   "desktopSettingsHotBanner": "Show trending carousel at the top of Recommendations",
-  "desktopSettingsSidebarShortcuts": "Sidebar shortcuts"
+  "desktopSettingsSidebarShortcuts": "Sidebar shortcuts",
+  "liveRoomWheelTitle": "Live room wheel",
+  "liveNewMessages": "{count} new messages",
+  "liveNoSuperChat": "No Super Chats yet",
+  "liveRoomChat": "Chat",
+  "liveRoomSuperChat": "Super Chat",
+  "liveRoomRanking": "Top viewers"
 }

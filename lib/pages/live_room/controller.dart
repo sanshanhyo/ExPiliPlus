@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async' show Timer, StreamSubscription;
 import 'dart:convert' show jsonDecode;
 import 'dart:io' show Platform;
@@ -407,7 +408,15 @@ class LiveRoomController extends GetxController
     );
   }
 
+  final inlineEditor = GlobalKey<LiveSendDmState>();
+  final inlineEmotesOpen = false.obs;
+
   void onAtUser(DanmakuMsg item) {
+    final editor = inlineEditor.currentState;
+    if (!isFullScreen && editor != null) {
+      editor.replyTo(item);
+      return;
+    }
     savedDanmaku = [
       RichTextItem.fromStart(
         '@${item.name} ',

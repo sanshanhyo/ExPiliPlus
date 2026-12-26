@@ -24,6 +24,8 @@ class AuthorWheel extends StatefulWidget {
     this.pulse,
     this.loadMore,
     this.itemBuilder,
+    this.subtitle,
+    this.allowStart,
   });
   factory AuthorWheel.forFeed({
     required DynamicsController owner,
@@ -89,6 +91,8 @@ class AuthorWheel extends StatefulWidget {
   );
   final Future<void> Function()? loadMore;
   final Widget Function(UpItem item, Color accent)? itemBuilder;
+  final String? Function(UpItem item)? subtitle;
+  final bool Function(Offset globalPosition)? allowStart;
   final Widget child;
   final WheelData? Function(BuildContext) data;
   final void Function(UpItem, int) select;
@@ -261,13 +265,15 @@ class _AuthorWheelState extends State<AuthorWheel>
               _EdgeDrag: GestureRecognizerFactoryWithHandlers<_EdgeDrag>(
                 _EdgeDrag.new,
                 (drag) {
-                  drag.shouldTrack = (position) =>
-                      MobileEdgeZones.wheelSide(media, position) != 0;
-                  drag.dragStartBehavior = DragStartBehavior.down;
-                  drag.onStart = (d) => _start(d.globalPosition);
-                  drag.onUpdate = (d) => _move(d.globalPosition);
-                  drag.onEnd = (_) => _end(false);
-                  drag.onCancel = () => _end(true);
+                  drag
+                    ..shouldTrack = ((position) =>
+                        MobileEdgeZones.wheelSide(media, position) != 0 &&
+                        (widget.allowStart?.call(position) ?? true))
+                    ..dragStartBehavior = DragStartBehavior.down
+                    ..onStart = ((d) => _start(d.globalPosition))
+                    ..onUpdate = ((d) => _move(d.globalPosition))
+                    ..onEnd = ((_) => _end(false))
+                    ..onCancel = () => _end(true);
                 },
               ),
             },
@@ -285,6 +291,7 @@ class _AuthorWheelState extends State<AuthorWheel>
                 return _Arc(
                   data: data!,
                   itemBuilder: widget.itemBuilder,
+                  subtitle: widget.subtitle,
                   motion: m,
                   offset: _offset,
                   progress: _animation.value,
@@ -305,11 +312,13 @@ class _Arc extends StatelessWidget {
     required this.data,
     required this.motion,
     required this.itemBuilder,
+    required this.subtitle,
     required this.offset,
     required this.progress,
     required this.center,
     required this.effects,
   });
+  final String? Function(UpItem item)? subtitle;
   final WheelData data;
   final AuthorWheelMotion motion;
   final Widget Function(UpItem item, Color accent)? itemBuilder;
@@ -326,6 +335,7 @@ class _Arc extends StatelessWidget {
     final accent = cancel ? colors.error : colors.primary;
     final focus = motion.slot;
     final item = data.authors[motion.index];
+    final detail = cancel ? null : subtitle?.call(item);
     final radius = math.min(4, data.authors.length ~/ 2);
 
     return LayoutBuilder(
@@ -458,16 +468,32 @@ class _Arc extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            child: Text(
-              value,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: primary ? colors.onSurface : accent,
-                fontSize: primary ? 14 : 12,
-                fontWeight: FontWeight.w600,
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  value,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: primary ? colors.onSurface : accent,
+                    fontSize: primary ? 14 : 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (detail != null && detail.isNotEmpty)
+                  Text(
+                    detail,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 12,
+                    ),
+                  ),
+              ],
             ),
           ),
         );

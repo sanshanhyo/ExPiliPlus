@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/pages/member/widget/mobile_member_shell.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -42,6 +45,9 @@ class _ContributionRankPanelState extends State<ContributionRankPanel>
     _tabController = TabController(
       length: LiveContributionRankType.values.length,
       vsync: this,
+      animationDuration: PlatformUtils.isMobile
+          ? VisualEffects.read(context).duration(230)
+          : null,
     );
   }
 
@@ -53,12 +59,41 @@ class _ContributionRankPanelState extends State<ContributionRankPanel>
 
   @override
   Widget build(BuildContext context) {
+    final mobile = PlatformUtils.isMobile;
+    final effects = VisualEffects.of(context);
+    final colors = ColorScheme.of(context);
     return Column(
       children: [
+        if (mobile)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Text(
+              context.l10n.liveRoomRanking,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
         SizedBox(
           height: 45,
           child: TabBar(
             controller: _tabController,
+            isScrollable: mobile,
+            tabAlignment: mobile ? TabAlignment.center : null,
+            padding: mobile ? const EdgeInsets.symmetric(horizontal: 8) : null,
+            labelPadding: mobile
+                ? const EdgeInsets.symmetric(horizontal: 15)
+                : null,
+            indicatorSize: mobile ? TabBarIndicatorSize.tab : null,
+            dividerHeight: mobile ? 0 : null,
+            indicator: mobile
+                ? MobileProfileIndicator(
+                    const AlwaysStoppedAnimation<double>(1),
+                    colors.onSurface,
+                    !effects.blur || MediaQuery.highContrastOf(context),
+                  )
+                : null,
+            labelColor: mobile ? colors.onSurface : null,
+            unselectedLabelColor: mobile ? colors.onSurfaceVariant : null,
             tabs: LiveContributionRankType.values
                 .map((e) => Tab(text: e.localizedTitle(context.l10n)))
                 .toList(),
@@ -157,24 +192,29 @@ class _ContributionRankTypeState extends State<_ContributionRankType>
       Loading() => linearLoading,
       Success(:final response) =>
         response != null && response.isNotEmpty
-            ? SliverFixedExtentList.builder(
-                itemCount: response.length,
-                itemBuilder: (context, index) {
-                  final item = response[index];
-                  return _Item(
-                    index: index,
-                    item: item,
-                    showScore: showScore,
-                  );
-                },
-                itemExtent: 60,
-              )
+            ? _ranking(response, showScore)
             : HttpError(onReload: _controller.onReload),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
         onReload: _controller.onReload,
       ),
     };
+  }
+
+  Widget _ranking(List<LiveContributionRankItem> items, bool showScore) {
+    Widget row(BuildContext context, int index) => _Item(
+      index: index,
+      item: items[index],
+      showScore: showScore,
+    );
+    if (PlatformUtils.isMobile) {
+      return SliverList.builder(itemCount: items.length, itemBuilder: row);
+    }
+    return SliverFixedExtentList.builder(
+      itemCount: items.length,
+      itemBuilder: row,
+      itemExtent: 60,
+    );
   }
 
   @override
@@ -195,7 +235,15 @@ class _Item extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     late final colorScheme = ColorScheme.of(context);
-    Widget child = Text(item.name!);
+    final mobile = PlatformUtils.isMobile;
+    Widget child = Text(
+      item.name ?? '',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: mobile
+          ? const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)
+          : null,
+    );
     if (item.uinfoMedal case final uinfoMedal?) {
       try {
         child = Column(
@@ -216,7 +264,9 @@ class _Item extends StatelessWidget {
       }
     }
     return InkWell(
-      onTap: () => Get.toNamed('/member?mid=${item.uid}'),
+      onTap: item.uid == null
+          ? null
+          : () => Get.toNamed('/member?mid=${item.uid}'),
       child: Padding(
         padding: const .only(left: 10, top: 9, bottom: 8, right: 16),
         child: Row(
@@ -245,10 +295,21 @@ class _Item extends StatelessWidget {
               type: .avatar,
             ),
             Expanded(child: child),
-            if (showScore)
-              Text(
-                item.score.toString(),
-                style: TextStyle(color: colorScheme.outline),
+            if (showScore && item.score != null)
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 82),
+                child: Text(
+                  item.score.toString(),
+                  textScaler: mobile
+                      ? MediaQuery.textScalerOf(context)
+                            .clamp(maxScaleFactor: 1.2)
+                      : null,
+                  style: TextStyle(
+                    color: mobile
+                        ? colorScheme.onSurfaceVariant
+                        : colorScheme.outline,
+                  ),
+                ),
               ),
           ],
         ),

@@ -38,6 +38,7 @@ abstract final class SettingBoxKey {
       mobileLibraryLayouts = 'mobileLibraryLayouts',
       authorWheelHaptics = 'authorWheelHaptics',
       followWheelAuthors = 'followWheelAuthors',
+      liveRoomWheel = 'liveRoomWheel',
       enableLongShowControl = 'enableLongShowControl',
       horizontalScreen = 'horizontalScreen',
       CDNService = 'CDNService',

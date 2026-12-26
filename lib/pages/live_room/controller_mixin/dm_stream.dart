@@ -79,6 +79,11 @@ mixin _LiveDMStreamMixin
       if (item != null && plPlayerController.enableShowLiveDanmaku.value) {
         danmakuController?.addDanmaku(item);
       }
+      if (PlatformUtils.isMobile) {
+        messages.addOnly(msg);
+        _chatBatch.schedule();
+        return;
+      }
       if (autoScroll && !disableAutoScroll.value) {
         messages.add(msg);
         scrollToBottom();

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -22,6 +23,18 @@ class LiveCardVFollow extends StatelessWidget {
       title: liveItem.title,
       cover: liveItem.roomCover,
     );
+    if (PlatformUtils.isMobile) {
+      return MobileLiveTile(
+        cover: liveItem.roomCover,
+        face: liveItem.face,
+        name: liveItem.uname,
+        title: liveItem.title,
+        area: liveItem.areaName,
+        watchers: liveItem.textSmall,
+        onTap: () => PageUtils.toLiveRoom(liveItem.roomid),
+        onLongPress: onLongPress,
+      );
+    }
     return Card(
       clipBehavior: Clip.hardEdge,
       child: InkWell(

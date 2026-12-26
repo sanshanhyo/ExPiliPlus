@@ -1,19 +1,21 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:ex_piliplus/pages/live_search/view.dart';
+import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
 import 'package:ex_piliplus/pages/live/desktop_live_home.dart';
 import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
 import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/common/widgets/button/more_btn.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
 import 'package:ex_piliplus/common/widgets/pair.dart';
 import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/live/live_feed_index/card_data_list_item.dart';
 import 'package:ex_piliplus/models_new/live/live_feed_index/card_list.dart';
 import 'package:ex_piliplus/pages/live/controller.dart';
 import 'package:ex_piliplus/pages/live/widgets/live_item_app.dart';
-import 'package:ex_piliplus/pages/live/widgets/sliver_pinned_header.dart';
 import 'package:ex_piliplus/pages/live_area/view.dart';
 import 'package:ex_piliplus/pages/live_follow/view.dart';
 import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
@@ -27,6 +29,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+
+enum _LiveAction { preview, events, followed }
 
 class LivePage extends StatefulWidget {
   const LivePage({super.key});
@@ -66,7 +70,9 @@ class _LivePageState extends State<LivePage>
           controller: controller.scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
+            Obx(() => _buildFollow(controller.topState.value.first)),
             Obx(() => _buildTop(controller.topState.value)),
+            const SliverToBoxAdapter(child: SizedBox(height: 8)),
             Obx(() => _buildBody(controller.loadingState.value)),
             const SliverPadding(padding: .only(bottom: 100)),
           ],
@@ -79,124 +85,146 @@ class _LivePageState extends State<LivePage>
     final list = data.second?.cardData?.areaEntranceV3?.list;
     if (list == null) return const SliverToBoxAdapter();
 
-    final areaHeight = 10.0 + textScaler.scale(14);
-    final area = _buildLiveArea(list, areaHeight);
-
-    final follow = data.first;
-    if (follow != null) {
-      return LiveSliverPinnedHeader(
-        areaHeight: areaHeight + 16 /* padding */,
-        backgroundColor: colorScheme.surface,
-        callback: controller.onTopHeightChanged,
-        child: Column(
-          children: [..._buildFollowList(follow), area],
-        ),
-      );
-    }
-
-    controller.onTopHeightChanged(0.0);
+    final l = context.l10n;
     return SliverPinnedHeader(
-      backgroundColor: colorScheme.surface,
-      child: area,
-    );
-  }
-
-  Widget _buildLiveArea(List<CardLiveItem> list, double areaHeight) {
-    return Padding(
-      padding: const .symmetric(vertical: 8.0),
-      child: Row(
-        children: [
-          Expanded(
-            child: SizedBox(
-              // 10+14*textScaler
-              height: areaHeight,
-              child: Obx(() {
-                final areaIndex = controller.areaIndex.value;
-                return ListView.separated(
-                  scrollDirection: .horizontal,
-                  padding: const .only(right: 8),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  separatorBuilder: (_, _) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final isFirst = index == 0;
-                    late final item = list[index - 1];
-                    final isCurr = index == areaIndex;
-                    return SearchText(
-                      height: 1,
-                      fontSize: 14,
-                      padding: const .symmetric(horizontal: 8, vertical: 5),
-                      text: isFirst
-                          ? context.l10n.homeRecommendations
-                          : item.title!,
-                      bgColor: isCurr
-                          ? colorScheme.secondaryContainer
-                          : Colors.transparent,
-                      textColor: isCurr
-                          ? colorScheme.onSecondaryContainer
-                          : null,
-                      onTap: (_) => controller.onSelectArea(
-                        index,
-                        isFirst ? null : item,
-                      ),
+      child: GlassSurface(
+        radius: 18,
+        level: GlassLevel.heavy,
+        child: Row(
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 44,
+                child: Obx(() {
+                  final selected = controller.areaIndex.value;
+                  return ListView.builder(
+                    primary: false,
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    itemCount: list.length + 1,
+                    itemBuilder: (context, i) {
+                      final item = i == 0 ? null : list[i - 1];
+                      final active = i == selected;
+                      return Semantics(
+                        selected: active,
+                        button: true,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => controller.onSelectArea(i, item),
+                          child: Center(
+                            child: DecoratedBox(
+                              decoration: ShapeDecoration(
+                                shape: const StadiumBorder(),
+                                color: active
+                                    ? colorScheme.primary.withValues(alpha: .14)
+                                    : Colors.transparent,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 7,
+                                ),
+                                child: MediaQuery.withClampedTextScaling(
+                                  maxScaleFactor: 1.4,
+                                  child: Text(
+                                    item?.title ?? l.homeRecommendations,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      height: 1.15,
+                                      fontWeight: active
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: active
+                                          ? colorScheme.primary
+                                          : colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                }),
+              ),
+            ),
+            IconButton(
+              tooltip: l.homeAllLiveCategories,
+              icon: const Icon(Icons.grid_view_rounded, size: 20),
+              onPressed: () => Get.to(const LiveAreaPage()),
+            ),
+            IconButton(
+              tooltip: l.liveSearchHint,
+              icon: const Icon(Icons.search_rounded, size: 21),
+              onPressed: () => Get.to(const LiveSearchPage()),
+            ),
+            glassPopupButton<_LiveAction>(
+              tooltip: l.feedMoreActions,
+              icon: const Icon(Icons.more_horiz_rounded, size: 21),
+              onSelected: (value) {
+                switch (value) {
+                  case _LiveAction.preview:
+                    setState(
+                      () => controller.showFirstFrame =
+                          !controller.showFirstFrame,
                     );
-                  },
-                  itemCount: list.length + 1,
-                );
-              }),
-            ),
-          ),
-          iconButton(
-            size: 26,
-            iconSize: 18,
-            context: context,
-            tooltip: controller.showFirstFrame
-                ? context.l10n.homeSwitchToCover
-                : context.l10n.homeSwitchToFirstFrame,
-            icon: controller.showFirstFrame
-                ? const Icon(MdiIcons.alphaFBox)
-                : const Icon(MdiIcons.image),
-            onPressed: () {
-              controller.showFirstFrame = !controller.showFirstFrame;
-              setState(() {});
-            },
-          ),
-          const SizedBox(width: 8),
-          iconButton(
-            size: 26,
-            iconSize: 16,
-            context: context,
-            tooltip: context.l10n.homeGameEvents,
-            icon: const Icon(Icons.gamepad),
-            onPressed: () => Get.toNamed(
-              '/webview',
-              parameters: {
-                'uaType': 'mob',
-                'url':
-                    'https://www.bilibili.com/h5/match/data/home?navhide=1&${ThemeUtils.themeUrl(colorScheme.isDark)}',
+                  case _LiveAction.events:
+                    Get.toNamed(
+                      '/webview',
+                      parameters: {
+                        'uaType': 'mob',
+                        'url':
+                            'https://www.bilibili.com/h5/match/data/home?navhide=1&${ThemeUtils.themeUrl(colorScheme.isDark)}',
+                      },
+                    );
+                  case _LiveAction.followed:
+                    Get.to(const LiveFollowPage());
+                }
               },
+              itemBuilder: (_) => [
+                for (final (action, icon, title) in [
+                  (
+                    _LiveAction.followed,
+                    Icons.people_outline_rounded,
+                    l.homeMyLiveFollowing,
+                  ),
+                  (
+                    _LiveAction.preview,
+                    controller.showFirstFrame
+                        ? MdiIcons.image
+                        : MdiIcons.alphaFBox,
+                    controller.showFirstFrame
+                        ? l.homeSwitchToCover
+                        : l.homeSwitchToFirstFrame,
+                  ),
+                  (
+                    _LiveAction.events,
+                    Icons.sports_esports_outlined,
+                    l.homeGameEvents,
+                  ),
+                ])
+                  PopupMenuItem(
+                    value: action,
+                    child: Row(
+                      children: [
+                        Icon(icon, size: 19),
+                        const SizedBox(width: 12),
+                        Flexible(child: Text(title)),
+                      ],
+                    ),
+                  ),
+              ],
             ),
-          ),
-          const SizedBox(width: 8),
-          iconButton(
-            size: 26,
-            iconSize: 16,
-            context: context,
-            tooltip: context.l10n.homeAllLiveCategories,
-            icon: const Icon(Icons.widgets),
-            onPressed: () => Get.to(const LiveAreaPage()),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  late final gridDelegate = SliverGridDelegateWithExtentAndRatio(
-    mainAxisSpacing: Style.cardSpace,
-    crossAxisSpacing: Style.cardSpace,
-    maxCrossAxisExtent: Grid.smallCardWidth,
-    childAspectRatio: Style.aspectRatio,
-    mainAxisExtent: textScaler.scale(90),
-  );
+  SliverGridDelegateWithExtentAndRatio get gridDelegate =>
+      liveRoomGrid(context);
 
   Widget _buildBody(LoadingState<List?> loadingState) {
     return switch (loadingState) {
@@ -213,16 +241,15 @@ class _LivePageState extends State<LivePage>
       Success(:final response) => SliverMainAxisGroup(
         slivers: [
           if (controller.newTags case final newTags? when newTags.isNotEmpty)
-            SliverPinnedHeader(
-              backgroundColor: colorScheme.surface,
+            SliverToBoxAdapter(
               child: SizedBox(
                 // 8+10+13*textScaler
-                height: 18.0 + textScaler.scale(13),
+                height: 22.0 + textScaler.scale(13),
                 child: Obx(() {
                   final tagIndex = controller.tagIndex.value;
                   return ListView.separated(
                     scrollDirection: .horizontal,
-                    padding: const .only(bottom: 8),
+                    padding: const .only(bottom: 4, top: 4),
                     separatorBuilder: (_, _) => const SizedBox(width: 12),
                     physics: const AlwaysScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
@@ -279,139 +306,83 @@ class _LivePageState extends State<LivePage>
     };
   }
 
-  Iterable<Widget> _buildFollowList(LiveCardList item) sync* {
-    final totalCount = item.cardData?.myIdolV1?.extraInfo?.totalCount ?? 0;
-    final list = item.cardData?.myIdolV1?.list;
-    final hasFollow = list != null && list.isNotEmpty;
-    yield Padding(
-      padding: hasFollow
-          ? const .symmetric(vertical: 8.0)
-          : const .only(top: 8),
-      child: Row(
-        mainAxisAlignment: .spaceBetween,
-        children: [
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: '${context.l10n.homeMyLiveFollowing}  '),
-                TextSpan(
-                  text: totalCount.toString(),
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colorScheme.primary,
-                  ),
-                ),
-                TextSpan(
-                  text: context.l10n.homeLiveFollowingCount(''),
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colorScheme.outline,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          moreTextButton(
-            text: context.l10n.commonViewAll,
-            onTap: () => Get.to(const LiveFollowPage()),
-            color: colorScheme.outline,
-          ),
-        ],
-      ),
-    );
-    if (hasFollow) {
-      yield _buildFollowBody(list, totalCount);
-    }
-  }
+  late final _avatarSizeChanges = GStorage.setting.watch(
+    key: SettingBoxKey.largeFeedAvatars,
+  );
 
-  Widget _buildFollowBody(
-    List<CardLiveItem> followList,
-    int totalCount,
-  ) {
-    final listLength = followList.length;
-    return SizedBox(
-      // 3+4+45+6+2+12*textScaler
-      height: 60.0 + textScaler.scale(12),
-      child: CustomScrollView(
-        scrollDirection: Axis.horizontal,
-        controller: controller.followController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverFixedExtentList.builder(
-            itemExtent: 70,
-            itemCount: totalCount > listLength ? listLength + 1 : listLength,
-            itemBuilder: (context, index) {
-              if (index == listLength) {
-                return Align(
-                  alignment: const Alignment(0, -0.3),
-                  child: GestureDetector(
-                    onTap: () => Get.to(const LiveFollowPage()),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        shape: .circle,
-                        color: colorScheme.onInverseSurface,
-                      ),
-                      child: Icon(
-                        Icons.keyboard_arrow_right,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                );
-              }
-              final item = followList[index];
-              return Padding(
-                padding: const .only(right: 5),
-                child: SizedBox(
-                  width: 65,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => PageUtils.toLiveRoom(item.roomid),
-                    onLongPress: () {
-                      Feedback.forLongPress(context);
-                      Get.toNamed('/member?mid=${item.uid}');
+  Widget _buildFollow(LiveCardList? card) {
+    final live = card?.cardData?.myIdolV1;
+    final items = live?.list;
+    if (items == null || items.isEmpty) {
+      controller.onTopHeightChanged(0);
+      return const SliverToBoxAdapter();
+    }
+    final count = live?.extraInfo?.totalCount ?? items.length;
+    return SliverToBoxAdapter(
+      child: StreamBuilder(
+        stream: _avatarSizeChanges,
+        builder: (context, _) {
+          final large = Pref.largeFeedAvatars;
+          final height = large ? 62.0 + textScaler.scale(14) : 56.0;
+          controller.onTopHeightChanged(height);
+          return SizedBox(
+            height: height,
+            child: Row(
+              children: [
+                Expanded(
+                  child: ListView.builder(
+                    controller: controller.followController,
+                    scrollDirection: Axis.horizontal,
+                    itemExtent: large ? 70 : 49,
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final room = items[index];
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () => PageUtils.toLiveRoom(room.roomid),
+                        onLongPress: room.uid == null
+                            ? null
+                            : () {
+                                Feedback.forLongPress(context);
+                                Get.toNamed('/member?mid=${room.uid}');
+                              },
+                        child: Center(
+                          child: LiveAvatar(
+                            src: room.face,
+                            large: large,
+                            name: room.uname ?? '',
+                          ),
+                        ),
+                      );
                     },
-                    onSecondaryTap: PlatformUtils.isMobile
-                        ? null
-                        : () => Get.toNamed('/member?mid=${item.uid}'),
-                    child: Column(
-                      spacing: 6,
-                      mainAxisSize: .min,
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Get.to(const LiveFollowPage()),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  child: Tooltip(
+                    message: context.l10n.homeLiveFollowingCount('$count'),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          padding: const .all(2),
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              width: 1.5,
-                              color: colorScheme.primary,
-                              strokeAlign: BorderSide.strokeAlignInside,
-                            ),
-                            shape: .circle,
-                          ),
-                          child: NetworkImgLayer(
-                            type: .avatar,
-                            width: 45,
-                            height: 45,
-                            src: item.face,
-                          ),
-                        ),
                         Text(
-                          item.uname!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, height: 1),
-                          textAlign: TextAlign.center,
+                          '$count',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
+                        const Icon(Icons.chevron_right_rounded, size: 19),
                       ],
                     ),
                   ),
                 ),
-              );
-            },
-          ),
-        ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }

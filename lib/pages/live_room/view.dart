@@ -1,4 +1,8 @@
+import 'package:ex_piliplus/pages/live_room/widgets/mobile_live_stage.dart';
+import 'package:ex_piliplus/pages/live_room/widgets/live_room_wheel.dart';
+import 'package:ex_piliplus/pages/live_room/send_danmaku/view.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui';
@@ -355,7 +359,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
         clipBehavior: Clip.none,
         children: [
           Positioned.fill(child: player),
-          if (kDebugMode) ...[
+          if (kDebugMode && !PlatformUtils.isMobile) ...[
             Positioned(
               top: 50,
               right: 0,
@@ -450,6 +454,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   Widget get childWhenDisabled {
     return Obx(() {
       final isFullScreen = this.isFullScreen || plPlayerController.isDesktopPip;
+      if (PlatformUtils.isMobile) return _mobileRoom(isFullScreen);
       return Stack(
         clipBehavior: Clip.none,
         children: [
@@ -690,112 +695,319 @@ class _LiveRoomPageState extends State<LiveRoomPage>
         //   onPressed: liveController.queryLiveUrl,
         //   icon: const Icon(Icons.refresh, size: 20),
         // ),
-        glassPopupButton(
-          icon: const Icon(Icons.more_vert, size: 20),
-          itemBuilder: (BuildContext context) {
-            final liveUrl =
-                'https://live.bilibili.com/${liveController.roomId}';
-            return [
-              if (kDebugMode || liveController.isMainLogin)
-                PopupMenuItem(
-                  onTap: () => Get.key.currentState!.push(
-                    PublishRoute(
-                      transitionDuration: const Duration(milliseconds: 120),
-                      transitionBuilder: (_, animation, _, child) =>
-                          FadeTransition(opacity: animation, child: child),
-                      pageBuilder: (_, _, _) => SafeArea(
-                        child: Align(
-                          heightFactor: 1.0,
-                          alignment: .bottomCenter,
-                          child: ConstrainedBox(
-                            constraints: const .new(maxWidth: 600),
-                            child: WebviewPage(
-                              url: liveController.fansPanelUrl,
-                            ),
-                          ),
-                        ),
+        _roomMenu(),
+      ],
+    );
+  }
+
+  Widget _roomMenu() => glassPopupButton(
+    icon: const Icon(Icons.more_vert, size: 20),
+    itemBuilder: (BuildContext context) {
+      final liveUrl = 'https://live.bilibili.com/${liveController.roomId}';
+      return [
+        if (PlatformUtils.isDesktop &&
+            (kDebugMode || liveController.isMainLogin))
+          PopupMenuItem(
+            onTap: () => Get.key.currentState!.push(
+              PublishRoute(
+                transitionDuration: const Duration(milliseconds: 120),
+                transitionBuilder: (_, animation, _, child) =>
+                    FadeTransition(opacity: animation, child: child),
+                pageBuilder: (_, _, _) => SafeArea(
+                  child: Align(
+                    heightFactor: 1.0,
+                    alignment: .bottomCenter,
+                    child: ConstrainedBox(
+                      constraints: const .new(maxWidth: 600),
+                      child: WebviewPage(
+                        url: liveController.fansPanelUrl,
                       ),
                     ),
                   ),
-                  child: const Row(
-                    spacing: 10,
-                    mainAxisSize: .min,
-                    children: [
-                      Icon(Icons.favorite_border, size: 19),
-                      Text('粉丝团'),
-                    ],
-                  ),
-                ),
-              PopupMenuItem(
-                onTap: () => Utils.copyText(liveUrl),
-                child: Row(
-                  spacing: 10,
-                  mainAxisSize: .min,
-                  children: [
-                    const Icon(Icons.copy, size: 19),
-                    Text(context.l10n.commonCopyLink),
-                  ],
                 ),
               ),
-              if (PlatformUtils.isMobile)
-                PopupMenuItem(
-                  onTap: () => ShareUtils.shareText(liveUrl),
-                  child: Row(
-                    spacing: 10,
-                    mainAxisSize: .min,
-                    children: [
-                      const Icon(Icons.share, size: 19),
-                      Text(context.l10n.liveShareRoom),
-                    ],
-                  ),
-                ),
-              PopupMenuItem(
-                onTap: () => PageUtils.inAppWebview(liveUrl, off: true),
-                child: Row(
-                  spacing: 10,
-                  mainAxisSize: .min,
-                  children: [
-                    const Icon(Icons.open_in_browser, size: 19),
-                    Text(context.l10n.imageOpenInBrowser),
-                  ],
-                ),
-              ),
-              if (liveController.roomInfoH5.value != null)
-                PopupMenuItem(
-                  onTap: () {
-                    try {
-                      RoomInfoH5Data roomInfo =
-                          liveController.roomInfoH5.value!;
-                      PageUtils.pmShare(
-                        this.context,
-                        content: {
-                          "cover": roomInfo.roomInfo!.cover!,
-                          "sourceID": liveController.roomId.toString(),
-                          "title": roomInfo.roomInfo!.title!,
-                          "url": liveUrl,
-                          "authorID": roomInfo.roomInfo!.uid.toString(),
-                          "source": context.l10n.liveTitle,
-                          "desc": roomInfo.roomInfo!.title!,
-                          "author": roomInfo.anchorInfo!.baseInfo!.uname,
-                        },
-                      );
-                    } catch (e) {
-                      SmartDialog.showToast(e.toString());
-                    }
+            ),
+            child: const Row(
+              spacing: 10,
+              mainAxisSize: .min,
+              children: [
+                Icon(Icons.favorite_border, size: 19),
+                Text('粉丝团'),
+              ],
+            ),
+          ),
+        PopupMenuItem(
+          onTap: () => Utils.copyText(liveUrl),
+          child: Row(
+            spacing: 10,
+            mainAxisSize: .min,
+            children: [
+              const Icon(Icons.copy, size: 19),
+              Text(context.l10n.commonCopyLink),
+            ],
+          ),
+        ),
+        if (PlatformUtils.isMobile)
+          PopupMenuItem(
+            onTap: () => ShareUtils.shareText(liveUrl),
+            child: Row(
+              spacing: 10,
+              mainAxisSize: .min,
+              children: [
+                const Icon(Icons.share, size: 19),
+                Text(context.l10n.liveShareRoom),
+              ],
+            ),
+          ),
+        PopupMenuItem(
+          onTap: () => PageUtils.inAppWebview(liveUrl, off: true),
+          child: Row(
+            spacing: 10,
+            mainAxisSize: .min,
+            children: [
+              const Icon(Icons.open_in_browser, size: 19),
+              Text(context.l10n.imageOpenInBrowser),
+            ],
+          ),
+        ),
+        if (liveController.roomInfoH5.value != null)
+          PopupMenuItem(
+            onTap: () {
+              try {
+                RoomInfoH5Data roomInfo = liveController.roomInfoH5.value!;
+                PageUtils.pmShare(
+                  this.context,
+                  content: {
+                    "cover": roomInfo.roomInfo!.cover!,
+                    "sourceID": liveController.roomId.toString(),
+                    "title": roomInfo.roomInfo!.title!,
+                    "url": liveUrl,
+                    "authorID": roomInfo.roomInfo!.uid.toString(),
+                    "source": context.l10n.liveTitle,
+                    "desc": roomInfo.roomInfo!.title!,
+                    "author": roomInfo.anchorInfo!.baseInfo!.uname,
                   },
-                  child: Row(
-                    spacing: 10,
-                    mainAxisSize: .min,
-                    children: [
-                      const Icon(Icons.forward_to_inbox, size: 19),
-                      Text(context.l10n.feedShareToMessages),
-                    ],
+                );
+              } catch (e) {
+                SmartDialog.showToast(e.toString());
+              }
+            },
+            child: Row(
+              spacing: 10,
+              mainAxisSize: .min,
+              children: [
+                const Icon(Icons.forward_to_inbox, size: 19),
+                Text(context.l10n.feedShareToMessages),
+              ],
+            ),
+          ),
+      ];
+    },
+  );
+
+  Widget _mobileRoom(bool full) {
+    final background = pageTheme.scaffoldBackgroundColor;
+    final verticalStream = liveController.isPortrait.value;
+    return Scaffold(
+      backgroundColor: full ? Colors.black : background,
+      resizeToAvoidBottomInset: false,
+      body: SafeArea(
+        top:
+            !plPlayerController.removeSafeArea &&
+            !(full && isWindowMode && !isPortrait),
+        bottom: false,
+        left: !full,
+        right: !full,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final height = constraints.maxHeight;
+
+            final compact = isPortrait || width < 520;
+            final chatWidth = compact
+                ? width
+                : (width * .38).clamp(272.0, 400.0);
+            final paneWidth = full || compact ? width : width - chatWidth;
+            final paneHeight = full || !compact
+                ? height
+                : min(
+                    verticalStream
+                        ? height * .52
+                        : width / Style.aspectRatio16x9,
+                    height * .57,
+                  );
+            // Keep a single keyed player and a mounted chat tree on full-screen changes.
+            final viewport = videoPlayerPanel(
+              full,
+              width: paneWidth,
+              height: paneHeight,
+            );
+            final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+            final chatHeight = full || !compact
+                ? height
+                : max(height - paneHeight, min(height, keyboard + 96));
+            final editor = liveController.inlineEditor.currentState;
+            if (full &&
+                editor != null &&
+                (editor.focusNode.hasFocus ||
+                    editor.panelType.value != .none)) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted && isFullScreen) {
+                  liveController.inlineEditor.currentState?.hidePanel();
+                }
+              });
+            }
+            return Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  width: paneWidth,
+                  height: paneHeight,
+                  child: viewport,
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  width: chatWidth,
+                  height: max(0.0, chatHeight),
+                  child: Offstage(
+                    offstage: full,
+                    child: TickerMode(
+                      enabled: !full,
+                      child: _mobileChat(full, compact, chatHeight),
+                    ),
                   ),
                 ),
-            ];
+              ],
+            );
           },
         ),
-      ],
+      ),
+    );
+  }
+
+  Widget _mobileChat(bool full, bool compact, double chatHeight) {
+    final composer = LiveSendDmPanel(
+      key: liveController.inlineEditor,
+      inline: true,
+      autofocus: false,
+      liveRoomController: liveController,
+      items: liveController.savedDanmaku,
+      onSave: (items) {
+        if (!liveController.isClosed) {
+          liveController.savedDanmaku = items.toList();
+        }
+      },
+    );
+    final chat = LiveMobileConversation(
+      chat: KeepAliveWrapper(
+        child: LiveRoomChatPanel(
+          key: chatKey,
+          liveRoomController: liveController,
+          isPP: false,
+        ),
+      ),
+      superChat: liveController.showSuperChat
+          ? SuperChatPanel(key: scKey, controller: liveController)
+          : null,
+      initialPage: liveController.pageIndex.value,
+      onPage: liveController.pageIndex.call,
+      rank: IconButton(
+        tooltip: context.l10n.liveRoomRanking,
+        onPressed: _showRank,
+        icon: const Icon(Icons.emoji_events_outlined, size: 22),
+      ),
+      like: Obx(() {
+        final count = liveController.likeClickTime.value;
+        return IconButton(
+          tooltip: context.l10n.commonLike,
+          icon: count > 0
+              ? Text(
+                  '×$count',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: colorScheme.primary,
+                  ),
+                )
+              : const Icon(Icons.thumb_up_off_alt, size: 21),
+          onPressed: () {
+            if (!liveController.isMainLogin) {
+              return liveController.toastNotLogin();
+            }
+            liveController
+              ..onLikeTapDown(null)
+              ..onLikeTapUp();
+          },
+        );
+      }),
+    );
+    final body = ColoredBox(
+      color: pageTheme.scaffoldBackgroundColor,
+      child: Column(
+        children: [
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final large = constraints.maxHeight >= 196;
+                return Column(
+                  children: [
+                    if (large)
+                      Obx(() {
+                        final info = liveController.roomInfoH5.value;
+                        final uid = info?.roomInfo?.uid;
+                        final base = info?.anchorInfo?.baseInfo;
+                        return LiveMobileAnchor(
+                          uid: uid,
+                          name: base?.uname ?? '',
+                          title: info?.roomInfo?.title ?? '',
+                          avatar: base?.face,
+                          cover: info?.roomInfo?.cover ?? '',
+                          onProfile: uid == null
+                              ? null
+                              : () => Get.toNamed('/member?mid=$uid'),
+                          onBack: () => Navigator.maybePop(context),
+                          more: _roomMenu(),
+                          stats: Row(
+                            children: [
+                              Flexible(child: liveController.watchedWidget),
+                              const SizedBox(width: 6),
+                              Flexible(child: liveController.timeWidget),
+                            ],
+                          ),
+                        );
+                      }),
+                    Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onTap: () => liveController.inlineEditor.currentState
+                            ?.hidePanel(),
+                        child: chat,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: chatHeight),
+            child: composer,
+          ),
+        ],
+      ),
+    );
+    return Obx(
+      () => LiveRoomWheel(
+        roomId: liveController.roomId,
+        enabled:
+            !liveController.inlineEmotesOpen.value &&
+            !full &&
+            compact &&
+            isPortrait &&
+            MediaQuery.viewInsetsOf(context).bottom == 0,
+        child: body,
+      ),
     );
   }
 

@@ -276,6 +276,7 @@ abstract final class SettingsImportSchema {
     SettingBoxKey.feedBackEnable,
     SettingBoxKey.authorWheelHaptics,
     SettingBoxKey.followWheelAuthors,
+    SettingBoxKey.liveRoomWheel,
     SettingBoxKey.useRelativeSlide,
     SettingBoxKey.appRcmd,
     SettingBoxKey.showDynInteraction,

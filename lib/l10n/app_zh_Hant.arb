@@ -3262,5 +3262,11 @@
   "desktopLivePreviewHover": "懸停預覽",
   "desktopLivePreviewAuto": "自動預覽",
   "desktopSettingsHotBanner": "在推薦頁頂部顯示熱門輪播",
-  "desktopSettingsSidebarShortcuts": "側邊欄快捷入口"
+  "desktopSettingsSidebarShortcuts": "側邊欄快捷入口",
+  "liveRoomWheelTitle": "直播間輪盤",
+  "liveNewMessages": "{count} 則新訊息",
+  "liveNoSuperChat": "暫無醒目留言",
+  "liveRoomChat": "聊天室",
+  "liveRoomSuperChat": "醒目留言",
+  "liveRoomRanking": "貢獻榜"
 }

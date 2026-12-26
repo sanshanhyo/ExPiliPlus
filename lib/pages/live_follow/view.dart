@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
 import 'package:ex_piliplus/common/style.dart';
@@ -29,7 +30,7 @@ class _LiveFollowPageState extends State<LiveFollowPage> {
     final padding = MediaQuery.viewPaddingOf(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
+      appBar: liveBrowseBar(
         automaticallyImplyLeading: panel == null,
         actions: [if (panel != null) panel.leading(context)],
         title: DesktopExpandableTitle(
@@ -67,13 +68,8 @@ class _LiveFollowPageState extends State<LiveFollowPage> {
     );
   }
 
-  late final gridDelegate = SliverGridDelegateWithExtentAndRatio(
-    mainAxisSpacing: Style.cardSpace,
-    crossAxisSpacing: Style.cardSpace,
-    maxCrossAxisExtent: Grid.smallCardWidth,
-    childAspectRatio: Style.aspectRatio,
-    mainAxisExtent: MediaQuery.textScalerOf(context).scale(90),
-  );
+  SliverGridDelegateWithExtentAndRatio get gridDelegate =>
+      liveRoomGrid(context);
 
   Widget _buildBody(LoadingState<List<LiveFollowItem>?> loadingState) {
     return switch (loadingState) {

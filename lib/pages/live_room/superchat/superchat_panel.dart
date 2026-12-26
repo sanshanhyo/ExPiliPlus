@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/common/widgets/loading_widget/glass_state.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
     show platformClampingPhysics;
 import 'package:ex_piliplus/models/common/super_chat_type.dart';
@@ -31,30 +34,48 @@ class _SuperChatPanelState extends DebounceStreamState<SuperChatPanel, bool>
   Widget build(BuildContext context) {
     super.build(context);
     return Obx(
-      () => ListView.separated(
-        key: const PageStorageKey(_SuperChatPanelState),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        physics: platformClampingPhysics,
-        itemCount: widget.controller.superChatMsg.length,
-        findItemIndexCallback: (key) {
-          final index = widget.controller.superChatMsg.indexWhere(
-            (i) => i.id == (key as ValueKey<int>).value,
-          );
-          // Return item index directly - no need to multiply by 2.
-          return index == -1 ? null : index;
-        },
-        itemBuilder: (context, index) {
-          final item = widget.controller.superChatMsg[index];
-          return SuperChatCard(
-            key: ValueKey(item.id),
-            item: item,
-            onRemove: () => ctr?.add(true),
-            persistentSC: persistentSC,
-            onReport: () => widget.controller.reportSC(item),
-          );
-        },
-        separatorBuilder: (_, _) => const SizedBox(height: 8),
-      ),
+      () => PlatformUtils.isMobile && widget.controller.superChatMsg.isEmpty
+          ? Center(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
+                  children: [
+                    const GlassStateArt(GlassScene.comment, size: 64),
+                    Text(
+                      context.l10n.liveNoSuperChat,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : ListView.separated(
+              key: const PageStorageKey(_SuperChatPanelState),
+              padding: PlatformUtils.isMobile
+                  ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+                  : const EdgeInsets.symmetric(horizontal: 12),
+              physics: platformClampingPhysics,
+              itemCount: widget.controller.superChatMsg.length,
+              findItemIndexCallback: (key) {
+                final index = widget.controller.superChatMsg.indexWhere(
+                  (i) => i.id == (key as ValueKey<int>).value,
+                );
+                // Return item index directly - no need to multiply by 2.
+                return index == -1 ? null : index;
+              },
+              itemBuilder: (context, index) {
+                final item = widget.controller.superChatMsg[index];
+                return SuperChatCard(
+                  key: ValueKey(item.id),
+                  item: item,
+                  onRemove: () => ctr?.add(true),
+                  persistentSC: persistentSC,
+                  onReport: () => widget.controller.reportSC(item),
+                );
+              },
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+            ),
     );
   }
 

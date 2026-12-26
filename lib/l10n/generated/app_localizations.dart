@@ -16192,6 +16192,42 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'侧边栏快捷入口'**
   String get desktopSettingsSidebarShortcuts;
+
+  /// No description provided for @liveRoomWheelTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'直播间轮盘'**
+  String get liveRoomWheelTitle;
+
+  /// No description provided for @liveNewMessages.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 条新消息'**
+  String liveNewMessages(int count);
+
+  /// No description provided for @liveNoSuperChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无醒目留言'**
+  String get liveNoSuperChat;
+
+  /// No description provided for @liveRoomChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'聊天室'**
+  String get liveRoomChat;
+
+  /// No description provided for @liveRoomSuperChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'醒目留言'**
+  String get liveRoomSuperChat;
+
+  /// No description provided for @liveRoomRanking.
+  ///
+  /// In zh, this message translates to:
+  /// **'贡献榜'**
+  String get liveRoomRanking;
 }
 
 class _AppLocalizationsDelegate

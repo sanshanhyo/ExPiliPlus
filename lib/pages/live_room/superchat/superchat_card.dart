@@ -1,4 +1,6 @@
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async' show Timer;
 
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -44,6 +46,7 @@ class SuperChatCard extends StatefulWidget {
 
 class _SuperChatCardState extends State<SuperChatCard> {
   Timer? _timer;
+  Timer? _removeTimer;
   RxInt? _remains;
 
   @override
@@ -67,7 +70,7 @@ class _SuperChatCardState extends State<SuperChatCard> {
 
   void _remove() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Timer(const Duration(seconds: 1), _onRemove);
+      if (mounted) _removeTimer = Timer(const Duration(seconds: 1), _onRemove);
     });
   }
 
@@ -99,6 +102,7 @@ class _SuperChatCardState extends State<SuperChatCard> {
   @override
   void dispose() {
     _cancelTimer();
+    _removeTimer?.cancel();
     super.dispose();
   }
 
@@ -156,6 +160,27 @@ class _SuperChatCardState extends State<SuperChatCard> {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      final item = widget.item;
+      Widget? medal;
+      if (item.medalInfo case final info?) {
+        try {
+          medal = MedalWidget.fromMedalInfo(
+            medal: info,
+            padding: MedalWidget.mediumPadding,
+          );
+        } catch (error, stack) {
+          if (kDebugMode) Utils.reportError(error, stack);
+        }
+      }
+      return MobileSuperChatSurface(
+        item: item,
+        avatar: _avatar(item.userInfo.face, item.userInfo.faceFrame),
+        medal: medal,
+        onMenu: (offset) => _showMenu(offset, item),
+        remaining: _remains,
+      );
+    }
     return _build(item: widget.item, remains: _remains, showMenu: _showMenu);
   }
 }
@@ -359,4 +384,148 @@ Future<void> _screenShot(BuildContext context, SuperChatItem item) async {
     bytes: bytes!.buffer.asUint8List(),
     fileName: picName,
   );
+}
+
+/// Tint a single surface rather than sampling the moving video in every row.
+class MobileSuperChatSurface extends StatelessWidget {
+  const MobileSuperChatSurface({
+    super.key,
+    required this.item,
+    required this.avatar,
+    required this.onMenu,
+    this.medal,
+    this.remaining,
+  });
+
+  final SuperChatItem item;
+  final Widget avatar;
+  final Widget? medal;
+  final ValueChanged<Offset> onMenu;
+  final RxInt? remaining;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = ColorScheme.of(context);
+    final effects = VisualEffects.of(context);
+    final raw = int.tryParse(
+      item.backgroundBottomColor.replaceFirst('#', ''),
+      radix: 16,
+    );
+    final tint = raw == null ? scheme.primary : Color(0xff000000 | raw);
+    final dark = scheme.brightness == Brightness.dark;
+    final solid = MediaQuery.highContrastOf(context) || !effects.blur;
+    final base = scheme.surfaceContainer;
+    final start = Color.lerp(
+      base,
+      tint,
+      solid
+          ? .10
+          : dark
+          ? .37
+          : .18,
+    )!;
+    final end = Color.lerp(base, tint, solid ? .04 : .11)!;
+    final text = scheme.onSurface;
+    final onTint = Color.lerp(tint, text, dark ? .64 : .52)!;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(
+          color: Color.lerp(tint, text, .3)!.withValues(alpha: .40),
+          width: .8,
+        ),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            start.withValues(alpha: solid ? 1 : effects.opacity(.96)),
+            end.withValues(alpha: solid ? 1 : effects.opacity(.90)),
+          ],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(13, 11, 13, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 9,
+          children: [
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (e) => onMenu(e.globalPosition),
+              onLongPressStart: (e) => onMenu(e.globalPosition),
+              child: Row(
+                spacing: 9,
+                children: [
+                  SizedBox.square(
+                    dimension: 34,
+                    child: FittedBox(child: avatar),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2,
+                      children: [
+                        Text(
+                          item.userInfo.uname,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: text,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (medal != null)
+                          FittedBox(fit: BoxFit.scaleDown, child: medal!),
+                      ],
+                    ),
+                  ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 88),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            '¥${item.price}',
+                            style: TextStyle(
+                              color: onTint,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (remaining case final countdown?)
+                            Obx(
+                              () => Text(
+                                '${countdown.value}s',
+                                style: TextStyle(color: onTint, fontSize: 12),
+                              ),
+                            )
+                          else
+                            Text(
+                              DateFormatUtils.chatFormat(
+                                item.startSime,
+                                localizations: context.l10n,
+                              ),
+                              style: TextStyle(color: onTint, fontSize: 11),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SelectionText(
+              item.message,
+              contextMenuBuilder: scMenuBuilder,
+              style: TextStyle(fontSize: 15, color: text, height: 1.44),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

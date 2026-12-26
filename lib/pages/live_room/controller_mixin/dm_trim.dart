@@ -11,7 +11,12 @@ mixin _LiveDMTrimMixin on _LiveDataMixin, _LiveDMMixin {
       final endIndex = messages.length - _kMaxChatCount;
       final canTrim = (chatSimpleIndex - endIndex) > _kSafeTrimIndex;
       if (canTrim) {
-        messages.fillRangeOnly(_trimDmIndex, endIndex);
+        if (PlatformUtils.isMobile) {
+          // Keep the visible indices stable; only the batch should notify.
+          messages.rawValue.fillRange(_trimDmIndex, endIndex);
+        } else {
+          messages.fillRangeOnly(_trimDmIndex, endIndex);
+        }
         _trimDmIndex = endIndex;
       }
     }

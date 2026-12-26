@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
@@ -50,14 +51,36 @@ class LiveRoomChatPanel extends StatelessWidget {
     late final primary = colorScheme.isDark
         ? colorScheme.primary
         : colorScheme.inversePrimary;
+    final mobile = PlatformUtils.isMobile;
     return Stack(
       children: [
+        if (mobile && isPP)
+          const Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black38,
+                      Colors.black54,
+                    ],
+                    stops: [0, .27, 1],
+                  ),
+                ),
+              ),
+            ),
+          ),
         Obx(
           () => LiveListView.separated(
             key: const PageStorageKey(LiveRoomChatPanel),
             // multiply by 2 to account for separators
             initialIndex: liveRoomController.trimDmIndex * 2,
-            padding: const .symmetric(horizontal: 12),
+            padding: mobile
+                ? const EdgeInsets.fromLTRB(16, 8, 16, 10)
+                : const EdgeInsets.symmetric(horizontal: 12),
             controller: liveRoomController.scrollController,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemCount: liveRoomController.builtLength =
@@ -67,6 +90,14 @@ class LiveRoomChatPanel extends StatelessWidget {
               liveRoomController.chatSimpleIndex = index;
               final item = liveRoomController.messages[index];
               if (item is DanmakuMsg) {
+                if (mobile) {
+                  return MobileLiveMessage(
+                    message: item,
+                    overlay: isPP,
+                    host: item.extra.mid == liveRoomController.ruid,
+                    onMenu: (point) => _showMsgMenu(context, point, item),
+                  );
+                }
                 WidgetSpan? medal;
                 if (item.medalInfo case final medalInfo?) {
                   try {
@@ -121,8 +152,13 @@ class LiveRoomChatPanel extends StatelessWidget {
                                     : (NoDeadlineTapGestureRecognizer()
                                         ..onTapUp = (e) => _showMsgMenu(
                                           context,
-                                          itemContext,
-                                          e,
+                                          Offset(
+                                            e.globalPosition.dx,
+                                            e.globalPosition.dy -
+                                                e.localPosition.dy +
+                                                itemContext.size!.height -
+                                                4,
+                                          ),
                                           item,
                                         )),
                               ),
@@ -157,7 +193,7 @@ class LiveRoomChatPanel extends StatelessWidget {
             },
           ),
         ),
-        if (kDebugMode && liveRoomController.showSuperChat) ...[
+        if (!mobile && kDebugMode && liveRoomController.showSuperChat) ...[
           Positioned(
             top: 50,
             right: 0,
@@ -184,7 +220,7 @@ class LiveRoomChatPanel extends StatelessWidget {
             ),
           ),
         ],
-        if (liveRoomController.showSuperChat)
+        if (!mobile && liveRoomController.showSuperChat)
           Positioned(
             top: 12,
             right: 12,
@@ -237,13 +273,24 @@ class LiveRoomChatPanel extends StatelessWidget {
           () => liveRoomController.disableAutoScroll.value
               ? Positioned(
                   right: 12,
-                  bottom: 0,
-                  child: ElevatedButton.icon(
-                    style: const ButtonStyle(visualDensity: .comfortable),
-                    icon: const Icon(Icons.arrow_downward_rounded, size: 20),
-                    label: Text(context.l10n.liveBackToBottom),
-                    onPressed: liveRoomController.handleJumpToBottom,
-                  ),
+                  bottom: mobile ? 8 : 0,
+                  child: mobile
+                      ? ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 200),
+                          child: MobileChatJump(
+                            count: liveRoomController.newMessageCount.value,
+                            onTap: liveRoomController.handleJumpToBottom,
+                          ),
+                        )
+                      : ElevatedButton.icon(
+                          style: const ButtonStyle(visualDensity: .comfortable),
+                          icon: const Icon(
+                            Icons.arrow_downward_rounded,
+                            size: 20,
+                          ),
+                          label: Text(context.l10n.liveBackToBottom),
+                          onPressed: liveRoomController.handleJumpToBottom,
+                        ),
                 )
               : const SizedBox.shrink(),
         ),
@@ -251,7 +298,11 @@ class LiveRoomChatPanel extends StatelessWidget {
     );
   }
 
-  InlineSpan _buildMsg(double devicePixelRatio, DanmakuMsg obj) {
+  static InlineSpan _buildMsg(
+    double devicePixelRatio,
+    DanmakuMsg obj, [
+    Color foreground = Colors.white,
+  ]) {
     final uemote = obj.uemote;
     if (uemote != null) {
       // "room_{{room_id}}_{{int}}" , "upower_[{{emote}}]" , "official_{{int}}"
@@ -272,7 +323,7 @@ class LiveRoomChatPanel extends StatelessWidget {
       );
     }
     final emots = obj.emots;
-    if (emots != null) {
+    if (emots != null && emots.isNotEmpty) {
       RegExp regExp = RegExp(emots.keys.map(RegExp.escape).join('|'));
       final List<InlineSpan> spanChildren = <InlineSpan>[];
       obj.text.splitMapJoin(
@@ -296,8 +347,8 @@ class LiveRoomChatPanel extends StatelessWidget {
           spanChildren.add(
             TextSpan(
               text: nonMatchStr,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: foreground,
                 fontSize: 14,
               ),
             ),
@@ -309,8 +360,8 @@ class LiveRoomChatPanel extends StatelessWidget {
     } else {
       return TextSpan(
         text: obj.text,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          color: foreground,
           fontSize: 14,
         ),
       );
@@ -319,17 +370,9 @@ class LiveRoomChatPanel extends StatelessWidget {
 
   void _showMsgMenu(
     BuildContext context,
-    BuildContext itemContext,
-    TapUpDetails details,
+    Offset point,
     DanmakuMsg item,
   ) {
-    final dx = details.globalPosition.dx;
-    final renderBox = itemContext.findRenderObject() as RenderBox;
-    final dy =
-        details.globalPosition.dy -
-        details.localPosition.dy +
-        renderBox.size.height -
-        4; // padding
     final autoScroll =
         liveRoomController.autoScroll &&
         !liveRoomController.disableAutoScroll.value;
@@ -338,9 +381,7 @@ class LiveRoomChatPanel extends StatelessWidget {
     }
     showGlassMenu(
       context: context,
-      position: PlatformUtils.isDesktop
-          ? DesktopMenu.anchor(context, details.globalPosition)
-          : RelativeRect.fromLTRB(dx, dy, dx, 0),
+      position: DesktopMenu.anchor(context, point),
       shape: PlatformUtils.isDesktop ? DesktopMenu.shape : null,
       popUpAnimationStyle: PlatformUtils.isDesktop
           ? desktopPopupAnimationStyle(context)
@@ -413,8 +454,181 @@ class LiveRoomChatPanel extends StatelessWidget {
       if (autoScroll && context.mounted) {
         liveRoomController
           ..autoScroll = true
+          ..refreshMsgIfNeeded()
           ..scrollToBottom();
       }
     });
+  }
+}
+
+/// Preserve recognizers across high-frequency chat batches and release them when
+/// the row leaves the sliver cache. The body itself has no per-message blur.
+class MobileLiveMessage extends StatefulWidget {
+  const MobileLiveMessage({
+    super.key,
+    required this.message,
+    required this.onMenu,
+    required this.host,
+    required this.overlay,
+  });
+
+  final DanmakuMsg message;
+  final ValueChanged<Offset> onMenu;
+  final bool host;
+  final bool overlay;
+
+  @override
+  State<MobileLiveMessage> createState() => _MobileLiveMessageState();
+}
+
+class _MobileLiveMessageState extends State<MobileLiveMessage> {
+  late final _author = NoDeadlineTapGestureRecognizer()
+    ..onTapUp = (details) => widget.onMenu(details.globalPosition);
+  late final _reply = NoDeadlineTapGestureRecognizer()
+    ..onTap = () => Get.toNamed('/member?mid=${widget.message.reply!.mid}');
+
+  @override
+  void dispose() {
+    _author.dispose();
+    _reply.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.message;
+    final scheme = ColorScheme.of(context);
+    final overlay = widget.overlay;
+    final foreground = overlay ? Colors.white : scheme.onSurface;
+    final accent = overlay
+        ? Color.lerp(scheme.primary, Colors.white, .55)!
+        : scheme.primary;
+    final medal = item.medalInfo;
+    final interactive = item.extra.mid != 0;
+    bool validColor(String? value) =>
+        value != null &&
+        value.startsWith('#') &&
+        (value.length == 7 || value.length == 9) &&
+        int.tryParse(value.substring(1), radix: 16) != null;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onLongPressStart: interactive
+          ? (details) => widget.onMenu(details.globalPosition)
+          : null,
+      child: Text.rich(
+        style: TextStyle(
+          height: 1.44,
+          fontSize: 14,
+          color: foreground,
+          shadows: overlay
+              ? const [Shadow(blurRadius: 4, color: Colors.black)]
+              : null,
+        ),
+        TextSpan(
+          children: [
+            if (widget.host)
+              const WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: EdgeInsets.only(right: 5),
+                  child: PBadge(
+                    text: '主播',
+                    isStack: false,
+                    type: .line_primary,
+                  ),
+                ),
+              ),
+            if (medal?.name != null &&
+                medal?.level != null &&
+                validColor(medal?.v2MedalColorStart) &&
+                validColor(medal?.v2MedalColorText))
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 5),
+                  child: MedalWidget.fromMedalInfo(
+                    medal: medal!,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 2,
+                    ),
+                  ),
+                ),
+              ),
+            TextSpan(
+              text: '${item.name}: ',
+              style: TextStyle(
+                color: widget.host
+                    ? accent
+                    : Color.lerp(accent, foreground, .26),
+                fontWeight: widget.host ? FontWeight.w700 : FontWeight.w500,
+              ),
+              recognizer: interactive ? _author : null,
+            ),
+            if (item.reply case final reply?)
+              TextSpan(
+                text: '@${reply.name} ',
+                style: TextStyle(color: accent),
+                recognizer: _reply,
+              ),
+            LiveRoomChatPanel._buildMsg(
+              MediaQuery.devicePixelRatioOf(context),
+              item,
+              foreground,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class MobileChatJump extends StatelessWidget {
+  const MobileChatJump({super.key, required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = ColorScheme.of(context);
+    return GlassSurface(
+      level: GlassLevel.heavy,
+      radius: 24,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 5,
+              children: [
+                Icon(
+                  Icons.arrow_downward_rounded,
+                  size: 17,
+                  color: scheme.primary,
+                ),
+                Flexible(
+                  child: Text(
+                    count > 0
+                        ? context.l10n.liveNewMessages(count)
+                        : context.l10n.liveBackToBottom,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: scheme.onSurface,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

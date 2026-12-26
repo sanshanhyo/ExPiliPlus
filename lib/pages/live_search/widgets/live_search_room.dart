@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -21,6 +22,17 @@ class LiveCardVSearch extends StatelessWidget {
       title: item.title,
       cover: item.cover,
     );
+    if (PlatformUtils.isMobile) {
+      return MobileLiveTile(
+        cover: item.cover,
+        face: item.face,
+        name: item.name,
+        title: item.title,
+        watchers: item.watchedShow?.textLarge,
+        onTap: () => PageUtils.toLiveRoom(item.roomid),
+        onLongPress: onLongPress,
+      );
+    }
     return Card(
       clipBehavior: Clip.hardEdge,
       child: InkWell(

@@ -16,6 +16,7 @@ class LiveSearchController extends GetxController
   final mid = Get.parameters['mid'];
   final uname = Get.parameters['uname'];
 
+  String submittedKeyword = '';
   final RxBool hasData = false.obs;
   final RxList<int> counts = <int>[-1, -1].obs;
 
@@ -46,10 +47,15 @@ class LiveSearchController extends GetxController
   }
 
   void submit() {
-    if (editingController.text.isNotEmpty) {
-      if (IdUtils.digitOnlyRegExp.hasMatch(editingController.text)) {
-        PageUtils.toLiveRoom(int.parse(editingController.text));
+    final query = editingController.text.trim();
+    if (query.isNotEmpty) {
+      focusNode.unfocus();
+      if (IdUtils.digitOnlyRegExp.hasMatch(query)) {
+        final id = int.tryParse(query);
+        if (id != null && id > 0) PageUtils.toLiveRoom(id);
       } else {
+        submittedKeyword = query;
+        counts.value = [-1, -1];
         hasData.value = true;
         roomCtr
           ..scrollController.jumpToTop()

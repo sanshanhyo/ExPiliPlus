@@ -4663,5 +4663,18 @@
   "desktopLivePreviewHover": "悬停预览",
   "desktopLivePreviewAuto": "自动预览",
   "desktopSettingsHotBanner": "在推荐页顶部显示热门轮播",
-  "desktopSettingsSidebarShortcuts": "侧边栏快捷入口"
+  "desktopSettingsSidebarShortcuts": "侧边栏快捷入口",
+  "liveRoomWheelTitle": "直播间轮盘",
+  "liveNewMessages": "{count} 条新消息",
+  "liveNoSuperChat": "暂无醒目留言",
+  "liveRoomChat": "聊天室",
+  "liveRoomSuperChat": "醒目留言",
+  "liveRoomRanking": "贡献榜",
+  "@liveNewMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

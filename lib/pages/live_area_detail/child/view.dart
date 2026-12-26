@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
 import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -72,13 +73,8 @@ class _LiveAreaChildPageState extends State<LiveAreaChildPage>
     );
   }
 
-  late final gridDelegate = SliverGridDelegateWithExtentAndRatio(
-    mainAxisSpacing: Style.cardSpace,
-    crossAxisSpacing: Style.cardSpace,
-    maxCrossAxisExtent: Grid.smallCardWidth,
-    childAspectRatio: Style.aspectRatio,
-    mainAxisExtent: MediaQuery.textScalerOf(context).scale(90),
-  );
+  SliverGridDelegateWithExtentAndRatio get gridDelegate =>
+      liveRoomGrid(context);
 
   Widget _buildBody(LoadingState<List<CardLiveItem>?> loadingState) {
     switch (loadingState) {

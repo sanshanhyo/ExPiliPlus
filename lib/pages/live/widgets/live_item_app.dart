@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
@@ -32,6 +33,21 @@ class LiveCardVApp extends StatelessWidget {
       title: item.title,
       cover: showFirstFrame ? item.systemCover : item.cover,
     );
+    if (PlatformUtils.isMobile) {
+      return MobileLiveTile(
+        cover: showFirstFrame ? item.systemCover : item.cover,
+        face: item.face,
+        name: item.uname,
+        title: item.title,
+        area: item.areaName,
+        watchers: item.watchedShow?.textLarge,
+        onTap: () => PageUtils.toLiveRoom(item.roomid),
+        onLongPress: onLongPress,
+        feedback: item.feedback.isNullOrEmpty
+            ? null
+            : SizedBox(width: 30, child: feedbackButton(context, theme)),
+      );
+    }
     return Stack(
       children: [
         Card(
@@ -76,89 +92,92 @@ class LiveCardVApp extends StatelessWidget {
             bottom: -2,
             width: 29,
             height: 29,
-            child: IconButton(
-              padding: .zero,
-              onPressed: () {
-                Widget actionButton(Reason r) => SearchText(
-                  text: r.name!,
-                  onTap: (_) async {
-                    Get.back();
-                    SmartDialog.showLoading(
-                      msg: context.l10n.commonSubmitting,
-                    );
-                    final res = await LiveHttp.liveFeedback(
-                      item.roomid!,
-                      r.id!,
-                      r.idType!,
-                    );
-                    SmartDialog.dismiss();
-                    if (res.isSuccess) {
-                      SmartDialog.showToast(
-                        context.l10n.commonSubmitSucceeded,
-                      );
-                    } else {
-                      res.toast();
-                    }
-                  },
-                );
-
-                final feedback = item.feedback!;
-                showGlassDialog(
-                  context: context,
-                  builder: (context) {
-                    return SimpleDialog(
-                      contentPadding: const .fromLTRB(24, 16, 24, 19),
-                      children: [
-                        for (var i in feedback) ...[
-                          const SizedBox(height: 5),
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: i.title,
-                                  style: theme.textTheme.titleMedium,
-                                ),
-                                TextSpan(
-                                  text: '\n${i.subtitle}',
-                                  style: TextStyle(
-                                    color: theme.colorScheme.outline,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Wrap(
-                            spacing: 8.0,
-                            runSpacing: 8.0,
-                            children: i.reasons!.map(actionButton).toList(),
-                          ),
-                        ],
-                        const Divider(),
-                        Center(
-                          child: FilledButton.tonal(
-                            onPressed: Get.back,
-                            style: FilledButton.styleFrom(
-                              visualDensity: VisualDensity.compact,
-                            ),
-                            child: Text(context.l10n.commonCancel),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                );
-              },
-              icon: Icon(
-                Icons.more_vert_outlined,
-                size: 17,
-                color: theme.colorScheme.outline,
-              ),
-            ),
+            child: feedbackButton(context, theme),
           ),
       ],
     );
   }
+
+  Widget feedbackButton(BuildContext context, ThemeData theme) => IconButton(
+    padding: .zero,
+    onPressed: () {
+      Widget actionButton(Reason r) => SearchText(
+        text: r.name!,
+        onTap: (_) async {
+          Get.back();
+          SmartDialog.showLoading(
+            msg: context.l10n.commonSubmitting,
+          );
+          final res = await LiveHttp.liveFeedback(
+            item.roomid!,
+            r.id!,
+            r.idType!,
+          );
+          SmartDialog.dismiss();
+          if (!context.mounted) return;
+          if (res.isSuccess) {
+            SmartDialog.showToast(
+              context.l10n.commonSubmitSucceeded,
+            );
+          } else {
+            res.toast();
+          }
+        },
+      );
+
+      final feedback = item.feedback!;
+      showGlassDialog(
+        context: context,
+        builder: (context) {
+          return SimpleDialog(
+            contentPadding: const .fromLTRB(24, 16, 24, 19),
+            children: [
+              for (var i in feedback) ...[
+                const SizedBox(height: 5),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: i.title,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      TextSpan(
+                        text: '\n${i.subtitle}',
+                        style: TextStyle(
+                          color: theme.colorScheme.outline,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Wrap(
+                  spacing: 8.0,
+                  runSpacing: 8.0,
+                  children: i.reasons!.map(actionButton).toList(),
+                ),
+              ],
+              const Divider(),
+              Center(
+                child: FilledButton.tonal(
+                  onPressed: Get.back,
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  child: Text(context.l10n.commonCancel),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    },
+    icon: Icon(
+      Icons.more_vert_outlined,
+      size: 17,
+      color: theme.colorScheme.outline,
+    ),
+  );
 
   Widget liveContent(ThemeData theme) {
     return Expanded(

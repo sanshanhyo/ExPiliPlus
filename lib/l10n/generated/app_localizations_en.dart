@@ -9254,4 +9254,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get desktopSettingsSidebarShortcuts => 'Sidebar shortcuts';
+
+  @override
+  String get liveRoomWheelTitle => 'Live room wheel';
+
+  @override
+  String liveNewMessages(int count) {
+    return '$count new messages';
+  }
+
+  @override
+  String get liveNoSuperChat => 'No Super Chats yet';
+
+  @override
+  String get liveRoomChat => 'Chat';
+
+  @override
+  String get liveRoomSuperChat => 'Super Chat';
+
+  @override
+  String get liveRoomRanking => 'Top viewers';
 }

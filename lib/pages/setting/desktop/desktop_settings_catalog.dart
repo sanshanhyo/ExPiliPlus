@@ -189,6 +189,12 @@ class DesktopSettingsCatalog {
         defaultVal: false,
       );
       remaining[SettingBoxKey.followWheelAuthors] = followWheelSetting(l10n);
+      remaining[SettingBoxKey.liveRoomWheel] = SwitchModel(
+        title: l10n.liveRoomWheelTitle,
+        leading: const Icon(Icons.live_tv_rounded),
+        setKey: SettingBoxKey.liveRoomWheel,
+        defaultVal: true,
+      );
       for (final model in visualEffectSettings(context)) {
         final id = model is SwitchModel ? model.setKey : model.desktopId!;
         effects.add(id);
@@ -388,6 +394,7 @@ class DesktopSettingsCatalog {
               SettingBoxKey.feedBackEnable,
               SettingBoxKey.authorWheelHaptics,
               SettingBoxKey.followWheelAuthors,
+              SettingBoxKey.liveRoomWheel,
               SettingBoxKey.slideDismissReplyPage,
               'touchSlopH',
               'refreshDragPercentage',

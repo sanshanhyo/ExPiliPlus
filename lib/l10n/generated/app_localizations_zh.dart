@@ -8909,6 +8909,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get desktopSettingsSidebarShortcuts => '侧边栏快捷入口';
+
+  @override
+  String get liveRoomWheelTitle => '直播间轮盘';
+
+  @override
+  String liveNewMessages(int count) {
+    return '$count 条新消息';
+  }
+
+  @override
+  String get liveNoSuperChat => '暂无醒目留言';
+
+  @override
+  String get liveRoomChat => '聊天室';
+
+  @override
+  String get liveRoomSuperChat => '醒目留言';
+
+  @override
+  String get liveRoomRanking => '贡献榜';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -17817,4 +17837,24 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get desktopSettingsSidebarShortcuts => '側邊欄快捷入口';
+
+  @override
+  String get liveRoomWheelTitle => '直播間輪盤';
+
+  @override
+  String liveNewMessages(int count) {
+    return '$count 則新訊息';
+  }
+
+  @override
+  String get liveNoSuperChat => '暫無醒目留言';
+
+  @override
+  String get liveRoomChat => '聊天室';
+
+  @override
+  String get liveRoomSuperChat => '醒目留言';
+
+  @override
+  String get liveRoomRanking => '貢獻榜';
 }

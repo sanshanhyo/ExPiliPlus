@@ -1,4 +1,8 @@
+import 'package:ex_piliplus/utils/parse_int.dart';
+
 class LiveFollowItem {
+  int? uid;
+  String? face;
   int? roomid;
   String? uname;
   String? title;
@@ -7,6 +11,8 @@ class LiveFollowItem {
   String? roomCover;
 
   LiveFollowItem({
+    this.uid,
+    this.face,
     this.roomid,
     this.uname,
     this.title,
@@ -16,7 +22,9 @@ class LiveFollowItem {
   });
 
   factory LiveFollowItem.fromJson(Map<String, dynamic> json) => LiveFollowItem(
-    roomid: json['roomid'] as int?,
+    uid: safeToInt(json['uid'] ?? json['mid']),
+    face: json['face'] as String?,
+    roomid: safeToInt(json['roomid'] ?? json['room_id']),
     uname: json['uname'] as String?,
     title: json['title'] as String?,
     areaName: json['area_name'] as String?,

@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/keep_alive_wrapper.dart';
@@ -33,7 +35,7 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
     final padding = MediaQuery.viewPaddingOf(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
+      appBar: liveBrowseBar(
         title: Text(context.l10n.liveAllTags),
         actions: _controller.isLogin
             ? [
@@ -88,9 +90,8 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TabBar(
-                    isScrollable: true,
-                    tabAlignment: TabAlignment.start,
+                  liveCategories(
+                    context,
                     controller: _controller.tabController,
                     tabs: response.map((e) => Tab(text: e.name)).toList(),
                   ),
@@ -104,6 +105,8 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
                                   ? const SizedBox.shrink()
                                   : GridView.builder(
                                       padding: EdgeInsets.only(
+                                        left: PlatformUtils.isMobile ? 12 : 0,
+                                        right: PlatformUtils.isMobile ? 12 : 0,
                                         top: 12,
                                         bottom: bottom + 100,
                                       ),
@@ -180,39 +183,51 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
               TextSpan(
                 children: [
                   TextSpan(text: '${context.l10n.liveFavoriteTags}  '),
-                  TextSpan(
-                    text: context.l10n.liveTapTagHint,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: theme.colorScheme.outline,
+                  if (!PlatformUtils.isMobile)
+                    TextSpan(
+                      text: context.l10n.liveTapTagHint,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: theme.colorScheme.outline,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
             const SizedBox(height: 8),
             if (response != null && response.isNotEmpty) ...[
-              SortableWrap(
-                onSortStart: (index) => _controller.isEditing.value = true,
-                onSorted: (int oldIndex, int newIndex) {
-                  response.insert(newIndex, response.removeAt(oldIndex));
-                },
-                spacing: 12,
-                runSpacing: 8,
-                children: response
-                    .map(
-                      (item) => _favTagItem(
-                        theme: theme,
-                        item: item,
-                        onPressed: () {
-                          response.remove(item);
-                          _controller
-                            ..favInfo[item.id] = false
-                            ..favState.refresh();
-                        },
-                      ),
-                    )
-                    .toList(),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * .25,
+                ),
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 5, right: 6),
+                    child: SortableWrap(
+                      onSortStart: (index) =>
+                          _controller.isEditing.value = true,
+                      onSorted: (int oldIndex, int newIndex) {
+                        response.insert(newIndex, response.removeAt(oldIndex));
+                      },
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: response
+                          .map(
+                            (item) => _favTagItem(
+                              theme: theme,
+                              item: item,
+                              onPressed: () {
+                                response.remove(item);
+                                _controller
+                                  ..favInfo[item.id] = false
+                                  ..favState.refresh();
+                              },
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 4),
             ],
@@ -251,6 +266,21 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: [
+          if (PlatformUtils.isMobile)
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: theme.colorScheme.outlineVariant.withValues(
+                      alpha: .22,
+                    ),
+                    width: .6,
+                  ),
+                ),
+              ),
+            ),
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -261,11 +291,13 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
                 type: ImageType.emote,
               ),
               const SizedBox(height: 4),
-              Text(
-                item.name!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12),
+              Flexible(
+                child: Text(
+                  item.name!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12),
+                ),
               ),
             ],
           ),
@@ -318,16 +350,25 @@ class _LiveAreaPageState extends State<LiveAreaPage> {
         DecoratedBox(
           decoration: BoxDecoration(
             border: Border.all(
-              color: theme.colorScheme.outline,
+              color: PlatformUtils.isMobile
+                  ? theme.colorScheme.primary.withValues(alpha: .18)
+                  : theme.colorScheme.outline,
             ),
-            color: theme.colorScheme.surface,
-            borderRadius: const BorderRadius.all(Radius.circular(4)),
+            color: PlatformUtils.isMobile
+                ? theme.colorScheme.primary.withValues(alpha: .08)
+                : theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(
+              PlatformUtils.isMobile ? 22 : 4,
+            ),
           ),
           child: SearchText(
             text: item.name!,
             fontSize: 14,
             bgColor: Colors.transparent,
-            padding: const .symmetric(horizontal: 12, vertical: 4),
+            padding: .symmetric(
+              horizontal: 12,
+              vertical: PlatformUtils.isMobile ? 8 : 4,
+            ),
             onTap: (value) {
               if (_controller.isEditing.value) {
                 onPressed();

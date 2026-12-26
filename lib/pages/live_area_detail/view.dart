@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -47,7 +49,7 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
     final padding = MediaQuery.viewPaddingOf(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
+      appBar: liveBrowseBar(
         title: Text(widget.parentName),
         actions: [
           IconButton(
@@ -82,11 +84,8 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
                   Row(
                     children: [
                       Expanded(
-                        child: TabBar(
-                          dividerHeight: 0,
-                          isScrollable: true,
-                          tabAlignment: TabAlignment.start,
-                          dividerColor: Colors.transparent,
+                        child: liveCategories(
+                          context,
                           controller: _controller.tabController,
                           tabs: response
                               .map((e) => Tab(text: e.name ?? ''))
@@ -128,7 +127,7 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
                       ),
                     ],
                   ),
-                  const Divider(height: 1),
+                  if (!PlatformUtils.isMobile) const Divider(height: 1),
                   Expanded(
                     child: tabBarView(
                       controller: _controller.tabController,

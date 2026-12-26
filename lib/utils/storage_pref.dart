@@ -266,6 +266,9 @@ abstract final class Pref {
     defaultValue: authorWheelHapticsDefault,
   );
 
+  static bool get liveRoomWheel =>
+      _setting.get(SettingBoxKey.liveRoomWheel, defaultValue: true);
+
   static bool get followWheelAuthors =>
       _setting.get(SettingBoxKey.followWheelAuthors, defaultValue: false);
 
