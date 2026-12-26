@@ -1,3 +1,14 @@
+import 'package:ex_piliplus/pages/follow/mobile_relations.dart';
+import 'package:ex_piliplus/common/widgets/mobile_author_follow.dart';
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:ex_piliplus/common/widgets/tap_region_surface.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_toolbar.dart';
+import 'package:ex_piliplus/http/loading_state.dart';
+import 'package:ex_piliplus/utils/accounts.dart';
+import 'package:ex_piliplus/utils/storage.dart';
+import 'package:ex_piliplus/pages/article/widgets/reader_preferences.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
@@ -49,6 +60,8 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:html/parser.dart' as parser;
 
+part 'mobile_reader.dart';
+
 class ArticlePage extends StatefulWidget {
   const ArticlePage({super.key});
 
@@ -88,6 +101,8 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
   @override
   dynamic get arguments => {'id': controller.id};
 
+  late final String _readingId;
+  late final bool _initialReplies;
   UniqueKey? _centerKey;
   bool get reverse => _centerKey != null;
 
@@ -98,7 +113,10 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
       ArticleController.new,
       tag: (args['type']! as ArticleType).name + args['id']!,
     );
-    if (args.containsKey('viewComment') || controller.rootRpId != null) {
+    _readingId = '${controller.type.name}:${controller.id}';
+    _initialReplies =
+        args.containsKey('viewComment') || controller.rootRpId != null;
+    if (_initialReplies && !PlatformUtils.isMobile) {
       _centerKey = UniqueKey();
     }
     super.initState();
@@ -106,6 +124,13 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      return _MobileReader(
+        owner: this,
+        id: _readingId,
+        initialReplies: _initialReplies,
+      );
+    }
     final child = Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: _buildAppBar(),
@@ -229,8 +254,12 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
     );
   }
 
-  Widget _buildContent(double maxWidth) => SliverPadding(
-    padding: const .symmetric(horizontal: 12, vertical: 8),
+  Widget _buildContent(
+    double maxWidth, {
+    ReaderPreferences? reader,
+    BuildContext? readingContext,
+  }) => SliverPadding(
+    padding: .symmetric(horizontal: reader?.margin ?? 12, vertical: 8),
     sliver: Obx(
       () {
         if (controller.isLoaded.value) {
@@ -240,6 +269,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
             // if (kDebugMode) debugPrint('json page');
             content = OpusContent(
               opus: controller.opus!,
+              reader: reader,
               images: controller.images,
               maxWidth: maxWidth,
 
@@ -258,35 +288,40 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
           } else if (controller.articleData?.content != null) {
             if (controller.articleData?.type == 3) {
               // json
-              return ArticleOpus(
+              content = ArticleOpus(
+                reader: reader,
                 reverse: reverse,
                 ops: controller.articleData?.ops,
                 maxWidth: maxWidth,
               );
-            }
-            // if (kDebugMode) debugPrint('html page');
-            final res = parser.parse(controller.articleData!.content!);
-            if (res.body!.children.isEmpty) {
-              content = SliverToBoxAdapter(
-                child: htmlRender(
-                  context: context,
-                  html: controller.articleData!.content!,
-                  maxWidth: maxWidth,
-                ),
-              );
+              if (reader == null) return content;
             } else {
-              content = SliverListReverse.separated(
-                reverse: reverse,
-                itemCount: res.body!.children.length,
-                itemBuilder: (context, index) {
-                  return htmlRender(
-                    context: context,
-                    element: res.body!.children[index],
+              final res = parser.parse(controller.articleData!.content!);
+              if (res.body!.children.isEmpty) {
+                content = SliverToBoxAdapter(
+                  child: htmlRender(
+                    reader: reader,
+                    context: readingContext ?? context,
+                    html: controller.articleData!.content!,
                     maxWidth: maxWidth,
-                  );
-                },
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-              );
+                  ),
+                );
+              } else {
+                content = SliverListReverse.separated(
+                  reverse: reverse,
+                  itemCount: res.body!.children.length,
+                  itemBuilder: (context, index) {
+                    return htmlRender(
+                      reader: reader,
+                      context: context,
+                      element: res.body!.children[index],
+                      maxWidth: maxWidth,
+                    );
+                  },
+                  separatorBuilder: (_, _) =>
+                      SizedBox(height: reader?.gap ?? 10),
+                );
+              }
             }
           } else {
             content = const SliverToBoxAdapter(child: Text('NULL'));
@@ -305,10 +340,57 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
                   onVisibilityChanged: controller.showTitle.call,
                   child: Text(
                     controller.summary.title!,
-                    style: const TextStyle(fontSize: 17, fontWeight: .bold),
+                    style: reader == null
+                        ? const TextStyle(fontSize: 17, fontWeight: .bold)
+                        : TextStyle(
+                            fontSize: reader.size + 7,
+                            height: 1.32,
+                            fontWeight: .bold,
+                          ),
                   ),
                 ),
-              SliverToBoxAdapter(child: _buildAuthor()),
+              SliverToBoxAdapter(child: _buildAuthor(readingContext)),
+              if (reader != null)
+                SliverToBoxAdapter(
+                  child: Obx(() {
+                    final stats = controller.stats.value;
+                    if (stats == null) return const SizedBox.shrink();
+                    final theme = Theme.of(readingContext!);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: Wrap(
+                        spacing: 18,
+                        runSpacing: 4,
+                        children: [
+                          for (final (icon, value) in [
+                            (
+                              Icons.chat_bubble_outline_rounded,
+                              stats.comment?.count,
+                            ),
+                            (Icons.thumb_up_off_alt_rounded, stats.like?.count),
+                            (Icons.star_border_rounded, stats.favorite?.count),
+                          ])
+                            if (value != null)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    icon,
+                                    size: 15,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    NumUtils.numFormat(value),
+                                    style: theme.textTheme.labelMedium,
+                                  ),
+                                ],
+                              ),
+                        ],
+                      ),
+                    );
+                  }),
+                ),
               if (isOpus) ...?modules?.moduleTribee?.items?.map(_buildTribee),
               if (isOpus && modules?.moduleCollection != null)
                 SliverToBoxAdapter(
@@ -391,76 +473,127 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
         onPressed: () => PageUtils.inAppWebview(controller.url),
         icon: const Icon(Icons.open_in_browser_outlined, size: 19),
       ),
-      glassPopupButton(
-        icon: const Icon(Icons.more_vert, size: 19),
-        itemBuilder: (BuildContext context) => <PopupMenuEntry>[
-          PopupMenuItem(
-            onTap: () => ShareUtils.shareText(controller.url),
-            child: Row(
-              spacing: 10,
-              mainAxisSize: .min,
-              children: [
-                const Icon(Icons.share_outlined, size: 19),
-                Text(context.l10n.commonShare),
-              ],
-            ),
-          ),
-          PopupMenuItem(
-            onTap: () => Utils.copyText(controller.url),
-            child: Row(
-              spacing: 10,
-              mainAxisSize: .min,
-              children: [
-                const Icon(Icons.copy_rounded, size: 19),
-                Text(context.l10n.commonCopyLink),
-              ],
-            ),
-          ),
-          if (controller.commentType == 12 &&
-              controller.stats.value != null &&
-              controller.opusData?.modules.moduleBlocked == null)
-            PopupMenuItem(
-              onTap: () async {
-                final summary = controller.summary;
-                final shareTitle = context.l10n.articleShareTitle;
-                try {
-                  if (summary.cover == null) {
-                    if (!await controller.getArticleInfo(true)) {
-                      return;
-                    }
-                  }
-                  if (mounted) {
-                    PageUtils.pmShare(
-                      this.context,
-                      content: {
-                        "id": controller.commentId,
-                        "title": shareTitle,
-                        "headline": summary.title!, // throw
-                        "source": 6,
-                        "thumb": summary.cover!,
-                        "author": summary.author!.name,
-                        "author_id": summary.author!.mid.toString(),
-                      },
-                    );
-                  }
-                } catch (e) {
-                  SmartDialog.showToast(e.toString());
-                }
-              },
-              child: Row(
-                spacing: 10,
-                mainAxisSize: .min,
-                children: [
-                  const Icon(Icons.forward_to_inbox, size: 19),
-                  Text(context.l10n.feedShareToMessages),
-                ],
-              ),
-            ),
-        ],
-      ),
+      _actions(),
       const SizedBox(width: 6),
     ],
   );
+  Widget _actions() => glassPopupButton(
+    icon: const Icon(Icons.more_vert, size: 19),
+    itemBuilder: (BuildContext context) => <PopupMenuEntry>[
+      PopupMenuItem(
+        onTap: () => ShareUtils.shareText(controller.url),
+        child: Row(
+          spacing: 10,
+          mainAxisSize: .min,
+          children: [
+            const Icon(Icons.share_outlined, size: 19),
+            Text(context.l10n.commonShare),
+          ],
+        ),
+      ),
+      PopupMenuItem(
+        onTap: () => Utils.copyText(controller.url),
+        child: Row(
+          spacing: 10,
+          mainAxisSize: .min,
+          children: [
+            const Icon(Icons.copy_rounded, size: 19),
+            Text(context.l10n.commonCopyLink),
+          ],
+        ),
+      ),
+      if (PlatformUtils.isMobile) ...[
+        PopupMenuItem(
+          onTap: () => PageUtils.inAppWebview(controller.url),
+          child: Text(context.l10n.imageOpenInBrowser),
+        ),
+        if (controller.showDynActionBar && controller.stats.value != null)
+          PopupMenuItem(
+            onTap: () => _repost(context, controller.stats.value!.forward),
+            child: Text(context.l10n.commonRepost),
+          ),
+      ],
+      if (controller.commentType == 12 &&
+          controller.stats.value != null &&
+          controller.opusData?.modules.moduleBlocked == null)
+        PopupMenuItem(
+          onTap: () async {
+            final summary = controller.summary;
+            final shareTitle = context.l10n.articleShareTitle;
+            try {
+              if (summary.cover == null) {
+                if (!await controller.getArticleInfo(true)) {
+                  return;
+                }
+              }
+              if (mounted) {
+                PageUtils.pmShare(
+                  this.context,
+                  content: {
+                    "id": controller.commentId,
+                    "title": shareTitle,
+                    "headline": summary.title!, // throw
+                    "source": 6,
+                    "thumb": summary.cover!,
+                    "author": summary.author!.name,
+                    "author_id": summary.author!.mid.toString(),
+                  },
+                );
+              }
+            } catch (e) {
+              SmartDialog.showToast(e.toString());
+            }
+          },
+          child: Row(
+            spacing: 10,
+            mainAxisSize: .min,
+            children: [
+              const Icon(Icons.forward_to_inbox, size: 19),
+              Text(context.l10n.feedShareToMessages),
+            ],
+          ),
+        ),
+    ],
+  );
+
+  void _repost(BuildContext btnContext, DynamicStat? forward) {
+    if (controller.opusData == null &&
+        controller.articleData?.dynIdStr == null) {
+      SmartDialog.showToast(
+        'err: ${controller.id}',
+      );
+      return;
+    }
+    final summary = controller.summary;
+    showGlassSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      enableDrag: !PlatformUtils.isMobile,
+      isDismissible: !PlatformUtils.isMobile,
+      builder: (context) => RepostPanel(
+        item: controller.opusData,
+        dynIdStr: controller.articleData?.dynIdStr,
+        pic: summary.cover,
+        title: summary.title,
+        uname: summary.author?.name,
+        replyInfo: (
+          oid: controller.oid,
+          replyType: controller.replyType,
+        ),
+        mentionItem: summary.author?.mentionItem,
+        onSuccess: () {
+          if (forward != null) {
+            int count = forward.count ?? 0;
+            forward.count = count + 1;
+            if (btnContext.mounted) {
+              controller.stats.refresh();
+            }
+          }
+        },
+      ),
+    );
+  }
 
   Widget _buildBottom() {
     if (!controller.showDynActionBar) {
@@ -546,43 +679,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
                           icon: FontAwesomeIcons.shareFromSquare,
                           stat: forward,
                           onPressed: () {
-                            if (controller.opusData == null &&
-                                controller.articleData?.dynIdStr == null) {
-                              SmartDialog.showToast(
-                                'err: ${controller.id}',
-                              );
-                              return;
-                            }
-                            final summary = controller.summary;
-                            showGlassSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              useSafeArea: true,
-                              enableDrag: !PlatformUtils.isMobile,
-                              isDismissible: !PlatformUtils.isMobile,
-                              builder: (context) => RepostPanel(
-                                item: controller.opusData,
-                                dynIdStr: controller.articleData?.dynIdStr,
-                                pic: summary.cover,
-                                title: summary.title,
-                                uname: summary.author?.name,
-                                replyInfo: (
-                                  oid: controller.oid,
-                                  replyType: controller.replyType,
-                                ),
-                                mentionItem: summary.author?.mentionItem,
-                                onSuccess: () {
-                                  if (forward != null) {
-                                    int count = forward.count ?? 0;
-                                    forward.count = count + 1;
-                                    if (btnContext.mounted) {
-                                      (btnContext as Element?)
-                                          ?.markNeedsBuild();
-                                    }
-                                  }
-                                },
-                              ),
-                            );
+                            _repost(btnContext, forward);
                           },
                         );
                       },
@@ -721,7 +818,8 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
     );
   }
 
-  Widget? _buildAuthor() {
+  Widget? _buildAuthor(BuildContext? readingContext) {
+    final theme = Theme.of(readingContext ?? context);
     final pubTime =
         controller.opusData?.modules.moduleAuthor?.pubTs ??
         controller.articleData?.publishTime;
@@ -741,12 +839,14 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
                 type: .avatar,
                 src: controller.summary.author?.face,
               ),
-              Flexible(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: .start,
                   children: [
                     Text(
                       controller.summary.author?.name ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: theme.textTheme.titleSmall!.fontSize,
                       ),
@@ -762,6 +862,10 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
                   ],
                 ),
               ),
+              if (readingContext != null)
+                if (controller.summary.author?.mid case final mid?
+                    when mid > 0 && mid != Accounts.main.mid)
+                  MobileAuthorFollow(key: ValueKey(mid), uid: mid),
             ],
           ),
         ),

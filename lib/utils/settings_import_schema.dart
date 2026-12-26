@@ -271,6 +271,7 @@ abstract final class SettingsImportSchema {
     SettingBoxKey.mobileGlass,
     SettingBoxKey.mobileReduceMotion,
     SettingBoxKey.mobileLowCost,
+    SettingBoxKey.audioFlowBackground,
     SettingBoxKey.replyFollowedUploaderDebug,
     SettingBoxKey.replyUsernameFilter,
     SettingBoxKey.feedBackEnable,

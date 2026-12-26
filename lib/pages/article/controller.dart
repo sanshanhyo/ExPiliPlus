@@ -32,6 +32,9 @@ class ArticleController extends CommonDynController
   @override
   bool get desktopReplies => PlatformUtils.isDesktop;
 
+  @override
+  bool get inlineReplies => desktopReplies || PlatformUtils.isMobile;
+
   late String id;
   late ArticleType type;
 
@@ -244,7 +247,7 @@ class ArticleController extends CommonDynController
   @override
   Future<void> onReload() {
     if (!isLoaded.value) {
-      return Future.syncValue(null);
+      return _queryContent();
     }
     return super.onReload();
   }

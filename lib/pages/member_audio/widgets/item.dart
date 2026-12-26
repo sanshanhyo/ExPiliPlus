@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/utils/num_utils.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/image/image_save.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -12,7 +15,9 @@ import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MemberAudioItem extends StatelessWidget {
-  const MemberAudioItem(this.item, {super.key});
+  const MemberAudioItem(this.item, {super.key, this.layout, this.coverHeroTag});
+  final LibraryLayout? layout;
+  final String? coverHeroTag;
 
   final SpaceAudioItem item;
 
@@ -21,6 +26,71 @@ class MemberAudioItem extends StatelessWidget {
     final theme = Theme.of(context);
     final hasStat = item.statistic != null;
     void onLongPress() => imageSaveDialog(title: item.title, cover: item.cover);
+    if (layout case final mode?) {
+      final tag = coverHeroTag;
+      final source = item.cover;
+      final hasArt = source?.isNotEmpty == true;
+      final art = LayoutBuilder(
+        builder: (_, box) => hasArt
+            ? NetworkImgLayer(
+                src: source,
+                width: box.maxWidth,
+                height: box.maxHeight,
+              )
+            : DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.music_note_rounded),
+              ),
+      );
+      final timestamp = item.ctime;
+      final date = timestamp == null
+          ? null
+          : DateFormatUtils.dateFormat(
+              hasStat ? timestamp ~/ 1000 : timestamp,
+              localizations: context.l10n,
+            );
+      final stats = item.statistic;
+      return LibraryItem(
+        layout: mode,
+        coverAspectRatio: 1,
+        cover: tag == null || !hasArt
+            ? art
+            : Hero(tag: tag, transitionOnUserGestures: true, child: art),
+        title: Text(item.title ?? ''),
+        subtitle: date == null ? null : Text(date),
+        detail: stats == null || mode == LibraryLayout.compact
+            ? null
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.headphones_rounded, size: 14),
+                    const SizedBox(width: 4),
+                    Text(NumUtils.numFormat(stats.play)),
+                    const SizedBox(width: 12),
+                    const Icon(Icons.chat_bubble_outline_rounded, size: 13),
+                    const SizedBox(width: 4),
+                    Text(NumUtils.numFormat(stats.comment)),
+                  ],
+                ),
+              ),
+        onLongPress: hasArt ? onLongPress : null,
+        onTap: item.id == null || item.uid == null
+            ? null
+            : () => AudioPage.toAudioPage(
+                itemType: 3,
+                id: item.uid,
+                oid: item.id!,
+                from: PlaylistSource.MEM_SPACE,
+                coverHeroTag: hasArt ? tag : null,
+                initialCover: source,
+              ),
+      );
+    }
     return Material(
       type: MaterialType.transparency,
       child: InkWell(

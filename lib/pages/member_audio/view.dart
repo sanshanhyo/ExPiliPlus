@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -27,7 +29,13 @@ class MemberAudio extends StatefulWidget {
 }
 
 class _MemberAudioState extends State<MemberAudio>
-    with AutomaticKeepAliveClientMixin, GridMixin {
+    with
+        AutomaticKeepAliveClientMixin,
+        GridMixin,
+        LibraryLayoutMixin<MemberAudio> {
+  @override
+  String get libraryKey => 'memberAudio';
+
   late final MemberAudioController _controller;
 
   @override
@@ -69,6 +77,8 @@ class _MemberAudioState extends State<MemberAudio>
     ColorScheme colorScheme,
     LoadingState<List<SpaceAudioItem>?> loadingState,
   ) {
+    final mobile = PlatformUtils.isMobile;
+    final layout = mobile ? libraryLayout : null;
     return switch (loadingState) {
       Loading() => linearLoading,
       Success(:final response) =>
@@ -81,11 +91,16 @@ class _MemberAudioState extends State<MemberAudio>
                       padding: const EdgeInsets.fromLTRB(14, 2.5, 8, 2.5),
                       child: Row(
                         children: [
-                          Text(
-                            context.l10n.audioTrackCount(
-                              _controller.totalSize ?? 0,
+                          Flexible(
+                            fit: mobile ? FlexFit.tight : FlexFit.loose,
+                            child: Text(
+                              context.l10n.audioTrackCount(
+                                _controller.totalSize ?? 0,
+                              ),
+                              style: const TextStyle(fontSize: 13),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            style: const TextStyle(fontSize: 13),
                           ),
                           Padding(
                             padding: const EdgeInsets.only(left: 6),
@@ -106,20 +121,42 @@ class _MemberAudioState extends State<MemberAudio>
                               ),
                             ),
                           ),
+                          if (mobile) ...[
+                            const SizedBox(width: 8),
+                            libraryLayoutButton(),
+                          ],
                         ],
                       ),
                     ),
                   ),
-                  SliverGrid.builder(
-                    gridDelegate: gridDelegate,
-                    itemBuilder: (context, index) {
-                      if (index == response.length - 1) {
-                        _controller.onLoadMore();
-                      }
-                      return MemberAudioItem(response[index]);
-                    },
-                    itemCount: response.length,
-                  ),
+                  if (layout != null)
+                    LibrarySliver(
+                      coverAspectRatio: 1,
+                      layout: layout,
+                      itemCount: response.length,
+                      itemBuilder: (context, index) {
+                        if (index == response.length - 1) {
+                          _controller.onLoadMore();
+                        }
+                        return MemberAudioItem(
+                          response[index],
+                          layout: layout,
+                          coverHeroTag:
+                              'audio-${identityHashCode(this)}-${response[index].id}-$index',
+                        );
+                      },
+                    )
+                  else
+                    SliverGrid.builder(
+                      gridDelegate: gridDelegate,
+                      itemBuilder: (context, index) {
+                        if (index == response.length - 1) {
+                          _controller.onLoadMore();
+                        }
+                        return MemberAudioItem(response[index]);
+                      },
+                      itemCount: response.length,
+                    ),
                 ],
               )
             : HttpError(onReload: _controller.onReload),

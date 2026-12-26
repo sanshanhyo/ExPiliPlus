@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 import 'dart:io' show Platform;
 
@@ -76,6 +77,10 @@ class AudioController extends GetxController
 
   final audioItem = Rxn<DetailItem>();
 
+  final isBuffering = false.obs;
+  final mobileReady = false.obs;
+  final playing = false.obs;
+  bool _suspended = false;
   bool _hasInit = false;
   @override
   Player? player;
@@ -193,6 +198,8 @@ class AudioController extends GetxController
         volume: _videoDetailController?.volume,
       );
     }
+    // On mobile, the source video view is replaced, not covered.
+    if (PlatformUtils.isMobile) _videoDetailController = null;
     PlaybackQuality.current().then((quality) {
       if (isClosed) return;
       cacheAudioQa = quality.audio;
@@ -200,6 +207,15 @@ class AudioController extends GetxController
         _queryPlayUrl();
       }
     });
+    _bindControls();
+
+    animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 200),
+    );
+  }
+
+  void _bindControls() {
     videoPlayerServiceHandler
       ?..onPlay = onPlay
       ..onPause = onPause
@@ -208,11 +224,6 @@ class AudioController extends GetxController
       ..onSkipToPrevious = playPrev
       ..isPlaying = () => player?.state.playing ?? false;
 
-    animController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-    );
-
     if (shutdownTimerService.isActive) {
       shutdownTimerService
         ..onPause = onPause
@@ -220,19 +231,58 @@ class AudioController extends GetxController
     }
   }
 
+  void _unbindControls() {
+    if (shutdownTimerService.onPause == onPause) {
+      shutdownTimerService
+        ..onPause = null
+        ..isPlaying = null
+        ..reset();
+    }
+    final handler = videoPlayerServiceHandler;
+    if (handler?.onPlay == onPlay) {
+      handler!
+        ..onPlay = null
+        ..onPause = null
+        ..onSeek = null
+        ..onSkipToNext = null
+        ..onSkipToPrevious = null
+        ..isPlaying = null
+        ..onVideoDetailDispose(hashCode.toString())
+        ..clearIfNeeded();
+    }
+  }
+
+  void suspendForVideo() {
+    if (_suspended || isClosed) return;
+    _suspended = true;
+    _stopStatusTimer();
+    player?.pause();
+    _unbindControls();
+  }
+
+  void reclaimControls() {
+    if (!_suspended || isClosed) return;
+    _suspended = false;
+    _bindControls();
+    if (audioItem.value case final item?) _publishMetadata(item);
+    if (player != null) _updatePlaybackState();
+  }
+
   bool isPlaying() {
     return player?.state.playing ?? false;
   }
 
   Future<void>? onPlay() async {
-    if (player == null) return;
+    if (player == null || _suspended || isClosed) return;
     await player?.play();
+    if (_suspended || isClosed) return;
     await audioSessionHandler?.setActive(true);
   }
 
   Future<void>? onPause() async {
     if (player == null) return;
     await player?.pause();
+    if (_suspended || isClosed) return;
     await audioSessionHandler?.setActive(false);
   }
 
@@ -255,6 +305,10 @@ class AudioController extends GetxController
     hasLike.value = item.stat.hasLike_7;
     coinNum.value = item.stat.hasCoin_8 ? 2 : 0;
     hasFav.value = item.stat.hasFav;
+    if (!_suspended) _publishMetadata(item);
+  }
+
+  void _publishMetadata(DetailItem item) {
     videoPlayerServiceHandler?.onVideoDetailChange(
       item,
       (subId.firstOrNull ?? oid).toInt(),
@@ -262,25 +316,35 @@ class AudioController extends GetxController
     );
   }
 
+  int _playlistGeneration = 0;
+
   Future<void> _queryPlayList({
     bool isInit = false,
     bool isLoadPrev = false,
     bool isLoadNext = false,
   }) async {
+    final generation = isInit ? ++_playlistGeneration : _playlistGeneration;
+    final cursor = isLoadPrev
+        ? _prev
+        : isLoadNext
+        ? _next
+        : null;
     final res = await AudioGrpc.audioPlayList(
       id: id,
       oid: isInit ? oid : null,
       subId: isInit ? subId : null,
       itemType: isInit ? itemType : null,
       from: isInit ? from : null,
-      next: isLoadPrev
-          ? _prev
-          : isLoadNext
-          ? _next
-          : null,
+      next: cursor,
       extraId: extraId,
       order: order,
     );
+    if (isClosed ||
+        generation != _playlistGeneration ||
+        (isLoadPrev && cursor != _prev) ||
+        (isLoadNext && cursor != _next)) {
+      return;
+    }
     if (res case Success(:final response)) {
       if (isInit) {
         late final paginationReply = response.paginationReply;
@@ -289,8 +353,13 @@ class AudioController extends GetxController
         final index = response.list.indexWhere((e) => e.item.oid == oid);
         if (index != -1) {
           this.index = index;
-          _updateCurrItem(response.list[index]);
           playlist = response.list;
+          final current = response.list[index];
+          if (audioItem.value == current) {
+            audioItem.refresh();
+          } else {
+            _updateCurrItem(current);
+          }
         }
       } else if (isLoadPrev) {
         _prev = response.reachStart ? null : response.paginationReply.prev;
@@ -419,9 +488,10 @@ class AudioController extends GetxController
 
   PlayerStatus _playerStatus = .paused;
   void _updatePlaybackState({Duration? position, String? debugLabel}) {
+    if (isClosed || _suspended || player == null) return;
     videoPlayerServiceHandler?.onUpdateState(
       _playerStatus,
-      false,
+      isBuffering.value,
       false,
       position: position ?? player!.state.position,
       speed: speed,
@@ -451,7 +521,9 @@ class AudioController extends GetxController
       player,
       PlatformUtils.isDesktop ? desktopVolume.value : Pref.playerVolume / 100,
     );
+    if (isClosed || player == null) return;
     final stream = player!.stream;
+    mobileReady.value = true;
     _subscriptions = [
       stream.position.listen((position) {
         if (isDragging) return;
@@ -469,6 +541,8 @@ class AudioController extends GetxController
         if (enableBlock && duration > Duration.zero) initSkip();
       }),
       stream.playing.listen((playing) {
+        if (isClosed) return;
+        this.playing.value = playing;
         if (playing) {
           animController.forward();
           _playerStatus = .playing;
@@ -481,12 +555,14 @@ class AudioController extends GetxController
         }
       }),
       stream.buffering.listen((bool buffering) {
+        isBuffering.value = buffering;
         if (!_playerStatus.isCompleted) {
           _stopStatusTimer();
           _updatePlaybackState();
         }
       }),
       stream.completed.listen((completed) {
+        if (_suspended || isClosed) return;
         _videoDetailController?.playedTime = player!.state.duration;
         if (completed) {
           _playerStatus = .completed;
@@ -884,19 +960,11 @@ class AudioController extends GetxController
     _audioRequestGeneration++;
     _openedBlockCid = null;
     _stopStatusTimer();
-    shutdownTimerService
-      ..onPause = null
-      ..isPlaying = null
-      ..reset();
-    videoPlayerServiceHandler
-      ?..onPlay = null
-      ..onPause = null
-      ..onSeek = null
-      ..onSkipToNext = null
-      ..onSkipToPrevious = null
-      ..isPlaying = null
-      ..onVideoDetailDispose(hashCode.toString())
-      ..clearIfNeeded();
+    if (!_suspended && player?.state.playing == true) {
+      audioSessionHandler?.setActive(false);
+    }
+    _unbindControls();
+    _videoDetailController = null;
     _subscriptions?.forEach((e) => e.cancel());
     _subscriptions?.clear();
     _subscriptions = null;

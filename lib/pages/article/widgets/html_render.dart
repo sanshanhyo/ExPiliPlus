@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/utils/app_scheme.dart';
+import 'package:ex_piliplus/pages/article/widgets/reader_preferences.dart';
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/widgets/image_viewer/hero.dart';
 import 'package:ex_piliplus/models/common/image_preview_type.dart';
@@ -12,6 +14,7 @@ import 'package:html/dom.dart' as dom;
 
 Widget htmlRender({
   required BuildContext context,
+  ReaderPreferences? reader,
   dom.Element? element,
   String? html,
   int? imgCount,
@@ -78,10 +81,23 @@ Widget htmlRender({
       },
     ),
   ];
+  void openLink(String? raw, Map<String, String> _, dom.Element? _) {
+    if (raw == null || raw.trim().isEmpty) return;
+    final url = Uri.tryParse(raw.startsWith('//') ? 'https:$raw' : raw);
+    if (url != null &&
+        const {'http', 'https', 'bilibili'}.contains(url.scheme)) {
+      PiliScheme.routePushFromUrl(url.toString());
+    }
+  }
+
   final style = {
     'html': Style(
-      fontSize: FontSize(16),
-      lineHeight: LineHeight.percent(160),
+      fontSize: FontSize(reader?.size ?? 16),
+      color: reader == null ? null : ColorScheme.of(context).onSurface,
+      fontFamily: reader?.family,
+      fontFamilyFallback: reader?.fallback,
+      textAlign: reader?.justify == true ? TextAlign.justify : null,
+      lineHeight: LineHeight.percent((reader?.line ?? 1.6) * 100),
       letterSpacing: 0.3,
     ),
     'body': Style(margin: Margins.zero, padding: HtmlPaddings.zero),
@@ -93,10 +109,11 @@ Widget htmlRender({
       lineHeight: LineHeight.percent(-1),
     ),
     'p': Style(
-      margin: Margins.only(bottom: 4),
+      textAlign: reader?.justify == true ? TextAlign.justify : null,
+      margin: Margins.only(bottom: reader == null ? 4 : 0),
     ),
     'span': Style(
-      fontSize: FontSize.large,
+      fontSize: reader == null ? FontSize.large : null,
       height: Height(1.8),
     ),
     'div': Style(height: Height.auto()),
@@ -131,11 +148,13 @@ Widget htmlRender({
       ? Html.fromElement(
           documentElement: element,
           extensions: extensions,
+          onLinkTap: reader == null ? null : openLink,
           style: style,
         )
       : Html(
           data: html,
           extensions: extensions,
+          onLinkTap: reader == null ? null : openLink,
           style: style,
         );
 }

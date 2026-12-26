@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/audio/mobile_mini_player.dart';
+import 'package:ex_piliplus/pages/audio/mobile_audio_session.dart';
 import 'package:ex_piliplus/common/widgets/visual_effects.dart';
 
 import 'dart:async' show unawaited;
@@ -160,6 +162,7 @@ class _MainAppState extends PopScopeState<MainApp>
     }
     removeObserverMobile(this);
     PiliScheme.listener?.cancel();
+    if (PlatformUtils.isMobile) MobileAudioSession.instance.shutdown();
     GStorage.close();
     super.dispose();
   }
@@ -514,7 +517,9 @@ class _MainAppState extends PopScopeState<MainApp>
             : null,
       ),
       body: body,
-      bottomNavigationBar: bottomNav,
+      bottomNavigationBar: PlatformUtils.isMobile
+          ? MobileAudioDock(navigation: bottomNav)
+          : bottomNav,
     );
     if (_mainController.usePhoneNavigation) {
       child = MobileDrawerHost(

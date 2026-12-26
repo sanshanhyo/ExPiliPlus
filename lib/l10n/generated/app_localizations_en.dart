@@ -9334,4 +9334,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedEdited => 'Edited';
+
+  @override
+  String get audioFlowBackground => 'Animated background';
+
+  @override
+  String get audioPrevTrack => 'Previous track';
+
+  @override
+  String get audioNextTrack => 'Next track';
+
+  @override
+  String get readerBody => 'Article';
+
+  @override
+  String get readerStyle => 'Reading settings';
+
+  @override
+  String get readerFontSize => 'Text size';
+
+  @override
+  String get readerLineHeight => 'Line spacing';
+
+  @override
+  String get readerParagraph => 'Paragraph spacing';
+
+  @override
+  String get readerMargin => 'Margins';
+
+  @override
+  String get readerJustify => 'Justify text';
+
+  @override
+  String get readerRemember => 'Remember reading position';
+
+  @override
+  String get readerSerif => 'Serif';
+
+  @override
+  String get readerSans => 'Sans serif';
+
+  @override
+  String get readerGreen => 'Soft green';
+
+  @override
+  String get readerPaper => 'Paper';
+
+  @override
+  String get readerWhite => 'White';
+
+  @override
+  String get readerBlack => 'Black';
+
+  @override
+  String get readerContinue => 'Continue reading';
+
+  @override
+  String get readerStart => 'Start reading';
+
+  @override
+  String get readerGrid => 'Grid';
+
+  @override
+  String get readerList => 'List';
+
+  @override
+  String get readerAll => 'All articles';
 }

@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/pages/music/widget/mobile_music_page.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -21,13 +24,30 @@ class MusicRecommendPage extends StatefulWidget {
 
 class _MusicRecommendPageState extends State<MusicRecommendPage>
     with GridMixin {
-  final MusicRecommendController _controller = Get.putOrFind(
+  late final MusicRecommendController _controller = Get.putOrFind(
     MusicRecommendController.new,
     tag: (Get.arguments as MusicRecommendArgs).id,
   );
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      final args = Get.arguments as MusicRecommendArgs;
+      return Scaffold(
+        appBar: LibraryAppBar(
+          title: Text(
+            args.item.musicTitle ?? context.l10n.videoRelatedVideos,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: MusicVideos(musicId: args.id),
+        ),
+      );
+    }
     final theme = Theme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
     return Material(

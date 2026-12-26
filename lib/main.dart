@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/audio/mobile_audio_session.dart';
 import 'package:ex_piliplus/common/widgets/visual_effects.dart';
 
 import 'dart:async' show unawaited;
@@ -491,6 +492,7 @@ class MyApp extends StatelessWidget {
         ),
         navigatorObservers: [
           routeObserver,
+          if (PlatformUtils.isMobile) MobileAudioSession.instance,
           FlutterSmartDialog.observer,
         ],
         scrollBehavior: PlatformUtils.isDesktop

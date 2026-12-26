@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/article/widgets/reader_preferences.dart';
+
 import 'dart:math' as math;
 
 import 'package:ex_piliplus/common/style.dart';
@@ -14,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 class ArticleOpus extends StatelessWidget {
   const ArticleOpus({
     super.key,
+    this.reader,
     required this.reverse,
     required this._ops,
     required this.maxWidth,
@@ -22,6 +25,7 @@ class ArticleOpus extends StatelessWidget {
   final bool reverse;
   final List<ArticleOps>? _ops;
   final double maxWidth;
+  final ReaderPreferences? reader;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +41,18 @@ class ArticleOpus extends StatelessWidget {
           final item = _ops[index];
           switch (item.insert) {
             case String e:
-              return Text(e);
+              return Text(
+                e,
+                textAlign: reader?.justify == true ? TextAlign.justify : null,
+                style: reader == null
+                    ? null
+                    : TextStyle(
+                        fontFamily: reader!.family,
+                        fontFamilyFallback: reader!.fallback,
+                        fontSize: reader!.size,
+                        height: reader!.line,
+                      ),
+              );
             case Insert(:final card):
               if (card != null) {
                 if (card.url?.isNotEmpty == true) {
@@ -88,7 +103,7 @@ class ArticleOpus extends StatelessWidget {
           return Text(e.toString());
         }
       },
-      separatorBuilder: (context, index) => const SizedBox(height: 10),
+      separatorBuilder: (context, index) => SizedBox(height: reader?.gap ?? 10),
     );
   }
 }

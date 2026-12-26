@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/article/widgets/reader_preferences.dart';
+
 import 'dart:math' as math;
 
 import 'package:ex_piliplus/common/assets.dart';
@@ -40,12 +42,14 @@ class OpusContent extends StatelessWidget {
   final List<ArticleContentModel> opus;
   final ValueGetter<List<SourceModel>> images;
   final double maxWidth;
+  final ReaderPreferences? reader;
 
   final String opusId;
   final bool reverse;
 
   const OpusContent({
     super.key,
+    this.reader,
     required this.opus,
     required this.images,
     required this.maxWidth,
@@ -327,10 +331,24 @@ class OpusContent extends StatelessWidget {
                 ];
               }
               Widget widget = Text.rich(
+                textScaler: reader == null
+                    ? null
+                    : TextScaler.linear(
+                        MediaQuery.textScalerOf(context).scale(reader!.size) /
+                            16,
+                      ),
+                style: reader == null
+                    ? null
+                    : TextStyle(
+                        height: reader!.line,
+                        fontFamily: reader!.family,
+                        fontFamilyFallback: reader!.fallback,
+                        color: colorScheme.onSurface,
+                      ),
                 textAlign: switch (element.align) {
                   1 => .center,
                   2 => .end,
-                  _ => null,
+                  _ => reader?.justify == true ? TextAlign.justify : null,
                 },
                 TextSpan(children: spans),
               );
@@ -1253,7 +1271,7 @@ class OpusContent extends StatelessWidget {
           );
         }
       },
-      separatorBuilder: (context, index) => const SizedBox(height: 10),
+      separatorBuilder: (context, index) => SizedBox(height: reader?.gap ?? 10),
     );
   }
 }

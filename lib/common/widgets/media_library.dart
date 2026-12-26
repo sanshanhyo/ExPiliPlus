@@ -242,6 +242,7 @@ class LibrarySliver extends StatelessWidget {
     required this.itemBuilder,
     this.gridExtent,
     this.gridCaptionExtent,
+    this.coverAspectRatio = 16 / 9,
     this.padding = const EdgeInsets.symmetric(horizontal: 14),
   });
   final LibraryLayout layout;
@@ -249,6 +250,7 @@ class LibrarySliver extends StatelessWidget {
   final IndexedWidgetBuilder itemBuilder;
   final double? gridExtent;
   final double? gridCaptionExtent;
+  final double coverAspectRatio;
   final EdgeInsetsGeometry padding;
   @override
   Widget build(BuildContext context) {
@@ -278,7 +280,7 @@ class LibrarySliver extends StatelessWidget {
               crossAxisCount: 2,
               crossAxisSpacing: 12,
               mainAxisSpacing: 8,
-              mainAxisExtent: gridExtent ?? width * 9 / 16 + caption,
+              mainAxisExtent: gridExtent ?? width / coverAspectRatio + caption,
             ),
             itemCount: itemCount,
             itemBuilder: itemBuilder,
@@ -294,6 +296,7 @@ class LibraryItem extends StatelessWidget {
     super.key,
     required this.layout,
     required this.cover,
+    this.coverAspectRatio = 16 / 9,
     required this.title,
     this.subtitle,
     this.detail,
@@ -303,6 +306,7 @@ class LibraryItem extends StatelessWidget {
   });
   final LibraryLayout layout;
   final Widget cover, title;
+  final double coverAspectRatio;
   final Widget? subtitle, detail, trailing;
   final VoidCallback? onTap, onLongPress;
 
@@ -349,7 +353,7 @@ class LibraryItem extends StatelessWidget {
         ?trailing,
       ],
     );
-    final image = AspectRatio(aspectRatio: 16 / 9, child: cover);
+    final image = AspectRatio(aspectRatio: coverAspectRatio, child: cover);
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -374,7 +378,9 @@ class LibraryItem extends StatelessWidget {
                       SizedBox(
                         width: math.min(
                           box.maxWidth * (compact ? .26 : .38),
-                          compact ? 115 : 184,
+                          coverAspectRatio == 1
+                              ? (compact ? 52 : 76)
+                              : (compact ? 115 : 184),
                         ),
                         child: image,
                       ),

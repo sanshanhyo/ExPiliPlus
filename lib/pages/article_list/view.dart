@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/pages/article_list/mobile_collection.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -45,6 +47,9 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      return MobileCollection(controller: _controller);
+    }
     return Material(
       color: colorScheme.surface,
       child: refreshIndicator(

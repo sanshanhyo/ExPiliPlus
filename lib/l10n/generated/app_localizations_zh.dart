@@ -8989,6 +8989,72 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get feedEdited => '已编辑';
+
+  @override
+  String get audioFlowBackground => '流动背景';
+
+  @override
+  String get audioPrevTrack => '上一首';
+
+  @override
+  String get audioNextTrack => '下一首';
+
+  @override
+  String get readerBody => '正文';
+
+  @override
+  String get readerStyle => '阅读设置';
+
+  @override
+  String get readerFontSize => '字号';
+
+  @override
+  String get readerLineHeight => '行间距';
+
+  @override
+  String get readerParagraph => '段间距';
+
+  @override
+  String get readerMargin => '页面边距';
+
+  @override
+  String get readerJustify => '两端对齐';
+
+  @override
+  String get readerRemember => '记住阅读位置';
+
+  @override
+  String get readerSerif => '衬线体';
+
+  @override
+  String get readerSans => '无衬线体';
+
+  @override
+  String get readerGreen => '护眼绿';
+
+  @override
+  String get readerPaper => '纸张';
+
+  @override
+  String get readerWhite => '纯白';
+
+  @override
+  String get readerBlack => '纯黑';
+
+  @override
+  String get readerContinue => '继续阅读';
+
+  @override
+  String get readerStart => '开始阅读';
+
+  @override
+  String get readerGrid => '网格';
+
+  @override
+  String get readerList => '列表';
+
+  @override
+  String get readerAll => '全部文章';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -17977,4 +18043,70 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get feedEdited => '已編輯';
+
+  @override
+  String get audioFlowBackground => '流動背景';
+
+  @override
+  String get audioPrevTrack => '上一首';
+
+  @override
+  String get audioNextTrack => '下一首';
+
+  @override
+  String get readerBody => '正文';
+
+  @override
+  String get readerStyle => '閱讀設定';
+
+  @override
+  String get readerFontSize => '字級';
+
+  @override
+  String get readerLineHeight => '行距';
+
+  @override
+  String get readerParagraph => '段距';
+
+  @override
+  String get readerMargin => '頁面邊距';
+
+  @override
+  String get readerJustify => '左右對齊';
+
+  @override
+  String get readerRemember => '記住閱讀位置';
+
+  @override
+  String get readerSerif => '襯線體';
+
+  @override
+  String get readerSans => '無襯線體';
+
+  @override
+  String get readerGreen => '護眼綠';
+
+  @override
+  String get readerPaper => '紙張';
+
+  @override
+  String get readerWhite => '純白';
+
+  @override
+  String get readerBlack => '純黑';
+
+  @override
+  String get readerContinue => '繼續閱讀';
+
+  @override
+  String get readerStart => '開始閱讀';
+
+  @override
+  String get readerGrid => '網格';
+
+  @override
+  String get readerList => '列表';
+
+  @override
+  String get readerAll => '全部文章';
 }

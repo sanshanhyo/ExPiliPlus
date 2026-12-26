@@ -1,3 +1,10 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
+import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
+import 'package:ex_piliplus/pages/music/widget/mobile_music_page.dart';
+import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_toolbar.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
+
 import 'dart:io';
 import 'dart:math';
 
@@ -55,6 +62,70 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      return Scaffold(
+        body: Obx(
+          () => switch (controller.infoState.value) {
+            Success(:final response) => MobileMusicPage(
+              item: response,
+              musicId: controller.musicId,
+              onSearch: () => _searchMusic(response),
+              onShare: () => ShareUtils.shareText(controller.shareUrl),
+              shareUrl: controller.shareUrl,
+              commentBody: controller.desktopSubjectReady
+                  ? Column(
+                      children: [
+                        Expanded(
+                          child: refreshIndicator(
+                            onRefresh: controller.onRefresh,
+                            child: CustomScrollView(
+                              key: PageStorageKey(
+                                'music-comments-${controller.musicId}',
+                              ),
+                              slivers: [
+                                SliverPinnedHeader(
+                                  backgroundColor: theme.colorScheme.surface,
+                                  child: DesktopReplyToolbar(
+                                    controller: controller,
+                                    mobile: true,
+                                  ),
+                                ),
+                                Obx(
+                                  () =>
+                                      replyList(controller.loadingState.value),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        desktopReplyComposer(mobile: true),
+                      ],
+                    )
+                  : null,
+            ),
+            final state => SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const BackButton(),
+                  Expanded(
+                    child: state is Loading
+                        ? const Center(child: GlassMotion.dots())
+                        : HttpError(
+                            isSliver: false,
+                            errMsg:
+                                (state as Error).errMsg ??
+                                context.l10n.commonServerError,
+                            onReload: controller.getMusicDetail,
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          },
+        ),
+      );
+    }
     final child = Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: _buildAppBar(),

@@ -1,7 +1,13 @@
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:math' show min;
 
 import 'package:ex_piliplus/common/assets.dart';
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:ex_piliplus/pages/audio/audio_palette.dart';
+import 'package:ex_piliplus/utils/storage_pref.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -17,6 +23,7 @@ import 'package:ex_piliplus/grpc/bilibili/app/listener/v1.pb.dart';
 import 'package:ex_piliplus/models/common/image_preview_type.dart';
 import 'package:ex_piliplus/models/common/image_type.dart';
 import 'package:ex_piliplus/pages/audio/controller.dart';
+import 'package:ex_piliplus/pages/audio/mobile_audio_session.dart';
 import 'package:ex_piliplus/pages/audio/volume_button.dart';
 import 'package:ex_piliplus/pages/setting/models/play_settings.dart'
     show showPlayerVolumeDialog;
@@ -43,6 +50,8 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
+part 'mobile_audio.dart';
+
 class AudioPage extends StatefulWidget {
   const AudioPage({super.key});
 
@@ -56,23 +65,32 @@ class AudioPage extends StatefulWidget {
     required int itemType,
     required PlaylistSource from,
     String? heroTag,
+    bool replaceVideo = false,
+    String? coverHeroTag,
+    String? initialCover,
     Duration? start,
     String? audioUrl,
     int? extraId,
-  }) => Get.toNamed(
-    '/audio',
-    arguments: {
+  }) {
+    final arguments = {
       'id': ?id,
       'oid': oid,
       'subId': ?subId,
       'from': from,
       'itemType': itemType,
       'heroTag': ?heroTag,
+      'coverHeroTag': ?coverHeroTag,
+      'initialCover': ?initialCover,
       'start': ?start,
       'audioUrl': ?audioUrl,
       'extraId': ?extraId,
-    },
-  );
+    };
+    if (replaceVideo && PlatformUtils.isMobile) {
+      Get.offNamed<void>('/audio', arguments: arguments);
+    } else {
+      Get.toNamed<void>('/audio', arguments: arguments);
+    }
+  }
 }
 
 extension _ListOrderExt on ListOrder {
@@ -86,10 +104,34 @@ extension _ListOrderExt on ListOrder {
 }
 
 class _AudioPageState extends State<AudioPage> {
-  final _controller = Get.put(
-    AudioController(),
-    tag: Utils.generateRandomString(8),
-  );
+  late final AudioController _controller;
+  Route<dynamic>? _sessionRoute;
+
+  @override
+  void dispose() {
+    if (_sessionRoute case final route?) {
+      MobileAudioSession.instance.detach(route);
+    }
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (PlatformUtils.isMobile) {
+      final route = _sessionRoute = Get.routing.route!;
+      _controller = MobileAudioSession.instance.acquire(
+        route,
+        restore: Get.arguments['resumeMini'] == true,
+      );
+    } else {
+      _controller = Get.put(
+        AudioController(),
+        tag: Utils.generateRandomString(8),
+      );
+    }
+  }
+
   late bool isPortrait;
   late ColorScheme colorScheme;
   late EdgeInsets padding;
@@ -105,6 +147,15 @@ class _AudioPageState extends State<AudioPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      return MobileAudioPlayer(
+        controller: _controller,
+        actions: _buildActions,
+        onMore: _showMore,
+        onSettings: _showPlaySettings,
+        onSeek: _onSeek,
+      );
+    }
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(

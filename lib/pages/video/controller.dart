@@ -1737,7 +1737,16 @@ class VideoDetailController extends GetxController
         }
       } catch (_) {}
     }
+    // Replace the video route on phones so minimizing audio cannot restart
+    // the video that supplied the very same track.
+    final transfer = PlatformUtils.isMobile &&
+        Uri.tryParse(Get.currentRoute)?.path == '/videoV';
+    if (transfer) {
+      plPlayerController.pause();
+    }
     AudioPage.toAudioPage(
+      replaceVideo: transfer,
+      initialCover: cover.value,
       itemType: 1,
       id: id,
       oid: aid,

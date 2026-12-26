@@ -1943,7 +1943,11 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     _videoPlayerController = null;
     _videoController = null;
     _instance = null;
-    videoPlayerServiceHandler?.clear();
+    // A video-to-audio handoff can finish disposing the outgoing route
+    // after the audio session has already published its media metadata.
+    if (videoPlayerServiceHandler?.onPlay == null) {
+      videoPlayerServiceHandler?.clear();
+    }
   }
 
   static void updatePlayCount() {

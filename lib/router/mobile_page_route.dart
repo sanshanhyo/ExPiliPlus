@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/audio/mobile_mini_player.dart';
 import 'package:ex_piliplus/common/widgets/visual_effects.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoRouteTransitionMixin;
@@ -54,6 +55,15 @@ class MobilePageRoute<T> extends GetPageRoute<T> {
       return Duration.zero;
     }
     return VisualEffects.read(context).duration(270);
+  }
+
+  @override
+  Widget buildContent(BuildContext context) {
+    final child = super.buildContent(context);
+    if (!PlatformUtils.isMobile || !MobileAudioDock.accepts(settings.name)) {
+      return child;
+    }
+    return MobileAudioDock(child: child);
   }
 
   bool get _push =>

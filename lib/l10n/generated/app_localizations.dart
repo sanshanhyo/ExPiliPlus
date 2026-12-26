@@ -16348,6 +16348,138 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已编辑'**
   String get feedEdited;
+
+  /// No description provided for @audioFlowBackground.
+  ///
+  /// In zh, this message translates to:
+  /// **'流动背景'**
+  String get audioFlowBackground;
+
+  /// No description provided for @audioPrevTrack.
+  ///
+  /// In zh, this message translates to:
+  /// **'上一首'**
+  String get audioPrevTrack;
+
+  /// No description provided for @audioNextTrack.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一首'**
+  String get audioNextTrack;
+
+  /// No description provided for @readerBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'正文'**
+  String get readerBody;
+
+  /// No description provided for @readerStyle.
+  ///
+  /// In zh, this message translates to:
+  /// **'阅读设置'**
+  String get readerStyle;
+
+  /// No description provided for @readerFontSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'字号'**
+  String get readerFontSize;
+
+  /// No description provided for @readerLineHeight.
+  ///
+  /// In zh, this message translates to:
+  /// **'行间距'**
+  String get readerLineHeight;
+
+  /// No description provided for @readerParagraph.
+  ///
+  /// In zh, this message translates to:
+  /// **'段间距'**
+  String get readerParagraph;
+
+  /// No description provided for @readerMargin.
+  ///
+  /// In zh, this message translates to:
+  /// **'页面边距'**
+  String get readerMargin;
+
+  /// No description provided for @readerJustify.
+  ///
+  /// In zh, this message translates to:
+  /// **'两端对齐'**
+  String get readerJustify;
+
+  /// No description provided for @readerRemember.
+  ///
+  /// In zh, this message translates to:
+  /// **'记住阅读位置'**
+  String get readerRemember;
+
+  /// No description provided for @readerSerif.
+  ///
+  /// In zh, this message translates to:
+  /// **'衬线体'**
+  String get readerSerif;
+
+  /// No description provided for @readerSans.
+  ///
+  /// In zh, this message translates to:
+  /// **'无衬线体'**
+  String get readerSans;
+
+  /// No description provided for @readerGreen.
+  ///
+  /// In zh, this message translates to:
+  /// **'护眼绿'**
+  String get readerGreen;
+
+  /// No description provided for @readerPaper.
+  ///
+  /// In zh, this message translates to:
+  /// **'纸张'**
+  String get readerPaper;
+
+  /// No description provided for @readerWhite.
+  ///
+  /// In zh, this message translates to:
+  /// **'纯白'**
+  String get readerWhite;
+
+  /// No description provided for @readerBlack.
+  ///
+  /// In zh, this message translates to:
+  /// **'纯黑'**
+  String get readerBlack;
+
+  /// No description provided for @readerContinue.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续阅读'**
+  String get readerContinue;
+
+  /// No description provided for @readerStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始阅读'**
+  String get readerStart;
+
+  /// No description provided for @readerGrid.
+  ///
+  /// In zh, this message translates to:
+  /// **'网格'**
+  String get readerGrid;
+
+  /// No description provided for @readerList.
+  ///
+  /// In zh, this message translates to:
+  /// **'列表'**
+  String get readerList;
+
+  /// No description provided for @readerAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部文章'**
+  String get readerAll;
 }
 
 class _AppLocalizationsDelegate
