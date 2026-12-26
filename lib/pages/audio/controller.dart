@@ -712,6 +712,8 @@ class AudioController extends GetxController
                     context: context,
                     isScrollControlled: true,
                     useSafeArea: true,
+                    enableDrag: !PlatformUtils.isMobile,
+                    isDismissible: !PlatformUtils.isMobile,
                     builder: (context) => RepostPanel(
                       rid: oid.toInt(),
                       dynType: isUgc ? 8 : 256,

@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
     show clampingScrollPhysics;
@@ -557,6 +558,8 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
                               context: context,
                               isScrollControlled: true,
                               useSafeArea: true,
+                              enableDrag: !PlatformUtils.isMobile,
+                              isDismissible: !PlatformUtils.isMobile,
                               builder: (context) => RepostPanel(
                                 item: controller.opusData,
                                 dynIdStr: controller.articleData?.dynIdStr,

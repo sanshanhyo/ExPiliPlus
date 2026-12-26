@@ -1,4 +1,11 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
+import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
+import 'package:ex_piliplus/pages/dynamics_select_topic/recent_topics.dart';
+import 'package:ex_piliplus/pages/dynamics_select_topic/widgets/mobile_topic_row.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 import 'dart:math';
 
@@ -67,22 +74,284 @@ class _SelectTopicPanelState
   @override
   void initState() {
     super.initState();
-    if (_controller.loadingState.value is Error) {
+    if (_controller.loadingState.value is Error ||
+        _controller.query.value != _controller.controller.text.trim()) {
+      _controller.query.value = _controller.controller.text.trim();
       _controller.onReload();
     }
   }
 
   @override
   void onValueChanged(String value) => _controller
+    ..query.value = value.trim()
     ..enableClear.value = value.isNotEmpty
     ..onRefresh().whenComplete(
       () => WidgetsBinding.instance.addPostFrameCallback(
-        (_) => widget.scrollController?.jumpToTop(),
+        (_) {
+          if (mounted) widget.scrollController?.jumpToTop();
+        },
       ),
     );
 
+  void _choose(TopicItem item) {
+    unawaited(RecentTopics.remember(item).catchError((Object _) {}));
+    Navigator.of(context).pop(item);
+  }
+
+  Widget _mobilePicker() {
+    final l10n = context.l10n;
+    final colors = ColorScheme.of(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final height = MediaQuery.sizeOf(context).height;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Grow the viewport with the keyboard without covering the search row
+        // when the sheet is still at its initial snap point.
+        final bottom = keyboard.clamp(
+          0.0,
+          max(0.0, constraints.maxHeight - 150),
+        );
+        final tiny = constraints.maxHeight - bottom < 210 || height < 450;
+        final extent = max(150.0, constraints.maxHeight);
+        return ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topCenter,
+            minHeight: extent,
+            maxHeight: extent,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: bottom.toDouble()),
+              child: Column(
+                children: [
+                  if (!tiny) ...[
+                    Container(
+                      margin: const EdgeInsets.only(top: 9, bottom: 4),
+                      width: 34,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: colors.outline.withValues(alpha: .45),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 48,
+                      child: NavigationToolbar(
+                        centerMiddle: true,
+                        leading: const Padding(
+                          padding: EdgeInsets.only(left: 8),
+                          child: CloseButton(),
+                        ),
+                        middle: Text(
+                          l10n.feedSelectTopic,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 17,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+                    child: Row(
+                      children: [
+                        if (tiny) const CloseButton(),
+                        Expanded(
+                          child: ValueListenableBuilder(
+                            valueListenable: _controller.controller,
+                            builder: (context, value, _) => TextField(
+                              controller: _controller.controller,
+                              focusNode: _controller.focusNode,
+                              onChanged: ctr!.add,
+                              textInputAction: TextInputAction.search,
+                              decoration: glassInput(
+                                context,
+                                InputDecoration(
+                                  hintText: l10n.topicSearchHint,
+                                  isDense: true,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 12,
+                                  ),
+                                  prefixIcon: const Icon(
+                                    Icons.search_rounded,
+                                    size: 22,
+                                  ),
+                                  suffixIcon: value.text.isEmpty
+                                      ? null
+                                      : IconButton(
+                                          tooltip: l10n.commonClear,
+                                          icon: const Icon(
+                                            Icons.cancel_rounded,
+                                            size: 18,
+                                          ),
+                                          onPressed: () {
+                                            _controller.controller.clear();
+                                            ctr!.add('');
+                                          },
+                                        ),
+                                ),
+                                radius: 26,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: NotificationListener<ScrollEndNotification>(
+                      onNotification: (n) {
+                        if (n.depth == 0 && n.metrics.axis == Axis.vertical) {
+                          widget.onCachePos?.call(n.metrics.pixels);
+                        }
+                        return false;
+                      },
+                      child: Obx(() {
+                        final state = _controller.loadingState.value;
+                        final items = state.dataOrNull;
+                        final query = _controller.query.value;
+                        final recent = query.isEmpty
+                            ? RecentTopics.read()
+                            : const <TopicItem>[];
+                        return CustomScrollView(
+                          controller: widget.scrollController,
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          slivers: [
+                            if (recent.isNotEmpty)
+                              SliverPadding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                ),
+                                sliver: SliverToBoxAdapter(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              l10n.topicRecent,
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                          IconButton(
+                                            icon: const Icon(
+                                              Icons.delete_outline_rounded,
+                                              size: 19,
+                                            ),
+                                            tooltip: l10n.commonClear,
+                                            onPressed: () async {
+                                              if (!await showConfirmDialog(
+                                                context: context,
+                                                title: Text(
+                                                  '${l10n.commonClear} ${l10n.topicRecent}',
+                                                ),
+                                                actionType:
+                                                    ConfirmAction.delete,
+                                              )) {
+                                                return;
+                                              }
+                                              await RecentTopics.clear();
+                                              if (mounted) setState(() {});
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 7,
+                                        children: [
+                                          for (final topic in recent)
+                                            ActionChip(
+                                              avatar: const Icon(
+                                                Icons.tag_rounded,
+                                                size: 16,
+                                              ),
+                                              label: Text(
+                                                topic.name,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                              onPressed: () => _choose(topic),
+                                            ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 12),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            if (query.isEmpty && items?.isNotEmpty == true)
+                              SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    18,
+                                    8,
+                                    18,
+                                    2,
+                                  ),
+                                  child: Text(
+                                    l10n.topicRecommended,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            if (state is Loading)
+                              linearLoading
+                            else if (items != null && items.isNotEmpty)
+                              SliverList.builder(
+                                itemCount: items.length,
+                                itemBuilder: (context, index) {
+                                  if (index == items.length - 1) {
+                                    _controller.onLoadMore();
+                                  }
+                                  final topic = items[index];
+                                  return MobileTopicRow(
+                                    topic: topic,
+                                    keyword: query,
+                                    onTap: () => _choose(topic),
+                                  );
+                                },
+                              )
+                            else
+                              HttpError(
+                                scene: GlassScene.search,
+                                errMsg: state is Error ? state.errMsg : null,
+                                onReload: _controller.onReload,
+                              ),
+                            SliverToBoxAdapter(
+                              child: SizedBox(
+                                height:
+                                    MediaQuery.viewPaddingOf(context).bottom +
+                                    16,
+                              ),
+                            ),
+                          ],
+                        );
+                      }),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) return _mobilePicker();
     final theme = Theme.of(context);
     return Column(
       children: [
@@ -149,10 +418,15 @@ class _SelectTopicPanelState
                           onTap: () => _controller
                             ..enableClear.value = false
                             ..controller.clear()
+                            ..query.value = ''
                             ..onRefresh().whenComplete(
                               () =>
                                   WidgetsBinding.instance.addPostFrameCallback(
-                                    (_) => widget.scrollController?.jumpToTop(),
+                                    (_) {
+                                      if (mounted) {
+                                        widget.scrollController?.jumpToTop();
+                                      }
+                                    },
                                   ),
                             ),
                         ),

@@ -17,6 +17,7 @@ import com.ryanheise.audioservice.AudioServiceActivity
 import java.util.UUID
 
 class MainActivity : AudioServiceActivity() {
+    private var composeClipboard: MethodChannel? = null
     private var networkChannel: MethodChannel? = null
     private var startupChannel: MethodChannel? = null
     private var resumed = false
@@ -34,6 +35,59 @@ class MainActivity : AudioServiceActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        composeClipboard = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "io.github.sanshanhyo.expiliplus/compose_clipboard",
+        )
+        composeClipboard?.setMethodCallHandler { call, result ->
+            if (call.method != "pasteImage") {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            val clip = try {
+                (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).primaryClip
+            } catch (_: SecurityException) {
+                null
+            }
+            val uri = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+            if (uri == null || uri.scheme != "content") {
+                result.success(null)
+                return@setMethodCallHandler
+            }
+            kotlin.concurrent.thread {
+                var temp: java.io.File? = null
+                val path = try {
+                    val mime = contentResolver.getType(uri)
+                    require(mime?.startsWith("image/") == true)
+                    val ext = android.webkit.MimeTypeMap.getSingleton()
+                        .getExtensionFromMimeType(mime) ?: "img"
+                    val file = java.io.File.createTempFile("compose-", ".$ext", cacheDir)
+                    temp = file
+                    requireNotNull(contentResolver.openInputStream(uri)).use { input ->
+                        file.outputStream().use { output ->
+                            val bytes = ByteArray(32 * 1024)
+                            var size = 0
+                            while (true) {
+                                val count = input.read(bytes)
+                                if (count < 0) break
+                                size += count
+                                require(size <= 32 * 1024 * 1024)
+                                output.write(bytes, 0, count)
+                            }
+                        }
+                    }
+                    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    android.graphics.BitmapFactory.decodeFile(file.path, bounds)
+                    require(bounds.outWidth > 0 && bounds.outHeight > 0)
+                    require(bounds.outWidth.toLong() * bounds.outHeight <= 32_000_000L)
+                    file.path
+                } catch (_: Exception) {
+                    temp?.delete()
+                    null
+                }
+                runOnUiThread { result.success(path) }
+            }
+        }
         startupChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "io.github.sanshanhyo.expiliplus/startup_recovery",
@@ -183,6 +237,8 @@ class MainActivity : AudioServiceActivity() {
     override fun onDestroy() {
         startupHandler.removeCallbacks(checkStartup)
         AndroidHelper.stopCellularNetworkListener()
+        composeClipboard?.setMethodCallHandler(null)
+        composeClipboard = null
         networkChannel?.setMethodCallHandler(null)
         networkChannel = null
         startupChannel?.setMethodCallHandler(null)

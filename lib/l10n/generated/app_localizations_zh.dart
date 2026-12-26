@@ -8929,6 +8929,66 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get liveRoomRanking => '贡献榜';
+
+  @override
+  String get voteAllowMultiple => '允许多选';
+
+  @override
+  String get topicRecent => '最近使用';
+
+  @override
+  String get topicRecommended => '推荐话题';
+
+  @override
+  String get feedDrafts => '草稿箱';
+
+  @override
+  String get feedSaveDraft => '保存草稿';
+
+  @override
+  String get feedDiscardDraft => '放弃修改';
+
+  @override
+  String get feedContinueEditing => '继续编辑';
+
+  @override
+  String get feedDeleteDraft => '删除这份草稿？';
+
+  @override
+  String get feedDraftEmpty => '暂无草稿';
+
+  @override
+  String get feedDraftUnavailable => '无法恢复草稿';
+
+  @override
+  String get feedDraftOwnerChanged => '账号已切换，请重新打开编辑器';
+
+  @override
+  String get feedDraftSaveFailed => '保存草稿失败';
+
+  @override
+  String get feedPastePicture => '粘贴图片';
+
+  @override
+  String get feedNoPicture => '未获取到图片';
+
+  @override
+  String get feedTitle => '标题';
+
+  @override
+  String get feedUploadFailed => '图片上传失败';
+
+  @override
+  String get feedShareThoughts => '分享你的想法…';
+
+  @override
+  String get feedRepostThoughts => '说说你的看法…';
+
+  @override
+  String get feedCommentPermissions => '评论权限';
+
+  @override
+  String get feedEdited => '已编辑';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -17857,4 +17917,64 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get liveRoomRanking => '貢獻榜';
+
+  @override
+  String get voteAllowMultiple => '允許多選';
+
+  @override
+  String get topicRecent => '最近使用';
+
+  @override
+  String get topicRecommended => '推薦話題';
+
+  @override
+  String get feedDrafts => '草稿箱';
+
+  @override
+  String get feedSaveDraft => '儲存草稿';
+
+  @override
+  String get feedDiscardDraft => '放棄修改';
+
+  @override
+  String get feedContinueEditing => '繼續編輯';
+
+  @override
+  String get feedDeleteDraft => '刪除這份草稿？';
+
+  @override
+  String get feedDraftEmpty => '暫無草稿';
+
+  @override
+  String get feedDraftUnavailable => '無法恢復草稿';
+
+  @override
+  String get feedDraftOwnerChanged => '帳號已切換，請重新開啟編輯器';
+
+  @override
+  String get feedDraftSaveFailed => '儲存草稿失敗';
+
+  @override
+  String get feedPastePicture => '貼上圖片';
+
+  @override
+  String get feedNoPicture => '未取得圖片';
+
+  @override
+  String get feedTitle => '標題';
+
+  @override
+  String get feedUploadFailed => '圖片上傳失敗';
+
+  @override
+  String get feedShareThoughts => '分享你的想法…';
+
+  @override
+  String get feedRepostThoughts => '說說你的看法…';
+
+  @override
+  String get feedCommentPermissions => '留言權限';
+
+  @override
+  String get feedEdited => '已編輯';
 }

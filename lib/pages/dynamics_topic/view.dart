@@ -1,3 +1,9 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/models_new/dynamic/dyn_topic_feed/all_sort_by.dart';
+import 'package:ex_piliplus/pages/dynamics_topic/mobile_topic_hero.dart';
+import 'package:ex_piliplus/pages/member/widget/mobile_member_shell.dart';
+import 'package:ex_piliplus/router/mobile_page_route.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/assets.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
@@ -28,16 +34,13 @@ import 'package:ex_piliplus/utils/share_utils.dart';
 import 'package:ex_piliplus/utils/theme_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:ex_piliplus/utils/waterfall.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
+
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:waterfall_flow/waterfall_flow.dart'
-    hide SliverWaterfallFlowDelegateWithMaxCrossAxisExtent;
 import 'package:material_ui/material_ui.dart';
-
 
 class DynTopicPage extends StatefulWidget {
   const DynTopicPage({super.key});
@@ -62,8 +65,136 @@ class _DynTopicPageState extends State<DynTopicPage>
     padding = MediaQuery.viewPaddingOf(context);
   }
 
+  void _join() {
+    if (!_controller.isLogin) {
+      SmartDialog.showToast(context.l10n.accountPleaseSignIn);
+      return;
+    }
+    final id = int.tryParse(_controller.topicId);
+    if (id == null) return;
+    CreateDynPanel.onCreateDyn(
+      context,
+      topic: Pair(first: id, second: _controller.topicName),
+    );
+  }
+
+  Widget _mobile() {
+    final c = colorScheme;
+    final l10n = context.l10n;
+    return Scaffold(
+      body: fabAnimWrapper(
+        child: refreshIndicator(
+          onRefresh: _controller.onRefresh,
+          child: Obx(() {
+            final data = _controller.topState.value.dataOrNull;
+            final title = data?.topicItem?.name ?? _controller.topicName;
+            final sorts = [
+              for (final sort
+                  in _controller.topicSortByConf.value?.allSortBy ??
+                      const <AllSortBy>[])
+                if (sort.sortBy != null && sort.sortName?.isNotEmpty == true)
+                  sort,
+            ];
+            final current = sorts.indexWhere(
+              (s) => s.sortBy == _controller.sortBy,
+            );
+            return DefaultTabController(
+              key: ValueKey(sorts.map((s) => s.sortBy).join(',')),
+              length: sorts.length,
+              initialIndex: current < 0 ? 0 : current,
+              animationDuration: MobilePageRoute.tabDuration(context),
+              child: MobileMemberShell(
+                name: title,
+                onShare: () => ShareUtils.shareText(
+                  '$title https://m.bilibili.com/topic-detail?topic_id=${_controller.topicId}',
+                ),
+                menu: glassPopupButton<int>(
+                  icon: const Icon(Icons.more_horiz_rounded),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 0, child: Text(l10n.commonCopyLink)),
+                    PopupMenuItem(value: 1, child: Text(l10n.commonReport)),
+                  ],
+                  onSelected: (action) {
+                    if (action == 0) {
+                      Utils.copyText(
+                        'https://m.bilibili.com/topic-detail?topic_id=${_controller.topicId}',
+                      );
+                      return;
+                    }
+                    if (!_controller.isLogin) {
+                      SmartDialog.showToast(l10n.accountPleaseSignIn);
+                      return;
+                    }
+                    PageUtils.inAppWebview(
+                      '${HttpString.baseUrl}/h5/topic-active/topic-report?topic_id=${_controller.topicId}&topic_name=${Uri.encodeQueryComponent(title)}&${ThemeUtils.themeUrl(c.isDark)}',
+                    );
+                  },
+                ),
+                heroBuilder: (_) => Obx(
+                  () => MobileTopicHero(
+                    name: title,
+                    detail: data,
+                    liked: _controller.isLike.value,
+                    saved: _controller.isFav.value,
+                    onLike: _controller.onLike,
+                    onFavorite: _controller.onFav,
+                    onCreator: (id) => Get.toNamed('/member?mid=$id'),
+                  ),
+                ),
+                tabController: null,
+                tabs: [for (final sort in sorts) Tab(text: sort.sortName)],
+                onTap: (index) {
+                  final value = sorts[index].sortBy!;
+                  if (value != _controller.sortBy) _controller.onSort(value);
+                },
+                content: CustomScrollView(
+                  key: ValueKey(_controller.sortBy),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsets.only(
+                        bottom: padding.bottom + 92,
+                        top: 6,
+                      ),
+                      sliver: buildPage(
+                        Obx(() => _buildBody(_controller.loadingState.value)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: SlideTransition(
+        position: fabAnimation,
+        child: GlassSurface(
+          level: GlassLevel.light,
+          color: c.primaryContainer,
+          radius: 30,
+          child: TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: c.onPrimaryContainer,
+              minimumSize: const Size(140, 52),
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+            ),
+            onPressed: _join,
+            icon: const Icon(Icons.add_rounded),
+            label: Text(
+              l10n.topicJoin,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) return _mobile();
     return Material(
       child: Stack(
         clipBehavior: .none,
@@ -159,19 +290,7 @@ class _DynTopicPageState extends State<DynTopicPage>
                   bottom: padding.bottom + kFloatingActionButtonMargin,
                 ),
                 child: FloatingActionButton.extended(
-                  onPressed: () {
-                    if (_controller.isLogin) {
-                      CreateDynPanel.onCreateDyn(
-                        context,
-                        topic: Pair(
-                          first: int.parse(_controller.topicId),
-                          second: _controller.topicName,
-                        ),
-                      );
-                    } else {
-                      SmartDialog.showToast(context.l10n.accountPleaseSignIn);
-                    }
-                  },
+                  onPressed: _join,
                   icon: const Icon(CustomIcons.topic_tag, size: 20),
                   label: Text(context.l10n.topicJoin),
                 ),
@@ -408,7 +527,12 @@ class _DynTopicPageState extends State<DynTopicPage>
     final item = list[index];
 
     if (item.dynamicCardItem case final dynamicCardItem?) {
-      return DynamicPanel(item: dynamicCardItem);
+      return DynamicPanel(
+        item: dynamicCardItem,
+        mobileWaterfall: PlatformUtils.isMobile
+            ? GlobalData().dynamicsWaterfallFlow
+            : null,
+      );
     }
 
     if (item.foldCardItem case final foldCardItem?) {

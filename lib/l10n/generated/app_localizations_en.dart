@@ -9274,4 +9274,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveRoomRanking => 'Top viewers';
+
+  @override
+  String get voteAllowMultiple => 'Allow multiple choices';
+
+  @override
+  String get topicRecent => 'Recent';
+
+  @override
+  String get topicRecommended => 'Recommended topics';
+
+  @override
+  String get feedDrafts => 'Drafts';
+
+  @override
+  String get feedSaveDraft => 'Save draft';
+
+  @override
+  String get feedDiscardDraft => 'Discard changes';
+
+  @override
+  String get feedContinueEditing => 'Keep editing';
+
+  @override
+  String get feedDeleteDraft => 'Delete this draft?';
+
+  @override
+  String get feedDraftEmpty => 'No drafts';
+
+  @override
+  String get feedDraftUnavailable => 'Unable to restore draft';
+
+  @override
+  String get feedDraftOwnerChanged => 'Account changed. Reopen the editor.';
+
+  @override
+  String get feedDraftSaveFailed => 'Could not save draft';
+
+  @override
+  String get feedPastePicture => 'Paste image';
+
+  @override
+  String get feedNoPicture => 'Could not read image';
+
+  @override
+  String get feedTitle => 'Title';
+
+  @override
+  String get feedUploadFailed => 'Image upload failed';
+
+  @override
+  String get feedShareThoughts => 'Share your thoughts…';
+
+  @override
+  String get feedRepostThoughts => 'Add a comment…';
+
+  @override
+  String get feedCommentPermissions => 'Comment permissions';
+
+  @override
+  String get feedEdited => 'Edited';
 }

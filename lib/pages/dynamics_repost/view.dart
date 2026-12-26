@@ -1,3 +1,10 @@
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:ex_piliplus/pages/dynamics_create/draft_store.dart';
+import 'package:ex_piliplus/pages/dynamics_create/mobile_composer.dart';
+import 'package:ex_piliplus/utils/path_utils.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:path/path.dart' as p;
+import 'package:uuid/uuid.dart';
 import 'package:ex_piliplus/common/widgets/flutter/draggable_scrollable_sheet.dart';
 import 'package:ex_piliplus/common/widgets/flutter/text_field/text_field.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -63,6 +70,138 @@ class RepostPanel extends CommonRichTextPubPage {
 }
 
 class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel> {
+  final _busy = false.obs;
+  bool _closing = false;
+  final _owner = Accounts.main.mid;
+  late final _store = DynamicDraftStore(
+    _owner,
+    root: p.join(appSupportDirPath, 'repost'),
+  );
+  late final _draftId = const Uuid().v5(
+    Namespace.url.value,
+    'repost/${widget.dynType}/${widget.item?.idStr ?? widget.dynIdStr ?? widget.rid}',
+  );
+  Timer? _saveTimer;
+  bool _restored = false;
+
+  Future<void> _restore() async {
+    if (_owner <= 0) return;
+    try {
+      final entries = await _store.list();
+      if (!mounted ||
+          Accounts.main.mid != _owner ||
+          editController.text.isNotEmpty) {
+        return;
+      }
+      for (final row in entries) {
+        if (row.id != _draftId) continue;
+        editController.items
+          ..clear()
+          ..addAll(row.decodeItems());
+        final text = editController.plainText;
+        editController.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        );
+        break;
+      }
+    } catch (_) {
+      if (mounted) SmartDialog.showToast(context.l10n.feedDraftUnavailable);
+    } finally {
+      if (mounted) _restored = true;
+    }
+  }
+
+  void _changed() {
+    if (!_restored) return;
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(milliseconds: 500), _persist);
+  }
+
+  Future<bool> _persist() async {
+    if (_owner <= 0 || hasPub || !_restored) return true;
+    try {
+      if (editController.text.trim().isEmpty) {
+        await _store.delete(_draftId);
+      } else {
+        await _store.save(
+          DynamicDraft(
+            id: _draftId,
+            owner: _owner,
+            data: {'items': DynamicDraft.encodeItems(editController.items)},
+            images: const [],
+          ),
+        );
+      }
+      return true;
+    } catch (_) {
+      if (mounted) SmartDialog.showToast(context.l10n.feedDraftSaveFailed);
+      return false;
+    }
+  }
+
+  Future<void> _close() async {
+    if (isPublishing || _closing) return;
+    _closing = true;
+    try {
+      hidePanel();
+      if (editController.text.trim().isNotEmpty) {
+        final choice = await showGlassSheet<bool>(
+          context: context,
+          builder: (ctx) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_owner > 0)
+                  ListTile(
+                    title: Text(ctx.l10n.feedSaveDraft),
+                    onTap: () => Navigator.pop(ctx, true),
+                  ),
+                ListTile(
+                  title: Text(
+                    ctx.l10n.feedDiscardDraft,
+                    style: TextStyle(color: Theme.of(ctx).colorScheme.error),
+                  ),
+                  onTap: () => Navigator.pop(ctx, false),
+                ),
+                ListTile(
+                  title: Text(ctx.l10n.feedContinueEditing),
+                  onTap: () => Navigator.pop(ctx),
+                ),
+              ],
+            ),
+          ),
+        );
+        if (choice == null || !mounted) return;
+        if (!choice) {
+          _saveTimer?.cancel();
+          if (_owner > 0) await _store.delete(_draftId);
+          _restored = false;
+        }
+      }
+      if (await _persist() && mounted) Navigator.of(context).pop();
+    } catch (_) {
+      if (mounted) SmartDialog.showToast(context.l10n.feedDraftSaveFailed);
+    } finally {
+      _closing = false;
+    }
+  }
+
+  @override
+  Future<void> onPublish() async {
+    if (!PlatformUtils.isMobile) return super.onPublish();
+    if (_owner != Accounts.main.mid) {
+      SmartDialog.showToast(context.l10n.feedDraftOwnerChanged);
+      return;
+    }
+    _busy.value = true;
+    try {
+      await super.onPublish();
+    } finally {
+      if (mounted) _busy.value = false;
+    }
+  }
+
   late final RxBool _reply = false.obs;
   late bool _isMax = false;
   late bool _isExpanded = false;
@@ -95,10 +234,19 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel> {
         '';
 
     _uname = widget.uname ?? modules?.moduleAuthor?.name;
+    if (PlatformUtils.isMobile) {
+      editController.addListener(_changed);
+      unawaited(_restore());
+    }
   }
 
   @override
   void dispose() {
+    if (PlatformUtils.isMobile) {
+      editController.removeListener(_changed);
+      _saveTimer?.cancel();
+      if (!hasPub) unawaited(_persist());
+    }
     Get
       ..delete<EmotePanelController>()
       ..delete<DynMentionController>();
@@ -108,6 +256,95 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    if (PlatformUtils.isMobile) {
+      final labels = context.l10n;
+      return Obx(
+        () => MobileComposer(
+          title: widget.rid != null
+              ? labels.feedShareToFeed
+              : labels.feedRepostFeed,
+          action: widget.rid != null ? labels.feedPublish : labels.commonRepost,
+          close: _close,
+          publish: onPublishThrottle,
+          busy: _busy.value,
+          editor: [
+            RichTextField(
+              key: key,
+              controller: editController,
+              minLines: 4,
+              maxLines: null,
+              focusNode: focusNode,
+              textInputAction: TextInputAction.newline,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                fontSize: 17,
+                height: 1.55,
+              ),
+              decoration: composeDecoration(context, labels.feedRepostThoughts),
+            ),
+            const SizedBox(height: 8),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: theme.colorScheme.outlineVariant.withValues(
+                    alpha: .55,
+                  ),
+                ),
+                color: theme.colorScheme.surfaceContainerLow,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_uname?.isNotEmpty == true)
+                      Text(
+                        '@$_uname',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    if (_text.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          _text,
+                          maxLines: 6,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                    if (_pic?.isNotEmpty == true)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: LayoutBuilder(
+                          builder: (context, box) => NetworkImgLayer(
+                            src: _pic,
+                            width: box.maxWidth,
+                            height: box.maxWidth * 9 / 16,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          tools: [
+            emojiBtn,
+            atBtn,
+            if (widget.replyInfo != null)
+              Flexible(
+                child: FittedBox(fit: BoxFit.scaleDown, child: replyBtn),
+              ),
+          ],
+          panel: buildPanelContainer(theme.colorScheme.surface),
+        ),
+      );
+    }
     Widget page([ScrollController? scrollController]) => Column(
       key: _isMax ? _key : null,
       mainAxisSize: _isMax ? MainAxisSize.max : MainAxisSize.min,
@@ -483,7 +720,7 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel> {
       message: message,
       atNameToMid: atNameToMid,
     );
-    if (res is! Success) {
+    if (mounted && res is! Success) {
       SmartDialog.showToast(context.l10n.commonSubmitFailed(res.toString()));
     }
   }
@@ -491,7 +728,7 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel> {
   @override
   Future<void> onCustomPublish({List? pictures}) async {
     final l10n = context.l10n;
-    SmartDialog.showLoading();
+    if (!PlatformUtils.isMobile) SmartDialog.showLoading();
     _replyIfNeeded();
     List<Map<String, dynamic>>? richContent = getRichContent();
     final hasRichText = richContent != null;
@@ -509,10 +746,19 @@ class _RepostPanelState extends CommonRichTextPubPageState<RepostPanel> {
       rawText: hasRichText ? null : editController.text,
       extraContent: richContent ?? repostContent,
     );
-    SmartDialog.dismiss();
+    if (!PlatformUtils.isMobile) SmartDialog.dismiss();
     if (res case Success(:final response)) {
       hasPub = true;
-      Get.back();
+      if (PlatformUtils.isMobile && _owner > 0) {
+        _saveTimer?.cancel();
+        try {
+          await _store.delete(_draftId);
+        } catch (_) {
+          if (mounted) SmartDialog.showToast(context.l10n.feedDraftSaveFailed);
+        }
+      }
+      if (!mounted) return;
+      Navigator.of(context).pop();
       SmartDialog.showToast(l10n.feedRepostSucceeded);
       widget.onSuccess?.call();
       final id = response?['dyn_id'];

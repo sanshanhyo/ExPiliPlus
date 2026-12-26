@@ -1,4 +1,18 @@
+import 'dart:async';
+import 'dart:io' show File;
+
+import 'package:dio/dio.dart' show CancelToken;
+import 'package:ex_piliplus/common/widgets/dialog/dialog.dart'
+    show showConfirmDialog, ConfirmAction;
+import 'package:ex_piliplus/http/msg.dart';
+import 'package:ex_piliplus/pages/dynamics_create/draft_store.dart';
+import 'package:ex_piliplus/pages/dynamics_create/mobile_composer.dart';
+import 'package:ex_piliplus/pages/dynamics_create/mobile_images.dart';
+import 'package:ex_piliplus/utils/extension/file_ext.dart';
+import 'package:ex_piliplus/utils/feed_back.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:math' show max;
 
 import 'package:ex_piliplus/common/style.dart';
@@ -15,7 +29,8 @@ import 'package:ex_piliplus/common/widgets/time_picker.dart';
 import 'package:ex_piliplus/http/dynamics.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
 import 'package:ex_piliplus/models/common/reply/reply_option_type.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart' show PicModel;
+import 'package:ex_piliplus/models/dynamics/result.dart'
+    show PicModel, FilePicModel, OpusPicModel;
 import 'package:ex_piliplus/models/dynamics/vote_model.dart';
 import 'package:ex_piliplus/models_new/dynamic/dyn_reserve_info/data.dart';
 import 'package:ex_piliplus/models_new/dynamic/dyn_topic_top/topic_item.dart';
@@ -34,9 +49,17 @@ import 'package:ex_piliplus/utils/grid.dart';
 import 'package:ex_piliplus/utils/request_utils.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart' hide showTimePicker;
-import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
+import 'package:flutter/services.dart'
+    show
+        LengthLimitingTextInputFormatter,
+        MethodChannel,
+        PlatformException,
+        MissingPluginException;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+
+part 'draft_session.dart';
+part 'mobile_editor.dart';
 
 class CreateDynPanel extends CommonRichTextPubPage {
   const CreateDynPanel({
@@ -78,30 +101,95 @@ class CreateDynPanel extends CommonRichTextPubPage {
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
-    builder: (context) => DynDraggableScrollableSheet(
-      snap: true,
-      expand: false,
-      initialChildSize: 1,
-      minChildSize: 0,
-      maxChildSize: 1,
-      snapSizes: const [1],
-      builder: (context, scrollController) => CreateDynPanel(
-        scrollController: scrollController,
-        title: title,
-        items: items,
-        pics: pics,
-        topic: topic,
-        isPrivate: isPrivate,
-        editConfig: editConfig,
-        replyOption: replyOption,
-        onSuccess: onSuccess,
-      ),
-    ),
+    enableDrag: !PlatformUtils.isMobile,
+    isDismissible: !PlatformUtils.isMobile,
+    backgroundColor: PlatformUtils.isMobile ? Colors.transparent : null,
+    builder: (context) => PlatformUtils.isMobile
+        ? CreateDynPanel(
+            title: title,
+            items: items,
+            pics: pics,
+            topic: topic,
+            isPrivate: isPrivate,
+            editConfig: editConfig,
+            replyOption: replyOption,
+            onSuccess: onSuccess,
+          )
+        : DynDraggableScrollableSheet(
+            snap: true,
+            expand: false,
+            initialChildSize: 1,
+            minChildSize: 0,
+            maxChildSize: 1,
+            snapSizes: const [1],
+            builder: (context, scrollController) => CreateDynPanel(
+              scrollController: scrollController,
+              title: title,
+              items: items,
+              pics: pics,
+              topic: topic,
+              isPrivate: isPrivate,
+              editConfig: editConfig,
+              replyOption: replyOption,
+              onSuccess: onSuccess,
+            ),
+          ),
   );
 }
 
 class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
-  late final bool _isEdit;
+  late final _draft = _DraftSession(this);
+  bool get _isEdit => PlatformUtils.isMobile
+      ? _draft.editConfig != null
+      : widget.editConfig != null;
+  final _showTitle = false.obs;
+  final _titleFocus = FocusNode();
+  final _busy = false.obs;
+  final _cancelUpload = CancelToken();
+  final _uploads = <PicModel, Map<String, dynamic>>{};
+  final _progress = <PicModel, double>{}.obs;
+
+  void _redrawDraft() {
+    _uploads.clear();
+    _progress.clear();
+    setState(() {});
+  }
+
+  @override
+  bool get transfersDraftImages => PlatformUtils.isMobile;
+
+  @override
+  void onChanged(String value) {
+    enablePublish.value = value.trim().isNotEmpty || imageList.isNotEmpty;
+  }
+
+  @override
+  Future<void> onPublish() async {
+    if (!PlatformUtils.isMobile) return super.onPublish();
+    if (!_draft.checkOwner()) return;
+    final schedule = _publishTime.value;
+    if (schedule != null && schedule.difference(DateTime.now()).inMinutes < 5) {
+      SmartDialog.showToast(context.l10n.feedScheduleAtLeastMinutes(6));
+      return;
+    }
+    _busy.value = true;
+    feedBack();
+    hidePanel();
+    try {
+      final pictures = <Map<String, dynamic>>[];
+      for (final image in imageList.toList()) {
+        final uploaded = await _upload(image);
+        if (!mounted || uploaded == null) return;
+        pictures.add(uploaded);
+      }
+      if (_draft.checkOwner()) {
+        await onCustomPublish(pictures: pictures.isEmpty ? null : pictures);
+      }
+    } finally {
+      if (mounted) _busy.value = false;
+    }
+  }
+
   late final RxBool _isPrivate;
   late final Rx<Pair<int, String>?> _topic;
   late final Rx<ReplyOptionType> _replyOption;
@@ -112,15 +200,19 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
   @override
   void initState() {
     super.initState();
-    _isEdit = widget.editConfig != null;
+    _showTitle.value = widget.title?.isNotEmpty ?? false;
     _isPrivate = widget.isPrivate.obs;
     _replyOption = widget.replyOption.obs;
     _topic = Rx<Pair<int, String>?>(widget.topic);
     _titleEditCtr = TextEditingController(text: widget.title);
+    if (PlatformUtils.isMobile) _draft.start();
   }
 
   @override
   void dispose() {
+    if (PlatformUtils.isMobile) _draft.dispose();
+    _cancelUpload.cancel();
+    _titleFocus.dispose();
     _titleEditCtr.dispose();
     Get
       ..delete<EmotePanelController>()
@@ -131,6 +223,7 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) return _mobileEditor();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -604,6 +697,7 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
 
   @override
   Widget buildMorePanel() {
+    if (PlatformUtils.isMobile) return _mobileMore();
     double height = MediaQuery.isTabletOf(context) ? 300 : 170;
     final keyboardHeight = controller.keyboardHeight;
     if (keyboardHeight != 0) {
@@ -746,12 +840,14 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
   @override
   Future<void> onCustomPublish({List? pictures}) async {
     final l10n = context.l10n;
-    SmartDialog.showLoading(msg: l10n.feedPosting);
+    if (!PlatformUtils.isMobile) SmartDialog.showLoading(msg: l10n.feedPosting);
     List<Map<String, dynamic>>? extraContent = getRichContent();
     final hasRichText = extraContent != null;
 
     if (_isEdit) {
-      final editConfig = widget.editConfig!;
+      final editConfig = PlatformUtils.isMobile
+          ? _draft.editConfig!
+          : widget.editConfig!;
       final res = await DynamicsHttp.editDyn(
         dynId: editConfig.dynId,
         repostDynId: editConfig.repostDynId,
@@ -763,12 +859,16 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
         topic: _topic.value,
         extraContent: extraContent,
       );
-      SmartDialog.dismiss();
+      if (!PlatformUtils.isMobile) SmartDialog.dismiss();
       if (res.isSuccess) {
         hasPub = true;
-        Get.back();
+        if (PlatformUtils.isMobile) await _draft.published();
+        if (!mounted) return;
+        Navigator.of(context).pop();
         SmartDialog.showToast(l10n.feedPosted);
-        widget.onSuccess?.call();
+        if (editConfig.dynId == widget.editConfig?.dynId) {
+          widget.onSuccess?.call();
+        }
       } else {
         res.toast();
       }
@@ -799,10 +899,12 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
               },
             },
     );
-    SmartDialog.dismiss();
+    if (!PlatformUtils.isMobile) SmartDialog.dismiss();
     if (res case Success(:final response)) {
       hasPub = true;
-      Get.back();
+      if (PlatformUtils.isMobile) await _draft.published();
+      if (!mounted) return;
+      Navigator.of(context).pop();
       SmartDialog.showToast(l10n.feedPosted);
       final id = response?['dyn_id'];
       RequestUtils.insertCreatedDyn(id);

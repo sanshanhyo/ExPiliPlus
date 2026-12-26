@@ -4,6 +4,7 @@ import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private var composeClipboardChannel: FlutterMethodChannel?
   private var gifExportChannel: FlutterMethodChannel?
   private var gifExportSession: GifExportSession?
   private var networkTypeChannel: FlutterMethodChannel?
@@ -26,6 +27,34 @@ import UIKit
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "OjinjinNanoPlugin") {
       OjinjinNanoPlugin.register(with: registrar)
+    }
+    let clipboard = FlutterMethodChannel(
+      name: "io.github.sanshanhyo.expiliplus/compose_clipboard",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    composeClipboardChannel = clipboard
+    clipboard.setMethodCallHandler { call, result in
+      guard call.method == "pasteImage" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      // Read only when the editor's Paste Image action is explicitly selected.
+      guard let image = UIPasteboard.general.image,
+            image.size.width * image.size.height * image.scale * image.scale <= 32_000_000 else {
+        result(nil)
+        return
+      }
+      DispatchQueue.global(qos: .userInitiated).async {
+        let url = FileManager.default.temporaryDirectory
+          .appendingPathComponent("compose-" + UUID().uuidString + ".png")
+        var path: String?
+        if let png = image.pngData(), png.count <= 32 * 1024 * 1024,
+           (try? png.write(to: url, options: .atomic)) != nil {
+          path = url.path
+        }
+        let output = path
+        DispatchQueue.main.async { result(output) }
+      }
     }
     let channel = FlutterMethodChannel(
       name: "io.github.sanshanhyo.expiliplus/gif_export",

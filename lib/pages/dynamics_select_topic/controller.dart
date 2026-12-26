@@ -11,6 +11,7 @@ class SelectTopicController
   final focusNode = FocusNode();
   final controller = TextEditingController();
 
+  final query = ''.obs;
   final RxBool enableClear = false.obs;
 
   @override
@@ -30,7 +31,7 @@ class SelectTopicController
   @override
   Future<LoadingState<TopicPubSearchData>> customGetData() =>
       SearchHttp.topicPubSearch(
-        keywords: controller.text,
+        keywords: query.value,
         pageNum: page,
       );
 

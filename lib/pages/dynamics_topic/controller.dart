@@ -41,7 +41,8 @@ class DynTopicController
   Future<void> queryTop() async {
     topState.value = await DynamicsHttp.topicTop(topicId: topicId);
     if (topState.value case Success(:final response)) {
-      final topicItem = response!.topicItem!;
+      final topicItem = response?.topicItem;
+      if (topicItem == null) return;
       topicName = topicItem.name;
       isFav.value = topicItem.isFav ?? false;
       isLike.value = topicItem.isLike ?? false;
@@ -52,8 +53,10 @@ class DynTopicController
   List<TopicCardItem>? getDataList(TopicCardList? response) {
     if (response != null) {
       offset = response.offset;
-      topicSortByConf.value = response.topicSortByConf;
-      sortBy = response.topicSortByConf?.showSortBy ?? 0;
+      if (response.topicSortByConf case final config?) {
+        sortBy = config.showSortBy ?? sortBy;
+        topicSortByConf.value = config;
+      }
       if (response.hasMore == false) {
         isEnd = true;
       }

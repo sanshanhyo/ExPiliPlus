@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/style.dart';
 import 'package:ex_piliplus/common/widgets/gesture/tap_gesture_recognizer.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
@@ -403,6 +404,18 @@ Widget? addWidget(
 
       case 'ADDITIONAL_TYPE_VOTE' when (additional.vote != null):
         final vote = additional.vote!;
+        if (PlatformUtils.isMobile && vote.voteId != null) {
+          return Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: MobilePollCard(
+              key: ValueKey(vote.voteId),
+              voteId: vote.voteId!,
+              title: vote.title ?? context.l10n.commonVote,
+              participants: vote.joinNum,
+              dynamicId: int.tryParse(idStr.toString()),
+            ),
+          );
+        }
         child = InkWell(
           borderRadius: borderRadius,
           onTap: () => showVoteDialog(

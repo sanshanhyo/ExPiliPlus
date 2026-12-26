@@ -16228,6 +16228,126 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'贡献榜'**
   String get liveRoomRanking;
+
+  /// No description provided for @voteAllowMultiple.
+  ///
+  /// In zh, this message translates to:
+  /// **'允许多选'**
+  String get voteAllowMultiple;
+
+  /// No description provided for @topicRecent.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近使用'**
+  String get topicRecent;
+
+  /// No description provided for @topicRecommended.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐话题'**
+  String get topicRecommended;
+
+  /// No description provided for @feedDrafts.
+  ///
+  /// In zh, this message translates to:
+  /// **'草稿箱'**
+  String get feedDrafts;
+
+  /// No description provided for @feedSaveDraft.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存草稿'**
+  String get feedSaveDraft;
+
+  /// No description provided for @feedDiscardDraft.
+  ///
+  /// In zh, this message translates to:
+  /// **'放弃修改'**
+  String get feedDiscardDraft;
+
+  /// No description provided for @feedContinueEditing.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续编辑'**
+  String get feedContinueEditing;
+
+  /// No description provided for @feedDeleteDraft.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除这份草稿？'**
+  String get feedDeleteDraft;
+
+  /// No description provided for @feedDraftEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无草稿'**
+  String get feedDraftEmpty;
+
+  /// No description provided for @feedDraftUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法恢复草稿'**
+  String get feedDraftUnavailable;
+
+  /// No description provided for @feedDraftOwnerChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号已切换，请重新打开编辑器'**
+  String get feedDraftOwnerChanged;
+
+  /// No description provided for @feedDraftSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存草稿失败'**
+  String get feedDraftSaveFailed;
+
+  /// No description provided for @feedPastePicture.
+  ///
+  /// In zh, this message translates to:
+  /// **'粘贴图片'**
+  String get feedPastePicture;
+
+  /// No description provided for @feedNoPicture.
+  ///
+  /// In zh, this message translates to:
+  /// **'未获取到图片'**
+  String get feedNoPicture;
+
+  /// No description provided for @feedTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'标题'**
+  String get feedTitle;
+
+  /// No description provided for @feedUploadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片上传失败'**
+  String get feedUploadFailed;
+
+  /// No description provided for @feedShareThoughts.
+  ///
+  /// In zh, this message translates to:
+  /// **'分享你的想法…'**
+  String get feedShareThoughts;
+
+  /// No description provided for @feedRepostThoughts.
+  ///
+  /// In zh, this message translates to:
+  /// **'说说你的看法…'**
+  String get feedRepostThoughts;
+
+  /// No description provided for @feedCommentPermissions.
+  ///
+  /// In zh, this message translates to:
+  /// **'评论权限'**
+  String get feedCommentPermissions;
+
+  /// No description provided for @feedEdited.
+  ///
+  /// In zh, this message translates to:
+  /// **'已编辑'**
+  String get feedEdited;
 }
 
 class _AppLocalizationsDelegate

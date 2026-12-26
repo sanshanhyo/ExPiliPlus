@@ -4676,5 +4676,25 @@
         "type": "int"
       }
     }
-  }
+  },
+  "voteAllowMultiple": "允许多选",
+  "topicRecent": "最近使用",
+  "topicRecommended": "推荐话题",
+  "feedDrafts": "草稿箱",
+  "feedSaveDraft": "保存草稿",
+  "feedDiscardDraft": "放弃修改",
+  "feedContinueEditing": "继续编辑",
+  "feedDeleteDraft": "删除这份草稿？",
+  "feedDraftEmpty": "暂无草稿",
+  "feedDraftUnavailable": "无法恢复草稿",
+  "feedDraftOwnerChanged": "账号已切换，请重新打开编辑器",
+  "feedDraftSaveFailed": "保存草稿失败",
+  "feedPastePicture": "粘贴图片",
+  "feedNoPicture": "未获取到图片",
+  "feedTitle": "标题",
+  "feedUploadFailed": "图片上传失败",
+  "feedShareThoughts": "分享你的想法…",
+  "feedRepostThoughts": "说说你的看法…",
+  "feedCommentPermissions": "评论权限",
+  "feedEdited": "已编辑"
 }

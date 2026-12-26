@@ -1,4 +1,5 @@
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:io' show File;
 
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
@@ -6,6 +7,7 @@ import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/time_picker.dart';
 import 'package:ex_piliplus/models/dynamics/vote_model.dart';
 import 'package:ex_piliplus/pages/dynamics_create_vote/controller.dart';
+import 'package:ex_piliplus/pages/dynamics_create_vote/mobile_vote_editor.dart';
 import 'package:ex_piliplus/utils/date_utils.dart';
 import 'package:ex_piliplus/utils/extension/file_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
@@ -44,6 +46,9 @@ class _CreateVotePageState extends State<CreateVotePage> {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      return MobileVoteEditor(controller: _controller, pickImage: _onPickImg);
+    }
     final theme = Theme.of(context);
     _leadingStyle = TextStyle(
       fontSize: 15,
@@ -125,7 +130,7 @@ class _CreateVotePageState extends State<CreateVotePage> {
                       onPickImg: () => EasyThrottle.throttle(
                         'picImg',
                         const Duration(milliseconds: 500),
-                        () => _onPickImg(i),
+                        () => _onPickImg(e),
                       ),
                       initialValue: e.optDesc,
                       onChanged: (value) => _controller
@@ -444,7 +449,7 @@ class _CreateVotePageState extends State<CreateVotePage> {
     },
   );
 
-  Future<void> _onPickImg(int index) async {
+  Future<void> _onPickImg(Option option) async {
     try {
       final pickedFile = await imagePicker.pickImage(
         imageQuality: 100,
@@ -453,7 +458,11 @@ class _CreateVotePageState extends State<CreateVotePage> {
       );
       if (pickedFile != null) {
         final path = pickedFile.path;
-        _controller.onUpload(index, path).whenComplete(() {
+        if (!mounted) {
+          if (PlatformUtils.isMobile) File(path).tryDel();
+          return;
+        }
+        await _controller.onUpload(option, path).whenComplete(() {
           if (PlatformUtils.isMobile) {
             File(path).tryDel();
           }

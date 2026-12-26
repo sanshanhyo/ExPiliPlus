@@ -1,4 +1,8 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 
 import 'package:ex_piliplus/common/widgets/avatars.dart';
@@ -38,6 +42,7 @@ class VotePanel extends StatefulWidget {
 
 class _VotePanelState extends State<VotePanel> {
   late bool anonymous = false;
+  final _sending = false.obs;
 
   late VoteInfo _voteInfo;
   late final RxList<int> groupValue =
@@ -45,7 +50,7 @@ class _VotePanelState extends State<VotePanel> {
   late var _percentage = _cnt2Percentage(_voteInfo.options);
   late bool _enabled =
       groupValue.isEmpty &&
-      _voteInfo.endTime! * 1000 > DateTime.now().millisecondsSinceEpoch;
+      (_voteInfo.endTime ?? 0) * 1000 > DateTime.now().millisecondsSinceEpoch;
   late bool _showPercentage = !_enabled;
   late final _maxCnt = _voteInfo.choiceCnt ?? _voteInfo.options.length;
   final isLogin = Accounts.main.isLogin;
@@ -74,12 +79,14 @@ class _VotePanelState extends State<VotePanel> {
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            _enabled
-                ? context.l10n.feedPollOptions
-                : groupValue.isEmpty
-                ? context.l10n.feedPollEnded
-                : context.l10n.feedPollCompleted,
+          Flexible(
+            child: Text(
+              _enabled
+                  ? context.l10n.feedPollOptions
+                  : groupValue.isEmpty
+                  ? context.l10n.feedPollEnded
+                  : context.l10n.feedPollCompleted,
+            ),
           ),
           if (_enabled) Obx(() => Text('${groupValue.length} / $_maxCnt')),
         ],
@@ -87,7 +94,7 @@ class _VotePanelState extends State<VotePanel> {
       Flexible(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: _voteInfo.type == 1
+          child: _voteInfo.type == 1 && !PlatformUtils.isMobile
               ? GridView.builder(
                   shrinkWrap: true,
                   padding: EdgeInsets.zero,
@@ -117,25 +124,37 @@ class _VotePanelState extends State<VotePanel> {
           padding: const EdgeInsets.only(top: 8),
           child: Obx(
             () => OutlinedButton(
-              onPressed: groupValue.isNotEmpty
+              onPressed: groupValue.isNotEmpty && !_sending.value
                   ? () async {
-                      final res = await widget.onVote(
-                        groupValue.toSet(),
-                        anonymous,
-                      );
-                      if (!mounted) return;
-                      if (res case Success(:final response)) {
-                        _enabled = false;
-                        _showPercentage = true;
-                        _voteInfo = response;
-                        _percentage = _cnt2Percentage(_voteInfo.options);
-                        setState(() {});
-                      } else {
-                        res.toast();
+                      if (_sending.value) return;
+                      _sending.value = true;
+                      try {
+                        final res = await widget.onVote(
+                          groupValue.toSet(),
+                          anonymous,
+                        );
+                        if (!mounted) return;
+                        if (res case Success(:final response)) {
+                          _enabled = false;
+                          _showPercentage = true;
+                          _voteInfo = response;
+                          _percentage = _cnt2Percentage(_voteInfo.options);
+                          setState(() {});
+                        } else {
+                          res.toast();
+                        }
+                      } catch (error) {
+                        if (mounted) SmartDialog.showToast(error.toString());
+                      } finally {
+                        if (mounted) _sending.value = false;
                       }
                     }
                   : null,
-              child: Center(child: Text(context.l10n.feedPoll)),
+              child: Center(
+                child: _sending.value
+                    ? const GlassMotion.ring()
+                    : Text(context.l10n.feedPoll),
+              ),
             ),
           ),
         ),
@@ -297,7 +316,7 @@ class _VotePanelState extends State<VotePanel> {
     return child;
   }
 
-  Widget get _checkBoxes => Row(
+  Widget get _checkBoxes => Wrap(
     spacing: 16,
     children: [
       CheckBoxText(
@@ -432,6 +451,25 @@ class _VotePanelState extends State<VotePanel> {
       builder: (context) {
         final opt = _voteInfo.options[index];
         final selected = groupValue.contains(opt.optIdx);
+        if (PlatformUtils.isMobile) {
+          return MobilePollOption(
+            label: opt.optDesc ?? '',
+            image: opt.imgUrl,
+            selected: selected,
+            percentage: _showPercentage ? _percentage[index] : null,
+            onTap: !_enabled || opt.optIdx == null
+                ? null
+                : () {
+                    if (!_sending.value) {
+                      _onSelected(context, !selected, opt.optIdx!);
+                    }
+                  },
+            onPreview: () => PageUtils.imageView(
+              initialPage: 0,
+              imgList: [SourceModel(url: opt.imgUrl!)],
+            ),
+          );
+        }
         return PercentageChip(
           label: opt.optDesc!,
           percentage: _showPercentage ? _percentage[index] : null,
@@ -553,10 +591,67 @@ Future<void> showVoteDialog(
   BuildContext context,
   int voteId, {
   int? dynamicId,
+  ValueChanged<VoteInfo>? onResult,
 }) async {
   final voteInfo = await DynamicsHttp.voteInfo(voteId);
   if (context.mounted) {
     if (voteInfo case Success(:final response)) {
+      if (PlatformUtils.isMobile) {
+        if (response.myVotes?.isNotEmpty == true ||
+            (response.endTime ?? 0) * 1000 <=
+                DateTime.now().millisecondsSinceEpoch) {
+          onResult?.call(response);
+        }
+        await showGlassSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          builder: (ctx) => SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(ctx).height * .81,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 14),
+                      decoration: BoxDecoration(
+                        color: ColorScheme.of(ctx).outlineVariant,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    Flexible(
+                      child: VotePanel(
+                        voteInfo: response,
+                        onVote: (votes, anonymous) async {
+                          final result = await DynamicsHttp.doVote(
+                            voteId: voteId,
+                            votes: votes.toList(),
+                            anonymous: anonymous,
+                            dynamicId: dynamicId,
+                          );
+                          if (result case Success(:final response)) {
+                            response.myVotes ??= votes.toList();
+                            onResult?.call(response);
+                          }
+                          return result;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        return;
+      }
       showGlassDialog(
         context: context,
         builder: (context) => Dialog(
@@ -578,5 +673,222 @@ Future<void> showVoteDialog(
     } else {
       voteInfo.toast();
     }
+  }
+}
+
+/// Dynamic feeds only carry a poll summary. Load choices on demand and
+/// reflect the authoritative response in the original card after voting.
+class MobilePollCard extends StatefulWidget {
+  const MobilePollCard({
+    super.key,
+    required this.voteId,
+    required this.title,
+    this.participants,
+    this.dynamicId,
+  });
+  final int voteId;
+  final String title;
+  final int? participants;
+  final int? dynamicId;
+
+  @override
+  State<MobilePollCard> createState() => _MobilePollCardState();
+}
+
+class _MobilePollCardState extends State<MobilePollCard> {
+  VoteInfo? _result;
+  bool _busy = false;
+  Future<void> _open() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await showVoteDialog(
+        context,
+        widget.voteId,
+        dynamicId: widget.dynamicId,
+        onResult: (result) {
+          if (mounted) setState(() => _result = result);
+        },
+      );
+    } catch (error) {
+      if (mounted) SmartDialog.showToast(error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ColorScheme.of(context);
+    final result = _result;
+    final counts = result == null
+        ? const <double>[]
+        : _VotePanelState._cnt2Percentage(result.options);
+    return Material(
+      color: colors.primary.withValues(alpha: .055),
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: colors.primary.withValues(alpha: .17)),
+        borderRadius: BorderRadius.circular(19),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: _open,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.poll_outlined, size: 20, color: colors.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      result?.title ?? widget.title,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ),
+                ],
+              ),
+              if (result != null)
+                for (final (i, opt) in result.options.indexed.take(3))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: MobilePollOption(
+                      label: opt.optDesc ?? '',
+                      percentage: counts[i],
+                      selected: result.myVotes?.contains(opt.optIdx) == true,
+                    ),
+                  ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.l10n.feedParticipantCount(
+                        NumUtils.numFormat(
+                          result?.joinNum ?? widget.participants,
+                        ),
+                      ),
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  if (_busy)
+                    const GlassMotion.ring()
+                  else
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 15,
+                      color: colors.primary,
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class MobilePollOption extends StatelessWidget {
+  const MobilePollOption({
+    super.key,
+    required this.label,
+    required this.selected,
+    this.image,
+    this.percentage,
+    this.onTap,
+    this.onPreview,
+  });
+  final String label;
+  final bool selected;
+  final String? image;
+  final double? percentage;
+  final VoidCallback? onTap;
+  final VoidCallback? onPreview;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ColorScheme.of(context);
+    final radius = BorderRadius.circular(15);
+    return Semantics(
+      selected: selected,
+      button: onTap != null,
+      child: AnimatedContainer(
+        duration: VisualEffects.of(context).duration(160),
+        decoration: BoxDecoration(
+          color: (selected ? colors.primary : colors.onSurface).withValues(
+            alpha: selected ? .115 : .035,
+          ),
+          border: Border.all(
+            color: (selected ? colors.primary : colors.onSurface).withValues(
+              alpha: selected ? .56 : .10,
+            ),
+          ),
+          borderRadius: radius,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: onTap,
+            onLongPress: image?.isNotEmpty == true ? onPreview : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      if (image?.isNotEmpty == true) ...[
+                        NetworkImgLayer(
+                          src: image,
+                          width: 44,
+                          height: 44,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        const SizedBox(width: 9),
+                      ],
+                      Expanded(child: Text(label)),
+                      if (selected)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 5),
+                          child: Icon(
+                            Icons.check_circle_rounded,
+                            color: colors.primary,
+                            size: 17,
+                          ),
+                        ),
+                      if (percentage != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: Text(
+                            '${(percentage! * 100).round()}%',
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (percentage != null) ...[
+                    const SizedBox(height: 8),
+                    GlassProgress(
+                      value: percentage!,
+                      height: 4,
+                      color: selected
+                          ? colors.primary
+                          : colors.onSurfaceVariant,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

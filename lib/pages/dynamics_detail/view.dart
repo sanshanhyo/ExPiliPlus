@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -688,6 +689,8 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                   context: context,
                   isScrollControlled: true,
                   useSafeArea: true,
+                  enableDrag: !PlatformUtils.isMobile,
+                  isDismissible: !PlatformUtils.isMobile,
                   builder: (context) => RepostPanel(
                     item: dynItem,
                     onSuccess: () {
