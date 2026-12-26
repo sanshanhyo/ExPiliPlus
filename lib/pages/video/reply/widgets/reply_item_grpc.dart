@@ -459,6 +459,7 @@ class ReplyItemGrpc extends StatelessWidget {
     this.onViewImage,
     this.onCheckReply,
     this.onToggleTop,
+    this.historyBuilder,
     this.desktopLightbox = false,
     this.mobileThread = false,
     this.desktopThreadBuilder,
@@ -484,6 +485,11 @@ class ReplyItemGrpc extends StatelessWidget {
   final VoidCallback? onViewImage;
   final ValueChanged<ReplyInfo>? onCheckReply;
   final ValueChanged<ReplyInfo>? onToggleTop;
+
+  /// Local history reuses the original rich body and action permissions without
+  /// showing the author's own avatar or performing timeline filter lookups.
+  final Widget Function(Widget content, VoidCallback showActions)?
+  historyBuilder;
   final bool desktopLightbox;
   final bool mobileThread;
   final Widget Function(List<Widget> previews, bool hasMore)?
@@ -530,11 +536,30 @@ class ReplyItemGrpc extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => FollowedUploaderCommentFilter(
-    reply: replyItem,
-    registerReply: reason == null,
-    builder: _buildFiltered,
-  );
+  Widget build(BuildContext context) {
+    if (historyBuilder case final builder?) {
+      final colors = ColorScheme.of(context);
+      final control = replyItem.replyControl;
+      return builder(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (control.hasVoteOption())
+              _buildVoteOption(context, colors, control.voteOption),
+            _buildMessageWidget(context, colors, control),
+            if (_buildPictures() case final pictures?)
+              Padding(padding: const EdgeInsets.only(top: 8), child: pictures),
+          ],
+        ),
+        () => _showMore(context),
+      );
+    }
+    return FollowedUploaderCommentFilter(
+      reply: replyItem,
+      registerReply: reason == null,
+      builder: _buildFiltered,
+    );
+  }
 
   Widget _buildFiltered(BuildContext context) {
     final hideExisting = ReplyGrpc.needRemoveAuthorGrpc(replyItem);

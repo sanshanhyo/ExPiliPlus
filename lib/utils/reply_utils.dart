@@ -13,6 +13,7 @@ import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:ex_piliplus/utils/id_utils.dart';
+import 'package:ex_piliplus/utils/reply_visibility.dart';
 import 'package:ex_piliplus/utils/theme_utils.dart';
 import 'package:ex_piliplus/utils/utils.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -44,7 +45,16 @@ abstract final class ReplyUtils {
     required bool isManual,
   }) {
     try {
+      final account = Accounts.main.mid;
+      final revision = Accounts.mainRevision.value;
       _checkReply(
+        revision: revision,
+        record: (status) {
+          if (revision != Accounts.mainRevision.value) return;
+          ReplyVisibilityStore.remember(replyInfo, account, status).catchError(
+            (Object _) {}, // Optional local status must not block the result.
+          );
+        },
         oid: replyInfo.oid.toInt(),
         type: replyInfo.type.toInt(),
         id: replyInfo.id.toInt(),
@@ -61,7 +71,14 @@ abstract final class ReplyUtils {
         isManual: isManual,
         biliSendCommAntifraud: biliSendCommAntifraud,
         sourceId: sourceId,
-      );
+      ).catchError((Object _) {
+        final context = Get.context;
+        if (revision == Accounts.mainRevision.value &&
+            context != null &&
+            context.mounted) {
+          _showResult(context.l10n.commonDataUnavailable);
+        }
+      });
     } catch (e) {
       _showResult(e.toString());
     }
@@ -69,6 +86,8 @@ abstract final class ReplyUtils {
 
   // ref https://github.com/freedom-introvert/biliSendCommAntifraud
   static Future<void> _checkReply({
+    required int revision,
+    required ValueChanged<ReplyVisibility> record,
     required int oid,
     required int type,
     required int id,
@@ -115,6 +134,7 @@ abstract final class ReplyUtils {
     if (!isManual) {
       await Future.pause(const Duration(seconds: 8));
     }
+    if (revision != Accounts.mainRevision.value) return;
     void showReplyCheckResult(String message, {bool isBan = false}) {
       final theme = ThemeUtils.theme;
       void openAppeal() {
@@ -152,6 +172,7 @@ abstract final class ReplyUtils {
         page: 1,
       );
 
+      if (revision != Accounts.mainRevision.value) return;
       if (res case Error(:final errMsg)) {
         final message = l10n.replyMainListError(errMsg ?? '');
         _showResult(message);
@@ -161,6 +182,7 @@ abstract final class ReplyUtils {
             response.replies?.indexWhere((item) => item.rpid == id) ?? -1;
         if (index != -1) {
           // found
+          record(.visible);
           showReplyCheckResult(l10n.replyCheckNormal(message));
         } else {
           // not found
@@ -174,6 +196,7 @@ abstract final class ReplyUtils {
             type: type,
           );
 
+          if (revision != Accounts.mainRevision.value) return;
           if (res1 is Error) {
             // not found
             showReplyCheckResult(
@@ -193,7 +216,9 @@ abstract final class ReplyUtils {
               isCheck: true,
             );
 
+            if (revision != Accounts.mainRevision.value) return;
             if (res2 is Error) {
+              if (res2.errMsg?.startsWith('12022') == true) record(.restricted);
               // not found
               showReplyCheckResult(
                 res2.errMsg?.startsWith('12022') == true
@@ -203,6 +228,9 @@ abstract final class ReplyUtils {
               );
             } else {
               // found
+              if (res2.data.root?.rpid == id) {
+                record(isManual ? .visible : .restricted);
+              }
               showReplyCheckResult(
                 isManual
                     ? l10n.replyCheckNormal(message)
@@ -225,8 +253,10 @@ abstract final class ReplyUtils {
           type: type,
           isCheck: true,
         );
+        if (revision != Accounts.mainRevision.value) return;
         if (res3 is Error) {
-          break;
+          _showResult(l10n.replyMainListError(res3.errMsg ?? ''));
+          return;
         } else {
           final data = res3.data;
           if (data.replies.isNullOrEmpty) {
@@ -237,6 +267,7 @@ abstract final class ReplyUtils {
             // not found
           } else {
             // found
+            record(.visible);
             showReplyCheckResult(l10n.replyCheckNormal(message));
             return;
           }
@@ -252,8 +283,10 @@ abstract final class ReplyUtils {
           type: type,
           isCheck: true,
         );
+        if (revision != Accounts.mainRevision.value) return;
         if (res4 is Error) {
-          break;
+          _showResult(l10n.replyMainListError(res4.errMsg ?? ''));
+          return;
         } else {
           final data = res4.data;
           if (data.replies.isNullOrEmpty) {
@@ -264,6 +297,7 @@ abstract final class ReplyUtils {
             // not found
           } else {
             // found
+            record(.restricted);
             showReplyCheckResult(
               l10n.replyCheckShadowBanned(message),
               isBan: true,
@@ -273,6 +307,7 @@ abstract final class ReplyUtils {
         }
       }
 
+      record(.missing);
       showReplyCheckResult(
         l10n.replyCheckInvisibleSimple(message),
         isBan: true,

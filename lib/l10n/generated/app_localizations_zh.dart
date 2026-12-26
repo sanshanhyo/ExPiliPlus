@@ -6151,6 +6151,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get replyAppeal => '申诉';
 
   @override
+  String get replyStatusVisible => '正常';
+
+  @override
+  String get replyStatusRestricted => '疑似受限';
+
+  @override
+  String get replyStatusMissing => '未找到';
+
+  @override
+  String get replyHistoryClearConfirm => '清空本地评论记录？';
+
+  @override
   String get replyCheckResult => '评论检查结果';
 
   @override
@@ -15202,6 +15214,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get replyAppeal => '申訴';
+
+  @override
+  String get replyStatusVisible => '正常';
+
+  @override
+  String get replyStatusRestricted => '疑似受限';
+
+  @override
+  String get replyStatusMissing => '未找到';
+
+  @override
+  String get replyHistoryClearConfirm => '清空本機留言記錄？';
 
   @override
   String get replyCheckResult => '評論檢查結果';

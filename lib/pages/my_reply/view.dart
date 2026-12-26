@@ -1,7 +1,11 @@
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:typed_data';
 
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/pages/my_reply/mobile_record.dart';
+import 'package:ex_piliplus/utils/reply_visibility.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/common/widgets/dialog/export_import.dart';
 import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
@@ -68,11 +72,13 @@ class _MyReplyState extends State<MyReply> with DynMixin {
     final closeButton = panel?.leading(context);
     if (GStorage.reply == null) {
       return Scaffold(
-        appBar: AppBar(
-          title: DesktopPanelTitle('/myReply', child: Text(title)),
-          automaticallyImplyLeading: panel == null,
-          actions: [?closeButton],
-        ),
+        appBar: PlatformUtils.isMobile
+            ? LibraryAppBar(title: Text(title))
+            : AppBar(
+                title: DesktopPanelTitle('/myReply', child: Text(title)),
+                automaticallyImplyLeading: panel == null,
+                actions: [?closeButton],
+              ),
         body: SingleChildScrollView(
           child: HttpError(
             isSliver: false,
@@ -87,6 +93,36 @@ class _MyReplyState extends State<MyReply> with DynMixin {
                   ),
           ),
         ),
+      );
+    }
+    if (PlatformUtils.isMobile) {
+      return MobileReplyRecords(
+        records: _replies,
+        onOpen: (item) => _replyReply(item, null),
+        onSource: (item) => _replyReply(item, null, locate: false),
+        onCheck: _onCheckReply,
+        onDelete: (item) {
+          if (!mounted) return;
+          if (GStorage.reply?.containsKey(item.id.toString()) == false) {
+            ReplyVisibilityStore.forget([item]);
+          }
+          setState(() => _replies.removeWhere((r) => r.id == item.id));
+        },
+        onRefresh: () => setState(_initReply),
+        onImport: _showImportDialog,
+        onExport: _showExportDialog,
+        onClear: kDebugMode
+            ? () => showConfirmDialog(
+                context: context,
+                title: Text(l10n.replyHistoryClearConfirm),
+                actionType: .clear,
+                onConfirm: () {
+                  ReplyVisibilityStore.forget(_replies);
+                  GStorage.reply!.clear();
+                  setState(_replies.clear);
+                },
+              )
+            : null,
       );
     }
     return Scaffold(
@@ -160,10 +196,10 @@ class _MyReplyState extends State<MyReply> with DynMixin {
     );
   }
 
-  void _replyReply(ReplyInfo replyInfo, int? rpid) {
+  void _replyReply(ReplyInfo replyInfo, int? rpid, {bool locate = true}) {
     int? rootRpId, secondRpId;
     final id = replyInfo.id.toInt();
-    if (replyInfo.hasRoot()) {
+    if (!replyInfo.root.isZero) {
       rootRpId = replyInfo.root.toInt();
       secondRpId = id;
     } else {
@@ -175,23 +211,23 @@ class _MyReplyState extends State<MyReply> with DynMixin {
         PiliScheme.videoPush(
           replyInfo.oid.toInt(),
           null,
-          rootRpId: rootRpId,
-          secondRpId: secondRpId,
+          rootRpId: locate ? rootRpId : null,
+          secondRpId: locate ? secondRpId : null,
         );
       case 12:
         ArticlePage.toArticlePage(
           id: replyInfo.oid.toString(),
           type: .read,
-          rootRpId: rootRpId,
-          secondRpId: secondRpId,
+          rootRpId: locate ? rootRpId : null,
+          secondRpId: locate ? secondRpId : null,
         );
       case _:
         if (BiliUtils.isDynOrArticle(type)) {
           PageUtils.pushDynFromId(
             rid: replyInfo.oid.toString(),
             type: type,
-            rootRpId: rootRpId,
-            secondRpId: secondRpId,
+            rootRpId: locate ? rootRpId : null,
+            secondRpId: locate ? secondRpId : null,
           );
         } else {
           // TODO:
@@ -215,7 +251,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
     ReplyUtils.onCheckReply(
       replyInfo: replyInfo,
       biliSendCommAntifraud: Pref.biliSendCommAntifraud,
-      sourceId: switch (oid) {
+      sourceId: switch (replyInfo.type.toInt()) {
         1 => IdUtils.av2bv(oid),
         _ => oid.toString(),
       },

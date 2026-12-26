@@ -1,4 +1,6 @@
 import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/pages/login/mobile_login.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/view_insets_safe_area.dart';
 import 'package:ex_piliplus/common/constants.dart';
@@ -25,13 +27,24 @@ import 'package:pretty_qr_code/pretty_qr_code.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key}) : onSignedIn = null, loadQr = true;
+  const LoginPage({super.key})
+    : onSignedIn = null,
+      loadQr = true,
+      _forceMobile = false;
+
+  @visibleForTesting
+  const LoginPage.mobilePreview({super.key})
+    : onSignedIn = null,
+      loadQr = false,
+      _forceMobile = true;
+
+  final bool _forceMobile;
 
   const LoginPage.inGuide({
     super.key,
     required VoidCallback this.onSignedIn,
     this.loadQr = true,
-  });
+  }) : _forceMobile = false;
 
   final VoidCallback? onSignedIn;
   final bool loadQr;
@@ -43,6 +56,8 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   late final LoginPageController _loginPageCtr;
   bool get _inGuide => widget.onSignedIn != null;
+  bool get _mobile =>
+      !_inGuide && (widget._forceMobile || PlatformUtils.isMobile);
   ModalRoute<dynamic>? _route;
 
   @override
@@ -57,7 +72,7 @@ class _LoginPageState extends State<LoginPage> {
       // The guide already presents the password and QR fields side by side.
       _loginPageCtr.tabController.index = 1;
     } else {
-      _loginPageCtr = Get.put(LoginPageController());
+      _loginPageCtr = Get.put(LoginPageController(loadQr: widget.loadQr));
     }
   }
 
@@ -97,7 +112,9 @@ class _LoginPageState extends State<LoginPage> {
             context.l10n.loginQrExpiresIn(_loginPageCtr.qrCodeLeftTime),
             style: TextStyle(
               fontFeatures: const [FontFeature.tabularFigures()],
-              color: theme.colorScheme.primaryFixedDim,
+              color: _mobile
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.primaryFixedDim,
             ),
           ),
         ),
@@ -183,10 +200,25 @@ class _LoginPageState extends State<LoginPage> {
         Obx(
           () => Text(
             _loginPageCtr.statusQRCode.value,
-            style: TextStyle(color: theme.colorScheme.secondaryFixedDim),
+            style: TextStyle(
+              color: _mobile
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.secondaryFixedDim,
+            ),
           ),
         ),
-        if (!_inGuide)
+        if (_mobile)
+          TextButton.icon(
+            onPressed: () {
+              final url = _loginPageCtr.codeInfo.value.dataOrNull?.url;
+              if (url != null) {
+                Utils.copyText(url, toastText: context.l10n.loginQrCopiedHint);
+              }
+            },
+            icon: const Icon(Icons.copy_rounded),
+            label: Text(context.l10n.commonCopyLink),
+          )
+        else if (!_inGuide)
           Obx(
             () {
               final url = _loginPageCtr.codeInfo.value.dataOrNull?.url ?? '';
@@ -210,15 +242,16 @@ class _LoginPageState extends State<LoginPage> {
               );
             },
           ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Text(
-            context.l10n.loginTrustedSourceNotice(Constants.appName),
-            style: theme.textTheme.labelSmall!.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+        if (!_mobile)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              context.l10n.loginTrustedSourceNotice(Constants.appName),
+              style: theme.textTheme.labelSmall!.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -246,6 +279,7 @@ class _LoginPageState extends State<LoginPage> {
             minLines: 1,
             maxLines: 10,
             controller: _loginPageCtr.cookieTextController,
+            autofocus: _mobile,
             inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r"\s"))],
             decoration: glassInput(
               context,
@@ -261,11 +295,7 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
         ),
-        OutlinedButton.icon(
-          onPressed: _loginPageCtr.loginByCookie,
-          icon: const Icon(Icons.login),
-          label: Text(context.l10n.loginTitle),
-        ),
+        _loginButton(_loginPageCtr.loginByCookie),
       ],
     );
   }
@@ -284,6 +314,7 @@ class _LoginPageState extends State<LoginPage> {
               children: [
                 TextField(
                   controller: _loginPageCtr.usernameTextController,
+                  autofocus: _mobile,
                   autofillHints: const [
                     AutofillHints.telephoneNumber,
                     AutofillHints.email,
@@ -408,28 +439,25 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ],
         ),
-        OutlinedButton.icon(
-          onPressed: _loginPageCtr.loginByPassword,
-          icon: const Icon(Icons.login),
-          label: Text(context.l10n.loginTitle),
-        ),
+        _loginButton(_loginPageCtr.loginByPassword),
         const SizedBox(height: 20),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Text(
-            context.l10n.loginPasswordSecurityNotice(Constants.appName),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.labelSmall!.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+        if (!_mobile)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              context.l10n.loginPasswordSecurityNotice(Constants.appName),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelSmall!.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+              ),
             ),
           ),
-        ),
       ],
     );
   }
 
   bool get _compactSms =>
-      _inGuide &&
+      (_inGuide || _mobile) &&
       (MediaQuery.sizeOf(context).width < 500 ||
           MediaQuery.textScalerOf(context).scale(14) > 18);
 
@@ -458,11 +486,13 @@ class _LoginPageState extends State<LoginPage> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: DecoratedBox(
-            decoration: UnderlineTabIndicator(
-              borderSide: BorderSide(
-                color: theme.colorScheme.outline.withValues(alpha: 0.4),
-              ),
-            ),
+            decoration: _mobile
+                ? const BoxDecoration()
+                : UnderlineTabIndicator(
+                    borderSide: BorderSide(
+                      color: theme.colorScheme.outline.withValues(alpha: 0.4),
+                    ),
+                  ),
             child: Row(
               children: [
                 const SizedBox(width: 12),
@@ -525,6 +555,7 @@ class _LoginPageState extends State<LoginPage> {
                 Expanded(
                   child: TextField(
                     controller: _loginPageCtr.telTextController,
+                    autofocus: _mobile,
                     keyboardType: TextInputType.number,
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.digitsOnly,
@@ -549,11 +580,13 @@ class _LoginPageState extends State<LoginPage> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: DecoratedBox(
-            decoration: UnderlineTabIndicator(
-              borderSide: BorderSide(
-                color: theme.colorScheme.outline.withValues(alpha: 0.4),
-              ),
-            ),
+            decoration: _mobile
+                ? const BoxDecoration()
+                : UnderlineTabIndicator(
+                    borderSide: BorderSide(
+                      color: theme.colorScheme.outline.withValues(alpha: 0.4),
+                    ),
+                  ),
             child: Row(
               children: [
                 Expanded(
@@ -569,25 +602,71 @@ class _LoginPageState extends State<LoginPage> {
         ),
         if (_compactSms) _smsButton(),
         const SizedBox(height: 20),
-        OutlinedButton.icon(
-          onPressed: _loginPageCtr.loginBySmsCode,
-          icon: const Icon(Icons.login),
-          label: Text(context.l10n.loginTitle),
-        ),
+        _loginButton(_loginPageCtr.loginBySmsCode),
         const SizedBox(height: 20),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Text(
-            context.l10n.loginSmsPrivacyNotice(Constants.appName),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.labelSmall!.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+        if (!_mobile)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              context.l10n.loginSmsPrivacyNotice(Constants.appName),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelSmall!.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+              ),
             ),
           ),
-        ),
       ],
     );
   }
+
+  Widget _loginButton(VoidCallback submit) {
+    if (!_mobile) {
+      return OutlinedButton.icon(
+        onPressed: submit,
+        icon: const Icon(Icons.login),
+        label: Text(context.l10n.loginTitle),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: SizedBox(
+        width: double.infinity,
+        height: 52,
+        child: Obx(
+          () => FilledButton(
+            onPressed: _loginPageCtr.submitting.value ? null : submit,
+            child: _loginPageCtr.submitting.value
+                ? const GlassMotion.ring()
+                : Text(context.l10n.loginTitle),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _mobileLogin() => Obx(
+    () => MobileLogin(
+      busy: _loginPageCtr.submitting.value,
+      onMethod: (index) {
+        if (index != 2) _loginPageCtr.stopQRCode();
+        _loginPageCtr.tabController.index = index ?? 0;
+        if (index != 0) showPassword = false;
+      },
+      form: (index) => switch (index) {
+        0 => loginByPassword(),
+        1 => loginBySmS(),
+        2 => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: GlassSurface(
+            radius: 26,
+            level: GlassLevel.light,
+            child: loginByQRCode(),
+          ),
+        ),
+        _ => loginByCookie(),
+      },
+    ),
+  );
 
   Widget _guideContent() {
     final l10n = context.l10n;
@@ -632,6 +711,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     if (_inGuide) return _guideContent();
+    if (_mobile) return _mobileLogin();
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(

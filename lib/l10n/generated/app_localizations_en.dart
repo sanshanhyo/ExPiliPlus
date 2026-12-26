@@ -6386,6 +6386,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get replyAppeal => 'Appeal';
 
   @override
+  String get replyStatusVisible => 'Visible';
+
+  @override
+  String get replyStatusRestricted => 'Possibly restricted';
+
+  @override
+  String get replyStatusMissing => 'Not found';
+
+  @override
+  String get replyHistoryClearConfirm => 'Clear local comment history?';
+
+  @override
   String get replyCheckResult => 'Comment check result';
 
   @override

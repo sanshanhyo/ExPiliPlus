@@ -11135,6 +11135,30 @@ abstract class AppLocalizations {
   /// **'申诉'**
   String get replyAppeal;
 
+  /// No description provided for @replyStatusVisible.
+  ///
+  /// In zh, this message translates to:
+  /// **'正常'**
+  String get replyStatusVisible;
+
+  /// No description provided for @replyStatusRestricted.
+  ///
+  /// In zh, this message translates to:
+  /// **'疑似受限'**
+  String get replyStatusRestricted;
+
+  /// No description provided for @replyStatusMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'未找到'**
+  String get replyStatusMissing;
+
+  /// No description provided for @replyHistoryClearConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清空本地评论记录？'**
+  String get replyHistoryClearConfirm;
+
   /// No description provided for @replyCheckResult.
   ///
   /// In zh, this message translates to:

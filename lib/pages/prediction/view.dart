@@ -1,6 +1,7 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-
 import 'dart:async';
+
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/pages/prediction/mobile_prediction.dart';
 
 import 'package:ex_piliplus/models/prediction/prediction_snapshot.dart';
 import 'package:ex_piliplus/models/prediction/prediction_form.dart';
@@ -135,7 +136,7 @@ class _PredictionPageState extends State<PredictionPage> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final child = Scaffold(
-      appBar: AppBar(
+      appBar: predictionBar(
         title: Text(l10n.predictionSquareTitle),
         actions: [
           IconButton(
@@ -208,6 +209,15 @@ class _PredictionPageState extends State<PredictionPage> {
                   );
                 }
                 final item = snapshot.items[index];
+                if (PlatformUtils.isMobile) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 2, 4, 12),
+                    child: MobilePredictionCard(
+                      item: item,
+                      onOpen: () => _openDetail(item, snapshot.items.length),
+                    ),
+                  );
+                }
                 final highest = item.options.fold<double>(
                   0,
                   (highest, option) =>

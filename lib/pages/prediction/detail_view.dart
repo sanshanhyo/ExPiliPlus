@@ -1,6 +1,8 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-
 import 'dart:async';
+
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/pages/prediction/mobile_prediction.dart';
 
 import 'package:ex_piliplus/common/widgets/floating_notice.dart';
 import 'package:ex_piliplus/models/prediction/prediction_form.dart';
@@ -250,7 +252,7 @@ class _PredictionDetailPageState extends State<PredictionDetailPage> {
     final child = PopScope(
       canPop: !_submitting,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: predictionBar(
           title: Text(l10n.predictionFormTitle),
           actions: [
             IconButton(
@@ -284,35 +286,51 @@ class _PredictionDetailPageState extends State<PredictionDetailPage> {
                 0,
                 (highest, percent) => percent > highest ? percent : highest,
               );
+              final amountDecoration = InputDecoration(
+                border: const OutlineInputBorder(),
+                suffixText: l10n.predictionFormCoins,
+                errorText:
+                    enabled &&
+                        _amount.text.isNotEmpty &&
+                        (amountValue == null ||
+                            !_validAmount(form, amountValue))
+                    ? l10n.predictionFormInvalidAmount
+                    : null,
+              );
               return ListView(
                 controller: PlatformUtils.isDesktop ? _scroll : null,
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(PlatformUtils.isMobile ? 16 : 20),
                 children: [
-                  Card(
-                    color: theme.colorScheme.surfaceContainerLow,
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.item.status,
-                            style: TextStyle(color: theme.colorScheme.primary),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            widget.item.title,
-                            style: theme.textTheme.headlineSmall,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            widget.item.metadata,
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ],
+                  if (PlatformUtils.isMobile)
+                    MobilePredictionCard(item: widget.item)
+                  else
+                    Card(
+                      color: theme.colorScheme.surfaceContainerLow,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.item.status,
+                              style: TextStyle(
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              widget.item.title,
+                              style: theme.textTheme.headlineSmall,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              widget.item.metadata,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                   const SizedBox(height: 24),
                   if (state.connectionState != ConnectionState.done) ...[
                     const Center(child: GlassMotion.dots()),
@@ -337,7 +355,21 @@ class _PredictionDetailPageState extends State<PredictionDetailPage> {
                         color: _selected == option.key
                             ? theme.colorScheme.secondaryContainer
                             : theme.colorScheme.surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(16),
+                        shape: PlatformUtils.isMobile
+                            ? RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(18),
+                                side: BorderSide(
+                                  color: _selected == option.key
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.outlineVariant
+                                            .withValues(alpha: .5),
+                                  width: _selected == option.key ? 1.4 : .7,
+                                ),
+                              )
+                            : null,
+                        borderRadius: PlatformUtils.isMobile
+                            ? null
+                            : BorderRadius.circular(16),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(16),
                           onTap: enabled
@@ -383,14 +415,25 @@ class _PredictionDetailPageState extends State<PredictionDetailPage> {
                                 if (_optionPercent(option)
                                     case final percent?) ...[
                                   const SizedBox(height: 12),
-                                  LinearProgressIndicator(
-                                    value: percent / 100,
-                                    color: predictionOptionColor(
-                                      percent,
-                                      highest,
-                                      theme.brightness,
+                                  if (PlatformUtils.isMobile)
+                                    GlassProgress(
+                                      value: percent / 100,
+                                      color: predictionOptionColor(
+                                        percent,
+                                        highest,
+                                        theme.brightness,
+                                      ),
+                                      height: 6,
+                                    )
+                                  else
+                                    LinearProgressIndicator(
+                                      value: percent / 100,
+                                      color: predictionOptionColor(
+                                        percent,
+                                        highest,
+                                        theme.brightness,
+                                      ),
                                     ),
-                                  ),
                                 ],
                               ],
                             ),
@@ -418,17 +461,9 @@ class _PredictionDetailPageState extends State<PredictionDetailPage> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      border: const OutlineInputBorder(),
-                      suffixText: l10n.predictionFormCoins,
-                      errorText:
-                          enabled &&
-                              _amount.text.isNotEmpty &&
-                              (amountValue == null ||
-                                  !_validAmount(form, amountValue))
-                          ? l10n.predictionFormInvalidAmount
-                          : null,
-                    ),
+                    decoration: PlatformUtils.isMobile
+                        ? glassInput(context, amountDecoration)
+                        : amountDecoration,
                   ),
                   if (verified) ...[
                     if (form.minAmount != null)
@@ -498,6 +533,15 @@ class _PredictionDetailPageState extends State<PredictionDetailPage> {
                   const SizedBox(height: 24),
                   FilledButton(
                     key: const ValueKey('predictionSubmitButton'),
+                    style: PlatformUtils.isMobile
+                        ? FilledButton.styleFrom(
+                            shape: const StadiumBorder(),
+                            backgroundColor: theme.colorScheme.primaryContainer,
+                            foregroundColor:
+                                theme.colorScheme.onPrimaryContainer,
+                            minimumSize: const Size.fromHeight(48),
+                          )
+                        : null,
                     onPressed: _ready ? _submit : null,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 14),

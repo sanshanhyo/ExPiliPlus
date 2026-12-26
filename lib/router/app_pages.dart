@@ -33,6 +33,7 @@ import 'package:ex_piliplus/pages/later_search/view.dart';
 import 'package:ex_piliplus/pages/live_dm_block/view.dart';
 import 'package:ex_piliplus/pages/live_room/view.dart';
 import 'package:ex_piliplus/pages/login/view.dart';
+import 'package:ex_piliplus/pages/main_reply/mobile_main_reply.dart';
 import 'package:ex_piliplus/pages/main_reply/view.dart';
 import 'package:ex_piliplus/pages/match_info/view.dart';
 import 'package:ex_piliplus/pages/member/view.dart';
@@ -269,7 +270,12 @@ class Routes {
     GetPage(name: '/popularSeries', page: () => const PopularSeriesPage()),
     GetPage(name: '/popularPrecious', page: () => const PopularPreciousPage()),
     GetPage(name: '/audio', page: () => const AudioPage()),
-    GetPage(name: '/mainReply', page: () => const MainReplyPage()),
+    GetPage(
+      name: '/mainReply',
+      page: () => PlatformUtils.isMobile
+          ? const MobileMainReplyPage()
+          : const MainReplyPage(),
+    ),
     GetPage(name: '/followed', page: () => const FollowedPage()),
     GetPage(name: '/sameFollowing', page: () => const FollowSamePage()),
     GetPage(name: '/download', page: () => const DownloadPage()),
