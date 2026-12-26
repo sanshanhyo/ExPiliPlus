@@ -3672,11 +3672,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsHomeTabsDescription => 'Remove or reorder Home tabs';
 
   @override
-  String get settingsNavigationBarEditor => 'Edit Navbar';
+  String get settingsNavigationBarEditor => 'Navigation bar';
 
   @override
   String get settingsNavigationBarEditorDescription =>
-      'Remove or reorder Navbar items';
+      'Choose and reorder navigation items';
 
   @override
   String get settingsExitDirectlyOnBack => 'Exit directly with Back';
@@ -7229,6 +7229,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get castDisconnect => 'Disconnect';
+
+  @override
+  String get castFailed => 'Unable to cast';
+
+  @override
   String get castNoDevices => 'No casting devices found';
 
   @override
@@ -9412,4 +9418,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerAll => 'All articles';
+
+  @override
+  String get userMedals => 'Fan medals';
+
+  @override
+  String get userMedalWear => 'Wear';
+
+  @override
+  String get userMedalTakeOff => 'Take off';
+
+  @override
+  String get userMedalTotal => 'Total';
+
+  @override
+  String get userMedalToday => 'Today';
+
+  @override
+  String get userMedalDisplay => 'Display settings';
+
+  @override
+  String get previewMountainTitle => 'A morning journey through the mountains';
+
+  @override
+  String get previewMountainAuthor => 'Distant Peaks';
+
+  @override
+  String get previewMountainComment =>
+      'When the mist lifted, the whole valley filled with light.';
+
+  @override
+  String get settingsBarEnabled => 'Enabled';
+
+  @override
+  String get settingsBarOther => 'Other items';
 }

@@ -1,4 +1,8 @@
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/tool_app_bar.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:io' show Platform;
 
 import 'package:ex_piliplus/common/widgets/selection_text.dart';
@@ -224,7 +228,7 @@ class _WebviewPageState extends State<WebviewPage> {
     return Scaffold(
       appBar: widget.url != null && widget.headlessWebView == null
           ? null
-          : AppBar(
+          : toolAppBar(
               title: Obx(
                 () => Text(
                   title.value.isNotEmpty ? title.value : _url,
@@ -233,10 +237,14 @@ class _WebviewPageState extends State<WebviewPage> {
                 ),
               ),
               bottom: PreferredSize(
-                preferredSize: Size.zero,
+                preferredSize: PlatformUtils.isMobile
+                    ? const Size.fromHeight(3)
+                    : Size.zero,
                 child: Obx(
                   () => progress.value < 1
-                      ? LinearProgressIndicator(value: progress.value)
+                      ? PlatformUtils.isMobile
+                            ? GlassProgress(value: progress.value, height: 3)
+                            : LinearProgressIndicator(value: progress.value)
                       : const SizedBox.shrink(),
                 ),
               ),

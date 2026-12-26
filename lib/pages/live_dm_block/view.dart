@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/danmaku_block/mobile_rules.dart';
+import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
 import 'package:ex_piliplus/pages/live_room/controller.dart';
 import 'package:ex_piliplus/utils/platform_utils.dart';
@@ -61,6 +63,56 @@ class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
     isPortrait = panel != null || MediaQuery.sizeOf(context).isPortrait;
     padding = MediaQuery.viewPaddingOf(context);
     final theme = Theme.of(context);
+    if (PlatformUtils.isMobile) {
+      final l = context.l10n;
+      return Obx(
+        () => MobileRules(
+          tabs: _controller.tabController,
+          add: _addShieldKeyword,
+          settings: () => showGlassSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            useSafeArea: true,
+            builder: (ctx) => SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.liveDanmakuGlobalBlock,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                    ..._buildHeader(theme),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          groups: [
+            MobileRuleGroup(l.danmakuBlockKeyword, Icons.text_fields_rounded, [
+              for (final word in _controller.keywordList.toList())
+                MobileBlockRule(
+                  word,
+                  word,
+                  () => _controller.removeItem(word),
+                  edit: () => _editKeyword(word),
+                ),
+            ]),
+            MobileRuleGroup(l.danmakuBlockUser, Icons.person_outline_rounded, [
+              for (final user in _controller.shieldUserList.toList())
+                MobileBlockRule(
+                  user.uid,
+                  user.uname,
+                  () => _controller.removeItem(user),
+                  extra: 'UID ${user.uid}',
+                ),
+            ]),
+          ],
+        ),
+      );
+    }
     Widget tabBar = TabBar(
       controller: _controller.tabController,
       tabs: [
@@ -283,8 +335,9 @@ class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
         },
       ),
       const SizedBox(height: 20),
-      Row(
+      Wrap(
         spacing: 16,
+        runSpacing: 12,
         children: [
           Obx(() {
             final isEnable = _controller.rank.value == 1;
@@ -382,6 +435,25 @@ class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _editKeyword(String old) async {
+    var value = old;
+    final l = context.l10n;
+    final yes = await showConfirmDialog(
+      context: context,
+      title: Text(
+        l.danmakuRuleDialogTitle(l.commonEdit, l.danmakuBlockKeyword),
+      ),
+      content: TextFormField(
+        initialValue: old,
+        autofocus: true,
+        onChanged: (v) => value = v.trim(),
+      ),
+    );
+    if (yes && mounted && value.isNotEmpty && value != old) {
+      await _controller.replaceKeyword(old, value);
+    }
   }
 
   void _addShieldKeyword() {

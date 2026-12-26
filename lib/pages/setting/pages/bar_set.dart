@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
 import 'package:ex_piliplus/common/widgets/pair.dart';
 import 'package:ex_piliplus/common/widgets/reorder_mixin.dart';
@@ -96,6 +98,7 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) return _mobile(context);
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
@@ -144,6 +147,120 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
               ),
             )
             .toList(),
+      ),
+    );
+  }
+
+  Widget _mobile(BuildContext context) {
+    final l = context.l10n;
+    final colors = ColorScheme.of(context);
+    final active = list.where((e) => e.second).toList();
+    final other = list.where((e) => !e.second).toList();
+    void change(Pair<EnumWithLabel, bool> e, bool value) {
+      if (!value && active.length <= 1) return;
+      setState(() {
+        list.remove(e);
+        e.second = value;
+        list.add(e);
+      });
+    }
+
+    void reorder(int from, int to) {
+      setState(() {
+        active.insert(to, active.removeAt(from));
+        list
+          ..clear()
+          ..addAll(active)
+          ..addAll(other);
+      });
+    }
+
+    Widget row(Pair<EnumWithLabel, bool> e, int i) {
+      final enabled = e.second;
+      final label = barLabel(context, e.first);
+      final toggle = enabled && active.length <= 1
+          ? null
+          : () => change(e, !enabled);
+      return Material(
+        key: ValueKey(e.first),
+        color: colors.surfaceContainer,
+        child: ListTile(
+          onTap: toggle,
+          leading: IconButton(
+            tooltip: enabled ? l.commonRemove : l.settingsAdd,
+            icon: Icon(
+              enabled
+                  ? Icons.remove_circle_outline
+                  : Icons.add_circle_outline_rounded,
+            ),
+            color: enabled ? colors.error : colors.primary,
+            onPressed: toggle,
+          ),
+          title: Text(label),
+          trailing: enabled
+              ? ReorderableDragStartListener(
+                  index: i,
+                  child: const SizedBox.square(
+                    dimension: 44,
+                    child: Icon(Icons.drag_handle_rounded),
+                  ),
+                )
+              : null,
+        ),
+      );
+    }
+
+    Widget label(String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(8, 20, 8, 10),
+      child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+    );
+    return Scaffold(
+      appBar: toolAppBar(
+        title: Text(
+          key == SettingBoxKey.navBarSort
+              ? l.settingsNavigationBarEditor
+              : l.settingsHomeTabs,
+        ),
+        actions: [
+          IconButton(
+            tooltip: l.settingsReset,
+            onPressed: onReset,
+            icon: const Icon(Icons.restart_alt_rounded),
+          ),
+          IconButton.filledTonal(
+            tooltip: l.settingsSave,
+            onPressed: active.isEmpty ? null : saveEdit,
+            icon: const Icon(Icons.check_rounded),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          children: [
+            BarLayoutPreview(items: active.map((e) => e.first).toList()),
+            label(l.settingsBarEnabled),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: ReorderableListView(
+                primary: false,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                buildDefaultDragHandles: false,
+                onReorderItem: reorder,
+                children: [
+                  for (var i = 0; i < active.length; i++) row(active[i], i),
+                ],
+              ),
+            ),
+            if (other.isNotEmpty) ...[
+              label(l.settingsBarOther),
+              ToolGroup(children: [for (final e in other) row(e, 0)]),
+            ],
+          ],
+        ),
       ),
     );
   }

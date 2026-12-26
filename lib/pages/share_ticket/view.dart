@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/utils/utils.dart';
+import 'package:ex_piliplus/common/widgets/tool_app_bar.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 
 import 'dart:ui' as ui;
@@ -196,14 +199,32 @@ class _ShareTicketPageState extends State<ShareTicketPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.shareTicketTitle),
-        leading: iconButton(
-          tooltip: context.l10n.commonClose,
-          icon: const Icon(Icons.close),
-          onPressed: Get.back,
-        ),
-      ),
+      appBar: !PlatformUtils.isMobile
+          ? AppBar(
+              title: Text(context.l10n.shareTicketTitle),
+              leading: iconButton(
+                tooltip: context.l10n.commonClose,
+                icon: const Icon(Icons.close),
+                onPressed: Get.back,
+              ),
+            )
+          : toolAppBar(
+              title: Text(context.l10n.shareTicketTitle),
+              actions: _data != null
+                  ? [
+                      IconButton(
+                        tooltip: context.l10n.commonCopyLink,
+                        icon: const Icon(Icons.link_rounded),
+                        onPressed: () => Utils.copyText(_data!.videoUrl),
+                      ),
+                    ]
+                  : null,
+              leading: iconButton(
+                tooltip: context.l10n.commonClose,
+                icon: const Icon(Icons.close),
+                onPressed: Get.back,
+              ),
+            ),
       body: _loading
           ? const Center(child: GlassMotion.dots())
           : _error != null
@@ -236,68 +257,117 @@ class _ShareTicketPageState extends State<ShareTicketPage> {
 
   Widget _buildEditor(BuildContext context, ThemeData theme) {
     final data = _data!;
-    return SafeArea(
-      child: Column(
-        children: [
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return Center(
-                  child: FittedBox(
-                    fit: BoxFit.contain,
-                    child: RepaintBoundary(
-                      key: _boundaryKey,
-                      child: ShareTicketCanvas(
-                        data: data,
-                        l10n: context.l10n,
-                        width: _canvasWidth,
-                        height: _canvasHeight,
+    final controls = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: TextField(
+            controller: _postscriptController,
+            maxLength: 100,
+            maxLines: 2,
+            inputFormatters: [LengthLimitingTextInputFormatter(100)],
+            onChanged: (value) => setState(() => data.postscript = value),
+            decoration: PlatformUtils.isMobile
+                ? InputDecoration(
+                    hintText: context.l10n.shareTicketPostscriptHint,
+                    labelText: context.l10n.shareTicketPostscript,
+                    filled: true,
+                    fillColor: theme.colorScheme.primary.withValues(
+                      alpha: .045,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: theme.colorScheme.outlineVariant.withValues(
+                          alpha: .5,
+                        ),
                       ),
                     ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: theme.colorScheme.primary,
+                        width: 1.4,
+                      ),
+                    ),
+                  )
+                : InputDecoration(
+                    labelText: context.l10n.shareTicketPostscript,
+                    hintText: context.l10n.shareTicketPostscriptHint,
+                    border: const OutlineInputBorder(),
+                    isDense: true,
                   ),
-                );
-              },
-            ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: TextField(
-              controller: _postscriptController,
-              maxLength: 100,
-              maxLines: 2,
-              inputFormatters: [LengthLimitingTextInputFormatter(100)],
-              onChanged: (value) => setState(() => data.postscript = value),
-              decoration: InputDecoration(
-                labelText: context.l10n.shareTicketPostscript,
-                hintText: context.l10n.shareTicketPostscriptHint,
-                border: const OutlineInputBorder(),
-                isDense: true,
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  onPressed: _working ? null : _save,
+                  icon: const Icon(Icons.download),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(context.l10n.shareTicketSave),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: _working ? null : _share,
+                  icon: const Icon(Icons.share),
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(context.l10n.shareTicketShare),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    return SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) => Column(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return Center(
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: RepaintBoundary(
+                        key: _boundaryKey,
+                        child: ShareTicketCanvas(
+                          data: data,
+                          l10n: context.l10n,
+                          width: _canvasWidth,
+                          height: _canvasHeight,
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: FilledButton.tonalIcon(
-                    onPressed: _working ? null : _save,
-                    icon: const Icon(Icons.download),
-                    label: Text(context.l10n.shareTicketSave),
-                  ),
+            if (PlatformUtils.isMobile)
+              // Keep form actions reachable on a short screen with keyboard visible.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: constraints.maxHeight * .72,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: _working ? null : _share,
-                    icon: const Icon(Icons.share),
-                    label: Text(context.l10n.shareTicketShare),
-                  ),
+                child: SingleChildScrollView(
+                  child: controls,
                 ),
-              ],
-            ),
-          ),
-        ],
+              )
+            else
+              controls,
+          ],
+        ),
       ),
     );
   }

@@ -1,3 +1,7 @@
+import 'package:ex_piliplus/pages/member/widget/mobile_member_shell.dart';
+import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:ex_piliplus/common/widgets/tool_app_bar.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
@@ -92,6 +96,13 @@ class _BubblePageState extends State<BubblePage>
                 if (item != null) {
                   return FloatingActionButton.extended(
                     tooltip: context.l10n.commonSort,
+                    shape: PlatformUtils.isMobile
+                        ? const StadiumBorder()
+                        : null,
+                    elevation: PlatformUtils.isMobile ? 1 : null,
+                    backgroundColor: PlatformUtils.isMobile
+                        ? ColorScheme.of(context).primaryContainer
+                        : null,
                     onPressed: () => showGlassDialog(
                       context: context,
                       builder: (context) => SimpleDialog(
@@ -134,7 +145,7 @@ class _BubblePageState extends State<BubblePage>
     }
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
+      appBar: toolAppBar(
         title: Obx(() {
           final tribeName = _controller.tribeName.value;
           if (tribeName == null) {
@@ -157,6 +168,18 @@ class _BubblePageState extends State<BubblePage>
                 isScrollable: true,
                 tabAlignment: .start,
                 controller: _controller.tabController,
+                dividerHeight: PlatformUtils.isMobile ? 0 : null,
+                indicatorSize: PlatformUtils.isMobile
+                    ? TabBarIndicatorSize.tab
+                    : null,
+                indicator: PlatformUtils.isMobile
+                    ? MobileProfileIndicator(
+                        const AlwaysStoppedAnimation(1.0),
+                        ColorScheme.of(context).onSurface,
+                        !VisualEffects.of(context).blur ||
+                            MediaQuery.highContrastOf(context),
+                      )
+                    : null,
                 onTap: (index) {
                   if (!_controller.tabController!.indexIsChanging) {
                     currCtr().scrollController.animToTop();
@@ -194,7 +217,13 @@ class _BubblePageState extends State<BubblePage>
       case Success(:final response):
         if (response != null && response.isNotEmpty) {
           return SliverGrid.builder(
-            gridDelegate: gridDelegate,
+            gridDelegate: PlatformUtils.isMobile
+                ? SliverGridDelegateWithMaxCrossAxisExtent(
+                    mainAxisExtent:
+                        48 + MediaQuery.textScalerOf(context).scale(15) * 2,
+                    maxCrossAxisExtent: 2 * Grid.smallCardWidth,
+                  )
+                : gridDelegate,
             itemBuilder: (context, index) {
               if (index == response.length - 1) {
                 _controller.onLoadMore();
@@ -209,15 +238,26 @@ class _BubblePageState extends State<BubblePage>
                   onTap: () =>
                       ArticlePage.toArticlePage(id: item.dynId!, type: .opus),
                   title: Text(
-                    item.title!,
-                    maxLines: 1,
+                    item.title ?? '',
+                    maxLines: PlatformUtils.isMobile ? 2 : 1,
+                    style: PlatformUtils.isMobile
+                        ? const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          )
+                        : null,
                     overflow: .ellipsis,
                   ),
                   trailing: item.meta?.timeText == null
                       ? null
                       : Text(
                           item.meta!.timeText!,
-                          style: const TextStyle(fontSize: 13),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: PlatformUtils.isMobile
+                                ? ColorScheme.of(context).onSurfaceVariant
+                                : null,
+                          ),
                         ),
                 ),
               );

@@ -141,6 +141,22 @@ class LiveDmBlockController extends GetxController
     }
   }
 
+  Future<void> replaceKeyword(String old, String next) async {
+    if (isClosed || !keywordList.contains(old) || keywordList.contains(next)) {
+      return;
+    }
+    await addShieldKeyword(true, next);
+    if (!isClosed && keywordList.contains(next)) await removeItem(old);
+  }
+
+  Future<void> removeItem(Object item) async {
+    if (isClosed) return;
+    final index = item is ShieldUserList
+        ? shieldUserList.indexOf(item)
+        : keywordList.indexOf(item as String);
+    if (index >= 0) await onRemove(index, item);
+  }
+
   Future<void> onRemove(int index, Object item) async {
     assert(item is ShieldUserList || item is String);
     if (item is ShieldUserList) {
@@ -150,14 +166,14 @@ class LiveDmBlockController extends GetxController
         type: 0,
       );
       if (res.isSuccess) {
-        shieldUserList.removeAt(index);
+        shieldUserList.removeWhere((user) => user.uid == item.uid);
       } else {
         res.toast();
       }
     } else {
       final res = await LiveHttp.delShieldKeyword(keyword: item as String);
       if (res.isSuccess) {
-        keywordList.removeAt(index);
+        keywordList.remove(item);
       } else {
         res.toast();
       }

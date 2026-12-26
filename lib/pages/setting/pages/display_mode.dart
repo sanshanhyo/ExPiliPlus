@@ -1,9 +1,9 @@
+import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
 import 'package:ex_piliplus/utils/storage.dart';
 import 'package:ex_piliplus/utils/storage_key.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
+import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -66,7 +66,7 @@ class _SetDisplayModeState extends State<SetDisplayMode> {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
+      appBar: toolAppBar(
         title: Text(context.l10n.settingsScreenRefreshRateTitle),
       ),
       body: Column(
@@ -93,13 +93,38 @@ class _SetDisplayModeState extends State<SetDisplayMode> {
                 itemCount: modes.length,
                 itemBuilder: (context, index) {
                   final DisplayMode mode = modes[index];
-                  return RadioListTile<DisplayMode>(
-                    value: mode,
-                    title: mode == DisplayMode.auto
-                        ? Text(context.l10n.settingsAutomatic)
-                        : Text(
-                            '$mode${mode == active ? '  [${context.l10n.settingsSystemModeMarker}]' : ''}',
-                          ),
+                  final isAuto = mode == DisplayMode.auto;
+                  final selected = mode == preferred;
+                  final c = ColorScheme.of(context);
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 5,
+                    ),
+                    child: Material(
+                      color: selected ? c.primaryContainer : c.surfaceContainer,
+                      borderRadius: BorderRadius.circular(18),
+                      clipBehavior: Clip.antiAlias,
+                      child: RadioListTile<DisplayMode>(
+                        value: mode,
+                        secondary: Icon(
+                          isAuto
+                              ? Icons.auto_mode_rounded
+                              : Icons.smartphone_rounded,
+                        ),
+                        title: Text(
+                          isAuto
+                              ? context.l10n.settingsAutomatic
+                              : '${mode.refreshRate.toStringAsFixed(mode.refreshRate % 1 == 0 ? 0 : 2)} Hz',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: isAuto
+                            ? null
+                            : Text(
+                                '${mode.width} × ${mode.height}${mode == active ? '  ${context.l10n.settingsSystemModeMarker}' : ''}',
+                              ),
+                      ),
+                    ),
                   );
                 },
               ),

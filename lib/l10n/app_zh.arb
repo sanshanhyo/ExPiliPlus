@@ -2265,8 +2265,8 @@
   "settingsFontSize": "字体大小",
   "settingsHomeTabs": "首页标签页",
   "settingsHomeTabsDescription": "删除或调换首页标签页",
-  "settingsNavigationBarEditor": "Navbar 编辑",
-  "settingsNavigationBarEditorDescription": "删除或调换 Navbar",
+  "settingsNavigationBarEditor": "导航栏管理",
+  "settingsNavigationBarEditorDescription": "调整导航栏的项目和顺序",
   "settingsExitDirectlyOnBack": "返回时直接退出",
   "settingsExitDirectlyOnBackDescription": "开启后，在主页任意标签页按返回键都会直接退出；关闭后先回到 Navbar 的第一个标签页",
   "settingsScreenRefreshRate": "屏幕帧率",
@@ -3674,6 +3674,8 @@
       }
     }
   },
+  "castDisconnect": "断开投屏",
+  "castFailed": "投屏失败",
   "castNoDevices": "没有找到投屏设备",
   "liveSearchHint": "搜索房间或主播",
   "liveContributionRankOnline": "在线榜",
@@ -4722,5 +4724,16 @@
   "readerStart": "开始阅读",
   "readerGrid": "网格",
   "readerList": "列表",
-  "readerAll": "全部文章"
+  "readerAll": "全部文章",
+  "userMedals": "粉丝勋章",
+  "userMedalWear": "佩戴",
+  "userMedalTakeOff": "取消佩戴",
+  "userMedalTotal": "累计",
+  "userMedalToday": "今日",
+  "userMedalDisplay": "展示设置",
+  "previewMountainTitle": "走进山海，一段清晨的旅程",
+  "previewMountainAuthor": "远山来信",
+  "previewMountainComment": "晨雾散开的时候，整片山谷都亮了起来。",
+  "settingsBarEnabled": "已启用",
+  "settingsBarOther": "其他入口"
 }

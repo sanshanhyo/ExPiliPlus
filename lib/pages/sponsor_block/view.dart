@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/pair.dart';
 import 'package:ex_piliplus/http/loading_state.dart';
@@ -438,6 +440,71 @@ class _SkipSettingsPageState extends State<_SkipSettingsPage> {
       color: theme.colorScheme.outline.withValues(alpha: 0.1),
     );
 
+    if (PlatformUtils.isMobile && !widget.embedded) {
+      Widget group(List<Widget> items) => Padding(
+        padding: const EdgeInsets.only(bottom: 18),
+        child: Material(
+          color: theme.colorScheme.surfaceContainerLow,
+          clipBehavior: Clip.antiAlias,
+          borderRadius: BorderRadius.circular(22),
+          child: Column(
+            children: [
+              for (final (i, item) in items.indexed) ...[
+                if (i != 0)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 16),
+                    child: divider,
+                  ),
+                item,
+              ],
+            ],
+          ),
+        ),
+      );
+      return Scaffold(
+        appBar: LibraryAppBar(
+          title: Text(
+            widget.local ? l10n.settingsBiliSmartSkip : l10n.sponsorBlockTitle,
+          ),
+        ),
+        body: SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              group([
+                if (widget.local)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      l10n.smartSkipDescription,
+                      style: subTitleStyle,
+                    ),
+                  ),
+                _blockLimitItem(theme, titleStyle, subTitleStyle),
+                _blockToastItem(titleStyle),
+                if (!widget.local) ...[
+                  _blockTrackItem(titleStyle, subTitleStyle),
+                  _blockUserInfo(theme, titleStyle, subTitleStyle),
+                ],
+              ]),
+              group([
+                for (final (i, item) in _blockSettings.indexed)
+                  if (!widget.local || i == SegmentType.sponsor.index)
+                    _buildItem(theme, i, item),
+              ]),
+              group([
+                if (!widget.local) ...[
+                  _userIdItem(theme, titleStyle, subTitleStyle),
+                  _blockServerItem(titleStyle),
+                ],
+                _aboutItem(context, titleStyle, subTitleStyle),
+              ]),
+            ],
+          ),
+        ),
+      );
+    }
     final sliverDivider = SliverToBoxAdapter(child: divider);
 
     final dividerL = SliverToBoxAdapter(

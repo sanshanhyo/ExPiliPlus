@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/danmaku_block/mobile_rules.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
@@ -36,14 +38,55 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
 
   @override
   void dispose() {
-    final ruleFilter = RuleFilter.fromRuleTypeEntries(_controller.rules);
-    plPlayerController.filters = ruleFilter;
-    GStorage.localCache.put(LocalCacheKey.danmakuFilterRules, ruleFilter);
+    if (_controller.loaded) {
+      final ruleFilter = RuleFilter.fromRuleTypeEntries(_controller.rules);
+      plPlayerController.filters = ruleFilter;
+      GStorage.localCache.put(LocalCacheKey.danmakuFilterRules, ruleFilter);
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      return Obx(
+        () => MobileRules(
+          tabs: _controller.tabController,
+          add: () => _showAddDialog(
+            DmBlockType.values[_controller.tabController.index],
+          ),
+          groups: [
+            for (final type in DmBlockType.values)
+              MobileRuleGroup(
+                type.localizedLabel(context.l10n),
+                switch (type) {
+                  DmBlockType.keyword => Icons.text_fields_rounded,
+                  DmBlockType.regex => Icons.code_rounded,
+                  DmBlockType.uid => Icons.person_outline_rounded,
+                },
+                [
+                  for (final item in _controller.rules[type.index].toList())
+                    MobileBlockRule(
+                      item.id,
+                      item.filter,
+                      () => _controller.removeRule(type.index, item.id),
+                      edit: type == DmBlockType.uid
+                          ? null
+                          : () => _showAddDialog(
+                              type,
+                              initFilter: item.filter,
+                              itemId: item.id,
+                              itemIndex: _controller.rules[type.index].indexOf(
+                                item,
+                              ),
+                            ),
+                    ),
+                ],
+              ),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
@@ -190,8 +233,12 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
           TextButton(
             child: Text(context.l10n.commonConfirm),
             onPressed: () async {
-              if (filter != initFilter) {
+              if (filter.trim().isNotEmpty && filter != initFilter) {
                 Get.back();
+                if (PlatformUtils.isMobile && itemId != null) {
+                  await _controller.replaceRule(type.index, itemId, filter);
+                  return;
+                }
                 if (itemId != null) {
                   await _controller.danmakuFilterDel(
                     type.index,
@@ -205,7 +252,7 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
                 );
               } else {
                 SmartDialog.showToast(
-                  filter.isEmpty
+                  filter.trim().isEmpty
                       ? context.l10n.danmakuInputEmpty
                       : context.l10n.danmakuInputUnchanged,
                 );

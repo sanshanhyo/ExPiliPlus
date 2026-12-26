@@ -3554,10 +3554,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsHomeTabsDescription => '删除或调换首页标签页';
 
   @override
-  String get settingsNavigationBarEditor => 'Navbar 编辑';
+  String get settingsNavigationBarEditor => '导航栏管理';
 
   @override
-  String get settingsNavigationBarEditorDescription => '删除或调换 Navbar';
+  String get settingsNavigationBarEditorDescription => '调整导航栏的项目和顺序';
 
   @override
   String get settingsExitDirectlyOnBack => '返回时直接退出';
@@ -6977,6 +6977,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get castDisconnect => '断开投屏';
+
+  @override
+  String get castFailed => '投屏失败';
+
+  @override
   String get castNoDevices => '没有找到投屏设备';
 
   @override
@@ -9067,6 +9073,39 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readerAll => '全部文章';
+
+  @override
+  String get userMedals => '粉丝勋章';
+
+  @override
+  String get userMedalWear => '佩戴';
+
+  @override
+  String get userMedalTakeOff => '取消佩戴';
+
+  @override
+  String get userMedalTotal => '累计';
+
+  @override
+  String get userMedalToday => '今日';
+
+  @override
+  String get userMedalDisplay => '展示设置';
+
+  @override
+  String get previewMountainTitle => '走进山海，一段清晨的旅程';
+
+  @override
+  String get previewMountainAuthor => '远山来信';
+
+  @override
+  String get previewMountainComment => '晨雾散开的时候，整片山谷都亮了起来。';
+
+  @override
+  String get settingsBarEnabled => '已启用';
+
+  @override
+  String get settingsBarOther => '其他入口';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -12619,10 +12658,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsHomeTabsDescription => '刪除或調換首頁標籤頁';
 
   @override
-  String get settingsNavigationBarEditor => 'Navbar 編輯';
+  String get settingsNavigationBarEditor => '導覽列管理';
 
   @override
-  String get settingsNavigationBarEditorDescription => '刪除或調換 Navbar';
+  String get settingsNavigationBarEditorDescription => '調整導覽列的項目和順序';
 
   @override
   String get settingsExitDirectlyOnBack => '返回時直接退出';
@@ -16042,6 +16081,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get castDisconnect => '停止投放';
+
+  @override
+  String get castFailed => '投放失敗';
+
+  @override
   String get castNoDevices => '找不到投放裝置';
 
   @override
@@ -18133,4 +18178,37 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get readerAll => '全部文章';
+
+  @override
+  String get userMedals => '粉絲勳章';
+
+  @override
+  String get userMedalWear => '佩戴';
+
+  @override
+  String get userMedalTakeOff => '取消佩戴';
+
+  @override
+  String get userMedalTotal => '累計';
+
+  @override
+  String get userMedalToday => '今日';
+
+  @override
+  String get userMedalDisplay => '展示設定';
+
+  @override
+  String get previewMountainTitle => '走進山海，一段清晨的旅程';
+
+  @override
+  String get previewMountainAuthor => '遠山來信';
+
+  @override
+  String get previewMountainComment => '晨霧散開的時候，整片山谷都亮了起來。';
+
+  @override
+  String get settingsBarEnabled => '已啟用';
+
+  @override
+  String get settingsBarOther => '其他入口';
 }

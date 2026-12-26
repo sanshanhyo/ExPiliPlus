@@ -1,4 +1,7 @@
+import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async' show Timer;
 import 'dart:convert' show jsonDecode;
 
@@ -32,6 +35,8 @@ class LogsPage extends StatefulWidget {
 class _LogsPageState extends State<LogsPage> {
   List<_ExpandedItem<Report>> logsContent = [];
   _ExpandedItem<_DeviceInfo>? _deviceInfo;
+  bool searching = false;
+  String query = '';
   late bool enableLog = Pref.enableLog;
 
   @override
@@ -109,11 +114,42 @@ class _LogsPageState extends State<LogsPage> {
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.viewPaddingOf(context);
+    final visible = query.isEmpty
+        ? logsContent
+        : logsContent.where((row) {
+            final r = row.item;
+            return r.error.toString().toLowerCase().contains(query) ||
+                r.stackTrace.toString().toLowerCase().contains(query) ||
+                DateFormatUtils.longFormatDs.format(r.dateTime).contains(query);
+          }).toList();
     return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        title: Text(context.l10n.logsTitle),
+      resizeToAvoidBottomInset: searching,
+      appBar: toolAppBar(
+        title: searching
+            ? TextField(
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: context.l10n.commonSearch,
+                  isDense: true,
+                ),
+                onChanged: (value) =>
+                    setState(() => query = value.trim().toLowerCase()),
+              )
+            : Text(context.l10n.logsTitle),
         actions: [
+          if (PlatformUtils.isMobile)
+            IconButton(
+              icon: Icon(
+                searching ? Icons.close_rounded : Icons.search_rounded,
+              ),
+              tooltip: searching
+                  ? context.l10n.commonCancel
+                  : context.l10n.commonSearch,
+              onPressed: () => setState(() {
+                searching = !searching;
+                query = '';
+              }),
+            ),
           glassPopupButton(
             itemBuilder: (_) => [
               if (kDebugMode)
@@ -164,7 +200,9 @@ class _LogsPageState extends State<LogsPage> {
           const SizedBox(width: 6),
         ],
       ),
-      body: logsContent.isNotEmpty || _deviceInfo != null
+      body: visible.isEmpty && query.isNotEmpty
+          ? Center(child: Text(context.l10n.commonNoData))
+          : logsContent.isNotEmpty || _deviceInfo != null
           ? Padding(
               padding: EdgeInsets.only(
                 left: padding.left + 12,
@@ -172,7 +210,7 @@ class _LogsPageState extends State<LogsPage> {
               ),
               child: CustomScrollView(
                 slivers: [
-                  if (_deviceInfo != null)
+                  if (_deviceInfo != null && query.isEmpty)
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const .only(bottom: 12),
@@ -182,9 +220,9 @@ class _LogsPageState extends State<LogsPage> {
                   SliverPadding(
                     padding: EdgeInsets.only(bottom: padding.bottom + 100),
                     sliver: SliverList.separated(
-                      itemCount: logsContent.length,
+                      itemCount: visible.length,
                       itemBuilder: (context, index) =>
-                          _ReportCard(report: logsContent[index]),
+                          _ReportCard(report: visible[index]),
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
                     ),
                   ),
@@ -443,6 +481,17 @@ class _ReportCard extends StatelessWidget {
 }
 
 Widget _card(List<Widget> contents) {
+  if (PlatformUtils.isMobile) {
+    return ToolGroup(
+      padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: contents,
+        ),
+      ],
+    );
+  }
   return Card(
     child: Padding(
       padding: const .all(12),

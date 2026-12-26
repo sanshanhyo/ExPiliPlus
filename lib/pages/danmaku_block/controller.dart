@@ -18,6 +18,7 @@ class DanmakuBlockController extends GetxController
   );
 
   late TabController tabController;
+  bool loaded = false;
 
   @override
   void onInit() {
@@ -39,12 +40,51 @@ class DanmakuBlockController extends GetxController
     final result = await DanmakuFilterHttp.danmakuFilter();
     SmartDialog.dismiss();
     if (result case Success(:final response)) {
+      loaded = true;
       rules[0].addAll(response.rule);
       rules[1].addAll(response.rule1);
       rules[2].addAll(response.rule2);
       if (response.toast case final toast?) {
         SmartDialog.showToast(toast);
       }
+    } else {
+      result.toast();
+    }
+  }
+
+  Future<void> removeRule(int type, int id) async {
+    if (isClosed || !rules[type].any((r) => r.id == id)) return;
+    final result = await DanmakuFilterHttp.danmakuFilterDel(ids: id);
+    if (isClosed) return;
+    if (result.isSuccess) {
+      rules[type].removeWhere((r) => r.id == id);
+    } else {
+      result.toast();
+    }
+  }
+
+  // Add first: a rejected replacement must not delete the original rule.
+  Future<void> replaceRule(int type, int id, String filter) async {
+    if (isClosed || !rules[type].any((r) => r.id == id)) return;
+    if (rules[type].any((r) => r.filter == filter)) {
+      SmartDialog.showToast(Get.context!.l10n.danmakuInputUnchanged);
+      return;
+    }
+    final result = await DanmakuFilterHttp.danmakuFilterAdd(
+      filter: filter,
+      type: type,
+    );
+    if (isClosed) return;
+    if (result case Success(:final response)) {
+      if (response.id == id) {
+        final i = rules[type].indexWhere((r) => r.id == id);
+        if (i >= 0) rules[type][i] = response;
+        return;
+      }
+      if (!rules[type].any((r) => r.id == response.id)) {
+        rules[type].add(response);
+      }
+      await removeRule(type, id);
     } else {
       result.toast();
     }

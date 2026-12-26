@@ -33,6 +33,7 @@ import 'package:ex_piliplus/models_new/video/video_pbp/data.dart';
 import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
 import 'package:ex_piliplus/models_new/video/video_stein_edgeinfo/data.dart';
 import 'package:ex_piliplus/pages/audio/view.dart';
+import 'package:ex_piliplus/pages/dlna/view.dart';
 import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
 import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
 import 'package:ex_piliplus/pages/sponsor_block/block_mixin.dart';
@@ -1845,6 +1846,17 @@ class VideoDetailController extends GetxController
       } catch (_) {}
       if (kDebugMode) {
         debugPrint(title);
+      }
+      if (PlatformUtils.isMobile) {
+        final context = Get.context;
+        if (context == null || !context.mounted || isClosed) return;
+        await showGlassSheet<void>(
+          context: context,
+          useSafeArea: true,
+          isScrollControlled: true,
+          builder: (_) => DLNAPage(url: url, title: title),
+        );
+        return;
       }
       Get.toNamed(
         '/dlna',

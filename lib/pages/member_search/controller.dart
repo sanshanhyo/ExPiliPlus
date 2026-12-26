@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/router/mobile_page_route.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/models/common/member/search_type.dart';
 import 'package:ex_piliplus/pages/member_search/child/controller.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
@@ -14,6 +16,7 @@ class MemberSearchController extends GetxController
   final mid = Get.parameters['mid']!;
   final uname = Get.parameters['uname'];
 
+  String keyword = '';
   final RxBool hasData = false.obs;
   final RxList<int> counts = <int>[-1, -1].obs;
 
@@ -25,7 +28,13 @@ class MemberSearchController extends GetxController
     super.onInit();
     focusNode = FocusNode();
     editingController = TextEditingController();
-    tabController = TabController(vsync: this, length: 2);
+    tabController = TabController(
+      vsync: this,
+      length: 2,
+      animationDuration: PlatformUtils.isMobile
+          ? MobilePageRoute.tabDuration(Get.context)
+          : null,
+    );
     arcCtr = Get.put(
       MemberSearchChildController(this, MemberSearchType.archive),
       tag: Utils.generateRandomString(8),
@@ -48,7 +57,10 @@ class MemberSearchController extends GetxController
   }
 
   void submit() {
-    if (editingController.text.isNotEmpty) {
+    if (editingController.text.trim().isNotEmpty) {
+      keyword = editingController.text.trim();
+      focusNode.unfocus();
+      counts.value = <int>[-1, -1];
       hasData.value = true;
       arcCtr
         ..scrollController.jumpToTop()

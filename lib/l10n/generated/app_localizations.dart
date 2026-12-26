@@ -6360,13 +6360,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsNavigationBarEditor.
   ///
   /// In zh, this message translates to:
-  /// **'Navbar 编辑'**
+  /// **'导航栏管理'**
   String get settingsNavigationBarEditor;
 
   /// No description provided for @settingsNavigationBarEditorDescription.
   ///
   /// In zh, this message translates to:
-  /// **'删除或调换 Navbar'**
+  /// **'调整导航栏的项目和顺序'**
   String get settingsNavigationBarEditorDescription;
 
   /// No description provided for @settingsExitDirectlyOnBack.
@@ -12641,6 +12641,18 @@ abstract class AppLocalizations {
   /// **'{date} 已结束'**
   String matchEndedAt(String date);
 
+  /// No description provided for @castDisconnect.
+  ///
+  /// In zh, this message translates to:
+  /// **'断开投屏'**
+  String get castDisconnect;
+
+  /// No description provided for @castFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'投屏失败'**
+  String get castFailed;
+
   /// No description provided for @castNoDevices.
   ///
   /// In zh, this message translates to:
@@ -16504,6 +16516,72 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'全部文章'**
   String get readerAll;
+
+  /// No description provided for @userMedals.
+  ///
+  /// In zh, this message translates to:
+  /// **'粉丝勋章'**
+  String get userMedals;
+
+  /// No description provided for @userMedalWear.
+  ///
+  /// In zh, this message translates to:
+  /// **'佩戴'**
+  String get userMedalWear;
+
+  /// No description provided for @userMedalTakeOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消佩戴'**
+  String get userMedalTakeOff;
+
+  /// No description provided for @userMedalTotal.
+  ///
+  /// In zh, this message translates to:
+  /// **'累计'**
+  String get userMedalTotal;
+
+  /// No description provided for @userMedalToday.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日'**
+  String get userMedalToday;
+
+  /// No description provided for @userMedalDisplay.
+  ///
+  /// In zh, this message translates to:
+  /// **'展示设置'**
+  String get userMedalDisplay;
+
+  /// No description provided for @previewMountainTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'走进山海，一段清晨的旅程'**
+  String get previewMountainTitle;
+
+  /// No description provided for @previewMountainAuthor.
+  ///
+  /// In zh, this message translates to:
+  /// **'远山来信'**
+  String get previewMountainAuthor;
+
+  /// No description provided for @previewMountainComment.
+  ///
+  /// In zh, this message translates to:
+  /// **'晨雾散开的时候，整片山谷都亮了起来。'**
+  String get previewMountainComment;
+
+  /// No description provided for @settingsBarEnabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已启用'**
+  String get settingsBarEnabled;
+
+  /// No description provided for @settingsBarOther.
+  ///
+  /// In zh, this message translates to:
+  /// **'其他入口'**
+  String get settingsBarOther;
 }
 
 class _AppLocalizationsDelegate

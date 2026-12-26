@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/pages/pgc_review/mobile_review.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:ex_piliplus/router/mobile_page_route.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:ex_piliplus/models/common/pgc_review_type.dart';
@@ -8,7 +11,6 @@ import 'package:ex_piliplus/pages/pgc_review/post/view.dart';
 import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
 import 'package:ex_piliplus/utils/extension/theme_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:get/get.dart';
 
 class PgcReviewPage extends StatefulWidget {
@@ -34,6 +36,9 @@ class _PgcReviewPageState extends State<PgcReviewPage>
     super.initState();
     _tabController = TabController(
       length: PgcReviewType.values.length,
+      animationDuration: PlatformUtils.isMobile
+          ? MobilePageRoute.tabDuration(context)
+          : null,
       vsync: this,
     );
   }
@@ -54,46 +59,80 @@ class _PgcReviewPageState extends State<PgcReviewPage>
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TabBar(
-              controller: _tabController,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              dividerHeight: 0,
-              indicatorWeight: 0,
-              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-              splashFactory: NoSplash.splashFactory,
-              padding: const EdgeInsets.only(left: 6),
-              indicatorPadding: const EdgeInsets.symmetric(
-                horizontal: 3,
-                vertical: 8,
-              ),
-              indicator: BoxDecoration(
-                color: theme.colorScheme.secondaryContainer,
-                borderRadius: const BorderRadius.all(Radius.circular(20)),
-              ),
-              indicatorSize: TabBarIndicatorSize.tab,
-              labelColor: theme.colorScheme.onSecondaryContainer,
-              unselectedLabelColor: theme.colorScheme.outline,
-              labelStyle:
-                  TabBarTheme.of(
-                    context,
-                  ).labelStyle?.copyWith(fontSize: 13) ??
-                  const TextStyle(fontSize: 13),
-              dividerColor: Colors.transparent,
-              tabs: PgcReviewType.values
-                  .map((e) => Tab(text: e.localizedLabel(context.l10n)))
-                  .toList(),
-              onTap: (index) {
-                try {
-                  if (!_tabController.indexIsChanging) {
-                    final item = PgcReviewType.values[index];
-                    Get.find<PgcReviewController>(
-                      tag: '${widget.mediaId}${item.name}',
-                    ).scrollController.animToTop();
+            if (PlatformUtils.isMobile)
+              MobileReviewTabs(
+                controller: _tabController,
+                onReselect: (index) {
+                  final tag =
+                      '${widget.mediaId}${PgcReviewType.values[index].name}';
+                  if (Get.isRegistered<PgcReviewController>(tag: tag)) {
+                    Get.find<PgcReviewController>(tag: tag).scrollController
+                        .animToTop();
                   }
-                } catch (_) {}
-              },
-            ),
+                },
+                onWrite: (type) {
+                  if (type == PgcReviewType.short) {
+                    showGlassSheet(
+                      context: context,
+                      useSafeArea: true,
+                      isScrollControlled: true,
+                      builder: (_) => PgcReviewPostPanel(
+                        name: widget.name,
+                        mediaId: widget.mediaId,
+                      ),
+                    );
+                  } else {
+                    Get.toNamed(
+                      '/webview',
+                      parameters: {
+                        'url':
+                            'https://member.bilibili.com/article-text/mobile?theme=${theme.isDark ? 1 : 0}&media_id=${widget.mediaId}',
+                      },
+                    );
+                  }
+                },
+              )
+            else
+              TabBar(
+                controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                dividerHeight: 0,
+                indicatorWeight: 0,
+                overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+                splashFactory: NoSplash.splashFactory,
+                padding: const EdgeInsets.only(left: 6),
+                indicatorPadding: const EdgeInsets.symmetric(
+                  horizontal: 3,
+                  vertical: 8,
+                ),
+                indicator: BoxDecoration(
+                  color: theme.colorScheme.secondaryContainer,
+                  borderRadius: const BorderRadius.all(Radius.circular(20)),
+                ),
+                indicatorSize: TabBarIndicatorSize.tab,
+                labelColor: theme.colorScheme.onSecondaryContainer,
+                unselectedLabelColor: theme.colorScheme.outline,
+                labelStyle:
+                    TabBarTheme.of(
+                      context,
+                    ).labelStyle?.copyWith(fontSize: 13) ??
+                    const TextStyle(fontSize: 13),
+                dividerColor: Colors.transparent,
+                tabs: PgcReviewType.values
+                    .map((e) => Tab(text: e.localizedLabel(context.l10n)))
+                    .toList(),
+                onTap: (index) {
+                  try {
+                    if (!_tabController.indexIsChanging) {
+                      final item = PgcReviewType.values[index];
+                      Get.find<PgcReviewController>(
+                        tag: '${widget.mediaId}${item.name}',
+                      ).scrollController.animToTop();
+                    }
+                  } catch (_) {}
+                },
+              ),
             Expanded(
               child: TabBarView(
                 controller: _tabController,
@@ -111,59 +150,60 @@ class _PgcReviewPageState extends State<PgcReviewPage>
             ),
           ],
         ),
-        Positioned(
-          right: kFloatingActionButtonMargin,
-          bottom:
-              MediaQuery.viewPaddingOf(context).bottom +
-              kFloatingActionButtonMargin,
-          child: FloatingActionButton(
-            onPressed: () => showGlassDialog(
-              context: context,
-              builder: (context) => SimpleDialog(
-                clipBehavior: Clip.hardEdge,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                children: [
-                  DialogOption(
-                    child: Text(
-                      context.l10n.reviewWriteShort,
-                      style: const TextStyle(fontSize: 14),
-                    ),
-                    onPressed: () {
-                      Get.back();
-                      showGlassSheet(
-                        context: context,
-                        useSafeArea: true,
-                        isScrollControlled: true,
-                        builder: (context) {
-                          return PgcReviewPostPanel(
-                            name: widget.name,
-                            mediaId: widget.mediaId,
-                          );
-                        },
-                      );
-                    },
-                  ),
-                  DialogOption(
-                    child: Text(
-                      context.l10n.reviewWriteLong,
-                      style: const TextStyle(fontSize: 14),
-                    ),
-                    onPressed: () => Get
-                      ..back()
-                      ..toNamed(
-                        '/webview',
-                        parameters: {
-                          'url':
-                              'https://member.bilibili.com/article-text/mobile?theme=${theme.isDark ? 1 : 0}&media_id=${widget.mediaId}',
-                        },
+        if (!PlatformUtils.isMobile)
+          Positioned(
+            right: kFloatingActionButtonMargin,
+            bottom:
+                MediaQuery.viewPaddingOf(context).bottom +
+                kFloatingActionButtonMargin,
+            child: FloatingActionButton(
+              onPressed: () => showGlassDialog(
+                context: context,
+                builder: (context) => SimpleDialog(
+                  clipBehavior: Clip.hardEdge,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  children: [
+                    DialogOption(
+                      child: Text(
+                        context.l10n.reviewWriteShort,
+                        style: const TextStyle(fontSize: 14),
                       ),
-                  ),
-                ],
+                      onPressed: () {
+                        Get.back();
+                        showGlassSheet(
+                          context: context,
+                          useSafeArea: true,
+                          isScrollControlled: true,
+                          builder: (context) {
+                            return PgcReviewPostPanel(
+                              name: widget.name,
+                              mediaId: widget.mediaId,
+                            );
+                          },
+                        );
+                      },
+                    ),
+                    DialogOption(
+                      child: Text(
+                        context.l10n.reviewWriteLong,
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                      onPressed: () => Get
+                        ..back()
+                        ..toNamed(
+                          '/webview',
+                          parameters: {
+                            'url':
+                                'https://member.bilibili.com/article-text/mobile?theme=${theme.isDark ? 1 : 0}&media_id=${widget.mediaId}',
+                          },
+                        ),
+                    ),
+                  ],
+                ),
               ),
+              child: const Icon(Icons.edit),
             ),
-            child: const Icon(Icons.edit),
           ),
-        ),
       ],
     );
   }

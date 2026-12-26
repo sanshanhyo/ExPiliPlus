@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/pgc_review/mobile_review.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/custom_icon.dart';
 import 'package:ex_piliplus/http/pgc.dart';
 import 'package:ex_piliplus/utils/accounts.dart';
@@ -54,6 +56,23 @@ class _PgcReviewPostPanelState extends State<PgcReviewPostPanel> {
 
   @override
   Widget build(BuildContext context) {
+    if (PlatformUtils.isMobile) {
+      return Obx(
+        () => MobileReviewEditor(
+          name: widget.name,
+          score: _score.value,
+          onScore: (value) {
+            _score.value = value;
+            _enablePost.value = true;
+          },
+          controller: _controller,
+          share: _shareFeed.value,
+          onShare: (value) => _shareFeed.value = value,
+          onPost: _enablePost.value ? _onPost : null,
+          editing: _isMod,
+        ),
+      );
+    }
     final theme = Theme.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,

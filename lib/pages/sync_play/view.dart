@@ -1,3 +1,6 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/tool_app_bar.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 
@@ -469,6 +472,9 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
       builder: (context, _) => LayoutBuilder(
         builder: (context, constraints) {
           final horizontalActions =
+              (!PlatformUtils.isMobile ||
+                  constraints.maxWidth >= 480 &&
+                      MediaQuery.textScalerOf(context).scale(14) < 20) &&
               MediaQuery.orientationOf(context) == Orientation.landscape &&
               constraints.maxWidth >= 360;
           return ListView(
@@ -550,6 +556,8 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
                       ),
                       color: _deviceOffline
                           ? Theme.of(context).colorScheme.error
+                          : PlatformUtils.isMobile
+                          ? ColorScheme.of(context).primary
                           : Colors.white,
                     ),
                   ),
@@ -594,34 +602,61 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
     if (widget.embedded && !widget.showHeader) return content;
     if (!widget.embedded) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.syncPlayTitle)),
-        body: content,
+        appBar: toolAppBar(title: Text(l10n.syncPlayTitle)),
+        body: PlatformUtils.isMobile
+            ? SafeArea(top: false, child: content)
+            : content,
       );
     }
     return Material(
       color: Theme.of(context).colorScheme.surface,
       child: Column(
         children: [
-          SizedBox(
-            height: 56,
-            child: Row(
-              children: [
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    l10n.syncPlayTitle,
-                    style: Theme.of(context).textTheme.titleLarge,
+          if (PlatformUtils.isMobile)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+              child: Row(
+                children: [
+                  IconButton.filledTonal(
+                    tooltip: l10n.commonClose,
+                    onPressed: widget.onClose,
+                    icon: const Icon(Icons.close_rounded, size: 20),
                   ),
-                ),
-                IconButton(
-                  tooltip: l10n.commonClose,
-                  onPressed: widget.onClose,
-                  icon: const Icon(Icons.close),
-                ),
-                const SizedBox(width: 4),
-              ],
+                  Expanded(
+                    child: Text(
+                      l10n.syncPlayTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  const SizedBox(width: 48),
+                ],
+              ),
+            )
+          else
+            SizedBox(
+              height: 56,
+              child: Row(
+                children: [
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      l10n.syncPlayTitle,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.commonClose,
+                    onPressed: widget.onClose,
+                    icon: const Icon(Icons.close),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+              ),
             ),
-          ),
           Expanded(child: content),
         ],
       ),
@@ -642,7 +677,22 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
     maxLength: maxLength,
     onChanged: onChanged,
     enabled: enabled,
-    decoration: InputDecoration(labelText: label, hintText: hint),
+    decoration: PlatformUtils.isMobile
+        ? glassInput(
+            context,
+            InputDecoration(
+              labelText: label,
+              hintText: hint,
+              prefixIcon: Icon(
+                controller == nameController
+                    ? Icons.person_outline_rounded
+                    : controller == inviteController
+                    ? Icons.key_rounded
+                    : Icons.dns_outlined,
+              ),
+            ),
+          ).copyWith(floatingLabelBehavior: FloatingLabelBehavior.auto)
+        : InputDecoration(labelText: label, hintText: hint),
   );
 
   Widget _nameEntry(AppLocalizations l10n, {required bool horizontal}) {

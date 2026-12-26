@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/common/widgets/tool_app_bar.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_motion.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 
@@ -57,7 +59,7 @@ class _HistoryStatisticsPageState extends State<HistoryStatisticsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: toolAppBar(
         leading: DesktopSidePanelScope.maybeOf(context)?.leading(context),
         title: Text(context.l10n.statisticsTitle),
         actions: [
@@ -1192,7 +1194,9 @@ class _ContentTypePieSection extends StatelessWidget {
       colors.tertiary,
       colors.secondary,
       colors.error,
-      const Color(0xFFD69E2E),
+      PlatformUtils.isMobile
+          ? colors.tertiaryContainer
+          : const Color(0xFFD69E2E),
       colors.outline,
     ];
     final total = entries.fold<int>(0, (sum, entry) => sum + entry.count);
@@ -1756,11 +1760,14 @@ class _ContinueWatchingItem extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 7),
-                    LinearProgressIndicator(
-                      value: progressRatio.clamp(0, 1),
-                      minHeight: 4,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
+                    if (PlatformUtils.isMobile)
+                      GlassProgress(value: progressRatio, height: 4)
+                    else
+                      LinearProgressIndicator(
+                        value: progressRatio.clamp(0, 1),
+                        minHeight: 4,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
                     const SizedBox(height: 6),
                     Text(
                       context.l10n.statisticsRemaining(
@@ -1863,9 +1870,23 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(20),
+      color: PlatformUtils.isMobile
+          ? Color.alphaBlend(
+              colors.primary.withValues(alpha: .025),
+              colors.surfaceContainerLow,
+            )
+          : colors.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: PlatformUtils.isMobile
+            ? BorderSide(
+                color: colors.outlineVariant.withValues(alpha: .36),
+                width: .6,
+              )
+            : BorderSide.none,
+      ),
       clipBehavior: Clip.antiAlias,
       child: Padding(padding: padding, child: child),
     );

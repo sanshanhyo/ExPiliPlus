@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/common/common_whisper_controller.dart';
 import 'package:ex_piliplus/common/skeleton/whisper_item.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
@@ -21,12 +22,24 @@ import 'package:material_ui/material_ui.dart';
 class MobileInbox extends StatefulWidget {
   const MobileInbox({
     super.key,
-    required this.controller,
+    required WhisperController this.controller,
     required this.openFeed,
     required this.runAction,
-  });
-  final WhisperController controller;
-  final ValueChanged<String> openFeed;
+  }) : folderName = null,
+       folderMenu = null;
+
+  const MobileInbox.folder({
+    super.key,
+    required this.controller,
+    required String this.folderName,
+    required Rx<List<ThreeDotItem>?> this.folderMenu,
+    required this.runAction,
+  }) : openFeed = null;
+
+  final CommonWhisperController controller;
+  final ValueChanged<String>? openFeed;
+  final String? folderName;
+  final Rx<List<ThreeDotItem>?>? folderMenu;
   final ValueChanged<ThreeDotItem> runAction;
   @override
   State<MobileInbox> createState() => _MobileInboxState();
@@ -49,7 +62,7 @@ List<int> matchingSessions(
 }
 
 class _MobileInboxState extends State<MobileInbox> {
-  WhisperController get inbox => widget.controller;
+  CommonWhisperController get inbox => widget.controller;
   final _search = TextEditingController();
   final _focus = FocusNode();
   bool _searching = false, _unreadOnly = false;
@@ -108,6 +121,32 @@ class _MobileInboxState extends State<MobileInbox> {
   );
 
   Widget _menu(BuildContext context) {
+    if (widget.folderMenu case final menu?) {
+      return Obx(() {
+        final items = menu.value;
+        if (items == null || items.isEmpty) return const SizedBox.shrink();
+        return glassPopupButton<ThreeDotItem>(
+          icon: const Icon(Icons.more_horiz_rounded),
+          onSelected: widget.runAction,
+          itemBuilder: (_) => [
+            for (final item in items)
+              PopupMenuItem(
+                value: item,
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    item.type.icon,
+                    Flexible(
+                      child: Text(item.type.localizedTitle(context, item)),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      });
+    }
+    final inbox = widget.controller as WhisperController;
     final theme = Theme.of(context);
     return glassPopupButton<VoidCallback>(
       icon: const Icon(Icons.more_horiz_rounded),
@@ -167,7 +206,13 @@ class _MobileInboxState extends State<MobileInbox> {
         appBar: LibraryAppBar(
           title: AnimatedSwitcher(
             duration: VisualEffects.of(context).duration(150),
-            child: _searching ? _field(context) : Text(l.messagesTitle),
+            child: _searching
+                ? _field(context)
+                : Text(
+                    widget.folderName ?? l.messagesTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
           ),
           leading: _searching
               ? IconButton(
@@ -194,11 +239,16 @@ class _MobileInboxState extends State<MobileInbox> {
           child: refreshIndicator(
             onRefresh: inbox.onRefresh,
             child: CustomScrollView(
-              key: PageStorageKey(('inbox', _searching, _unreadOnly)),
+              key: PageStorageKey((
+                'inbox',
+                inbox.sessionPageType,
+                _searching,
+                _unreadOnly,
+              )),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                if (!_searching)
+                if (!_searching && widget.folderName == null)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(8, 18, 8, 8),
@@ -206,21 +256,26 @@ class _MobileInboxState extends State<MobileInbox> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           for (final (index, item)
-                              in inbox.msgFeedTopItems.indexed)
+                              in (inbox as WhisperController)
+                                  .msgFeedTopItems
+                                  .indexed)
                             Expanded(
                               child: Obx(
                                 () => InboxShortcut(
                                   index: index,
                                   title: item.name,
-                                  count: inbox.unreadCounts[index],
+                                  count: (inbox as WhisperController)
+                                      .unreadCounts[index],
                                   enabled: item.enabled,
                                   onTap: () {
                                     if (!item.enabled) {
                                       SmartDialog.showToast(l.commonDisabled);
                                       return;
                                     }
-                                    inbox.unreadCounts[index] = 0;
-                                    widget.openFeed(item.route);
+                                    (inbox as WhisperController)
+                                            .unreadCounts[index] =
+                                        0;
+                                    widget.openFeed!(item.route);
                                   },
                                 ),
                               ),

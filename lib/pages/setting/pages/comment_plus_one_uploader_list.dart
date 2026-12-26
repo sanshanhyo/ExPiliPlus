@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
 import 'package:ex_piliplus/pages/follow/child/child_view.dart';
@@ -98,7 +100,7 @@ class _CommentPlusOneUploaderListPageState
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
+      appBar: toolAppBar(
         title: Text(l10n.commentPlusOneUploaderListTitle),
         actions: [
           IconButton(
@@ -127,6 +129,14 @@ class _CommentPlusOneUploaderListPageState
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, index) {
                 final mid = _mids[index];
+                if (PlatformUtils.isMobile) {
+                  return uploaderRow(
+                    context,
+                    mid,
+                    open: () => Get.toNamed('/member?mid=$mid'),
+                    remove: () => _remove(mid),
+                  );
+                }
                 return ListTile(
                   onTap: () => Get.toNamed('/member?mid=$mid'),
                   leading: const CircleAvatar(
@@ -154,7 +164,7 @@ class _SelectFollowingUploaderPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(
+      appBar: toolAppBar(
         title: Text(l10n.commentPlusOneSelectFollowingUploader),
         actions: [
           IconButton(

@@ -1,3 +1,6 @@
+import 'package:get/get.dart';
+import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
 import 'package:ex_piliplus/pages/setting/models/model.dart';
@@ -94,7 +97,7 @@ class _CommentFollowedUploaderListPageState
   Widget build(BuildContext context) {
     final mids = FollowedUploaderCommentSettings.targets.toList()..sort();
     return Scaffold(
-      appBar: AppBar(
+      appBar: toolAppBar(
         title: Text(context.l10n.settingsReplyFollowedUploaderFilter),
         actions: [
           IconButton(
@@ -127,15 +130,31 @@ class _CommentFollowedUploaderListPageState
                 textAlign: TextAlign.center,
               ),
             ),
-          for (final mid in mids)
-            ListTile(
-              title: Text('$mid'),
-              subtitle: Text(context.l10n.commentPlusOneUploaderUid),
-              trailing: TextButton(
-                onPressed: () => _remove(mid),
-                child: Text(context.l10n.commonRemove),
+          if (PlatformUtils.isMobile && mids.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: ToolGroup(
+                children: [
+                  for (final mid in mids)
+                    uploaderRow(
+                      context,
+                      mid,
+                      open: () => Get.toNamed('/member?mid=$mid'),
+                      remove: () => _remove(mid),
+                    ),
+                ],
               ),
-            ),
+            )
+          else
+            for (final mid in mids)
+              ListTile(
+                title: Text('$mid'),
+                subtitle: Text(context.l10n.commentPlusOneUploaderUid),
+                trailing: TextButton(
+                  onPressed: () => _remove(mid),
+                  child: Text(context.l10n.commonRemove),
+                ),
+              ),
         ],
       ),
     );

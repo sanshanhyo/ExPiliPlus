@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/utils/extension/num_ext.dart';
 import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
 import 'package:ex_piliplus/utils/storage.dart';
@@ -29,6 +31,72 @@ class _FontSizeSelectPageState extends State<FontSizeSelectPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (PlatformUtils.isMobile) {
+      final l = context.l10n;
+      return Scaffold(
+        appBar: toolAppBar(
+          title: Text(l.settingsFontSize),
+          actions: [
+            IconButton(
+              tooltip: l.settingsReset,
+              onPressed: () => setState(() => currentSize = 1.0),
+              icon: const Icon(Icons.restart_alt_rounded),
+            ),
+            IconButton.filledTonal(
+              tooltip: l.commonConfirm,
+              onPressed: setFontSize,
+              icon: const Icon(Icons.check_rounded),
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+        body: SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            children: [
+              TypeScalePreview(scale: currentSize),
+              const SizedBox(height: 18),
+              ToolGroup(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+                children: [
+                  Column(
+                    children: [
+                      Text(
+                        '${(currentSize * 100).round()}%',
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          const Text('A', style: TextStyle(fontSize: 13)),
+                          Expanded(
+                            child: Slider(
+                              min: minSize,
+                              max: maxSize,
+                              divisions: list.length - 1,
+                              value: currentSize.clamp(minSize, maxSize),
+                              semanticFormatterCallback: (v) =>
+                                  '${(v * 100).round()}%',
+                              onChanged: (value) => setState(
+                                () => currentSize = value.toPrecision(2),
+                              ),
+                            ),
+                          ),
+                          const Text('A', style: TextStyle(fontSize: 22)),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(

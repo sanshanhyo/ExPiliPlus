@@ -1,4 +1,7 @@
+import 'package:ex_piliplus/common/widgets/media_library.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -109,22 +112,28 @@ class _SponsorBlockServerListPageState
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.sponsorBlockServerAddress),
-        actions: [
-          IconButton(
-            tooltip: l10n.commonRefresh,
-            onPressed: _saving ? null : _measure,
-            icon: const Icon(Icons.refresh),
-          ),
-          IconButton(
-            tooltip: l10n.commonAdd,
-            onPressed: _saving ? null : _add,
-            icon: const Icon(Icons.add),
-          ),
-        ],
+    final actions = <Widget>[
+      IconButton(
+        tooltip: l10n.commonRefresh,
+        onPressed: _saving ? null : _measure,
+        icon: const Icon(Icons.refresh),
       ),
+      IconButton(
+        tooltip: l10n.commonAdd,
+        onPressed: _saving ? null : _add,
+        icon: const Icon(Icons.add),
+      ),
+    ];
+    return Scaffold(
+      appBar: PlatformUtils.isMobile
+          ? LibraryAppBar(
+              title: Text(l10n.sponsorBlockServerAddress),
+              actions: actions,
+            )
+          : AppBar(
+              title: Text(l10n.sponsorBlockServerAddress),
+              actions: actions,
+            ),
       body: ListView(
         padding: EdgeInsets.only(
           bottom: 16 + MediaQuery.paddingOf(context).bottom,

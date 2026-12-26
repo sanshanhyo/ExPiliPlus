@@ -1,4 +1,7 @@
+import 'package:ex_piliplus/pages/sponsor_block/mobile_segments.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:async' show StreamSubscription, Timer, unawaited;
 import 'dart:math' as math;
 
@@ -819,6 +822,44 @@ mixin BlockMixin on GetxController {
   }
 
   void showSBDetail() {
+    if (PlatformUtils.isMobile) {
+      final generation = _blockRequestGeneration;
+      final items = _segmentList.toList()..sort();
+      showGlassSheet<void>(
+        context: Get.context!,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => MobileSegmentSheet(
+          durationMs: (_readyDurationMs ?? _segmentDurationHint ?? 0).round(),
+          entries: items,
+          color: (item) =>
+              blockConfig._getColor(item.segmentType, local: item.isLocal),
+          onSeek: (item) {
+            if (isClosed ||
+                generation != _blockRequestGeneration ||
+                !blockMediaReady ||
+                !_segmentList.contains(item) ||
+                !item.canSeek) {
+              return;
+            }
+            seekTo(Duration(milliseconds: item.segment.$1));
+          },
+          onSkip: (item) {
+            if (!isClosed && generation == _blockRequestGeneration) {
+              onSkip(item, fromDetail: true);
+            }
+          },
+          onVote: isUgc && blockConfig.enableSponsorBlock
+              ? (item) {
+                  if (!isClosed && generation == _blockRequestGeneration) {
+                    _showVoteDialog(item);
+                  }
+                }
+              : null,
+        ),
+      );
+      return;
+    }
     showGlassDialog(
       context: Get.context!,
       builder: (context) => SimpleDialog(

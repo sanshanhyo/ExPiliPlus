@@ -415,7 +415,8 @@ List<SettingsModel> styleSettings(BuildContext context) {
     NormalModel(
       desktopId: 'textScale',
       onTap: (context, setState) async {
-        final res = await openNamedSettingsDetail<double>(
+        // Mobile named routes have a dynamic result type.
+        final res = await openNamedSettingsDetail<dynamic>(
           context,
           route: '/fontSizeSetting',
           title: l10n.settingsFontSize,

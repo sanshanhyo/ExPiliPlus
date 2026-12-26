@@ -9,11 +9,8 @@ import 'package:ex_piliplus/utils/global_data.dart';
 import 'package:ex_piliplus/utils/grid.dart';
 import 'package:ex_piliplus/utils/waterfall.dart';
 import 'package:get/get.dart';
-import 'package:waterfall_flow/waterfall_flow.dart'
-    hide SliverWaterfallFlowDelegateWithMaxCrossAxisExtent;
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';
-
 
 class MemberSearchChildPage extends StatefulWidget {
   const MemberSearchChildPage({
@@ -112,7 +109,10 @@ class _MemberSearchChildPageState extends State<MemberSearchChildPage>
     if (index == list.length - 1) {
       _controller.onLoadMore();
     }
-    return DynamicPanel(item: list[index]);
+    return DynamicPanel(
+      item: list[index],
+      mobileWaterfall: GlobalData().dynamicsWaterfallFlow,
+    );
   }
 
   @override

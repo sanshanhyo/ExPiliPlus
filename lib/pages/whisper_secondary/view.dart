@@ -1,3 +1,5 @@
+import 'package:ex_piliplus/pages/whisper/widgets/mobile_inbox.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/skeleton/whisper_item.dart';
 import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
@@ -40,6 +42,18 @@ class _WhisperSecPageState extends State<WhisperSecPage> {
   @override
   Widget build(BuildContext context) {
     final panel = DesktopSidePanelScope.maybeOf(context);
+    if (panel == null && PlatformUtils.isMobile) {
+      return MobileInbox.folder(
+        controller: _controller,
+        folderName: widget.name,
+        folderMenu: _controller.threeDotItems,
+        runAction: (item) => item.type.action(
+          context: context,
+          controller: _controller,
+          item: item,
+        ),
+      );
+    }
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(

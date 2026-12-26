@@ -1078,8 +1078,8 @@
   "settingsFontSize": "Font size",
   "settingsHomeTabs": "Home tabs",
   "settingsHomeTabsDescription": "Remove or reorder Home tabs",
-  "settingsNavigationBarEditor": "Edit Navbar",
-  "settingsNavigationBarEditorDescription": "Remove or reorder Navbar items",
+  "settingsNavigationBarEditor": "Navigation bar",
+  "settingsNavigationBarEditorDescription": "Choose and reorder navigation items",
   "settingsExitDirectlyOnBack": "Exit directly with Back",
   "settingsExitDirectlyOnBackDescription": "When on, Back exits from any Home tab; when off, it first returns to the first Navbar tab",
   "settingsScreenRefreshRate": "Screen refresh rate",
@@ -2281,6 +2281,8 @@
       }
     }
   },
+  "castDisconnect": "Disconnect",
+  "castFailed": "Unable to cast",
   "castNoDevices": "No casting devices found",
   "liveSearchHint": "Search rooms or Uploaders",
   "liveContributionRankOnline": "Online rank",
@@ -3314,5 +3316,16 @@
   "readerStart": "Start reading",
   "readerGrid": "Grid",
   "readerList": "List",
-  "readerAll": "All articles"
+  "readerAll": "All articles",
+  "userMedals": "Fan medals",
+  "userMedalWear": "Wear",
+  "userMedalTakeOff": "Take off",
+  "userMedalTotal": "Total",
+  "userMedalToday": "Today",
+  "userMedalDisplay": "Display settings",
+  "previewMountainTitle": "A morning journey through the mountains",
+  "previewMountainAuthor": "Distant Peaks",
+  "previewMountainComment": "When the mist lifted, the whole valley filled with light.",
+  "settingsBarEnabled": "Enabled",
+  "settingsBarOther": "Other items"
 }

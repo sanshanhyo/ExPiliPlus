@@ -1078,8 +1078,8 @@
   "settingsFontSize": "字型大小",
   "settingsHomeTabs": "首頁標籤頁",
   "settingsHomeTabsDescription": "刪除或調換首頁標籤頁",
-  "settingsNavigationBarEditor": "Navbar 編輯",
-  "settingsNavigationBarEditorDescription": "刪除或調換 Navbar",
+  "settingsNavigationBarEditor": "導覽列管理",
+  "settingsNavigationBarEditorDescription": "調整導覽列的項目和順序",
   "settingsExitDirectlyOnBack": "返回時直接退出",
   "settingsExitDirectlyOnBackDescription": "開啟後，在首頁任意標籤頁按返回鍵都會直接退出；關閉後先回到 Navbar 的第一個標籤頁",
   "settingsScreenRefreshRate": "螢幕更新率",
@@ -2281,6 +2281,8 @@
       }
     }
   },
+  "castDisconnect": "停止投放",
+  "castFailed": "投放失敗",
   "castNoDevices": "找不到投放裝置",
   "liveSearchHint": "搜尋直播間或實況主",
   "liveContributionRankOnline": "線上榜",
@@ -3314,5 +3316,16 @@
   "readerStart": "開始閱讀",
   "readerGrid": "網格",
   "readerList": "列表",
-  "readerAll": "全部文章"
+  "readerAll": "全部文章",
+  "userMedals": "粉絲勳章",
+  "userMedalWear": "佩戴",
+  "userMedalTakeOff": "取消佩戴",
+  "userMedalTotal": "累計",
+  "userMedalToday": "今日",
+  "userMedalDisplay": "展示設定",
+  "previewMountainTitle": "走進山海，一段清晨的旅程",
+  "previewMountainAuthor": "遠山來信",
+  "previewMountainComment": "晨霧散開的時候，整片山谷都亮了起來。",
+  "settingsBarEnabled": "已啟用",
+  "settingsBarOther": "其他入口"
 }

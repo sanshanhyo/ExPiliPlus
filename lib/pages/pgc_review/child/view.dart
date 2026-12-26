@@ -1,3 +1,4 @@
+import 'package:ex_piliplus/pages/pgc_review/mobile_review.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
 import 'package:ex_piliplus/common/skeleton/video_reply.dart';
 import 'package:ex_piliplus/common/style.dart';
@@ -77,7 +78,9 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
           _buildHeader(theme),
           SliverPadding(
             padding: EdgeInsets.only(
-              bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
+              bottom:
+                  MediaQuery.viewPaddingOf(context).bottom +
+                  (PlatformUtils.isMobile ? 18 : 100),
             ),
             sliver: Obx(
               () => _buildBody(theme, _controller.loadingState.value),
@@ -114,7 +117,10 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
                 itemCount: response.length,
                 separatorBuilder: (context, index) => divider,
               )
-            : HttpError(onReload: _controller.onReload),
+            : HttpError(
+                scene: PlatformUtils.isMobile ? GlassScene.comment : null,
+                onReload: _controller.onReload,
+              ),
       Error(:final errMsg) => HttpError(
         errMsg: errMsg,
         onReload: _controller.onReload,
@@ -188,6 +194,34 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
       ),
     );
 
+    if (PlatformUtils.isMobile) {
+      final canRate = !isLongReview && item.reviewId != null;
+      return MobileReviewRow(
+        item: item,
+        long: isLongReview,
+        open: isLongReview && item.articleId != null
+            ? () => ArticlePage.toArticlePage(
+                id: item.articleId!.toString(),
+                type: .read,
+              )
+            : null,
+        author: item.author?.mid == null
+            ? null
+            : () => Get.toNamed('/member?mid=${item.author!.mid}'),
+        more: canRate && item.author != null ? showMore : null,
+        like: canRate
+            ? () =>
+                  _controller.onLike(item, item.stat?.liked == 1, item.reviewId)
+            : null,
+        dislike: canRate
+            ? () => _controller.onDislike(
+                item,
+                item.stat?.disliked == 1,
+                item.reviewId,
+              )
+            : null,
+      );
+    }
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -390,16 +424,20 @@ class _PgcReviewChildPageState extends State<PgcReviewChildPage>
       child: Row(
         mainAxisAlignment: .spaceBetween,
         children: [
-          Obx(
-            () {
-              final count = _controller.count.value;
-              return count == null
-                  ? const SizedBox.shrink()
-                  : Text(
-                      context.l10n.reviewCount(NumUtils.numFormat(count)),
-                      style: const TextStyle(fontSize: 13),
-                    );
-            },
+          Flexible(
+            child: Obx(
+              () {
+                final count = _controller.count.value;
+                return count == null
+                    ? const SizedBox.shrink()
+                    : Text(
+                        context.l10n.reviewCount(NumUtils.numFormat(count)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13),
+                      );
+              },
+            ),
           ),
           TextButton.icon(
             style: Style.buttonStyle,

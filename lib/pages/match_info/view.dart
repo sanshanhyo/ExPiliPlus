@@ -1,3 +1,8 @@
+import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
+import 'package:ex_piliplus/common/widgets/tool_app_bar.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
 import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
@@ -42,7 +47,7 @@ class _MatchInfoPageState extends CommonDynPageState<MatchInfoPage> {
   Widget build(BuildContext context) {
     final child = Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text(context.l10n.matchDetails)),
+      appBar: toolAppBar(title: Text(context.l10n.matchDetails)),
       body: ViewSafeArea(
         child: refreshIndicator(
           onRefresh: controller.onRefresh,
@@ -65,33 +70,49 @@ class _MatchInfoPageState extends CommonDynPageState<MatchInfoPage> {
     return fabAnimWrapper(child: child);
   }
 
+  Widget _status(Widget child) =>
+      PlatformUtils.isMobile ? Flexible(flex: 2, child: child) : child;
+
   Widget _buildInfo(LoadingState<MatchContest?> infoState) {
+    if (PlatformUtils.isMobile) {
+      if (infoState is Loading) {
+        return const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.all(28),
+            child: Center(child: GlassMotion.dots()),
+          ),
+        );
+      }
+      if (infoState case Error(:final errMsg)) {
+        return HttpError(errMsg: errMsg, onReload: controller.getMatchInfo);
+      }
+    }
     if (infoState case Success(:final response?)) {
       try {
-        return SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Column(
-              spacing: 12,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Text(
-                    '${response.season?.title ?? ''}  ${response.gameStage ?? ''}',
-                  ),
+        final scoreboard = Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Column(
+            spacing: 12,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Center(
+                child: Text(
+                  '${response.season?.title ?? ''}  ${response.gameStage ?? ''}',
                 ),
-                Row(
-                  spacing: 20,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (response.homeTeam != null)
-                      Expanded(
-                        child: Align(
-                          alignment: const Alignment(0.8, 1),
-                          child: buildTeamInfo(response.homeTeam!),
-                        ),
+              ),
+              Row(
+                spacing: PlatformUtils.isMobile ? 8 : 20,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (response.homeTeam != null)
+                    Expanded(
+                      child: Align(
+                        alignment: const Alignment(0.8, 1),
+                        child: buildTeamInfo(response.homeTeam!),
                       ),
+                    ),
+                  _status(
                     Column(
                       spacing: 10,
                       mainAxisSize: MainAxisSize.min,
@@ -130,7 +151,10 @@ class _MatchInfoPageState extends CommonDynPageState<MatchInfoPage> {
                             ),
                             onPressed: () =>
                                 PageUtils.toLiveRoom(response.liveRoom),
-                            child: Text(context.l10n.matchWatchLive),
+                            child: Text(
+                              context.l10n.matchWatchLive,
+                              textAlign: TextAlign.center,
+                            ),
                           )
                         else if (response.contestStatus == 3)
                           Text(
@@ -153,18 +177,33 @@ class _MatchInfoPageState extends CommonDynPageState<MatchInfoPage> {
                           ),
                       ],
                     ),
-                    if (response.awayTeam != null)
-                      Expanded(
-                        child: Align(
-                          alignment: const Alignment(-0.8, -1),
-                          child: buildTeamInfo(response.awayTeam!),
-                        ),
+                  ),
+                  if (response.awayTeam != null)
+                    Expanded(
+                      child: Align(
+                        alignment: const Alignment(-0.8, -1),
+                        child: buildTeamInfo(response.awayTeam!),
                       ),
-                  ],
-                ),
-              ],
-            ),
+                    ),
+                ],
+              ),
+            ],
           ),
+        );
+        return SliverToBoxAdapter(
+          child: PlatformUtils.isMobile
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+                  child: GlassSurface(
+                    level: GlassLevel.light,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    child: scoreboard,
+                  ),
+                )
+              : scoreboard,
         );
       } catch (_) {
         return const SliverToBoxAdapter();
@@ -178,7 +217,7 @@ class _MatchInfoPageState extends CommonDynPageState<MatchInfoPage> {
     Get.to(
       Scaffold(
         resizeToAvoidBottomInset: false,
-        appBar: AppBar(
+        appBar: toolAppBar(
           title: Text(context.l10n.replyDetails),
           shape: Border(
             bottom: BorderSide(

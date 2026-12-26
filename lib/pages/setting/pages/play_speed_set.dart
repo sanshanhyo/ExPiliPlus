@@ -1,4 +1,7 @@
+import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
+import 'package:ex_piliplus/utils/platform_utils.dart';
 import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+
 import 'dart:math';
 
 import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
@@ -188,9 +191,120 @@ class _PlaySpeedPageState extends State<PlaySpeedPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (PlatformUtils.isMobile) {
+      final c = theme.colorScheme;
+      final l = context.l10n;
+      final selected = speedList.indexOf(playSpeedDefault);
+      return Scaffold(
+        appBar: toolAppBar(
+          title: Text(l.settingsPlaybackSpeed),
+          actions: [
+            IconButton(
+              tooltip: l.settingsReset,
+              onPressed: () async {
+                await video.delete(VideoBoxKey.speedsList);
+                if (mounted) setState(() => speedList = Pref.speedList);
+              },
+              icon: const Icon(Icons.restart_alt_rounded),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              ToolGroup(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                    child: Column(
+                      children: [
+                        Text(l.settingsPlaybackSpeedDefault),
+                        Text(
+                          '$playSpeedDefault×',
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            color: c.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        if (speedList.length > 1 && selected >= 0)
+                          Slider(
+                            value: selected.toDouble(),
+                            max: (speedList.length - 1).toDouble(),
+                            divisions: speedList.length - 1,
+                            semanticFormatterCallback: (i) =>
+                                '${speedList[i.round()]}×',
+                            onChanged: (i) => setState(
+                              () => playSpeedDefault = speedList[i.round()],
+                            ),
+                            onChangeEnd: (i) => menuAction(i.round(), 1),
+                          ),
+                      ],
+                    ),
+                  ),
+                  SetSwitchItem(
+                    title: l.settingsPlaybackSpeedDynamicLongPress,
+                    subtitle:
+                        l.settingsPlaybackSpeedDynamicLongPressDescription,
+                    setKey: SettingBoxKey.enableAutoLongPressSpeed,
+                    defaultVal: enableAutoLongPressSpeed,
+                    onChanged: (v) =>
+                        setState(() => enableAutoLongPressSpeed = v),
+                  ),
+                  if (!enableAutoLongPressSpeed)
+                    ListTile(
+                      title: Text(l.settingsPlaybackSpeedDefaultLongPress),
+                      trailing: Text('$longPressSpeedDefault×'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 22),
+              Padding(
+                padding: const EdgeInsets.only(left: 8, bottom: 10),
+                child: Text(
+                  l.settingsPlaybackSpeedList,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              ToolGroup(
+                padding: const EdgeInsets.all(12),
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      for (var i = 0; i < speedList.length; i++)
+                        ActionChip(
+                          avatar: i == selected
+                              ? const Icon(Icons.check_rounded, size: 16)
+                              : null,
+                          backgroundColor: i == selected
+                              ? c.primaryContainer
+                              : c.surfaceContainerHigh,
+                          shape: const StadiumBorder(),
+                          side: BorderSide.none,
+                          label: Text('${speedList[i]}×'),
+                          onPressed: () => showBottomSheet(theme, i),
+                        ),
+                      ActionChip(
+                        label: Text(l.settingsAdd),
+                        avatar: const Icon(Icons.add_rounded, size: 18),
+                        onPressed: onAddSpeed,
+                        shape: const StadiumBorder(),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
+      appBar: toolAppBar(
         title: Text(context.l10n.settingsPlaybackSpeed),
         actions: [
           TextButton(
