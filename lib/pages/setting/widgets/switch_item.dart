@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
 
-import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/pages/setting/desktop/settings_restart_notice.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/flutter/list_tile.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 import 'package:hive_ce/hive.dart';
 

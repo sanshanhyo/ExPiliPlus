@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/services/qr_image_recognizer.dart';
+import 'package:yuri/services/qr_image_recognizer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
 import 'package:zxing2/qrcode.dart';

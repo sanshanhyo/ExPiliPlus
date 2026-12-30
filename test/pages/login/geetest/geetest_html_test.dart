@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:ex_piliplus/pages/login/geetest/geetest_html.dart';
+import 'package:yuri/pages/login/geetest/geetest_html.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

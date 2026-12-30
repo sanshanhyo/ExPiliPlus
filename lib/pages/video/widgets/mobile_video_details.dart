@@ -1,10 +1,10 @@
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/pages/member/widget/mobile_member_shell.dart'
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/pages/member/widget/mobile_member_shell.dart'
     show MobileProfileIndicator;
-import 'package:ex_piliplus/utils/image_utils.dart';
+import 'package:yuri/utils/image_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The status bar, collapsed player and the strip under it share one tween.

@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/models/common/badge_type.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/models/common/badge_type.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget liveRcmdPanel(

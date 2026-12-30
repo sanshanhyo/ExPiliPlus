@@ -1,5 +1,7 @@
 abstract final class Constants {
-  static const appName = 'ExPiliplus';
+  static const appName = 'Yuri';
+  // Keep the original name for paths used by existing installations.
+  static const legacyAppName = 'ExPiliplus';
   static const sourceCodeUrl = 'https://github.com/sanshanhyo/ExPiliPlus';
 
   // 27eb53fc9058f8c3  移动端 Android

@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models_new/live/live_danmaku/danmaku_msg.dart';
-import 'package:ex_piliplus/models_new/live/live_superchat/item.dart';
-import 'package:ex_piliplus/models_new/live/live_superchat/user_info.dart';
-import 'package:ex_piliplus/pages/danmaku/danmaku_model.dart';
-import 'package:ex_piliplus/pages/live_room/controller.dart';
-import 'package:ex_piliplus/pages/live_room/superchat/superchat_card.dart';
-import 'package:ex_piliplus/pages/live_room/widgets/chat_panel.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models_new/live/live_danmaku/danmaku_msg.dart';
+import 'package:yuri/models_new/live/live_superchat/item.dart';
+import 'package:yuri/models_new/live/live_superchat/user_info.dart';
+import 'package:yuri/pages/danmaku/danmaku_model.dart';
+import 'package:yuri/pages/live_room/controller.dart';
+import 'package:yuri/pages/live_room/superchat/superchat_card.dart';
+import 'package:yuri/pages/live_room/widgets/chat_panel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

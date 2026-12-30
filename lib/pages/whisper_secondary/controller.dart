@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/app/im/v1.pb.dart'
     show Offset, Session, SessionPageType, SessionSecondaryReply, ThreeDotItem;
-import 'package:ex_piliplus/grpc/im.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/common/common_whisper_controller.dart';
+import 'package:yuri/grpc/im.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/common/common_whisper_controller.dart';
 import 'package:get/get.dart';
 import 'package:protobuf/protobuf.dart' show PbMap;
 

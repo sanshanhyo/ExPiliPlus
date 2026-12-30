@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/pages/video/widgets/player_quick_action_editor_actions.dart';
+import 'package:yuri/pages/video/widgets/player_quick_action_editor_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

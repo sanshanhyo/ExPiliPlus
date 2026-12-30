@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/parse_string.dart';
+import 'package:yuri/utils/parse_string.dart';
 
 class ReservationCardItem {
   int? sid;

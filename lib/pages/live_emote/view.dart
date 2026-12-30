@@ -1,17 +1,17 @@
 import 'dart:math';
 
-import 'package:ex_piliplus/common/widgets/custom_tooltip.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+import 'package:yuri/common/widgets/custom_tooltip.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/loading_widget/loading_widget.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart'
     show tabBarView, platformClampingPhysics;
-import 'package:ex_piliplus/common/widgets/emote_tooltip.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/image_type.dart';
-import 'package:ex_piliplus/models_new/live/live_emote/datum.dart';
-import 'package:ex_piliplus/models_new/live/live_emote/emoticon.dart';
-import 'package:ex_piliplus/pages/live_emote/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/emote_tooltip.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/image_type.dart';
+import 'package:yuri/models_new/live/live_emote/datum.dart';
+import 'package:yuri/models_new/live/live_emote/emoticon.dart';
+import 'package:yuri/pages/live_emote/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

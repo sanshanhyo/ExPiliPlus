@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/space/space_season_series/meta.dart';
+import 'package:yuri/models_new/space/space_season_series/meta.dart';
 
 class SpaceSsModel {
   SpaceSsMeta? meta;

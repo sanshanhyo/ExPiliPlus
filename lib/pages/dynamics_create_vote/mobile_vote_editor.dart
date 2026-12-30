@@ -1,14 +1,15 @@
+import 'package:yuri/router/mobile_page_route.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDatePicker;
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/models/dynamics/vote_model.dart';
-import 'package:ex_piliplus/pages/dynamics_create_vote/controller.dart';
-import 'package:ex_piliplus/pages/follow/mobile_relations.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/models/dynamics/vote_model.dart';
+import 'package:yuri/pages/dynamics_create_vote/controller.dart';
+import 'package:yuri/pages/follow/mobile_relations.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,7 +31,7 @@ class MobileVoteEditor extends StatefulWidget {
 class _MobileVoteEditorState extends State<MobileVoteEditor>
     with SingleTickerProviderStateMixin {
   CreateVoteController get c => widget.controller;
-  late final _tabs = TabController(
+  late final _tabs = AppTabController(
     length: 2,
     initialIndex: c.type.value,
     vsync: this,

@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/models_new/follow/data.dart';
-import 'package:ex_piliplus/models_new/follow/list.dart';
-import 'package:ex_piliplus/pages/common/search/common_search_page.dart';
-import 'package:ex_piliplus/pages/follow/widgets/follow_item.dart';
-import 'package:ex_piliplus/pages/follow_search/controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/models_new/follow/data.dart';
+import 'package:yuri/models_new/follow/list.dart';
+import 'package:yuri/pages/common/search/common_search_page.dart';
+import 'package:yuri/pages/follow/widgets/follow_item.dart';
+import 'package:yuri/pages/follow_search/controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

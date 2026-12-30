@@ -1,9 +1,9 @@
 import 'dart:async' show unawaited;
 
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/id_utils.dart';
 import 'package:flutter/foundation.dart';
 
 String? desktopWatchHistoryKey({int? aid, String? bvid, int? episodeId}) {

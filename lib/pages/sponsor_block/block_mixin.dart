@@ -1,27 +1,27 @@
-import 'package:ex_piliplus/pages/sponsor_block/mobile_segments.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/pages/sponsor_block/mobile_segments.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async' show StreamSubscription, Timer, unawaited;
 import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
 
-import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
-import 'package:ex_piliplus/common/widgets/progress_bar/segment_progress_bar.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/sponsor_block.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/segment_model.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
-import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
-import 'package:ex_piliplus/services/smart_skip/fallback.dart';
-import 'package:ex_piliplus/services/smart_skip/service.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:yuri/common/widgets/progress_bar/segment_progress_bar.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/sponsor_block.dart';
+import 'package:yuri/models/common/sponsor_block/segment_model.dart';
+import 'package:yuri/models/common/sponsor_block/segment_type.dart';
+import 'package:yuri/models/common/sponsor_block/skip_type.dart';
+import 'package:yuri/models_new/sponsor_block/segment_item.dart';
+import 'package:yuri/services/smart_skip/fallback.dart';
+import 'package:yuri/services/smart_skip/service.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';

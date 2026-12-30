@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations_en.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations_zh.dart';
-import 'package:ex_piliplus/models/common/rcmd_source.dart';
-import 'package:ex_piliplus/pages/rcmd/controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/l10n/generated/app_localizations_en.dart';
+import 'package:yuri/l10n/generated/app_localizations_zh.dart';
+import 'package:yuri/models/common/rcmd_source.dart';
+import 'package:yuri/pages/rcmd/controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,27 +1,27 @@
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/user/info.dart';
-import 'package:ex_piliplus/models/user/stat.dart';
-import 'package:ex_piliplus/models_new/coin_log/data.dart';
-import 'package:ex_piliplus/models_new/follow/data.dart';
-import 'package:ex_piliplus/models_new/history/data.dart';
-import 'package:ex_piliplus/models_new/later/data.dart';
-import 'package:ex_piliplus/models_new/login_log/data.dart';
-import 'package:ex_piliplus/models_new/media_list/data.dart';
-import 'package:ex_piliplus/models_new/relation/data.dart';
-import 'package:ex_piliplus/models_new/space_setting/data.dart';
-import 'package:ex_piliplus/models_new/sub/sub/data.dart';
-import 'package:ex_piliplus/models_new/user_real_name/data.dart';
-import 'package:ex_piliplus/models_new/video/video_tag/data.dart';
-import 'package:ex_piliplus/services/desktop_watch_history.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/app_sign.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/wbi_sign.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/user/info.dart';
+import 'package:yuri/models/user/stat.dart';
+import 'package:yuri/models_new/coin_log/data.dart';
+import 'package:yuri/models_new/follow/data.dart';
+import 'package:yuri/models_new/history/data.dart';
+import 'package:yuri/models_new/later/data.dart';
+import 'package:yuri/models_new/login_log/data.dart';
+import 'package:yuri/models_new/media_list/data.dart';
+import 'package:yuri/models_new/relation/data.dart';
+import 'package:yuri/models_new/space_setting/data.dart';
+import 'package:yuri/models_new/sub/sub/data.dart';
+import 'package:yuri/models_new/user_real_name/data.dart';
+import 'package:yuri/models_new/video/video_tag/data.dart';
+import 'package:yuri/services/desktop_watch_history.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/app_sign.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/wbi_sign.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -40,13 +40,17 @@ abstract final class UserHttp {
   // }
 
   static Future<LoadingState<UserInfoData>> userInfo({Account? account}) async {
+    final session = Accounts.mainSession;
+    final owner = account ?? session.account;
     final res = await Request().get(
       Api.userInfo,
-      options: account == null ? null : Options(extra: {'account': account}),
+      options: Options(extra: {'account': owner}),
     );
     if (res.data['code'] == 0) {
       UserInfoData data = UserInfoData.fromJson(res.data['data']);
-      if (account == null || identical(account, Accounts.main)) {
+      if (session.isCurrent &&
+          identical(owner, session.account) &&
+          data.mid == owner.mid) {
         GlobalData().coins = data.money;
       }
       return Success(data);
@@ -55,7 +59,9 @@ abstract final class UserHttp {
     }
   }
 
-  static Future<LoadingState<UserStat>> userStatOwner({Account? account}) async {
+  static Future<LoadingState<UserStat>> userStatOwner({
+    Account? account,
+  }) async {
     final res = await Request().get(
       Api.userStatOwner,
       options: account == null ? null : Options(extra: {'account': account}),
@@ -406,8 +412,11 @@ abstract final class UserHttp {
     }
   }
 
-  static Future<LoadingState<num?>> getCoin() async {
-    final res = await Request().get(Api.getCoin);
+  static Future<LoadingState<num?>> getCoin({Account? account}) async {
+    final res = await Request().get(
+      Api.getCoin,
+      options: Options(extra: {'account': account ?? Accounts.main}),
+    );
     if (res.data['code'] == 0) {
       return Success(res.data['data']?['money']);
     } else {

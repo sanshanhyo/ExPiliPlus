@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/video/widgets/shutdown_timer_indicators.dart';
-import 'package:ex_piliplus/services/shutdown_timer_snapshot.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/video/widgets/shutdown_timer_indicators.dart';
+import 'package:yuri/services/shutdown_timer_snapshot.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/material.dart' show MaterialApp, Locale, SizedBox;
 import 'package:flutter_test/flutter_test.dart';

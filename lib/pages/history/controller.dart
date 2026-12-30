@@ -1,16 +1,17 @@
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/models_new/history/data.dart';
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/models_new/history/tab.dart';
-import 'package:ex_piliplus/pages/common/multi_select/multi_select_controller.dart';
-import 'package:ex_piliplus/pages/history/base_controller.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/models_new/history/data.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/models_new/history/tab.dart';
+import 'package:yuri/pages/common/multi_select/multi_select_controller.dart';
+import 'package:yuri/pages/history/base_controller.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -76,7 +77,7 @@ class HistoryController
       final tab = data.tab;
       if (tabs.isEmpty && tab != null && tab.isNotEmpty) {
         tabs.value = tab;
-        tabController = TabController(
+        tabController = AppTabController(
           initialIndex: initialTab == null
               ? 0
               : tab.indexWhere((item) => item.type == initialTab) + 1,

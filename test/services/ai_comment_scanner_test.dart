@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
-import 'package:ex_piliplus/services/ai_comment_scanner.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart';
+import 'package:yuri/services/ai_comment_scanner.dart';
 import 'package:fixnum/fixnum.dart';
-import 'package:ex_piliplus/grpc/bilibili/pagination.pb.dart';
+import 'package:yuri/grpc/bilibili/pagination.pb.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/scheduler.dart';
 

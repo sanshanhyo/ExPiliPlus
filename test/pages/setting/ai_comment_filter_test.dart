@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/setting/pages/ai_comment_filter.dart';
-import 'package:ex_piliplus/services/ai_comment_filter_settings.dart';
-import 'package:ex_piliplus/services/ojinjinnet_nano_model.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/setting/pages/ai_comment_filter.dart';
+import 'package:yuri/services/ai_comment_filter_settings.dart';
+import 'package:yuri/services/ojinjinnet_nano_model.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';

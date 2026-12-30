@@ -1,0 +1,31 @@
+name: cached_network_image_ce
+publish_to: none
+description: Community Edition Flutter library to load and cache network images.
+  Can also be used with placeholder and error widgets.
+homepage: https://github.com/Erengun/flutter_cached_network_image_ce
+repository: https://github.com/Erengun/flutter_cached_network_image_ce/tree/develop/cached_network_image
+topics:
+  - cache
+  - image
+  - network-image
+version: 4.11.1
+
+environment:
+  sdk: ^3.0.0
+  flutter: ">=3.10.0"
+
+dependencies:
+  cached_network_image_platform_interface_ce:
+    path: ../cached_network_image_platform_interface_ce
+  crypto: ^3.0.0
+  flutter:
+    sdk: flutter
+  hive_ce: ^2.0.0
+  http: ^1.6.0
+
+  octo_image:
+    path: ../octo_image
+  path: ^1.8.0
+  path_provider: ^2.0.0
+
+  material_ui: any

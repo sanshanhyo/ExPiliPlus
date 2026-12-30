@@ -1,0 +1,10 @@
+# Yuri player dependencies
+
+The MIT-licensed media_kit plugins retain each package's LICENSE and source headers.
+The original commits are recorded in SOURCE_COMMIT in each imported directory.
+
+* [media_kit_video 1.2.5](https://github.com/bggRGjQaUbCoE/media-kit/tree/85f0a69ea66b100882b27a3375c72e5155375343/media_kit_video) includes custom native texture and full-screen behavior.
+* [media_kit_native_event_loop 1.0.9 and iOS and Windows libraries](https://github.com/My-Responsitories/media-kit/tree/73771ec38176be2d984a3049c28177bce23b54a0) share media_kit's base revision. The Android event loop uses the same C++ source with a minimal mpv handle declaration.
+* Darwin plugins use the ISC headers from [mpv v0.36.0](https://github.com/mpv-player/mpv/archive/refs/tags/v0.36.0.tar.gz), archive SHA-256 29abc44f8ebee013bb2f9fe14d80b30db19b534c679056e4851ceadf5a5e8bf6. Both Pod targets use the local headers in media_kit_native_event_loop. iOS still fetches the SHA-256-pinned gungun974 XCFramework from its Makefile. macOS uses the hosted media_kit_libs_macos_video plugin.
+* The Windows x64 archive is the original [mpv-dev build](https://github.com/bggRGjQaUbCoE/mpv-winbuild-cmake/releases/download/20260607/mpv-dev-x86_64-20260607-git-43b14a4.7z), verified against the former package checksum and stored in media_kit_libs_windows_video/windows/artifacts. See [mpv source](https://github.com/mpv-player/mpv/tree/43b14a4), [build configuration](https://github.com/bggRGjQaUbCoE/mpv-winbuild-cmake/blob/20260607/packages/mpv.cmake) and adjacent Copyright, LICENSE.GPL and LICENSE.LGPL. The build configuration sets -Dgpl=false. Check corresponding source and bundled library notices before redistributing binaries. The windows/archives.cmake script verifies the local mpv archive and the separately fetched ANGLE v1.0.1 archive with SHA-256 before extraction.
+* [Android build sources and licensing](../android-gif-libmpv/LICENSES.md) accompany the local GIF recipe. Build output records resolved dependency revisions. The existing three ABI archives retain their original metadata.

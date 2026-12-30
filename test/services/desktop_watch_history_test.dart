@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/models_new/history/history.dart';
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/services/desktop_watch_history.dart';
+import 'package:yuri/models_new/history/history.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/services/desktop_watch_history.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 HistoryItemModel _item(

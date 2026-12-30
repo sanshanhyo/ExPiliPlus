@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/image/image_save.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/image/image_save.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/models/search/result.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SearchActivityItem extends StatelessWidget {

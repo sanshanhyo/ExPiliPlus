@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/utils/num_utils.dart';
 
 class UserInfo {
   final int viewCount;

@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/models_new/live/live_medal_wall/uinfo_medal.dart';
-import 'package:ex_piliplus/utils/color_utils.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/models_new/live/live_medal_wall/uinfo_medal.dart';
+import 'package:yuri/utils/color_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _kFontSize = 10.0;

@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/follow_search/controller.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/follow_search/controller.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 

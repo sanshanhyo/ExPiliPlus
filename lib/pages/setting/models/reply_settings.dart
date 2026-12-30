@@ -1,21 +1,21 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/grpc/reply.dart';
-import 'package:ex_piliplus/models/common/reply/reply_sort_type.dart';
-import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/pages/setting/pages/ai_comment_filter.dart';
-import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
-import 'package:ex_piliplus/services/ojinjinnet_nano.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/grpc/reply.dart';
+import 'package:yuri/models/common/reply/reply_sort_type.dart';
+import 'package:yuri/pages/setting/models/comment_author_filter_settings.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/pages/setting/pages/ai_comment_filter.dart';
+import 'package:yuri/pages/setting/widgets/slider_dialog.dart';
+import 'package:yuri/pages/video/reply/widgets/reply_item_grpc.dart';
+import 'package:yuri/services/ojinjinnet_nano.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';

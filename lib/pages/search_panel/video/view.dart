@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/common/widgets/sliver/sliver_floating_header.dart';
-import 'package:ex_piliplus/pages/search_panel/video/mobile_results.dart';
-import 'package:ex_piliplus/models/common/search/video_search_type.dart';
-import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/pages/search_panel/video/controller.dart';
-import 'package:ex_piliplus/pages/search_panel/video/desktop_results.dart';
-import 'package:ex_piliplus/pages/search_panel/video/desktop_toolbar.dart';
-import 'package:ex_piliplus/pages/search_panel/view.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/common/widgets/sliver/sliver_floating_header.dart';
+import 'package:yuri/pages/search_panel/video/mobile_results.dart';
+import 'package:yuri/models/common/search/video_search_type.dart';
+import 'package:yuri/models/search/result.dart';
+import 'package:yuri/pages/search_panel/video/controller.dart';
+import 'package:yuri/pages/search_panel/video/desktop_results.dart';
+import 'package:yuri/pages/search_panel/video/desktop_toolbar.dart';
+import 'package:yuri/pages/search_panel/view.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

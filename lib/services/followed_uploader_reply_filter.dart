@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
-import 'package:ex_piliplus/services/followed_uploader_filter.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart';
+import 'package:yuri/services/followed_uploader_filter.dart';
 import 'package:fixnum/fixnum.dart';
 
 /// Retains only the small amount of ancestry needed across paged reply trees.

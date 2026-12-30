@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/models_new/history/tab.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/models_new/history/tab.dart';
 
 class HistoryData {
   List<HistoryTab>? tab;

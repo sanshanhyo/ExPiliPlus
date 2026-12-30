@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:ex_piliplus/grpc/bilibili/community/service/dm/v1.pb.dart';
-import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
-import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
-import 'package:ex_piliplus/services/smart_skip/detector.dart';
-import 'package:ex_piliplus/services/smart_skip/service.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
+import 'package:yuri/grpc/bilibili/community/service/dm/v1.pb.dart';
+import 'package:yuri/models_new/download/bili_download_entry_info.dart';
+import 'package:yuri/models_new/sponsor_block/segment_item.dart';
+import 'package:yuri/services/smart_skip/detector.dart';
+import 'package:yuri/services/smart_skip/service.dart';
+import 'package:yuri/utils/path_utils.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:path/path.dart' as path;
 import 'package:protobuf/protobuf.dart' show InvalidProtocolBufferException;

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/parse_int.dart';
+import 'package:yuri/utils/parse_int.dart';
 
 class LiveFollowItem {
   int? uid;

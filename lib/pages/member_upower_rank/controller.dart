@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/member.dart';
-import 'package:ex_piliplus/models_new/upower_rank/data.dart';
-import 'package:ex_piliplus/models_new/upower_rank/level_info.dart';
-import 'package:ex_piliplus/models_new/upower_rank/rank_info.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/member.dart';
+import 'package:yuri/models_new/upower_rank/data.dart';
+import 'package:yuri/models_new/upower_rank/level_info.dart';
+import 'package:yuri/models_new/upower_rank/rank_info.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 import 'package:get/get.dart';
 
 class UpowerRankController

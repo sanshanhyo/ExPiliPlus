@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
 
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Records the pointer without joining the text-selection gesture arena.
@@ -77,10 +77,14 @@ class _ReplyMenuRoute extends PopupRoute<void> {
     );
     return CustomSingleChildLayout(
       delegate: _MenuLayout(point, MediaQuery.paddingOf(context)),
-      child: DesktopMotion.transition(
-        context,
-        animation,
-        Material(
+      // A fading saveLayer isolates the filter from its backdrop until the
+      // opacity reaches one. Scale the entire pane in a single layer instead.
+      child: ScaleTransition(
+        alignment: alignment,
+        scale: (reduced ? kAlwaysCompleteAnimation : animation)
+            .drive(CurveTween(curve: DesktopMotion.curve))
+            .drive(Tween(begin: .95, end: 1.0)),
+        child: Material(
           key: const ValueKey('desktop-reply-menu'),
           elevation: 8,
           color: Colors.transparent,
@@ -93,20 +97,21 @@ class _ReplyMenuRoute extends PopupRoute<void> {
           clipBehavior: Clip.antiAlias,
           child: GlassSurface(
             radius: 14,
-            child: ListTileTheme.merge(
-              dense: true,
-              minTileHeight: 36,
-              horizontalTitleGap: 10,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+            child: Material(
+              type: MaterialType.transparency,
+              child: ListTileTheme.merge(
+                dense: true,
+                minTileHeight: 36,
+                horizontalTitleGap: 10,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Builder(builder: builder),
               ),
-              child: Builder(builder: builder),
             ),
           ),
         ),
-        alignment: alignment,
-        scale: .95,
       ),
     );
   }

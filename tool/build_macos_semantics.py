@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Build Yuri with flutter/flutter#193372 on the project's pinned Flutter 3.47.9.
+
+Run after the normal macOS dependency setup. The app and the Flutter framework
+are staged separately so no SDK sources or project package mappings are edited.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import tempfile
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+PATCH = ROOT / 'tool/flutter_193372.patch'
+# https://github.com/flutter/flutter/pull/193372.diff (merged as b304cf18b686)
+SHA256 = '9af79e5717cc6b05bf2d577706c22dbe9f605e164ae6321587b2d7f7deea8fac'
+
+
+def local_path(uri):
+    return Path(unquote(urlsplit(uri).path)).resolve()
+
+
+def main():
+    config = json.loads((ROOT / '.dart_tool/package_config.json').read_text())
+    if config.get('flutterVersion') != '3.47.9':
+        raise SystemExit('Revalidate the Flutter patch before changing SDK versions.')
+    if hashlib.sha256(PATCH.read_bytes()).hexdigest() != SHA256:
+        raise SystemExit('Unexpected Flutter patch digest.')
+    sdk = local_path(config['flutterRoot'])
+    metadata = json.loads((sdk / 'bin/cache/flutter.version.json').read_text())
+    if metadata.get('frameworkRevision') != 'c197ca5199e9ee5661e865596c9c07294dfab51c':
+        raise SystemExit('The installed Flutter SDK differs from the validated revision.')
+    flutter = sdk / 'bin/flutter'
+    env = dict(os.environ, PUB_CACHE=str(local_path(config['pubCache'])),
+               FLUTTER_ROOT=str(sdk), PATH=f"{sdk}/bin:{os.environ['PATH']}")
+    output = ROOT / 'build/macos-semantics'
+    output.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='stage-', dir=output) as tmp:
+        stage = Path(tmp)
+        app = stage / 'app'
+        framework = stage / 'packages/flutter'
+        original = sdk / 'packages/flutter'
+        for sub in ('lib', 'test/semantics', 'test/widgets'):
+            (framework / sub).mkdir(parents=True)
+        shutil.copytree(original / 'lib', framework / 'lib', dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns('README*'))
+        for file in ('pubspec.yaml', 'test/semantics/semantics_update_test.dart',
+                     'test/widgets/button_tester.dart'):
+            shutil.copy2(original / file, framework / file)
+        subprocess.run(['patch', '-f', '-F', '0', '-p1', '-i', str(PATCH)],
+                       cwd=stage, check=True)
+        (app / '.dart_tool').mkdir(parents=True)
+        for name in ('pubspec.yaml', 'pubspec.lock', 'l10n.yaml', '.metadata',
+                     '.flutter-plugins-dependencies', '.dart_tool/package_graph.json'):
+            shutil.copy2(ROOT / name, app / name)
+        for name in ('lib', 'hook', 'macos'):
+            shutil.copytree(ROOT / name, app / name, symlinks=True,
+                            ignore=shutil.ignore_patterns('README*', 'Pods', 'xcuserdata'))
+        for name in ('third_party', 'assets'):
+            (app / name).symlink_to(ROOT / name, target_is_directory=True)
+        # Preserve the existing checksum-verified native runtime download cache.
+        archives = Path('.dart_tool/hooks_runner/shared/yuri/build/onnxruntime/archives')
+        if (ROOT / archives).is_dir():
+            shutil.copytree(ROOT / archives, app / archives)
+        package = next(p for p in config['packages'] if p['name'] == 'flutter')
+        if local_path(package['rootUri']) != original.resolve():
+            raise SystemExit('Unexpected Flutter package location.')
+        package['rootUri'] = framework.as_uri()
+        (app / '.dart_tool/package_config.json').write_text(json.dumps(config))
+        shutil.copytree(framework / 'test', app / 'test')
+
+        def run(*args):
+            subprocess.run(args, cwd=app, env=env, check=True)
+
+        run(flutter, 'test', '--no-pub', '--reporter', 'expanded',
+            'test/semantics/semantics_update_test.dart')
+        run(flutter, 'build', 'macos', '--release', '--no-pub')
+        settings = (app / 'macos/Flutter/ephemeral/Flutter-Generated.xcconfig').read_text()
+        if (f'FLUTTER_APPLICATION_PATH={app}' not in settings.splitlines() or
+                f'PACKAGE_CONFIG={app}/.dart_tool/package_config.json' not in settings.splitlines()):
+            raise SystemExit('Xcode used a different project or package configuration.')
+        source = framework / 'lib/src/semantics/semantics.dart'
+        depfiles = (app / '.dart_tool/flutter_build').glob('*/kernel_snapshot_program.d')
+        if not any(str(source) in dep.read_text().replace('\\ ', ' ') for dep in depfiles):
+            raise SystemExit('Release kernel did not use the patched framework.')
+        print('Release kernel input verified:', source, flush=True)
+        bundle = app / 'build/macos/Build/Products/Release/Yuri.app'
+        run('codesign', '--verify', '--deep', '--strict', bundle)
+        run('lipo', '-archs', bundle / 'Contents/MacOS/Yuri')
+        target = output / 'Yuri.app'
+        if target.exists():
+            target.rename(stage / 'previous.app')
+        try:
+            bundle.rename(target)
+        except BaseException:
+            if (stage / 'previous.app').exists():
+                (stage / 'previous.app').rename(target)
+            raise
+        print('Verified release:', target)
+
+
+if __name__ == '__main__':
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    main()

@@ -1,9 +1,9 @@
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/video/play/url.dart' show Volume;
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/video/play/url.dart' show Volume;
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:media_kit/media_kit.dart' show Player;
 
 enum AudioNormalization {

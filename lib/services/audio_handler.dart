@@ -1,27 +1,27 @@
 import 'dart:io' show File, Platform;
 import 'dart:ui' show PlatformDispatcher;
 
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/grpc/bilibili/app/listener/v1.pb.dart'
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/grpc/bilibili/app/listener/v1.pb.dart'
     show DetailItem;
-import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
-import 'package:ex_piliplus/models_new/live/live_room_info_h5/data.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/episode.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/page.dart';
-import 'package:ex_piliplus/pages/common/common_intro_controller.dart';
-import 'package:ex_piliplus/pages/live_room/controller.dart';
-import 'package:ex_piliplus/pages/video/introduction/local/controller.dart';
-import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
-import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
-import 'package:ex_piliplus/services/logger.dart';
-import 'package:ex_piliplus/utils/android/bindings.g.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/models_new/download/bili_download_entry_info.dart';
+import 'package:yuri/models_new/live/live_room_info_h5/data.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/episode.dart';
+import 'package:yuri/models_new/video/video_detail/data.dart';
+import 'package:yuri/models_new/video/video_detail/page.dart';
+import 'package:yuri/pages/common/common_intro_controller.dart';
+import 'package:yuri/pages/live_room/controller.dart';
+import 'package:yuri/pages/video/introduction/local/controller.dart';
+import 'package:yuri/pages/video/introduction/pgc/controller.dart';
+import 'package:yuri/pages/video/introduction/ugc/controller.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/plugin/pl_player/models/play_status.dart';
+import 'package:yuri/services/logger.dart';
+import 'package:yuri/utils/android/bindings.g.dart';
+import 'package:yuri/utils/device_utils.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/storage_pref.dart';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_service_mpris/audio_service_mpris.dart';
@@ -103,6 +103,7 @@ class VideoPlayerServiceHandler extends BaseAudioHandler with SeekHandler {
   bool Function()? isPlaying;
   Future<void>? Function()? onPlay;
   Future<void>? Function()? onPause;
+  Future<void> Function()? onInterruptionPause;
   Future<void>? Function(Duration position)? onSeek;
   void Function()? onSkipToNext;
   void Function()? onSkipToPrevious;

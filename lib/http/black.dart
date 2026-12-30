@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/blacklist/data.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/blacklist/data.dart';
+import 'package:yuri/utils/accounts.dart';
 
 abstract final class BlackHttp {
   static Future<LoadingState<BlackListData>> blackList({

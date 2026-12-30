@@ -1,9 +1,10 @@
 import 'dart:math';
 
-import 'package:ex_piliplus/models_new/space/space/tab2.dart';
-import 'package:ex_piliplus/pages/member/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/models_new/space/space/tab2.dart';
+import 'package:yuri/pages/member/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:get/get.dart';
@@ -41,7 +42,7 @@ class MemberContributeCtr extends GetxController
     tabs = choices
         .map((item) => Tab(text: item.title ?? item.param ?? ''))
         .toList();
-    tabController = TabController(
+    tabController = AppTabController(
       vsync: this,
       length: choices.length,
       initialIndex: min(choices.length - 1, max(0, initialIndex ?? 0)),

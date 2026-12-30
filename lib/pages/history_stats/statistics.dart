@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/history/list.dart';
+import 'package:yuri/models_new/history/list.dart';
 
 enum HistoryStatisticsContentType {
   video,

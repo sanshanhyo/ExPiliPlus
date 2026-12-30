@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/common/widgets/image_viewer/loading_indicator.dart'
+import 'package:yuri/common/widgets/image_viewer/loading_indicator.dart'
     as gallery;
-import 'package:ex_piliplus/common/widgets/text_more/rich_text_more.dart';
+import 'package:yuri/common/widgets/text_more/rich_text_more.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

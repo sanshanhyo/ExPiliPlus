@@ -1,15 +1,15 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo, Content;
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/my_reply/mobile_record.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/reply_visibility.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/my_reply/mobile_record.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/reply_visibility.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';

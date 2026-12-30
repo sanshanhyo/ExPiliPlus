@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// accidentally make a forbidden dependency invisible.
 Set<String> _dependencies(String path) {
   final source = File('lib/$path').readAsStringSync();
-  final from = Uri.parse('package:ex_piliplus/$path');
+  final from = Uri.parse('package:yuri/$path');
   final directives = RegExp(
     r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''',
     multiLine: true,
@@ -17,7 +17,7 @@ Set<String> _dependencies(String path) {
       from
           .resolve(match[1]!)
           .toString()
-          .replaceFirst('package:ex_piliplus/', ''),
+          .replaceFirst('package:yuri/', ''),
   };
 }
 

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/video_card/cover_flight.dart';
+import 'package:yuri/common/widgets/video_card/cover_flight.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

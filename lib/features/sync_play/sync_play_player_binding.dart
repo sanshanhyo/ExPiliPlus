@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/plugin/pl_player/models/play_status.dart';
 
 import 'sync_play_protocol.dart';
 import 'sync_play_service.dart';

@@ -1,16 +1,16 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/desktop_menu.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/pages/common/common_intro_controller.dart';
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/pages/video/widgets/header_control.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/desktop_playback_actions.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/desktop_menu.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/pages/common/common_intro_controller.dart';
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/pages/video/widgets/header_control.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/plugin/pl_player/widgets/desktop_playback_actions.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> showDesktopPlaybackContextMenu(

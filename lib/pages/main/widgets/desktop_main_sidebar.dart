@@ -1,18 +1,18 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:ex_piliplus/models/common/desktop_sidebar_shortcut.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/pages/home/view.dart' show msgBadge, userAvatar;
-import 'package:ex_piliplus/pages/main/widgets/desktop_account_menu_actions.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_account_menu.dart';
-import 'package:ex_piliplus/pages/whisper/view.dart';
-import 'package:ex_piliplus/utils/desktop_chrome.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/models/common/desktop_sidebar_shortcut.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/pages/home/view.dart' show msgBadge, userAvatar;
+import 'package:yuri/pages/main/widgets/desktop_account_menu_actions.dart';
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/pages/main/widgets/desktop_account_menu.dart';
+import 'package:yuri/pages/whisper/view.dart';
+import 'package:yuri/utils/desktop_chrome.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 

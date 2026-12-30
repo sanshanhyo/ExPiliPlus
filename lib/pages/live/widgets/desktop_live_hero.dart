@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/models_new/live/live_feed_index/card_data_list_item.dart';
-import 'package:ex_piliplus/pages/live/desktop_live_preview.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/request_utils.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/models_new/live/live_feed_index/card_data_list_item.dart';
+import 'package:yuri/pages/live/desktop_live_preview.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/request_utils.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -136,7 +136,6 @@ class _DesktopLiveHeroState extends State<DesktopLiveHero> {
     final visible = active;
     final reduced = DesktopMotion.reduced(context);
     final l = context.l10n;
-    final en = Localizations.localeOf(context).languageCode == 'en';
     final bg = ColorScheme.of(context).surface;
     void open() => PageUtils.toLiveRoom(id);
     return CallbackShortcuts(
@@ -405,7 +404,7 @@ class _DesktopLiveHeroState extends State<DesktopLiveHero> {
                                           size: 25,
                                         ),
                                         label: Text(
-                                          en ? 'Watch live' : '进入直播间',
+                                          l.liveWatchNow,
                                         ),
                                       ),
                                       if ((r.uid ?? 0) > 0 &&
@@ -554,11 +553,7 @@ class _FollowState extends State<_Follow> {
       }
     } catch (_) {
       if (!readOnly && mounted) {
-        SmartDialog.showToast(
-          Localizations.localeOf(context).languageCode == "en"
-              ? "Unable to follow"
-              : "关注失败，请重试",
-        );
+        SmartDialog.showToast(context.l10n.liveFollowFailed);
       }
     } finally {
       if (mounted) setState(() => busy = false);

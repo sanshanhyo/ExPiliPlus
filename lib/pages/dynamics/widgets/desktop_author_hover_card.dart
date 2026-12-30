@@ -1,17 +1,17 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart' show CancelToken;
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/member.dart';
-import 'package:ex_piliplus/models_new/space/space/data.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/member.dart';
+import 'package:yuri/models_new/space/space/data.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/num_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DesktopAuthorHoverCard extends StatefulWidget {

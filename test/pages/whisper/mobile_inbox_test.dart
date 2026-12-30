@@ -1,7 +1,7 @@
-import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/app/im/v1.pb.dart'
     show Session, SessionInfo, MsgSummary, Unread;
-import 'package:ex_piliplus/pages/whisper/widgets/mobile_inbox.dart';
-import 'package:ex_piliplus/pages/whisper/widgets/swipe_session.dart';
+import 'package:yuri/pages/whisper/widgets/mobile_inbox.dart';
+import 'package:yuri/pages/whisper/widgets/swipe_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/sponsor_block/segment_item.dart';
 
 /// Keeps community segments authoritative and supplements a missing ad result.
 abstract final class SmartSkipFallback {

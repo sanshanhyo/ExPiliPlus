@@ -2,35 +2,36 @@
 
 import 'dart:async' show StreamSubscription;
 
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/grpc/bilibili/app/listener/v1.pbenum.dart'
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/grpc/bilibili/app/listener/v1.pbenum.dart'
     show PlaylistSource;
-import 'package:ex_piliplus/http/search.dart';
-import 'package:ex_piliplus/models/common/fav_type.dart';
-import 'package:ex_piliplus/models/common/video/source_type.dart';
-import 'package:ex_piliplus/pages/article/view.dart';
-import 'package:ex_piliplus/pages/audio/view.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/vote.dart';
-import 'package:ex_piliplus/pages/fan/view.dart';
-import 'package:ex_piliplus/pages/follow/view.dart';
-import 'package:ex_piliplus/pages/follow_type/followed/view.dart';
-import 'package:ex_piliplus/pages/live/view.dart';
-import 'package:ex_piliplus/pages/rank/view.dart';
-import 'package:ex_piliplus/pages/subscription_detail/view.dart';
-import 'package:ex_piliplus/pages/video/reply_reply/view.dart';
-import 'package:ex_piliplus/utils/bili_utils.dart';
-import 'package:ex_piliplus/utils/desktop/window_controller.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/router/pgc_destination.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/parse_string.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/prediction_square.dart';
-import 'package:ex_piliplus/utils/reply_scheme_helper.dart';
-import 'package:ex_piliplus/utils/request_utils.dart';
-import 'package:ex_piliplus/utils/url_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/http/search.dart';
+import 'package:yuri/models/common/fav_type.dart';
+import 'package:yuri/models/common/video/source_type.dart';
+import 'package:yuri/pages/article/view.dart';
+import 'package:yuri/pages/audio/view.dart';
+import 'package:yuri/pages/dynamics/widgets/vote.dart';
+import 'package:yuri/pages/fan/view.dart';
+import 'package:yuri/pages/follow/view.dart';
+import 'package:yuri/pages/follow_type/followed/view.dart';
+import 'package:yuri/pages/live/view.dart';
+import 'package:yuri/pages/rank/view.dart';
+import 'package:yuri/pages/subscription_detail/view.dart';
+import 'package:yuri/pages/video/reply_reply/view.dart';
+import 'package:yuri/utils/bili_utils.dart';
+import 'package:yuri/utils/desktop/window_controller.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/router/pgc_destination.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/parse_string.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/prediction_square.dart';
+import 'package:yuri/utils/reply_scheme_helper.dart';
+import 'package:yuri/utils/request_utils.dart';
+import 'package:yuri/utils/url_utils.dart';
+import 'package:yuri/utils/utils.dart';
 
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
@@ -404,7 +405,7 @@ abstract final class PiliScheme {
             }
             return false;
           case 'livearea':
-            Get.to(
+            MobilePageRoute.open<void>(
               Scaffold(
                 resizeToAvoidBottomInset: false,
                 appBar: AppBar(title: Text(Get.context!.l10n.liveTitle)),
@@ -413,7 +414,7 @@ abstract final class PiliScheme {
             );
             return true;
           case 'rank':
-            Get.to(RankPage.standalone(Get.context!.l10n.rankingTitle));
+            MobilePageRoute.open<void>(RankPage.standalone(Get.context!.l10n.rankingTitle));
             return true;
           case 'login':
             Get.toNamed('/loginPage');

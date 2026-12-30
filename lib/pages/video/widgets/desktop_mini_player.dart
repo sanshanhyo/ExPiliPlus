@@ -1,16 +1,16 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/pages/danmaku/view.dart';
-import 'package:ex_piliplus/pages/video/widgets/desktop_mini_player_session.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/utils/desktop_chrome.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/pages/danmaku/view.dart';
+import 'package:yuri/pages/video/widgets/desktop_mini_player_session.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/utils/desktop_chrome.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/foundation.dart' show clampDouble;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

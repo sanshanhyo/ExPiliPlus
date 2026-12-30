@@ -1,12 +1,12 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/models/common/app_font_family.dart';
-import 'package:ex_piliplus/services/app_font_archive_extractor.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/font_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/models/common/app_font_family.dart';
+import 'package:yuri/services/app_font_archive_extractor.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/font_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';

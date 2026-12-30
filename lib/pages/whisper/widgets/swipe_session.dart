@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/utils/feed_back.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 

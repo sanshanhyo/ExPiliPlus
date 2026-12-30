@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/common/widgets/image/image_save.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/dyn_content.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/module_panel.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/image/image_save.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/dynamics/widgets/dyn_content.dart';
+import 'package:yuri/pages/dynamics/widgets/module_panel.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

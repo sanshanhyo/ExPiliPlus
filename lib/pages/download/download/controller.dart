@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/models_new/download/download_info.dart';
-import 'package:ex_piliplus/pages/common/multi_select/base.dart'
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/models_new/download/download_info.dart';
+import 'package:yuri/pages/common/multi_select/base.dart'
     show BaseMultiSelectMixin;
-import 'package:ex_piliplus/services/download/download_service.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/services/download/download_service.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';

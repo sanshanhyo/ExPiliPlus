@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/http/search.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/http/search.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';

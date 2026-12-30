@@ -1,9 +1,10 @@
-import 'package:ex_piliplus/models_new/live/live_follow/data.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/author_wheel.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/author_wheel_motion.dart';
-import 'package:ex_piliplus/pages/live_room/widgets/live_room_wheel.dart';
-import 'package:ex_piliplus/utils/settings_import_schema.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/models_new/live/live_follow/data.dart';
+import 'package:yuri/pages/dynamics/widgets/author_wheel.dart';
+import 'package:yuri/pages/dynamics/widgets/author_wheel_motion.dart';
+import 'package:yuri/pages/live_room/widgets/live_room_wheel.dart';
+import 'package:yuri/utils/settings_import_schema.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,6 +46,8 @@ void main() {
         });
         await tester.pumpWidget(
           MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            locale: const Locale('en'),
             home: Scaffold(
               body: LiveRoomWheelGesture(
                 roomId: 1,
@@ -90,6 +93,8 @@ void main() {
   testWidgets('no alternative live room leaves edges free', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        locale: const Locale('en'),
         home: Scaffold(
           body: LiveRoomWheelGesture(
             roomId: 1,

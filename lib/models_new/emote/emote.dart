@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/emote/meta.dart';
+import 'package:yuri/models_new/emote/meta.dart';
 
 class Emote {
   String? text;

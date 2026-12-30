@@ -1,6 +1,6 @@
 // ignore_for_file: constant_identifier_names
 
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 
 enum LiveContributionRankType {
   online_rank('contribution_rank'),

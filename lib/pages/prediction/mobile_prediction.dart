@@ -1,17 +1,25 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/models/prediction/prediction_snapshot.dart';
-import 'package:ex_piliplus/pages/prediction/option_style.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/models/prediction/prediction_snapshot.dart';
+import 'package:yuri/pages/prediction/option_style.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 PreferredSizeWidget predictionBar({
+  required BuildContext context,
   required Widget title,
   required List<Widget> actions,
 }) {
-  if (!PlatformUtils.isMobile) return AppBar(title: title, actions: actions);
+  if (!PlatformUtils.isMobile) {
+    return AppBar(
+      leading: DesktopSidePanelScope.maybeOf(context)?.leading(context),
+      title: title,
+      actions: actions,
+    );
+  }
   return LibraryAppBar(
     title: title,
     actions: [

@@ -1,19 +1,19 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/floating_notice.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/dynamics/desktop_controller.dart';
-import 'package:ex_piliplus/pages/dynamics/desktop_dynamics_reading.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/dynamic_panel.dart';
-import 'package:ex_piliplus/pages/dynamics_tab/controller.dart';
-import 'package:ex_piliplus/utils/desktop_browsing_preferences.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/floating_notice.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/dynamics/desktop_controller.dart';
+import 'package:yuri/pages/dynamics/desktop_dynamics_reading.dart';
+import 'package:yuri/pages/dynamics/widgets/dynamic_panel.dart';
+import 'package:yuri/pages/dynamics_tab/controller.dart';
+import 'package:yuri/utils/desktop_browsing_preferences.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/rendering.dart'
     show
         RenderAbstractViewport,

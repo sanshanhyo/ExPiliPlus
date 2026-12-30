@@ -1,16 +1,16 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/pages/member/widget/mobile_member_hero.dart';
+import 'package:yuri/pages/member/widget/mobile_member_hero.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models_new/space/space/data.dart';
-import 'package:ex_piliplus/models_new/space/space/tab2.dart';
-import 'package:ex_piliplus/pages/member/controller.dart';
-import 'package:ex_piliplus/pages/member/widget/mobile_member_shell.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models_new/space/space/data.dart';
+import 'package:yuri/models_new/space/space/tab2.dart';
+import 'package:yuri/pages/member/controller.dart';
+import 'package:yuri/pages/member/widget/mobile_member_shell.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

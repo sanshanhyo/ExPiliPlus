@@ -1,7 +1,7 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/rcmd_source.dart';
-import 'package:ex_piliplus/models/model_video.dart';
-import 'package:ex_piliplus/pages/rcmd/controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/rcmd_source.dart';
+import 'package:yuri/models/model_video.dart';
+import 'package:yuri/pages/rcmd/controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Measures production recommendation filtering and publication with local data.

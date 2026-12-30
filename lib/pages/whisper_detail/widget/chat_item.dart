@@ -1,33 +1,33 @@
 import 'package:get/get.dart';
-import 'package:ex_piliplus/pages/whisper_detail/widget/mobile_chat.dart';
+import 'package:yuri/pages/whisper_detail/widget/mobile_chat.dart';
 
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/emote_span.dart';
-import 'package:ex_piliplus/common/widgets/gesture/tap_gesture_recognizer.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/image_viewer/hero.dart';
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
-import 'package:ex_piliplus/grpc/bilibili/im/interfaces/v1.pb.dart'
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/emote_span.dart';
+import 'package:yuri/common/widgets/gesture/tap_gesture_recognizer.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/image_viewer/hero.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/grpc/bilibili/im/interfaces/v1.pb.dart'
     show EmotionInfo;
-import 'package:ex_piliplus/grpc/bilibili/im/type.pb.dart' show Msg, MsgType;
-import 'package:ex_piliplus/http/search.dart';
-import 'package:ex_piliplus/models/common/badge_type.dart';
-import 'package:ex_piliplus/models/common/image_preview_type.dart';
-import 'package:ex_piliplus/pages/article/view.dart';
-import 'package:ex_piliplus/models/common/image_type.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/grpc/bilibili/im/type.pb.dart' show Msg, MsgType;
+import 'package:yuri/http/search.dart';
+import 'package:yuri/models/common/badge_type.dart';
+import 'package:yuri/models/common/image_preview_type.dart';
+import 'package:yuri/pages/article/view.dart';
+import 'package:yuri/models/common/image_type.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';

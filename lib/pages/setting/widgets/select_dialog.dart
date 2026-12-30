@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/http/browser_ua.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/common/video/base_quality.dart';
-import 'package:ex_piliplus/models/common/video/cdn_type.dart';
-import 'package:ex_piliplus/models/common/video/video_type.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/models/video/play/url.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/video_utils.dart';
+import 'package:yuri/http/browser_ua.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models/common/video/base_quality.dart';
+import 'package:yuri/models/common/video/cdn_type.dart';
+import 'package:yuri/models/common/video/video_type.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/models/video/play/url.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/video_utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';

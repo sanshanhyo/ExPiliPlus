@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models_new/member/search_archive/slist.dart';
-import 'package:ex_piliplus/models_new/member/search_archive/vlist.dart';
+import 'package:yuri/models_new/member/search_archive/slist.dart';
+import 'package:yuri/models_new/member/search_archive/vlist.dart';
 
 class SearchArchiveList {
   List<ListTag>? tags;

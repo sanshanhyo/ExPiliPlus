@@ -1,22 +1,22 @@
 import 'dart:convert';
 
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/msg/im_user_infos/datum.dart';
-import 'package:ex_piliplus/models_new/msg/msg_at/data.dart';
-import 'package:ex_piliplus/models_new/msg/msg_dnd/uid_setting.dart';
-import 'package:ex_piliplus/models_new/msg/msg_like/data.dart';
-import 'package:ex_piliplus/models_new/msg/msg_like_detail/data.dart';
-import 'package:ex_piliplus/models_new/msg/msg_reply/data.dart';
-import 'package:ex_piliplus/models_new/msg/msg_sys/data.dart';
-import 'package:ex_piliplus/models_new/msg/session_ss/data.dart';
-import 'package:ex_piliplus/models_new/msgfeed_unread/data.dart';
-import 'package:ex_piliplus/models_new/single_unread/data.dart';
-import 'package:ex_piliplus/models_new/upload_bfs/data.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/wbi_sign.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/msg/im_user_infos/datum.dart';
+import 'package:yuri/models_new/msg/msg_at/data.dart';
+import 'package:yuri/models_new/msg/msg_dnd/uid_setting.dart';
+import 'package:yuri/models_new/msg/msg_like/data.dart';
+import 'package:yuri/models_new/msg/msg_like_detail/data.dart';
+import 'package:yuri/models_new/msg/msg_reply/data.dart';
+import 'package:yuri/models_new/msg/msg_sys/data.dart';
+import 'package:yuri/models_new/msg/session_ss/data.dart';
+import 'package:yuri/models_new/msgfeed_unread/data.dart';
+import 'package:yuri/models_new/single_unread/data.dart';
+import 'package:yuri/models_new/upload_bfs/data.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/wbi_sign.dart';
 import 'package:dio/dio.dart';
 
 abstract final class MsgHttp {

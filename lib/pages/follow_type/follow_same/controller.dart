@@ -1,7 +1,7 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/models_new/follow/data.dart';
-import 'package:ex_piliplus/pages/follow_type/controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/models_new/follow/data.dart';
+import 'package:yuri/pages/follow_type/controller.dart';
 
 class FollowSameController extends FollowTypeController {
   @override

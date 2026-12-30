@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/pgc_review_type.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_review/list.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_review/author.dart';
-import 'package:ex_piliplus/pages/pgc_review/mobile_review.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/pgc_review_type.dart';
+import 'package:yuri/models_new/pgc/pgc_review/list.dart';
+import 'package:yuri/models_new/pgc/pgc_review/author.dart';
+import 'package:yuri/pages/pgc_review/mobile_review.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

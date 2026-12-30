@@ -1,6 +1,7 @@
-import 'package:ex_piliplus/models/common/setting_type.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/models/common/setting_type.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CommonSetting extends StatefulWidget {
@@ -48,6 +49,7 @@ class _CommonSettingState extends State<CommonSetting> {
       resizeToAvoidBottomInset: false,
       appBar: showAppBar
           ? AppBar(
+              leading: DesktopBackButton.leading(context),
               title: Text(widget.settingType.localizedTitle(context.l10n)),
             )
           : null,

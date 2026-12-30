@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/pages/sponsor_block/view.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/pages/sponsor_block/view.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:material_ui/material_ui.dart';
 
 SwitchModel biliSmartSkipSetting(BuildContext context) => SwitchModel(

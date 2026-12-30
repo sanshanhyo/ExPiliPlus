@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/pages/prediction/rule_text.dart';
+import 'package:yuri/pages/prediction/rule_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

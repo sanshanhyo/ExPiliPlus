@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/member/archive_order_type_app.dart';
-import 'package:ex_piliplus/models_new/space/space_archive/data.dart';
-import 'package:ex_piliplus/models_new/space/space_archive/item.dart';
-import 'package:ex_piliplus/pages/video/member/desktop_uploads.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/member/archive_order_type_app.dart';
+import 'package:yuri/models_new/space/space_archive/data.dart';
+import 'package:yuri/models_new/space/space_archive/item.dart';
+import 'package:yuri/pages/video/member/desktop_uploads.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
@@ -104,6 +104,11 @@ void main() {
     final bounds = tester.getRect(list);
     expect(bounds.left, 400);
     expect(bounds.width, 400);
+    final sort = find.ancestor(
+      of: find.byIcon(Icons.sort),
+      matching: find.byWidgetPredicate((widget) => widget is TextButton),
+    );
+    expect(tester.getRect(sort).right, closeTo(bounds.right - 6, 1));
     expect(
       tester.getCenter(find.text('Upload 90')).dy,
       closeTo(bounds.center.dy, 1),

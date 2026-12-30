@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter/foundation.dart';
 
 /// Settings for shared desktop feed behavior. The same values are read by

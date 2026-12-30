@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/models/model_owner.dart';
-import 'package:ex_piliplus/models_new/fav/fav_detail/cnt_info.dart';
-import 'package:ex_piliplus/models_new/fav/fav_detail/ogv.dart';
-import 'package:ex_piliplus/models_new/fav/fav_detail/ugc.dart';
-import 'package:ex_piliplus/pages/common/multi_select/base.dart';
+import 'package:yuri/models/model_owner.dart';
+import 'package:yuri/models_new/fav/fav_detail/cnt_info.dart';
+import 'package:yuri/models_new/fav/fav_detail/ogv.dart';
+import 'package:yuri/models_new/fav/fav_detail/ugc.dart';
+import 'package:yuri/pages/common/multi_select/base.dart';
 
 class FavDetailItemModel with MultiSelectData {
   int? id;

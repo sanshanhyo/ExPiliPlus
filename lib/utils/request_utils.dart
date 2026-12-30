@@ -1,44 +1,43 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+
 import 'dart:convert' show jsonEncode;
 import 'dart:math';
 
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
-import 'package:ex_piliplus/grpc/bilibili/im/type.pbenum.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/grpc/bilibili/im/type.pbenum.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/grpc/im.dart';
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/fav.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/member.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/http/validate.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/models/login/model.dart';
-import 'package:ex_piliplus/models_new/fav/fav_detail/media.dart';
-import 'package:ex_piliplus/models_new/later/list.dart';
-import 'package:ex_piliplus/models_new/relation/data.dart';
-import 'package:ex_piliplus/pages/common/multi_select/base.dart';
-import 'package:ex_piliplus/pages/dynamics_tab/controller.dart';
-import 'package:ex_piliplus/pages/fav_detail/controller.dart'
-    show BaseFavController;
-import 'package:ex_piliplus/pages/group_panel/view.dart';
-import 'package:ex_piliplus/pages/login/geetest/geetest_webview_dialog.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/size_ext.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/theme_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/grpc/im.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/fav.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/member.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/http/validate.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/models/login/model.dart';
+import 'package:yuri/models_new/fav/fav_detail/media.dart';
+import 'package:yuri/models_new/later/list.dart';
+import 'package:yuri/models_new/relation/data.dart';
+import 'package:yuri/pages/common/multi_select/base.dart';
+import 'package:yuri/pages/dynamics_tab/controller.dart';
+import 'package:yuri/pages/fav_detail/controller.dart' show BaseFavController;
+import 'package:yuri/pages/group_panel/view.dart';
+import 'package:yuri/pages/login/geetest/geetest_webview_dialog.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/theme_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
@@ -47,11 +46,13 @@ import 'package:get/get.dart';
 
 abstract final class RequestUtils {
   static Future<void> syncHistoryStatus() async {
-    final account = Accounts.history;
+    final session = Accounts.historySession;
+    final account = session.account;
     if (!account.isLogin) {
       return;
     }
     final res = await UserHttp.historyStatus(account: account);
+    if (!session.isCurrent) return;
     if (res case Success(:final response)) {
       GStorage.localCache.put(LocalCacheKey.historyPause, response);
     }

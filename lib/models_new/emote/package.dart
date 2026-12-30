@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/emote/emote.dart';
+import 'package:yuri/models_new/emote/emote.dart';
 
 class Package {
   String? url;

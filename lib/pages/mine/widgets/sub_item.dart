@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/models_new/sub/sub/list.dart';
-import 'package:ex_piliplus/pages/subscription/widgets/item.dart' show onPushSub;
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/models_new/sub/sub/list.dart';
+import 'package:yuri/pages/subscription/widgets/item.dart' show onPushSub;
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MineSubItem extends StatelessWidget {

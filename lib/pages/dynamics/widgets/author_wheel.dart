@@ -1,14 +1,14 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/models/dynamics/up.dart';
-import 'package:ex_piliplus/pages/dynamics/controller.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/author_wheel_motion.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/mobile_feed_header.dart';
-import 'package:ex_piliplus/pages/main/widgets/mobile_edge_zones.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/models/dynamics/up.dart';
+import 'package:yuri/pages/dynamics/controller.dart';
+import 'package:yuri/pages/dynamics/widgets/author_wheel_motion.dart';
+import 'package:yuri/pages/dynamics/widgets/mobile_feed_header.dart';
+import 'package:yuri/pages/main/widgets/mobile_edge_zones.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:material_ui/material_ui.dart';
@@ -330,7 +330,6 @@ class _Arc extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = ColorScheme.of(context);
     final left = motion.fromLeft;
-    final zh = Localizations.localeOf(context).languageCode == 'zh';
     final cancel = motion.cancelling;
     final accent = cancel ? colors.error : colors.primary;
     final focus = motion.slot;
@@ -594,7 +593,7 @@ class _Arc extends StatelessWidget {
                 constraints: BoxConstraints(maxWidth: badgeWidth),
                 child: label(
                   cancel
-                      ? (zh ? '松手取消' : 'Release to cancel')
+                      ? context.l10n.wheelReleaseToCancel
                       : item.uname ?? 'UID ${item.mid}',
                   primary: !cancel,
                 ),

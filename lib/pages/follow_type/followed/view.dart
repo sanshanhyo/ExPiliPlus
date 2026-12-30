@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/pages/follow_type/followed/controller.dart';
-import 'package:ex_piliplus/pages/follow_type/view.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/parse_int.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/pages/follow_type/followed/controller.dart';
+import 'package:yuri/pages/follow_type/view.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/parse_int.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

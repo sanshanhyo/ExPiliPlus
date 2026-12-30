@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

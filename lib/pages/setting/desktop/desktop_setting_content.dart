@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/models/common/enum_with_label.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_setting_previews.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_setting_surfaces.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_catalog.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/models/common/enum_with_label.dart';
+import 'package:yuri/pages/setting/desktop/desktop_setting_previews.dart';
+import 'package:yuri/pages/setting/desktop/desktop_setting_surfaces.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_catalog.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DesktopSettingContent extends StatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/only_layout_widget.dart';
+import 'package:yuri/common/widgets/only_layout_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SelfSizedHorizontalList extends StatefulWidget {

@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/video_card/desktop_video_thumbnail.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/video_card/desktop_video_thumbnail.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum DesktopFeedDensity {

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

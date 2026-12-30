@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/http/fav.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/space/space_fav/data.dart';
-import 'package:ex_piliplus/models_new/space/space_fav/list.dart';
-import 'package:ex_piliplus/pages/common/common_data_controller.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/http/fav.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/space/space_fav/data.dart';
+import 'package:yuri/models_new/space/space_fav/list.dart';
+import 'package:yuri/pages/common/common_data_controller.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';

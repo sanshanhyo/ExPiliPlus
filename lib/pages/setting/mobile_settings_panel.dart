@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPage, CupertinoRouteTransitionMixin;
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
 import 'package:get/get.dart' show Get, Transition, GetNavigation;
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_catalog.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_catalog.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Keep the outer sheet stationary while the category route owns the sole
@@ -318,7 +318,7 @@ class _MobileSettingsPanelState extends State<MobileSettingsPanel> {
                     subtitle:
                         locale.languageCode == 'zh' &&
                             locale.scriptCode != 'Hant'
-                        ? '试试其他关键词，或减少筛选条件。'
+                        ? l.settingsSearchEmptyHint
                         : null,
                   )
                 else ...[

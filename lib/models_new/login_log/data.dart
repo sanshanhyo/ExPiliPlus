@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/login_log/list.dart';
+import 'package:yuri/models_new/login_log/list.dart';
 
 class LoginLogData {
   List<LoginLogItem>? list;

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/sub/sub/list.dart';
+import 'package:yuri/models_new/sub/sub/list.dart';
 
 class SubData {
   int? count;

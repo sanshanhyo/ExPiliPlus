@@ -1,33 +1,33 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/utils/desktop/window_controller.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/utils/desktop/window_controller.dart';
 
 import 'dart:async' show unawaited;
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/models/common/super_chat_type.dart';
-import 'package:ex_piliplus/models/common/video/subtitle_pref_type.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
-import 'package:ex_piliplus/pages/setting/pages/play_speed_set.dart';
-import 'package:ex_piliplus/pages/setting/pages/fullscreen_sc.dart';
-import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
-import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/bottom_progress_behavior.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/fullscreen_mode.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/play_repeat.dart';
-import 'package:ex_piliplus/services/service_locator.dart';
-import 'package:ex_piliplus/services/network_type_service.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/models/common/super_chat_type.dart';
+import 'package:yuri/models/common/video/subtitle_pref_type.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/pages/setting/pages/play_speed_set.dart';
+import 'package:yuri/pages/setting/pages/fullscreen_sc.dart';
+import 'package:yuri/pages/setting/widgets/select_dialog.dart';
+import 'package:yuri/pages/setting/widgets/slider_dialog.dart';
+import 'package:yuri/plugin/pl_player/models/bottom_progress_behavior.dart';
+import 'package:yuri/plugin/pl_player/models/fullscreen_mode.dart';
+import 'package:yuri/plugin/pl_player/models/play_repeat.dart';
+import 'package:yuri/services/service_locator.dart';
+import 'package:yuri/services/network_type_service.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
 List<SettingsModel> playSettings(BuildContext context) {
@@ -211,7 +211,7 @@ List<SettingsModel> playSettings(BuildContext context) {
       onTap: (context, _) {
         final settings = DesktopSettingsNavigator.maybeOf(context);
         if (settings == null) {
-          Get.to<void>(() => const FullScreenSc());
+          MobilePageRoute.openBuilder<void>(() => const FullScreenSc());
         } else {
           settings.push<void>(
             l10n.settingsFullscreenSuperChatSize,

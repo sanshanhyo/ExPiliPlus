@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/log_table/controller.dart';
-import 'package:ex_piliplus/utils/extension/widget_ext.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/loading_widget/loading_widget.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/log_table/controller.dart';
+import 'package:yuri/utils/extension/widget_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:yuri/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:get/get.dart';
 
 class LogPage<T> extends StatefulWidget {

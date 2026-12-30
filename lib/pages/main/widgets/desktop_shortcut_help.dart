@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async' show Timer, unawaited;
 
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/common/widgets/floating_notice.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/common/widgets/floating_notice.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,6 +69,12 @@ class DesktopShortcutScope extends StatefulWidget {
   static void installMacOSMenuHandler() {
     DesktopShortcutChord.trackMacOSModifiers();
     _macOSMenuChannel.setMethodCallHandler((call) async {
+      if (call.method == 'refresh') {
+        return !DesktopShortcutBindings.isRecording &&
+            DesktopShortcut.refresh.chord ==
+                DesktopShortcut.refresh.defaultChord &&
+            _DesktopShortcutScopeState._dispatchShortcut(.refresh);
+      }
       if (call.method != 'focusSearch') throw MissingPluginException();
       // Consume the menu action during composition so AppKit's native Find
       // fallback cannot interrupt the input method.
@@ -91,6 +97,9 @@ class DesktopShortcutScope extends StatefulWidget {
         'key': chord.macOSKeyEquivalent,
         'modifiers': chord.modifiers,
         'recording': DesktopShortcutBindings.isRecording,
+        'defaultRefresh':
+            DesktopShortcut.refresh.chord ==
+            DesktopShortcut.refresh.defaultChord,
       });
     } on MissingPluginException {
       // The shortcut still works through Flutter on hosts without AppKit.

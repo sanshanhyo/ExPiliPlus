@@ -1,0 +1,18 @@
+name: flutter_smart_dialog
+publish_to: none
+description: An elegant Flutter Dialog solution,
+  Easily implement Toast, Loading and custom Dialog,
+  Make the use of the dialog easier!
+version: 5.3.1
+homepage: https://github.com/fluttercandies/flutter_smart_dialog
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  material_ui: any
+  cupertino_ui: any

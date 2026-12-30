@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pb.dart' hide SessionInfo;
-import 'package:ex_piliplus/grpc/bilibili/im/interfaces/v1.pb.dart';
-import 'package:ex_piliplus/grpc/bilibili/im/type.pb.dart';
-import 'package:ex_piliplus/grpc/grpc_req.dart';
-import 'package:ex_piliplus/grpc/url.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
+import 'package:yuri/grpc/bilibili/app/im/v1.pb.dart' hide SessionInfo;
+import 'package:yuri/grpc/bilibili/im/interfaces/v1.pb.dart';
+import 'package:yuri/grpc/bilibili/im/type.pb.dart';
+import 'package:yuri/grpc/grpc_req.dart';
+import 'package:yuri/grpc/url.dart';
+import 'package:yuri/http/loading_state.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:protobuf/protobuf.dart' show PbMap;
 import 'package:uuid/v4.dart';

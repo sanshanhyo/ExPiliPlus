@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models/dynamics/result.dart' show ModuleBlocked;
-import 'package:ex_piliplus/pages/article/widgets/opus_content.dart'
+import 'package:yuri/models/dynamics/result.dart' show ModuleBlocked;
+import 'package:yuri/pages/article/widgets/opus_content.dart'
     show moduleBlockedItem;
 import 'package:material_ui/material_ui.dart';
 

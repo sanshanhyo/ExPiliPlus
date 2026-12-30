@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/pages/search/controller.dart';
-import 'package:ex_piliplus/pages/search/widgets/home_search_flight.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/pages/search/controller.dart';
+import 'package:yuri/pages/search/widgets/home_search_flight.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 

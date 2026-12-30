@@ -1,23 +1,23 @@
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 // 内容
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/text_more/text_more.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/image_grid/image_grid_view.dart';
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/rich_node_panel.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/selectable_region_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/common/widgets/text_more/text_more.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/image_grid/image_grid_view.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/dynamics/widgets/rich_node_panel.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/selectable_region_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:get/get.dart';
 
-part 'package:ex_piliplus/common/widgets/context_menu/dyn_menu_helper.dart';
+part 'package:yuri/common/widgets/context_menu/dyn_menu_helper.dart';
 
 Widget content(
   BuildContext context, {

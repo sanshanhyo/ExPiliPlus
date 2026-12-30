@@ -1,65 +1,68 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 import 'dart:async' show StreamSubscription, Timer, unawaited;
-import 'dart:convert' show ascii, utf8;
+import 'dart:convert' show ascii;
 import 'dart:io' show Platform;
 import 'dart:math' show max, min;
 
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/http/browser_ua.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/common/account_type.dart';
-import 'package:ex_piliplus/models/common/audio_normalization.dart';
-import 'package:ex_piliplus/models/common/super_resolution_type.dart';
-import 'package:ex_piliplus/models/common/video/video_type.dart';
-import 'package:ex_piliplus/models/user/danmaku_rule.dart';
-import 'package:ex_piliplus/models/video/play/url.dart';
-import 'package:ex_piliplus/models_new/video/video_shot/data.dart';
-import 'package:ex_piliplus/pages/danmaku/danmaku_model.dart';
-import 'package:ex_piliplus/pages/sponsor_block/block_mixin.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/data_status.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/double_tap_type.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/duration.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/fullscreen_mode.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/heart_beat_type.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/play_repeat.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/video_fit_type.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/desktop_system_pip.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/fullscreen.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/playback_quality.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/playback_retry.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/playback_session.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/seek_preview_cache.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/source_load_queue.dart';
-import 'package:ex_piliplus/services/desktop_watch_history.dart';
-import 'package:ex_piliplus/services/service_locator.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/android/android_helper.dart';
-import 'package:ex_piliplus/utils/android/bindings.g.dart';
-import 'package:ex_piliplus/utils/asset_utils.dart';
-import 'package:ex_piliplus/utils/desktop/window_controller.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/utils/desktop_window_size.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/extension/box_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/native_geometry_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/danmaku_options.dart';
-import 'package:ex_piliplus/utils/ios/pip_helper.dart';
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/http/browser_ua.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models/common/account_type.dart';
+import 'package:yuri/models/common/audio_normalization.dart';
+import 'package:yuri/models/common/super_resolution_type.dart';
+import 'package:yuri/models/common/video/video_type.dart';
+import 'package:yuri/models/user/danmaku_rule.dart';
+import 'package:yuri/models/video/play/url.dart';
+import 'package:yuri/models_new/video/video_shot/data.dart';
+import 'package:yuri/pages/danmaku/danmaku_model.dart';
+import 'package:yuri/pages/sponsor_block/block_mixin.dart';
+import 'package:yuri/plugin/pl_player/models/data_source.dart';
+import 'package:yuri/plugin/pl_player/models/data_status.dart';
+import 'package:yuri/plugin/pl_player/models/double_tap_type.dart';
+import 'package:yuri/plugin/pl_player/models/duration.dart';
+import 'package:yuri/plugin/pl_player/models/fullscreen_mode.dart';
+import 'package:yuri/plugin/pl_player/models/heart_beat_type.dart';
+import 'package:yuri/plugin/pl_player/models/play_repeat.dart';
+import 'package:yuri/plugin/pl_player/models/play_status.dart';
+import 'package:yuri/plugin/pl_player/models/video_fit_type.dart';
+import 'package:yuri/plugin/pl_player/utils/desktop_system_pip.dart';
+import 'package:yuri/plugin/pl_player/utils/fullscreen.dart';
+import 'package:yuri/plugin/pl_player/utils/playback_quality.dart';
+import 'package:yuri/plugin/pl_player/utils/playback_retry.dart';
+import 'package:yuri/plugin/pl_player/utils/playback_rate_queue.dart';
+import 'package:yuri/plugin/pl_player/utils/playback_session.dart';
+import 'package:yuri/plugin/pl_player/utils/seek_preview_cache.dart';
+import 'package:yuri/plugin/pl_player/utils/media_uri.dart';
+import 'package:yuri/plugin/pl_player/utils/native_source_queue.dart';
+import 'package:yuri/services/desktop_watch_history.dart';
+import 'package:yuri/services/logger.dart';
+import 'package:yuri/services/service_locator.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/android/android_helper.dart';
+import 'package:yuri/utils/android/bindings.g.dart';
+import 'package:yuri/utils/asset_utils.dart';
+import 'package:yuri/utils/desktop/window_controller.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/device_utils.dart';
+import 'package:yuri/utils/desktop_window_size.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/extension/box_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/native_geometry_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:yuri/plugin/pl_player/utils/danmaku_options.dart';
+import 'package:yuri/utils/ios/pip_helper.dart';
 
 import 'package:archive/archive.dart' show getCrc32;
 import 'package:canvas_danmaku/canvas_danmaku.dart';
@@ -146,7 +149,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   int _playerCount = 0;
 
-  late double lastPlaybackSpeed = 1.0;
+  double? _heldBaseRate;
+  double get lastPlaybackSpeed => _heldBaseRate ?? playbackSpeed;
   final RxDouble _playbackSpeed = Pref.playSpeedDefault.obs;
   late final RxDouble _longPressSpeed = Pref.longPressSpeedDefault.obs;
 
@@ -600,6 +604,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }) {
     if (_ownership.activate(session)) {
       final player = _instance;
+      player?._resetTemporaryRate();
       player?.cancelRetry();
       player?._loadedOwner = null;
       // A covered session cannot leave an outstanding wake lock if the next
@@ -755,9 +760,14 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       .._playerCount += 1;
   }
 
-  final _sourceLoads = SourceLoadQueue();
+  final _sourceLoads = NativeSourceQueue(
+    onRetiredError: (error, stackTrace) => LoggerUtils.reportWarning(
+      'Could not retire video source',
+      error: error,
+      stackTrace: stackTrace,
+    ),
+  );
   final _retry = PlaybackRetry();
-  int _sourceTicket = 0;
   bool Function()? _loadedOwner;
 
   void cancelRetry() => _retry.reset(wantsPlay: false);
@@ -808,16 +818,13 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (_playerCount == 0 || !(isCurrent?.call() ?? true)) {
       return Future<void>.value();
     }
-    final ticket = ++_sourceTicket;
     final ownsPlayer = _ownership.capture();
+    _resetTemporaryRate();
     cancelRetry();
-    bool canOpen() =>
-        _playerCount != 0 &&
-        ticket == _sourceTicket &&
-        ownsPlayer() &&
-        (isCurrent?.call() ?? true);
-    return _sourceLoads.run(() async {
-      if (!canOpen()) return;
+    bool stillSelected() =>
+        _playerCount != 0 && ownsPlayer() && (isCurrent?.call() ?? true);
+    return _sourceLoads.replace((load) async {
+      final canOpen = load.isCurrent;
       try {
         // Native pause/open events can still refer to the previous media source.
         _changingSource = true;
@@ -831,7 +838,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         this.width = width;
         this.height = height;
         this.dataSource = dataSource;
-        _loadedOwner = ownsPlayer;
+        _loadedOwner = load.isCurrent;
         _retry.reset(wantsPlay: autoplay);
         _autoPlay = autoplay;
         // 初始化数据加载状态
@@ -855,16 +862,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           seekTo,
           volume,
           rotate,
-          canOpen,
+          load,
         );
 
-        if (_playerCount == 0) {
-          _removeListeners();
-          _videoPlayerController?.dispose();
-          _videoPlayerController = null;
-          _videoController = null;
-          return;
-        }
         if (!canOpen()) return;
 
         updateDuration(duration ?? _videoPlayerController!.state.duration);
@@ -872,6 +872,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
         await _initializePlayer();
         if (!canOpen()) return;
+        _loadedOwner = ownsPlayer;
         _changingSource = false;
         dataStatus.value = .loaded;
 
@@ -893,7 +894,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           debugPrint('plPlayer err:  $err');
         }
       }
-    });
+    }, isCurrent: stillSelected);
   }
 
   String? shadersDirPath;
@@ -1016,7 +1017,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     Duration? seekTo,
     Volume? volume,
     int? rotate,
-    bool Function() canOpen,
+    NativeSourceLoad load,
   ) async {
     isBuffering.value = false;
     _heartDuration = 0;
@@ -1028,9 +1029,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       player = await _initPlayer();
       if (_playerCount == 0) {
         _removeListeners();
-        player.dispose();
-        player = null;
         _videoController = null;
+        await player.dispose();
         return;
       }
       _videoPlayerController = player;
@@ -1049,36 +1049,31 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       'video-rotate': ?rotate?.toString(),
     };
 
-    String video = dataSource.videoSource;
-    if (dataSource.audioSource case final audio? when (audio.isNotEmpty)) {
-      if (onlyPlayAudio.value) {
-        video = audio;
-      } else {
-        // dely_open need provide length
-        video =
-            ('edl://'
-            '!no_clip;!no_chapters;'
-            // '!delay_open,media_type=video;'
-            '%${isFileSource ? utf8.encode(video).length : video.length}%$video;'
-            '!new_stream;!no_clip;!no_chapters;'
-            // '!delay_open,media_type=audio;'
-            '%${isFileSource ? utf8.encode(audio).length : audio.length}%$audio');
-      }
+    final audio = dataSource.audioSource;
+    if (audio != null && audio.isNotEmpty) {
       audioFilterExtras(volume, map: extras);
     }
-
-    if (!canOpen()) return;
+    if (!load.isCurrent()) return;
     assert(!isLive || seekTo == null);
-    _videoSourceGeneration.value += 1;
-    await player.open(
+    await _openPaused(
+      load,
+      player,
       Media(
-        video,
+        mediaUri(dataSource.videoSource, audio, audioOnly: onlyPlayAudio.value),
         start: seekTo,
         extras: extras.isEmpty ? null : extras,
       ),
-      play: false,
     );
   }
+
+  Future<void> _openPaused(NativeSourceLoad load, Player player, Media media) =>
+      load.open(
+        openPaused: () {
+          _videoSourceGeneration.value++;
+          return player.open(media, play: false);
+        },
+        stop: player.stop,
+      );
 
   Future<void>? refreshPlayer() {
     if (!_ownsSource || isFileSource) return null;
@@ -1087,25 +1082,19 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   Future<void> _reopenSource(bool Function() valid) {
-    final ticket = _sourceTicket;
-    return _sourceLoads.run(() async {
+    return _sourceLoads.runCurrent((load) async {
       final player = _videoPlayerController;
       if (!valid() ||
-          !_ownsSource ||
           _changingSource ||
-          ticket != _sourceTicket ||
           player == null ||
           player.current.isEmpty) {
         return;
       }
       var media = player.current.last;
       if (!isLive) media = media.copyWith(start: player.state.position);
-      _videoSourceGeneration.value += 1;
-      await player.open(media, play: false);
-      if (valid() && _ownsSource && ticket == _sourceTicket) {
-        await player.play();
-      }
-    });
+      await _openPaused(load, player, media);
+      if (valid() && load.isCurrent()) await player.play();
+    }, isCurrent: () => _ownsSource);
   }
 
   void _scheduleRetry() {
@@ -1338,14 +1327,39 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     notifyExplicitAction(PlPlayerExplicitAction.seek);
   }
 
-  /// 设置倍速
-  Future<void> setPlaybackSpeed(double speed) async {
-    lastPlaybackSpeed = playbackSpeed;
+  final _rates = PlaybackRateQueue();
 
-    if (speed == _videoPlayerController?.state.rate) return;
+  void _resetTemporaryRate() {
+    _rates.invalidate();
+    if (_heldBaseRate != null) {
+      longPressStatus.value = false;
+      _playbackSpeed.value = lastPlaybackSpeed;
+      _heldBaseRate = null;
+    }
+  }
 
-    await _videoPlayerController?.setRate(speed);
-    if (!isLive) _playbackSpeed.value = speed;
+  Future<void> setPlaybackSpeed(double speed) {
+    if (longPressStatus.value) longPressStatus.value = false;
+    return _applyRate(speed);
+  }
+
+  Future<void> _applyRate(double speed) {
+    final player = _videoPlayerController;
+    if (player == null) return Future.value();
+    return _rates.apply(
+      speed,
+      current: () => player.state.rate,
+      write: player.setRate,
+      publish: _publishRate,
+    );
+  }
+
+  void _publishRate(double speed) {
+    if (!longPressStatus.value) _heldBaseRate = null;
+    if (!isLive) {
+      if (_playbackSpeed.value == speed) return;
+      _playbackSpeed.value = speed;
+    }
     _updatePlaybackState();
     if (danmakuController != null) {
       try {
@@ -1542,29 +1556,32 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     longPressTimer = null;
   }
 
-  /// 设置长按倍速状态 live模式下禁用
   Future<void> setLongPressStatus(bool val) async {
-    if (isLive) {
-      return;
-    }
-    if (controlsLock.value) {
-      return;
-    }
-    if (longPressStatus.value == val) {
-      return;
-    }
+    if (longPressStatus.value == val) return;
     if (val) {
-      if (playerStatus.isPlaying) {
-        longPressStatus.value = val;
-        HapticFeedback.lightImpact();
-        await setPlaybackSpeed(
-          enableAutoLongPressSpeed ? playbackSpeed * 2 : longPressSpeed,
-        );
+      if (isLive ||
+          controlsLock.value ||
+          !playerStatus.isPlaying ||
+          !_ownsSource ||
+          _changingSource) {
+        return;
       }
+      _heldBaseRate ??= playbackSpeed;
+      longPressStatus.value = true;
+      if (PlatformUtils.isMobile) feedBack(HapticFeedback.mediumImpact);
     } else {
-      // if (kDebugMode) debugPrint('$playbackSpeed');
-      longPressStatus.value = val;
-      await setPlaybackSpeed(lastPlaybackSpeed);
+      // Always unwind an accepted hold, even if controls locked meanwhile.
+      longPressStatus.value = false;
+      if (PlatformUtils.isMobile) feedBack(HapticFeedback.selectionClick);
+    }
+    final speed = val
+        ? (enableAutoLongPressSpeed ? lastPlaybackSpeed * 2 : longPressSpeed)
+        : lastPlaybackSpeed;
+    try {
+      await _applyRate(speed);
+    } catch (error) {
+      if (kDebugMode) debugPrint('Temporary playback speed failed: $error');
+      if (val && longPressStatus.value) await setLongPressStatus(false);
     }
   }
 
@@ -1631,6 +1648,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   void doubleTapFuc(DoubleTapType type) {
+    if (PlatformUtils.isMobile) feedBack();
     if (!enableQuickDouble) {
       unawaited(onDoubleTapCenter());
       return;
@@ -1881,6 +1899,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   void dispose() {
+    if (_sourceLoads.closed) return;
     // 每次减1，最后销毁
     resetScreenRotation();
     cancelLongPressTimer();
@@ -1891,9 +1910,13 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     _playerCount = 0;
+    _resetTemporaryRate();
     cancelRetry();
     _loadedOwner = null;
-    _sourceLoads.close();
+    final retiringPlayer = _videoPlayerController;
+    unawaited(_sourceLoads.close(() async {
+      await retiringPlayer?.dispose();
+    }));
     if (removeSafeArea) {
       showSystemBar();
     }
@@ -1939,7 +1962,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (kDebugMode) {
       debugPrint('dispose player');
     }
-    _videoPlayerController?.dispose();
     _videoPlayerController = null;
     _videoController = null;
     _instance = null;

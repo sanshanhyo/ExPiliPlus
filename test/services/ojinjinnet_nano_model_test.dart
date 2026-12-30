@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:ex_piliplus/services/ojinjinnet_nano_model.dart';
+import 'package:yuri/services/ojinjinnet_nano_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Adapter implements HttpClientAdapter {

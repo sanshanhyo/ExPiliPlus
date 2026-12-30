@@ -1,20 +1,21 @@
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/extra_hittest_stack.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:ex_piliplus/models_new/live/live_superchat/item.dart';
-import 'package:ex_piliplus/pages/live_room/superchat/superchat_card.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/fullscreen.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/common/widgets/extra_hittest_stack.dart';
+import 'package:yuri/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:yuri/models_new/live/live_superchat/item.dart';
+import 'package:yuri/pages/live_room/superchat/superchat_card.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/plugin/pl_player/utils/fullscreen.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 
 const kFullScreenSCWidth = 255.0;
@@ -111,6 +112,7 @@ class _FullScreenScState extends State<FullScreenSc> {
     );
     return SimpleScaffold(
       appBar: AppBar(
+        leading: DesktopBackButton.leading(context),
         automaticallyImplyLeading: !isEmbedded,
         title: Row(
           children: [

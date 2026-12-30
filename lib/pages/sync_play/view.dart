@@ -1,28 +1,29 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/tool_app_bar.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/tool_app_bar.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_connection_history.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_network_status.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_player_binding.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_protocol.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_service.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/video/video_type.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/features/sync_play/sync_play_connection_history.dart';
+import 'package:yuri/features/sync_play/sync_play_network_status.dart';
+import 'package:yuri/features/sync_play/sync_play_player_binding.dart';
+import 'package:yuri/features/sync_play/sync_play_protocol.dart';
+import 'package:yuri/features/sync_play/sync_play_service.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/video/video_type.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SyncPlayLaunchContext {
@@ -254,7 +255,7 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
     nameController = TextEditingController(
       text: GStorage.setting.get(
         SyncPlayPreferenceKeys.displayName,
-        defaultValue: 'ExPiliPlus',
+        defaultValue: 'Yuri',
       ),
     );
   }
@@ -397,9 +398,7 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
     if (value == null) return;
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.syncPlayInviteCopied)),
-    );
+    SmartDialog.showToast(context.l10n.syncPlayInviteCopied);
   }
 
   Future<void> _openSharedVideo() async {
@@ -437,9 +436,7 @@ class _SyncPlayPageState extends State<SyncPlayPage> {
       );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.syncPlayVideoOpenFailed)),
-        );
+        SmartDialog.showToast(context.l10n.syncPlayVideoOpenFailed);
       }
     } finally {
       if (mounted) setState(() => isOpeningVideo = false);

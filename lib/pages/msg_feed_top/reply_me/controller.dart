@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/msg.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models_new/msg/msg_reply/data.dart';
-import 'package:ex_piliplus/models_new/msg/msg_reply/item.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/msg.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models_new/msg/msg_reply/data.dart';
+import 'package:yuri/models_new/msg/msg_reply/item.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 

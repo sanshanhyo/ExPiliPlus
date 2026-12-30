@@ -1,32 +1,34 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/pages/live_search/view.dart';
-import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
-import 'package:ex_piliplus/pages/live/desktop_live_home.dart';
-import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/live/live_feed_index/card_list.dart';
-import 'package:ex_piliplus/pages/live/controller.dart';
-import 'package:ex_piliplus/pages/live/widgets/live_item_app.dart';
-import 'package:ex_piliplus/pages/live_area/view.dart';
-import 'package:ex_piliplus/pages/live_follow/view.dart';
-import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/theme_utils.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/pages/live_search/view.dart';
+import 'package:yuri/pages/live/widgets/mobile_live_discovery.dart';
+import 'package:yuri/pages/live/desktop_live_home.dart';
+import 'package:yuri/common/skeleton/video_card_v.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/pair.dart';
+import 'package:yuri/common/widgets/sliver/sliver_pinned_header.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/live/live_feed_index/card_list.dart';
+import 'package:yuri/pages/live/controller.dart';
+import 'package:yuri/pages/live/widgets/live_item_app.dart';
+import 'package:yuri/pages/live_area/view.dart';
+import 'package:yuri/pages/live_follow/view.dart';
+import 'package:yuri/pages/search/widgets/search_text.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/theme_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
@@ -153,12 +155,12 @@ class _LivePageState extends State<LivePage>
             IconButton(
               tooltip: l.homeAllLiveCategories,
               icon: const Icon(Icons.grid_view_rounded, size: 20),
-              onPressed: () => Get.to(const LiveAreaPage()),
+              onPressed: () => MobilePageRoute.open<void>(const LiveAreaPage()),
             ),
             IconButton(
               tooltip: l.liveSearchHint,
               icon: const Icon(Icons.search_rounded, size: 21),
-              onPressed: () => Get.to(const LiveSearchPage()),
+              onPressed: () => MobilePageRoute.open<void>(const LiveSearchPage()),
             ),
             glassPopupButton<_LiveAction>(
               tooltip: l.feedMoreActions,
@@ -180,7 +182,7 @@ class _LivePageState extends State<LivePage>
                       },
                     );
                   case _LiveAction.followed:
-                    Get.to(const LiveFollowPage());
+                    MobilePageRoute.open<void>(const LiveFollowPage());
                 }
               },
               itemBuilder: (_) => [
@@ -343,7 +345,7 @@ class _LivePageState extends State<LivePage>
                         onLongPress: room.uid == null
                             ? null
                             : () {
-                                Feedback.forLongPress(context);
+                                longPressFeedback(context);
                                 Get.toNamed('/member?mid=${room.uid}');
                               },
                         child: Center(
@@ -358,7 +360,7 @@ class _LivePageState extends State<LivePage>
                   ),
                 ),
                 TextButton(
-                  onPressed: () => Get.to(const LiveFollowPage()),
+                  onPressed: () => MobilePageRoute.open<void>(const LiveFollowPage()),
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),

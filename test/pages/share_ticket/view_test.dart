@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/model_owner.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/stat.dart';
-import 'package:ex_piliplus/pages/share_ticket/view.dart';
-import 'package:ex_piliplus/services/share_ticket_service.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/model_owner.dart';
+import 'package:yuri/models_new/video/video_detail/data.dart';
+import 'package:yuri/models_new/video/video_detail/stat.dart';
+import 'package:yuri/pages/share_ticket/view.dart';
+import 'package:yuri/services/share_ticket_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';

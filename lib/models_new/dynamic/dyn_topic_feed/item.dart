@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_topic_feed/fold_card_item.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/models_new/dynamic/dyn_topic_feed/fold_card_item.dart';
 
 class TopicCardItem {
   FoldCardItem? foldCardItem;

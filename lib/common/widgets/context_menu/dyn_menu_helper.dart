@@ -1,4 +1,4 @@
-part of 'package:ex_piliplus/pages/dynamics/widgets/content_panel.dart';
+part of 'package:yuri/pages/dynamics/widgets/content_panel.dart';
 
 Widget dynTextMenuBuilder(
   SelectableRegionState state,

@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/additional_panel.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/rich_node_panel.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/dynamics/widgets/additional_panel.dart';
+import 'package:yuri/pages/dynamics/widgets/rich_node_panel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

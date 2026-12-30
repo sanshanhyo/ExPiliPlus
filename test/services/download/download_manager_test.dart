@@ -2,11 +2,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
-import 'package:ex_piliplus/services/download/download_manager.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/models_new/download/bili_download_entry_info.dart';
+import 'package:yuri/services/download/download_manager.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/episode.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/episode.dart';
 
 class Section {
   String? title;

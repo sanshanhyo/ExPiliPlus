@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/services/ojinjinnet_nano_model.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/services/ojinjinnet_nano_model.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter/foundation.dart';
 
 abstract final class AiCommentFilterSettings {

@@ -1,10 +1,11 @@
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/pages/common/reply/reply_composer_visibility.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/common/reply/desktop_reply_owner.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_composer.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_thread.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/common/reply/desktop_reply_owner.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_composer.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_thread.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,7 +41,8 @@ class DesktopReplyKey extends ObjectKey {
 
 /// Keep the draft destination and thread callbacks on the owning page. A
 /// dynamic/opus subject uses its own oid and type, never the active player's.
-mixin DesktopReplySection<T extends StatefulWidget> on State<T> {
+mixin DesktopReplySection<T extends StatefulWidget>
+    on State<T>, ReplyComposerVisibility<T> {
   DesktopReplyOwner get controller;
   String? get desktopVideoTag => null;
   void openDesktopReplyDetail(ReplyInfo root, int? id);
@@ -80,35 +82,38 @@ mixin DesktopReplySection<T extends StatefulWidget> on State<T> {
   }
 
   Widget desktopReplyComposer({bool mobile = false, Widget? mobileActions}) =>
-      Obx(() {
-        if (!controller.desktopSubjectReady) return const SizedBox.shrink();
-        final disabled = switch (controller.loadingState.value) {
-          Error(code: 12061 || 12002) => true,
-          _ => controller.subjectControl?.inputDisable ?? false,
-        };
-        final destination = _replyDestination?.isCurrent == true
-            ? _replyDestination!
-            : DesktopReplyDestination(
-                controller: controller,
-                onPublished: controller.addDesktopComment,
-                mentionItem: controller.mentionItem,
-              );
-        final target = destination.target;
-        return DesktopReplyComposer(
-          mobile: mobile,
-          mobileActions: mobileActions,
-          key: ValueKey(controller.oid),
-          focusNode: _desktopFocus,
-          enabled: !disabled,
-          destination: destination,
-          replyTo: target == null
-              ? null
-              : '${context.l10n.commonReply} @${target.member.name}',
-          onCancelReply: target == null
-              ? null
-              : () => setState(() => _replyDestination = null),
-        );
-      });
+      scrollingReplyComposer(
+        _desktopFocus,
+        Obx(() {
+          if (!controller.desktopSubjectReady) return const SizedBox.shrink();
+          final disabled = switch (controller.loadingState.value) {
+            Error(code: 12061 || 12002) => true,
+            _ => controller.subjectControl?.inputDisable ?? false,
+          };
+          final destination = _replyDestination?.isCurrent == true
+              ? _replyDestination!
+              : DesktopReplyDestination(
+                  controller: controller,
+                  onPublished: controller.addDesktopComment,
+                  mentionItem: controller.mentionItem,
+                );
+          final target = destination.target;
+          return DesktopReplyComposer(
+            mobile: mobile,
+            mobileActions: mobileActions,
+            key: ValueKey(controller.oid),
+            focusNode: _desktopFocus,
+            enabled: !disabled,
+            destination: destination,
+            replyTo: target == null
+                ? null
+                : '${context.l10n.commonReply} @${target.member.name}',
+            onCancelReply: target == null
+                ? null
+                : () => setState(() => _replyDestination = null),
+          );
+        }),
+      );
 
   Widget desktopThread(ReplyInfo root, {bool mobile = false}) {
     final owner = controller;

@@ -1,33 +1,37 @@
+import 'package:yuri/pages/common/reply/reply_composer_visibility.dart';
+
 import 'dart:async' show StreamSubscription;
 
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_selection.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/common/skeleton/video_reply.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/mini_scaffold.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:ex_piliplus/common/widgets/simple_colored_box.dart';
-import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_selection.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/skeleton/video_reply.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/scaffold/mini_scaffold.dart';
+import 'package:yuri/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:yuri/common/widgets/simple_colored_box.dart';
+import 'package:yuri/common/widgets/sliver/sliver_pinned_header.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/common/reply/reply_footer_mixin.dart';
-import 'package:ex_piliplus/pages/common/slide/common_slide_page.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_composer.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
-import 'package:ex_piliplus/pages/video/reply_reply/controller.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/extension/widget_ext.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/common/reply/reply_footer_mixin.dart';
+import 'package:yuri/pages/common/slide/common_slide_page.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_composer.dart';
+import 'package:yuri/pages/video/reply/widgets/reply_item_grpc.dart';
+import 'package:yuri/pages/video/reply_reply/controller.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/extension/widget_ext.dart';
+import 'package:yuri/utils/num_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:fixnum/fixnum.dart' show Int64;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -75,7 +79,7 @@ class VideoReplyReplyPanel extends CommonSlidePage {
     required int type,
     Uri? uri,
   }) {
-    return Get.to(
+    return MobilePageRoute.openBuilder<void>(
       arguments: {
         'oid': oid,
         'rpid': rootId,
@@ -116,7 +120,11 @@ class VideoReplyReplyPanel extends CommonSlidePage {
 }
 
 class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
-    with SingleTickerProviderStateMixin, CommonSlideMixin, ReplyFooterMixin {
+    with
+        SingleTickerProviderStateMixin,
+        CommonSlideMixin,
+        ReplyFooterMixin,
+        ReplyComposerVisibility<VideoReplyReplyPanel> {
   @override
   late final VideoReplyReplyController controller;
   late final _tag = Utils.makeHeroTag('${widget.rpid}${widget.dialog}');
@@ -223,8 +231,14 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
                       ],
                     ),
                   ),
-                  Expanded(child: child()),
-                  if (_desktop) _buildDesktopComposer(),
+                  Expanded(
+                    child: _desktop ? observeReplyScroll(child()) : child(),
+                  ),
+                  if (_desktop)
+                    scrollingReplyComposer(
+                      _desktopComposerFocus,
+                      _buildDesktopComposer(),
+                    ),
                 ],
               )
             : child(),
@@ -404,12 +418,9 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
             if (Pref.showReplyLoadProgress)
               Expanded(
                 child: Obx(
-                  () => LinearProgressIndicator(
-                    // ignore: deprecated_member_use
-                    year2023: true,
-                    borderRadius: const .all(.circular(4)),
+                  () => GlassProgress(
                     value: controller.progress.value,
-                    stopIndicatorColor: Colors.transparent,
+                    height: 4,
                   ),
                 ),
               )

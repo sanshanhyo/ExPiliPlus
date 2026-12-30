@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models_new/msg/msg_like/content.dart';
-import 'package:ex_piliplus/models_new/msg/msg_like/user.dart';
+import 'package:yuri/models_new/msg/msg_like/content.dart';
+import 'package:yuri/models_new/msg/msg_like/user.dart';
 
 class MsgLikeItem {
   int? id;

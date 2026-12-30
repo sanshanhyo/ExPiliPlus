@@ -1,10 +1,12 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/rcmd_source.dart';
-import 'package:ex_piliplus/models/model_video.dart';
-import 'package:ex_piliplus/pages/rcmd/controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
+import 'package:yuri/features/recommendations/recommendation_repository.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/rcmd_source.dart';
+import 'package:yuri/models/model_rec_video_item.dart';
+import 'package:yuri/models/model_video.dart';
+import 'package:yuri/pages/rcmd/controller.dart';
+import 'package:yuri/utils/accounts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Owner extends BaseOwner {
@@ -13,6 +15,8 @@ class _Owner extends BaseOwner {
     name = 'Uploader';
   }
 }
+
+class _RcmdVideo extends BaseRcmdVideoItemModel {}
 
 class _Video extends BaseVideoItemModel {
   _Video(int? mid, {bool followed = false}) {
@@ -53,6 +57,78 @@ void main() {
       .dataOrNull!
       .map((item) => item.owner.mid)
       .toList();
+
+  test('desktop keys reuse AIDs and keep fallback namespaces distinct', () {
+    final items = [
+      _RcmdVideo()..aid = 1100000000000001,
+      _RcmdVideo()
+        ..aid = 1100000000000001
+        ..bvid = 'different',
+      _RcmdVideo()
+        ..aid = 0
+        ..bvid = '1100000000000001',
+      _RcmdVideo()..uri = '1100000000000001',
+      _RcmdVideo()
+        ..aid = -1
+        ..bvid = ''
+        ..uri = '',
+    ];
+    expect(items.map(RecommendationRepository.itemKey), [
+      1100000000000001,
+      1100000000000001,
+      'bv:1100000000000001',
+      'uri:1100000000000001',
+      null,
+    ]);
+  });
+
+  testWidgets('desktop publishes each list change once and status separately', (
+    tester,
+  ) async {
+    var calls = 0;
+    final value = RcmdController(
+      useDesktopFeed: true,
+      source: RcmdSource.app,
+      minUpFollowerCount: 0,
+      fetchPage: (_, page) async {
+        if (++calls == 3) return const Error('offline');
+        return Success(List.generate(30, (index) => _Video(calls)));
+      },
+    )..enableSaveLastData = true;
+    addTearDown(value.onClose);
+    final lengths = <int>[];
+    final subscription = value.loadingState.listen((state) {
+      if (state.dataOrNull case final items?) lengths.add(items.length);
+    });
+    addTearDown(subscription.cancel);
+    value.onInit();
+    await tester.pump();
+    expect(lengths, [30]);
+    final firstBatch = value.loadingState.value.data;
+    final paging = value.ensureDesktopBuffer();
+    expect(value.desktopLoading.value, isTrue);
+    await tester.pump(const Duration(milliseconds: 300));
+    await paging;
+    expect(value.desktopLoading.value, isFalse);
+    expect(value.loadingState.value.data, same(firstBatch));
+    expect(lengths, [30, 60]);
+
+    final failed = value.onRefresh();
+    expect(value.desktopRefreshing.value, isTrue);
+    await tester.pump(const Duration(milliseconds: 300));
+    await failed;
+    expect(value.desktopRefreshing.value, isFalse);
+    expect(value.desktopErrorText('fallback'), 'offline');
+    expect(lengths, [30, 60]);
+
+    final retry = value.desktopRetry();
+    await tester.pump(const Duration(milliseconds: 300));
+    await retry;
+    value.desktopPrevious();
+    expect(value.loadingState.value.data, same(firstBatch));
+    value.desktopNext();
+    expect(lengths, [30, 60, 30, 60, 30]);
+  });
 
   testWidgets(
     'recommendation identity change discards history and a late page',

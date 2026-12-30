@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
+import 'package:yuri/common/widgets/flutter/list_tile.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 
 class NormalItem extends StatefulWidget {

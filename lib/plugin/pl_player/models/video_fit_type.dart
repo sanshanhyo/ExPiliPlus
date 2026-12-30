@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart' show BoxFit;
 
 enum VideoFitType {

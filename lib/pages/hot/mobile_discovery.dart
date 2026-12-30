@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/models/common/rank_type.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/models/common/rank_type.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DiscoveryShortcuts extends StatelessWidget {

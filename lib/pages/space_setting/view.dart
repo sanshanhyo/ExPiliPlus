@@ -1,12 +1,12 @@
 import 'dart:math';
 
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/space_setting/privacy.dart';
-import 'package:ex_piliplus/pages/space_setting/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/loading_widget/loading_widget.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/space_setting/privacy.dart';
+import 'package:yuri/pages/space_setting/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:yuri/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:get/get.dart';
 
 class SpaceSettingPage extends StatefulWidget {

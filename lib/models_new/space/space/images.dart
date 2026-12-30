@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/space/space/collection_top_simple.dart';
+import 'package:yuri/models_new/space/space/collection_top_simple.dart';
 
 class SpaceImages {
   String? imgUrl;

@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
 
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
-import 'package:ex_piliplus/utils/desktop_chrome.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:yuri/utils/desktop_chrome.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:get/get.dart';
@@ -59,6 +59,20 @@ Future<void> showDesktopSidePanel(
   );
   if (context.mounted) action?.call();
 }
+
+/// Named destinations use the root navigator's theme, including at startup.
+Route<dynamic> desktopNamedSidePanel(GetPageRoute<dynamic> route) {
+  late final page = route.page!();
+  return _DesktopSidePanelRoute(
+    settings: route.settings,
+    builder: (_) => page,
+    halfWidth: true,
+    topInset: DesktopChrome.showWindowsCaption ? 32 : 0,
+  );
+}
+
+bool isDesktopSidePanelRoute(Route<dynamic> route) =>
+    route is _DesktopSidePanelRoute;
 
 /// Navigation within the floating panel. Playback and other full-page
 /// destinations can continue using the application's root navigator.
@@ -174,18 +188,25 @@ class _DesktopSidePanelRoute extends PopupRoute<VoidCallback>
     required super.settings,
     required this.builder,
     required this.halfWidth,
-    required this.themes,
-    required this.barrierLabel,
-    required this.barrierColor,
+    this.themes,
+    String? barrierLabel,
+    Color? barrierColor,
     required this.topInset,
-    required this.reducedMotion,
-  });
+    bool? reducedMotion,
+  }) : _label = barrierLabel,
+       _scrim = barrierColor,
+       _reduced = reducedMotion;
 
   final WidgetBuilder builder;
   final bool halfWidth;
-  final CapturedThemes themes;
+  final CapturedThemes? themes;
   final double topInset;
-  final bool reducedMotion;
+  final String? _label;
+  final Color? _scrim;
+  final bool? _reduced;
+  bool get reducedMotion =>
+      _reduced ??
+      (navigator != null && DesktopMotion.reduced(navigator!.context));
   final _navigator = GlobalKey<NavigatorState>();
   final _observer = _PanelNavigatorObserver();
   bool _closing = false;
@@ -203,10 +224,19 @@ class _DesktopSidePanelRoute extends PopupRoute<VoidCallback>
   }
 
   @override
-  final String barrierLabel;
+  String? get barrierLabel =>
+      _label ??
+      (navigator == null
+          ? null
+          : MaterialLocalizations.of(navigator!.context)
+                .modalBarrierDismissLabel);
 
   @override
-  final Color barrierColor;
+  Color get barrierColor =>
+      _scrim ??
+      (navigator == null
+          ? Colors.black.withValues(alpha: .30)
+          : desktopPanelScrim(navigator!.context));
 
   @override
   bool get barrierDismissible => true;
@@ -279,8 +309,8 @@ class _DesktopSidePanelRoute extends PopupRoute<VoidCallback>
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => themes.wrap(
-    Align(
+  ) {
+    final panel = Align(
       alignment: Alignment.centerRight,
       child: Padding(
         padding: EdgeInsets.only(top: topInset),
@@ -340,8 +370,9 @@ class _DesktopSidePanelRoute extends PopupRoute<VoidCallback>
           scale: 1,
         ),
       ),
-    ),
-  );
+    );
+    return themes?.wrap(panel) ?? panel;
+  }
 }
 
 class _DesktopSidePanelPageRoute<T> extends GetPageRoute<T> {

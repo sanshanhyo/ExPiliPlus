@@ -1,7 +1,7 @@
 import 'package:canvas_danmaku/models/danmaku_content_item.dart';
-import 'package:ex_piliplus/http/danmaku.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/danmaku/danmaku_model.dart';
+import 'package:yuri/http/danmaku.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/danmaku/danmaku_model.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef VideoDanmakuStyle = ({int mode, int fontSize, Color color});

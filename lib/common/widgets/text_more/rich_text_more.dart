@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/text_more/paragraph_more.dart';
+import 'package:yuri/common/widgets/text_more/paragraph_more.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RichTextMore extends RichText {

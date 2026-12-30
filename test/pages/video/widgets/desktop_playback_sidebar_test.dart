@@ -1,21 +1,21 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
 
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show CursorReply, MainListReply, ReplyInfo, SubjectControl;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/model_hot_video_item.dart';
-import 'package:ex_piliplus/models/user/info.dart';
-import 'package:ex_piliplus/pages/video/related/desktop_list.dart';
-import 'package:ex_piliplus/pages/video/reply/controller.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_composer.dart';
-import 'package:ex_piliplus/pages/video/widgets/desktop_playback_sidebar.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/model_hot_video_item.dart';
+import 'package:yuri/models/user/info.dart';
+import 'package:yuri/pages/video/related/desktop_list.dart';
+import 'package:yuri/pages/video/reply/controller.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_composer.dart';
+import 'package:yuri/pages/video/widgets/desktop_playback_sidebar.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

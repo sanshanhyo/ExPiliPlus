@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Local calendar days, including across daylight-saving changes.
@@ -53,9 +53,7 @@ class HistoryDateHeader extends StatelessWidget {
         : _day(now).difference(day).inDays) {
       0 => context.l10n.homeToday,
       1 =>
-        Localizations.localeOf(context).languageCode == 'zh'
-            ? '昨天'
-            : 'Yesterday',
+        context.l10n.commonYesterday,
       2 => context.l10n.searchLastWeek,
       _ =>
         day == null

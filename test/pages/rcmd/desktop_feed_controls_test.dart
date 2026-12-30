@@ -1,10 +1,11 @@
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/rcmd/controller.dart';
-import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_layout.dart';
-import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_toolbar.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/rcmd/controller.dart';
+import 'package:yuri/pages/rcmd/widgets/desktop_feed_layout.dart';
+import 'package:yuri/pages/rcmd/widgets/desktop_feed_toolbar.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,6 +92,12 @@ void main() {
     final controller = _Controller();
     await _pumpToolbar(tester, controller);
     await tester.pumpAndSettle();
+    final back = find.byType(DesktopBackButton);
+    expect(tester.getSize(back), const Size(32, 36));
+    expect(
+      find.descendant(of: back, matching: find.byIcon(Icons.chevron_left)),
+      findsOneWidget,
+    );
     await tester.tap(find.byTooltip('Previous recommendations'));
     expect(controller.previousCount, 0);
 

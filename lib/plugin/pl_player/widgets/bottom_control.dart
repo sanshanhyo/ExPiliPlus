@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/progress_bar/audio_video_progress_bar.dart';
-import 'package:ex_piliplus/common/widgets/progress_bar/segment_progress_bar.dart';
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/view/view.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/progress_bar/audio_video_progress_bar.dart';
+import 'package:yuri/common/widgets/progress_bar/segment_progress_bar.dart';
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/plugin/pl_player/view/view.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

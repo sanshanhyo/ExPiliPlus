@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/models_new/history/history.dart';
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/pages/history/widgets/history_dates.dart';
+import 'package:yuri/models_new/history/history.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/pages/history/widgets/history_dates.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

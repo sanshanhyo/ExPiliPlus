@@ -1,5 +1,6 @@
-import 'package:ex_piliplus/models/dynamics/up.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/author_wheel.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/models/dynamics/up.dart';
+import 'package:yuri/pages/dynamics/widgets/author_wheel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +18,8 @@ void main() {
       int count = 5;
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          locale: const Locale('en'),
           home: Scaffold(
             body: AuthorWheel(
               data: (_) => (

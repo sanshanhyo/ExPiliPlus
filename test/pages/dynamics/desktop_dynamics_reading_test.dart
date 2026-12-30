@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/dynamics/desktop_controller.dart';
-import 'package:ex_piliplus/pages/dynamics/desktop_dynamics_reading.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/desktop_dynamics_feed.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/dynamics/desktop_controller.dart';
+import 'package:yuri/pages/dynamics/desktop_dynamics_reading.dart';
+import 'package:yuri/pages/dynamics/widgets/desktop_dynamics_feed.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';

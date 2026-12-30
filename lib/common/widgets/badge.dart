@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/models/common/badge_type.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
+import 'package:yuri/models/common/badge_type.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PBadge extends StatelessWidget {

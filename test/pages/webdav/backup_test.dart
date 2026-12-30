@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/webdav/webdav.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/webdav/webdav.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/device_utils.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -60,6 +60,13 @@ void main() {
                   files[destination] = files.remove(source)!;
                   request.response.statusCode = 204;
                 }
+              case 'GET':
+                if (files.containsKey(source)) {
+                  request.response.statusCode = 200;
+                  request.response.write(files[source]);
+                } else {
+                  request.response.statusCode = 404;
+                }
               case 'OPTIONS':
                 request.response.statusCode = 200;
               case 'DELETE':
@@ -86,7 +93,7 @@ void main() {
         ),
       );
       backupPath =
-          '/backups/ExPiliplus/ExPiliplus_settings_${DeviceUtils.platformName}.json';
+          '/backups/Yuri/Yuri_settings_${DeviceUtils.platformName}.json';
       await tester.runAsync(() async {
         files[backupPath] = 'previous backup';
         await WebDav().backup();
@@ -104,6 +111,13 @@ void main() {
       } else {
         expect(requests.any((r) => r.startsWith('MOVE ')), isTrue);
         expect(jsonDecode(files[backupPath]!)['setting'], isA<Map>());
+        await tester.runAsync(() async {
+          files.remove(backupPath);
+          final legacyPath =
+              '/backups/ExPiliplus/ExPiliplus_settings_${DeviceUtils.platformName}.json';
+          files[legacyPath] = '{"setting":{"legacy":true}}';
+          expect(await WebDav().readSettingsBackup(), files[legacyPath]);
+        });
       }
       expect(files.keys.any((name) => name.endsWith('.tmp')), isFalse);
       if (failure == 'none') {

@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/http/fav.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/sub/sub/list.dart';
-import 'package:ex_piliplus/models_new/sub/sub_detail/data.dart';
-import 'package:ex_piliplus/models_new/sub/sub_detail/media.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/pages/common/page_order/page_order_mixin.dart';
+import 'package:yuri/http/fav.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/sub/sub/list.dart';
+import 'package:yuri/models_new/sub/sub_detail/data.dart';
+import 'package:yuri/models_new/sub/sub_detail/media.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/pages/common/page_order/page_order_mixin.dart';
 import 'package:get/get.dart';
 
 class SubDetailController

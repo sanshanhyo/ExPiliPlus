@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/pages/rcmd/desktop_recommendation_session.dart';
+import 'package:yuri/pages/rcmd/desktop_recommendation_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 DesktopRecommendationSession<int> createSession(
@@ -18,6 +18,87 @@ DesktopRecommendationSession<int> createSession(
 }
 
 void main() {
+  test('manual refresh supersedes background paging without overlap', () async {
+    final pending = Completer<List<int>>();
+    final requests = <int>[];
+    final session = createSession((page) async {
+      requests.add(page);
+      if (page == 1) return pending.future;
+      return [requests.length];
+    })..minimumItemCount = 1;
+    await session.refresh(keepHistory: true);
+    final paging = session.fillTo(4);
+    final refresh = session.refresh(keepHistory: true);
+    expect(requests, [0, 1]);
+    pending.complete([2]);
+    await Future.wait([paging, refresh]);
+    expect(requests, [0, 1, 0]);
+    expect(session.items, [3]);
+    expect(session.previous(), isTrue);
+    expect(session.items, [1]);
+  });
+
+  test(
+    'in-flight page commits while hidden and resumes the resized viewport',
+    () async {
+      final response = Completer<List<int>>();
+      final requests = <int>[];
+      final session = createSession((page) async {
+        requests.add(page);
+        if (page == 0) return response.future;
+        return List.generate(6, (index) => page * 6 + index);
+      });
+      final pending = session.refresh(keepHistory: true);
+      await session.setPrefetchEnabled(false);
+      await session.configureViewport(
+        columns: 3,
+        viewportHeight: 300,
+        itemExtent: 150,
+      );
+      response.complete([0, 1, 2, 3, 4, 5]);
+      await pending;
+      expect(requests, [0]);
+      final batch = session.active;
+      expect(batch!.items.length, 6);
+      await session.setPrefetchEnabled(true);
+      expect(requests, [0, 1]);
+      expect(session.active, same(batch));
+      expect(session.items, List.generate(12, (i) => i));
+    },
+  );
+
+  test(
+    'hidden scroll and resize events defer one fill without loading churn',
+    () async {
+      var changes = 0;
+      final requests = <int>[];
+      final session = createSession((page) async {
+        requests.add(page);
+        return List.generate(6, (index) => page * 6 + index);
+      }, onChanged: () => changes++);
+      await session.refresh(keepHistory: true);
+      await session.setPrefetchEnabled(false);
+      changes = 0;
+      for (var i = 0; i < 100; i++) {
+        await session.ensureBuffer(nearEnd: true);
+      }
+      await session.configureViewport(
+        columns: 3,
+        viewportHeight: 300,
+        itemExtent: 150,
+      );
+      expect(changes, 0);
+      expect(session.isLoading, isFalse);
+      expect(requests, [0]);
+
+      await session.setPrefetchEnabled(true);
+      await session.setPrefetchEnabled(true);
+      expect(requests, [0, 1, 2]);
+      expect(session.items.length, 18);
+      expect(session.isLoading, isFalse);
+    },
+  );
+
   test(
     'backgrounding suspends only speculative pages and resumes in order',
     () async {

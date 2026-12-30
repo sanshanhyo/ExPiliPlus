@@ -1,16 +1,17 @@
-import 'package:ex_piliplus/pages/setting/mobile_settings_panel.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/models/common/setting_type.dart';
-import 'package:ex_piliplus/pages/about/view.dart';
-import 'package:ex_piliplus/pages/login/controller.dart';
-import 'package:ex_piliplus/pages/setting/common_setting.dart';
-import 'package:ex_piliplus/pages/setting/models/account_setting_actions.dart';
-import 'package:ex_piliplus/pages/webdav/view.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/pages/setting/mobile_settings_panel.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/common/widgets/flutter/list_tile.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/models/common/setting_type.dart';
+import 'package:yuri/pages/about/view.dart';
+import 'package:yuri/pages/login/controller.dart';
+import 'package:yuri/pages/setting/common_setting.dart';
+import 'package:yuri/pages/setting/models/account_setting_actions.dart';
+import 'package:yuri/pages/webdav/view.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -108,6 +109,7 @@ class _SettingPageState extends State<SettingPage> {
       backgroundColor: theme.scaffoldBackgroundColor,
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
+        leading: DesktopBackButton.leading(context),
         title: Text(
           _isPortrait ? l10n.settingsTitle : _type.localizedTitle(l10n),
         ),

@@ -1,6 +1,7 @@
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 
 class PublishRoute<T> extends PopupRoute<T> {
   PublishRoute({
@@ -29,7 +30,10 @@ class PublishRoute<T> extends PopupRoute<T> {
   @override
   Duration get transitionDuration => PlatformUtils.isDesktop
       ? _desktopDuration(_transitionDuration ?? DesktopMotion.enter)
-      : _transitionDuration ?? const Duration(milliseconds: 500);
+      : MobilePageRoute.motionDuration(
+          navigator?.context,
+          _transitionDuration?.inMilliseconds ?? 500,
+        );
 
   @override
   Duration get reverseTransitionDuration => PlatformUtils.isDesktop

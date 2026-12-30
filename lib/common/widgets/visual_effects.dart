@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/models/common/enum_with_label.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/models/common/enum_with_label.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum VisualSpeed with EnumWithLabel {

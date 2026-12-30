@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/models_new/history/data.dart';
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/pages/common/search/common_search_page.dart';
-import 'package:ex_piliplus/pages/history/widgets/item.dart';
-import 'package:ex_piliplus/pages/history_search/controller.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/models_new/history/data.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/pages/common/search/common_search_page.dart';
+import 'package:yuri/pages/history/widgets/item.dart';
+import 'package:yuri/pages/history_search/controller.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HistorySearchPage extends StatefulWidget {

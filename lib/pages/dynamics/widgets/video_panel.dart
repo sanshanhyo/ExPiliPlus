@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 // 视频or合集
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/svg/play_icon.dart';
-import 'package:ex_piliplus/models/common/badge_type.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/desktop_dynamic_video.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/svg/play_icon.dart';
+import 'package:yuri/models/common/badge_type.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/dynamics/widgets/desktop_dynamic_video.dart';
+import 'package:yuri/utils/num_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget videoSeasonWidget(

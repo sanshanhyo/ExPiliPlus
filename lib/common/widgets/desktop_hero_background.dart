@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Sliver with a theme fallback, fixed gradient and gently moving cover.

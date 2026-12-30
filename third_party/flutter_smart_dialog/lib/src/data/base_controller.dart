@@ -1,0 +1,27 @@
+import 'package:flutter_smart_dialog/src/config/enum_config.dart';
+import 'package:flutter_smart_dialog/src/helper/dialog_proxy.dart';
+
+/// widget controller
+abstract class BaseController {
+  Future<void> dismiss({CloseType closeType = CloseType.normal});
+
+  bool judgeDismissDialogType(
+    CloseType closeType,
+    SmartNonAnimationType nonAnimationType,
+  ) {
+    if (nonAnimationType == SmartNonAnimationType.closeDialog_nonAnimation) {
+      return true;
+    } else if (closeType == CloseType.route &&
+        nonAnimationType == SmartNonAnimationType.routeClose_nonAnimation) {
+      return true;
+    } else if (closeType == CloseType.mask &&
+        nonAnimationType == SmartNonAnimationType.maskClose_nonAnimation) {
+      return true;
+    } else if (closeType == CloseType.back &&
+        nonAnimationType == SmartNonAnimationType.backClose_nonAnimation) {
+      return true;
+    }
+
+    return false;
+  }
+}

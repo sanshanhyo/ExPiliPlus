@@ -1,13 +1,13 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/models/common/enum_with_label.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/models/common/enum_with_label.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
-export 'package:ex_piliplus/common/widgets/tool_app_bar.dart' show toolAppBar;
+export 'package:yuri/common/widgets/tool_app_bar.dart' show toolAppBar;
 
 class ToolGroup extends StatelessWidget {
   const ToolGroup({

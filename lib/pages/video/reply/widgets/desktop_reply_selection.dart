@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:flutter/rendering.dart' show SelectionRegistrar;
 import 'package:material_ui/material_ui.dart';
 

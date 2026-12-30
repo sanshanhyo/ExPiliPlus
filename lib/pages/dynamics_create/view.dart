@@ -1,52 +1,53 @@
 import 'dart:async';
 import 'dart:io' show File;
 
+import 'package:yuri/router/mobile_page_route.dart';
 import 'package:dio/dio.dart' show CancelToken;
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart'
+import 'package:yuri/common/widgets/dialog/dialog.dart'
     show showConfirmDialog, ConfirmAction;
-import 'package:ex_piliplus/http/msg.dart';
-import 'package:ex_piliplus/pages/dynamics_create/draft_store.dart';
-import 'package:ex_piliplus/pages/dynamics_create/mobile_composer.dart';
-import 'package:ex_piliplus/pages/dynamics_create/mobile_images.dart';
-import 'package:ex_piliplus/utils/extension/file_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/http/msg.dart';
+import 'package:yuri/pages/dynamics_create/draft_store.dart';
+import 'package:yuri/pages/dynamics_create/mobile_composer.dart';
+import 'package:yuri/pages/dynamics_create/mobile_images.dart';
+import 'package:yuri/utils/extension/file_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:math' show max;
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/common/widgets/button/toolbar_icon_button.dart';
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/flutter/draggable_scrollable_sheet.dart';
-import 'package:ex_piliplus/common/widgets/flutter/text_field/controller.dart';
-import 'package:ex_piliplus/common/widgets/flutter/text_field/text_field.dart';
-import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/button/icon_button.dart';
+import 'package:yuri/common/widgets/button/toolbar_icon_button.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/common/widgets/flutter/draggable_scrollable_sheet.dart';
+import 'package:yuri/common/widgets/flutter/text_field/controller.dart';
+import 'package:yuri/common/widgets/flutter/text_field/text_field.dart';
+import 'package:yuri/common/widgets/pair.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart'
     show platformClampingPhysics;
-import 'package:ex_piliplus/common/widgets/time_picker.dart';
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/reply/reply_option_type.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart'
+import 'package:yuri/common/widgets/time_picker.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/reply/reply_option_type.dart';
+import 'package:yuri/models/dynamics/result.dart'
     show PicModel, FilePicModel, OpusPicModel;
-import 'package:ex_piliplus/models/dynamics/vote_model.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_reserve_info/data.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_topic_top/topic_item.dart';
-import 'package:ex_piliplus/pages/common/publish/common_rich_text_pub_page.dart';
-import 'package:ex_piliplus/pages/dynamics_create_reserve/view.dart';
-import 'package:ex_piliplus/pages/dynamics_create_vote/view.dart';
-import 'package:ex_piliplus/pages/dynamics_mention/controller.dart';
-import 'package:ex_piliplus/pages/dynamics_select_topic/controller.dart';
-import 'package:ex_piliplus/pages/dynamics_select_topic/view.dart';
-import 'package:ex_piliplus/pages/emote/controller.dart';
-import 'package:ex_piliplus/pages/emote/view.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/request_utils.dart';
+import 'package:yuri/models/dynamics/vote_model.dart';
+import 'package:yuri/models_new/dynamic/dyn_reserve_info/data.dart';
+import 'package:yuri/models_new/dynamic/dyn_topic_top/topic_item.dart';
+import 'package:yuri/pages/common/publish/common_rich_text_pub_page.dart';
+import 'package:yuri/pages/dynamics_create_reserve/view.dart';
+import 'package:yuri/pages/dynamics_create_vote/view.dart';
+import 'package:yuri/pages/dynamics_mention/controller.dart';
+import 'package:yuri/pages/dynamics_select_topic/controller.dart';
+import 'package:yuri/pages/dynamics_select_topic/view.dart';
+import 'package:yuri/pages/emote/controller.dart';
+import 'package:yuri/pages/emote/view.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/request_utils.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart' hide showTimePicker;
 import 'package:flutter/services.dart'
@@ -767,7 +768,7 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
         (e) => e.type == RichTextType.vote,
       );
       final voteInfo = await Navigator.of(context).push<VoteInfo>(
-        GetPageRoute(
+        MobilePageRoute.local(
           page: () => CreateVotePage(
             voteId: voteItem?.id == null ? null : int.parse(voteItem!.id!),
           ),
@@ -995,7 +996,7 @@ class _CreateDynPanelState extends CommonRichTextPubPageState<CreateDynPanel> {
 
   Future<void> _onReserve() async {
     final ReserveInfoData? reserveInfo = await Navigator.of(context).push(
-      GetPageRoute(
+      MobilePageRoute.local(
         page: () => CreateReservePage(sid: _reserveCard.value?.id),
       ),
     );

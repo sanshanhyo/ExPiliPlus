@@ -1,27 +1,28 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/tool_app_bar.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/tool_app_bar.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/image_type.dart';
-import 'package:ex_piliplus/models_new/match/match_info/contest.dart';
-import 'package:ex_piliplus/pages/common/dyn/common_dyn_page.dart';
-import 'package:ex_piliplus/pages/common/fab_mixin.dart'
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/image_type.dart';
+import 'package:yuri/models_new/match/match_info/contest.dart';
+import 'package:yuri/pages/common/dyn/common_dyn_page.dart';
+import 'package:yuri/pages/common/fab_mixin.dart'
     show NoBottomPaddingFabLocation;
-import 'package:ex_piliplus/pages/match_info/controller.dart';
-import 'package:ex_piliplus/pages/match_info/widgets/match_info_item.dart';
-import 'package:ex_piliplus/pages/video/reply_reply/view.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/widget_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/pages/match_info/controller.dart';
+import 'package:yuri/pages/match_info/widgets/match_info_item.dart';
+import 'package:yuri/pages/video/reply_reply/view.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/widget_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -214,7 +215,7 @@ class _MatchInfoPageState extends CommonDynPageState<MatchInfoPage> {
 
   @override
   void replyReply(BuildContext context, ReplyInfo replyItem, int? id) {
-    Get.to(
+    MobilePageRoute.open<void>(
       Scaffold(
         resizeToAvoidBottomInset: false,
         appBar: toolAppBar(

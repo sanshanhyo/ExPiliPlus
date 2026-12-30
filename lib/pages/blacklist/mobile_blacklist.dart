@@ -1,18 +1,18 @@
-import 'package:ex_piliplus/common/skeleton/msg_feed_top.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/follow/list.dart';
-import 'package:ex_piliplus/pages/blacklist/controller.dart';
-import 'package:ex_piliplus/pages/follow/mobile_relations.dart';
-import 'package:ex_piliplus/pages/follow/widgets/mobile_relation_item.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/skeleton/msg_feed_top.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/follow/list.dart';
+import 'package:yuri/pages/blacklist/controller.dart';
+import 'package:yuri/pages/follow/mobile_relations.dart';
+import 'package:yuri/pages/follow/widgets/mobile_relation_item.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -91,11 +91,7 @@ class _MobileBlacklistState extends State<MobileBlacklist> {
                         isDense: true,
                         hintText: _index == 0
                             ? 'UID'
-                            : switch (l.localeName) {
-                                'zh' => '筛选已加载的用户',
-                                'zh_Hant' => '篩選已載入的使用者',
-                                _ => 'Filter loaded users',
-                              },
+                            : l.blacklistFilterLoadedUsers,
                         suffixIcon: IconButton(
                           icon: const Icon(Icons.close_rounded),
                           tooltip: l.commonClear,

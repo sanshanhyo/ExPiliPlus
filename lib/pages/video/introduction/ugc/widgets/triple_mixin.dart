@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/pages/video/pay_coins/view.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/pages/video/pay_coins/view.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
@@ -93,7 +93,7 @@ mixin TripleMixin on GetxController, TickerProvider {
 
   void onStartTriple() {
     _timer ??= Timer(_duration, () {
-      HapticFeedback.lightImpact();
+      feedBack();
       if (hasTriple) {
         SmartDialog.showToast(Get.context!.l10n.videoGreatCoined);
       } else {

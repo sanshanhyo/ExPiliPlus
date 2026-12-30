@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models_new/space/space/list.dart';
-import 'package:ex_piliplus/models_new/space/space_article/item.dart';
+import 'package:yuri/models_new/space/space/list.dart';
+import 'package:yuri/models_new/space/space_article/item.dart';
 
 class Article {
   int? count;

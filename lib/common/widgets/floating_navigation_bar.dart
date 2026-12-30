@@ -4,7 +4,7 @@
 
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double _kMaxLabelTextScaleFactor = 1.3;

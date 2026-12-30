@@ -3,20 +3,20 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:ex_piliplus/grpc/bilibili/im/interfaces/v1.pb.dart';
-import 'package:ex_piliplus/grpc/grpc_req.dart';
-import 'package:ex_piliplus/grpc/url.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/models/common/account_type.dart';
-import 'package:ex_piliplus/models/common/dynamic/dynamic_badge_mode.dart';
-import 'package:ex_piliplus/models/common/msg/msg_unread_type.dart';
-import 'package:ex_piliplus/models/user/info.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/services/account_service.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/grpc/bilibili/im/interfaces/v1.pb.dart';
+import 'package:yuri/grpc/grpc_req.dart';
+import 'package:yuri/grpc/url.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/models/common/account_type.dart';
+import 'package:yuri/models/common/dynamic/dynamic_badge_mode.dart';
+import 'package:yuri/models/common/msg/msg_unread_type.dart';
+import 'package:yuri/models/user/info.dart';
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/services/account_service.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -333,6 +333,15 @@ void main() {
       expect(controller.msgUnReadCount.value, isNull);
     },
   );
+
+  test('reusing the same account after a role change drops stale replies', () async {
+    final pending = controller.queryUnreadMsg();
+    final request = await adapter.waitFor(0);
+    Accounts.mainRevision.value += 2;
+    request.response.complete(_feed(reply: 9));
+    await pending;
+    expect(controller.msgUnReadCount.value, isNull);
+  });
 
   test(
     'account identity is checked before login refresh notification arrives',

@@ -1,23 +1,23 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
 
-import 'package:ex_piliplus/common/skeleton/msg_feed_top.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/follow/list.dart';
-import 'package:ex_piliplus/pages/fan/controller.dart';
-import 'package:ex_piliplus/pages/follow_type/view.dart';
-import 'package:ex_piliplus/pages/follow_type/widgets/item.dart';
-import 'package:ex_piliplus/pages/share/view.dart' show UserModel;
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/parse_int.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/skeleton/msg_feed_top.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/follow/list.dart';
+import 'package:yuri/pages/fan/controller.dart';
+import 'package:yuri/pages/follow_type/view.dart';
+import 'package:yuri/pages/follow_type/widgets/item.dart';
+import 'package:yuri/pages/share/view.dart' show UserModel;
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/parse_int.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

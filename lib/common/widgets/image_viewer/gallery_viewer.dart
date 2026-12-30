@@ -15,37 +15,38 @@
  * along with PiliPlus.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:io' show File, Platform;
 
-import 'package:ex_piliplus/common/widgets/colored_box_transition.dart';
-import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
-import 'package:ex_piliplus/common/widgets/flutter/page/page_view.dart';
-import 'package:ex_piliplus/common/widgets/gesture/image_horizontal_drag_gesture_recognizer.dart';
-import 'package:ex_piliplus/common/widgets/image_viewer/desktop_image_clipboard.dart';
-import 'package:ex_piliplus/common/widgets/image_viewer/image.dart';
-import 'package:ex_piliplus/common/widgets/image_viewer/loading_indicator.dart';
-import 'package:ex_piliplus/common/widgets/image_viewer/viewer.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/models/common/image_preview_type.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/fullscreen.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/max_screen_size.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/colored_box_transition.dart';
+import 'package:yuri/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:yuri/common/widgets/flutter/page/page_view.dart';
+import 'package:yuri/common/widgets/gesture/image_horizontal_drag_gesture_recognizer.dart';
+import 'package:yuri/common/widgets/image_viewer/desktop_image_clipboard.dart';
+import 'package:yuri/common/widgets/image_viewer/image.dart';
+import 'package:yuri/common/widgets/image_viewer/loading_indicator.dart';
+import 'package:yuri/common/widgets/image_viewer/viewer.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/models/common/image_preview_type.dart';
+import 'package:yuri/plugin/pl_player/utils/fullscreen.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/device_utils.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/max_screen_size.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart' hide Image, PageView;
-import 'package:ex_piliplus/common/widgets/gesture/image_double_tap_gesture_recognizer.dart';
-import 'package:ex_piliplus/common/widgets/gesture/image_tap_gesture_recognizer.dart';
+import 'package:yuri/common/widgets/gesture/image_double_tap_gesture_recognizer.dart';
+import 'package:yuri/common/widgets/gesture/image_tap_gesture_recognizer.dart';
 
 import 'package:flutter/services.dart'
     show HapticFeedback, KeyDownEvent, LogicalKeyboardKey;
@@ -638,7 +639,7 @@ class _GalleryViewerState extends State<GalleryViewer>
   void _onLongPress() {
     final item = widget.sources[_currIndex.value];
     if (item.sourceType == .fileImage) return;
-    HapticFeedback.mediumImpact();
+    feedBack(HapticFeedback.mediumImpact);
     showGlassDialog(
       context: context,
       builder: (context) => SimpleDialog(

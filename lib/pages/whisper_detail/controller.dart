@@ -1,17 +1,17 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:ex_piliplus/grpc/bilibili/im/interfaces/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/im/interfaces/v1.pb.dart'
     show EmotionInfo, RspSessionMsg;
-import 'package:ex_piliplus/grpc/bilibili/im/type.pb.dart' show Msg, MsgType;
-import 'package:ex_piliplus/grpc/im.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/msg.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
+import 'package:yuri/grpc/bilibili/im/type.pb.dart' show Msg, MsgType;
+import 'package:yuri/grpc/im.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/msg.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';

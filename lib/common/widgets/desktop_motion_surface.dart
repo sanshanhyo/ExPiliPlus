@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Use the desktop timing for menu and dialog APIs that own their animation.

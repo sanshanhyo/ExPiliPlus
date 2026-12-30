@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pb.dart'
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/grpc/bilibili/app/im/v1.pb.dart'
     show ThreeDotItem, ThreeDotItemType, IMSettingType;
-import 'package:ex_piliplus/pages/common/common_whisper_controller.dart';
-import 'package:ex_piliplus/pages/contact/view.dart';
-import 'package:ex_piliplus/pages/whisper_detail/view.dart';
-import 'package:ex_piliplus/pages/whisper_settings/view.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/pages/common/common_whisper_controller.dart';
+import 'package:yuri/pages/contact/view.dart';
+import 'package:yuri/pages/whisper_detail/view.dart';
+import 'package:yuri/pages/whisper_settings/view.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
 extension ThreeDotItemTypeExt on ThreeDotItemType {
@@ -78,7 +78,7 @@ extension ThreeDotItemTypeExt on ThreeDotItemType {
           onConfirm: controller.onDeleteList,
         );
       case ThreeDotItemType.THREE_DOT_ITEM_TYPE_MSG_SETTING:
-        Get.to(
+        MobilePageRoute.open<void>(
           const WhisperSettingsPage(
             imSettingType: IMSettingType.SETTING_TYPE_NEED_ALL,
           ),
@@ -99,7 +99,7 @@ extension ThreeDotItemTypeExt on ThreeDotItemType {
           );
         }
       case ThreeDotItemType.THREE_DOT_ITEM_TYPE_CONTACTS:
-        Get.to(const ContactPage(isFromSelect: false));
+        MobilePageRoute.open<void>(const ContactPage(isFromSelect: false));
       default:
         SmartDialog.showToast('TODO: $name');
     }

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/video/video_detail/dimension.dart';
+import 'package:yuri/models_new/video/video_detail/dimension.dart';
 
 class PageItem {
   int cid;

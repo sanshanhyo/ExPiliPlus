@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/pages/hot/mobile_discovery.dart';
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/flutter/vertical_tabs.dart';
-import 'package:ex_piliplus/models/common/rank_type.dart';
-import 'package:ex_piliplus/pages/rank/controller.dart';
-import 'package:ex_piliplus/pages/rank/zone/view.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/pages/hot/mobile_discovery.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/flutter/vertical_tabs.dart';
+import 'package:yuri/models/common/rank_type.dart';
+import 'package:yuri/pages/rank/controller.dart';
+import 'package:yuri/pages/rank/zone/view.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

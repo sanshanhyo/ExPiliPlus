@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/group.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/group.dart';
 
 class DynMentionData {
   List<MentionGroup>? groups;

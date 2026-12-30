@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/glass_state.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/loading_widget/glass_state.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart'
     show platformClampingPhysics;
-import 'package:ex_piliplus/models/common/super_chat_type.dart';
-import 'package:ex_piliplus/pages/live_room/controller.dart';
-import 'package:ex_piliplus/pages/live_room/superchat/superchat_card.dart';
-import 'package:ex_piliplus/pages/search/controller.dart';
+import 'package:yuri/models/common/super_chat_type.dart';
+import 'package:yuri/pages/live_room/controller.dart';
+import 'package:yuri/pages/live_room/superchat/superchat_card.dart';
+import 'package:yuri/pages/search/controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 

@@ -1,19 +1,19 @@
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/image/image_save.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_index_result/list.dart';
-import 'package:ex_piliplus/pages/pgc/widgets/desktop_pgc_hero.dart'
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/image/image_save.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models_new/pgc/pgc_index_result/list.dart';
+import 'package:yuri/pages/pgc/widgets/desktop_pgc_hero.dart'
     show PgcSpotlight;
-import 'package:ex_piliplus/pages/video/widgets/mobile_video_details.dart'
+import 'package:yuri/pages/video/widgets/mobile_video_details.dart'
     show VideoCoverTint;
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 

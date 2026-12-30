@@ -13,7 +13,7 @@ jobs:
         timeout-minutes: 75
 
         steps:
-            - name: Checkout ExPiliPlus
+            - name: Checkout Yuri
               uses: actions/checkout@v7
 
             - name: Setup Java
@@ -36,7 +36,7 @@ jobs:
               uses: android-actions/setup-android@v3
               with:
                   cmdline-tools-version: '14742923'
-                  packages: 'platform-tools build-tools;36.0.0'
+                  packages: 'platform-tools platforms;android-36 build-tools;36.0.0 ndk;28.2.13676358 cmake;4.1.1'
                   log-accepted-android-sdk-licenses: false
 
             - name: Apply Android patches and install Flutter dependencies
@@ -93,10 +93,8 @@ jobs:
                       exit 1
                   fi
                   echo "license_metadata_verified"
-                  echo "validation_phase=flutter_pub_get"
-                  flutter pub get
                   echo "validation_phase=flutter_build_apk"
-                  flutter build apk --debug --target-platform android-arm64,android-arm,android-x64
+                  flutter build apk --debug --no-pub --target-platform android-arm64,android-arm,android-x64
                   echo "validation_phase=flutter_build_apk_complete"
 
             - name: Validate GIF symbols in APK
@@ -145,7 +143,7 @@ jobs:
               uses: actions/upload-artifact@v7
               with:
                   archive: true
-                  name: ExPiliPlus_android_gif_libmpv
+                  name: Yuri_android_gif_libmpv
                   path: |
                       build/android-gif-libmpv/default-*.jar
                       build/android-gif-libmpv/build-metadata.txt

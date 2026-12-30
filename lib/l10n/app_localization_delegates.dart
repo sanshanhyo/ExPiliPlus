@@ -1,5 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart' as cupertino_ui;
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart'
+import 'package:yuri/l10n/generated/app_localizations.dart'
     show AppLocalizations;
 import 'package:flutter/widgets.dart' show LocalizationsDelegate;
 import 'package:flutter_localizations/flutter_localizations.dart'

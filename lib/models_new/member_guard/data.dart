@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/member_guard/guard_top_list.dart';
+import 'package:yuri/models_new/member_guard/guard_top_list.dart';
 
 class MemberGuardData {
   List<GuardItem> guardTopList;

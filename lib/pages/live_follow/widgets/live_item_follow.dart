@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/image/image_save.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/models_new/live/live_follow/item.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/pages/live/widgets/mobile_live_discovery.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/image/image_save.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/models_new/live/live_follow/item.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 // 视频卡片 - 垂直布局

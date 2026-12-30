@@ -1,14 +1,14 @@
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models_new/music/bgm_detail.dart';
-import 'package:ex_piliplus/models_new/space/space_audio/item.dart';
-import 'package:ex_piliplus/models_new/space/space_audio/statistic.dart';
-import 'package:ex_piliplus/pages/member_audio/widgets/item.dart';
-import 'package:ex_piliplus/pages/music/widget/mobile_music_page.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models_new/music/bgm_detail.dart';
+import 'package:yuri/models_new/space/space_audio/item.dart';
+import 'package:yuri/models_new/space/space_audio/statistic.dart';
+import 'package:yuri/pages/member_audio/widgets/item.dart';
+import 'package:yuri/pages/music/widget/mobile_music_page.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';

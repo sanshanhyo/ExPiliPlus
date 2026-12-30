@@ -1,4 +1,4 @@
-name: Test ExPiliplus
+name: Test Yuri
 
 on:
   push:
@@ -41,6 +41,10 @@ jobs:
         with:
           channel: stable
           flutter-version-file: pubspec.yaml
+
+      - name: Verify pinned Yuri framework and UI sources on all targets
+        shell: pwsh
+        run: ./lib/scripts/verify_sdk_lock.ps1
 
       - name: Apply Patch
         shell: pwsh

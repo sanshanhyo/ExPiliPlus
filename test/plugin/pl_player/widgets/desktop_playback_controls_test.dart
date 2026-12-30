@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/desktop_playback_actions.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/desktop_playback_controls.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/plugin/pl_player/widgets/desktop_playback_actions.dart';
+import 'package:yuri/plugin/pl_player/widgets/desktop_playback_controls.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

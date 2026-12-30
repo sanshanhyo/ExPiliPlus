@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
-import 'package:ex_piliplus/common/widgets/view_sliver_safe_area.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/utils/dlna_utils.dart';
-import 'package:ex_piliplus/utils/permission_handler.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/loading_widget/loading_widget.dart';
+import 'package:yuri/common/widgets/view_sliver_safe_area.dart';
+import 'package:yuri/utils/device_utils.dart';
+import 'package:yuri/utils/dlna_utils.dart';
+import 'package:yuri/utils/permission_handler.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:dlna_dart/dlna.dart';
 import 'package:dlna_dart/xmlParser.dart' show TransportInfoParser;
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';

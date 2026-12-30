@@ -1,20 +1,20 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:ex_piliplus/build_config.dart';
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/sponsor_block_api.dart';
-import 'package:ex_piliplus/http/sponsor_block_servers.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/post_segment_model.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/action_type.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
-import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
-import 'package:ex_piliplus/models_new/sponsor_block/user_info.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/build_config.dart';
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/sponsor_block_api.dart';
+import 'package:yuri/http/sponsor_block_servers.dart';
+import 'package:yuri/models/common/sponsor_block/post_segment_model.dart';
+import 'package:yuri/models/common/sponsor_block/action_type.dart';
+import 'package:yuri/models/common/sponsor_block/segment_type.dart';
+import 'package:yuri/models_new/sponsor_block/segment_item.dart';
+import 'package:yuri/models_new/sponsor_block/user_info.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 

@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/common/widgets/floating_notice.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/floating_notice.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' show max;
 
-import 'package:ex_piliplus/models/common/publish_panel_type.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/models/common/publish_panel_type.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:chat_bottom_container/chat_bottom_container.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';

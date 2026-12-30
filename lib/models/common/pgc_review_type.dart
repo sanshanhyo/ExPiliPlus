@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 
 enum PgcReviewType {
   long(label: '长评', api: Api.pgcReviewL),

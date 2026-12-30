@@ -1,18 +1,20 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/pages/common/common_controller.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/services/account_service.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/wbi_sign.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/features/home/home_tabs.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/pages/common/common_controller.dart';
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/services/account_service.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/wbi_sign.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -65,25 +67,22 @@ class HomeController extends GetxController
   Future<void> showRefresh() => controller.showRefresh();
 
   void setTabConfig() {
-    final tabs = GStorage.setting.get(SettingBoxKey.tabBarSort) as List?;
-    if (tabs != null) {
-      this.tabs = tabs.map((i) => HomeTabType.values[i]).toList();
-    } else {
-      this.tabs = HomeTabType.values;
-    }
-
-    tabController = TabController(
-      initialIndex: max(0, this.tabs.indexOf(HomeTabType.rcmd)),
-      length: this.tabs.length,
+    tabs = resolveHomeTabs(
+      GStorage.setting.get(SettingBoxKey.tabBarSort),
+      HomeTabType.values,
+    );
+    tabController = AppTabController(
+      initialIndex: max(0, tabs.indexOf(HomeTabType.rcmd)),
+      length: tabs.length,
       animationDuration: PlatformUtils.isDesktop ? DesktopMotion.enter : null,
       vsync: this,
     );
   }
 
   @override
-  void dispose() {
+  void onClose() {
     tabController.dispose();
-    super.dispose();
+    super.onClose();
   }
 
   Future<void> querySearchDefault() async {
@@ -92,9 +91,8 @@ class HomeController extends GetxController
         Api.searchDefault,
         queryParameters: await WbiSign.makSign({'web_location': 333.1365}),
       );
-      if (res.data['code'] == 0) {
+      if (!isClosed && enableSearchWord && res.data['code'] == 0) {
         defaultSearch.value = res.data['data']?['name'] ?? '';
-        // defaultSearch.value = res.data['data']?['show_name'] ?? '';
       }
     } catch (_) {}
   }

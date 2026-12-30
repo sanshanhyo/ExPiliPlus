@@ -1,17 +1,21 @@
+import 'package:get/get.dart' show Get, GetNavigation;
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/pages/prediction/mobile_prediction.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/pages/prediction/mobile_prediction.dart';
 
-import 'package:ex_piliplus/models/prediction/prediction_snapshot.dart';
-import 'package:ex_piliplus/models/prediction/prediction_form.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
-import 'package:ex_piliplus/pages/prediction/detail_view.dart';
-import 'package:ex_piliplus/pages/prediction/option_style.dart';
-import 'package:ex_piliplus/router/desktop_page_route.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/models/prediction/prediction_snapshot.dart';
+import 'package:yuri/models/prediction/prediction_form.dart';
+import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:yuri/pages/prediction/detail_view.dart';
+import 'package:yuri/pages/prediction/option_style.dart';
+import 'package:yuri/router/desktop_page_route.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PredictionPage extends StatefulWidget {
@@ -69,10 +73,15 @@ class _PredictionPageState extends State<PredictionPage> {
       openOfficial: () =>
           widget.openQuestion(widget.source, item.title, loadedCount),
     );
+    final panel = DesktopSidePanelScope.maybeOf(context);
+    if (panel != null) {
+      panel.push<void>((_) => buildDetail());
+      return;
+    }
     Navigator.of(context).push(
       PlatformUtils.isDesktop
           ? DesktopPageRoute<void>(page: buildDetail)
-          : MaterialPageRoute<void>(builder: (_) => buildDetail()),
+          : MobilePageRoute<void>(page: buildDetail),
     );
   }
 
@@ -137,7 +146,20 @@ class _PredictionPageState extends State<PredictionPage> {
     final theme = Theme.of(context);
     final child = Scaffold(
       appBar: predictionBar(
-        title: Text(l10n.predictionSquareTitle),
+        context: context,
+        title: DesktopExpandableTitle(
+          onExpand: DesktopSidePanelScope.maybeOf(context) == null
+              ? null
+              : () => Get.offNamed<void>(
+                  '/prediction',
+                  parameters: {
+                    'url': widget.source.toString(),
+                    'fullscreen': '1',
+                  },
+                  preventDuplicates: false,
+                ),
+          child: Text(l10n.predictionSquareTitle),
+        ),
         actions: [
           IconButton(
             tooltip: l10n.commonRefresh,

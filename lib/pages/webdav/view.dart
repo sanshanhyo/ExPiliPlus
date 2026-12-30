@@ -1,9 +1,10 @@
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/pages/webdav/webdav.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/pages/webdav/webdav.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
@@ -41,7 +42,12 @@ class _WebDavSettingPageState extends State<WebDavSettingPage> {
     final showAppBar = widget.showAppBar;
     final padding = MediaQuery.viewPaddingOf(context);
     return Scaffold(
-      appBar: showAppBar ? AppBar(title: Text(l10n.webDavSettingsTitle)) : null,
+      appBar: showAppBar
+          ? AppBar(
+              leading: DesktopBackButton.leading(context),
+              title: Text(l10n.webDavSettingsTitle),
+            )
+          : null,
       body: Stack(
         clipBehavior: Clip.none,
         children: [

@@ -1,16 +1,17 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/pages/mine/controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/coin_balance_refresh_coordinator.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/pages/mine/controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/coin_balance_refresh_coordinator.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:get/get.dart';
 
 abstract final class CoinBalanceRefresh {
   static final _coordinator = CoinBalanceRefreshCoordinator(
     currentAccount: () => Accounts.main.isLogin ? Accounts.main : null,
+    currentRevision: () => Accounts.mainRevision.value,
     currentBalance: () => GlobalData().coins,
     recheckDelay: const Duration(seconds: 2),
     readBalance: () async {

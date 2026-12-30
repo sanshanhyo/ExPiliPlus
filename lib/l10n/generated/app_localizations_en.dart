@@ -63,7 +63,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Haptics, search, favorites, AI, comments, proxy, and updates';
 
   @override
-  String get settingsExPiliPlusTitle => 'ExPiliPlus';
+  String get settingsExPiliPlusTitle => 'Yuri';
 
   @override
   String get settingsExPiliPlusSummary =>
@@ -396,7 +396,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingDesktopExportPath =>
-      'In ExPiliPlus for desktop, select your avatar in the bottom left, then open Settings › Data and sync to export a backup.';
+      'In Yuri for desktop, select your avatar in the bottom left, then open Settings › Data and sync to export a backup.';
 
   @override
   String get onboardingExportTitle => 'How to export a backup';
@@ -433,7 +433,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingStepFinish => 'Finish';
 
   @override
-  String get onboardingWelcomeTitle => 'Welcome to ExPiliPlus';
+  String get onboardingWelcomeTitle => 'Welcome to Yuri';
 
   @override
   String get onboardingWelcomeSubtitle =>
@@ -455,7 +455,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingImportSubtitle =>
-      'Restore a backup from PiliPlus or ExPiliPlus, or continue without one.';
+      'Restore a backup from PiliPlus or ExPiliPlus / Yuri, or continue without one.';
 
   @override
   String get onboardingImportLocal => 'Import from a local file';
@@ -545,7 +545,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingReadyDescription =>
-      'Your settings are saved. Enjoy ExPiliPlus!';
+      'Your settings are saved. Enjoy Yuri!';
 
   @override
   String get onboardingUsingDefaultSettings => 'Using default settings';
@@ -557,7 +557,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingGetStarted => 'Get started';
 
   @override
-  String get onboardingStartUsing => 'Start using ExPiliPlus';
+  String get onboardingStartUsing => 'Start using Yuri';
 
   @override
   String get onboardingSourceLocalFile => 'local file';
@@ -3646,7 +3646,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDynamicColor => 'Dynamic color';
 
   @override
-  String get settingsExPiliPlusCustomColor => 'ExPiliPlus custom color';
+  String get settingsExPiliPlusCustomColor => 'Yuri custom color';
 
   @override
   String get settingsSpecifiedColor => 'Selected color';
@@ -4617,8 +4617,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aboutAppDescription =>
-      'A third-party Bilibili client built with Flutter';
+  String get aboutAppDescription => 'A third-party Bilibili client';
+
+  @override
+  String get aboutSourceCode => 'Source code';
+
+  @override
+  String get aboutBuildTime => 'Build time';
+
+  @override
+  String get aboutCommitHash => 'Commit hash';
 
   @override
   String get aboutAppSemantics => 'Discover a different world together';
@@ -4630,7 +4638,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutCurrentVersion => 'Current version';
 
   @override
-  String get aboutUpstreamVersion => 'Upstream version';
+  String get aboutOpenSourceCredits => 'Open-source acknowledgments';
 
   @override
   String get aboutBuildType => 'Build type';
@@ -7889,7 +7897,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareTicketSharer => 'Shared by';
 
   @override
-  String get shareTicketFrom => 'Shared from ExPiliPlus';
+  String get shareTicketFrom => 'Shared from Yuri';
 
   @override
   String get videoNoteWindowPinned => 'Note window is already open';
@@ -8248,6 +8256,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importFromArchive => 'Import from archive';
 
   @override
+  String get loginCaptchaCancelled => 'Verification cancelled.';
+
+  @override
   String get loginCaptchaIncomplete =>
       'The verification result is incomplete. Try again.';
 
@@ -8341,7 +8352,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingImportArchiveDescription =>
-      'Restore settings, ExPiliPlus features, and accounts from a PiliPlus / ExPiliPlus ZIP file';
+      'Restore settings, ExPiliPlus / Yuri features, and accounts from a PiliPlus / ExPiliPlus / Yuri ZIP file';
 
   @override
   String get onboardingImportHelpArchivePath =>
@@ -8604,7 +8615,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrRecognitionBiliLogin =>
-      'This QR code links to a Bilibili account page. Use the official Bilibili app to scan and confirm login. ExPiliPlus currently cannot authorize another device to sign in.';
+      'This QR code links to a Bilibili account page. Use the official Bilibili app to scan and confirm login. Yuri currently cannot authorize another device to sign in.';
 
   @override
   String qrRecognitionWebsite(String host) {
@@ -9452,4 +9463,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsBarOther => 'Other items';
+
+  @override
+  String get replyMobilePopular => 'Top';
+
+  @override
+  String get hotTrendingPicks => 'Trending picks';
+
+  @override
+  String get liveWatchNow => 'Watch live';
+
+  @override
+  String get liveFollowFailed => 'Unable to follow';
+
+  @override
+  String get feedSearchLoadedPosts => 'Search loaded posts';
+
+  @override
+  String get feedNoMatches => 'No matches';
+
+  @override
+  String get wheelReleaseToCancel => 'Release to cancel';
+
+  @override
+  String get feedSmallAvatars => 'Small avatars';
+
+  @override
+  String get feedLargeAvatars => 'Large avatars';
+
+  @override
+  String get feedOpenProfile => 'View profile';
+
+  @override
+  String get feedSingleColumn => 'Single column';
+
+  @override
+  String get feedWaterfall => 'Waterfall';
+
+  @override
+  String get settingsMobileGeneral => 'General';
+
+  @override
+  String get settingsDisplayNavigation => 'Display & navigation';
+
+  @override
+  String get settingsMotionEffects => 'Motion & visual effects';
+
+  @override
+  String get settingsGesturesControls => 'Gestures & controls';
+
+  @override
+  String get desktopSettingsAliasQuality => 'resolution|quality';
+
+  @override
+  String get settingsNormalSpeed => 'Normal 1×';
+
+  @override
+  String get settingsTransparencyLow => 'Low';
+
+  @override
+  String get settingsTransparencyHigh => 'High';
+
+  @override
+  String get settingsGlassEffects => 'Glass effects';
+
+  @override
+  String get settingsGlassEffectsSubtitle =>
+      'Blur the background behind navigation, sidebars and overlays';
+
+  @override
+  String get settingsGlassTransparency => 'Glass transparency';
+
+  @override
+  String get settingsLowPowerEffects => 'Low power effects';
+
+  @override
+  String get settingsLowPowerEffectsSubtitle =>
+      'Disable blur and placeholder shimmer without changing your preferences';
+
+  @override
+  String get settingsReduceMotion => 'Reduce motion';
+
+  @override
+  String get settingsReduceMotionSubtitle =>
+      'Simplify transitions and loading animations, respecting system settings';
+
+  @override
+  String get settingsAnimationSpeed => 'Animation speed';
+
+  @override
+  String get settingsFeedLargeAvatars =>
+      'Large avatars and names in following bar';
+
+  @override
+  String get settingsFeedWheelHaptics => 'Feed wheel haptics';
+
+  @override
+  String get settingsSearchEmptyHint =>
+      'Try different keywords or fewer filters.';
+
+  @override
+  String get blacklistFilterLoadedUsers => 'Filter loaded users';
+
+  @override
+  String get laterContinuePlaylist => 'Continue with playlist';
+
+  @override
+  String get commonYesterday => 'Yesterday';
+
+  @override
+  String get feedPostBody => 'Post';
 }

@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/models/common/image_type.dart';
-import 'package:ex_piliplus/common/widgets/image/thumbnail_decode.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/models/common/image_type.dart';
+import 'package:yuri/common/widgets/image/thumbnail_decode.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -96,6 +97,17 @@ class NetworkImgLayer extends StatelessWidget {
       height: height,
       memCacheWidth: byWidth ? extent : null,
       memCacheHeight: byWidth ? null : extent,
+      // Only keep the previous physical bucket for the same desktop cover.
+      // A larger target always requests a new decode, including on Retina.
+      memCacheHeightTolerance:
+          desktopMotion &&
+              PlatformUtils.isDesktop &&
+              isEmote &&
+              !byWidth &&
+              sourceAspectRatio == Style.aspectRatio16x9 &&
+              attempt == 0
+          ? 16
+          : 0,
       fit: fit,
       alignment: alignment,
       fadeOutDuration: desktopMotion

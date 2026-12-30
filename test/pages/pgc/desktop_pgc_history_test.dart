@@ -1,7 +1,7 @@
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/models_new/history/history.dart';
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/pages/pgc/desktop_pgc_history.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/models_new/history/history.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/pages/pgc/desktop_pgc_history.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 HistoryItemModel entry(

@@ -1,7 +1,7 @@
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/reply/reply_sort_type.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_toolbar.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/reply/reply_sort_type.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_toolbar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -1,33 +1,35 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_selection.dart';
-import 'package:ex_piliplus/pages/common/reply/desktop_reply_section.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_toolbar.dart';
-import 'package:ex_piliplus/common/skeleton/video_reply.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/mini_scaffold.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/pages/common/reply/reply_composer_visibility.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_selection.dart';
+import 'package:yuri/pages/common/reply/desktop_reply_section.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_toolbar.dart';
+import 'package:yuri/common/skeleton/video_reply.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/sliver/sliver_pinned_header.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/widgets/scaffold/mini_scaffold.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo, MainListReply;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/enum_with_label.dart';
-import 'package:ex_piliplus/pages/common/dyn/common_dyn_controller.dart';
-import 'package:ex_piliplus/pages/common/fab_mixin.dart';
-import 'package:ex_piliplus/pages/common/reply/reply_footer_mixin.dart';
-import 'package:ex_piliplus/pages/common/reply/vote/reply_vote_item.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
-import 'package:ex_piliplus/pages/video/reply_reply/view.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/size_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/pages/article/widgets/sliver_list.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/enum_with_label.dart';
+import 'package:yuri/pages/common/dyn/common_dyn_controller.dart';
+import 'package:yuri/pages/common/fab_mixin.dart';
+import 'package:yuri/pages/common/reply/reply_footer_mixin.dart';
+import 'package:yuri/pages/common/reply/vote/reply_vote_item.dart';
+import 'package:yuri/pages/video/reply/widgets/reply_item_grpc.dart';
+import 'package:yuri/pages/video/reply_reply/view.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/size_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/pages/article/widgets/sliver_list.dart';
 
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,6 +89,7 @@ abstract class CommonDynPageState<T extends StatefulWidget> extends State<T>
         BaseFabMixin,
         FabMixin,
         ReplyFooterMixin<T, MainListReply>,
+        ReplyComposerVisibility<T>,
         DesktopReplySection<T>,
         CommonDynPageMixin<T> {}
 
@@ -97,6 +100,7 @@ abstract class CommonDynPageMultiState<T extends StatefulWidget>
         BaseFabMixin,
         FabMixin,
         ReplyFooterMixin<T, MainListReply>,
+        ReplyComposerVisibility<T>,
         DesktopReplySection<T>,
         CommonDynPageMixin<T> {
   late final TabController tabController;
@@ -104,7 +108,7 @@ abstract class CommonDynPageMultiState<T extends StatefulWidget>
   @override
   void initState() {
     super.initState();
-    tabController = TabController(
+    tabController = AppTabController(
       length: DynType.values.length,
       initialIndex: DynType.reply.index,
       vsync: this,
@@ -148,11 +152,13 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
   Widget withDesktopComposer(Widget child) => desktopReplies
       ? Column(
           children: [
-            Expanded(child: DesktopReplySelection(child: child)),
+            Expanded(
+              child: observeReplyScroll(DesktopReplySelection(child: child)),
+            ),
             desktopReplyComposer(),
           ],
         )
-      : child;
+      : observeReplyScroll(child);
 
   bool get horizontalPreview => !isPortrait && controller.horizontalPreview;
 
@@ -381,7 +387,7 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
       }
     }
 
-    Get.to(
+    MobilePageRoute.openBuilder<void>(
       replyReplyPage,
       routeName: 'dynamicDetail-Copy',
       arguments: arguments,

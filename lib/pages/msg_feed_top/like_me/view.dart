@@ -1,25 +1,26 @@
-import 'package:ex_piliplus/pages/msg_feed_top/mobile_notice.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/skeleton/msg_feed_top.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
-import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pbenum.dart'
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/pages/msg_feed_top/mobile_notice.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/skeleton/msg_feed_top.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:yuri/common/widgets/flutter/list_tile.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/pair.dart';
+import 'package:yuri/grpc/bilibili/app/im/v1.pbenum.dart'
     show IMSettingType;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/image_type.dart';
-import 'package:ex_piliplus/models_new/msg/msg_like/item.dart';
-import 'package:ex_piliplus/pages/msg_feed_top/like_detail/view.dart';
-import 'package:ex_piliplus/pages/msg_feed_top/like_me/controller.dart';
-import 'package:ex_piliplus/pages/whisper_settings/view.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/image_type.dart';
+import 'package:yuri/models_new/msg/msg_like/item.dart';
+import 'package:yuri/pages/msg_feed_top/like_detail/view.dart';
+import 'package:yuri/pages/msg_feed_top/like_me/controller.dart';
+import 'package:yuri/pages/whisper_settings/view.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 import 'package:get/get.dart';
 
@@ -39,7 +40,7 @@ class _LikeMePageState extends State<LikeMePage> {
     return NoticeScaffold(
       title: context.l10n.messagesReceivedLikes,
       onRefresh: _likeMeController.onRefresh,
-      settings: () => Get.to(
+      settings: () => MobilePageRoute.open<void>(
         const WhisperSettingsPage(
           imSettingType: IMSettingType.SETTING_TYPE_OLD_RECEIVE_LIKE,
         ),

@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/skeleton/media_bangumi.dart';
-import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/pages/search_panel/controller.dart';
-import 'package:ex_piliplus/pages/search_panel/pgc/widgets/item.dart';
-import 'package:ex_piliplus/pages/search_panel/view.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/skeleton/media_bangumi.dart';
+import 'package:yuri/models/search/result.dart';
+import 'package:yuri/pages/search_panel/controller.dart';
+import 'package:yuri/pages/search_panel/pgc/widgets/item.dart';
+import 'package:yuri/pages/search_panel/view.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart'
     hide SliverGridDelegateWithMaxCrossAxisExtent;
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
 
 class SearchPgcPanel extends CommonSearchPanel {
   const SearchPgcPanel({

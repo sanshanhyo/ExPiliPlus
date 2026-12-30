@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:ex_piliplus/services/logger.dart';
+import 'package:yuri/services/logger.dart';
 import 'package:catcher_2/catcher_2.dart';
 
 class JsonFileHandler extends ReportHandler {

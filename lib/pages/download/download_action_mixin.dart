@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
-import 'package:ex_piliplus/models_new/download/download_info.dart';
-import 'package:ex_piliplus/pages/common/multi_select/base.dart';
-import 'package:ex_piliplus/services/download/download_service.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/models_new/download/bili_download_entry_info.dart';
+import 'package:yuri/models_new/download/download_info.dart';
+import 'package:yuri/pages/common/multi_select/base.dart';
+import 'package:yuri/services/download/download_service.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 

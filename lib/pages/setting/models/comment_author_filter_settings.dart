@@ -1,14 +1,16 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/grpc/reply.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/pages/setting/pages/comment_followed_uploader_list.dart';
-import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/grpc/reply.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/pages/setting/pages/comment_followed_uploader_list.dart';
+import 'package:yuri/services/followed_uploader_comment_settings.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
@@ -69,7 +71,9 @@ List<SettingsModel> commentAuthorFilterSettings(BuildContext context) => [
         );
       } else {
         await Navigator.of(context).push<void>(
-          platform == TargetPlatform.iOS || platform == TargetPlatform.macOS
+          PlatformUtils.isMobile
+              ? MobilePageRoute<void>(page: () => const CommentFollowedUploaderListPage())
+              : platform == TargetPlatform.iOS || platform == TargetPlatform.macOS
               ? _CommentFollowedUploaderRoute()
               : PageRouteBuilder<void>(
                   transitionDuration: Duration.zero,

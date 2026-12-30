@@ -4,7 +4,7 @@ import 'dart:developer' as dev;
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:ex_piliplus/common/widgets/macos_accessibility_messenger.dart';
+import 'package:yuri/common/widgets/macos_accessibility_messenger.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

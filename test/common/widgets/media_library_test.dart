@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/utils/settings_import_schema.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/utils/settings_import_schema.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';

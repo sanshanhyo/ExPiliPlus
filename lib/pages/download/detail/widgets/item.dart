@@ -1,36 +1,37 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async';
 import 'dart:io';
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/progress_bar/video_progress_indicator.dart';
-import 'package:ex_piliplus/common/widgets/select_mask.dart';
-import 'package:ex_piliplus/models/common/badge_type.dart';
-import 'package:ex_piliplus/models/common/video/source_type.dart';
-import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
-import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
-import 'package:ex_piliplus/pages/common/multi_select/base.dart';
-import 'package:ex_piliplus/pages/download/downloading/view.dart';
-import 'package:ex_piliplus/services/download/download_service.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/localized_server_text.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/progress_bar/video_progress_indicator.dart';
+import 'package:yuri/common/widgets/select_mask.dart';
+import 'package:yuri/models/common/badge_type.dart';
+import 'package:yuri/models/common/video/source_type.dart';
+import 'package:yuri/models_new/download/bili_download_entry_info.dart';
+import 'package:yuri/models_new/sponsor_block/segment_item.dart';
+import 'package:yuri/pages/common/multi_select/base.dart';
+import 'package:yuri/pages/download/downloading/view.dart';
+import 'package:yuri/services/download/download_service.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/localized_server_text.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
+import 'package:yuri/models/common/sponsor_block/segment_type.dart';
 
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -302,7 +303,7 @@ class DetailItem extends StatelessWidget {
     Future<void> onTap() async {
       if (!canDel) {
         if (panel == null) {
-          Get.to(const DownloadingPage());
+          MobilePageRoute.open<void>(const DownloadingPage());
         } else {
           panel.push<void>((_) => const DownloadingPage());
         }

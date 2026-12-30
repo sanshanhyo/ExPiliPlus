@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/image/thumbnail_decode.dart';
+import 'package:yuri/common/widgets/image/thumbnail_decode.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

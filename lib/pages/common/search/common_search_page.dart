@@ -1,15 +1,15 @@
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/view_sliver_safe_area.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/common/multi_select/base.dart';
-import 'package:ex_piliplus/pages/common/search/common_search_controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/appbar/appbar.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/flutter/pop_scope.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/view_sliver_safe_area.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/common/multi_select/base.dart';
+import 'package:yuri/pages/common/search/common_search_controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

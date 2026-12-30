@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/services/smart_skip/ad_signals.dart';
-import 'package:ex_piliplus/services/smart_skip/pitch_model.dart';
-import 'package:ex_piliplus/services/smart_skip/segment_detector.dart';
+import 'package:yuri/services/smart_skip/ad_signals.dart';
+import 'package:yuri/services/smart_skip/pitch_model.dart';
+import 'package:yuri/services/smart_skip/segment_detector.dart';
 
 /// A timestamped chapter, subtitle, or danmaku item, in milliseconds.
 class SmartSkipCue {

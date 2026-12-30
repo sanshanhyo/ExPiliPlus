@@ -1,16 +1,16 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart'
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/models/common/dynamic/dynamics_type.dart';
+import 'package:yuri/models/dynamics/result.dart'
     show DynamicsDataModel, ItemModulesModel;
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -19,13 +19,7 @@ import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
 List<SettingsModel> dynSettings(BuildContext context) => [
   if (Pref.usesPhoneDrawer && Pref.upPanelPosition == .top)
     SwitchModel(
-      title: switch (Localizations.localeOf(context).languageCode) {
-        'zh' =>
-          Localizations.localeOf(context).scriptCode == 'Hant'
-              ? '關注欄大頭像與暱稱'
-              : '关注栏大头像与昵称',
-        _ => 'Large avatars and names in following bar',
-      },
+      title: context.l10n.settingsFeedLargeAvatars,
       leading: const Icon(Icons.account_circle_outlined),
       setKey: SettingBoxKey.largeFeedAvatars,
       defaultVal: false,

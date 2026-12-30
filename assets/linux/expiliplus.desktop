@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=ExPiliplus
-Comment=ExPiliplus, an unofficial PiliPlus build developed in Flutter
-Comment[zh_CN]=基于 PiliPlus 的非官方维护版
+Name=Yuri
+Comment=Third-party Bilibili client
+Comment[zh_CN]=第三方哔哩哔哩客户端
 Exec=expiliplus
 Icon=expiliplus
 Terminal=false

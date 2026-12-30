@@ -1,16 +1,16 @@
 import 'dart:collection';
 
-import 'package:ex_piliplus/common/widgets/pendant_avatar.dart';
-import 'package:ex_piliplus/common/widgets/text_more/text_more.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
-import 'package:ex_piliplus/grpc/reply.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
-import 'package:ex_piliplus/pages/video/reply_reply/tree.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/common/widgets/pendant_avatar.dart';
+import 'package:yuri/common/widgets/text_more/text_more.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart';
+import 'package:yuri/grpc/reply.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/video/reply/widgets/reply_item_grpc.dart';
+import 'package:yuri/pages/video/reply_reply/tree.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

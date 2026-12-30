@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/models_new/match/match_info/season.dart';
-import 'package:ex_piliplus/models_new/match/match_info/team.dart';
-import 'package:ex_piliplus/utils/parse_string.dart';
+import 'package:yuri/models_new/match/match_info/season.dart';
+import 'package:yuri/models_new/match/match_info/team.dart';
+import 'package:yuri/utils/parse_string.dart';
 
 
 class MatchContest {

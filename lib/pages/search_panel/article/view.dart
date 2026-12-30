@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/pages/search_panel/mobile_result_items.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/pages/search_panel/mobile_result_items.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:get/get.dart';
-import 'package:ex_piliplus/common/widgets/sliver/sliver_floating_header.dart';
-import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/pages/search_panel/article/controller.dart';
-import 'package:ex_piliplus/pages/search_panel/article/widgets/item.dart';
-import 'package:ex_piliplus/pages/search_panel/view.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/common/widgets/sliver/sliver_floating_header.dart';
+import 'package:yuri/models/search/result.dart';
+import 'package:yuri/pages/search_panel/article/controller.dart';
+import 'package:yuri/pages/search_panel/article/widgets/item.dart';
+import 'package:yuri/pages/search_panel/view.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SearchArticlePanel extends CommonSearchPanel {

@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show SearchItem;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/reply/reply_search_type.dart';
-import 'package:ex_piliplus/pages/video/reply_search_item/child/controller.dart';
-import 'package:ex_piliplus/pages/video/reply_search_item/child/widgets/item.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/reply/reply_search_type.dart';
+import 'package:yuri/pages/video/reply_search_item/child/controller.dart';
+import 'package:yuri/pages/video/reply_search_item/child/widgets/item.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

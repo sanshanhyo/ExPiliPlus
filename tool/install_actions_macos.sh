@@ -2,11 +2,13 @@
 
 set -euo pipefail
 
-DEFAULT_REF="upstream-2.1.4-sync"
-DEFAULT_DOWNLOAD_DIR="$HOME/Downloads/ExPiliPlus-Actions"
+DEFAULT_REF="main"
+DEFAULT_DOWNLOAD_DIR="$HOME/Downloads/Yuri-Actions"
 DEFAULT_INSTALL_DIR="$HOME/Applications"
 WORKFLOW="build.yml"
-ARTIFACT="ExPiliplus_macOS_release"
+ARTIFACT="Yuri_macOS_release"
+LEGACY_ARTIFACT="ExPiliplus_macOS_release"
+APP_BUNDLE_ID="io.github.sanshanhyo.expiliplus"
 
 ref="$DEFAULT_REF"
 download_dir="$DEFAULT_DOWNLOAD_DIR"
@@ -22,11 +24,11 @@ usage() {
   tool/install_actions_macos.sh [选项]
 
 默认行为：
-  触发 upstream-2.1.4-sync 的 macOS-only GitHub Actions 构建，等待成功，
-  下载 DMG 到 ~/Downloads/ExPiliPlus-Actions，安装到 ~/Applications，随后启动应用。
+  触发 main 的 macOS-only GitHub Actions 构建，等待成功，
+  下载 DMG 到 ~/Downloads/Yuri-Actions，安装到 ~/Applications，随后启动应用。
 
 选项：
-  --ref REF                 要构建的分支或标签（默认：upstream-2.1.4-sync）
+  --ref REF                 要构建的分支或标签（默认：main）
   --run-id ID               使用已有 Actions 运行，不重新触发构建
   --repo OWNER/REPO         指定 GitHub 仓库（默认从当前目录推断）
   --download-dir DIR        DMG 保存目录
@@ -196,7 +198,7 @@ final_status="$(gh run view "$run_id" --repo "$repo" --json status --jq '.status
 [ "$final_status" = "completed" ] || die "等待 Actions 超时，详情：$run_url"
 
 tmp_root="${TMPDIR:-/tmp}"
-staging_dir="$(mktemp -d "$tmp_root/expiliplus-actions.XXXXXX")"
+staging_dir="$(mktemp -d "$tmp_root/yuri-actions.XXXXXX")"
 mount_dir="$staging_dir/mount"
 artifact_dir="$staging_dir/artifact"
 mkdir -p "$mount_dir" "$artifact_dir"
@@ -219,11 +221,16 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 printf '下载 macOS DMG 产物……\n'
-gh run download "$run_id" \
+if ! gh run download "$run_id" \
   --repo "$repo" \
   --name "$ARTIFACT" \
-  --dir "$artifact_dir" \
-  || die "无法下载 macOS 构建产物"
+  --dir "$artifact_dir"; then
+  gh run download "$run_id" \
+    --repo "$repo" \
+    --name "$LEGACY_ARTIFACT" \
+    --dir "$artifact_dir" \
+    || die "无法下载 macOS 构建产物"
+fi
 
 dmg_path="$(find "$artifact_dir" -type f -name '*.dmg' -print | sed -n '1p')"
 dmg_count="$(find "$artifact_dir" -type f -name '*.dmg' -print | wc -l | tr -d ' ')"
@@ -246,28 +253,46 @@ printf '挂载 DMG 并准备安装……\n'
 hdiutil attach -nobrowse -readonly -mountpoint "$mount_dir" "$dmg_path" >/dev/null \
   || die "无法挂载 DMG"
 mounted=1
-app_source="$(find "$mount_dir" -type d -name 'ExPiliplus.app' -print | sed -n '1p')"
-[ -n "$app_source" ] || die "DMG 中没有找到 ExPiliplus.app"
+app_source="$(find "$mount_dir" -type d -name 'Yuri.app' -print | sed -n '1p')"
+if [ -z "$app_source" ]; then
+  app_source="$(find "$mount_dir" -type d -name 'ExPiliplus.app' -print | sed -n '1p')"
+fi
+[ -n "$app_source" ] || die "DMG 中没有找到 Yuri.app 或 ExPiliplus.app"
+
+bundle_id() {
+  /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$1/Contents/Info.plist" 2>/dev/null
+}
+[ "$(bundle_id "$app_source")" = "$APP_BUNDLE_ID" ] \
+  || die "DMG 中的 App 标识与预期不符"
 
 mkdir -p "$install_dir"
-destination="$install_dir/ExPiliplus.app"
-install_tmp="$install_dir/.ExPiliplus.app.install-$run_id-$$"
+destination="$install_dir/$(basename "$app_source")"
+existing=""
+for candidate in "$install_dir/Yuri.app" "$install_dir/ExPiliplus.app"; do
+  if [ -e "$candidate" ] || [ -L "$candidate" ]; then
+    [ "$(bundle_id "$candidate")" = "$APP_BUNDLE_ID" ] \
+      || die "安装目录中存在其他应用：$candidate"
+    [ -z "$existing" ] || die "发现多个已安装版本，请先整理：$install_dir"
+    existing="$candidate"
+  fi
+done
+install_tmp="$install_dir/.Yuri.app.install-$run_id-$$"
 ditto "$app_source" "$install_tmp" \
   || die "无法复制新的 App"
 
-if [ -e "$destination" ] || [ -L "$destination" ]; then
-  osascript -e 'tell application "ExPiliplus" to quit' >/dev/null 2>&1 || true
-  backup_path="$install_dir/ExPiliplus.app.backup-$run_id"
+if [ -n "$existing" ]; then
+  osascript -e "if application id \"$APP_BUNDLE_ID\" is running then tell application id \"$APP_BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
+  backup_path="$existing.backup-$run_id"
   if [ -e "$backup_path" ] || [ -L "$backup_path" ]; then
-    backup_path="$install_dir/ExPiliplus.app.backup-$run_id-$(date +%s)"
+    backup_path="$existing.backup-$run_id-$(date +%s)"
   fi
-  mv "$destination" "$backup_path" \
-    || die "无法备份现有 App：$destination"
+  mv "$existing" "$backup_path" \
+    || die "无法备份现有 App：$existing"
 fi
 
 if ! mv "$install_tmp" "$destination"; then
   if [ -n "$backup_path" ] && [ -e "$backup_path" ]; then
-    mv "$backup_path" "$destination" || true
+    mv "$backup_path" "$existing" || true
   fi
   die "无法完成 App 安装：$destination"
 fi

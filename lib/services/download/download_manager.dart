@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/models_new/download/bili_download_entry_info.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
 import 'package:dio/dio.dart';
 
 class DownloadManager {

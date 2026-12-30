@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/models/prediction/prediction_form.dart';
-import 'package:ex_piliplus/services/prediction_participation_service.dart';
-import 'package:ex_piliplus/utils/prediction_square.dart';
+import 'package:yuri/models/prediction/prediction_form.dart';
+import 'package:yuri/services/prediction_participation_service.dart';
+import 'package:yuri/utils/prediction_square.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

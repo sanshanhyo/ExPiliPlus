@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/pgc/pgc_index_result/list.dart';
+import 'package:yuri/models_new/pgc/pgc_index_result/list.dart';
 
 class PgcIndexResult {
   int? hasNext;

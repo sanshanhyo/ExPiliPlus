@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models_new/live/live_fans_medal/item.dart';
-import 'package:ex_piliplus/models_new/member_guard/guard_top_list.dart';
-import 'package:ex_piliplus/pages/fans_medal/view.dart';
-import 'package:ex_piliplus/pages/member_guard/view.dart';
-import 'package:ex_piliplus/pages/member_profile/view.dart';
-import 'package:ex_piliplus/pages/member/widget/medal_widget.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models_new/live/live_fans_medal/item.dart';
+import 'package:yuri/models_new/member_guard/guard_top_list.dart';
+import 'package:yuri/pages/fans_medal/view.dart';
+import 'package:yuri/pages/member_guard/view.dart';
+import 'package:yuri/pages/member_profile/view.dart';
+import 'package:yuri/pages/member/widget/medal_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,18 +1,18 @@
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
-import 'package:ex_piliplus/pages/common/search/common_search_page.dart';
-import 'package:ex_piliplus/pages/download/detail/widgets/item.dart';
-import 'package:ex_piliplus/pages/download/search/controller.dart';
-import 'package:ex_piliplus/services/download/download_service.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/download/bili_download_entry_info.dart';
+import 'package:yuri/pages/common/search/common_search_page.dart';
+import 'package:yuri/pages/download/detail/widgets/item.dart';
+import 'package:yuri/pages/download/search/controller.dart';
+import 'package:yuri/services/download/download_service.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart'
     hide SliverGridDelegateWithMaxCrossAxisExtent;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:ex_piliplus/pages/common/multi_select/base.dart';
-import 'package:ex_piliplus/pages/download/download_action_mixin.dart';
+import 'package:yuri/pages/common/multi_select/base.dart';
+import 'package:yuri/pages/download/download_action_mixin.dart';
 
 import 'package:get/get.dart';
 

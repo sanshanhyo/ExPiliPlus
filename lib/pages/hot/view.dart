@@ -1,18 +1,19 @@
-import 'package:ex_piliplus/pages/hot/mobile_discovery.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/video_card/video_card_h.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/models/model_hot_video_item.dart';
-import 'package:ex_piliplus/pages/home/controller.dart';
-import 'package:ex_piliplus/pages/hot/controller.dart';
-import 'package:ex_piliplus/pages/rank/view.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/pages/hot/mobile_discovery.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/video_card/video_card_h.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/models/model_hot_video_item.dart';
+import 'package:yuri/pages/home/controller.dart';
+import 'package:yuri/pages/hot/controller.dart';
+import 'package:yuri/pages/rank/view.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
@@ -66,7 +67,7 @@ class _HotPageState extends State<HotPage>
         return;
       }
     }
-    Get.to(RankPage.standalone(context.l10n.homeRankings));
+    MobilePageRoute.open<void>(RankPage.standalone(context.l10n.homeRankings));
   }
 
   @override

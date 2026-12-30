@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/bubble/meta.dart';
+import 'package:yuri/models_new/bubble/meta.dart';
 
 class DynList {
   String? dynId;

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/widgets/flutter/text_field/editable_text.dart'
+import 'package:yuri/common/widgets/flutter/text_field/editable_text.dart'
     as app_input;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart';

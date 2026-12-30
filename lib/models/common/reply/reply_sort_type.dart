@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/enum_with_label.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/enum_with_label.dart';
 
 enum ReplySortType implements EnumWithLabel {
   time('最新评论', '最新', label: '按时间'),

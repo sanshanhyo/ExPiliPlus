@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/video_card/desktop_cover_watch_overlay.dart';
-import 'package:ex_piliplus/common/widgets/video_popup_menu.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/models/model_rec_video_item.dart';
-import 'package:ex_piliplus/pages/rcmd/widgets/desktop_video_preview.dart';
-import 'package:ex_piliplus/services/desktop_watch_history.dart';
-import 'package:ex_piliplus/services/desktop_watch_later_changes.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/video_card/desktop_cover_watch_overlay.dart';
+import 'package:yuri/common/widgets/video_popup_menu.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/models/model_rec_video_item.dart';
+import 'package:yuri/pages/rcmd/widgets/desktop_video_preview.dart';
+import 'package:yuri/services/desktop_watch_history.dart';
+import 'package:yuri/services/desktop_watch_later_changes.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 

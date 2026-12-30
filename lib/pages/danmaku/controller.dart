@@ -1,15 +1,15 @@
 import 'dart:collection';
 import 'dart:io' show File;
 
-import 'package:ex_piliplus/grpc/bilibili/community/service/dm/v1.pb.dart';
-import 'package:ex_piliplus/services/smart_skip/service.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/utils/danmaku_utils.dart';
+import 'package:yuri/grpc/bilibili/community/service/dm/v1.pb.dart';
+import 'package:yuri/services/smart_skip/service.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/plugin/pl_player/models/data_source.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:yuri/utils/danmaku_utils.dart';
 import 'package:path/path.dart' as path;
 
 class PlDanmakuController {

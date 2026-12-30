@@ -1,12 +1,12 @@
 import 'package:dio/dio.dart';
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/services/followed_uploader_filter.dart';
-import 'package:ex_piliplus/services/followed_uploader_reply_filter.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/services/followed_uploader_filter.dart';
+import 'package:yuri/services/followed_uploader_reply_filter.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/foundation.dart';
 
 abstract final class FollowedUploaderCommentSettings {

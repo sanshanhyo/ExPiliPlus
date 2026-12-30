@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/video/video_stein_edgeinfo/question.dart';
+import 'package:yuri/models_new/video/video_stein_edgeinfo/question.dart';
 
 class Edges {
   List<Question>? questions;

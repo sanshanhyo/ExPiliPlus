@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/later/list.dart';
+import 'package:yuri/models_new/later/list.dart';
 
 class LaterData {
   int? count;

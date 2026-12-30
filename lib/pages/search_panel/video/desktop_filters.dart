@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/search/video_search_type.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/search/video_search_type.dart';
 
 enum DesktopSearchPublicationTime {
   all,

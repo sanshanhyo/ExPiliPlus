@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/progress_bar/segment_progress_bar.dart';
+import 'package:yuri/common/widgets/progress_bar/segment_progress_bar.dart';
 
 class ViewPoint {
   int? type;

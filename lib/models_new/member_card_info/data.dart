@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/member_card_info/card.dart';
+import 'package:yuri/models_new/member_card_info/card.dart';
 
 class MemberCardInfoData {
   Card? card;

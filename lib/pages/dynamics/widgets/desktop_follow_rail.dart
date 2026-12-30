@@ -1,19 +1,19 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/desktop_menu.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/models/dynamics/up.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/desktop_author_hover_card.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/desktop_browsing_preferences.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/common/widgets/desktop_menu.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/models/dynamics/up.dart';
+import 'package:yuri/pages/dynamics/widgets/desktop_author_hover_card.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/desktop_browsing_preferences.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The independently scrolling list of authors next to the desktop feed.

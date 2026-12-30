@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/member.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/member.dart';
 import 'package:dio/dio.dart';
 
 typedef FollowerCountRequest = Future<Object?> Function(

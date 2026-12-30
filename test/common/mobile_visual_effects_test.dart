@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/utils/settings_import_schema.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/utils/settings_import_schema.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

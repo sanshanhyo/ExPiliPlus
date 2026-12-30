@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models/common/video/base_quality.dart';
-import 'package:ex_piliplus/models_new/live/live_room_play_info/stream.dart';
+import 'package:yuri/models/common/video/base_quality.dart';
+import 'package:yuri/models_new/live/live_room_play_info/stream.dart';
 
 class Playurl {
   late List<Stream> stream;

@@ -1,30 +1,31 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+
 import 'dart:async' show FutureOr;
 import 'dart:convert' show utf8, jsonDecode;
 import 'dart:io';
 import 'dart:typed_data' show Uint8List;
 
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/scale_app.dart';
-import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_layout.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/services/app_font_manager.dart';
-import 'package:ex_piliplus/services/app_locale_controller.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/theme_utils.dart';
-import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/config_archive.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/file_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/scale_app.dart';
+import 'package:yuri/pages/rcmd/widgets/desktop_feed_layout.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/services/app_font_manager.dart';
+import 'package:yuri/services/app_locale_controller.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/theme_utils.dart';
+import 'package:yuri/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/config_archive.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/file_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart' show Clipboard;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -238,7 +239,7 @@ Future<void> _exportAllDataToArchive(BuildContext context) async {
   try {
     final l10n = context.l10n;
     final name =
-        'ExPiliPlus_data_'
+        'Yuri_data_'
         '${DateFormatUtils.only0_9.format(DateTime.now())}.zip';
     if (PlatformUtils.isDesktop) {
       final path = await FilePicker.saveFile(
@@ -278,7 +279,7 @@ Future<void> _exportAllDataToArchive(BuildContext context) async {
   }
 }
 
-/// Picks and imports the shared PiliPlus / ExPiliPlus archive format.
+/// Picks and imports the shared PiliPlus / ExPiliPlus / Yuri archive format.
 Future<ImportResult?> importAllDataFromArchive(BuildContext context) async {
   final l10n = context.l10n;
   try {

@@ -1,4 +1,4 @@
-part of 'package:ex_piliplus/pages/live_room/controller.dart';
+part of 'package:yuri/pages/live_room/controller.dart';
 
 /// Coalesce bursts without delaying video overlays or allocating another queue.
 class LiveChatBatch {
@@ -31,15 +31,22 @@ mixin _LiveDMMixin
 
   late final _chatBatch = LiveChatBatch(_publishChat);
   final newMessageCount = 0.obs;
-  int _readThrough = 0;
+  final _backlog = LiveChatBacklog<dynamic>(_kMaxChatCount);
+
+  bool _flushChat() => _backlog.flushTo(
+    messages.rawValue,
+    following: autoScroll && !disableAutoScroll.value,
+    trimAfter: _kTrimCount - _kMaxChatCount,
+  );
+
   bool _scrollScheduled = false;
 
   // The chat feed may be paused while player danmaku continue independently.
   void _publishChat() {
     if (isClosed || !plPlayerController.showDanmaku) return;
     if (disableAutoScroll.value) {
-      newMessageCount.value = math.max(0, messages.length - _readThrough);
-    } else if (autoScroll && shouldRefresh) {
+      newMessageCount.value = _backlog.unread;
+    } else if (autoScroll && (_flushChat() || shouldRefresh)) {
       messages.refresh();
       scrollToBottom();
     }
@@ -60,9 +67,15 @@ mixin _LiveDMMixin
     if (isClosed) return;
     if (res case Success(:final response)) {
       if (response != null && response.isNotEmpty) {
-        messages.addAll(
-          response.where((item) => !isBlocked(item.text, item.extra.mid)),
+        final visible = response.where(
+          (item) => !isBlocked(item.text, item.extra.mid),
         );
+        if (PlatformUtils.isMobile) {
+          visible.forEach(_backlog.add);
+          refreshMsgIfNeeded();
+          return;
+        }
+        messages.addAll(visible);
         scrollToBottom();
       }
     } else {
@@ -135,7 +148,7 @@ mixin _LiveDMMixin
       newMessageCount.value = 0;
     }
     disableAutoScroll.value = false;
-    if (shouldRefresh) {
+    if ((PlatformUtils.isMobile && _flushChat()) || shouldRefresh) {
       messages.refresh();
       WidgetsBinding.instance.addPostFrameCallback(_jumpToBottom);
     } else {
@@ -154,7 +167,6 @@ mixin _LiveDMMixin
     final userScrollDirection = scrollController.position.userScrollDirection;
     if (userScrollDirection == .forward) {
       if (!disableAutoScroll.value && PlatformUtils.isMobile) {
-        _readThrough = builtLength;
         _chatBatch.schedule();
       }
       disableAutoScroll.value = true;
@@ -173,6 +185,7 @@ mixin _LiveDMMixin
   @override
   void onClose() {
     _chatBatch.cancel();
+    _backlog.clear();
     messages.clear();
     savedDanmaku?.clear();
     savedDanmaku = null;

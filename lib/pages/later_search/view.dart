@@ -1,16 +1,16 @@
-import 'package:ex_piliplus/models/common/video/source_type.dart';
-import 'package:ex_piliplus/models_new/later/data.dart';
-import 'package:ex_piliplus/models_new/later/list.dart';
-import 'package:ex_piliplus/pages/common/search/common_search_page.dart';
-import 'package:ex_piliplus/pages/later/widgets/video_card_h_later.dart';
-import 'package:ex_piliplus/pages/later_search/controller.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/request_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/models/common/video/source_type.dart';
+import 'package:yuri/models_new/later/data.dart';
+import 'package:yuri/models_new/later/list.dart';
+import 'package:yuri/pages/common/search/common_search_page.dart';
+import 'package:yuri/pages/later/widgets/video_card_h_later.dart';
+import 'package:yuri/pages/later_search/controller.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/request_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/utils/storage_pref.dart';
 
 class LaterSearchPage extends StatefulWidget {
   const LaterSearchPage({super.key, this.query});

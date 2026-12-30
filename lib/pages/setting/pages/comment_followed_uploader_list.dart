@@ -1,11 +1,12 @@
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
 import 'package:get/get.dart';
-import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/pages/setting/pages/mobile_tools.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/services/followed_uploader_comment_settings.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
@@ -98,6 +99,7 @@ class _CommentFollowedUploaderListPageState
     final mids = FollowedUploaderCommentSettings.targets.toList()..sort();
     return Scaffold(
       appBar: toolAppBar(
+        leading: DesktopBackButton.leading(context),
         title: Text(context.l10n.settingsReplyFollowedUploaderFilter),
         actions: [
           IconButton(

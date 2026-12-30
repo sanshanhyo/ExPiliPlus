@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/dynamics/controller.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/dynamic_panel.dart';
-import 'package:ex_piliplus/pages/dynamics_tab/controller.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/dynamic/dynamics_type.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/dynamics/controller.dart';
+import 'package:yuri/pages/dynamics/widgets/dynamic_panel.dart';
+import 'package:yuri/pages/dynamics_tab/controller.dart';
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
 
-import 'package:ex_piliplus/utils/waterfall.dart';
+import 'package:yuri/utils/waterfall.dart';
 import 'package:get/get.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:material_ui/material_ui.dart';

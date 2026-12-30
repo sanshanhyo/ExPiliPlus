@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/services/app_theme.dart';
+import 'package:yuri/services/app_theme.dart';
 import 'package:get/get.dart';
 
 extension GetExt on GetInterface {

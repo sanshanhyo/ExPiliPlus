@@ -1,7 +1,7 @@
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show MainListReply, VoteCard, ReplyInfo;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 
 mixin ReplyVoteMixin on CommonListController<MainListReply, ReplyInfo> {
   VoteCard? voteCard;

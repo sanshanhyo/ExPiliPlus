@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/plugin/pl_player/view/ios_video_texture.dart';
+import 'package:yuri/plugin/pl_player/view/ios_video_texture.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:media_kit/media_kit.dart';

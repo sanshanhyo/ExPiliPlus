@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/router/pgc_destination.dart';
+import 'package:yuri/router/pgc_destination.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

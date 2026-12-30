@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/grpc/bilibili/rpc.pb.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/http/reply_transport.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
+import 'package:yuri/grpc/bilibili/rpc.pb.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/http/reply_transport.dart';
+import 'package:yuri/http/loading_state.dart';
 import 'package:archive/archive.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, compute;

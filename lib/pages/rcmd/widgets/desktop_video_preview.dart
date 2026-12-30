@@ -4,14 +4,15 @@ import 'dart:ui' as ui;
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:dio/dio.dart';
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/model_video.dart';
-import 'package:ex_piliplus/models_new/video/video_shot/data.dart';
-import 'package:ex_piliplus/utils/desktop_browsing_preferences.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
+import 'package:yuri/features/recommendations/desktop_preview_cache.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models/model_video.dart';
+import 'package:yuri/models_new/video/video_shot/data.dart';
+import 'package:yuri/utils/desktop_browsing_preferences.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/duration_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 String desktopPreviewTimestamp(double fraction, int duration) =>
@@ -148,8 +149,8 @@ class _DesktopVideoPreview extends StatefulWidget {
 class _DesktopVideoPreviewState extends State<_DesktopVideoPreview> {
   final _cancelToken = CancelToken();
   VideoShotData? _data;
-  ImageStream? _stream;
-  ImageStreamListener? _listener;
+  static final _sheets = DesktopPreviewCache();
+  VoidCallback? _unsubscribe;
   ImageInfo? _imageInfo;
   String? _spriteUrl;
   Timer? _spriteTimer;
@@ -193,10 +194,9 @@ class _DesktopVideoPreviewState extends State<_DesktopVideoPreview> {
     _removeImageListener();
     _imageInfo?.dispose();
     _imageInfo = null;
-    final stream = CachedNetworkImageProvider(url).resolve(
+    _unsubscribe = _sheets.listen(
+      CachedNetworkImageProvider(url),
       createLocalImageConfiguration(context),
-    );
-    final listener = ImageStreamListener(
       (info, _) {
         if (!mounted) {
           info.dispose();
@@ -207,20 +207,13 @@ class _DesktopVideoPreviewState extends State<_DesktopVideoPreview> {
           _imageInfo = info;
         });
       },
-      onError: (Object _, StackTrace? _) {},
     );
-    _stream = stream;
-    _listener = listener;
-    stream.addListener(listener);
     if (mounted) setState(() {});
   }
 
   void _removeImageListener() {
-    if (_listener case final listener?) {
-      _stream?.removeListener(listener);
-    }
-    _stream = null;
-    _listener = null;
+    _unsubscribe?.call();
+    _unsubscribe = null;
   }
 
   @override

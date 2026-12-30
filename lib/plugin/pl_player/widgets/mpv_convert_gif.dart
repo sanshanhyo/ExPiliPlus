@@ -4,10 +4,10 @@ import 'dart:async';
 import 'dart:ffi';
 import 'dart:io';
 
-import 'package:ex_piliplus/http/browser_ua.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/gif_converter_base.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/gif_file_validator.dart';
+import 'package:yuri/http/browser_ua.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/plugin/pl_player/widgets/gif_converter_base.dart';
+import 'package:yuri/plugin/pl_player/widgets/gif_file_validator.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:get/get_rx/get_rx.dart';
 import 'package:media_kit/ffi/src/allocation.dart';

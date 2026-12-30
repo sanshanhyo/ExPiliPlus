@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/sponsor_block.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/accounts/account_manager/account_mgr.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/sponsor_block.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/accounts/account_manager/account_mgr.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _mirror = 'https://bsb.mugendaimewtype.com';

@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models_new/live/live_search/room.dart';
-import 'package:ex_piliplus/models_new/live/live_search/user.dart';
+import 'package:yuri/models_new/live/live_search/room.dart';
+import 'package:yuri/models_new/live/live_search/user.dart';
 
 class LiveSearchData {
   Room? room;

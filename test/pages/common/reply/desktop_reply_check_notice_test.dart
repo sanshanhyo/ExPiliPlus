@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/common/widgets/floating_notice.dart';
-import 'package:ex_piliplus/pages/common/reply/desktop_reply_check_notice.dart';
+import 'package:yuri/common/widgets/floating_notice.dart';
+import 'package:yuri/pages/common/reply/desktop_reply_check_notice.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

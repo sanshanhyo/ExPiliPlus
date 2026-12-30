@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/pages/setting/pages/mobile_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

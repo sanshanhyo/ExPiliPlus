@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/live/live_feed_index/watched_show.dart';
+import 'package:yuri/models_new/live/live_feed_index/watched_show.dart';
 
 class LiveSearchRoomItemModel {
   int? roomid;

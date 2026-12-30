@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/grpc/bilibili/app/interfaces/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/app/interfaces/v1.pb.dart'
     show SearchArchiveReply;
-import 'package:ex_piliplus/grpc/space.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/member.dart';
-import 'package:ex_piliplus/models/common/member/search_type.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/pages/member_search/controller.dart';
+import 'package:yuri/grpc/space.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/member.dart';
+import 'package:yuri/models/common/member/search_type.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/pages/member_search/controller.dart';
 import 'package:fixnum/fixnum.dart' show Int64;
 
 class MemberSearchChildController extends CommonListController {

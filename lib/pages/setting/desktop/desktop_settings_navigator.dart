@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:yuri/router/mobile_page_route.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens a detail page inside the settings window while keeping the category
@@ -50,4 +51,16 @@ Future<T?>? openNamedSettingsDetail<T>(
   return settings == null
       ? Get.toNamed<T>(route, arguments: arguments)
       : settings.push<T>(title, builder, hasOwnTitle: true);
+}
+
+/// Keep a picker or sub-editor on the same navigation stack as its owner.
+Future<T?> openLocalSettingsDetail<T>(
+  BuildContext context,
+  String title,
+  Widget Function() page,
+) {
+  final settings = DesktopSettingsNavigator.maybeOf(context);
+  return settings == null
+      ? Navigator.of(context).push<T>(MobilePageRoute.local<T>(page: page))
+      : settings.push<T>(title, (_) => page(), hasOwnTitle: true);
 }

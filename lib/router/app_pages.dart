@@ -1,91 +1,93 @@
-import 'package:ex_piliplus/services/app_webview_environment.dart';
-import 'package:ex_piliplus/pages/article/view.dart';
-import 'package:ex_piliplus/pages/article_list/view.dart';
-import 'package:ex_piliplus/pages/audio/view.dart';
-import 'package:ex_piliplus/pages/blacklist/view.dart';
-import 'package:ex_piliplus/pages/bubble/view.dart';
-import 'package:ex_piliplus/pages/danmaku_block/view.dart';
-import 'package:ex_piliplus/pages/dlna/view.dart';
-import 'package:ex_piliplus/pages/dynamics/view.dart';
-import 'package:ex_piliplus/pages/dynamics_create_vote/view.dart';
-import 'package:ex_piliplus/pages/dynamics_detail/view.dart';
-import 'package:ex_piliplus/pages/dynamics_topic/view.dart';
-import 'package:ex_piliplus/pages/dynamics_topic_rcmd/view.dart';
-import 'package:ex_piliplus/pages/fan/view.dart';
-import 'package:ex_piliplus/pages/fans_medal/view.dart';
-import 'package:ex_piliplus/pages/fav/view.dart';
-import 'package:ex_piliplus/pages/fav_create/view.dart';
-import 'package:ex_piliplus/pages/fav_detail/view.dart';
-import 'package:ex_piliplus/pages/fav_search/view.dart';
-import 'package:ex_piliplus/pages/follow/view.dart';
-import 'package:ex_piliplus/pages/follow/mobile_relations.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/pages/follow_search/view.dart';
-import 'package:ex_piliplus/pages/follow_type/follow_same/view.dart';
-import 'package:ex_piliplus/pages/follow_type/followed/view.dart';
-import 'package:ex_piliplus/pages/history/view.dart';
-import 'package:ex_piliplus/pages/history_stats/view.dart';
-import 'package:ex_piliplus/pages/history_search/view.dart';
-import 'package:ex_piliplus/pages/home/view.dart';
-import 'package:ex_piliplus/pages/hot/view.dart';
-import 'package:ex_piliplus/pages/later/view.dart';
-import 'package:ex_piliplus/pages/later_search/view.dart';
-import 'package:ex_piliplus/pages/live_dm_block/view.dart';
-import 'package:ex_piliplus/pages/live_room/view.dart';
-import 'package:ex_piliplus/pages/login/view.dart';
-import 'package:ex_piliplus/pages/main_reply/mobile_main_reply.dart';
-import 'package:ex_piliplus/pages/main_reply/view.dart';
-import 'package:ex_piliplus/pages/match_info/view.dart';
-import 'package:ex_piliplus/pages/member/view.dart';
-import 'package:ex_piliplus/pages/member_dynamics/view.dart';
-import 'package:ex_piliplus/pages/member_guard/view.dart';
-import 'package:ex_piliplus/pages/member_profile/view.dart';
-import 'package:ex_piliplus/pages/member_search/view.dart';
-import 'package:ex_piliplus/pages/member_upower_rank/view.dart';
-import 'package:ex_piliplus/pages/member_video_web/archive/view.dart';
-import 'package:ex_piliplus/pages/member_video_web/season_series/view.dart';
-import 'package:ex_piliplus/pages/msg_feed_top/at_me/view.dart';
-import 'package:ex_piliplus/pages/msg_feed_top/like_detail/view.dart';
-import 'package:ex_piliplus/pages/msg_feed_top/like_me/view.dart';
-import 'package:ex_piliplus/pages/msg_feed_top/reply_me/view.dart';
-import 'package:ex_piliplus/pages/msg_feed_top/sys_msg/view.dart';
-import 'package:ex_piliplus/pages/music/view.dart';
-import 'package:ex_piliplus/pages/my_reply/view.dart';
-import 'package:ex_piliplus/pages/onboarding/view.dart';
-import 'package:ex_piliplus/pages/pgc_detail/view.dart';
-import 'package:ex_piliplus/router/pgc_destination.dart';
-import 'package:ex_piliplus/pages/popular_precious/view.dart';
-import 'package:ex_piliplus/pages/popular_series/view.dart';
-import 'package:ex_piliplus/pages/prediction/view.dart';
-import 'package:ex_piliplus/pages/root/view.dart';
-import 'package:ex_piliplus/pages/search/view.dart';
-import 'package:ex_piliplus/pages/search_result/view.dart';
-import 'package:ex_piliplus/pages/search_trending/view.dart';
-import 'package:ex_piliplus/pages/sync_play/view.dart';
-import 'package:ex_piliplus/pages/setting/pages/bar_set.dart';
-import 'package:ex_piliplus/pages/setting/pages/color_select.dart';
-import 'package:ex_piliplus/pages/setting/pages/display_mode.dart';
-import 'package:ex_piliplus/pages/setting/pages/font_size_select.dart';
-import 'package:ex_piliplus/pages/setting/pages/logs.dart';
-import 'package:ex_piliplus/pages/setting/pages/play_speed_set.dart';
-import 'package:ex_piliplus/pages/setting/view.dart';
-import 'package:ex_piliplus/pages/settings_search/view.dart';
-import 'package:ex_piliplus/pages/space_setting/view.dart';
-import 'package:ex_piliplus/pages/sponsor_block/view.dart';
-import 'package:ex_piliplus/pages/subscription/view.dart';
-import 'package:ex_piliplus/pages/subscription_detail/view.dart';
-import 'package:ex_piliplus/pages/video/view.dart';
-import 'package:ex_piliplus/pages/webview/view.dart';
-import 'package:ex_piliplus/pages/whisper/view.dart';
-import 'package:ex_piliplus/pages/whisper_detail/view.dart';
-import 'package:ex_piliplus/pages/download/download/view.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/services/app_webview_environment.dart';
+import 'package:yuri/pages/article/view.dart';
+import 'package:yuri/pages/article_list/view.dart';
+import 'package:yuri/pages/audio/view.dart';
+import 'package:yuri/pages/blacklist/view.dart';
+import 'package:yuri/pages/bubble/view.dart';
+import 'package:yuri/pages/danmaku_block/view.dart';
+import 'package:yuri/pages/dlna/view.dart';
+import 'package:yuri/pages/dynamics/view.dart';
+import 'package:yuri/pages/dynamics_create_vote/view.dart';
+import 'package:yuri/pages/dynamics_detail/view.dart';
+import 'package:yuri/pages/dynamics_topic/view.dart';
+import 'package:yuri/pages/dynamics_topic_rcmd/view.dart';
+import 'package:yuri/pages/fan/view.dart';
+import 'package:yuri/pages/fans_medal/view.dart';
+import 'package:yuri/pages/fav/view.dart';
+import 'package:yuri/pages/fav_create/view.dart';
+import 'package:yuri/pages/fav_detail/view.dart';
+import 'package:yuri/pages/fav_search/view.dart';
+import 'package:yuri/pages/follow/view.dart';
+import 'package:yuri/pages/follow/mobile_relations.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/pages/follow_search/view.dart';
+import 'package:yuri/pages/follow_type/follow_same/view.dart';
+import 'package:yuri/pages/follow_type/followed/view.dart';
+import 'package:yuri/pages/history/view.dart';
+import 'package:yuri/pages/history_stats/view.dart';
+import 'package:yuri/pages/history_search/view.dart';
+import 'package:yuri/pages/home/view.dart';
+import 'package:yuri/pages/hot/view.dart';
+import 'package:yuri/pages/later/view.dart';
+import 'package:yuri/pages/later_search/view.dart';
+import 'package:yuri/pages/live_dm_block/view.dart';
+import 'package:yuri/pages/live_room/view.dart';
+import 'package:yuri/pages/login/view.dart';
+import 'package:yuri/pages/main_reply/mobile_main_reply.dart';
+import 'package:yuri/pages/main_reply/view.dart';
+import 'package:yuri/pages/match_info/view.dart';
+import 'package:yuri/pages/member/view.dart';
+import 'package:yuri/pages/member_dynamics/view.dart';
+import 'package:yuri/pages/member_guard/view.dart';
+import 'package:yuri/pages/member_profile/view.dart';
+import 'package:yuri/pages/member_search/view.dart';
+import 'package:yuri/pages/member_upower_rank/view.dart';
+import 'package:yuri/pages/member_video_web/archive/view.dart';
+import 'package:yuri/pages/member_video_web/season_series/view.dart';
+import 'package:yuri/pages/msg_feed_top/at_me/view.dart';
+import 'package:yuri/pages/msg_feed_top/like_detail/view.dart';
+import 'package:yuri/pages/msg_feed_top/like_me/view.dart';
+import 'package:yuri/pages/msg_feed_top/reply_me/view.dart';
+import 'package:yuri/pages/msg_feed_top/sys_msg/view.dart';
+import 'package:yuri/pages/music/view.dart';
+import 'package:yuri/pages/my_reply/view.dart';
+import 'package:yuri/pages/onboarding/view.dart';
+import 'package:yuri/pages/pgc_detail/view.dart';
+import 'package:yuri/router/pgc_destination.dart';
+import 'package:yuri/pages/popular_precious/view.dart';
+import 'package:yuri/pages/popular_series/view.dart';
+import 'package:yuri/pages/prediction/view.dart';
+import 'package:yuri/pages/root/view.dart';
+import 'package:yuri/pages/search/view.dart';
+import 'package:yuri/pages/search_result/desktop_view.dart';
+import 'package:yuri/pages/search_result/view.dart';
+import 'package:yuri/pages/search_trending/view.dart';
+import 'package:yuri/pages/sync_play/view.dart';
+import 'package:yuri/pages/setting/pages/bar_set.dart';
+import 'package:yuri/pages/setting/pages/color_select.dart';
+import 'package:yuri/pages/setting/pages/display_mode.dart';
+import 'package:yuri/pages/setting/pages/font_size_select.dart';
+import 'package:yuri/pages/setting/pages/logs.dart';
+import 'package:yuri/pages/setting/pages/play_speed_set.dart';
+import 'package:yuri/pages/setting/view.dart';
+import 'package:yuri/pages/settings_search/view.dart';
+import 'package:yuri/pages/space_setting/view.dart';
+import 'package:yuri/pages/sponsor_block/view.dart';
+import 'package:yuri/pages/subscription/view.dart';
+import 'package:yuri/pages/subscription_detail/view.dart';
+import 'package:yuri/pages/video/view.dart';
+import 'package:yuri/pages/webview/view.dart';
+import 'package:yuri/pages/whisper/view.dart';
+import 'package:yuri/pages/whisper_detail/view.dart';
+import 'package:yuri/pages/download/download/view.dart';
 
 import 'package:get/get.dart';
-import 'package:ex_piliplus/services/prediction_loader.dart';
-import 'package:ex_piliplus/services/coin_balance_refresh.dart';
-import 'package:ex_piliplus/services/prediction_participation_service.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/prediction_square.dart';
+import 'package:yuri/services/prediction_loader.dart';
+import 'package:yuri/services/coin_balance_refresh.dart';
+import 'package:yuri/services/prediction_participation_service.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/prediction_square.dart';
 
 class Routes {
   static final List<GetPage<dynamic>> getPages = [
@@ -141,7 +143,7 @@ class Routes {
           continueOfficial: () async {
             final headless = participation.takeWebview();
             if (headless != null) {
-              await Get.to<void>(
+              await MobilePageRoute.openBuilder<void>(
                 () => WebviewPage(
                   url: source.toString(),
                   headlessWebView: headless,
@@ -183,7 +185,17 @@ class Routes {
     // 历史记录
     GetPage(name: '/history', page: () => const HistoryPage()),
     // 搜索页面
-    GetPage(name: '/search', page: () => const SearchPage()),
+    GetPage(
+      name: '/search',
+      page: () => PlatformUtils.isDesktop
+          ? DesktopSearchResultPage(
+              keyword: '',
+              initialCategory: .all,
+              initialText: Get.parameters['text'],
+              hintText: Get.parameters['hintText'],
+            )
+          : const SearchPage(),
+    ),
     // 搜索结果
     GetPage(name: '/searchResult', page: () => const SearchResultPage()),
     // 动态

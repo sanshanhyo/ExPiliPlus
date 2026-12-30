@@ -3,7 +3,7 @@ import 'dart:collection' show Queue;
 import 'dart:io' show Platform;
 import 'dart:ui' show PlatformDispatcher, PointerDataPacket;
 
-import 'package:ex_piliplus/common/widgets/macos_accessibility_messenger.dart';
+import 'package:yuri/common/widgets/macos_accessibility_messenger.dart';
 import 'package:flutter/services.dart' show BinaryMessenger;
 
 import 'package:flutter/gestures.dart' show PointerEventConverter;

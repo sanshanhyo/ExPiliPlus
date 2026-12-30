@@ -1,17 +1,18 @@
-import 'package:ex_piliplus/common/widgets/flutter/page/tabs.dart';
-import 'package:ex_piliplus/common/widgets/keep_alive_wrapper.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
-import 'package:ex_piliplus/common/widgets/stat/stat.dart';
-import 'package:ex_piliplus/models/common/stat_type.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
-import 'package:ex_piliplus/models_new/video/video_tag/data.dart';
-import 'package:ex_piliplus/pages/common/slide/common_slide_page.dart';
-import 'package:ex_piliplus/pages/pgc_review/view.dart';
-import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/flutter/page/tabs.dart';
+import 'package:yuri/common/widgets/keep_alive_wrapper.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/common/widgets/stat/stat.dart';
+import 'package:yuri/models/common/stat_type.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/result.dart';
+import 'package:yuri/models_new/video/video_tag/data.dart';
+import 'package:yuri/pages/common/slide/common_slide_page.dart';
+import 'package:yuri/pages/pgc_review/view.dart';
+import 'package:yuri/pages/search/widgets/search_text.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart' hide TabBarView;
 import 'package:get/get.dart';
 
@@ -39,7 +40,7 @@ class _IntroDetailState extends State<PgcIntroPanel>
   void initState() {
     super.initState();
     _controller = ScrollController();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = AppTabController(length: 2, vsync: this);
   }
 
   @override

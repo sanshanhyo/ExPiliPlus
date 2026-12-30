@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/pages/history_stats/statistics.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/pages/history_stats/statistics.dart';
 
 /// Serializes the currently loaded history statistics without making network
 /// requests or claiming that records outside the loaded range are present.

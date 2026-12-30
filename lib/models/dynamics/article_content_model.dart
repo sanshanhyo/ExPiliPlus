@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/common/style.dart' as common_style;
-import 'package:ex_piliplus/models/dynamics/eva3_comment.dart';
-import 'package:ex_piliplus/models/dynamics/eva3_opus.dart';
-import 'package:ex_piliplus/models/dynamics/eva3_toy.dart';
-import 'package:ex_piliplus/models/dynamics/eva3_user.dart';
-import 'package:ex_piliplus/models/dynamics/eva3_video.dart';
-import 'package:ex_piliplus/models/dynamics/eva3_vote.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/models/dynamics/vote_model.dart';
-import 'package:ex_piliplus/utils/color_utils.dart';
-import 'package:ex_piliplus/utils/parse_int.dart';
+import 'package:yuri/common/style.dart' as common_style;
+import 'package:yuri/models/dynamics/eva3_comment.dart';
+import 'package:yuri/models/dynamics/eva3_opus.dart';
+import 'package:yuri/models/dynamics/eva3_toy.dart';
+import 'package:yuri/models/dynamics/eva3_user.dart';
+import 'package:yuri/models/dynamics/eva3_video.dart';
+import 'package:yuri/models/dynamics/eva3_vote.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/models/dynamics/vote_model.dart';
+import 'package:yuri/utils/color_utils.dart';
+import 'package:yuri/utils/parse_int.dart';
 
 class ArticleContentModel {
   int? align;

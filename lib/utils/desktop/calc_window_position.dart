@@ -1,12 +1,12 @@
 import 'package:nativeapi_flutter/nativeapi_flutter.dart'
     show PointToOffset, NativeSizeToSize, RectangleToRect;
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/rendering.dart' show Offset, Size;
 import 'package:nativeapi/nativeapi.dart' as nativeapi;
-import 'package:ex_piliplus/utils/desktop_window_size.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/utils/desktop_window_size.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 
 const _displayManager = nativeapi.DisplayManager.instance;
 

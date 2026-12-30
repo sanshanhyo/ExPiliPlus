@@ -1,56 +1,57 @@
-import 'package:ex_piliplus/models/common/live_preview_mode.dart';
+import 'package:yuri/models/common/live_preview_mode.dart';
 import 'dart:io';
 
-import 'package:ex_piliplus/models/common/desktop_sidebar_shortcut.dart';
+import 'package:yuri/models/common/desktop_sidebar_shortcut.dart';
 import 'package:crypto/crypto.dart' show Digest;
-import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart'
+import 'package:yuri/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart'
     show deviceTouchSlop;
-import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/http/sponsor_block_servers.dart';
-import 'package:ex_piliplus/models/common/app_font_family.dart';
-import 'package:ex_piliplus/models/common/app_language.dart';
-import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
-import 'package:ex_piliplus/models/common/bar_hide_type.dart';
-import 'package:ex_piliplus/models/common/dynamic/dynamic_badge_mode.dart';
-import 'package:ex_piliplus/models/common/dynamic/dynamic_banned_up.dart';
-import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
-import 'package:ex_piliplus/models/common/dynamic/up_panel_position.dart';
-import 'package:ex_piliplus/models/common/follow_order_type.dart';
-import 'package:ex_piliplus/models/common/member/tab_type.dart';
-import 'package:ex_piliplus/models/common/mine_tab_type.dart';
-import 'package:ex_piliplus/models/common/msg/msg_unread_type.dart';
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/models/common/rcmd_source.dart';
-import 'package:ex_piliplus/models/common/reply/reply_sort_type.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
-import 'package:ex_piliplus/models/common/super_chat_type.dart';
-import 'package:ex_piliplus/models/common/super_resolution_type.dart';
-import 'package:ex_piliplus/models/common/theme/theme_type.dart';
-import 'package:ex_piliplus/models/common/video/base_quality.dart';
-import 'package:ex_piliplus/models/common/video/cdn_type.dart';
-import 'package:ex_piliplus/models/common/video/subtitle_pref_type.dart';
-import 'package:ex_piliplus/models/common/video/video_decode_type.dart';
-import 'package:ex_piliplus/models/user/danmaku_rule.dart';
-import 'package:ex_piliplus/models/user/info.dart';
-import 'package:ex_piliplus/pages/setting/pages/fullscreen_sc.dart'
+import 'package:yuri/common/widgets/pair.dart';
+import 'package:yuri/http/sponsor_block_servers.dart';
+import 'package:yuri/models/common/app_font_family.dart';
+import 'package:yuri/models/common/app_language.dart';
+import 'package:yuri/models/common/comment_plus_one_mode.dart';
+import 'package:yuri/models/common/bar_hide_type.dart';
+import 'package:yuri/models/common/dynamic/dynamic_badge_mode.dart';
+import 'package:yuri/models/common/dynamic/dynamic_banned_up.dart';
+import 'package:yuri/models/common/dynamic/dynamics_type.dart';
+import 'package:yuri/models/common/dynamic/up_panel_position.dart';
+import 'package:yuri/models/common/follow_order_type.dart';
+import 'package:yuri/models/common/member/tab_type.dart';
+import 'package:yuri/models/common/mine_tab_type.dart';
+import 'package:yuri/models/common/msg/msg_unread_type.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/models/common/rcmd_source.dart';
+import 'package:yuri/models/common/reply/reply_sort_type.dart';
+import 'package:yuri/models/common/sponsor_block/segment_type.dart';
+import 'package:yuri/models/common/sponsor_block/skip_type.dart';
+import 'package:yuri/models/common/super_chat_type.dart';
+import 'package:yuri/models/common/super_resolution_type.dart';
+import 'package:yuri/models/common/theme/theme_type.dart';
+import 'package:yuri/models/common/video/base_quality.dart';
+import 'package:yuri/models/common/video/cdn_type.dart';
+import 'package:yuri/models/common/video/subtitle_pref_type.dart';
+import 'package:yuri/models/common/video/video_decode_type.dart';
+import 'package:yuri/models/user/danmaku_rule.dart';
+import 'package:yuri/models/user/info.dart';
+import 'package:yuri/pages/setting/pages/fullscreen_sc.dart'
     show kFullScreenSCWidth;
-import 'package:ex_piliplus/pages/video/widgets/player_quick_actions.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/audio_output_type.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/bottom_progress_behavior.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/fullscreen_mode.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/hwdec_type.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/play_repeat.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/utils/desktop_window_size.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/login_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/preference_policy.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/pages/video/widgets/player_quick_actions.dart';
+import 'package:yuri/plugin/pl_player/models/audio_output_type.dart';
+import 'package:yuri/plugin/pl_player/models/bottom_progress_behavior.dart';
+import 'package:yuri/plugin/pl_player/models/fullscreen_mode.dart';
+import 'package:yuri/plugin/pl_player/models/hwdec_type.dart';
+import 'package:yuri/plugin/pl_player/models/play_repeat.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/device_utils.dart';
+import 'package:yuri/utils/desktop_window_size.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/login_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/preference_policy.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:flex_seed_scheme/flex_seed_scheme.dart' show FlexSchemeVariant;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -58,15 +59,19 @@ import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 
 abstract final class Pref {
-  static final Box _setting = GStorage.setting;
-  static final Box _video = GStorage.video;
-  static final Box _localCache = GStorage.localCache;
+  static Box get _setting => GStorage.setting;
+  static Box get _video => GStorage.video;
+  static Box get _localCache => GStorage.localCache;
 
   static bool get replyFollowedUploaderDebug =>
       _setting.get(SettingBoxKey.replyFollowedUploaderDebug) == true;
 
-  static UserInfoData? get userInfoCache =>
-      GStorage.userInfo.get('userInfoCache');
+  static UserInfoData? get userInfoCache {
+    final saved = GStorage.userInfo.get('userInfoCache');
+    if (saved == null) return null;
+    final owner = Accounts.main;
+    return owner.isLogin && owner.mid == saved.mid ? saved : null;
+  }
 
   static List<double> get dynamicDetailRatio => List<double>.from(
     _setting.get(
@@ -272,8 +277,10 @@ abstract final class Pref {
   static bool get followWheelAuthors =>
       _setting.get(SettingBoxKey.followWheelAuthors, defaultValue: false);
 
-  static bool get feedBackEnable =>
-      _setting.get(SettingBoxKey.feedBackEnable, defaultValue: false);
+  static bool get feedBackEnable => _setting.get(
+    SettingBoxKey.feedBackEnable,
+    defaultValue: PlatformUtils.isMobile,
+  );
 
   static int get picQuality =>
       _setting.get(SettingBoxKey.defaultPicQa, defaultValue: 10);
@@ -704,7 +711,7 @@ abstract final class Pref {
   );
 
   static bool get homeSearchAutoFocus =>
-      _setting.get(SettingBoxKey.homeSearchAutoFocus, defaultValue: false);
+      _setting.get(SettingBoxKey.homeSearchAutoFocus, defaultValue: true);
 
   static bool get searchSuggestion =>
       _setting.get(SettingBoxKey.searchSuggestion, defaultValue: true);

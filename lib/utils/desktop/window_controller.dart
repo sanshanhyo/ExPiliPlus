@@ -1,12 +1,13 @@
 import 'dart:async' show Timer;
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/utils/desktop/tray_controller.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/app/app_shutdown.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/utils/desktop/tray_controller.dart';
+import 'package:yuri/utils/device_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:nativeapi/nativeapi.dart' as nativeapi;
 import 'package:window_manager/window_manager.dart';
 
@@ -139,9 +140,14 @@ class WindowController {
     }
   }
 
-  Future<void> onClose() async {
-    await GStorage.compact();
-    await GStorage.close();
+  Future<void>? _exiting;
+
+  Future<void> onClose() => _exiting ??= _exit();
+
+  Future<void> _exit() async {
+    // Stop resize callbacks before they can write into a closing Hive box.
+    dispose();
+    await appShutdown.run();
     TrayController.instance.dispose();
     DeviceUtils.exitApp();
   }

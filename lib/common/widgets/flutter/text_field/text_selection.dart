@@ -10,9 +10,10 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/flutter/text_field/controller.dart';
-import 'package:ex_piliplus/common/widgets/flutter/text_field/editable.dart';
-import 'package:ex_piliplus/common/widgets/flutter/text_field/editable_text.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/common/widgets/flutter/text_field/controller.dart';
+import 'package:yuri/common/widgets/flutter/text_field/editable.dart';
+import 'package:yuri/common/widgets/flutter/text_field/editable_text.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
@@ -658,7 +659,7 @@ class TextSelectionGestureDetectorBuilder {
         } else if (renderEditable.readOnly) {
           renderEditable.selectWord(cause: SelectionChangedCause.longPress);
           if (editableText.context.mounted) {
-            Feedback.forLongPress(editableText.context);
+            longPressFeedback(editableText.context);
           }
         } else {
           renderEditable.selectPositionAt(
@@ -685,7 +686,7 @@ class TextSelectionGestureDetectorBuilder {
       case TargetPlatform.windows:
         renderEditable.selectWord(cause: SelectionChangedCause.longPress);
         if (editableText.context.mounted) {
-          Feedback.forLongPress(editableText.context);
+          longPressFeedback(editableText.context);
         }
     }
 
@@ -2979,7 +2980,7 @@ class SelectionOverlay {
       if (_isDraggingEndHandle || _isDraggingStartHandle) {
         switch (defaultTargetPlatform) {
           case TargetPlatform.android:
-            HapticFeedback.selectionClick();
+            feedBack(HapticFeedback.selectionClick);
           case TargetPlatform.fuchsia:
           case TargetPlatform.iOS:
           case TargetPlatform.linux:

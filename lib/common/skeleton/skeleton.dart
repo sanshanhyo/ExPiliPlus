@@ -1,8 +1,8 @@
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
 
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/rendering.dart'
     show RenderShaderMask, ShaderCallback, PipelineOwner;

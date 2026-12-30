@@ -3,10 +3,10 @@
 import 'dart:async';
 import 'dart:ffi';
 
-import 'package:ex_piliplus/http/browser_ua.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/http/browser_ua.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get_rx/get_rx.dart';

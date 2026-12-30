@@ -1,18 +1,18 @@
-import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/skeleton/msg_feed_top.dart';
-import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/live/live_search_type.dart';
-import 'package:ex_piliplus/pages/live_search/child/controller.dart';
-import 'package:ex_piliplus/pages/live_search/widgets/live_search_room.dart';
-import 'package:ex_piliplus/pages/live_search/widgets/live_search_user.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/pages/live/widgets/mobile_live_discovery.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/skeleton/msg_feed_top.dart';
+import 'package:yuri/common/skeleton/video_card_v.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/live/live_search_type.dart';
+import 'package:yuri/pages/live_search/child/controller.dart';
+import 'package:yuri/pages/live_search/widgets/live_search_room.dart';
+import 'package:yuri/pages/live_search/widgets/live_search_user.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart'
     hide SliverGridDelegateWithMaxCrossAxisExtent;
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
 import 'package:get/get.dart';
 
 class LiveSearchChildPage extends StatefulWidget {

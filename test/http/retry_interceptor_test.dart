@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/http/retry_interceptor.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/accounts/account_manager/account_mgr.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/http/retry_interceptor.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/accounts/account_manager/account_mgr.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 

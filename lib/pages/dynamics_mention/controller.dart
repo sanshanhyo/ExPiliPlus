@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/group.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/group.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/item.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

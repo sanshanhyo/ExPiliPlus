@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/model_owner.dart';
-import 'package:ex_piliplus/models_new/article/article_list/article.dart';
-import 'package:ex_piliplus/models_new/article/article_list/data.dart';
-import 'package:ex_piliplus/models_new/article/article_list/list.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/model_owner.dart';
+import 'package:yuri/models_new/article/article_list/article.dart';
+import 'package:yuri/models_new/article/article_list/data.dart';
+import 'package:yuri/models_new/article/article_list/list.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 import 'package:get/get.dart';
 
 class ArticleListController

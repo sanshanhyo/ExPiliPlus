@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/login.dart';
-import 'package:ex_piliplus/pages/setting/widgets/multi_select_dialog.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/account/sign_out.dart';
+import 'package:yuri/http/login.dart';
+import 'package:yuri/pages/setting/widgets/multi_select_dialog.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,21 +62,29 @@ Future<void> showSettingsSignOutDialog(
     },
   );
   if (!context.mounted || signOutRemotely == null) return;
-  if (signOutRemotely) {
-    SmartDialog.showLoading();
-    try {
-      final account = Accounts.main;
-      final LoadingState<void> result = account is LoginAccount
-          ? await LoginHttp.logout(account)
-          : Error(l10n.accountPleaseSignIn);
-      if (!result.isSuccess) {
-        result.toast();
-        return;
-      }
-    } finally {
-      SmartDialog.dismiss(status: SmartStatus.loading);
+  if (signOutRemotely) SmartDialog.showLoading();
+  try {
+    final result = await signOutAccounts<LoginAccount>(
+      selected: selected,
+      isCurrent: Accounts.isStored,
+      revoke: signOutRemotely
+          ? (account) async {
+              final response = await LoginHttp.logout(account);
+              return response.isSuccess ? null : response.toString();
+            }
+          : null,
+      failureMessage: l10n.networkConnectionError,
+      removeLocal: Accounts.deleteAll,
+    );
+    if (result.failures.isNotEmpty) {
+      SmartDialog.showToast(
+        result.failures.entries
+            .map((failure) => 'UID ${failure.key.mid}  ${failure.value}')
+            .join('\n'),
+      );
     }
+    if (result.removed.isNotEmpty && context.mounted) onSignedOut?.call();
+  } finally {
+    if (signOutRemotely) SmartDialog.dismiss(status: SmartStatus.loading);
   }
-  await Accounts.deleteAll(selected);
-  onSignedOut?.call();
 }

@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/models/common/video/video_decode_type.dart';
-import 'package:ex_piliplus/utils/connectivity_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/models/common/video/video_decode_type.dart';
+import 'package:yuri/utils/connectivity_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 
 /// Wi-Fi and metered playback preferences are separate only on the platforms
 /// where we can actually distinguish them. Desktop Ethernet is not cellular.

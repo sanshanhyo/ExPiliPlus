@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/app_language.dart';
-import 'package:ex_piliplus/services/app_locale_controller.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/app_language.dart';
+import 'package:yuri/services/app_locale_controller.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

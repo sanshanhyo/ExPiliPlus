@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/grpc/bilibili/app/dynamic/v2.pb.dart'
+import 'package:yuri/grpc/bilibili/app/dynamic/v2.pb.dart'
     show OpusSpaceFlowResp, OpusFlowItem, SectionOpusCollection;
-import 'package:ex_piliplus/grpc/space.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/space/space/tab2.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/pages/member/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/grpc/space.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/space/space/tab2.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/pages/member/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:get/get.dart';

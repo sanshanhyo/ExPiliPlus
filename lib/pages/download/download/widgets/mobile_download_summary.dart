@@ -1,14 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:yuri/router/mobile_page_route.dart';
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
-import 'package:ex_piliplus/pages/download/downloading/view.dart';
-import 'package:ex_piliplus/services/download/download_service.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/models_new/download/bili_download_entry_info.dart';
+import 'package:yuri/pages/download/downloading/view.dart';
+import 'package:yuri/services/download/download_service.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -137,7 +138,7 @@ class DownloadQueuePreview extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Get.to(const DownloadingPage()),
+          onTap: () => MobilePageRoute.open<void>(const DownloadingPage()),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 12, 14),
             child: Column(

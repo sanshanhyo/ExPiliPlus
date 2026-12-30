@@ -1,28 +1,27 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/grpc/dyn.dart';
-import 'package:ex_piliplus/grpc/im.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/dynamic/dynamic_badge_mode.dart';
-import 'package:ex_piliplus/models/common/msg/msg_unread_type.dart';
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/models_new/msg/msgfeed_unread.dart';
-import 'package:ex_piliplus/pages/dynamics/controller.dart';
-import 'package:ex_piliplus/pages/home/controller.dart';
-import 'package:ex_piliplus/pages/main/mobile_page_controller.dart';
-import 'package:ex_piliplus/pages/main/widgets/mobile_personal_drawer.dart';
-import 'package:ex_piliplus/pages/mine/view.dart';
-import 'package:ex_piliplus/services/account_service.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/update.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/features/notifications/message_unread_repository.dart';
+import 'package:yuri/grpc/dyn.dart';
+import 'package:yuri/models/common/dynamic/dynamic_badge_mode.dart';
+import 'package:yuri/models/common/msg/msg_unread_type.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/pages/dynamics/controller.dart';
+import 'package:yuri/pages/home/controller.dart';
+import 'package:yuri/pages/main/mobile_page_controller.dart';
+import 'package:yuri/pages/main/widgets/mobile_personal_drawer.dart';
+import 'package:yuri/pages/mine/view.dart';
+import 'package:yuri/services/account_service.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/device_utils.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/update.dart';
 import 'package:collection/collection.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:flutter/material.dart' as flutter show TabController;
@@ -81,6 +80,8 @@ class MainController extends GetxController
   late final RxnString msgUnReadCount = RxnString(null);
   late int lastCheckUnreadAt = 0;
   int _unreadRequestGeneration = 0;
+  int _dynamicGeneration = 0;
+  static const _unread = MessageUnreadRepository();
   bool _messageCenterOpen = false;
 
   final enableMYBar = Pref.enableMYBar;
@@ -113,6 +114,9 @@ class MainController extends GetxController
         ? MobilePageController(initialPage: selectedIndex.value)
         : mainTabBarView
         ? flutter.TabController(
+            animationDuration: PlatformUtils.isMobile
+                ? MobilePageRoute.tabDuration(Get.context)
+                : null,
             vsync: this,
             initialIndex: selectedIndex.value,
             length: navigationBars.length,
@@ -148,51 +152,6 @@ class MainController extends GetxController
         queryUnreadMsg();
       }
     }
-  }
-
-  Future<int?> _msgUnread(Set<MsgUnReadType> types) async {
-    if (!types.contains(MsgUnReadType.pm)) return 0;
-    try {
-      final res = await ImGrpc.getTotalUnread();
-      if (res case Success(:final response)) {
-        final unread = response.sessionSingleUnread;
-        // Count actual conversations rather than flags announcing a push.
-        // Keep the existing exclusion of intercepted-message counters.
-        return [
-          unread.followUnread.toInt(),
-          unread.unfollowUnread.toInt(),
-          unread.bizMsgFollowUnread.toInt(),
-          unread.bizMsgUnfollowUnread.toInt(),
-          (unread.hasCustomUnread()
-                  ? unread.customUnread
-                  : response.customUnread)
-              .toInt(),
-        ].where((count) => count > 0).sum;
-      }
-    } catch (_) {
-      // A failed background poll cannot confirm that its category is empty.
-    }
-    return null;
-  }
-
-  Future<int?> _msgFeedUnread(Set<MsgUnReadType> types) async {
-    if (types.every((type) => type == MsgUnReadType.pm)) return 0;
-    try {
-      final res = await ImGrpc.getTotalUnread(unreadType: 2);
-      if (res case Success(:final response)) {
-        final unread = MsgFeedUnread.fromJson(response.msgFeedUnread.unread);
-        return [
-          if (types.contains(MsgUnReadType.reply)) unread.reply,
-          if (types.contains(MsgUnReadType.at)) unread.at,
-          if (types.contains(MsgUnReadType.like) && !disableLikeMsg)
-            unread.like,
-          if (types.contains(MsgUnReadType.sysMsg)) unread.sysMsg,
-        ].where((count) => count > 0).sum;
-      }
-    } catch (_) {
-      // Keep successful categories usable when one poll fails.
-    }
-    return null;
   }
 
   void clearUnreadMsg() {
@@ -232,35 +191,24 @@ class MainController extends GetxController
     }
 
     final account = Accounts.main;
+    final revision = Accounts.mainRevision.value;
     final types = Set<MsgUnReadType>.of(msgUnReadTypes);
     final mode = msgBadgeMode;
-    final res = await Future.wait([_msgUnread(types), _msgFeedUnread(types)]);
+    final result = await _unread.query(types, disableLikeMsg: disableLikeMsg);
     if (generation != _unreadRequestGeneration ||
         isClosed ||
         !accountService.isLogin.value ||
+        revision != Accounts.mainRevision.value ||
         !identical(account, Accounts.main) ||
         !hasHome ||
         msgBadgeMode != mode ||
         !const SetEquality<MsgUnReadType>().equals(types, msgUnReadTypes)) {
       return;
     }
-    final count = res.nonNulls.sum;
-    if (count == 0 && res.any((count) => count == null)) {
+    if (!result.confirmed || msgUnReadCount.value == result.text) {
       if (isChangeType) msgUnReadCount.refresh();
-      return;
-    }
-
-    final countStr = count == 0
-        ? null
-        : count > 99
-        ? '99+'
-        : count.toString();
-    if (msgUnReadCount.value == countStr) {
-      if (isChangeType) {
-        msgUnReadCount.refresh();
-      }
     } else {
-      msgUnReadCount.value = countStr;
+      msgUnReadCount.value = result.text;
     }
   }
 
@@ -268,8 +216,14 @@ class MainController extends GetxController
     if (!accountService.isLogin.value || !hasDyn) {
       return;
     }
+    final generation = ++_dynamicGeneration;
+    final revision = Accounts.mainRevision.value;
     DynGrpc.dynRed().then((res) {
-      if (res != null) {
+      if (res != null &&
+          !isClosed &&
+          generation == _dynamicGeneration &&
+          revision == Accounts.mainRevision.value &&
+          accountService.isLogin.value) {
         setDynCount(res);
       }
     });
@@ -277,6 +231,7 @@ class MainController extends GetxController
 
   void setDynCount([int count = 0]) {
     if (!hasDyn) return;
+    _dynamicGeneration++;
     dynCount.value = count;
   }
 
@@ -343,7 +298,7 @@ class MainController extends GetxController
     if (_mineIndex != -1) {
       setIndex(_mineIndex!);
     } else {
-      Get.to(
+      MobilePageRoute.open<void>(
         const Material(
           child: ViewSafeArea(
             top: true,
@@ -428,6 +383,7 @@ class MainController extends GetxController
 
   @override
   void onClose() {
+    _dynamicGeneration++;
     clearUnreadMsg();
     _homeSearchButtonSubscription?.cancel();
     barOffset?.close();

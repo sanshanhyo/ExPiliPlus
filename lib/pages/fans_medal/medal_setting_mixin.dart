@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/models_new/live/live_config_plugs/data.dart';
-import 'package:ex_piliplus/pages/fans_medal/controller.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/models_new/live/live_config_plugs/data.dart';
+import 'package:yuri/pages/fans_medal/controller.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 

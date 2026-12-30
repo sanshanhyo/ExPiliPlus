@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/models/model_video.dart';
-import 'package:ex_piliplus/utils/imported_preference.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/models/model_video.dart';
+import 'package:yuri/utils/imported_preference.dart';
+import 'package:yuri/utils/storage_pref.dart';
 
 abstract final class RecommendFilter {
   static final _minDurationForRcmd = ImportedPreference<int>(

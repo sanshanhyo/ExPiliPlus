@@ -1,5 +1,6 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/mini_scaffold.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/scaffold/mini_scaffold.dart';
 /*
  * This file is part of PiliPlus
  *
@@ -19,18 +20,18 @@ import 'package:ex_piliplus/common/widgets/scaffold/mini_scaffold.dart';
 
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/image_grid/image_grid_builder.dart';
-import 'package:ex_piliplus/models/common/image_preview_type.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/image_grid/image_grid_builder.dart';
+import 'package:yuri/models/common/image_preview_type.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:get/get_core/src/get_main.dart';
@@ -144,7 +145,7 @@ class ImageGridView extends StatelessWidget {
   static bool enableImgMenu = Pref.enableImgMenu;
 
   void _showMenu(BuildContext context, int index, Offset offset) {
-    HapticFeedback.mediumImpact();
+    feedBack(HapticFeedback.mediumImpact);
     final item = picArr[index];
     showGlassMenu(
       context: context,

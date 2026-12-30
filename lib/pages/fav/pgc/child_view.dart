@@ -1,18 +1,18 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/skeleton/fav_pgc_item.dart';
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/fav/fav_pgc/list.dart';
-import 'package:ex_piliplus/pages/fav/pgc/controller.dart';
-import 'package:ex_piliplus/pages/fav/pgc/widget/item.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/skeleton/fav_pgc_item.dart';
+import 'package:yuri/common/widgets/button/icon_button.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/fav/fav_pgc/list.dart';
+import 'package:yuri/pages/fav/pgc/controller.dart';
+import 'package:yuri/pages/fav/pgc/widget/item.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
 import 'package:get/get.dart';
 
 class FavPgcChildPage extends StatefulWidget {

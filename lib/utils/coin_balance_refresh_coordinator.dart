@@ -7,10 +7,13 @@ class CoinBalanceRefreshCoordinator {
     required this.readBalance,
     required this.applyBalance,
     this.currentBalance,
+    this.currentRevision,
     this.recheckDelay,
   });
 
   final Object? Function() currentAccount;
+  final int Function()? currentRevision;
+  int? _pendingRevision;
   final Future<num?> Function() readBalance;
   final FutureOr<void> Function(num balance) applyBalance;
   final num? Function()? currentBalance;
@@ -22,11 +25,15 @@ class CoinBalanceRefreshCoordinator {
   Future<num?> refresh() {
     final account = currentAccount();
     if (account == null) return Future.value();
-    if (identical(account, _pendingAccount) && _pending != null) {
+    final revision = currentRevision?.call();
+    if (identical(account, _pendingAccount) &&
+        revision == _pendingRevision &&
+        _pending != null) {
       return _pending!;
     }
     _pendingAccount = account;
-    final task = _refresh(account, ++_generation);
+    _pendingRevision = revision;
+    final task = _refresh(account, ++_generation, revision);
     _pending = task;
     unawaited(
       task.whenComplete(() {
@@ -39,16 +46,16 @@ class CoinBalanceRefreshCoordinator {
     return task;
   }
 
-  Future<num?> _refresh(Object account, int generation) async {
+  Future<num?> _refresh(Object account, int generation, int? revision) async {
+    bool isCurrent() =>
+        generation == _generation &&
+        identical(account, currentAccount()) &&
+        revision == currentRevision?.call();
     num? latest;
     try {
       final previous = currentBalance?.call();
       final balance = await readBalance();
-      if (generation != _generation ||
-          !identical(account, currentAccount()) ||
-          balance == null ||
-          !balance.isFinite ||
-          balance < 0) {
+      if (!isCurrent() || balance == null || !balance.isFinite || balance < 0) {
         return null;
       }
       await applyBalance(balance);
@@ -56,13 +63,11 @@ class CoinBalanceRefreshCoordinator {
       final delay = recheckDelay;
       if (delay != null && previous != null && balance == previous) {
         await Future<void>.delayed(delay);
-        if (generation != _generation ||
-            !identical(account, currentAccount())) {
+        if (!isCurrent()) {
           return null;
         }
         final rechecked = await readBalance();
-        if (generation != _generation ||
-            !identical(account, currentAccount())) {
+        if (!isCurrent()) {
           return null;
         }
         if (rechecked != null && rechecked.isFinite && rechecked >= 0) {

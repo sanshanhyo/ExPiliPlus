@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/desktop_hero_background.dart';
+import 'package:yuri/common/widgets/desktop_hero_background.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -1,10 +1,10 @@
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/pages/member/widget/mobile_member_hero.dart'
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/pages/member/widget/mobile_member_hero.dart'
     show MobileMemberBackdrop, MobileMemberFade;
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/services/shutdown_timer_snapshot.dart';
+import 'package:yuri/services/shutdown_timer_snapshot.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

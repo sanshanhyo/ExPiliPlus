@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/mobile_episode_rail.dart';
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/episode.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/ugc_season.dart';
-import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
+import 'package:yuri/pages/video/introduction/ugc/widgets/mobile_episode_rail.dart';
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/models_new/video/video_detail/episode.dart';
+import 'package:yuri/models_new/video/video_detail/ugc_season.dart';
+import 'package:yuri/pages/video/introduction/ugc/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SeasonPanel extends StatefulWidget {

@@ -1,23 +1,24 @@
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/http/fav.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/fav_order_type.dart';
-import 'package:ex_piliplus/models/common/video/source_type.dart';
-import 'package:ex_piliplus/models_new/fav/fav_detail/data.dart';
-import 'package:ex_piliplus/models_new/fav/fav_detail/media.dart';
-import 'package:ex_piliplus/models_new/fav/fav_folder/list.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/pages/common/multi_select/base.dart';
-import 'package:ex_piliplus/pages/common/multi_select/multi_select_controller.dart';
-import 'package:ex_piliplus/pages/common/page_order/page_order_mixin.dart';
-import 'package:ex_piliplus/pages/fav_sort/view.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/http/fav.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/fav_order_type.dart';
+import 'package:yuri/models/common/video/source_type.dart';
+import 'package:yuri/models_new/fav/fav_detail/data.dart';
+import 'package:yuri/models_new/fav/fav_detail/media.dart';
+import 'package:yuri/models_new/fav/fav_folder/list.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/pages/common/multi_select/base.dart';
+import 'package:yuri/pages/common/multi_select/multi_select_controller.dart';
+import 'package:yuri/pages/common/page_order/page_order_mixin.dart';
+import 'package:yuri/pages/fav_sort/view.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 
 import 'dart:async';
 
@@ -246,7 +247,7 @@ class FavDetailController
         }
         final page = FavSortPage(favDetailController: this);
         if (openPage == null) {
-          Get.to(page);
+          MobilePageRoute.open<void>(page);
         } else {
           openPage(page);
         }

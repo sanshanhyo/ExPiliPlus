@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
 import 'package:flutter/gestures.dart'
     show kBackMouseButton, kForwardMouseButton;
 import 'package:material_ui/material_ui.dart';

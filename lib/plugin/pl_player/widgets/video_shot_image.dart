@@ -1,11 +1,11 @@
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/common/widgets/cropped_image.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/seek_preview_cache.dart';
-import 'package:ex_piliplus/utils/cache_manager.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/common/widgets/cropped_image.dart';
+import 'package:yuri/plugin/pl_player/utils/seek_preview_cache.dart';
+import 'package:yuri/utils/cache_manager.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:flutter/widgets.dart';
 
 class VideoShotImage extends StatefulWidget {

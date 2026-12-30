@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 
 import 'dart:collection';
 
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart';
 import 'package:collection/collection.dart';
 import 'package:fixnum/fixnum.dart';
 

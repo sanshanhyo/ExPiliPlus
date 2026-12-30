@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show Selectable;
 

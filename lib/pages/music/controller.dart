@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/music.dart';
-import 'package:ex_piliplus/models_new/music/bgm_detail.dart';
-import 'package:ex_piliplus/pages/common/dyn/common_dyn_controller.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/music.dart';
+import 'package:yuri/models_new/music/bgm_detail.dart';
+import 'package:yuri/pages/common/dyn/common_dyn_controller.dart';
 import 'package:get/get.dart';
 
 class MusicDetailController extends CommonDynController {

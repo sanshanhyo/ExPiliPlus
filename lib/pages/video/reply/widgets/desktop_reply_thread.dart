@@ -1,18 +1,18 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/services/followed_uploader_comment_settings.dart';
 
 import 'dart:math' show max;
 
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show FoldCard, Mode, ReplyInfo;
-import 'package:ex_piliplus/grpc/reply.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/grpc/reply.dart';
+import 'package:yuri/pages/video/reply/widgets/reply_item_grpc.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:material_ui/material_ui.dart';
 

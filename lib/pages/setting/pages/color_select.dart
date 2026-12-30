@@ -1,31 +1,32 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
-import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/pages/setting/slide_color_picker.dart';
+import 'package:yuri/pages/setting/pages/mobile_tools.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/skeleton/video_card_h.dart';
-import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/animated_height.dart';
-import 'package:ex_piliplus/common/widgets/color_palette.dart';
-import 'package:ex_piliplus/services/app_theme.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/models/common/theme/theme_color_type.dart';
-import 'package:ex_piliplus/models/common/theme/theme_type.dart';
-import 'package:ex_piliplus/pages/mine/controller.dart';
-import 'package:ex_piliplus/pages/setting/widgets/popup_item.dart';
-import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/theme_utils.dart';
+import 'package:yuri/common/skeleton/video_card_h.dart';
+import 'package:yuri/common/skeleton/video_card_v.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/animated_height.dart';
+import 'package:yuri/common/widgets/color_palette.dart';
+import 'package:yuri/services/app_theme.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/models/common/theme/theme_color_type.dart';
+import 'package:yuri/models/common/theme/theme_type.dart';
+import 'package:yuri/pages/mine/controller.dart';
+import 'package:yuri/pages/setting/widgets/popup_item.dart';
+import 'package:yuri/pages/setting/widgets/select_dialog.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/theme_utils.dart';
 
 import 'package:collection/collection.dart';
 import 'package:flex_seed_scheme/flex_seed_scheme.dart';
@@ -358,7 +359,10 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
     }
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text(context.l10n.settingsChooseAppTheme)),
+      appBar: AppBar(
+        leading: DesktopBackButton.leading(context),
+        title: Text(context.l10n.settingsChooseAppTheme),
+      ),
       body: ListView(
         children: [
           ...controls,

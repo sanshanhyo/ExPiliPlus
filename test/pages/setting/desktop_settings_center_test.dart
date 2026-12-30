@@ -1,11 +1,13 @@
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_catalog.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_center.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/tool_app_bar.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_catalog.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_center.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -36,9 +38,11 @@ DesktopSettingsCatalog _catalog(ValueNotifier<bool> enabled) =>
                 builder: (context) => OutlinedButton(
                   onPressed: () => DesktopSettingsNavigator.of(context).push(
                     'Detail settings',
-                    (_) => const Scaffold(
-                      body: Center(child: Text('Nested editor')),
+                    (_) => Scaffold(
+                      appBar: toolAppBar(title: const Text('Editor title')),
+                      body: const Center(child: Text('Nested editor')),
                     ),
+                    hasOwnTitle: true,
                   ),
                   child: const Text('Open editor'),
                 ),
@@ -210,6 +214,100 @@ void main() {
       expect(find.byKey(_windowKey), findsNothing);
     },
   );
+
+  for (final width in [1100.0, 520.0]) {
+    testWidgets(
+      'desktop back returns from editor to results to category at width $width',
+      (tester) async {
+        await tester.binding.setSurfaceSize(Size(width, 700));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final enabled = ValueNotifier(false);
+        addTearDown(enabled.dispose);
+        await _start(tester, route: '/setting', enabled: enabled);
+
+        final back = find.byType(DesktopBackButton);
+        final field = find.byKey(_fieldKey);
+        expect(back, findsNothing);
+        await tester.enterText(field, 'Detail settings');
+        await tester.pumpAndSettle();
+        expect(tester.getSize(back), const Size(32, 36));
+        final origin = tester.getTopLeft(back);
+        await tester.tap(find.text('Open editor'));
+        await tester.pumpAndSettle();
+        expect(find.text('Nested editor'), findsOneWidget);
+        expect(back, findsOneWidget);
+        expect(find.byType(BackButton), findsNothing);
+        expect(tester.getTopLeft(back), origin);
+        expect(find.byTooltip('Back'), findsOneWidget);
+        expect(find.byKey(_closeKey), findsOneWidget);
+
+        await tester.tap(back);
+        await tester.pumpAndSettle();
+        expect(find.text('Nested editor'), findsNothing);
+        expect(
+          tester.widget<TextField>(field).controller!.text,
+          'Detail settings',
+        );
+        await tester.tap(back);
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(field).controller!.text, isEmpty);
+        expect(tester.widget<TextField>(field).focusNode!.hasFocus, isFalse);
+        expect(back, findsNothing);
+        expect(find.byKey(_windowKey), findsOneWidget);
+
+        await tester.tap(find.text('Open editor'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(_closeKey));
+        await tester.pumpAndSettle();
+        expect(find.byKey(_windowKey), findsNothing);
+        expect(find.byKey(_backgroundKey), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('a second settings page pops locally and keeps its result', (
+    tester,
+  ) async {
+    final enabled = ValueNotifier(false);
+    addTearDown(enabled.dispose);
+    await _start(tester, route: '/setting', enabled: enabled);
+    await tester.tap(find.text('Open editor'));
+    await tester.pumpAndSettle();
+    Future<int?> openPicker() => openLocalSettingsDetail<int>(
+      tester.element(find.text('Nested editor')),
+      'Picker',
+      () => Scaffold(
+        appBar: AppBar(title: const Text('Picker')),
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).pop(42),
+            child: const Text('Choose'),
+          ),
+        ),
+      ),
+    );
+
+    final cancelled = openPicker();
+    await tester.pumpAndSettle();
+    expect(find.byType(BackButton), findsNothing);
+    expect(find.byType(DesktopBackButton), findsOneWidget);
+    await tester.tap(find.byType(DesktopBackButton));
+    await tester.pumpAndSettle();
+    expect(await cancelled, isNull);
+    expect(find.text('Nested editor'), findsOneWidget);
+
+    final picked = openPicker();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choose'));
+    await tester.pumpAndSettle();
+    expect(await picked, 42);
+    expect(find.text('Nested editor'), findsOneWidget);
+    expect(find.byType(DesktopBackButton), findsOneWidget);
+    await tester.tap(find.byKey(_closeKey));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'switching categories preserves offsets and a compact window still opens categories',

@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/common/widgets/pendant_avatar.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/msg/im_user_infos/datum.dart';
-import 'package:ex_piliplus/models_new/msg/msg_dnd/uid_setting.dart';
-import 'package:ex_piliplus/models_new/msg/session_ss/data.dart';
-import 'package:ex_piliplus/pages/whisper_link_setting/controller.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
+import 'package:yuri/common/widgets/pendant_avatar.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/msg/im_user_infos/datum.dart';
+import 'package:yuri/models_new/msg/msg_dnd/uid_setting.dart';
+import 'package:yuri/models_new/msg/session_ss/data.dart';
+import 'package:yuri/pages/whisper_link_setting/controller.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/loading_widget/loading_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

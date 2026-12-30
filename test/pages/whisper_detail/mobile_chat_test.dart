@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/grpc/bilibili/im/type.pb.dart' show Msg;
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/whisper_detail/widget/mobile_chat.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
+import 'package:yuri/grpc/bilibili/im/type.pb.dart' show Msg;
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/whisper_detail/widget/mobile_chat.dart';
+import 'package:yuri/utils/feed_back.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

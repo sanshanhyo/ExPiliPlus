@@ -1,47 +1,47 @@
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'dart:async';
 import 'dart:math';
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/flutter/text_field/controller.dart';
-import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
-import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/common/widgets/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/scroll_behavior.dart'
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/flutter/text_field/controller.dart';
+import 'package:yuri/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
+import 'package:yuri/common/widgets/pair.dart';
+import 'package:yuri/common/widgets/refresh_indicator.dart';
+import 'package:yuri/common/widgets/scroll_behavior.dart'
     show NoOverscrollIndicator;
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+import 'package:yuri/common/widgets/scroll_physics.dart'
     show ReloadScrollPhysics, platformAlwaysClampingPhysics;
-import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_toolbar.dart';
-import 'package:ex_piliplus/common/widgets/sliver/sliver_to_box_adapter.dart';
-import 'package:ex_piliplus/common/widgets/tap_region_surface.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/reply/reply_option_type.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/common/dyn/common_dyn_page.dart';
-import 'package:ex_piliplus/pages/common/dyn/like_list/controller.dart';
-import 'package:ex_piliplus/pages/common/dyn/like_list/view.dart';
-import 'package:ex_piliplus/pages/common/dyn/repost_list/controller.dart';
-import 'package:ex_piliplus/pages/common/dyn/repost_list/view.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/author_panel.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/dynamic_panel.dart';
-import 'package:ex_piliplus/pages/dynamics_create/view.dart';
-import 'package:ex_piliplus/pages/dynamics_detail/controller.dart';
-import 'package:ex_piliplus/pages/dynamics_repost/view.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
-import 'package:ex_piliplus/utils/reply_scheme_helper.dart';
-import 'package:ex_piliplus/utils/request_utils.dart';
-import 'package:ex_piliplus/utils/share_utils.dart';
+import 'package:yuri/common/widgets/sliver/sliver_pinned_header.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_toolbar.dart';
+import 'package:yuri/common/widgets/sliver/sliver_to_box_adapter.dart';
+import 'package:yuri/common/widgets/tap_region_surface.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/reply/reply_option_type.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/common/dyn/common_dyn_page.dart';
+import 'package:yuri/pages/common/dyn/like_list/controller.dart';
+import 'package:yuri/pages/common/dyn/like_list/view.dart';
+import 'package:yuri/pages/common/dyn/repost_list/controller.dart';
+import 'package:yuri/pages/common/dyn/repost_list/view.dart';
+import 'package:yuri/pages/dynamics/widgets/author_panel.dart';
+import 'package:yuri/pages/dynamics/widgets/dynamic_panel.dart';
+import 'package:yuri/pages/dynamics_create/view.dart';
+import 'package:yuri/pages/dynamics_detail/controller.dart';
+import 'package:yuri/pages/dynamics_repost/view.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/num_utils.dart';
+import 'package:yuri/utils/reply_scheme_helper.dart';
+import 'package:yuri/utils/request_utils.dart';
+import 'package:yuri/utils/share_utils.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
@@ -848,7 +848,7 @@ class DynamicSectionTabs extends StatelessWidget {
         children: [
           Row(
             children: [
-              tab(chinese ? '正文' : 'Post', !readingReplies, onBody),
+              tab(context.l10n.feedPostBody, !readingReplies, onBody),
               tab(context.l10n.feedComment, readingReplies, onReplies),
             ],
           ),

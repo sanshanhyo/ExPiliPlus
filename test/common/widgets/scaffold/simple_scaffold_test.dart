@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:yuri/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

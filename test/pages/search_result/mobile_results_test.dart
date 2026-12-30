@@ -1,15 +1,15 @@
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/search/search_type.dart';
-import 'package:ex_piliplus/models/common/search/user_search_type.dart';
-import 'package:ex_piliplus/pages/search_panel/user/controller.dart';
-import 'package:ex_piliplus/pages/search_result/controller.dart';
-import 'package:ex_piliplus/pages/search_result/mobile_filters.dart';
-import 'package:ex_piliplus/pages/search_result/mobile_results.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/search/search_type.dart';
+import 'package:yuri/models/common/search/user_search_type.dart';
+import 'package:yuri/pages/search_panel/user/controller.dart';
+import 'package:yuri/pages/search_result/controller.dart';
+import 'package:yuri/pages/search_result/mobile_filters.dart';
+import 'package:yuri/pages/search_result/mobile_results.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';

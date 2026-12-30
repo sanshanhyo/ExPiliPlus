@@ -2,8 +2,8 @@
 
 import 'dart:ui';
 
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/action_type.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/sponsor_block/action_type.dart';
 
 enum SegmentType {
   sponsor(

@@ -3,8 +3,8 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/widgets.dart' show EdgeInsets;
 
-import 'package:ex_piliplus/utils/desktop/window_controller.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
+import 'package:yuri/utils/desktop/window_controller.dart';
+import 'package:yuri/utils/device_utils.dart';
 import 'package:flutter/services.dart'
     show SystemChrome, SystemUiOverlay, DeviceOrientation;
 

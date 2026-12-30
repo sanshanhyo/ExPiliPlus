@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/models/member/info.dart';
-import 'package:ex_piliplus/models_new/space/space/images.dart';
-import 'package:ex_piliplus/pages/member/widget/desktop_member_hero.dart';
+import 'package:yuri/models/member/info.dart';
+import 'package:yuri/models_new/space/space/images.dart';
+import 'package:yuri/pages/member/widget/desktop_member_hero.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

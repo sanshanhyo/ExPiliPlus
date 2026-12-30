@@ -1,15 +1,16 @@
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/member/contribute_type.dart';
-import 'package:ex_piliplus/models_new/space/space_season_series/season.dart'
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/member/contribute_type.dart';
+import 'package:yuri/models_new/space/space_season_series/season.dart'
     show SpaceSsModel;
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/pages/member_season_series/controller.dart';
-import 'package:ex_piliplus/pages/member_season_series/widget/season_series_card.dart';
-import 'package:ex_piliplus/pages/member_video/view.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/pages/member_season_series/controller.dart';
+import 'package:yuri/pages/member_season_series/widget/season_series_card.dart';
+import 'package:yuri/pages/member_video/view.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
@@ -80,7 +81,7 @@ class _SeasonSeriesPageState extends State<SeasonSeriesPage>
                       dynamic id = isSeason
                           ? item.meta!.seasonId
                           : item.meta!.seriesId;
-                      Get.to(
+                      MobilePageRoute.open<void>(
                         Scaffold(
                           resizeToAvoidBottomInset: false,
                           appBar: AppBar(title: Text(item.meta!.name!)),

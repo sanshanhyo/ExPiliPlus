@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:ex_piliplus/models/prediction/prediction_snapshot.dart';
+import 'package:yuri/models/prediction/prediction_snapshot.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

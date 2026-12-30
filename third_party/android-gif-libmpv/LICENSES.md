@@ -1,15 +1,19 @@
 # Android GIF-only native build licensing
 
-This directory defines the licensing boundary for the ExPiliPlus Android
+This directory defines the licensing boundary for the Yuri Android
 GIF-only libmpv build. The final native JARs must be produced by
-`lib/scripts/build_android_gif_libmpv.sh` from the pinned source commit and
+`lib/scripts/build_android_gif_libmpv.sh` from the local recipe/ tree and
 must not be replaced by the `encoders-gpl` flavor.
 
-The build is based on the upstream default flavor. Its only additional
+The recipe derives from the default flavor of [libmpv-android-video-build](https://github.com/bggRGjQaUbCoE/libmpv-android-video-build/tree/0bb77586769b9e882123197ef8dc940bae5de8b2). The local build uses the installed NDK and packages the JNI helper and mpv directly. It skips the legacy Flutter example project and its remote event-loop checkout. The historical compatibility patch only describes the existing JARs. Its only additional
 FFmpeg selections are:
 
 - `--enable-muxer=gif`
 - `--enable-encoder=gif`
+
+The Android JNI helper is built directly with NDK 28.2.13676358 from
+[media-kit-android-helper](https://github.com/media-kit/media-kit-android-helper/tree/42054e5d479f39ccbb0ae604862e2bcaf59b74c2/app/src/main/cpp).
+The original MIT license accompanies native-lib.cpp in recipe/buildscripts/helper.
 
 The bundled media_kit event-loop library is rebuilt from the pinned source in
 `third_party/android-media-kit-event-loop`, matching the Dart dependency lock.
@@ -30,7 +34,7 @@ The reproducible build output must contain:
   command, and per-ABI artifact hashes;
 - the corresponding source revision and `enable-gif.patch`.
 
-The root ExPiliPlus project is distributed under GPLv3. This file is a
+The root Yuri project is distributed under GPLv3. This file is a
 compliance guide for the native dependency boundary, not a relicensing of
 upstream or dependency code. Before distributing a final APK, verify the
 generated inventory and corresponding source against the exact JARs in that

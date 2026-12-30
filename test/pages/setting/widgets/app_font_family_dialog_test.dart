@@ -1,10 +1,12 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/models/common/app_font_family.dart';
-import 'package:ex_piliplus/pages/setting/widgets/app_font_family_dialog.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/services/app_font_manager.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/models/common/app_font_family.dart';
+import 'package:yuri/pages/setting/widgets/app_font_family_dialog.dart';
+import 'package:yuri/utils/path_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -52,5 +54,39 @@ void main() {
       radios.map((radio) => radio.enabled),
       [true, ...List.filled(AppFontFamily.values.length - 1, false)],
     );
+  });
+
+  testWidgets('font download uses the small ring only until total is known', (
+    tester,
+  ) async {
+    final font = AppFontFamily.values.firstWhere((item) => !item.isSystem);
+    final progress = AppFontManager.downloadProgressOf(
+      font,
+    ) as ValueNotifier<AppFontDownloadProgress?>;
+    addTearDown(() => progress.value = null);
+    progress.value = (received: 0, total: 0);
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('zh'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AppFontFamilyDialog(value: AppFontFamily.system),
+      ),
+    );
+    expect(tester.getSize(find.byType(GlassMotion)), const Size.square(22));
+    progress.value = (received: 30, total: 100);
+    await tester.pump();
+    expect(find.byType(GlassMotion), findsNothing);
+    expect(
+      tester
+          .widget<CircularProgressIndicator>(
+            find.byType(CircularProgressIndicator),
+          )
+          .value,
+      .3,
+    );
+    progress.value = null;
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 }

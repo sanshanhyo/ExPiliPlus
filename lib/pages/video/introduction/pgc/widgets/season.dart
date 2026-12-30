@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
-import 'package:ex_piliplus/utils/scroll_offset_helper.dart';
+import 'package:yuri/pages/video/introduction/pgc/controller.dart';
+import 'package:yuri/utils/scroll_offset_helper.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SeasonPanel extends StatelessWidget {

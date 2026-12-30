@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/services/logger.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/services/logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -162,6 +162,7 @@ class LiveMessageStream {
   static const String logTag = "LiveStreamService";
 
   Future<void> init() async {
+    if (!_active || _channel != null) return;
     final authPackage = AuthPackage(
       header: const PackageHeader(
         protocolVer: 1,
@@ -181,26 +182,22 @@ class LiveMessageStream {
     // final marshaledData = authPackage.marshal();
     // logger.d(marshaledData);
     try {
-      Future<WebSocketChannel> getSocket() async {
-        for (final server in servers) {
-          try {
-            final channel = WebSocketChannel.connect(Uri.parse(server));
-            await channel.ready;
-            return channel;
-          } catch (_) {}
+      for (final server in servers) {
+        if (!_active) return;
+        try {
+          // Own the socket before the asynchronous handshake. Leaving a
+          // room must also close a pending connection and stop failover.
+          final channel = _channel = WebSocketChannel.connect(
+            Uri.parse(server),
+          );
+          await channel.ready;
+          break;
+        } catch (_) {
+          _channel = null;
         }
-        throw Exception("all servers connect failed");
       }
-
-      _channel = await getSocket();
-      if (!_active) {
-        if (kDebugMode) logger.i("$logTag init inactive $hashCode");
-        close();
-        return;
-      }
-      // logger
-      //   ..d('$logTag ===> TCP连接建立')
-      //   ..d('$logTag ===> 发送认证包');
+      if (!_active) return;
+      if (_channel == null) throw Exception('all servers connect failed');
       _socketSubscription = _channel?.stream.listen(
         onData,
         onDone: close,
@@ -208,7 +205,7 @@ class LiveMessageStream {
       );
       _channel?.sink.add(authPackage.marshal());
     } catch (e) {
-      SmartDialog.showToast("弹幕地址链接失败: $e");
+      if (_active) SmartDialog.showToast("弹幕地址链接失败: $e");
     }
   }
 
@@ -311,6 +308,7 @@ class LiveMessageStream {
   }
 
   void close() {
+    if (!_active) return;
     _active = false;
     if (kDebugMode) logger.i("$logTag close $hashCode");
     _timer?.cancel();

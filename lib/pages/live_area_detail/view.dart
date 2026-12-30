@@ -1,17 +1,18 @@
-import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/image_type.dart';
-import 'package:ex_piliplus/models_new/live/live_area_list/area_item.dart';
-import 'package:ex_piliplus/pages/live_area_detail/child/controller.dart';
-import 'package:ex_piliplus/pages/live_area_detail/child/view.dart';
-import 'package:ex_piliplus/pages/live_area_detail/controller.dart';
-import 'package:ex_piliplus/pages/live_search/view.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/pages/live/widgets/mobile_live_discovery.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/button/icon_button.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/image_type.dart';
+import 'package:yuri/models_new/live/live_area_list/area_item.dart';
+import 'package:yuri/pages/live_area_detail/child/controller.dart';
+import 'package:yuri/pages/live_area_detail/child/view.dart';
+import 'package:yuri/pages/live_area_detail/controller.dart';
+import 'package:yuri/pages/live_search/view.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -53,7 +54,7 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
         title: Text(widget.parentName),
         actions: [
           IconButton(
-            onPressed: () => Get.to(const LiveSearchPage()),
+            onPressed: () => MobilePageRoute.open<void>(const LiveSearchPage()),
             icon: const Icon(Icons.search),
           ),
           const SizedBox(width: 16),

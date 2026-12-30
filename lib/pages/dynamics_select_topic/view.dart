@@ -1,24 +1,24 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/pages/dynamics_select_topic/recent_topics.dart';
-import 'package:ex_piliplus/pages/dynamics_select_topic/widgets/mobile_topic_row.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/pages/dynamics_select_topic/recent_topics.dart';
+import 'package:yuri/pages/dynamics_select_topic/widgets/mobile_topic_row.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async';
 import 'dart:math';
 
-import 'package:ex_piliplus/common/widgets/flutter/draggable_scrollable_sheet.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_topic_top/topic_item.dart';
-import 'package:ex_piliplus/pages/dynamics_select_topic/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/pages/dynamics_select_topic/widgets/item.dart';
-import 'package:ex_piliplus/pages/search/controller.dart'
+import 'package:yuri/common/widgets/flutter/draggable_scrollable_sheet.dart';
+import 'package:yuri/common/widgets/loading_widget/loading_widget.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/dynamic/dyn_topic_top/topic_item.dart';
+import 'package:yuri/pages/dynamics_select_topic/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/pages/dynamics_select_topic/widgets/item.dart';
+import 'package:yuri/pages/search/controller.dart'
     show DebounceStreamState;
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

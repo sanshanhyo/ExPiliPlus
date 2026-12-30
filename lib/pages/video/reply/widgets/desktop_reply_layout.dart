@@ -1,22 +1,22 @@
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/common/widgets/pendant_avatar.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/common/widgets/pendant_avatar.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/grpc/reply.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/desktop_author_hover_card.dart';
-import 'package:ex_piliplus/pages/member/widget/medal_widget.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/zan_grpc.dart';
-import 'package:ex_piliplus/utils/bili_utils.dart';
-import 'package:ex_piliplus/utils/danmaku_utils.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
+import 'package:yuri/grpc/reply.dart';
+import 'package:yuri/pages/dynamics/widgets/desktop_author_hover_card.dart';
+import 'package:yuri/pages/member/widget/medal_widget.dart';
+import 'package:yuri/pages/video/reply/widgets/zan_grpc.dart';
+import 'package:yuri/utils/bili_utils.dart';
+import 'package:yuri/utils/danmaku_utils.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/global_data.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A single desktop comment. Its child thread lives outside the hover/focus

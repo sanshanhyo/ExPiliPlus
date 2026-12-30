@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The entire login identity is replaceable without changing sign-in flows.

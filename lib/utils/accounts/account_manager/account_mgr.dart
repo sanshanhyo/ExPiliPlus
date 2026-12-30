@@ -1,17 +1,17 @@
 // edit from package:dio_cookie_manager
 import 'dart:io';
 
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/http/reply_transport.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/models/common/account_type.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/accounts/api_type.dart';
-import 'package:ex_piliplus/utils/app_sign.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/http/reply_transport.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/models/common/account_type.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/accounts/api_type.dart';
+import 'package:yuri/utils/app_sign.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';

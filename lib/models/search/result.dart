@@ -1,15 +1,15 @@
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/models/horizontal_video_model.dart';
-import 'package:ex_piliplus/models/model_avatar.dart';
-import 'package:ex_piliplus/models/model_owner.dart';
-import 'package:ex_piliplus/models/model_video.dart';
-import 'package:ex_piliplus/models/search/search_esports.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/em.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/utils/parse_int.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/models/horizontal_video_model.dart';
+import 'package:yuri/models/model_avatar.dart';
+import 'package:yuri/models/model_owner.dart';
+import 'package:yuri/models/model_video.dart';
+import 'package:yuri/models/search/search_esports.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/em.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/utils/parse_int.dart';
+import 'package:yuri/utils/global_data.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 

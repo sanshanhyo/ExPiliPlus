@@ -1,3 +1,5 @@
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/router/mobile_page_route.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// https://github.com/qq326646683/interactiveviewer_gallery
@@ -23,7 +25,9 @@ class HeroDialogRoute<T> extends PageRoute<T> {
   String? get barrierLabel => null;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 300);
+  Duration get transitionDuration => PlatformUtils.isMobile
+      ? MobilePageRoute.motionDuration(navigator?.context, 300)
+      : const Duration(milliseconds: 300);
 
   @override
   bool get maintainState => true;

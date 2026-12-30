@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/item.dart';
 
 class MentionGroup {
   String? groupName;

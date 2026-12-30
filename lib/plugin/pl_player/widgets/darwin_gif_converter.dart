@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:ex_piliplus/http/browser_ua.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/gif_converter_base.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/gif_source_cache.dart';
+import 'package:yuri/http/browser_ua.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/plugin/pl_player/widgets/gif_converter_base.dart';
+import 'package:yuri/plugin/pl_player/widgets/gif_source_cache.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 import 'package:get/get_rx/get_rx.dart';

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/fav/fav_article/item.dart';
+import 'package:yuri/models_new/fav/fav_article/item.dart';
 
 class FavArticleData {
   List<FavArticleItemModel>? items;

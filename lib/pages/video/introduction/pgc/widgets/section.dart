@@ -1,21 +1,21 @@
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 
 import 'dart:async' show StreamSubscription;
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/episode.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/section.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/episode.dart'
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/episode.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/section.dart';
+import 'package:yuri/models_new/video/video_detail/episode.dart'
     hide EpisodeItem;
-import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/scroll_offset_helper.dart';
+import 'package:yuri/pages/video/introduction/pgc/controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/scroll_offset_helper.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';

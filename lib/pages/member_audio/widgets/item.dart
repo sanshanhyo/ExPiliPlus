@@ -1,17 +1,17 @@
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/image/image_save.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/stat/stat.dart';
-import 'package:ex_piliplus/grpc/bilibili/app/listener/v1.pbenum.dart'
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/utils/num_utils.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/image/image_save.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/stat/stat.dart';
+import 'package:yuri/grpc/bilibili/app/listener/v1.pbenum.dart'
     show PlaylistSource;
-import 'package:ex_piliplus/models/common/stat_type.dart';
-import 'package:ex_piliplus/models_new/space/space_audio/item.dart';
-import 'package:ex_piliplus/pages/audio/view.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/models/common/stat_type.dart';
+import 'package:yuri/models_new/space/space_audio/item.dart';
+import 'package:yuri/pages/audio/view.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MemberAudioItem extends StatelessWidget {

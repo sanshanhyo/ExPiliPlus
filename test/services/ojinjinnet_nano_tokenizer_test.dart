@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/services/ojinjinnet_nano_tokenizer.dart';
+import 'package:yuri/services/ojinjinnet_nano_tokenizer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

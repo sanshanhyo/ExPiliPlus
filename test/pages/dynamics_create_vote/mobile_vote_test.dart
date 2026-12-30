@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/dynamics/vote_model.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/vote.dart';
-import 'package:ex_piliplus/pages/dynamics_create_vote/controller.dart';
-import 'package:ex_piliplus/pages/dynamics_create_vote/mobile_vote_editor.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/dynamics/vote_model.dart';
+import 'package:yuri/pages/dynamics/widgets/vote.dart';
+import 'package:yuri/pages/dynamics_create_vote/controller.dart';
+import 'package:yuri/pages/dynamics_create_vote/mobile_vote_editor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

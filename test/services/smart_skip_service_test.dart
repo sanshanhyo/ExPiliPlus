@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
-import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
-import 'package:ex_piliplus/services/smart_skip/detector.dart';
-import 'package:ex_piliplus/services/smart_skip/service.dart';
+import 'package:yuri/models_new/sponsor_block/segment_item.dart';
+import 'package:yuri/models_new/video/video_play_info/subtitle.dart';
+import 'package:yuri/services/smart_skip/detector.dart';
+import 'package:yuri/services/smart_skip/service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Source extends SmartSkipDataSource {

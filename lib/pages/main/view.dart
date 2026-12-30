@@ -1,37 +1,38 @@
-import 'package:ex_piliplus/pages/audio/mobile_mini_player.dart';
-import 'package:ex_piliplus/pages/audio/mobile_audio_session.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:yuri/pages/audio/mobile_mini_player.dart';
+import 'package:yuri/pages/audio/mobile_audio_session.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
 
 import 'dart:async' show unawaited;
 import 'dart:io';
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/floating_navigation_bar.dart';
-import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
-import 'package:ex_piliplus/common/widgets/flutter/tabs.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/ios_liquid_glass_bottom_bar.dart';
-import 'package:ex_piliplus/common/widgets/route_aware_mixin.dart';
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/pages/dynamics/controller.dart';
-import 'package:ex_piliplus/pages/home/view.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_main_sidebar.dart';
-import 'package:ex_piliplus/pages/main/widgets/mobile_glass_navigation.dart';
-import 'package:ex_piliplus/pages/main/widgets/mobile_personal_drawer.dart';
-import 'package:ex_piliplus/services/desktop_watch_history.dart';
-import 'package:ex_piliplus/services/network_type_service.dart';
-import 'package:ex_piliplus/utils/android/bindings.g.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/desktop/tray_controller.dart';
-import 'package:ex_piliplus/utils/desktop/window_controller.dart';
-import 'package:ex_piliplus/utils/desktop_chrome.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/mobile_observer.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/floating_navigation_bar.dart';
+import 'package:yuri/common/widgets/flutter/pop_scope.dart';
+import 'package:yuri/common/widgets/flutter/tabs.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/ios_liquid_glass_bottom_bar.dart';
+import 'package:yuri/common/widgets/retained_page_activity.dart';
+import 'package:yuri/common/widgets/route_aware_mixin.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/pages/dynamics/controller.dart';
+import 'package:yuri/pages/home/view.dart';
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/pages/main/widgets/desktop_main_sidebar.dart';
+import 'package:yuri/pages/main/widgets/mobile_glass_navigation.dart';
+import 'package:yuri/pages/main/widgets/mobile_personal_drawer.dart';
+import 'package:yuri/services/desktop_watch_history.dart';
+import 'package:yuri/services/network_type_service.dart';
+import 'package:yuri/utils/android/bindings.g.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/desktop/tray_controller.dart';
+import 'package:yuri/utils/desktop/window_controller.dart';
+import 'package:yuri/utils/desktop_chrome.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/mobile_observer.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/app/app_shutdown.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -163,7 +164,7 @@ class _MainAppState extends PopScopeState<MainApp>
     removeObserverMobile(this);
     PiliScheme.listener?.cancel();
     if (PlatformUtils.isMobile) MobileAudioSession.instance.shutdown();
-    GStorage.close();
+    unawaited(appShutdown.run());
     super.dispose();
   }
 
@@ -434,7 +435,14 @@ class _MainAppState extends PopScopeState<MainApp>
       child = PageView(
         physics: const NeverScrollableScrollPhysics(),
         controller: _mainController.controller,
-        children: _mainController.navigationBars.map((i) => i.page).toList(),
+        children: [
+          for (final (index, bar) in _mainController.navigationBars.indexed)
+            RetainedPageActivity.page(
+              controller: _mainController.controller as PageController,
+              index: index,
+              child: bar.page,
+            ),
+        ],
       );
     }
 

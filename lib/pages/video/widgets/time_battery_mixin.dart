@@ -2,11 +2,11 @@ import 'dart:async' show Timer;
 
 import 'package:battery_plus/battery_plus.dart';
 import 'package:easy_debounce/easy_throttle.dart';
-import 'package:ex_piliplus/common/widgets/marquee.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/services/network_type_service.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/marquee.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/services/network_type_service.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';

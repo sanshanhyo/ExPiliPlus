@@ -8,8 +8,8 @@ import 'package:audio_service_platform_interface/audio_service_platform_interfac
 // ignore: depend_on_referenced_packages
 import 'package:audio_service_platform_interface/method_channel_audio_service.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
-import 'package:ex_piliplus/services/service_locator.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/services/service_locator.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

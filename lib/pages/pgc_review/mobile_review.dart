@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/models/common/pgc_review_type.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_review/list.dart';
-import 'package:ex_piliplus/pages/member/widget/mobile_member_shell.dart';
-import 'package:ex_piliplus/utils/bili_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/models/common/pgc_review_type.dart';
+import 'package:yuri/models_new/pgc/pgc_review/list.dart';
+import 'package:yuri/pages/member/widget/mobile_member_shell.dart';
+import 'package:yuri/utils/bili_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/num_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MobileReviewTabs extends StatelessWidget {

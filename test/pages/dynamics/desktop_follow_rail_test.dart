@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/dynamics/up.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/desktop_author_hover_card.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/desktop_follow_rail.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/dynamics/up.dart';
+import 'package:yuri/pages/dynamics/widgets/desktop_author_hover_card.dart';
+import 'package:yuri/pages/dynamics/widgets/desktop_follow_rail.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';

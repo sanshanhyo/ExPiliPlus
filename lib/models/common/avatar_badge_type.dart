@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/utils/bili_colors.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/utils/bili_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum BadgeType {

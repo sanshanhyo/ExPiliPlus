@@ -1,18 +1,18 @@
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/back_detector.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/models/common/search/search_type.dart';
-import 'package:ex_piliplus/pages/home/widgets/desktop_search_bar.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_main_sidebar.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
-import 'package:ex_piliplus/pages/search_result/controller.dart';
-import 'package:ex_piliplus/pages/search_result/panel.dart';
-import 'package:ex_piliplus/utils/desktop_chrome.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/back_detector.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/models/common/search/search_type.dart';
+import 'package:yuri/pages/home/widgets/desktop_search_bar.dart';
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/pages/main/widgets/desktop_main_sidebar.dart';
+import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:yuri/pages/search_result/controller.dart';
+import 'package:yuri/pages/search_result/panel.dart';
+import 'package:yuri/utils/desktop_chrome.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/gestures.dart'
     show
         GestureBinding,
@@ -29,11 +29,15 @@ class DesktopSearchResultPage extends StatefulWidget {
     super.key,
     required this.keyword,
     required this.initialCategory,
+    this.initialText,
+    this.hintText,
     this.onCategoryChanged,
     this.panelBuilder = buildSearchResultPanel,
   });
 
   final String keyword;
+  final String? initialText;
+  final String? hintText;
   final SearchType initialCategory;
   final ValueChanged<SearchType>? onCategoryChanged;
   final SearchResultPanelBuilder panelBuilder;
@@ -72,6 +76,11 @@ class _DesktopSearchResultPageState extends State<DesktopSearchResultPage>
       vsync: this,
     );
     BackDetector.addDesktopRouteHandler(_mouseNavigationHandler);
+    if (widget.keyword.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ModalRoute.isCurrentOf(context) != false) _focusSearch();
+      });
+    }
   }
 
   @override
@@ -153,9 +162,16 @@ class _DesktopSearchResultPageState extends State<DesktopSearchResultPage>
   }
 
   Future<void> _submitSearch(String keyword) async {
-    if (keyword == _activeQuery.keyword) return;
+    if (keyword == _activeQuery.keyword) {
+      _refreshActiveCategory();
+      return;
+    }
     final query = _DesktopSearchQuery(keyword, _activeQuery.category);
     setState(() {
+      if (_activeQuery.keyword.isEmpty) {
+        _history[_historyIndex] = query;
+        return;
+      }
       _history.removeRange(_historyIndex + 1, _history.length);
       _history.add(query);
       if (_history.length > _historyLimit) _history.removeAt(0);
@@ -197,7 +213,9 @@ class _DesktopSearchResultPageState extends State<DesktopSearchResultPage>
                           revision: (_activeQuery.tag, _activeQuery.category),
                           child: Stack(
                             children: [
-                              for (final query in _history)
+                              for (final query in _history.where(
+                                (item) => item.keyword.isNotEmpty,
+                              ))
                                 Positioned.fill(
                                   key: ValueKey(query.tag),
                                   child: Offstage(
@@ -330,7 +348,10 @@ class _DesktopSearchResultPageState extends State<DesktopSearchResultPage>
                 child: DesktopSearchBar(
                   controller: _searchText,
                   focusNode: _searchFocus,
-                  keyword: query.keyword,
+                  keyword: query.keyword.isEmpty
+                      ? widget.initialText ?? ''
+                      : query.keyword,
+                  hintText: widget.hintText,
                   onSearch: _submitSearch,
                 ),
               ),

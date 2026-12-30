@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/utils/storage_pref.dart';
 
 class GlobalData {
   int imgQuality = Pref.picQuality;

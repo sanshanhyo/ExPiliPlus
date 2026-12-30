@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/common/widgets/floating_notice.dart';
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
+import 'package:yuri/common/widgets/floating_notice.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Presents desktop comment checks without interrupting playback or typing.

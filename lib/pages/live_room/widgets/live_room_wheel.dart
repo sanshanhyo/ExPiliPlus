@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/http/live.dart';
-import 'package:ex_piliplus/models/dynamics/up.dart';
-import 'package:ex_piliplus/models_new/live/live_follow/data.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/author_wheel.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/author_wheel_motion.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/http/live.dart';
+import 'package:yuri/models/dynamics/up.dart';
+import 'package:yuri/models_new/live/live_follow/data.dart';
+import 'package:yuri/pages/dynamics/widgets/author_wheel.dart';
+import 'package:yuri/pages/dynamics/widgets/author_wheel_motion.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 

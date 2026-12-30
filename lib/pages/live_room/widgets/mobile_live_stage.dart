@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/common/widgets/mobile_author_follow.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/models/common/image_type.dart';
-import 'package:ex_piliplus/pages/follow/mobile_relations.dart';
-import 'package:ex_piliplus/pages/video/widgets/mobile_video_details.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/mobile_author_follow.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/models/common/image_type.dart';
+import 'package:yuri/pages/follow/mobile_relations.dart';
+import 'package:yuri/pages/video/widgets/mobile_video_details.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Keep the live surface independent of the room palette and chat rebuilds.

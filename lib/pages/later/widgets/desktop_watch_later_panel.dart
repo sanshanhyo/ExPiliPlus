@@ -1,21 +1,21 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/models/common/video/source_type.dart';
-import 'package:ex_piliplus/models_new/later/data.dart';
-import 'package:ex_piliplus/models_new/later/list.dart';
-import 'package:ex_piliplus/pages/later/widgets/video_card_h_later.dart';
-import 'package:ex_piliplus/pages/mine/controller.dart';
-import 'package:ex_piliplus/services/desktop_watch_later_changes.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/models/common/video/source_type.dart';
+import 'package:yuri/models_new/later/data.dart';
+import 'package:yuri/models_new/later/list.dart';
+import 'package:yuri/pages/later/widgets/video_card_h_later.dart';
+import 'package:yuri/pages/mine/controller.dart';
+import 'package:yuri/services/desktop_watch_later_changes.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 

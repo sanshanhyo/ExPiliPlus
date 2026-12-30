@@ -1,17 +1,17 @@
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 
 import 'dart:math';
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/progress_bar/segment_progress_bar.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:ex_piliplus/pages/common/slide/common_slide_page.dart';
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/scroll_offset_helper.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/button/icon_button.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/progress_bar/segment_progress_bar.dart';
+import 'package:yuri/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:yuri/pages/common/slide/common_slide_page.dart';
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/scroll_offset_helper.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 

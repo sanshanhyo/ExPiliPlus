@@ -1,4 +1,4 @@
-part of 'package:ex_piliplus/pages/live_room/controller.dart';
+part of 'package:yuri/pages/live_room/controller.dart';
 
 mixin _LiveTraceMixin on GetxController, _LiveDataMixin {
   final _liveTraceTimer = LiveServiceTimer();

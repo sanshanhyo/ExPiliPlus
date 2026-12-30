@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/member.dart';
-import 'package:ex_piliplus/models_new/member_guard/data.dart';
-import 'package:ex_piliplus/models_new/member_guard/guard_top_list.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/member.dart';
+import 'package:yuri/models_new/member_guard/data.dart';
+import 'package:yuri/models_new/member_guard/guard_top_list.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/get_navigation.dart';
 

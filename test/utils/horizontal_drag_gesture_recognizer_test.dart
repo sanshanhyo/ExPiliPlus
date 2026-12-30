@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
+import 'package:yuri/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter_test/flutter_test.dart';
 

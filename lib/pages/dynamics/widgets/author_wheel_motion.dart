@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart' show Offset, Size, EdgeInsets;
 
-import 'package:ex_piliplus/utils/storage_pref.dart' show Pref;
+import 'package:yuri/utils/storage_pref.dart' show Pref;
 import 'package:flutter/services.dart' show HapticFeedback;
 
 enum WheelPulse { open, tick, cancel, confirm }

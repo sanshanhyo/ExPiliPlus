@@ -1,18 +1,20 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async';
 import 'dart:convert' show jsonDecode;
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/http/browser_ua.dart';
-import 'package:ex_piliplus/pages/login/geetest/geetest_html.dart';
-import 'package:ex_piliplus/services/app_webview_environment.dart';
-import 'package:ex_piliplus/plugin/linux_webview.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/http/browser_ua.dart';
+import 'package:yuri/pages/login/geetest/geetest_html.dart';
+import 'package:yuri/services/app_webview_environment.dart';
+import 'package:yuri/plugin/linux_webview.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:gt3_flutter_plugin/gt3_flutter_plugin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GeetestWebviewDialog extends StatefulWidget {
@@ -25,6 +27,24 @@ class GeetestWebviewDialog extends StatefulWidget {
   State<GeetestWebviewDialog> createState() => _GeetestWebviewDialogState();
 
   static Future<Map<String, dynamic>?> geetest(String gt, String challenge) {
+    if (Platform.isIOS) {
+      return Gt3FlutterPlugin.verify(
+        gt,
+        challenge,
+        onClose: () {
+          final context = Get.context;
+          if (context != null) {
+            SmartDialog.showToast(context.l10n.loginCaptchaCancelled);
+          }
+        },
+        onError: () {
+          final context = Get.context;
+          if (context != null) {
+            SmartDialog.showToast(context.l10n.loginCaptchaLoadFailed);
+          }
+        },
+      );
+    }
     return showGlassDialog<Map<String, dynamic>>(
       context: Get.context!,
       builder: (context) => GeetestWebviewDialog(gt, challenge),

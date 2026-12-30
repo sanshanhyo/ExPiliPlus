@@ -1,16 +1,18 @@
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:ex_piliplus/http/sponsor_block.dart';
-import 'package:ex_piliplus/http/sponsor_block_servers.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/http/sponsor_block.dart';
+import 'package:yuri/http/sponsor_block_servers.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SponsorBlockServerListPage extends StatefulWidget {
@@ -89,9 +91,7 @@ class _SponsorBlockServerListPageState
       unawaited(_measure());
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.commonSaveFailed)),
-        );
+        SmartDialog.showToast(context.l10n.commonSaveFailed);
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -131,6 +131,7 @@ class _SponsorBlockServerListPageState
               actions: actions,
             )
           : AppBar(
+              leading: DesktopBackButton.leading(context),
               title: Text(l10n.sponsorBlockServerAddress),
               actions: actions,
             ),

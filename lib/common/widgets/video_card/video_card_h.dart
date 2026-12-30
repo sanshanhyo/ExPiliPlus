@@ -1,20 +1,20 @@
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/image/image_save.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/progress_bar/video_progress_indicator.dart';
-import 'package:ex_piliplus/common/widgets/stat/stat.dart';
-import 'package:ex_piliplus/common/widgets/video_card/cover_flight.dart';
-import 'package:ex_piliplus/common/widgets/video_popup_menu.dart';
-import 'package:ex_piliplus/http/search.dart';
-import 'package:ex_piliplus/models/horizontal_video_model.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/dimension.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/image/image_save.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/progress_bar/video_progress_indicator.dart';
+import 'package:yuri/common/widgets/stat/stat.dart';
+import 'package:yuri/common/widgets/video_card/cover_flight.dart';
+import 'package:yuri/common/widgets/video_popup_menu.dart';
+import 'package:yuri/http/search.dart';
+import 'package:yuri/models/horizontal_video_model.dart';
+import 'package:yuri/models_new/video/video_detail/dimension.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 // 视频卡片 - 水平布局

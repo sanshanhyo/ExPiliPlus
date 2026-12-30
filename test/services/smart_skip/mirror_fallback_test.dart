@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
-import 'package:ex_piliplus/services/smart_skip/fallback.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/sponsor_block/segment_item.dart';
+import 'package:yuri/services/smart_skip/fallback.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 SegmentItemModel _community({

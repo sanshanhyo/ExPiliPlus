@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/animated_multi_height.dart';
+import 'package:yuri/common/widgets/animated_multi_height.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ExpandablePanel extends StatelessWidget {

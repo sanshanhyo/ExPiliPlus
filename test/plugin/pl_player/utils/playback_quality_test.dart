@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/plugin/pl_player/utils/playback_quality.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/plugin/pl_player/utils/playback_quality.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 

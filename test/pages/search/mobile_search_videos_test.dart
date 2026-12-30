@@ -1,15 +1,15 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/common/widgets/video_popup_menu.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/search/video_search_type.dart';
-import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/pages/search_panel/all/widgets/activity.dart';
-import 'package:ex_piliplus/pages/search_panel/all/widgets/user.dart';
-import 'package:ex_piliplus/pages/search_panel/video/mobile_results.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/common/widgets/video_popup_menu.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/search/video_search_type.dart';
+import 'package:yuri/models/search/result.dart';
+import 'package:yuri/pages/search_panel/all/widgets/activity.dart';
+import 'package:yuri/pages/search_panel/all/widgets/user.dart';
+import 'package:yuri/pages/search_panel/video/mobile_results.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';

@@ -70,7 +70,7 @@ android {
                 resValue(
                     type = "string",
                     name = "app_name",
-                    value = "ExPiliplus dev",
+                    value = "Yuri dev",
                 )
             }
             proguardFiles(

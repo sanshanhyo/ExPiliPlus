@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The phone feed and its selection capsule share this scroll position.

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/foundation.dart' show PlatformDispatcher;
 import 'package:flutter/gestures.dart'
     show

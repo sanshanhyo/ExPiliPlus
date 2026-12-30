@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/pgc/pgc_index_condition/sort.dart';
+import 'package:yuri/models_new/pgc/pgc_index_condition/sort.dart';
 
 class PgcIndexConditionData {
   List<PgcConditionFilter>? filter;

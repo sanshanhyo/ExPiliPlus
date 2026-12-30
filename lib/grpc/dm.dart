@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/grpc/bilibili/community/service/dm/v1.pb.dart';
-import 'package:ex_piliplus/grpc/grpc_req.dart';
-import 'package:ex_piliplus/grpc/url.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
+import 'package:yuri/grpc/bilibili/community/service/dm/v1.pb.dart';
+import 'package:yuri/grpc/grpc_req.dart';
+import 'package:yuri/grpc/url.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/video/video_play_info/subtitle.dart';
 import 'package:fixnum/fixnum.dart';
 
 abstract final class DmGrpc {

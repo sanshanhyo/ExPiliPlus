@@ -1,16 +1,17 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/msg.dart';
-import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/dynamics/desktop_dynamics_reading.dart';
-import 'package:ex_piliplus/pages/dynamics_tab/controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/desktop_browsing_preferences.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/msg.dart';
+import 'package:yuri/models/common/dynamic/dynamics_type.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/dynamics/desktop_dynamics_reading.dart';
+import 'package:yuri/pages/dynamics/desktop_page_index.dart';
+import 'package:yuri/pages/dynamics_tab/controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/desktop_browsing_preferences.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
@@ -35,6 +36,12 @@ class DesktopDynamicsController extends DynamicsTabController {
   final DesktopDynamicsReadingStore readingStore;
   final int Function()? accountMid;
 
+  static DesktopPageIndex<DynamicItemModel> _newIndex() => DesktopPageIndex(
+    idOf: (item) => item.idStr?.toString(),
+    isBlocked: (item, blocked) => item.isByBlockedAuthor(blocked),
+  );
+
+  final _feedIndex = _newIndex();
   final desktopSelectedMid = (-1).obs;
   final desktopLoading = false.obs;
   final desktopError = RxnString();
@@ -193,7 +200,14 @@ class DesktopDynamicsController extends DynamicsTabController {
         return;
       }
       if (result case Success(:final response)) {
-        _checkHead(_filterItems(response.items ?? []));
+        // The update probe must never add IDs to the paginated feed.
+        _checkHead(
+          _newIndex().merge(
+            null,
+            response.items ?? [],
+            _blockedAuthors(selectedMid),
+          ),
+        );
       }
     } catch (_) {
       // Checking for updates is optional and leaves the visible feed untouched.
@@ -287,6 +301,7 @@ class DesktopDynamicsController extends DynamicsTabController {
     isEnd = false;
     desktopError.value = null;
     if (clear || loadingState.value.dataOrNull == null) {
+      _feedIndex.clear();
       loadingState.value = LoadingState<List<DynamicItemModel>?>.loading();
     }
     _markRead();
@@ -366,16 +381,21 @@ class DesktopDynamicsController extends DynamicsTabController {
         // request available for a user-initiated retry.
         offset = desktopCursorStalled ? previousOffset : nextOffset;
         isEnd = response.hasMore != true || desktopCursorStalled;
-        if (isRefresh) {
-          final unique = _filterItems(items);
-          _trackFirstPage(unique, generation);
-          loadingState.value = Success(unique);
+        final previous = isRefresh ? null : loadingState.value.dataOrNull;
+        final combined = _feedIndex.merge(
+          previous,
+          items,
+          _blockedAuthors(selectedMid),
+        );
+        if (isEnd) _feedIndex.clear();
+        if (isRefresh || (_displayedHead == null && combined.isNotEmpty)) {
+          _trackFirstPage(combined, generation);
+        }
+        if (identical(previous, combined)) {
+          // Success compares lists by identity. Publish even empty pages so
+          // the desktop viewport can recheck its bounded prefetch budget.
+          loadingState.refresh();
         } else {
-          final previous = loadingState.value.dataOrNull ?? [];
-          final combined = _filterItems([...previous, ...items]);
-          if (_displayedHead == null && combined.isNotEmpty) {
-            _trackFirstPage(combined, generation);
-          }
           loadingState.value = Success(combined);
         }
         page++;
@@ -402,18 +422,6 @@ class DesktopDynamicsController extends DynamicsTabController {
     if (loadingState.value.dataOrNull == null) {
       loadingState.value = Error(message);
     }
-  }
-
-  List<DynamicItemModel> _filterItems(List<DynamicItemModel> items) {
-    // The HTTP parser uses the blocklist at request time. Check again here in
-    // case an author was blocked while the request was in flight.
-    final blocked = _blockedAuthors(selectedMid);
-    final ids = <String>{};
-    return items.where((item) {
-      if (item.isByBlockedAuthor(blocked)) return false;
-      final id = item.idStr?.toString();
-      return id == null || id.isEmpty || ids.add(id);
-    }).toList();
   }
 
   void applyAuthorBlocks() {
@@ -456,6 +464,7 @@ class DesktopDynamicsController extends DynamicsTabController {
         );
       }
     }
+    _feedIndex.clear();
     loadingState.value = Success(kept);
   }
 
@@ -496,6 +505,7 @@ class DesktopDynamicsController extends DynamicsTabController {
     DesktopBrowsingPreferences.revision.removeListener(
       _onReadingPreferencesChanged,
     );
+    _feedIndex.clear();
     _closed = true;
     _generation++;
     super.onClose();

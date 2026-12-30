@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/space_setting/privacy.dart';
+import 'package:yuri/models_new/space_setting/privacy.dart';
 
 class SpaceSettingData {
   Privacy? privacy;

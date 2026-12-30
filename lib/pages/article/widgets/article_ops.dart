@@ -1,15 +1,15 @@
-import 'package:ex_piliplus/pages/article/widgets/reader_preferences.dart';
+import 'package:yuri/pages/article/widgets/reader_preferences.dart';
 
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/models_new/article/article_view/ops.dart';
-import 'package:ex_piliplus/pages/article/view.dart';
-import 'package:ex_piliplus/common/widgets/sliver/sliver_reverse.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/vote.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/models_new/article/article_view/ops.dart';
+import 'package:yuri/pages/article/view.dart';
+import 'package:yuri/common/widgets/sliver/sliver_reverse.dart';
+import 'package:yuri/pages/dynamics/widgets/vote.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/image_utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 

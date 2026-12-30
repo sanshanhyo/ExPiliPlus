@@ -1,7 +1,7 @@
-import 'package:ex_piliplus/models_new/dynamic/dyn_topic_top/topic_item.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/models_new/dynamic/dyn_topic_top/topic_item.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_pref.dart';
 
 abstract final class RecentTopics {
   static String key(int mid) => 'composerTopics:$mid';

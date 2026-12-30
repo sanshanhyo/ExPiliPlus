@@ -1,38 +1,38 @@
-import 'package:ex_piliplus/pages/dynamics/widgets/author_wheel.dart';
+import 'package:yuri/pages/dynamics/widgets/author_wheel.dart';
 
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/mobile_feed_header.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/pages/dynamics/widgets/mobile_feed_header.dart';
 
 import 'dart:async' show unawaited;
 
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
-import 'package:ex_piliplus/models/common/dynamic/up_panel_position.dart';
-import 'package:ex_piliplus/models/dynamics/up.dart';
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/pages/common/browsing_activity.dart';
-import 'package:ex_piliplus/pages/common/common_page.dart';
-import 'package:ex_piliplus/pages/dynamics/controller.dart';
-import 'package:ex_piliplus/pages/dynamics/desktop_controller.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/desktop_dynamics_feed.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/desktop_dynamics_header.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/desktop_follow_rail.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/up_panel.dart';
-import 'package:ex_piliplus/pages/dynamics_create/view.dart';
-import 'package:ex_piliplus/pages/dynamics_tab/view.dart';
-import 'package:ex_piliplus/pages/home/view.dart' show userAvatar;
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
-import 'package:ex_piliplus/utils/desktop_browsing_preferences.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/dynamic/dynamics_type.dart';
+import 'package:yuri/models/common/dynamic/up_panel_position.dart';
+import 'package:yuri/models/dynamics/up.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/pages/common/browsing_activity.dart';
+import 'package:yuri/pages/common/common_page.dart';
+import 'package:yuri/pages/dynamics/controller.dart';
+import 'package:yuri/pages/dynamics/desktop_controller.dart';
+import 'package:yuri/pages/dynamics/widgets/desktop_dynamics_feed.dart';
+import 'package:yuri/pages/dynamics/widgets/desktop_dynamics_header.dart';
+import 'package:yuri/pages/dynamics/widgets/desktop_follow_rail.dart';
+import 'package:yuri/pages/dynamics/widgets/up_panel.dart';
+import 'package:yuri/pages/dynamics_create/view.dart';
+import 'package:yuri/pages/dynamics_tab/view.dart';
+import 'package:yuri/pages/home/view.dart' show userAvatar;
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:yuri/utils/desktop_browsing_preferences.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart' hide DraggableScrollableSheet;
 import 'package:get/get.dart';
 

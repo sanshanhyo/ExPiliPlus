@@ -1,11 +1,11 @@
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
-import 'package:ex_piliplus/pages/download/download/widgets/mobile_download_summary.dart';
-import 'package:ex_piliplus/services/download/download_service.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models_new/download/bili_download_entry_info.dart';
+import 'package:yuri/pages/download/download/widgets/mobile_download_summary.dart';
+import 'package:yuri/services/download/download_service.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';

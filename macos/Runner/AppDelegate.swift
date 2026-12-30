@@ -10,9 +10,20 @@ class AppDelegate: FlutterAppDelegate {
   private var searchKeyEquivalent = "f"
   private var searchModifiers: NSEvent.ModifierFlags = .command
   private var recordingShortcut = false
+  private var defaultRefresh = false
 
   func handleDesktopSearchShortcut(_ event: NSEvent) -> Bool {
     let modifiers: NSEvent.ModifierFlags = [.command, .control, .option, .shift]
+    // AppKit can consume Command-R before Flutter receives the key event.
+    if defaultRefresh, !recordingShortcut, event.type == .keyDown,
+       event.modifierFlags.intersection(modifiers) == .command,
+       event.charactersIgnoringModifiers?.lowercased() == "r",
+       let channel = desktopShortcutChannel {
+      if let input = NSApp.keyWindow?.firstResponder as? NSTextInputClient,
+         input.hasMarkedText() { return false }
+      if !event.isARepeat { channel.invokeMethod("refresh", arguments: nil) }
+      return true
+    }
     guard !recordingShortcut,
           !searchKeyEquivalent.isEmpty,
           event.type == .keyDown,
@@ -45,6 +56,7 @@ class AppDelegate: FlutterAppDelegate {
       if modifiers & 4 != 0 { self.searchModifiers.insert(.option) }
       if modifiers & 8 != 0 { self.searchModifiers.insert(.control) }
       self.recordingShortcut = recording
+      self.defaultRefresh = values["defaultRefresh"] as? Bool ?? false
       self.findMenuItem?.keyEquivalent = recording ? "" : self.searchKeyEquivalent
       self.findMenuItem?.keyEquivalentModifierMask = self.searchModifiers
       result(nil)

@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models/common/audio_normalization.dart';
-import 'package:ex_piliplus/models/video/play/url.dart';
+import 'package:yuri/models/common/audio_normalization.dart';
+import 'package:yuri/models/video/play/url.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/space/space_archive/item.dart';
-import 'package:ex_piliplus/pages/member_pgc/controller.dart';
-import 'package:ex_piliplus/pages/member_pgc/widgets/pgc_card_v_member_pgc.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/space/space_archive/item.dart';
+import 'package:yuri/pages/member_pgc/controller.dart';
+import 'package:yuri/pages/member_pgc/widgets/pgc_card_v_member_pgc.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

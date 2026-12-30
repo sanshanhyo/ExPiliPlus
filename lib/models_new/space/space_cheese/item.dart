@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
 
 class SpaceCheeseItem {
   String? cover;

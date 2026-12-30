@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models/common/app_font_family.dart';
+import 'package:yuri/models/common/app_font_family.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

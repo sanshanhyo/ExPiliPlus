@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/pages/home/controller.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/pages/home/controller.dart';
+import 'package:yuri/pages/main/controller.dart';
 import 'package:flutter/foundation.dart' show clampDouble;
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';

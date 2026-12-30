@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/models/common/video/base_quality.dart';
-import 'package:ex_piliplus/models/common/video/cdn_type.dart';
-import 'package:ex_piliplus/models/common/video/video_decode_type.dart';
-import 'package:ex_piliplus/models/video/play/url.dart'
+import 'package:yuri/models/common/video/base_quality.dart';
+import 'package:yuri/models/common/video/cdn_type.dart';
+import 'package:yuri/models/common/video/video_decode_type.dart';
+import 'package:yuri/models/video/play/url.dart'
     show AudioItem, VideoItem, FormatItem;
-import 'package:ex_piliplus/models_new/live/live_room_play_info/codec.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/models_new/live/live_room_play_info/codec.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 
 abstract final class VideoUtils {

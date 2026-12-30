@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/common/widgets/emote_tooltip.dart';
-import 'package:ex_piliplus/common/widgets/gesture/tap_gesture_recognizer.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/image_grid/image_grid_view.dart';
-import 'package:ex_piliplus/common/widgets/pendant_avatar.dart';
-import 'package:ex_piliplus/grpc/bilibili/app/dynamic/v2.pb.dart'
+import 'package:yuri/common/widgets/emote_tooltip.dart';
+import 'package:yuri/common/widgets/gesture/tap_gesture_recognizer.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/image_grid/image_grid_view.dart';
+import 'package:yuri/common/widgets/pendant_avatar.dart';
+import 'package:yuri/grpc/bilibili/app/dynamic/v2.pb.dart'
     show
         DynamicItem,
         ModuleAuthor,
@@ -11,11 +11,11 @@ import 'package:ex_piliplus/grpc/bilibili/app/dynamic/v2.pb.dart'
         Description,
         ModuleOpusSummary,
         TextNode;
-import 'package:ex_piliplus/pages/dynamics/widgets/vote.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/bili_utils.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/pages/dynamics/widgets/vote.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/bili_utils.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:material_ui/material_ui.dart';

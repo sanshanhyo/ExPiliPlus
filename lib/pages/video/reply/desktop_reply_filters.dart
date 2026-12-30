@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/grpc/reply.dart';
+import 'package:yuri/grpc/reply.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:get/get.dart';
 

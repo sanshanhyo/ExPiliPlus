@@ -3,8 +3,8 @@ script_template: inno_setup.iss
 # 不要在其他应用的安装程序中使用相同的 AppId 值。
 app_id: d93c373c-8471-4fff-a5d0-9b73c0e37b4f
 publisher: SanshanHyO
-publisher_url: https://github.com/sanshanhyo/PiliPlus
-display_name: ExPiliplus
+publisher_url: https://github.com/sanshanhyo/ExPiliPlus
+display_name: Yuri
 # create_desktop_icon: true
 # See: https://jrsoftware.org/ishelp/index.php?topic=setup_defaultdirname
 # install_dir_name: "D:\\HELLO-WORLD"

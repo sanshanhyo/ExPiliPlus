@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models/common/enum_with_label.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/enum_with_label.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 
 enum BarHideType with EnumWithLabel {
   instant('即时'),

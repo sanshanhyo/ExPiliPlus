@@ -1,12 +1,15 @@
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/user/info.dart';
-import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/pages/video/send_danmaku/submission.dart';
-import 'package:ex_piliplus/pages/video/widgets/desktop_danmaku_bar.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/user/info.dart';
+import 'package:yuri/models/common/account_type.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/pages/setting/slide_color_picker.dart';
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/pages/video/send_danmaku/submission.dart';
+import 'package:yuri/pages/video/widgets/desktop_danmaku_bar.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
@@ -20,7 +23,17 @@ class _ProfileBox extends Fake implements Box<UserInfoData> {
       profile ?? defaultValue;
 }
 
+class _Login extends Fake implements LoginAccount {
+  @override
+  bool get isLogin => true;
+  @override
+  int get mid => 101;
+}
+
 class _Player extends Fake implements PlPlayerController {
+  @override
+  void holdDesktopControls(Object owner, bool held) {}
+
   @override
   final enableShowDanmakuAdaptive = true.obs;
 }
@@ -39,7 +52,7 @@ class _Video extends Fake implements VideoDetailController {
   VideoDanmakuStyle? dmConfig;
 }
 
-Widget _app(_Video controller) => GetMaterialApp(
+Widget _app(_Video controller, {bool overlay = false}) => GetMaterialApp(
   localizationsDelegates: appLocalizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   locale: const Locale('en'),
@@ -48,7 +61,11 @@ Widget _app(_Video controller) => GetMaterialApp(
       alignment: Alignment.bottomRight,
       child: SizedBox(
         width: 260,
-        child: DesktopDanmakuBar(controller: controller, onOpenSettings: () {}),
+        child: DesktopDanmakuBar(
+          controller: controller,
+          overlay: overlay,
+          onOpenSettings: () {},
+        ),
       ),
     ),
   ),
@@ -78,6 +95,20 @@ void main() {
     expect(field.decoration?.enabledBorder, InputBorder.none);
     expect(field.decoration?.focusedBorder, InputBorder.none);
     expect(controller.savedDanmaku.value, 'Draft');
+  });
+
+  testWidgets('fullscreen danmaku input remains transparent while editing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_Video(), overlay: true));
+    final input = find.byType(TextField);
+    await tester.enterText(input, 'Draft');
+    await tester.pump();
+    final decoration = tester.widget<TextField>(input).decoration!;
+    expect(decoration.filled, isFalse);
+    expect(decoration.fillColor, Colors.transparent);
+    expect(decoration.hoverColor, Colors.transparent);
+    expect(decoration.focusColor, Colors.transparent);
   });
 
   testWidgets('the style panel stays inside a small window at the bottom', (
@@ -140,7 +171,12 @@ void main() {
     (
       tester,
     ) async {
-      profiles.profile = UserInfoData(vipStatus: 1);
+      final previous = Accounts.main;
+      Accounts.accountMode[AccountType.main.index] = _Login();
+      addTearDown(
+        () => Accounts.accountMode[AccountType.main.index] = previous,
+      );
+      profiles.profile = UserInfoData(mid: 101, vipStatus: 1);
       final controller = _Video();
       await tester.pumpWidget(_app(controller));
       await tester.tap(find.byIcon(Icons.text_format_rounded));

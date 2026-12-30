@@ -1,23 +1,24 @@
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/dialog/export_import.dart';
-import 'package:ex_piliplus/pages/about/view.dart';
-import 'package:ex_piliplus/pages/login/controller.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_account_menu_actions.dart';
-import 'package:ex_piliplus/pages/mine/controller.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
-import 'package:ex_piliplus/pages/setting/models/account_setting_actions.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/pages/webdav/view.dart';
-import 'package:ex_piliplus/services/app_locale_controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/cache_manager.dart';
-import 'package:ex_piliplus/utils/desktop_browsing_preferences.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/dialog/export_import.dart';
+import 'package:yuri/pages/about/view.dart';
+import 'package:yuri/pages/login/controller.dart';
+import 'package:yuri/pages/main/widgets/desktop_account_menu_actions.dart';
+import 'package:yuri/pages/mine/controller.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/pages/setting/models/account_setting_actions.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/pages/webdav/view.dart';
+import 'package:yuri/services/app_locale_controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/cache_manager.dart';
+import 'package:yuri/utils/desktop_browsing_preferences.dart';
+import 'package:yuri/utils/device_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -196,7 +197,7 @@ Map<String, SettingsModel> desktopSpecialSettingModels(
       onTap: (context, _) {
         final settings = DesktopSettingsNavigator.maybeOf(context);
         if (settings == null) {
-          Get.to<void>(() => const WebDavSettingPage());
+          MobilePageRoute.openBuilder<void>(() => const WebDavSettingPage());
         } else {
           settings.push(
             l10n.settingsWebDavTitle,

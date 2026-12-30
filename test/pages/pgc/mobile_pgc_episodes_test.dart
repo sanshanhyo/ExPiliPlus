@@ -1,16 +1,16 @@
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/episode.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/season.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/section.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/user_progress.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/user_status.dart';
-import 'package:ex_piliplus/pages/video/introduction/pgc/widgets/mobile_pgc_episodes.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/episode.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/result.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/season.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/section.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/user_progress.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/user_status.dart';
+import 'package:yuri/pages/video/introduction/pgc/widgets/mobile_pgc_episodes.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';

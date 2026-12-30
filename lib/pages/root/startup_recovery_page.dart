@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/services/startup_recovery.dart';
+import 'package:yuri/services/startup_recovery.dart';
 import 'package:flutter/material.dart';
 
 /// Uses system locale, font and a fixed theme even if normal app settings or

@@ -1,23 +1,24 @@
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_selection.dart';
-import 'package:ex_piliplus/common/skeleton/video_reply.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/sliver/sliver_floating_header.dart';
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_selection.dart';
+import 'package:yuri/common/skeleton/video_reply.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/sliver/sliver_floating_header.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo, MainListReply;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/common/fab_mixin.dart';
-import 'package:ex_piliplus/pages/common/reply/reply_footer_mixin.dart';
-import 'package:ex_piliplus/pages/main_reply/controller.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
-import 'package:ex_piliplus/pages/video/reply_reply/view.dart';
-import 'package:ex_piliplus/utils/extension/widget_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/common/fab_mixin.dart';
+import 'package:yuri/pages/common/reply/reply_footer_mixin.dart';
+import 'package:yuri/pages/main_reply/controller.dart';
+import 'package:yuri/pages/video/reply/widgets/reply_item_grpc.dart';
+import 'package:yuri/pages/video/reply_reply/view.dart';
+import 'package:yuri/utils/extension/widget_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
@@ -202,7 +203,7 @@ class _MainReplyPageState extends State<MainReplyPage>
   }
 
   void replyReply(ReplyInfo replyItem, int? id) {
-    Get.to(
+    MobilePageRoute.open<void>(
       Scaffold(
         resizeToAvoidBottomInset: false,
         appBar: AppBar(

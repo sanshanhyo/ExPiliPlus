@@ -1,22 +1,22 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/grpc/reply.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/reply/reply_sort_type.dart';
-import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/pages/setting/pages/ai_comment_filter.dart';
-import 'package:ex_piliplus/pages/common/reply/desktop_reply_owner.dart';
-import 'package:ex_piliplus/services/ai_comment_filter_settings.dart';
-import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
-import 'package:ex_piliplus/services/ojinjinnet_nano.dart';
-import 'package:ex_piliplus/services/ojinjinnet_nano_model.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/grpc/reply.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/reply/reply_sort_type.dart';
+import 'package:yuri/pages/setting/models/comment_author_filter_settings.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/pages/setting/pages/ai_comment_filter.dart';
+import 'package:yuri/pages/common/reply/desktop_reply_owner.dart';
+import 'package:yuri/services/ai_comment_filter_settings.dart';
+import 'package:yuri/services/followed_uploader_comment_settings.dart';
+import 'package:yuri/services/ojinjinnet_nano.dart';
+import 'package:yuri/services/ojinjinnet_nano_model.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -535,11 +535,8 @@ class MobileReplySort extends StatelessWidget {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            sort == ReplySortType.hot &&
-                                    Localizations.localeOf(context)
-                                            .languageCode ==
-                                        'zh'
-                                ? '热门'
+                            sort == ReplySortType.hot
+                                ? context.l10n.replyMobilePopular
                                 : sort.localizedLabel(context.l10n),
                             style: TextStyle(
                               fontSize: 13,

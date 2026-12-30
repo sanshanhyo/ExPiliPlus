@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
-import 'package:ex_piliplus/grpc/bilibili/pagination.pb.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/common/reply/fold/reply_fold_mixin.dart';
-import 'package:ex_piliplus/pages/common/reply/reply_controller.dart';
-import 'package:ex_piliplus/pages/common/reply/reply_footer_mixin.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart';
+import 'package:yuri/grpc/bilibili/pagination.pb.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/common/reply/fold/reply_fold_mixin.dart';
+import 'package:yuri/pages/common/reply/reply_controller.dart';
+import 'package:yuri/pages/common/reply/reply_footer_mixin.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

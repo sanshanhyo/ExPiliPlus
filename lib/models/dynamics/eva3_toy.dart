@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models/dynamics/eva3_user.dart';
+import 'package:yuri/models/dynamics/eva3_user.dart';
 
 class Eva3Toy {
   Eva3ToyInfo? info;

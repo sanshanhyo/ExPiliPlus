@@ -1,6 +1,6 @@
 import 'dart:ui' show Size;
 
-import 'package:ex_piliplus/utils/desktop_window_size.dart';
+import 'package:yuri/utils/desktop_window_size.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

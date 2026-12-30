@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/search.dart';
-import 'package:ex_piliplus/models_new/search/search_trending/data.dart';
-import 'package:ex_piliplus/models_new/search/search_trending/list.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/search.dart';
+import 'package:yuri/models_new/search/search_trending/data.dart';
+import 'package:yuri/models_new/search/search_trending/list.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 
 class SearchTrendingController
     extends CommonListController<SearchTrendingData, SearchTrendingItemModel> {

@@ -1,11 +1,11 @@
 import 'dart:collection';
 
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/common/reply/desktop_reply_section.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_layout.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/zan_grpc.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/common/reply/desktop_reply_section.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_layout.dart';
+import 'package:yuri/pages/video/reply/widgets/zan_grpc.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

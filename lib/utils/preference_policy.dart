@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:hive_ce/hive.dart';
 
 /// Shared by both clients, including restores made before the UI is mounted.

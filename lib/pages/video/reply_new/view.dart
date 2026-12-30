@@ -1,38 +1,39 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
 
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' show max;
 
-import 'package:ex_piliplus/common/widgets/button/toolbar_icon_button.dart';
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/flutter/text_field/controller.dart'
+import 'package:yuri/common/widgets/button/toolbar_icon_button.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/common/widgets/flutter/text_field/controller.dart'
     show RichTextType, RichTextItem;
-import 'package:ex_piliplus/common/widgets/flutter/text_field/text_field.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+import 'package:yuri/common/widgets/flutter/text_field/text_field.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart'
     show platformClampingPhysics;
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart'
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models/dynamics/result.dart'
     show FilePicModel, PicModel;
-import 'package:ex_piliplus/pages/common/publish/common_rich_text_pub_page.dart';
-import 'package:ex_piliplus/pages/dynamics_mention/controller.dart';
-import 'package:ex_piliplus/pages/emote/controller.dart';
-import 'package:ex_piliplus/pages/emote/view.dart';
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/pages/video/reply_search_item/view.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/theme_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/pages/common/publish/common_rich_text_pub_page.dart';
+import 'package:yuri/pages/dynamics_mention/controller.dart';
+import 'package:yuri/pages/emote/controller.dart';
+import 'package:yuri/pages/emote/view.dart';
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/pages/video/reply_search_item/view.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/theme_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart' hide TextField;
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/item.dart';
 
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -318,7 +319,7 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
         children: [
           item(
             onTap: () async {
-              final ({String title, String url})? res = await Get.to(
+              final ({String title, String url})? res = await MobilePageRoute.open<({String title, String url})>(
                 ReplySearchPage(type: widget.replyType, oid: widget.oid),
               );
               if (res != null) {

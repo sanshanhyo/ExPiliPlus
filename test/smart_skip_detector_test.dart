@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/services/smart_skip/detector.dart';
+import 'package:yuri/services/smart_skip/detector.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

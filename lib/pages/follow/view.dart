@@ -1,27 +1,29 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/member/tags.dart';
-import 'package:ex_piliplus/pages/follow/child/child_controller.dart';
-import 'package:ex_piliplus/pages/follow/child/child_view.dart';
-import 'package:ex_piliplus/pages/follow/controller.dart';
-import 'package:ex_piliplus/pages/follow_search/view.dart';
-import 'package:ex_piliplus/pages/follow_tag_sort/view.dart';
-import 'package:ex_piliplus/utils/bili_utils.dart';
-import 'package:ex_piliplus/utils/parse_int.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/request_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:yuri/common/widgets/loading_widget/loading_widget.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/member/tags.dart';
+import 'package:yuri/pages/follow/child/child_controller.dart';
+import 'package:yuri/pages/follow/child/child_view.dart';
+import 'package:yuri/pages/follow/controller.dart';
+import 'package:yuri/pages/follow_search/view.dart';
+import 'package:yuri/pages/follow_tag_sort/view.dart';
+import 'package:yuri/utils/bili_utils.dart';
+import 'package:yuri/utils/parse_int.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/request_utils.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart' show tabBarView;
-import 'package:ex_piliplus/pages/common/fab_mixin.dart';
+import 'package:yuri/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart' show tabBarView;
+import 'package:yuri/pages/common/fab_mixin.dart';
 import 'package:flutter/gestures.dart'
     show
         GestureBinding,
@@ -161,7 +163,7 @@ class _FollowPageState extends State<FollowPage>
                 if (_followController.followState.value is! Success) {
                   return;
                 }
-                Get.to(FollowTagSortPage(controller: _followController));
+                MobilePageRoute.open<void>(FollowTagSortPage(controller: _followController));
               },
               icon: const Icon(Icons.sort),
               tooltip: context.l10n.followSortGroups,
@@ -294,7 +296,7 @@ class _FollowPageState extends State<FollowPage>
             return GestureDetector(
               behavior: HitTestBehavior.translucent,
               onLongPress: () {
-                Feedback.forLongPress(context);
+                longPressFeedback(context);
                 _onHandleTag(index, item);
               },
               onSecondaryTap: PlatformUtils.isMobile

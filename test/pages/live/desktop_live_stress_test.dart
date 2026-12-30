@@ -1,18 +1,18 @@
-import 'package:ex_piliplus/models_new/live/live_feed_index/card_data_list_item.dart';
-import 'package:ex_piliplus/models_new/live/live_second_list/data.dart';
-import 'package:ex_piliplus/pages/live/controller.dart';
-import 'package:ex_piliplus/pages/live/view.dart';
-import 'package:ex_piliplus/pages/live/widgets/desktop_live_hero.dart';
+import 'package:yuri/models_new/live/live_feed_index/card_data_list_item.dart';
+import 'package:yuri/models_new/live/live_second_list/data.dart';
+import 'package:yuri/pages/live/controller.dart';
+import 'package:yuri/pages/live/view.dart';
+import 'package:yuri/pages/live/widgets/desktop_live_hero.dart';
 
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/services/account_service.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/services/account_service.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';

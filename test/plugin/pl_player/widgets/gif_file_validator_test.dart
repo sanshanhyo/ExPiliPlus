@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/plugin/pl_player/widgets/gif_file_validator.dart';
+import 'package:yuri/plugin/pl_player/widgets/gif_file_validator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

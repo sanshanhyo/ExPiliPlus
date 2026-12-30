@@ -1,13 +1,14 @@
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/pages/fan/view.dart';
-import 'package:ex_piliplus/pages/follow/child/child_view.dart';
-import 'package:ex_piliplus/pages/follow_search/view.dart';
-import 'package:ex_piliplus/pages/share/view.dart' show UserModel;
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/pages/fan/view.dart';
+import 'package:yuri/pages/follow/child/child_view.dart';
+import 'package:yuri/pages/follow_search/view.dart';
+import 'package:yuri/pages/share/view.dart' show UserModel;
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart' show tabBarView;
+import 'package:yuri/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:get/get.dart';
 
 class ContactPage extends StatefulWidget {
@@ -27,7 +28,7 @@ class _ContactPageState extends State<ContactPage>
   @override
   void initState() {
     super.initState();
-    _controller = TabController(length: 2, vsync: this);
+    _controller = AppTabController(length: 2, vsync: this);
   }
 
   @override
@@ -57,7 +58,7 @@ class _ContactPageState extends State<ContactPage>
           IconButton(
             onPressed: () async {
               final UserModel? userModel = await Navigator.of(context).push(
-                GetPageRoute(
+                MobilePageRoute.local(
                   page: () => FollowSearchPage(
                     mid: mid,
                     isFromSelect: widget.isFromSelect,

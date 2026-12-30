@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:ex_piliplus/services/ojinjinnet_nano_native.dart';
-import 'package:ex_piliplus/services/ojinjinnet_nano_tokenizer.dart';
+import 'package:yuri/services/ojinjinnet_nano_native.dart';
+import 'package:yuri/services/ojinjinnet_nano_tokenizer.dart';
 import 'package:path/path.dart' as path;
 
 /// Runs real downloaded-model inference through the bundled native asset.

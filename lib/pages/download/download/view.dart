@@ -1,27 +1,28 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/pages/download/download/widgets/mobile_download_summary.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
-import 'package:ex_piliplus/models_new/download/download_info.dart';
-import 'package:ex_piliplus/pages/common/multi_select/base.dart';
-import 'package:ex_piliplus/pages/download/detail/widgets/item.dart';
-import 'package:ex_piliplus/pages/download/download/controller.dart';
-import 'package:ex_piliplus/pages/download/download/widgets/page.dart';
-import 'package:ex_piliplus/pages/download/download/widgets/season.dart';
-import 'package:ex_piliplus/pages/download/download_action_mixin.dart';
-import 'package:ex_piliplus/pages/download/search/view.dart';
-import 'package:ex_piliplus/services/download/download_service.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/appbar/appbar.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/pages/download/download/widgets/mobile_download_summary.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/flutter/pop_scope.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:yuri/models_new/download/bili_download_entry_info.dart';
+import 'package:yuri/models_new/download/download_info.dart';
+import 'package:yuri/pages/common/multi_select/base.dart';
+import 'package:yuri/pages/download/detail/widgets/item.dart';
+import 'package:yuri/pages/download/download/controller.dart';
+import 'package:yuri/pages/download/download/widgets/page.dart';
+import 'package:yuri/pages/download/download/widgets/season.dart';
+import 'package:yuri/pages/download/download_action_mixin.dart';
+import 'package:yuri/pages/download/search/view.dart';
+import 'package:yuri/services/download/download_service.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -404,7 +405,7 @@ class _DownloadPageState extends State<DownloadPage>
                           if (!mounted) return;
                           final page = DownloadSearchPage(progress: _progress);
                           if (panel == null) {
-                            Get.to(page);
+                            MobilePageRoute.open<void>(page);
                           } else {
                             panel.push<void>((_) => page);
                           }

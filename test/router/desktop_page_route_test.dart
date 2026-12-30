@@ -1,4 +1,5 @@
-import 'package:ex_piliplus/router/desktop_page_route.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/router/desktop_page_route.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,40 @@ class _Alias extends GetMiddleware {
 
 void main() {
   tearDown(Get.reset);
+
+  testWidgets('prediction opens in a half-width panel unless expanded', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      AppMaterialApp(
+        initialRoute: '/',
+        getPages: [
+          GetPage(name: '/', page: () => const Text('Home')),
+          GetPage(
+            name: '/prediction',
+            page: () => const SizedBox.expand(key: ValueKey('prediction')),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    Get.toNamed<void>('/prediction');
+    await tester.pumpAndSettle();
+    final page = find.byKey(const ValueKey('prediction'));
+    expect(find.byType(DesktopSidePanelScope), findsOneWidget);
+    expect(tester.getSize(page).width, 400);
+    Get.offNamed<void>(
+      '/prediction',
+      parameters: {'fullscreen': '1'},
+      preventDuplicates: false,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(DesktopSidePanelScope), findsNothing);
+    expect(tester.getSize(page).width, 800);
+    Get.back<void>();
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
+  });
 
   testWidgets('named pages zoom in and out over the original 500ms', (
     tester,

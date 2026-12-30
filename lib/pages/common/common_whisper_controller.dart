@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/app/im/v1.pb.dart'
     show SessionPageType, SessionId, Session;
-import 'package:ex_piliplus/grpc/im.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/msg.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/grpc/im.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/msg.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';

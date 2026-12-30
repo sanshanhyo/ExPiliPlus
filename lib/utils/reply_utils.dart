@@ -1,21 +1,21 @@
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/reply.dart';
-import 'package:ex_piliplus/models/common/reply/reply_sort_type.dart';
-import 'package:ex_piliplus/pages/common/reply/desktop_reply_check_notice.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/android/android_helper.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/reply_visibility.dart';
-import 'package:ex_piliplus/utils/theme_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/reply.dart';
+import 'package:yuri/models/common/reply/reply_sort_type.dart';
+import 'package:yuri/pages/common/reply/desktop_reply_check_notice.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/android/android_helper.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/reply_visibility.dart';
+import 'package:yuri/utils/theme_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';

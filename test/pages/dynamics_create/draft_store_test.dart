@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/common/widgets/flutter/text_field/controller.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/dynamics_create/draft_store.dart';
+import 'package:yuri/common/widgets/flutter/text_field/controller.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/dynamics_create/draft_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

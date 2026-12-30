@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/pages/audio/mobile_mini_player.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:yuri/pages/audio/mobile_mini_player.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoRouteTransitionMixin;
-import 'package:get/get.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:get/get.dart' hide navigator;
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Route arguments that identify a shared source and destination.
@@ -26,26 +26,59 @@ class MobilePageRoute<T> extends GetPageRoute<T> {
         middlewares: route.middlewares,
       );
 
-  /// Widget-based Get.to bypasses AppMaterialApp.generator. Use the same
-  /// transition as named pages while preserving GetX's argument lookup.
-  static Future<void>? open(Widget page, {Object? arguments}) {
+  /// Widget pushes bypass the named route generator in GetX. Keep the
+  /// destination's real result type, even for contact pickers and editors.
+  static Future<R?>? open<R>(
+    Widget page, {
+    Object? arguments,
+    String? routeName,
+    bool preventDuplicates = true,
+  }) => openBuilder<R>(
+    () => page,
+    arguments: arguments,
+    routeName: routeName ?? '/${page.runtimeType}',
+    preventDuplicates: preventDuplicates,
+  );
+
+  static Future<R?>? openBuilder<R>(
+    Widget Function() page, {
+    Object? arguments,
+    String? routeName,
+    bool preventDuplicates = true,
+  }) {
     if (!PlatformUtils.isMobile) {
-      return Get.to<void>(page, arguments: arguments);
+      return Get.to<R>(
+        page,
+        routeName: routeName,
+        arguments: arguments,
+        preventDuplicates: preventDuplicates,
+      );
     }
-    final name = '/${page.runtimeType}';
-    if (Get.currentRoute == name) return null;
-    return Get.key.currentState?.push<void>(
-      MobilePageRoute<void>.from(
-        GetPageRoute<void>(
-          page: () => page,
-          routeName: name,
-          settings: RouteSettings(name: name, arguments: arguments),
-        ),
+    final raw = (routeName ?? '/${page.runtimeType}').replaceAll('() => ', '');
+    final path = raw.startsWith('/') ? raw : '/$raw';
+    final name = Uri.tryParse(path)?.toString() ?? path;
+    if (preventDuplicates && Get.currentRoute == name) return null;
+    return Get.key.currentState?.push<R>(
+      MobilePageRoute<R>(
+        page: page,
+        routeName: name,
+        settings: RouteSettings(name: name, arguments: arguments),
       ),
     );
   }
 
-  static Duration tabDuration(BuildContext? context) {
+  MobilePageRoute({required super.page, super.routeName, super.settings});
+
+  /// Preserve the caller's Navigator (e.g. a sheet's nested navigator).
+  static GetPageRoute<R> local<R>({required Widget Function() page}) =>
+      PlatformUtils.isMobile
+      ? MobilePageRoute<R>(page: page)
+      : GetPageRoute<R>(page: page);
+
+  static Duration tabDuration(BuildContext? context) =>
+      motionDuration(context, 270);
+
+  static Duration motionDuration(BuildContext? context, int milliseconds) {
     if (Get.defaultTransition == Transition.noTransition ||
         WidgetsBinding
             .instance
@@ -54,7 +87,7 @@ class MobilePageRoute<T> extends GetPageRoute<T> {
             .disableAnimations) {
       return Duration.zero;
     }
-    return VisualEffects.read(context).duration(270);
+    return VisualEffects.read(context).duration(milliseconds);
   }
 
   @override
@@ -168,4 +201,28 @@ class MobilePageRoute<T> extends GetPageRoute<T> {
           : child,
     );
   }
+}
+
+/// Re-read settings for each selection: a retained tab may still be mounted
+/// when the user returns from the animation preferences screen.
+class AppTabController extends TabController {
+  AppTabController({
+    required super.length,
+    required super.vsync,
+    super.initialIndex,
+    super.animationDuration,
+  });
+
+  @override
+  Duration get animationDuration => PlatformUtils.isMobile
+      ? MobilePageRoute.tabDuration(Get.context)
+      : super.animationDuration;
+
+  @override
+  void animateTo(int value, {Duration? duration, Curve curve = Curves.ease}) =>
+      super.animateTo(
+        value,
+        duration: duration ?? animationDuration,
+        curve: curve,
+      );
 }

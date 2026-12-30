@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models/model_owner.dart';
-import 'package:ex_piliplus/models/model_video.dart';
+import 'package:yuri/models/model_owner.dart';
+import 'package:yuri/models/model_video.dart';
 
 abstract class BaseRcmdVideoItemModel extends BaseVideoItemModel {
   String? goto;

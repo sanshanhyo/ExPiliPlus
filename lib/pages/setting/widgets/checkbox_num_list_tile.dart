@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/pages/setting/widgets/checkbox_num.dart';
+import 'package:yuri/pages/setting/widgets/checkbox_num.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OrderedCheckboxListTile extends StatelessWidget {

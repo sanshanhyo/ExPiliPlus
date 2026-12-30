@@ -1,0 +1,31 @@
+name: flutter_html
+publish_to: none
+description: A Flutter widget for rendering static HTML and CSS as Flutter widgets.
+version: 3.0.0
+homepage: https://github.com/Sub6Resources/flutter_html
+
+environment:
+  sdk: ">=3.2.0 <4.0.0"
+  flutter: ">=3.0.0"
+
+dependencies:
+
+  html: ^0.15.7
+
+  csslib: ^1.0.2
+
+  collection: ^1.19.0
+
+  list_counter: ^1.0.2
+
+  flutter:
+    sdk: flutter
+
+funding:
+  - https://github.com/sponsors/Sub6Resources
+
+topics:
+  - html
+  - css
+  - widgets
+  - layout

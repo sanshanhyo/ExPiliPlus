@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/pages/common/common_intro_controller.dart';
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/pages/video/reply/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/desktop_system_pip.dart';
+import 'package:yuri/pages/common/common_intro_controller.dart';
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/pages/video/reply/controller.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/plugin/pl_player/utils/desktop_system_pip.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';

@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:ex_piliplus/common/widgets/flutter/text_field/controller.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart'
+import 'package:yuri/common/widgets/flutter/text_field/controller.dart';
+import 'package:yuri/models/dynamics/result.dart'
     show FilePicModel, OpusPicModel, PicModel;
-import 'package:ex_piliplus/utils/path_utils.dart';
+import 'package:yuri/utils/path_utils.dart';
 import 'package:flutter/services.dart' show TextRange;
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';

@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/pages/search_panel/all/controller.dart';
-import 'package:ex_piliplus/pages/search_panel/pgc/widgets/item.dart';
-import 'package:ex_piliplus/pages/search_panel/view.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/models/search/result.dart';
+import 'package:yuri/pages/search_panel/all/controller.dart';
+import 'package:yuri/pages/search_panel/pgc/widgets/item.dart';
+import 'package:yuri/pages/search_panel/view.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/models/search/search_esports.dart';
-import 'package:ex_piliplus/pages/search_panel/all/widgets/activity.dart';
-import 'package:ex_piliplus/pages/search_panel/all/widgets/esports.dart';
-import 'package:ex_piliplus/pages/search_panel/all/widgets/user.dart';
-import 'package:ex_piliplus/pages/search_panel/video/view.dart';
+import 'package:yuri/models/search/search_esports.dart';
+import 'package:yuri/pages/search_panel/all/widgets/activity.dart';
+import 'package:yuri/pages/search_panel/all/widgets/esports.dart';
+import 'package:yuri/pages/search_panel/all/widgets/user.dart';
+import 'package:yuri/pages/search_panel/video/view.dart';
 
 class SearchAllPanel extends SearchVideoPanel {
   const SearchAllPanel({

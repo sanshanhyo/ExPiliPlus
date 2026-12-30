@@ -3,8 +3,8 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/services/ojinjinnet_nano_ort.dart';
-import 'package:ex_piliplus/services/ojinjinnet_nano_tokenizer.dart';
+import 'package:yuri/services/ojinjinnet_nano_ort.dart';
+import 'package:yuri/services/ojinjinnet_nano_tokenizer.dart';
 import 'package:path/path.dart' as path;
 
 /// Tokenization and ONNX inference share one persistent background isolate.

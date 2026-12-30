@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/live/live_room_play_info/playurl.dart';
+import 'package:yuri/models_new/live/live_room_play_info/playurl.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

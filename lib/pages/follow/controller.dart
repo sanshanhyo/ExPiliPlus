@@ -1,14 +1,15 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/member.dart';
-import 'package:ex_piliplus/models/member/tags.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/member.dart';
+import 'package:yuri/models/member/tags.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/models/common/follow_order_type.dart';
-import 'package:ex_piliplus/pages/follow/child/child_controller.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/models/common/follow_order_type.dart';
+import 'package:yuri/pages/follow/child/child_controller.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
@@ -89,7 +90,7 @@ class FollowController extends GetxController with GetTickerProviderStateMixin {
       if (match >= 0) initialIndex = match;
       _initialTagId = null;
     }
-    tabController = TabController(
+    tabController = AppTabController(
       initialIndex: initialIndex,
       length: tabs.length,
       vsync: this,

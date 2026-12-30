@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/pages/common/page_order/page_order_mixin.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/pages/common/page_order/page_order_mixin.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 

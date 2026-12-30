@@ -1,16 +1,16 @@
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/http/black.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models_new/blacklist/data.dart';
-import 'package:ex_piliplus/models_new/blacklist/list.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/http/black.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models_new/blacklist/data.dart';
+import 'package:yuri/models_new/blacklist/list.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BlackListController

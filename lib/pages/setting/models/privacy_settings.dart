@@ -1,19 +1,19 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/stateful_builder.dart';
-import 'package:ex_piliplus/models/common/account_type.dart';
-import 'package:ex_piliplus/pages/blacklist/view.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/api_type.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/common/widgets/stateful_builder.dart';
+import 'package:yuri/models/common/account_type.dart';
+import 'package:yuri/pages/blacklist/view.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/api_type.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
 import 'package:get/get.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/login_utils.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/login_utils.dart';
 import 'package:flutter/services.dart';
 
 List<SettingsModel> privacySettings(BuildContext context) => [

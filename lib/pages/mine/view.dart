@@ -1,30 +1,32 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/mine_tab_type.dart';
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/pages/common/common_page.dart';
-import 'package:ex_piliplus/pages/home/view.dart';
-import 'package:ex_piliplus/pages/login/controller.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/pages/mine/controller.dart';
-import 'package:ex_piliplus/pages/mine/widgets/fav_item.dart';
-import 'package:ex_piliplus/pages/mine/widgets/history_item.dart';
-import 'package:ex_piliplus/pages/mine/widgets/later_item.dart';
-import 'package:ex_piliplus/pages/mine/widgets/sub_item.dart';
-import 'package:ex_piliplus/pages/qr_recognition/view.dart';
-import 'package:ex_piliplus/utils/bili_utils.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/flutter/list_tile.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/mine_tab_type.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/pages/common/common_page.dart';
+import 'package:yuri/pages/home/view.dart';
+import 'package:yuri/pages/login/controller.dart';
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/pages/mine/controller.dart';
+import 'package:yuri/pages/mine/widgets/fav_item.dart';
+import 'package:yuri/pages/mine/widgets/history_item.dart';
+import 'package:yuri/pages/mine/widgets/later_item.dart';
+import 'package:yuri/pages/mine/widgets/sub_item.dart';
+import 'package:yuri/pages/qr_recognition/view.dart';
+import 'package:yuri/utils/bili_utils.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -209,7 +211,7 @@ class _MediaPageState extends CommonPageState<MinePage>
           padding: padding,
           style: style,
           tooltip: l10n.qrRecognitionTitle,
-          onPressed: () => Get.to<void>(() => const QrRecognitionPage()),
+          onPressed: () => MobilePageRoute.openBuilder<void>(() => const QrRecognitionPage()),
           icon: const Icon(Icons.qr_code_scanner),
         ),
         IconButton(
@@ -278,7 +280,7 @@ class _MediaPageState extends CommonPageState<MinePage>
             behavior: .opaque,
             onTap: controller.onLogin,
             onLongPress: () {
-              Feedback.forLongPress(context);
+              longPressFeedback(context);
               controller.onLogin(true);
             },
             onSecondaryTap: PlatformUtils.isMobile

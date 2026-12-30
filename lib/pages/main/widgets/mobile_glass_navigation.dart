@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
 
 import 'dart:ui' show ImageFilter;
 
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,31 +58,44 @@ class MobileGlassNavigation extends StatelessWidget {
           child: IgnorePointer(
             child: ClipRect(
               // Feather the filtered backdrop itself, not only its tint.
-              child: ShaderMask(
-                shaderCallback: _fade.createShader,
-                blendMode: BlendMode.dstIn,
-                child: BackdropFilter(
-                  blendMode: BlendMode.src,
-                  enabled: effects.blur,
-                  filter: _blur,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          surface.withValues(alpha: effects.opacity(.18)),
-                          surface.withValues(
-                            alpha: effects.opacity(dark ? .82 : .87),
+              child: !effects.blur
+                  ? DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: _fade.begin,
+                          end: _fade.end,
+                          colors: [
+                            for (final color in _fade.colors)
+                              surface.withValues(alpha: color.a),
+                          ],
+                          stops: _fade.stops,
+                        ),
+                      ),
+                    )
+                  : ShaderMask(
+                      shaderCallback: _fade.createShader,
+                      blendMode: BlendMode.dstIn,
+                      child: BackdropFilter(
+                        blendMode: BlendMode.src,
+                        filter: _blur,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                surface.withValues(alpha: effects.opacity(.18)),
+                                surface.withValues(
+                                  alpha: effects.opacity(dark ? .82 : .87),
+                                ),
+                                surface.withValues(alpha: effects.opacity(.96)),
+                              ],
+                              stops: const [0, .46, 1],
+                            ),
                           ),
-                          surface.withValues(alpha: effects.opacity(.96)),
-                        ],
-                        stops: const [0, .46, 1],
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ),
             ),
           ),
         ),
@@ -106,16 +119,24 @@ class MobileGlassNavigation extends StatelessWidget {
                     alignment: Alignment.center,
                     children: [
                       PositionedDirectional(
-                        start:
-                            (_spacing - _capsuleWidth) / 2 +
-                            _spacing * progress,
+                        start: (_spacing - _capsuleWidth) / 2,
                         top: 4,
                         width: _capsuleWidth,
                         height: 40,
-                        child: DecoratedBox(
-                          decoration: ShapeDecoration(
-                            color: ink.withValues(alpha: dark ? .093 : .065),
-                            shape: const StadiumBorder(),
+                        child: Transform.translate(
+                          offset: Offset(
+                            _spacing *
+                                progress *
+                                (Directionality.of(context) == TextDirection.rtl
+                                    ? -1
+                                    : 1),
+                            0,
+                          ),
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: ink.withValues(alpha: dark ? .093 : .065),
+                              shape: const StadiumBorder(),
+                            ),
                           ),
                         ),
                       ),

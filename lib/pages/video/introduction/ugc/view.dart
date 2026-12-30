@@ -1,57 +1,56 @@
-import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/mobile_intro_sheet.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/animated_height.dart';
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/expandable.dart';
-import 'package:ex_piliplus/common/widgets/gesture/tap_gesture_recognizer.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/pendant_avatar.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+import 'package:yuri/pages/video/introduction/ugc/widgets/mobile_intro_sheet.dart';
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/animated_height.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/common/widgets/expandable.dart';
+import 'package:yuri/common/widgets/gesture/tap_gesture_recognizer.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/pendant_avatar.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart'
     show ReloadScrollPhysics;
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
-import 'package:ex_piliplus/common/widgets/stat/stat.dart';
-import 'package:ex_piliplus/common/widgets/translucent_column.dart';
-import 'package:ex_piliplus/models_new/video/video_ai_conclusion/model_result.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/desc_v2.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/episode.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/staff.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/stat.dart';
-import 'package:ex_piliplus/models_new/video/video_tag/data.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/desktop_author_hover_card.dart';
-import 'package:ex_piliplus/pages/mine/controller.dart';
-import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/pages/video/download_panel/presenter.dart';
-import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
-import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/action_item.dart';
-import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/page.dart';
-import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/season.dart';
-import 'package:ex_piliplus/pages/video/widgets/desktop_video_description.dart';
-import 'package:ex_piliplus/pages/video/widgets/desktop_video_metadata.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/bili_colors.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/localized_server_text.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/request_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/common/widgets/stat/stat.dart';
+import 'package:yuri/common/widgets/translucent_column.dart';
+import 'package:yuri/models_new/video/video_ai_conclusion/model_result.dart';
+import 'package:yuri/models_new/video/video_detail/data.dart';
+import 'package:yuri/models_new/video/video_detail/desc_v2.dart';
+import 'package:yuri/models_new/video/video_detail/episode.dart';
+import 'package:yuri/models_new/video/video_detail/staff.dart';
+import 'package:yuri/models_new/video/video_detail/stat.dart';
+import 'package:yuri/models_new/video/video_tag/data.dart';
+import 'package:yuri/pages/dynamics/widgets/desktop_author_hover_card.dart';
+import 'package:yuri/pages/mine/controller.dart';
+import 'package:yuri/pages/search/widgets/search_text.dart';
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/pages/video/download_panel/presenter.dart';
+import 'package:yuri/pages/video/introduction/ugc/controller.dart';
+import 'package:yuri/pages/video/introduction/ugc/widgets/action_item.dart';
+import 'package:yuri/pages/video/introduction/ugc/widgets/page.dart';
+import 'package:yuri/pages/video/introduction/ugc/widgets/season.dart';
+import 'package:yuri/pages/video/widgets/desktop_video_description.dart';
+import 'package:yuri/pages/video/widgets/desktop_video_metadata.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/bili_colors.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/localized_server_text.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/num_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/request_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -242,7 +241,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           onLongPress: isLoading
               ? null
               : () {
-                  Feedback.forLongPress(context);
+                  longPressFeedback(context);
                   Utils.copyText(detail.title ?? '');
                 },
           child: Row(
@@ -572,7 +571,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
   }) {
     return GestureDetector(
       onLongPress: () {
-        Feedback.forLongPress(context);
+        longPressFeedback(context);
         Utils.copyText(videoDetail.title ?? '');
       },
       child: _buildVideoTitle(videoDetail, isExpand: isExpand),
@@ -912,7 +911,6 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                 ? NumUtils.numFormat(stat!.share!)
                 : null,
           ),
-          if (desktop) _desktopMoreActions(context, isLoading),
         ];
         if (mobile) return MobileVideoActions(actions: actions);
         return desktop
@@ -927,39 +925,6 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                 child: Row(crossAxisAlignment: .start, children: actions),
               );
       },
-    );
-  }
-
-  Widget _desktopMoreActions(BuildContext context, bool isLoading) {
-    final l10n = context.l10n;
-    return glassPopupButton<VoidCallback>(
-      tooltip: l10n.commonSeeMore,
-      enabled: !isLoading,
-      icon: const Icon(Icons.more_horiz_rounded, size: 20),
-      padding: EdgeInsets.zero,
-      style: const ButtonStyle(visualDensity: VisualDensity.compact),
-      onSelected: (action) => action(),
-      itemBuilder: (context) => [
-        if (Pref.showIntroDownload)
-          PopupMenuItem(
-            value: () => videoDetailCtr.onDownload(this.context),
-            child: Text(l10n.videoDownload),
-          ),
-        if (Pref.showIntroWatchLater)
-          PopupMenuItem(
-            value: () =>
-                introController.handleAction(introController.viewLater),
-            child: Text(l10n.mineWatchLater),
-          ),
-        PopupMenuItem(
-          value: () => Utils.copyText(introController.bvid),
-          child: Text('${l10n.commonCopy} BV'),
-        ),
-        PopupMenuItem(
-          value: () => Utils.copyText('av${introController.aid}'),
-          child: Text('${l10n.commonCopy} AV'),
-        ),
-      ],
     );
   }
 

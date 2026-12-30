@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/router/mobile_page_route.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Only searches opened from a visible home field share its geometry.

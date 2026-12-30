@@ -1,13 +1,13 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/common/widgets/floating_navigation_bar.dart';
-import 'package:ex_piliplus/common/widgets/flutter/tabs.dart';
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/models/user/info.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/services/account_service.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/common/widgets/floating_navigation_bar.dart';
+import 'package:yuri/common/widgets/flutter/tabs.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/models/user/info.dart';
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/services/account_service.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';

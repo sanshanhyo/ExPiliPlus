@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/episode.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/stat_detail.dart';
-import 'package:ex_piliplus/pages/common/common_intro_controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/play_repeat.dart';
-import 'package:ex_piliplus/services/service_locator.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/pages/download/download/controller.dart';
+import 'package:yuri/models_new/download/bili_download_entry_info.dart';
+import 'package:yuri/models_new/video/video_detail/episode.dart';
+import 'package:yuri/models_new/video/video_detail/stat_detail.dart';
+import 'package:yuri/pages/common/common_intro_controller.dart';
+import 'package:yuri/plugin/pl_player/models/play_repeat.dart';
+import 'package:yuri/services/service_locator.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/pages/download/download/controller.dart';
 
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
-import 'package:ex_piliplus/utils/scroll_offset_helper.dart';
+import 'package:yuri/utils/scroll_offset_helper.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart'
     show ExtendedNestedScrollController;
 import 'package:flutter/foundation.dart' show kDebugMode;

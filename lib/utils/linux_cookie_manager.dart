@@ -1,10 +1,10 @@
 import 'dart:convert' show jsonEncode;
 import 'dart:io' show Cookie, Platform;
 
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
 import 'package:desktop_webview_window/desktop_webview_window.dart' as dww;
-import 'package:ex_piliplus/plugin/linux_webview.dart';
+import 'package:yuri/plugin/linux_webview.dart';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:webview_all_linux/webview_all_linux.dart';

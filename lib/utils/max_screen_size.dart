@@ -1,7 +1,7 @@
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/utils/android/android_helper.dart';
-import 'package:ex_piliplus/utils/android/bindings.g.dart';
+import 'package:yuri/utils/android/android_helper.dart';
+import 'package:yuri/utils/android/bindings.g.dart';
 
 abstract final class MaxScreenSize {
   static int? _maxWidth;

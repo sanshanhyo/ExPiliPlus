@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/dlna_utils.dart';
+import 'package:yuri/utils/dlna_utils.dart';
 import 'package:dlna_dart/dlna.dart';
 import 'package:dlna_dart/xmlParser.dart';
 import 'package:flutter_test/flutter_test.dart';

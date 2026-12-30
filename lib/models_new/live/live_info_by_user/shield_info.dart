@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/models_new/live/live_info_by_user/shield_user_list.dart';
-import 'package:ex_piliplus/models_new/live/live_info_by_user/shield_rules.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
+import 'package:yuri/models_new/live/live_info_by_user/shield_user_list.dart';
+import 'package:yuri/models_new/live/live_info_by_user/shield_rules.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
 
 class ShieldInfo {
   List<ShieldUserList>? shieldUserList;

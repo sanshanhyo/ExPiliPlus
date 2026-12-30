@@ -1,16 +1,16 @@
 import 'dart:async' show StreamSubscription, Timer, unawaited;
 
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/search.dart';
-import 'package:ex_piliplus/models/common/search/article_search_type.dart';
-import 'package:ex_piliplus/models/common/search/search_type.dart';
-import 'package:ex_piliplus/models/common/search/user_search_type.dart';
-import 'package:ex_piliplus/models/common/search/video_search_type.dart';
-import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/pages/search_result/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/search.dart';
+import 'package:yuri/models/common/search/article_search_type.dart';
+import 'package:yuri/models/common/search/search_type.dart';
+import 'package:yuri/models/common/search/user_search_type.dart';
+import 'package:yuri/models/common/search/video_search_type.dart';
+import 'package:yuri/models/search/result.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/pages/search_result/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 

@@ -1,29 +1,30 @@
-import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/pages/setting/pages/mobile_tools.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async' show Timer;
 import 'dart:convert' show jsonDecode;
 
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
-import 'package:ex_piliplus/services/logger.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/common/widgets/button/icon_button.dart';
+import 'package:yuri/common/widgets/loading_widget/loading_widget.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/services/logger.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:catcher_2/catcher_2.dart';
 import 'package:catcher_2/utils/log_printer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
-const _snackBarDisplayDuration = Duration(seconds: 1);
+const _toastDisplayDuration = Duration(seconds: 1);
 
 class LogsPage extends StatefulWidget {
   const LogsPage({super.key});
@@ -87,11 +88,9 @@ class _LogsPageState extends State<LogsPage> {
       needToast: false,
     );
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.logsCopied),
-          duration: _snackBarDisplayDuration,
-        ),
+      SmartDialog.showToast(
+        context.l10n.logsCopied,
+        displayTime: _toastDisplayDuration,
       );
     }
   }
@@ -99,11 +98,9 @@ class _LogsPageState extends State<LogsPage> {
   Future<void> clearLogs() async {
     if (await LoggerUtils.clearLogs()) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.logsCleared),
-            duration: _snackBarDisplayDuration,
-          ),
+        SmartDialog.showToast(
+          context.l10n.logsCleared,
+          displayTime: _toastDisplayDuration,
         );
         logsContent.clear();
         setState(() {});
@@ -125,6 +122,7 @@ class _LogsPageState extends State<LogsPage> {
     return Scaffold(
       resizeToAvoidBottomInset: searching,
       appBar: toolAppBar(
+        leading: DesktopBackButton.leading(context),
         title: searching
             ? TextField(
                 autofocus: true,
@@ -383,13 +381,9 @@ class _ReportCard extends StatelessWidget {
             tooltip: context.l10n.commonCopy,
             onPressed: () {
               Utils.copyText('```\n$report```', needToast: false);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    context.l10n.logsCopiedTimestamp(dateTime),
-                  ),
-                  duration: _snackBarDisplayDuration,
-                ),
+              SmartDialog.showToast(
+                context.l10n.logsCopiedTimestamp(dateTime),
+                displayTime: _toastDisplayDuration,
               );
             },
             icon: const Icon(Icons.copy_outlined, size: 16),

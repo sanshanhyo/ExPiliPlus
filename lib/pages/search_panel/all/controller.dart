@@ -1,7 +1,7 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/models/search/search_esports.dart';
-import 'package:ex_piliplus/pages/search_panel/video/controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/search/result.dart';
+import 'package:yuri/models/search/search_esports.dart';
+import 'package:yuri/pages/search_panel/video/controller.dart';
 
 class SearchAllController extends SearchVideoController with SearchVideoMixin {
   SearchAllController({

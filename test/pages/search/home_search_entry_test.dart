@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/pages/search/widgets/home_search_flight.dart';
-import 'package:ex_piliplus/utils/settings_import_schema.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/pages/search/widgets/home_search_flight.dart';
+import 'package:yuri/utils/settings_import_schema.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,7 +18,7 @@ void main() {
   });
   tearDownAll(Hive.close);
 
-  testWidgets('tap browses, hold types, setting takes effect without remount', (
+  testWidgets('tap opens keyboard by default and respects explicit opt-out', (
     tester,
   ) async {
     final choices = <bool>[];
@@ -37,10 +37,10 @@ void main() {
     final field = find.byType(HomeSearchTrigger);
     await tester.tap(field);
     await tester.longPress(field);
-    expect(choices, [false, true]);
-    await GStorage.setting.put(SettingBoxKey.homeSearchAutoFocus, true);
+    expect(choices, [true, true]);
+    await GStorage.setting.put(SettingBoxKey.homeSearchAutoFocus, false);
     await tester.tap(field);
-    expect(choices, [false, true, true]);
+    expect(choices, [true, true, false]);
   });
 
   test('home search keyboard preference accepts only a boolean', () {

@@ -17,7 +17,7 @@
 
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;

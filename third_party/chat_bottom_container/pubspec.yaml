@@ -1,0 +1,28 @@
+name: chat_bottom_container
+publish_to: none
+description: "A Flutter package for managing the bottom container of the chat page"
+version: 0.5.4
+repository: https://github.com/LinXunFeng/flutter_chat_packages/tree/main/packages/chat_bottom_container
+issue_tracker: https://github.com/LinXunFeng/flutter_chat_packages/issues?q=is%3Aissue+is%3Aopen+label%3A%22p%3A+chat_bottom_container%22
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=3.7.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  plugin_platform_interface: ^2.0.2
+  shared_preferences: ^2.2.1
+  cupertino_ui: any
+  material_ui: any
+
+flutter:
+
+  plugin:
+    platforms:
+      android:
+        package: com.fsa.chat_bottom_container
+        pluginClass: ChatBottomContainerPlugin
+      ios:
+        pluginClass: ChatBottomContainerPlugin

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models/common/desktop_sidebar_shortcut.dart';
+import 'package:yuri/models/common/desktop_sidebar_shortcut.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

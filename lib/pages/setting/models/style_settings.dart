@@ -1,54 +1,54 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/models/common/live_preview_mode.dart';
-import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
-import 'package:ex_piliplus/pages/setting/widgets/ordered_multi_select_dialog.dart';
-import 'package:ex_piliplus/models/common/mine_tab_type.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/models/common/live_preview_mode.dart';
+import 'package:yuri/pages/setting/desktop/settings_restart_notice.dart';
+import 'package:yuri/pages/setting/widgets/ordered_multi_select_dialog.dart';
+import 'package:yuri/models/common/mine_tab_type.dart';
 
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/color_palette.dart';
-import 'package:ex_piliplus/common/widgets/custom_toast.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/scale_app.dart';
-import 'package:ex_piliplus/common/widgets/stateful_builder.dart';
-import 'package:ex_piliplus/models/common/bar_hide_type.dart';
-import 'package:ex_piliplus/models/common/dynamic/dynamic_badge_mode.dart';
-import 'package:ex_piliplus/models/common/dynamic/up_panel_position.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/models/common/msg/msg_unread_type.dart';
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/models/common/theme/theme_color_type.dart';
-import 'package:ex_piliplus/models/common/theme/theme_type.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/pages/mine/controller.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
-import 'package:ex_piliplus/pages/setting/models/ex_features_settings.dart'
+import 'package:yuri/common/widgets/color_palette.dart';
+import 'package:yuri/common/widgets/custom_toast.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/scale_app.dart';
+import 'package:yuri/common/widgets/stateful_builder.dart';
+import 'package:yuri/models/common/bar_hide_type.dart';
+import 'package:yuri/models/common/dynamic/dynamic_badge_mode.dart';
+import 'package:yuri/models/common/dynamic/up_panel_position.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/models/common/msg/msg_unread_type.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/models/common/theme/theme_color_type.dart';
+import 'package:yuri/models/common/theme/theme_type.dart';
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/pages/mine/controller.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/pages/setting/models/ex_features_settings.dart'
     show customThemeColorSetting;
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/pages/setting/pages/bar_set.dart';
-import 'package:ex_piliplus/pages/setting/pages/color_select.dart';
-import 'package:ex_piliplus/pages/setting/pages/font_size_select.dart';
-import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
-import 'package:ex_piliplus/pages/setting/widgets/dual_slider_dialog.dart';
-import 'package:ex_piliplus/pages/setting/widgets/multi_select_dialog.dart';
-import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
-import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/fullscreen.dart';
-import 'package:ex_piliplus/utils/extension/file_ext.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/theme_utils.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/pages/setting/pages/bar_set.dart';
+import 'package:yuri/pages/setting/pages/color_select.dart';
+import 'package:yuri/pages/setting/pages/font_size_select.dart';
+import 'package:yuri/pages/setting/slide_color_picker.dart';
+import 'package:yuri/pages/setting/widgets/dual_slider_dialog.dart';
+import 'package:yuri/pages/setting/widgets/multi_select_dialog.dart';
+import 'package:yuri/pages/setting/widgets/select_dialog.dart';
+import 'package:yuri/pages/setting/widgets/slider_dialog.dart';
+import 'package:yuri/plugin/pl_player/utils/fullscreen.dart';
+import 'package:yuri/utils/extension/file_ext.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/theme_utils.dart';
 import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -815,7 +815,7 @@ Future<void> _showCardWidthDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showDialog<(double, double)>(
+  final res = await showGlassDialog<(double, double)>(
     context: context,
     builder: (context) => DualSliderDialog(
       title: Text(context.l10n.settingsListMaxColumnWidth),
@@ -834,6 +834,7 @@ Future<void> _showCardWidthDialog(
       SettingBoxKey.recommendCardWidth: res.$1,
       SettingBoxKey.smallCardWidth: res.$2,
     });
+    if (!context.mounted) return;
     showSettingsRestartNotice(context);
     setState();
   }

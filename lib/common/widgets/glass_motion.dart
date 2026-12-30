@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _Shape { dots, wave, ring }

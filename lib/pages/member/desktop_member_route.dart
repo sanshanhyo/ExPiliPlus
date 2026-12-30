@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
-import 'package:ex_piliplus/pages/member/view.dart';
-import 'package:ex_piliplus/pages/video/member/view.dart';
-import 'package:ex_piliplus/utils/desktop_chrome.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:yuri/pages/member/view.dart';
+import 'package:yuri/pages/video/member/view.dart';
+import 'package:yuri/utils/desktop_chrome.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 

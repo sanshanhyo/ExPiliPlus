@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/fav/fav_topic/topic_list.dart';
+import 'package:yuri/models_new/fav/fav_topic/topic_list.dart';
 
 class FavTopicData {
   TopicList? topicList;

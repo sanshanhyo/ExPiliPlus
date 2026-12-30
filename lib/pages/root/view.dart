@@ -1,10 +1,10 @@
 import 'dart:async' show unawaited;
 
-import 'package:ex_piliplus/pages/main/view.dart';
-import 'package:ex_piliplus/pages/onboarding/entry.dart';
-import 'package:ex_piliplus/pages/onboarding/view.dart';
-import 'package:ex_piliplus/services/startup_recovery.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/pages/main/view.dart';
+import 'package:yuri/pages/onboarding/entry.dart';
+import 'package:yuri/pages/onboarding/view.dart';
+import 'package:yuri/services/startup_recovery.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:flutter/material.dart';
 
 class RootPage extends StatefulWidget {

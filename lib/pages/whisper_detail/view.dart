@@ -1,39 +1,40 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/pages/whisper_detail/widget/mobile_chat.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/pages/whisper_detail/widget/mobile_chat.dart';
 
 import 'dart:async';
 import 'dart:io' show File;
 
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/widgets/dialog/report.dart';
-import 'package:ex_piliplus/common/widgets/flutter/chat_list_view.dart';
-import 'package:ex_piliplus/common/widgets/flutter/text_field/text_field.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/dialog/report.dart';
+import 'package:yuri/common/widgets/flutter/chat_list_view.dart';
+import 'package:yuri/common/widgets/flutter/text_field/text_field.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/loading_widget/loading_widget.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart'
     show platformAlwaysClampingPhysics;
-import 'package:ex_piliplus/grpc/bilibili/im/type.pb.dart' show Msg;
-import 'package:ex_piliplus/grpc/bilibili/im/type.pbenum.dart' show MsgType;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/msg.dart';
-import 'package:ex_piliplus/models/common/image_type.dart';
-import 'package:ex_piliplus/models/common/publish_panel_type.dart';
-import 'package:ex_piliplus/pages/common/publish/common_rich_text_pub_page.dart';
-import 'package:ex_piliplus/pages/emote/view.dart';
-import 'package:ex_piliplus/pages/whisper_detail/controller.dart';
-import 'package:ex_piliplus/pages/whisper_detail/widget/chat_item.dart';
-import 'package:ex_piliplus/pages/whisper_link_setting/view.dart';
-import 'package:ex_piliplus/utils/extension/file_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/widget_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/grpc/bilibili/im/type.pb.dart' show Msg;
+import 'package:yuri/grpc/bilibili/im/type.pbenum.dart' show MsgType;
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/msg.dart';
+import 'package:yuri/models/common/image_type.dart';
+import 'package:yuri/models/common/publish_panel_type.dart';
+import 'package:yuri/pages/common/publish/common_rich_text_pub_page.dart';
+import 'package:yuri/pages/emote/view.dart';
+import 'package:yuri/pages/whisper_detail/controller.dart';
+import 'package:yuri/pages/whisper_detail/widget/chat_item.dart';
+import 'package:yuri/pages/whisper_link_setting/view.dart';
+import 'package:yuri/utils/extension/file_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/widget_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart' hide TextField;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -162,7 +163,7 @@ class _WhisperDetailPageState
         actions: [
           IconButton(
             tooltip: context.l10n.commonSettings,
-            onPressed: () => Get.to(
+            onPressed: () => MobilePageRoute.open<void>(
               WhisperLinkSettingPage(
                 talkerUid: _whisperDetailController.talkerId,
               ),
@@ -549,7 +550,7 @@ class _WhisperDetailPageState
   }
 
   void onLongPress(int index, Msg item, bool isOwner) {
-    Feedback.forLongPress(context);
+    longPressFeedback(context);
     showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(

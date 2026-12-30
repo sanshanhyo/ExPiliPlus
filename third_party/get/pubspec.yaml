@@ -1,0 +1,15 @@
+name: get
+publish_to: none
+description: Open screens/snackbars/dialogs without context, manage states and inject dependencies easily with GetX.
+version: 4.7.2
+homepage: https://github.com/jonataslaw/getx
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=3.13.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: any
+  cupertino_ui: any

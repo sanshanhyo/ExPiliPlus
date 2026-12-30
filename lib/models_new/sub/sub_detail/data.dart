@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models_new/sub/sub/list.dart';
-import 'package:ex_piliplus/models_new/sub/sub_detail/media.dart';
+import 'package:yuri/models_new/sub/sub/list.dart';
+import 'package:yuri/models_new/sub/sub_detail/media.dart';
 
 class SubDetailData {
   SubItemModel? info;

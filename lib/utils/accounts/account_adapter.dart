@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models/common/account_type.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
+import 'package:yuri/models/common/account_type.dart';
+import 'package:yuri/utils/accounts/account.dart';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:hive_ce/hive.dart';
 

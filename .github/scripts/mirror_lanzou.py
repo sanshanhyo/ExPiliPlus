@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Upload ExPiliPlus release assets to a per-release Lanzou folder."""
+"""Upload Yuri release assets to a per-release Lanzou folder."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--tag", required=True)
     parser.add_argument("--assets-dir", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--root-folder", default="ExPiliPlus Releases")
+    parser.add_argument("--root-folder", default="Yuri Releases")
     parser.add_argument("--max-file-mb", default=100, type=int)
     return parser.parse_args()
 
@@ -69,11 +69,11 @@ def collect_assets(assets_dir: Path, max_file_mb: int) -> list[Path]:
         path
         for path in sorted(assets_dir.iterdir())
         if path.is_file()
-        and path.name.startswith("ExPiliplus_")
+        and path.name.startswith(("Yuri_", "ExPiliplus_"))
         and path.name.lower().endswith(SUPPORTED_SUFFIXES)
     ]
     if not assets:
-        raise ValueError("No supported ExPiliPlus release assets were found")
+        raise ValueError("No supported Yuri release assets were found")
 
     max_bytes = max_file_mb * 1024 * 1024
     oversized = [path.name for path in assets if path.stat().st_size > max_bytes]
@@ -106,21 +106,21 @@ def main() -> int:
     require_success(lanzou.login_by_cookie(cookie), "Cookie login")
 
     root_id = require_folder_id(
-        lanzou.mkdir(-1, args.root_folder, "ExPiliPlus Release 下载镜像"),
+        lanzou.mkdir(-1, args.root_folder, "Yuri Release 下载镜像"),
         "Creating mirror root folder",
     )
     release_id = require_folder_id(
         lanzou.mkdir(
             root_id,
             args.tag,
-            f"ExPiliPlus {args.tag} Release 下载镜像",
+            f"Yuri {args.tag} Release 下载镜像",
         ),
         "Creating release folder",
     )
     require_success(
         lanzou.set_desc(
             release_id,
-            f"ExPiliPlus {args.tag} Release 下载镜像",
+            f"Yuri {args.tag} Release 下载镜像",
             is_file=False,
         ),
         "Updating release folder description",

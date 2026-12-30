@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models/model_avatar.dart';
-import 'package:ex_piliplus/models_new/live/live_feed_index/watched_show.dart';
+import 'package:yuri/models/model_avatar.dart';
+import 'package:yuri/models_new/live/live_feed_index/watched_show.dart';
 
 class MemberInfoModel {
   MemberInfoModel({

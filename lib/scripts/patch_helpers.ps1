@@ -1,7 +1,9 @@
 # Keep both the SDK and the Pub package patch sets reproducible across platforms.
 function Get-PatchFingerprint([string[]]$Paths) {
     $ordered = foreach ($file in $Paths) {
-        "$file $((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash)"
+        $source = (Get-Content -LiteralPath $file -Raw -Encoding utf8).Replace("`r`n", "`n")
+        $hash = [Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($source))
+        "$($file.Replace('\', '/')) $([Convert]::ToHexString($hash))"
     }
     $digest = [Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($ordered -join "`n"))
     return [Convert]::ToHexString($digest).Substring(0, 16).ToLowerInvariant()
@@ -42,18 +44,52 @@ function Install-PatchSet([string]$Directory, [string[]]$Paths) {
             (Get-Content -LiteralPath $file -Raw -Encoding utf8).Replace("`r`n", "`n").TrimEnd("`n")
         }
         [IO.File]::WriteAllText($patch, ($parts -join "`n") + "`n")
-        git -C $Directory apply --check $patch 2>$null
+        # Hosted archives and Windows SDKs may use different working-tree
+        # endings. Normalize Git's patch input even when autocrlf is disabled.
+        $options = @('-C', $Directory, '-c', 'core.autocrlf=input', '-c', 'core.eol=lf', '-c', 'core.safecrlf=false')
+        git @options apply --check $patch 2>$null
         if ($LASTEXITCODE -eq 0) {
-            git -C $Directory apply $patch
+            git @options apply $patch
             if ($LASTEXITCODE -ne 0) { throw "Failed to patch $Directory" }
         } else {
             # Reverse the order too, as some patches target the same file.
             [array]::Reverse($parts)
             [IO.File]::WriteAllText($patch, ($parts -join "`n") + "`n")
-            git -C $Directory apply --reverse --check $patch
+            git @options apply --reverse --check $patch
             if ($LASTEXITCODE -ne 0) { throw "Partial or incompatible patch set in $Directory" }
         }
     } finally {
         Remove-Item -LiteralPath $patch
+    }
+}
+
+# Hash the actual Dart tree, not only the patch inputs. A partially changed cache
+# can still pass git apply --reverse --check when edits fall outside its hunks.
+function Get-YuriSourceHash([string]$PackageRoot) {
+    $lib = (Resolve-Path -LiteralPath (Join-Path $PackageRoot 'lib')).Path
+    [string[]]$files = [IO.Directory]::GetFiles($lib, '*.dart', [IO.SearchOption]::AllDirectories)
+    if (!$files.Count) { throw "No Dart sources in $lib" }
+    [string[]]$lines = foreach ($file in $files) {
+        $relative = [IO.Path]::GetRelativePath($lib, $file).Replace('\', '/')
+        $text = [IO.File]::ReadAllText($file).Replace("`r`n", "`n")
+        $hash = [Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($text))
+        "$relative $([Convert]::ToHexString($hash))"
+    }
+    [array]::Sort($lines, [StringComparer]::Ordinal)
+    $tree = [Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($lines -join "`n"))
+    return [Convert]::ToHexString($tree).ToLowerInvariant()
+}
+
+function Install-YuriSource([string]$Root, [string[]]$Patches, $Hashes, [string]$Profile, [string]$Package = '.') {
+    $directory = Join-Path $Root $Package
+    $actual = Get-YuriSourceHash $directory
+    if ($actual -ceq $Hashes.$Profile) { return }
+    if ($actual -cne $Hashes.clean) {
+        throw "Unexpected sources in $directory ($actual). Use a fresh Yuri cache or regenerate the reviewed SDK lock."
+    }
+    if ($Patches.Count) { Install-PatchSet $Root $Patches }
+    $actual = Get-YuriSourceHash $directory
+    if ($actual -cne $Hashes.$Profile) {
+        throw "Yuri $Profile source mismatch in $directory ($actual). Verify the patch set against sdk.lock.json."
     }
 }

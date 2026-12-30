@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/pages/follow/mobile_relations.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/models/common/member/search_type.dart';
-import 'package:ex_piliplus/pages/member_search/child/view.dart';
-import 'package:ex_piliplus/pages/member_search/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/pages/follow/mobile_relations.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/models/common/member/search_type.dart';
+import 'package:yuri/pages/member_search/child/view.dart';
+import 'package:yuri/pages/member_search/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

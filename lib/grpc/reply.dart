@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
-import 'package:ex_piliplus/grpc/bilibili/pagination.pb.dart';
-import 'package:ex_piliplus/grpc/grpc_req.dart';
-import 'package:ex_piliplus/grpc/url.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/services/ai_comment_scanner.dart';
-import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
-import 'package:ex_piliplus/utils/imported_preference.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart';
+import 'package:yuri/grpc/bilibili/pagination.pb.dart';
+import 'package:yuri/grpc/grpc_req.dart';
+import 'package:yuri/grpc/url.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/services/ai_comment_scanner.dart';
+import 'package:yuri/services/followed_uploader_comment_settings.dart';
+import 'package:yuri/utils/imported_preference.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/global_data.dart';
 
 import 'package:fixnum/fixnum.dart';
 

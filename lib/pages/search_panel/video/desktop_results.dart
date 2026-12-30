@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/skeleton/video_card_h.dart';
-import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
-import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_layout.dart';
-import 'package:ex_piliplus/pages/rcmd/widgets/desktop_video_card.dart';
-import 'package:ex_piliplus/pages/search_panel/video/desktop_preferences.dart';
+import 'package:yuri/common/skeleton/video_card_h.dart';
+import 'package:yuri/common/skeleton/video_card_v.dart';
+import 'package:yuri/models/search/result.dart';
+import 'package:yuri/pages/rcmd/widgets/desktop_feed_layout.dart';
+import 'package:yuri/pages/rcmd/widgets/desktop_video_card.dart';
+import 'package:yuri/pages/search_panel/video/desktop_preferences.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DesktopSearchVideoResults extends StatelessWidget {

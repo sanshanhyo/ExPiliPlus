@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models/common/account_type.dart';
+import 'package:yuri/models/common/account_type.dart';
 import 'package:hive_ce/hive.dart';
 
 class AccountTypeAdapter extends TypeAdapter<AccountType> {

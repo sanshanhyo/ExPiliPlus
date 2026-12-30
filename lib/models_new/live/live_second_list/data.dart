@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models_new/live/live_feed_index/card_data_list_item.dart';
-import 'package:ex_piliplus/models_new/live/live_second_list/tag.dart';
+import 'package:yuri/models_new/live/live_feed_index/card_data_list_item.dart';
+import 'package:yuri/models_new/live/live_second_list/tag.dart';
 
 class LiveSecondData {
   int? count;

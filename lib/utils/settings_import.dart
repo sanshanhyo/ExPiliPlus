@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/utils/settings_import_schema.dart';
-import 'package:ex_piliplus/utils/settings_backup.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/utils/settings_import_schema.dart';
+import 'package:yuri/utils/settings_backup.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:synchronized/synchronized.dart';
 

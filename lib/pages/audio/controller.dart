@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
-import 'package:ex_piliplus/grpc/audio.dart';
-import 'package:ex_piliplus/grpc/bilibili/app/listener/v1.pb.dart'
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:yuri/grpc/audio.dart';
+import 'package:yuri/grpc/bilibili/app/listener/v1.pb.dart'
     show
         DetailItem,
         PlayURLResp,
@@ -16,41 +16,43 @@ import 'package:ex_piliplus/grpc/bilibili/app/listener/v1.pb.dart'
         ListOrder,
         DashItem,
         ResponseUrl;
-import 'package:ex_piliplus/http/browser_ua.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/common/common_intro_controller.dart'
+import 'package:yuri/http/browser_ua.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/common/common_intro_controller.dart'
     show FavMixin;
-import 'package:ex_piliplus/models/common/audio_normalization.dart';
-import 'package:ex_piliplus/models/video/play/url.dart'
+import 'package:yuri/models/common/audio_normalization.dart';
+import 'package:yuri/models/video/play/url.dart'
     as http_model
     show Volume;
-import 'package:ex_piliplus/pages/dynamics_repost/view.dart';
-import 'package:ex_piliplus/pages/main_reply/view.dart';
-import 'package:ex_piliplus/pages/sponsor_block/block_mixin.dart';
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/triple_mixin.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/play_repeat.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/play_status.dart';
-import 'package:ex_piliplus/services/service_locator.dart';
-import 'package:ex_piliplus/services/shutdown_timer_service.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/playback_quality.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/share_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/utils/video_utils.dart';
-import 'package:ex_piliplus/utils/android/android_helper.dart';
+import 'package:yuri/pages/dynamics_repost/view.dart';
+import 'package:yuri/pages/main_reply/view.dart';
+import 'package:yuri/pages/sponsor_block/block_mixin.dart';
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/pages/video/introduction/ugc/widgets/triple_mixin.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/plugin/pl_player/models/play_repeat.dart';
+import 'package:yuri/plugin/pl_player/models/play_status.dart';
+import 'package:yuri/services/service_locator.dart';
+import 'package:yuri/services/logger.dart';
+import 'package:yuri/services/shutdown_timer_service.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/plugin/pl_player/utils/native_source_queue.dart';
+import 'package:yuri/plugin/pl_player/utils/playback_quality.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/share_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:yuri/utils/video_utils.dart';
+import 'package:yuri/utils/android/android_helper.dart';
 
 import 'package:fixnum/fixnum.dart' show Int64;
 import 'package:material_ui/material_ui.dart';
@@ -81,7 +83,13 @@ class AudioController extends GetxController
   final mobileReady = false.obs;
   final playing = false.obs;
   bool _suspended = false;
-  bool _hasInit = false;
+  final _sourceLoads = NativeSourceQueue(
+    onRetiredError: (error, stackTrace) => LoggerUtils.reportWarning(
+      'Could not retire audio source',
+      error: error,
+      stackTrace: stackTrace,
+    ),
+  );
   @override
   Player? player;
   late int cacheAudioQa;
@@ -219,6 +227,7 @@ class AudioController extends GetxController
     videoPlayerServiceHandler
       ?..onPlay = onPlay
       ..onPause = onPause
+      ..onInterruptionPause = _onInterruptionPause
       ..onSeek = onSeek
       ..onSkipToNext = playNext
       ..onSkipToPrevious = playPrev
@@ -243,6 +252,7 @@ class AudioController extends GetxController
       handler!
         ..onPlay = null
         ..onPause = null
+        ..onInterruptionPause = null
         ..onSeek = null
         ..onSkipToNext = null
         ..onSkipToPrevious = null
@@ -279,11 +289,15 @@ class AudioController extends GetxController
     await audioSessionHandler?.setActive(true);
   }
 
-  Future<void>? onPause() async {
+  Future<void> onPause() => _pause(interruption: false);
+
+  Future<void> _onInterruptionPause() => _pause(interruption: true);
+
+  Future<void> _pause({required bool interruption}) async {
     if (player == null) return;
     await player?.pause();
     if (_suspended || isClosed) return;
-    await audioSessionHandler?.setActive(false);
+    await audioSessionHandler?.setActive(false, interruption: interruption);
   }
 
   Future<void>? playOrPause() {
@@ -468,22 +482,28 @@ class AudioController extends GetxController
         generation == _audioRequestGeneration &&
         oid == mediaOid &&
         subId.firstOrNull?.toInt() == mediaCid;
-    await _initPlayerIfNeeded();
-    if (!isCurrent() || player == null) return;
-    player!.setMediaHeader(
-      userAgent: ua,
-      // mpv cannot clear referer option
-      headers: {'Referer': ?referer},
-    );
-    await player!.open(
-      Media(url, start: _start, extras: audioFilterExtras(volume)),
-      play: false,
-    );
-    if (!isCurrent()) return;
-    _openedBlockCid = mediaCid;
-    if (enableBlock) initSkip();
-    await onPlay();
-    _start = null;
+    await _sourceLoads.replace((load) async {
+      await _initPlayerIfNeeded();
+      final native = player;
+      if (!load.isCurrent() || native == null) return;
+      native.setMediaHeader(
+        userAgent: ua,
+        // mpv cannot clear referer option
+        headers: {'Referer': ?referer},
+      );
+      await load.open(
+        openPaused: () => native.open(
+          Media(url, start: _start, extras: audioFilterExtras(volume)),
+          play: false,
+        ),
+        stop: native.stop,
+      );
+      if (!load.isCurrent()) return;
+      _openedBlockCid = mediaCid;
+      if (enableBlock) initSkip();
+      await onPlay();
+      if (load.isCurrent()) _start = null;
+    }, isCurrent: isCurrent);
   }
 
   PlayerStatus _playerStatus = .paused;
@@ -500,10 +520,8 @@ class AudioController extends GetxController
   }
 
   Future<void> _initPlayerIfNeeded() async {
-    if (_hasInit) return;
-    _hasInit = true;
-    assert(player == null, _subscriptions = null);
-    player = await Player.create(
+    if (player != null) return;
+    final native = await Player.create(
       configuration: PlayerConfiguration(
         options: {
           if (Platform.isAndroid) 'ao': Pref.audioOutput,
@@ -511,18 +529,23 @@ class AudioController extends GetxController
         },
       ),
     );
+    try {
+      if (!isClosed) {
+        await setVolumeCapped(
+          native,
+          PlatformUtils.isDesktop ? desktopVolume.value : Pref.playerVolume / 100,
+        );
+      }
+    } catch (_) {
+      await native.dispose();
+      rethrow;
+    }
     if (isClosed) {
-      player!.dispose();
-      player = null;
+      await native.dispose();
       return;
     }
-    // >100% 的音量走 af 增益+限幅，避免直接放大 mpv volume 导致削波
-    await setVolumeCapped(
-      player,
-      PlatformUtils.isDesktop ? desktopVolume.value : Pref.playerVolume / 100,
-    );
-    if (isClosed || player == null) return;
-    final stream = player!.stream;
+    player = native;
+    final stream = native.stream;
     mobileReady.value = true;
     _subscriptions = [
       stream.position.listen((position) {
@@ -968,8 +991,11 @@ class AudioController extends GetxController
     _subscriptions?.forEach((e) => e.cancel());
     _subscriptions?.clear();
     _subscriptions = null;
-    player?.dispose();
+    final retiringPlayer = player;
     player = null;
+    unawaited(_sourceLoads.close(() async {
+      await retiringPlayer?.dispose();
+    }));
     animController.dispose();
     super.onClose();
   }

@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/later/child_view.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/later/child_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum LaterViewType {

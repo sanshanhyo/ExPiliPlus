@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/services/followed_uploader_filter_debug.dart';
+import 'package:yuri/services/followed_uploader_filter_debug.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

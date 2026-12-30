@@ -1,7 +1,7 @@
-import 'package:ex_piliplus/models/model_rec_video_item.dart';
-import 'package:ex_piliplus/models/model_video.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
+import 'package:yuri/models/model_rec_video_item.dart';
+import 'package:yuri/models/model_video.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/num_utils.dart';
 
 class RcmdVideoItemAppModel extends BaseRcmdVideoItemModel {
   int? get id => aid;

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 

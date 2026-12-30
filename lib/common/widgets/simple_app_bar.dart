@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:material_ui/material_ui.dart';
 

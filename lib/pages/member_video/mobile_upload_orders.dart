@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/models/common/member/archive_order_type_app.dart';
-import 'package:ex_piliplus/pages/member_video/controller.dart';
+import 'package:yuri/models/common/member/archive_order_type_app.dart';
+import 'package:yuri/pages/member_video/controller.dart';
 import 'package:flutter/foundation.dart';
 
 /// A section keeps one independent feed per order, including its own cursor,

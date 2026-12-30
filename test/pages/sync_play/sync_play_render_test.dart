@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/features/sync_play/sync_play_network_status.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_service.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/sync_play/view.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/features/sync_play/sync_play_network_status.dart';
+import 'package:yuri/features/sync_play/sync_play_service.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/sync_play/view.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -53,7 +53,8 @@ class _ScreenshotSocket implements SyncPlaySocket {
   @override
   void send(String text) {}
 
-  void emit(Map<String, Object?> message) => controller.add(jsonEncode(message));
+  void emit(Map<String, Object?> message) =>
+      controller.add(jsonEncode(message));
 
   @override
   Future<void> close() => controller.close();
@@ -63,8 +64,9 @@ class _FakeNetworkStatusSource implements SyncPlayNetworkStatusSource {
   _FakeNetworkStatusSource(this.offline);
 
   bool? offline;
-  final StreamController<bool?> _changes =
-      StreamController<bool?>.broadcast(sync: true);
+  final StreamController<bool?> _changes = StreamController<bool?>.broadcast(
+    sync: true,
+  );
 
   @override
   Future<bool?> checkOffline() async => offline;
@@ -163,9 +165,11 @@ void main() {
 
     expect(find.text('Bili-SyncPlay'), findsOneWidget);
     expect(
-      tester.widget<SwitchListTile>(
-        find.byKey(const ValueKey('syncplay-advanced-mode')),
-      ).value,
+      tester
+          .widget<SwitchListTile>(
+            find.byKey(const ValueKey('syncplay-advanced-mode')),
+          )
+          .value,
       isFalse,
     );
     expect(
@@ -213,9 +217,11 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('syncplay-advanced-mode')));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<SwitchListTile>(
-        find.byKey(const ValueKey('syncplay-advanced-mode')),
-      ).value,
+      tester
+          .widget<SwitchListTile>(
+            find.byKey(const ValueKey('syncplay-advanced-mode')),
+          )
+          .value,
       isTrue,
     );
     expect(
@@ -305,120 +311,132 @@ void main() {
     Get.reset();
   }, timeout: const Timeout(Duration(minutes: 3)));
 
-  testWidgets('advanced values persist across mode changes but off derives Origin', (
-    tester,
-  ) async {
-    _setTestViewSize(tester, const Size(440, 900));
-    addTearDown(() => _resetTestViewSize(tester));
-    final observed = <(Uri, String)>[];
-    final network = _networkForTest();
-    final service = SyncPlayService(
-      reconnectEnabled: false,
-      socketFactory: (endpoint, origin) async {
-        observed.add((endpoint, origin));
-        return _ScreenshotSocket();
-      },
-    );
-    Get.put(service, permanent: true);
+  testWidgets(
+    'advanced values persist across mode changes but off derives Origin',
+    (
+      tester,
+    ) async {
+      _setTestViewSize(tester, const Size(440, 900));
+      addTearDown(() => _resetTestViewSize(tester));
+      final observed = <(Uri, String)>[];
+      final network = _networkForTest();
+      final service = SyncPlayService(
+        reconnectEnabled: false,
+        socketFactory: (endpoint, origin) async {
+          observed.add((endpoint, origin));
+          return _ScreenshotSocket();
+        },
+      );
+      Get.put(service, permanent: true);
 
-    await tester.pumpWidget(
-      _app(SyncPlayPage(networkStatusSource: network)),
-    );
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey('syncplay-server-address')),
-      'simple.example.test:9443/path',
-    );
-    await tester.tap(find.byKey(const ValueKey('syncplay-advanced-mode')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey('syncplay-advanced-websocket-url')),
-      'wss://socket.example.test:9444/room',
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey('syncplay-advanced-origin')),
-      'https://client.example.test:8443',
-    );
+      await tester.pumpWidget(
+        _app(SyncPlayPage(networkStatusSource: network)),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('syncplay-server-address')),
+        'simple.example.test:9443/path',
+      );
+      await tester.tap(find.byKey(const ValueKey('syncplay-advanced-mode')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('syncplay-advanced-websocket-url')),
+        'wss://socket.example.test:9444/room',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('syncplay-advanced-origin')),
+        'https://client.example.test:8443',
+      );
 
-    await tester.tap(find.byKey(const ValueKey('syncplay-advanced-mode')));
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey('syncplay-advanced-websocket-url')),
-      findsNothing,
-    );
-    expect(
-      GStorage.setting.get(SyncPlayPreferenceKeys.advancedWebSocketUrl),
-      'wss://socket.example.test:9444/room',
-    );
-    expect(
-      GStorage.setting.get(SyncPlayPreferenceKeys.advancedOrigin),
-      'https://client.example.test:8443',
-    );
-    await tester.tap(find.byKey(const ValueKey('syncplay-advanced-mode')));
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<TextField>(
-            find.byKey(const ValueKey('syncplay-advanced-websocket-url')),
-          )
-          .controller!
-          .text,
-      'wss://socket.example.test:9444/room',
-    );
-    expect(
-      tester
-          .widget<TextField>(
-            find.byKey(const ValueKey('syncplay-advanced-origin')),
-          )
-          .controller!
-          .text,
-      'https://client.example.test:8443',
-    );
+      await tester.tap(find.byKey(const ValueKey('syncplay-advanced-mode')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('syncplay-advanced-websocket-url')),
+        findsNothing,
+      );
+      expect(
+        GStorage.setting.get(SyncPlayPreferenceKeys.advancedWebSocketUrl),
+        'wss://socket.example.test:9444/room',
+      );
+      expect(
+        GStorage.setting.get(SyncPlayPreferenceKeys.advancedOrigin),
+        'https://client.example.test:8443',
+      );
+      await tester.tap(find.byKey(const ValueKey('syncplay-advanced-mode')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(
+              find.byKey(const ValueKey('syncplay-advanced-websocket-url')),
+            )
+            .controller!
+            .text,
+        'wss://socket.example.test:9444/room',
+      );
+      expect(
+        tester
+            .widget<TextField>(
+              find.byKey(const ValueKey('syncplay-advanced-origin')),
+            )
+            .controller!
+            .text,
+        'https://client.example.test:8443',
+      );
 
-    await tester.tap(find.byKey(const ValueKey('syncplay-advanced-mode')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('syncplay-create-room')));
-    await tester.pumpAndSettle();
-    expect(observed.single.$1.toString(), 'wss://simple.example.test:9443/path');
-    expect(observed.single.$2, 'https://simple.example.test:9443');
-    expect(GStorage.setting.get(SyncPlayPreferenceKeys.advancedMode), isFalse);
+      await tester.tap(find.byKey(const ValueKey('syncplay-advanced-mode')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('syncplay-create-room')));
+      await tester.pumpAndSettle();
+      expect(
+        observed.single.$1.toString(),
+        'wss://simple.example.test:9443/path',
+      );
+      expect(observed.single.$2, 'https://simple.example.test:9443');
+      expect(
+        GStorage.setting.get(SyncPlayPreferenceKeys.advancedMode),
+        isFalse,
+      );
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(
-      _app(SyncPlayPage(networkStatusSource: network)),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<SwitchListTile>(
-        find.byKey(const ValueKey('syncplay-advanced-mode')),
-      ).value,
-      isFalse,
-    );
-    await tester.tap(find.byKey(const ValueKey('syncplay-advanced-mode')));
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<TextField>(
-            find.byKey(const ValueKey('syncplay-advanced-websocket-url')),
-          )
-          .controller!
-          .text,
-      'wss://socket.example.test:9444/room',
-    );
-    expect(
-      tester
-          .widget<TextField>(
-            find.byKey(const ValueKey('syncplay-advanced-origin')),
-          )
-          .controller!
-          .text,
-      'https://client.example.test:8443',
-    );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        _app(SyncPlayPage(networkStatusSource: network)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<SwitchListTile>(
+              find.byKey(const ValueKey('syncplay-advanced-mode')),
+            )
+            .value,
+        isFalse,
+      );
+      await tester.tap(find.byKey(const ValueKey('syncplay-advanced-mode')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(
+              find.byKey(const ValueKey('syncplay-advanced-websocket-url')),
+            )
+            .controller!
+            .text,
+        'wss://socket.example.test:9444/room',
+      );
+      expect(
+        tester
+            .widget<TextField>(
+              find.byKey(const ValueKey('syncplay-advanced-origin')),
+            )
+            .controller!
+            .text,
+        'https://client.example.test:8443',
+      );
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    service.dispose();
-    Get.reset();
-  }, timeout: const Timeout(Duration(minutes: 3)));
+      await tester.pumpWidget(const SizedBox.shrink());
+      service.dispose();
+      Get.reset();
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
 
   testWidgets('renders an active room and shared public-video card', (
     tester,
@@ -498,7 +516,7 @@ void main() {
       storedEntry['serverAddress'],
       'wss://sync.example.test:9443/ws',
     );
-    expect(storedEntry['displayName'], 'ExPiliPlus');
+    expect(storedEntry['displayName'], 'Yuri');
     expect(
       find.byWidgetPredicate(
         (widget) => widget is Text && widget.data?.contains('ROOM42') == true,
@@ -511,207 +529,249 @@ void main() {
     expect(find.textContaining('render-only-token'), findsOneWidget);
     await _saveCapture(tester, 'active-room-dark-zh.png');
     try {
-      await tester.runAsync(
-        service.leaveRoom,
-      ).timeout(
-        const Duration(seconds: 5),
-        onTimeout: () => throw TimeoutException(
-          'SyncPlay leaveRoom did not finish during render-test cleanup',
-        ),
-      );
+      await tester
+          .runAsync(
+            service.leaveRoom,
+          )
+          .timeout(
+            const Duration(seconds: 5),
+            onTimeout: () => throw TimeoutException(
+              'SyncPlay leaveRoom did not finish during render-test cleanup',
+            ),
+          );
     } finally {
       service.dispose();
       Get.reset();
     }
   }, timeout: const Timeout(Duration(minutes: 3)));
 
-  testWidgets('cloud states are icon-only and successful rooms create safe history', (
-    tester,
-  ) async {
-    _setTestViewSize(tester, const Size(440, 820));
-    addTearDown(() => _resetTestViewSize(tester));
-    final network = _FakeNetworkStatusSource(false);
-    addTearDown(network.close);
-    final socket = _ScreenshotSocket();
-    final service = SyncPlayService(
-      reconnectEnabled: false,
-      socketFactory: (_, __) async => socket,
-    );
-    Get.put(service, permanent: true);
-
-    await tester.pumpWidget(
-      _app(SyncPlayPage(networkStatusSource: network)),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey('syncplay-cloud-disconnected')),
-      findsOneWidget,
-    );
-    expect(find.text('未连接'), findsNothing);
-    final disconnectedSemantics = tester.widget<Semantics>(
-      find.byKey(const ValueKey('syncplay-cloud-status')),
-    );
-    expect(disconnectedSemantics.properties.label, '尚未连接到房间');
-    expect(
-      tester
-          .widget<Icon>(
-            find.byKey(const ValueKey('syncplay-cloud-disconnected')),
-          )
-          .color,
-      Colors.white,
-    );
-
-    network.emit(true);
-    await tester.pump();
-    expect(find.byKey(const ValueKey('syncplay-cloud-offline')), findsOneWidget);
-    final offlineIcon = tester.widget<Icon>(
-      find.byKey(const ValueKey('syncplay-cloud-offline')),
-    );
-    expect(offlineIcon.icon, Icons.cloud_off);
-    expect(
-      offlineIcon.color,
-      ThemeData.dark(useMaterial3: true).colorScheme.error,
-    );
-    expect(
-      tester
-          .widget<Semantics>(find.byKey(const ValueKey('syncplay-cloud-status')))
-          .properties
-          .label,
-      '设备网络不可用',
-    );
-    await _saveCapture(tester, 'connection-offline-red-cloud-dark-zh.png');
-
-    network.emit(null);
-    await tester.pump();
-    expect(find.byKey(const ValueKey('syncplay-cloud-offline')), findsNothing);
-    expect(
-      tester
-          .widget<Icon>(find.byKey(const ValueKey('syncplay-cloud-disconnected')))
-          .color,
-      Colors.white,
-    );
-
-    network.emit(false);
-    await tester.pump();
-    service.lastErrorCode = 'origin_not_allowed';
-    service.notifyListeners();
-    await tester.pump();
-    expect(find.byKey(const ValueKey('syncplay-cloud-offline')), findsNothing);
-    expect(
-      tester
-          .widget<Icon>(find.byKey(const ValueKey('syncplay-cloud-disconnected')))
-          .color,
-      Colors.white,
-    );
-    expect(find.byKey(const ValueKey('syncplay-connection-error')), findsOneWidget);
-    service.lastErrorCode = null;
-    service.notifyListeners();
-    await tester.pump();
-    await tester.enterText(
-      find.byKey(const ValueKey('syncplay-server-address')),
-      'http://insecure.example.test/ws',
-    );
-    await tester.tap(find.byKey(const ValueKey('syncplay-create-room')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('syncplay-connection-error')), findsOneWidget);
-    expect(find.byKey(const ValueKey('syncplay-cloud-offline')), findsNothing);
-    expect(
-      tester
-          .widget<Icon>(find.byKey(const ValueKey('syncplay-cloud-disconnected')))
-          .color,
-      Colors.white,
-    );
-    expect(
-      GStorage.setting.get(SyncPlayPreferenceKeys.connectionHistory),
-      isNull,
-    );
-
-    await tester.enterText(
-      find.byKey(const ValueKey('syncplay-server-address')),
-      'sync.example.test:9443/ws',
-    );
-    await tester.tap(find.byKey(const ValueKey('syncplay-create-room')));
-    await tester.pumpAndSettle();
-    socket.emit({
-      'type': 'room:created',
-      'payload': {
-        'roomCode': 'ROOM42',
-        'memberId': 'render-member',
-        'joinToken': 'private-join-token-do-not-store',
-        'memberToken': 'private-member-token-do-not-store',
-      },
-    });
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('syncplay-cloud-connected')), findsOneWidget);
-    final connectedIcon = tester.widget<Icon>(
-      find.byKey(const ValueKey('syncplay-cloud-connected')),
-    );
-    expect(connectedIcon.icon, Icons.cloud_done);
-    expect(connectedIcon.color, Colors.white);
-    expect(find.text('ExPiliPlus'), findsOneWidget);
-    expect(find.text('wss://sync.example.test:9443/ws'), findsOneWidget);
-    final stored = GStorage.setting.get(
-      SyncPlayPreferenceKeys.connectionHistory,
-    ) as List;
-    expect(stored, hasLength(1));
-    expect(jsonEncode(stored), isNot(contains('private-join-token')));
-    expect(jsonEncode(stored), isNot(contains('private-member-token')));
-    expect(jsonEncode(stored), isNot(contains('ROOM42')));
-    expect(tester.takeException(), isNull);
-    service.dispose();
-    Get.reset();
-  }, timeout: const Timeout(Duration(minutes: 3)));
-
-  testWidgets('renders synthetic local history without empty-state placeholder', (
-    tester,
-  ) async {
-    final network = _FakeNetworkStatusSource(false);
-    addTearDown(network.close);
-    _setTestViewSize(tester, const Size(440, 820));
-    addTearDown(() => _resetTestViewSize(tester));
-    await tester.pumpWidget(
-      _app(SyncPlayPage(networkStatusSource: network)),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('syncplay-history-time')), findsNothing);
-    expect(find.textContaining('syncPlayHistory'), findsNothing);
-
-    final connectedAt = DateTime.now().toUtc().millisecondsSinceEpoch;
-    await tester.runAsync(() async {
-      await GStorage.setting.put(
-        SyncPlayPreferenceKeys.connectionHistory,
-        [
-          {
-            'displayName': '海风房间',
-            'serverAddress': 'wss://sync.example.test:9443/ws',
-            'connectedAtEpochMs': connectedAt,
-          },
-        ],
+  testWidgets(
+    'cloud states are icon-only and successful rooms create safe history',
+    (
+      tester,
+    ) async {
+      _setTestViewSize(tester, const Size(440, 820));
+      addTearDown(() => _resetTestViewSize(tester));
+      final network = _FakeNetworkStatusSource(false);
+      addTearDown(network.close);
+      final socket = _ScreenshotSocket();
+      final service = SyncPlayService(
+        reconnectEnabled: false,
+        socketFactory: (_, __) async => socket,
       );
-    });
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(
-      _app(SyncPlayPage(networkStatusSource: network)),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('海风房间'), findsOneWidget);
-    expect(find.text('wss://sync.example.test:9443/ws'), findsOneWidget);
-    expect(find.byKey(const ValueKey('syncplay-history-time')), findsOneWidget);
-    expect(
-      tester
-          .widget<Text>(find.byKey(const ValueKey('syncplay-history-time')))
-          .data,
-      matches(RegExp(r'^\d{2}/\d{2}/\d{2} \d{2}:\d{2}$')),
-    );
-    expect(tester.takeException(), isNull);
-    await _saveCapture(tester, 'connection-history-portrait-dark-zh.png');
+      Get.put(service, permanent: true);
 
-    _setTestViewSize(tester, const Size(900, 620));
-    await tester.pumpAndSettle();
-    expect(find.text('海风房间'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await _saveCapture(tester, 'connection-history-landscape-dark-zh.png');
-  }, timeout: const Timeout(Duration(minutes: 3)));
+      await tester.pumpWidget(
+        _app(SyncPlayPage(networkStatusSource: network)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('syncplay-cloud-disconnected')),
+        findsOneWidget,
+      );
+      expect(find.text('未连接'), findsNothing);
+      final disconnectedSemantics = tester.widget<Semantics>(
+        find.byKey(const ValueKey('syncplay-cloud-status')),
+      );
+      expect(disconnectedSemantics.properties.label, '尚未连接到房间');
+      expect(
+        tester
+            .widget<Icon>(
+              find.byKey(const ValueKey('syncplay-cloud-disconnected')),
+            )
+            .color,
+        Colors.white,
+      );
+
+      network.emit(true);
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('syncplay-cloud-offline')),
+        findsOneWidget,
+      );
+      final offlineIcon = tester.widget<Icon>(
+        find.byKey(const ValueKey('syncplay-cloud-offline')),
+      );
+      expect(offlineIcon.icon, Icons.cloud_off);
+      expect(
+        offlineIcon.color,
+        ThemeData.dark(useMaterial3: true).colorScheme.error,
+      );
+      expect(
+        tester
+            .widget<Semantics>(
+              find.byKey(const ValueKey('syncplay-cloud-status')),
+            )
+            .properties
+            .label,
+        '设备网络不可用',
+      );
+      await _saveCapture(tester, 'connection-offline-red-cloud-dark-zh.png');
+
+      network.emit(null);
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('syncplay-cloud-offline')),
+        findsNothing,
+      );
+      expect(
+        tester
+            .widget<Icon>(
+              find.byKey(const ValueKey('syncplay-cloud-disconnected')),
+            )
+            .color,
+        Colors.white,
+      );
+
+      network.emit(false);
+      await tester.pump();
+      service.lastErrorCode = 'origin_not_allowed';
+      service.notifyListeners();
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('syncplay-cloud-offline')),
+        findsNothing,
+      );
+      expect(
+        tester
+            .widget<Icon>(
+              find.byKey(const ValueKey('syncplay-cloud-disconnected')),
+            )
+            .color,
+        Colors.white,
+      );
+      expect(
+        find.byKey(const ValueKey('syncplay-connection-error')),
+        findsOneWidget,
+      );
+      service.lastErrorCode = null;
+      service.notifyListeners();
+      await tester.pump();
+      await tester.enterText(
+        find.byKey(const ValueKey('syncplay-server-address')),
+        'http://insecure.example.test/ws',
+      );
+      await tester.tap(find.byKey(const ValueKey('syncplay-create-room')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('syncplay-connection-error')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('syncplay-cloud-offline')),
+        findsNothing,
+      );
+      expect(
+        tester
+            .widget<Icon>(
+              find.byKey(const ValueKey('syncplay-cloud-disconnected')),
+            )
+            .color,
+        Colors.white,
+      );
+      expect(
+        GStorage.setting.get(SyncPlayPreferenceKeys.connectionHistory),
+        isNull,
+      );
+
+      await tester.enterText(
+        find.byKey(const ValueKey('syncplay-server-address')),
+        'sync.example.test:9443/ws',
+      );
+      await tester.tap(find.byKey(const ValueKey('syncplay-create-room')));
+      await tester.pumpAndSettle();
+      socket.emit({
+        'type': 'room:created',
+        'payload': {
+          'roomCode': 'ROOM42',
+          'memberId': 'render-member',
+          'joinToken': 'private-join-token-do-not-store',
+          'memberToken': 'private-member-token-do-not-store',
+        },
+      });
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('syncplay-cloud-connected')),
+        findsOneWidget,
+      );
+      final connectedIcon = tester.widget<Icon>(
+        find.byKey(const ValueKey('syncplay-cloud-connected')),
+      );
+      expect(connectedIcon.icon, Icons.cloud_done);
+      expect(connectedIcon.color, Colors.white);
+      expect(find.text('Yuri'), findsOneWidget);
+      expect(find.text('wss://sync.example.test:9443/ws'), findsOneWidget);
+      final stored = GStorage.setting.get(
+        SyncPlayPreferenceKeys.connectionHistory,
+      ) as List;
+      expect(stored, hasLength(1));
+      expect(jsonEncode(stored), isNot(contains('private-join-token')));
+      expect(jsonEncode(stored), isNot(contains('private-member-token')));
+      expect(jsonEncode(stored), isNot(contains('ROOM42')));
+      expect(tester.takeException(), isNull);
+      service.dispose();
+      Get.reset();
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  testWidgets(
+    'renders synthetic local history without empty-state placeholder',
+    (
+      tester,
+    ) async {
+      final network = _FakeNetworkStatusSource(false);
+      addTearDown(network.close);
+      _setTestViewSize(tester, const Size(440, 820));
+      addTearDown(() => _resetTestViewSize(tester));
+      await tester.pumpWidget(
+        _app(SyncPlayPage(networkStatusSource: network)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('syncplay-history-time')), findsNothing);
+      expect(find.textContaining('syncPlayHistory'), findsNothing);
+
+      final connectedAt = DateTime.now().toUtc().millisecondsSinceEpoch;
+      await tester.runAsync(() async {
+        await GStorage.setting.put(
+          SyncPlayPreferenceKeys.connectionHistory,
+          [
+            {
+              'displayName': '海风房间',
+              'serverAddress': 'wss://sync.example.test:9443/ws',
+              'connectedAtEpochMs': connectedAt,
+            },
+          ],
+        );
+      });
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        _app(SyncPlayPage(networkStatusSource: network)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('海风房间'), findsOneWidget);
+      expect(find.text('wss://sync.example.test:9443/ws'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('syncplay-history-time')),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey('syncplay-history-time')))
+            .data,
+        matches(RegExp(r'^\d{2}/\d{2}/\d{2} \d{2}:\d{2}$')),
+      );
+      expect(tester.takeException(), isNull);
+      await _saveCapture(tester, 'connection-history-portrait-dark-zh.png');
+
+      _setTestViewSize(tester, const Size(900, 620));
+      await tester.pumpAndSettle();
+      expect(find.text('海风房间'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _saveCapture(tester, 'connection-history-landscape-dark-zh.png');
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
 
   testWidgets(
     'player panel overlays video, adapts orientation, and preserves the room on close',
@@ -778,7 +838,9 @@ void main() {
         findsOneWidget,
       );
       final portraitSize = MediaQuery.sizeOf(
-        tester.element(find.byKey(const ValueKey('syncplay-video-stays-mounted'))),
+        tester.element(
+          find.byKey(const ValueKey('syncplay-video-stays-mounted')),
+        ),
       );
       final portraitPanelRect = tester.getRect(
         find.byKey(const ValueKey('syncplay-player-panel')),
@@ -815,7 +877,10 @@ void main() {
       final landscapeJoinRect = tester.getRect(
         find.byKey(const ValueKey('syncplay-join-room')),
       );
-      expect(landscapeCreateRect.left, greaterThan(landscapeNicknameRect.right));
+      expect(
+        landscapeCreateRect.left,
+        greaterThan(landscapeNicknameRect.right),
+      );
       expect(landscapeJoinRect.left, greaterThan(landscapeInviteRect.right));
       expect(tester.takeException(), isNull);
       await _saveCapture(tester, 'player-panel-landscape-form-dark-zh.png');
@@ -1007,7 +1072,12 @@ void main() {
                             context: playerContext,
                             builder: (menuContext) => SafeArea(
                               child: Padding(
-                                padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  18,
+                                  16,
+                                  24,
+                                ),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -1120,7 +1190,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(socketAttempts, 0);
-    expect(find.byKey(const ValueKey('syncplay-connection-error')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('syncplay-connection-error')),
+      findsOneWidget,
+    );
     expect(find.textContaining('wss://'), findsOneWidget);
     service.dispose();
     Get.reset();

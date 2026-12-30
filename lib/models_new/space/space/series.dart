@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/space/space/item.dart';
+import 'package:yuri/models_new/space/space/item.dart';
 
 class SpaceSeries {
   List<Item>? item;

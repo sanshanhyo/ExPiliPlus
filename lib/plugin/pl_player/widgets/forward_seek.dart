@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ForwardSeekIndicator extends StatefulWidget {

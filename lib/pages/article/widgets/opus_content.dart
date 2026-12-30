@@ -1,30 +1,30 @@
-import 'package:ex_piliplus/pages/article/widgets/reader_preferences.dart';
+import 'package:yuri/pages/article/widgets/reader_preferences.dart';
 
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/gesture/tap_gesture_recognizer.dart';
-import 'package:ex_piliplus/common/widgets/image/cached_network_svg_image.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/image_grid/image_grid_view.dart';
-import 'package:ex_piliplus/common/widgets/image_viewer/hero.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/models/common/image_preview_type.dart';
-import 'package:ex_piliplus/models/common/image_type.dart';
-import 'package:ex_piliplus/models/dynamics/article_content_model.dart'
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/gesture/tap_gesture_recognizer.dart';
+import 'package:yuri/common/widgets/image/cached_network_svg_image.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/image_grid/image_grid_view.dart';
+import 'package:yuri/common/widgets/image_viewer/hero.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/models/common/image_preview_type.dart';
+import 'package:yuri/models/common/image_type.dart';
+import 'package:yuri/models/dynamics/article_content_model.dart'
     show ArticleContentModel, Rich, Style, Word, Node;
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/common/widgets/sliver/sliver_reverse.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/vote.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/parse_string.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/common/widgets/sliver/sliver_reverse.dart';
+import 'package:yuri/pages/dynamics/widgets/vote.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/num_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/parse_string.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;

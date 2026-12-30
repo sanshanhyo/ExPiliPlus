@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models/common/enum_with_label.dart';
+import 'package:yuri/models/common/enum_with_label.dart';
 
 enum AudioOutput implements EnumWithLabel {
   opensles('OpenSL ES'),

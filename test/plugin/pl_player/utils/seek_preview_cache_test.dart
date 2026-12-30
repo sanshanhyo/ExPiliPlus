@@ -3,9 +3,9 @@ import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/plugin/pl_player/utils/seek_preview_cache.dart';
-import 'package:ex_piliplus/common/widgets/cropped_image.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/video_shot_image.dart';
+import 'package:yuri/plugin/pl_player/utils/seek_preview_cache.dart';
+import 'package:yuri/common/widgets/cropped_image.dart';
+import 'package:yuri/plugin/pl_player/widgets/video_shot_image.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

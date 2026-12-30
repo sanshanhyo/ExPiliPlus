@@ -1,0 +1,14 @@
+name: octo_image
+publish_to: none
+description: A multifunctional Flutter image widget. Supports placeholders, error widgets and image transformers with fading.
+version: 2.1.2
+homepage: https://github.com/Baseflow/octo_image
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.10.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: any

@@ -1,40 +1,41 @@
 import 'dart:async' show StreamSubscription;
 
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/common/widgets/flutter/page/tabs.dart';
-import 'package:ex_piliplus/common/widgets/image/image_save.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/keep_alive_wrapper.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/common/widgets/stat/stat.dart';
-import 'package:ex_piliplus/http/fav.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/common/episode_panel_type.dart';
-import 'package:ex_piliplus/models/common/pgc_episode_type.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/episode.dart' as pgc;
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/episode.dart' as ugc;
-import 'package:ex_piliplus/models_new/video/video_detail/page.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/section.dart';
-import 'package:ex_piliplus/pages/common/common_intro_controller.dart';
-import 'package:ex_piliplus/pages/common/slide/common_slide_page.dart';
-import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
-import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
-import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/page.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/localized_server_text.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/scroll_offset_helper.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/button/icon_button.dart';
+import 'package:yuri/common/widgets/flutter/page/tabs.dart';
+import 'package:yuri/common/widgets/image/image_save.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/keep_alive_wrapper.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/common/widgets/stat/stat.dart';
+import 'package:yuri/http/fav.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models/common/episode_panel_type.dart';
+import 'package:yuri/models/common/pgc_episode_type.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/episode.dart' as pgc;
+import 'package:yuri/models_new/pgc/pgc_info_model/result.dart';
+import 'package:yuri/models_new/video/video_detail/data.dart';
+import 'package:yuri/models_new/video/video_detail/episode.dart' as ugc;
+import 'package:yuri/models_new/video/video_detail/page.dart';
+import 'package:yuri/models_new/video/video_detail/section.dart';
+import 'package:yuri/pages/common/common_intro_controller.dart';
+import 'package:yuri/pages/common/slide/common_slide_page.dart';
+import 'package:yuri/pages/video/introduction/pgc/controller.dart';
+import 'package:yuri/pages/video/introduction/ugc/controller.dart';
+import 'package:yuri/pages/video/introduction/ugc/widgets/page.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/localized_server_text.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/scroll_offset_helper.dart';
 import 'package:collection/collection.dart';
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -220,7 +221,7 @@ class _EpisodePanelState extends State<EpisodePanel>
         _videoDetail = _ugcController.videoDetail.rawValue;
         _sections = _videoDetail.ugcSeason!.sections!;
         if (_sections.length > 1) {
-          _tabController = TabController(
+          _tabController = AppTabController(
             vsync: this,
             length: _sections.length,
             initialIndex: _ugcController.sectionIndex,

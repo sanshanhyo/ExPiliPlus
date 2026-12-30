@@ -1,5 +1,5 @@
 import 'package:intl/intl.dart' show DateFormat;
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 import 'package:get/get.dart';
 
 abstract final class DateFormatUtils {

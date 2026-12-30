@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/features/sync_play/sync_play_protocol.dart';
+import 'package:yuri/features/sync_play/sync_play_protocol.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

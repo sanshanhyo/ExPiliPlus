@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/pages/video/widgets/desktop_sidebar_swipe.dart';
+import 'package:yuri/pages/video/widgets/desktop_sidebar_swipe.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

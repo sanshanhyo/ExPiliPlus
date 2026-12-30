@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/plugin/pl_player/widgets/darwin_gif_converter.dart';
+import 'package:yuri/plugin/pl_player/widgets/darwin_gif_converter.dart';
 
 /// Backward-compatible name for callers and existing iOS tests.
 class IosGifConverter extends DarwinGifConverter {

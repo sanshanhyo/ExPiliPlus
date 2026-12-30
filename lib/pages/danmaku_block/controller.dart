@@ -1,10 +1,11 @@
 import 'dart:convert';
 
-import 'package:ex_piliplus/http/danmaku_block.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/dm_block_type.dart';
-import 'package:ex_piliplus/models/user/danmaku_block.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/http/danmaku_block.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/dm_block_type.dart';
+import 'package:yuri/models/user/danmaku_block.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:archive/archive.dart' show getCrc32;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -24,7 +25,7 @@ class DanmakuBlockController extends GetxController
   void onInit() {
     super.onInit();
     queryDanmakuFilter();
-    tabController = TabController(length: 3, vsync: this);
+    tabController = AppTabController(length: 3, vsync: this);
   }
 
   @override

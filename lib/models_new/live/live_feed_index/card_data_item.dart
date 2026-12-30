@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/live/live_feed_index/card_data_list_item.dart';
+import 'package:yuri/models_new/live/live_feed_index/card_data_list_item.dart';
 
 class CardDataItem {
   final List<CardLiveItem>? list;

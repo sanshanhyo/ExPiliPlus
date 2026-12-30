@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/prediction/prediction_snapshot.dart';
-import 'package:ex_piliplus/pages/prediction/mobile_prediction.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/prediction/prediction_snapshot.dart';
+import 'package:yuri/pages/prediction/mobile_prediction.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

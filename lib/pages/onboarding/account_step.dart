@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
 
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/login/controller.dart';
-import 'package:ex_piliplus/pages/login/view.dart';
-import 'package:ex_piliplus/pages/onboarding/guide_popup.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/login/controller.dart';
+import 'package:yuri/pages/login/view.dart';
+import 'package:yuri/pages/onboarding/guide_popup.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';

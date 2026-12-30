@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/pages/audio/controller.dart';
-import 'package:ex_piliplus/pages/audio/mobile_audio_session.dart';
-import 'package:ex_piliplus/pages/audio/mobile_mini_player.dart';
+import 'package:yuri/pages/audio/controller.dart';
+import 'package:yuri/pages/audio/mobile_audio_session.dart';
+import 'package:yuri/pages/audio/mobile_mini_player.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

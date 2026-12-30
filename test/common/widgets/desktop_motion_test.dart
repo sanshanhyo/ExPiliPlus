@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/flutter/page/tabs.dart' as pages;
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/flutter/page/tabs.dart' as pages;
 import 'package:flutter/gestures.dart' show HorizontalDragGestureRecognizer;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/features/sync_play/sync_play_service.dart';
+import 'package:yuri/features/sync_play/sync_play_service.dart';
 
 /// A deliberately small, credential-free record of a successful room join.
 /// Room codes, join/member tokens and Bilibili account data are never stored.

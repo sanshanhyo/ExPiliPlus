@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/image/image_save.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/stat/stat.dart';
-import 'package:ex_piliplus/models/common/stat_type.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_rank/pgc_rank_item_model.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/image/image_save.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/stat/stat.dart';
+import 'package:yuri/models/common/stat_type.dart';
+import 'package:yuri/models_new/pgc/pgc_rank/pgc_rank_item_model.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PgcRankItem extends StatelessWidget {

@@ -1,18 +1,18 @@
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart'
     show ReloadMixin;
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/reply.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/common/dyn/common_dyn_controller.dart';
-import 'package:ex_piliplus/pages/common/reply/reply_controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/reply.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/common/dyn/common_dyn_controller.dart';
+import 'package:yuri/pages/common/reply/reply_controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/id_utils.dart';
 
 import 'dart:async';
 
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/item.dart';
 
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';

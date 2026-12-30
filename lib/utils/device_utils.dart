@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/utils/android/bindings.g.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/utils/android/bindings.g.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'dart:io' show Platform, exit;
 
 import 'package:flutter/widgets.dart' show WidgetsBinding, Size;

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:ex_piliplus/services/startup_journal.dart';
+import 'package:yuri/services/startup_journal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

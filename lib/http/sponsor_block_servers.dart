@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/http/constants.dart';
+import 'package:yuri/http/constants.dart';
 
 /// Official directory snapshot, checked against server capabilities on 2026-12-12.
 /// https://github.com/BilibiliSponsorBlock/server_list/blob/main/data/servers.json

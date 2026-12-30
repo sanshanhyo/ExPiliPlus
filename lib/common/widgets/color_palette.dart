@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/style.dart';
+import 'package:yuri/common/style.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ColorPalette extends StatelessWidget {

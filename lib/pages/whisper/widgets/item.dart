@@ -1,29 +1,30 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:convert';
 
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
-import 'package:ex_piliplus/common/widgets/flutter/list_tile.dart';
-import 'package:ex_piliplus/common/widgets/pendant_avatar.dart';
-import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pb.dart'
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:yuri/common/widgets/flutter/list_tile.dart';
+import 'package:yuri/common/widgets/pendant_avatar.dart';
+import 'package:yuri/grpc/bilibili/app/im/v1.pb.dart'
     show Session, SessionId, SessionPageType;
-import 'package:ex_piliplus/grpc/im.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/msg.dart';
-import 'package:ex_piliplus/pages/msg_feed_top/sys_msg/view.dart';
-import 'package:ex_piliplus/pages/whisper_detail/view.dart';
-import 'package:ex_piliplus/pages/whisper/widgets/swipe_session.dart';
-import 'package:ex_piliplus/pages/whisper_secondary/view.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/grpc/im.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/msg.dart';
+import 'package:yuri/pages/msg_feed_top/sys_msg/view.dart';
+import 'package:yuri/pages/whisper_detail/view.dart';
+import 'package:yuri/pages/whisper/widgets/swipe_session.dart';
+import 'package:yuri/pages/whisper_secondary/view.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart' hide ListTile;
@@ -134,7 +135,7 @@ class WhisperSessionItem extends StatelessWidget {
               name: '/whisperPanel/group/${sessionPageType.name}',
             );
           } else {
-            Get.to(page);
+            MobilePageRoute.open<void>(page);
           }
         } else {
           SmartDialog.showToast(item.id.foldId.type.name);

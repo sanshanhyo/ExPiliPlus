@@ -1,20 +1,22 @@
-import 'dart:async' show FutureOr;
+import 'dart:async' show unawaited;
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/widgets/floating_notice.dart';
+import 'package:yuri/account/session.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/common/widgets/floating_notice.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/services/app_webview_environment.dart';
-import 'package:ex_piliplus/services/account_service.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/linux_cookie_manager.dart';
-import 'package:ex_piliplus/utils/request_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/services/app_webview_environment.dart';
+import 'package:yuri/services/account_service.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/linux_cookie_manager.dart';
+import 'package:yuri/utils/request_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:collection/collection.dart';
 import 'package:crypto/crypto.dart' show Digest;
 import 'package:flutter_inappwebview/flutter_inappwebview.dart' as web;
@@ -23,13 +25,34 @@ import 'package:get/get.dart';
 
 abstract final class LoginUtils {
   static final _loginNotice = NoticeChannel();
-  static FutureOr setWebCookie([Account? account]) {
-    if (Platform.isLinux) return null;
-    final cookies = (account ?? Accounts.main).cookieJar.toList();
+  static final _webWrites = SessionWriteQueue();
+  // Only names are retained. Cookies themselves remain in the account jar.
+  static Set<String> _websiteCookieNames = {};
+
+  static Future<void> setWebCookie() =>
+      _webWrites.schedule(Accounts.mainSession, _writeWebCookie);
+
+  static Future<void> _writeWebCookie(Account account) async {
+    if (Platform.isLinux) return;
+    final cookies = account.cookieJar.toList();
     final webManager = web.CookieManager.instance(
       webViewEnvironment: AppWebViewEnvironment.current,
     );
-    return Future.wait(
+    final names = cookies.map((cookie) => cookie.name).toSet();
+    // A later account may omit a cookie the previous profile supplied.
+    // Keep third-party cookies untouched and clear only Bilibili profile keys.
+    final stale = _websiteCookieNames.difference(names);
+    _websiteCookieNames.addAll(names);
+    await Future.wait([
+      for (final name in stale)
+        webManager.deleteCookie(
+          url: web.WebUri('https://www.bilibili.com'),
+          domain: '.bilibili.com',
+          name: name,
+        ),
+    ]);
+    _websiteCookieNames = names;
+    await Future.wait(
       cookies.map(
         (cookie) => webManager.setCookie(
           url: web.WebUri(
@@ -47,14 +70,17 @@ abstract final class LoginUtils {
   }
 
   static Future<void> onLoginMain() async {
-    final account = Accounts.main;
-    final res = await UserHttp.userInfo();
+    final session = Accounts.mainSession;
+    final account = session.account;
+    final res = await session.read((a) => UserHttp.userInfo(account: a));
+    if (res == null || !session.isCurrent) return;
     if (res case Success(:final response)) {
-      setWebCookie(account);
+      if (response.isLogin == true && response.mid != account.mid) return;
+      unawaited(setWebCookie());
       RequestUtils.syncHistoryStatus();
       if (response.isLogin == true) {
         final accountService = Get.find<AccountService>()
-          ..face.value = response.face!;
+          ..face.value = response.face ?? '';
 
         if (accountService.isLogin.value) {
           accountService.isLogin.refresh();
@@ -71,7 +97,11 @@ abstract final class LoginUtils {
       // 获取用户信息失败
       final errMsg = res.toString();
       if (errMsg == '账号未登录') {
-        await Accounts.deleteAll({account});
+        if (account is! LoginAccount || !Accounts.isStored(account)) return;
+        final deletion = Accounts.deleteAll({account});
+        final loggedOut = Accounts.mainSession;
+        await deletion;
+        if (!loggedOut.isCurrent || loggedOut.account.isLogin) return;
         final overlay = Get.key.currentState?.overlay;
         if (overlay != null && overlay.mounted) {
           _loginNotice.show(
@@ -83,24 +113,29 @@ abstract final class LoginUtils {
             ),
           );
         }
-      } else {
+      } else if (Get.context != null) {
         SmartDialog.showToast(errMsg);
       }
     }
   }
 
   static Future<void> onLogoutMain() {
+    GlobalData().coins = null;
     Get.find<AccountService>()
       ..face.value = ''
       ..isLogin.value = false;
 
     return Future.wait([
-      if (Platform.isLinux)
-        LinuxCookieManager.deleteAllCookies()
-      else
-        web.CookieManager.instance(
-          webViewEnvironment: AppWebViewEnvironment.current,
-        ).deleteAllCookies(),
+      _webWrites.schedule(Accounts.mainSession, (_) async {
+        if (Platform.isLinux) {
+          await LinuxCookieManager.deleteAllCookies();
+        } else {
+          await web.CookieManager.instance(
+            webViewEnvironment: AppWebViewEnvironment.current,
+          ).deleteAllCookies();
+          _websiteCookieNames.clear();
+        }
+      }),
       GStorage.userInfo.delete('userInfoCache'),
     ]);
   }

@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
 import 'package:material_ui/material_ui.dart';
 
 const Widget m3eLoading = Center(child: GlassMotion.dots());

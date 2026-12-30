@@ -1,8 +1,9 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/models/common/app_font_family.dart';
-import 'package:ex_piliplus/services/app_font_manager.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/models/common/app_font_family.dart';
+import 'package:yuri/services/app_font_manager.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
@@ -124,10 +125,12 @@ class AppFontFamilyDialog extends StatelessWidget {
             ? Center(
                 child: SizedBox.square(
                   dimension: 22,
-                  child: CircularProgressIndicator(
-                    value: progressValue,
-                    strokeWidth: 2.5,
-                  ),
+                  child: progressValue == null
+                      ? const GlassMotion.ring(size: 22)
+                      : CircularProgressIndicator(
+                          value: progressValue,
+                          strokeWidth: 2.5,
+                        ),
                 ),
               )
             : downloaded

@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/menu_row.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/danmaku_options.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/theme_utils.dart';
+import 'package:yuri/common/widgets/button/icon_button.dart';
+import 'package:yuri/pages/video/introduction/ugc/widgets/menu_row.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/plugin/pl_player/utils/danmaku_options.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/theme_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

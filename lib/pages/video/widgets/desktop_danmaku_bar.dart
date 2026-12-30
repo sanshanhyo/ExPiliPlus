@@ -1,19 +1,19 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/pages/video/send_danmaku/submission.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/setting/slide_color_picker.dart';
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/pages/video/send_danmaku/submission.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -263,28 +263,26 @@ class DesktopDanmakuBarState extends State<DesktopDanmakuBar> {
                         ? const TextStyle(color: Colors.white70)
                         : null,
                     isDense: true,
-                    filled: true,
-                    fillColor: WidgetStateColor.resolveWith(
-                      (states) => states.contains(WidgetState.focused)
-                          ? (widget.overlay
-                                ? Colors.black.withValues(alpha: .34)
-                                : colors.primary.withValues(alpha: .11))
-                          : widget.overlay
-                          ? Colors.transparent
-                          : colors.onSurface.withValues(alpha: .05),
-                    ),
+                    filled: false,
+                    fillColor: Colors.transparent,
+                    hoverColor: Colors.transparent,
+                    focusColor: Colors.transparent,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                     border: InputBorder.none,
-                    enabledBorder: const OutlineInputBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(18)),
-                      borderSide: BorderSide.none,
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      borderSide: BorderSide(
-                        color: accent.withValues(alpha: .5),
-                      ),
-                    ),
+                    enabledBorder: widget.overlay
+                        ? const OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(18)),
+                            borderSide: BorderSide.none,
+                          )
+                        : InputBorder.none,
+                    focusedBorder: widget.overlay
+                        ? OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(18),
+                            borderSide: BorderSide(
+                              color: accent.withValues(alpha: .5),
+                            ),
+                          )
+                        : InputBorder.none,
                     disabledBorder: InputBorder.none,
                   ),
                 ),

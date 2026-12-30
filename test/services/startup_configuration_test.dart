@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:ex_piliplus/services/startup_configuration.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/services/startup_configuration.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 

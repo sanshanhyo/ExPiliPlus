@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/http/sponsor_block_servers.dart';
-import 'package:ex_piliplus/models/common/app_language.dart';
-import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
-import 'package:ex_piliplus/models/user/danmaku_rule.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/preference_policy.dart';
+import 'package:yuri/http/sponsor_block_servers.dart';
+import 'package:yuri/models/common/app_language.dart';
+import 'package:yuri/models/common/comment_plus_one_mode.dart';
+import 'package:yuri/models/user/danmaku_rule.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/preference_policy.dart';
 
 abstract final class SettingsBackup {
   static const int defaultThemeColorIndex = 0;

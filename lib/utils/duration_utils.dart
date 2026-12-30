@@ -1,6 +1,6 @@
 import 'dart:math' show pow;
 
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 
 abstract final class DurationUtils {
   static String formatDuration(num? seconds) {

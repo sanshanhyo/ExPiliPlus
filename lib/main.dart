@@ -1,60 +1,60 @@
-import 'package:ex_piliplus/pages/audio/mobile_audio_session.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:yuri/pages/audio/mobile_audio_session.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
 
 import 'dart:async' show unawaited;
 import 'dart:io';
 
-import 'package:ex_piliplus/build_config.dart';
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/common/widgets/back_detector.dart';
-import 'package:ex_piliplus/common/widgets/custom_toast.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/route_aware_mixin.dart';
-import 'package:ex_piliplus/common/widgets/scale_app.dart';
-import 'package:ex_piliplus/common/widgets/scroll_behavior.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/home/widgets/desktop_search_bar.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
-import 'package:ex_piliplus/pages/onboarding/entry.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_composer.dart';
-import 'package:ex_piliplus/pages/video/widgets/desktop_mini_player.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/desktop_system_pip.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/fullscreen.dart';
-import 'package:ex_piliplus/router/app_pages.dart';
-import 'package:ex_piliplus/router/desktop_page_route.dart';
-import 'package:ex_piliplus/services/account_service.dart';
-import 'package:ex_piliplus/services/app_locale_controller.dart';
-import 'package:ex_piliplus/services/app_font_manager.dart';
-import 'package:ex_piliplus/services/app_theme.dart';
-import 'package:ex_piliplus/services/app_webview_environment.dart';
-import 'package:ex_piliplus/services/download/download_service.dart';
-import 'package:ex_piliplus/services/logger.dart';
-import 'package:ex_piliplus/services/service_locator.dart';
-import 'package:ex_piliplus/services/startup_journal.dart';
-import 'package:ex_piliplus/services/native_startup.dart';
-import 'package:ex_piliplus/services/startup_recovery.dart';
-import 'package:ex_piliplus/pages/root/startup_recovery_page.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/cache_manager.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
-import 'package:ex_piliplus/utils/desktop_window_size.dart';
+import 'package:yuri/account/account_bootstrap.dart';
+import 'package:yuri/app/startup_pipeline.dart';
+import 'package:yuri/build_config.dart';
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/common/widgets/back_detector.dart';
+import 'package:yuri/common/widgets/custom_toast.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/route_aware_mixin.dart';
+import 'package:yuri/common/widgets/scale_app.dart';
+import 'package:yuri/common/widgets/scroll_behavior.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/home/widgets/desktop_search_bar.dart';
+import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:yuri/pages/onboarding/entry.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_composer.dart';
+import 'package:yuri/pages/video/widgets/desktop_mini_player.dart';
+import 'package:yuri/plugin/pl_player/utils/desktop_system_pip.dart';
+import 'package:yuri/plugin/pl_player/utils/fullscreen.dart';
+import 'package:yuri/router/app_pages.dart';
+import 'package:yuri/router/desktop_page_route.dart';
+import 'package:yuri/services/account_service.dart';
+import 'package:yuri/services/app_locale_controller.dart';
+import 'package:yuri/services/app_font_manager.dart';
+import 'package:yuri/services/app_theme.dart';
+import 'package:yuri/services/app_webview_environment.dart';
+import 'package:yuri/services/download/download_service.dart';
+import 'package:yuri/services/logger.dart';
+import 'package:yuri/services/service_locator.dart';
+import 'package:yuri/services/startup_journal.dart';
+import 'package:yuri/services/native_startup.dart';
+import 'package:yuri/services/startup_recovery.dart';
+import 'package:yuri/pages/root/startup_recovery_page.dart';
+import 'package:yuri/utils/cache_manager.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/desktop_window_size.dart';
 import 'package:nativeapi/nativeapi.dart' as nativeapi show Size;
-import 'package:ex_piliplus/utils/desktop/calc_window_position.dart';
-import 'package:ex_piliplus/utils/desktop/frame_profile.dart';
-import 'package:ex_piliplus/utils/json_file_handler.dart';
-import 'package:ex_piliplus/utils/max_screen_size.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/request_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/theme_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/utils/ios/pip_helper.dart';
+import 'package:yuri/utils/desktop/calc_window_position.dart';
+import 'package:yuri/utils/desktop/frame_profile.dart';
+import 'package:yuri/utils/json_file_handler.dart';
+import 'package:yuri/utils/max_screen_size.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/request_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/theme_utils.dart';
+import 'package:yuri/utils/ios/pip_helper.dart';
 
 import 'package:catcher_2/catcher_2.dart';
 import 'package:collection/collection.dart';
@@ -64,7 +64,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
-import 'package:hive_ce/hive.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
@@ -77,7 +76,7 @@ Future<void> _initDownPath() async {
     if (customDownPath != null && customDownPath.isNotEmpty) {
       try {
         final dir = Directory(customDownPath);
-        if (!dir.existsSync()) {
+        if (!await dir.exists()) {
           await dir.create(recursive: true);
         }
         downloadPath = customDownPath;
@@ -102,7 +101,11 @@ Future<void> _initDownPath() async {
 }
 
 Future<void> _initTmpPath() async {
-  tmpDirPath = (await getTemporaryDirectory()).path;
+  final directory = await getTemporaryDirectory();
+  tmpDirPath = directory.path;
+  if (PlatformUtils.isDesktop) {
+    await CacheManager.ensureInitialized(temporaryDirectory: directory);
+  }
 }
 
 Future<void> _initAppPath() async {
@@ -158,41 +161,21 @@ Future<void> startApp({bool useScaledBinding = true}) async {
   final nativeStartup = Platform.isAndroid ? (NativeStartup()..start()) : null;
   await _initAppPath();
   StartupRecoveryController? startup;
-  var settingsReady = false;
   var appMounted = false;
   if (Platform.isAndroid) {
-    Future<void> flushUserData() async {
-      if (!settingsReady) {
-        // A failed open can leave only some boxes available. Close those via
-        // Hive's registry without touching uninitialized late-final fields.
-        await Hive.close();
-        return;
-      }
-      await Future.wait([
-        if (GStorage.setting.isOpen) GStorage.setting.flush(),
-        if (GStorage.userInfo.isOpen) GStorage.userInfo.flush(),
-        if (GStorage.historyWord.isOpen) GStorage.historyWord.flush(),
-        if (GStorage.localCache.isOpen) GStorage.localCache.flush(),
-        if (GStorage.video.isOpen) GStorage.video.flush(),
-        if (GStorage.watchProgress.isOpen) GStorage.watchProgress.flush(),
-        if (Accounts.account.isOpen) Accounts.account.flush(),
-        if (GStorage.reply case final reply? when reply.isOpen) reply.flush(),
-      ]);
-    }
-
     startup = StartupRecoveryController(
       onReady: nativeStartup?.ready,
       journal: StartupJournal(
         File(path.join(appSupportDirPath, 'startup_recovery.json')),
       ),
       restartApp: () async {
-        await flushUserData();
+        await GStorage.flush();
         await const MethodChannel(
           'io.github.sanshanhyo.expiliplus/startup_recovery',
         ).invokeMethod<void>('restart');
       },
       closeApp: () async {
-        await flushUserData();
+        await GStorage.flush();
         exit(0);
       },
     );
@@ -243,13 +226,28 @@ Future<void> startApp({bool useScaledBinding = true}) async {
     await _initializeApp(
       useScaledBinding: useScaledBinding,
       startup: startup,
-      onSettingsReady: () => settingsReady = true,
       onAppMounted: () => appMounted = true,
     );
   } on StartupInterrupted {
     // A detected root failure has already persisted recovery and owns the UI.
   } catch (error, stack) {
-    if (startup == null) rethrow;
+    if (startup == null) {
+      if (!appMounted) {
+        try {
+          await GStorage.close();
+        } catch (cleanup, trace) {
+          LoggerUtils.reportWarning(
+            'Could not release startup storage',
+            error: cleanup,
+            stackTrace: trace,
+          );
+        }
+        // A production desktop bootstrap has no mounted window to recover
+        // into. Report a failed process instead of silently exiting as success.
+        if (PlatformUtils.isDesktop && useScaledBinding) exit(1);
+      }
+      rethrow;
+    }
     await startup.fail(error, stack);
   }
 }
@@ -257,46 +255,70 @@ Future<void> startApp({bool useScaledBinding = true}) async {
 Future<void> _initializeApp({
   required bool useScaledBinding,
   required StartupRecoveryController? startup,
-  required VoidCallback onSettingsReady,
   required VoidCallback onAppMounted,
-}) async {
-  await startup?.stage('media');
-  MediaKit.ensureInitialized();
-  await startup?.stage('storage');
-  try {
-    await GStorage.init();
-    await OnboardingEntry.prepare();
-  } catch (e, stackTrace) {
-    if (kDebugMode) {
-      debugPrint('GStorage init error: $e');
-      debugPrintStack(stackTrace: stackTrace);
-    }
-    if (startup != null) rethrow;
-    await Utils.copyText(e.toString(), needToast: false);
-    exit(0);
+}) {
+  JsonFileHandler? desktopLog;
+  Future<void> prepareDesktopLog() async {
+    if (Pref.enableLog) desktopLog = await JsonFileHandler.init();
   }
-  onSettingsReady();
+
+  return StartupPipeline(
+    media: MediaKit.ensureInitialized,
+    storage: () => _initializeStorage(startup),
+    font: () => _initializeFonts(useScaledBinding),
+    cache: () => _initializeCache(
+      desktopLog: PlatformUtils.isDesktop ? prepareDesktopLog : null,
+    ),
+    platform: _initializePlatform,
+    theme: () async {
+      if (Pref.dynamicColor) await AppTheme.loadPlatformColors();
+    },
+    interface: () => _mountApp(startup, onAppMounted, desktopLog),
+  ).run(
+    desktop: PlatformUtils.isDesktop,
+    beforeStage: startup?.stage,
+    onFailure: (stage, error, stack) {
+      if (startup == null) {
+        LoggerUtils.reportWarning(
+          'Startup failed during ${stage.name}',
+          error: error,
+          stackTrace: stack,
+        );
+      }
+    },
+  );
+}
+
+Future<void> _initializeStorage(StartupRecoveryController? startup) async {
+  await openStartupStorage(GStorage.init, desktop: PlatformUtils.isDesktop);
+  await OnboardingEntry.prepare();
   await startup?.settingsReady(GStorage.setting);
   if (PlatformUtils.isDesktop) {
     DesktopShortcutBindings.attachToStore(GStorage.setting);
   }
-  await startup?.stage('font');
+}
+
+Future<void> _initializeFonts(bool useScaledBinding) async {
   await AppFontManager.init();
   if (useScaledBinding) {
     ScaledWidgetsFlutterBinding.instance.scaleFactor = Pref.uiScale;
   }
-  await startup?.stage('cache');
+}
+
+Future<void> _initializeCache({Future<void> Function()? desktopLog}) async {
   await Future.wait([
     _initDownPath(),
     _initTmpPath(),
-    CacheManager.ensureInitialized(),
+    if (!PlatformUtils.isDesktop) CacheManager.ensureInitialized(),
+    if (desktopLog != null) desktopLog(),
   ]);
   Get
     ..lazyPut(AccountService.new)
     ..lazyPut(DownloadService.new);
   HttpOverrides.global = _CustomHttpOverrides();
+}
 
-  await startup?.stage('platform');
+Future<void> _initializePlatform() async {
   if (PlatformUtils.isMobile) {
     if (Platform.isAndroid) MaxScreenSize.init();
     setupServiceLocator();
@@ -311,7 +333,7 @@ Future<void> _initializeApp({
   }
 
   Request();
-  Request.setCookie();
+  AccountBootstrap.initialize();
   RequestUtils.syncHistoryStatus();
 
   SmartDialog.config.toast = SmartConfigToast(displayType: .onlyRefresh);
@@ -351,13 +373,13 @@ Future<void> _initializeApp({
       ScreenBrightnessPlatform.instance.setAutoReset(false);
     }
   }
+}
 
-  await startup?.stage('theme');
-  if (Pref.dynamicColor) {
-    await AppTheme.loadPlatformColors();
-  }
-
-  await startup?.stage('interface');
+Future<void> _mountApp(
+  StartupRecoveryController? startup,
+  VoidCallback onAppMounted,
+  JsonFileHandler? desktopLog,
+) async {
   startup?.captureLaunchConfiguration();
   final app = startup == null
       ? const MyApp()
@@ -370,7 +392,6 @@ Future<void> _initializeApp({
     // 异常捕获 logo记录
     final customParameters = {
       'Version': BuildConfig.versionName,
-      'Upstream Version': BuildConfig.upstreamVersion,
       'Release Build': BuildConfig.releaseBuild,
       'Build Time': DateFormatUtils.format(
         BuildConfig.buildTime,
@@ -380,7 +401,9 @@ Future<void> _initializeApp({
       'MPV Api Version':
           '${NativePlayer.apiVersion >> 16}.${NativePlayer.apiVersion & 0xFFFF}',
     };
-    final fileHandler = await JsonFileHandler.init();
+    final fileHandler = PlatformUtils.isDesktop
+        ? desktopLog
+        : await JsonFileHandler.init();
 
     Catcher2(
       [?fileHandler, const ConsoleHandler()],
@@ -502,10 +525,21 @@ class MyApp extends StatelessWidget {
     );
   }
 
-  static Widget _builder(BuildContext context, Widget? child) {
+  static Widget _builder(BuildContext context, Widget? child) =>
+      buildAppViewport(context, child!, desktop: PlatformUtils.isDesktop);
+
+  @visibleForTesting
+  static Widget buildAppViewport(
+    BuildContext context,
+    Widget child, {
+    required bool desktop,
+  }) {
     final uiScale = Pref.uiScale;
     final mediaQuery = MediaQuery.of(context);
     final textScaler = TextScaler.linear(Pref.defaultTextScale);
+    // Merge motion preferences inside the scaled MediaQuery, so descendants
+    // and dialog overlays never read stale system-only accessibility flags.
+    if (!desktop) child = VisualEffectsHost(child: child);
     if (uiScale != 1.0) {
       child = MediaQuery(
         data: mediaQuery.copyWith(
@@ -517,7 +551,7 @@ class MyApp extends StatelessWidget {
               systemBarTransitionPadding ?? mediaQuery.viewPadding / uiScale,
           devicePixelRatio: mediaQuery.devicePixelRatio * uiScale,
         ),
-        child: child!,
+        child: child,
       );
     } else {
       child = MediaQuery(
@@ -526,7 +560,7 @@ class MyApp extends StatelessWidget {
           padding: systemBarTransitionPadding,
           viewPadding: systemBarTransitionPadding,
         ),
-        child: child!,
+        child: child,
       );
     }
     if (Platform.isWindows) {
@@ -535,7 +569,7 @@ class MyApp extends StatelessWidget {
         child: SizedBox.expand(child: child),
       );
     }
-    if (PlatformUtils.isDesktop) {
+    if (desktop) {
       Get.rootController.defaultTransition = DesktopMotion.pageTransition(
         Pref.pageTransition,
         reduceMotion: mediaQuery.disableAnimations,
@@ -545,7 +579,7 @@ class MyApp extends StatelessWidget {
         child: DesktopMiniPlayerHost(child: child),
       );
     }
-    return VisualEffectsHost(child: child);
+    return child;
   }
 }
 
@@ -556,7 +590,7 @@ class _CustomHttpOverrides extends HttpOverrides {
     // ..maxConnectionsPerHost = 32
     /// The default value is 15 seconds.
     //   ..idleTimeout = const Duration(seconds: 15);
-    if (kDebugMode || Pref.badCertificateCallback) {
+    if (Pref.badCertificateCallback) {
       client.badCertificateCallback = (cert, host, port) => true;
     }
     return client;

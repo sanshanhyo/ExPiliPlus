@@ -1,30 +1,31 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:math';
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/pages/pgc/widgets/mobile_pgc_shelves.dart';
-import 'package:ex_piliplus/pages/pgc/widgets/mobile_pgc_spotlight.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/fav_type.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_index_result/list.dart';
-import 'package:ex_piliplus/pages/pgc/controller.dart';
-import 'package:ex_piliplus/pages/pgc/widgets/desktop_pgc_hero.dart';
-import 'package:ex_piliplus/pages/pgc/widgets/desktop_pgc_rows.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/pages/pgc_index/controller.dart';
-import 'package:ex_piliplus/pages/pgc_index/view.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/pages/pgc/widgets/mobile_pgc_shelves.dart';
+import 'package:yuri/pages/pgc/widgets/mobile_pgc_spotlight.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/fav_type.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/models_new/pgc/pgc_index_result/list.dart';
+import 'package:yuri/pages/pgc/controller.dart';
+import 'package:yuri/pages/pgc/widgets/desktop_pgc_hero.dart';
+import 'package:yuri/pages/pgc/widgets/desktop_pgc_rows.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/pages/pgc_index/controller.dart';
+import 'package:yuri/pages/pgc_index/view.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart' show tabBarView;
+import 'package:yuri/common/widgets/scroll_physics.dart' show tabBarView;
 
 import 'package:get/get.dart';
 
@@ -121,7 +122,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
 
   void _openIndex([int selected = 0]) {
     if (widget.tabType == HomeTabType.bangumi) {
-      Get.to(const PgcIndexPage());
+      MobilePageRoute.open<void>(const PgcIndexPage());
     } else {
       final titles = [
         context.l10n.homeAllMedia,
@@ -131,13 +132,14 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
         context.l10n.homeVarietyShows,
       ];
       List<int> types = const [102, 2, 5, 3, 7];
-      Get.to(
+      MobilePageRoute.open<void>(
         Scaffold(
           resizeToAvoidBottomInset: false,
           appBar: PlatformUtils.isDesktop
               ? AppBar(title: Text(context.l10n.homeMediaIndex))
               : LibraryAppBar(title: Text(context.l10n.homeMediaIndex)),
           body: DefaultTabController(
+            animationDuration: PlatformUtils.isMobile ? MobilePageRoute.tabDuration(context) : null,
             length: types.length,
             initialIndex: selected,
             child: Builder(

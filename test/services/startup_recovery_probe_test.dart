@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/pages/root/startup_recovery_page.dart';
-import 'package:ex_piliplus/services/startup_journal.dart';
-import 'package:ex_piliplus/services/startup_recovery.dart';
+import 'package:yuri/pages/root/startup_recovery_page.dart';
+import 'package:yuri/services/startup_journal.dart';
+import 'package:yuri/services/startup_recovery.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';

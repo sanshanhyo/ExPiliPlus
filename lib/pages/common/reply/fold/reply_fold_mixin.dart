@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show FoldCard, MainListReply, MixedCard, ReplyInfo;
-import 'package:ex_piliplus/grpc/reply.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/common/reply/reply_controller.dart';
+import 'package:yuri/grpc/reply.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/common/reply/reply_controller.dart';
 import 'package:collection/collection.dart';
 import 'package:fixnum/fixnum.dart' show Int64;
 import 'package:flutter/foundation.dart' show kDebugMode;

@@ -1,13 +1,13 @@
-import 'package:ex_piliplus/models/model_avatar.dart';
-import 'package:ex_piliplus/models_new/space/space/achieve.dart';
-import 'package:ex_piliplus/models_new/space/space/followings_followed_upper.dart';
-import 'package:ex_piliplus/models_new/space/space/level_info.dart';
-import 'package:ex_piliplus/models_new/space/space/likes.dart';
-import 'package:ex_piliplus/models_new/space/space/live_fans_wearing.dart';
-import 'package:ex_piliplus/models_new/space/space/official_verify.dart';
-import 'package:ex_piliplus/models_new/space/space/pr_info.dart';
-import 'package:ex_piliplus/models_new/space/space/relation.dart';
-import 'package:ex_piliplus/models_new/space/space/space_tag.dart';
+import 'package:yuri/models/model_avatar.dart';
+import 'package:yuri/models_new/space/space/achieve.dart';
+import 'package:yuri/models_new/space/space/followings_followed_upper.dart';
+import 'package:yuri/models_new/space/space/level_info.dart';
+import 'package:yuri/models_new/space/space/likes.dart';
+import 'package:yuri/models_new/space/space/live_fans_wearing.dart';
+import 'package:yuri/models_new/space/space/official_verify.dart';
+import 'package:yuri/models_new/space/space/pr_info.dart';
+import 'package:yuri/models_new/space/space/relation.dart';
+import 'package:yuri/models_new/space/space/space_tag.dart';
 
 class SpaceCard {
   String? mid;

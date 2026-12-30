@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
-import 'package:ex_piliplus/services/followed_uploader_filter.dart';
-import 'package:ex_piliplus/services/followed_uploader_reply_filter.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart';
+import 'package:yuri/services/followed_uploader_filter.dart';
+import 'package:yuri/services/followed_uploader_reply_filter.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 

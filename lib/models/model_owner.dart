@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/models/model_video.dart';
-import 'package:ex_piliplus/utils/parse_int.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
+import 'package:yuri/models/model_video.dart';
+import 'package:yuri/utils/parse_int.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/item.dart';
 
 import 'package:hive_ce/hive.dart';
 

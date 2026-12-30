@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/pgc/pgc_review/list.dart';
+import 'package:yuri/models_new/pgc/pgc_review/list.dart';
 
 class PgcReviewData {
   List<PgcReviewItemModel>? list;

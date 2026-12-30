@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/video/video_ai_conclusion/part_outline.dart';
+import 'package:yuri/models_new/video/video_ai_conclusion/part_outline.dart';
 
 class Outline {
   String? title;

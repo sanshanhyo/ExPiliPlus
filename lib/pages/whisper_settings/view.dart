@@ -1,12 +1,13 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
-import 'package:ex_piliplus/grpc/bilibili/app/im/v1.pb.dart'
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:yuri/common/widgets/loading_widget/loading_widget.dart';
+import 'package:yuri/grpc/bilibili/app/im/v1.pb.dart'
     show IMSettingType, Setting;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/whisper_block/view.dart';
-import 'package:ex_piliplus/pages/whisper_settings/controller.dart';
-import 'package:ex_piliplus/pages/whisper_settings/widgets/item.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/whisper_block/view.dart';
+import 'package:yuri/pages/whisper_settings/controller.dart';
+import 'package:yuri/pages/whisper_settings/widgets/item.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -69,7 +70,7 @@ class _WhisperSettingsPageState extends State<WhisperSettingsPage> {
     Setting item,
   ) {
     if (item.redirect.settingPage.hasParentSettingType()) {
-      Get.to(
+      MobilePageRoute.open<void>(
         WhisperSettingsPage(
           imSettingType: item.redirect.settingPage.parentSettingType,
           onUpdate: (value) {
@@ -138,7 +139,7 @@ class _WhisperSettingsPageState extends State<WhisperSettingsPage> {
       }
     } else if (item.redirect.settingPage.hasUrl()) {
       if (item.redirect.title == '消息屏蔽词') {
-        Get.to(const WhisperBlockPage());
+        MobilePageRoute.open<void>(const WhisperBlockPage());
       } else if (item.redirect.settingPage.url.startsWith('http')) {
         Get.toNamed(
           '/webview',

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/path_utils.dart';
+import 'package:yuri/utils/path_utils.dart';
 import 'package:path/path.dart' as path;
 
 class Subtitle implements Comparable<Subtitle> {

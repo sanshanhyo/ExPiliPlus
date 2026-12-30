@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/common/skeleton/video_card_v.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/progress_bar/video_progress_indicator.dart';
-import 'package:ex_piliplus/services/desktop_watch_history.dart';
-import 'package:ex_piliplus/utils/desktop_browsing_preferences.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/progress_bar/video_progress_indicator.dart';
+import 'package:yuri/services/desktop_watch_history.dart';
+import 'package:yuri/utils/desktop_browsing_preferences.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DesktopCoverWatchOverlay extends StatelessWidget {

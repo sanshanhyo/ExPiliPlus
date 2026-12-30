@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/pages/setting/mobile_settings_panel.dart';
+import 'package:yuri/pages/setting/mobile_settings_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsSearchPage extends StatelessWidget {

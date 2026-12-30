@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/page_utils.dart';
 
 /// Read only the history account. A failed history request must not block
 /// discovery, and a response from a previous account must never be displayed.
@@ -24,29 +24,6 @@ abstract final class DesktopPgcHistory {
     }
   }
 
-  static HomeTabType? _category(String? label) => switch (label?.trim()) {
-    '番剧' ||
-    '番劇' ||
-    '国创' ||
-    '國創' ||
-    '国产动画' ||
-    '國產動畫' ||
-    '番剧出差' ||
-    '动画' ||
-    '動畫' => HomeTabType.bangumi,
-    '电影' ||
-    '電影' ||
-    '电视剧' ||
-    '電視劇' ||
-    '纪录片' ||
-    '紀錄片' ||
-    '综艺' ||
-    '綜藝' ||
-    '影视' ||
-    '影視' => HomeTabType.cinema,
-    _ => null,
-  };
-
   /// The cursor is newest first. A finished newer episode must also mask
   /// stale unfinished records from the same show.
   static List<HistoryItemModel> select(
@@ -65,7 +42,9 @@ abstract final class DesktopPgcHistory {
           episode <= 0 ||
           title == null ||
           title.isEmpty ||
-          (_category(item.badge) ?? _category(item.tagName)) != tabType ||
+          (HomeTabType.fromHistoryLabel(item.badge) ??
+                  HomeTabType.fromHistoryLabel(item.tagName)) !=
+              tabType ||
           !seenEpisodes.add(episode) ||
           !seenShows.add(title)) {
         continue;

@@ -1,0 +1,101 @@
+{
+  "audio_service": {
+    "revision": "9f91eb8d6aa0905661ab3914ebdd3c9fb5c37cc2",
+    "subdirectory": "audio_service",
+    "url": "https://github.com/bggRGjQaUbCoE/audio_service.git"
+  },
+  "audio_service_mpris": {
+    "revision": "9a60ad52c7102c82dc919bfd082f17fd8e7b62d7",
+    "subdirectory": ".",
+    "url": "https://github.com/Tobiichi-Origuchi/audio-service-mpris.git"
+  },
+  "cached_network_image_ce": {
+    "revision": "b1597d6d58ad3bc5bcf2d93022bc893add7ce66b",
+    "subdirectory": "cached_network_image",
+    "url": "https://github.com/bggRGjQaUbCoE/flutter_cached_network_image_ce.git"
+  },
+  "cached_network_image_platform_interface_ce": {
+    "revision": "b1597d6d58ad3bc5bcf2d93022bc893add7ce66b",
+    "subdirectory": "cached_network_image_platform_interface",
+    "url": "https://github.com/bggRGjQaUbCoE/flutter_cached_network_image_ce.git"
+  },
+  "canvas_danmaku": {
+    "revision": "435063d093bdc0dde70616a2c30552411c9e13e0",
+    "subdirectory": ".",
+    "url": "https://github.com/bggRGjQaUbCoE/canvas_danmaku.git"
+  },
+  "catcher_2": {
+    "revision": "0a9f6fd4ee2ac13ab75591ea70530e245ddb4366",
+    "subdirectory": ".",
+    "url": "https://github.com/My-Responsitories/catcher_2.git"
+  },
+  "chat_bottom_container": {
+    "revision": "8a04b5fff08ac1267c59eec35d2299dca04fe92b",
+    "subdirectory": "packages/chat_bottom_container",
+    "url": "https://github.com/bggRGjQaUbCoE/flutter_chat_packages.git"
+  },
+  "desktop_webview_window": {
+    "revision": "b429f8ba6b8a99cd0f7eb5fe8d1621f325635c3d",
+    "subdirectory": ".",
+    "url": "https://github.com/Predidit/linux_webview_window"
+  },
+  "extended_nested_scroll_view": {
+    "revision": "d9136d5d85f41cd92f80771b84ef7c9d4c97e95c",
+    "subdirectory": ".",
+    "url": "https://github.com/bggRGjQaUbCoE/extended_nested_scroll_view.git"
+  },
+  "flutter_html": {
+    "revision": "e33a789a4dce561267a995d3bc48c638c3950e02",
+    "subdirectory": ".",
+    "url": "https://github.com/bggRGjQaUbCoE/flutter_html.git"
+  },
+  "flutter_inappwebview_android": {
+    "revision": "0bfa46dfff87f0d9e9d5e13cbd5c4a7c7310f8c9",
+    "subdirectory": "flutter_inappwebview_android",
+    "url": "https://github.com/bggRGjQaUbCoE/flutter_inappwebview.git"
+  },
+  "flutter_smart_dialog": {
+    "revision": "2991ccd510b2eebfea5f394a289737b184dac74a",
+    "subdirectory": ".",
+    "url": "https://github.com/bggRGjQaUbCoE/flutter_smart_dialog.git"
+  },
+  "flutter_sortable_wrap": {
+    "revision": "4c26cbdad3b6efb5625cc5bd5fd0ae2459bf31f7",
+    "subdirectory": ".",
+    "url": "https://github.com/bggRGjQaUbCoE/flutter_sortable_wrap.git"
+  },
+  "font_awesome_flutter": {
+    "revision": "cf4a19ece5cb296d73d90f0d73106f779c85fa26",
+    "subdirectory": ".",
+    "url": "https://github.com/bggRGjQaUbCoE/font_awesome_flutter.git"
+  },
+  "get": {
+    "revision": "3e65da893d9736135b2631a39e46c8f5388c2536",
+    "subdirectory": ".",
+    "url": "https://github.com/bggRGjQaUbCoE/getx.git"
+  },
+  "gt3_flutter_plugin": {
+    "sha256": "9cf4070f3f1811b7aa7a1daebdec5886dbda8e64f932a713dab21d8128d7dad2",
+    "url": "https://pub.dev/api/archives/gt3_flutter_plugin-0.1.1.tar.gz"
+  },
+  "material_design_icons_flutter": {
+    "revision": "2bb68d1de3c7bb8c6117fce54d43da65a2387163",
+    "subdirectory": ".",
+    "url": "https://github.com/bggRGjQaUbCoE/material_design_icons_flutter.git"
+  },
+  "native_device_orientation": {
+    "revision": "7be186c79adca7d3ff5abc34bc75d171c68c2694",
+    "subdirectory": ".",
+    "url": "https://github.com/bggRGjQaUbCoE/flutter_native_device_orientation.git"
+  },
+  "octo_image": {
+    "revision": "78472680933ac632e2f1ee1eb5994ca2951d562c",
+    "subdirectory": ".",
+    "url": "https://github.com/bggRGjQaUbCoE/octo_image.git"
+  },
+  "super_sliver_list": {
+    "revision": "71f34fa179e2d05818004e22e632dd59f2a223be",
+    "subdirectory": ".",
+    "url": "https://github.com/bggRGjQaUbCoE/super_sliver_list.git"
+  }
+}

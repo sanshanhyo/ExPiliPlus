@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:ex_piliplus/features/sync_play/sync_play_player_binding.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_protocol.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_service.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart'
+import 'package:yuri/features/sync_play/sync_play_player_binding.dart';
+import 'package:yuri/features/sync_play/sync_play_protocol.dart';
+import 'package:yuri/features/sync_play/sync_play_service.dart';
+import 'package:yuri/plugin/pl_player/controller.dart'
     show PlPlayerExplicitAction;
 import 'package:flutter_test/flutter_test.dart';
 

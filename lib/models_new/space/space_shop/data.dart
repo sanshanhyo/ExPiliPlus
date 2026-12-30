@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/space/space_shop/item.dart';
+import 'package:yuri/models_new/space/space_shop/item.dart';
 
 class SpaceShopData {
   List<SpaceShopItem>? data;

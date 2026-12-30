@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models_new/space/space_archive/episodic_button.dart';
-import 'package:ex_piliplus/models_new/space/space_archive/item.dart';
+import 'package:yuri/models_new/space/space_archive/episodic_button.dart';
+import 'package:yuri/models_new/space/space_archive/item.dart';
 
 class SpaceArchiveData {
   EpisodicButton? episodicButton;

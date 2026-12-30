@@ -5,23 +5,23 @@ import 'dart:isolate';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/build_config.dart';
-import 'package:ex_piliplus/services/app_font_manager.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/settings_import.dart';
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/build_config.dart';
+import 'package:yuri/services/app_font_manager.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/settings_import.dart';
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/pages/my_reply/view.dart';
-import 'package:ex_piliplus/pages/search/controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/utils/font_utils.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/parse_int.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/pages/my_reply/view.dart';
+import 'package:yuri/pages/search/controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/device_utils.dart';
+import 'package:yuri/utils/font_utils.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/parse_int.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:archive/archive.dart';
 import 'package:get/get.dart';
 

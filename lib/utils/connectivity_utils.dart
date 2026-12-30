@@ -1,6 +1,6 @@
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:nm/nm.dart';
 

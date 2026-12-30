@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/http/retry_delay.dart';
+import 'package:yuri/http/retry_delay.dart';
 
 import 'package:dio/dio.dart';
 import 'package:http2/http2.dart';

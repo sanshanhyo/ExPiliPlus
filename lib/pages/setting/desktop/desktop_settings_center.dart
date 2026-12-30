@@ -1,17 +1,19 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_setting_content.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_catalog.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:yuri/pages/setting/desktop/desktop_setting_content.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_catalog.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:get/get.dart'
     show GetObserver, GetPageRoute, PageRouteReportMixin;
 import 'package:material_ui/material_ui.dart';
@@ -420,7 +422,10 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _header(title, canGoBack: _navigation.canGoBack),
+                          _header(
+                            title,
+                            canGoBack: _navigation.canGoBack || searching,
+                          ),
                           if (compact) _compactTools(category, catalog),
                           const Divider(height: 1, thickness: 1),
                           Expanded(
@@ -647,10 +652,9 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
       spacing: 6,
       children: [
         if (canGoBack)
-          IconButton(
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: () => _navigator.currentState?.maybePop(),
-            icon: const Icon(Icons.arrow_back, size: 19),
+          DesktopBackButton(
+            key: const ValueKey('desktop-settings-back'),
+            onPressed: () => _handleBack(null),
           ),
         Expanded(
           child: Semantics(
@@ -840,6 +844,11 @@ class _SettingsDetailRoute<T> extends GetPageRoute<T> {
   final String title;
   final bool hasOwnTitle;
   final bool reducedMotion;
+
+  // The window header already owns Back. Suppress only the AppBar's
+  // automatic duplicate, leaving actions and Navigator.maybePop intact.
+  @override
+  bool get impliesAppBarDismissal => false;
 
   @override
   Duration get transitionDuration =>

@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/models_new/login_log/data.dart';
-import 'package:ex_piliplus/models_new/login_log/list.dart';
-import 'package:ex_piliplus/pages/log_table/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/models_new/login_log/data.dart';
+import 'package:yuri/models_new/login_log/list.dart';
+import 'package:yuri/pages/log_table/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:get/get.dart';
 
 class LoginLogController extends LogController<LoginLogData, LoginLogItem> {

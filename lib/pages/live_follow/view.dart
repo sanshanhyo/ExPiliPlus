@@ -1,17 +1,17 @@
-import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/live/live_follow/item.dart';
-import 'package:ex_piliplus/pages/live_follow/controller.dart';
-import 'package:ex_piliplus/pages/live_follow/widgets/live_item_follow.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/pages/live/widgets/mobile_live_discovery.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/skeleton/video_card_v.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/live/live_follow/item.dart';
+import 'package:yuri/pages/live_follow/controller.dart';
+import 'package:yuri/pages/live_follow/widgets/live_item_follow.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
 import 'package:get/get.dart';
 
 class LiveFollowPage extends StatefulWidget {

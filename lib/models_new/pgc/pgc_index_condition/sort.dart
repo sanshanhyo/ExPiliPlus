@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/pgc/pgc_index_condition/value.dart';
+import 'package:yuri/models_new/pgc/pgc_index_condition/value.dart';
 
 class PgcCondition {
   String? field;

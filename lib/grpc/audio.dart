@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/grpc/bilibili/app/archive/middleware/v1.pb.dart';
-import 'package:ex_piliplus/grpc/bilibili/app/listener/v1.pb.dart';
-import 'package:ex_piliplus/grpc/bilibili/pagination.pb.dart';
-import 'package:ex_piliplus/grpc/grpc_req.dart';
-import 'package:ex_piliplus/grpc/url.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
+import 'package:yuri/grpc/bilibili/app/archive/middleware/v1.pb.dart';
+import 'package:yuri/grpc/bilibili/app/listener/v1.pb.dart';
+import 'package:yuri/grpc/bilibili/pagination.pb.dart';
+import 'package:yuri/grpc/grpc_req.dart';
+import 'package:yuri/grpc/url.dart';
+import 'package:yuri/http/loading_state.dart';
 import 'package:fixnum/fixnum.dart';
 
 abstract final class AudioGrpc {

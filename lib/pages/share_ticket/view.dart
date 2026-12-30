@@ -1,22 +1,22 @@
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/common/widgets/tool_app_bar.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:yuri/common/widgets/tool_app_bar.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/member.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
-import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
-import 'package:ex_piliplus/services/share_ticket_service.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/share_utils.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/button/icon_button.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/member.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models_new/video/video_detail/data.dart';
+import 'package:yuri/pages/common/publish/publish_route.dart';
+import 'package:yuri/services/share_ticket_service.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/share_utils.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -437,7 +437,7 @@ class ShareTicketCanvas extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'ExPiliPlus',
+                      'Yuri',
                       style: base.copyWith(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,

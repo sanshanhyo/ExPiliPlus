@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/common/skeleton/skeleton.dart';
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/floating_notice.dart';
+import 'package:yuri/common/skeleton/skeleton.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/floating_notice.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

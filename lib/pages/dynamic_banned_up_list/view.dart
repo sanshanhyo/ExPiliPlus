@@ -1,11 +1,12 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/models/common/dynamic/dynamic_banned_up.dart';
-import 'package:ex_piliplus/models/common/image_type.dart';
-import 'package:ex_piliplus/pages/dynamics/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/models/common/dynamic/dynamic_banned_up.dart';
+import 'package:yuri/models/common/image_type.dart';
+import 'package:yuri/pages/dynamics/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -84,6 +85,7 @@ class _DynamicBannedUpListPageState extends State<DynamicBannedUpListPage> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
+        leading: DesktopBackButton.leading(context),
         title: Text(
           l10n.dynamicBlockedUpListTitle(_items.length),
         ),

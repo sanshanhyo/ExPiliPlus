@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/models/model_owner.dart';
-import 'package:ex_piliplus/models/user/info.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
+import 'package:yuri/models/model_owner.dart';
+import 'package:yuri/models/user/info.dart';
+import 'package:yuri/models_new/video/video_detail/data.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/num_utils.dart';
 
 class ShareTicketStats {
   const ShareTicketStats({

@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_layout.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/pages/rcmd/widgets/desktop_feed_layout.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef DesktopSearchLayout = ({bool list, DesktopFeedDensity density});

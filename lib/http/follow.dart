@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/http/error_msg.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/follow/data.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/http/error_msg.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/follow/data.dart';
+import 'package:yuri/utils/accounts.dart';
 import 'package:dio/dio.dart' show Options, Headers;
 
 abstract final class FollowHttp {

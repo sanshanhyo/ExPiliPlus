@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/models/model_owner.dart';
-import 'package:ex_piliplus/models/user/info.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/stat.dart';
-import 'package:ex_piliplus/services/share_ticket_service.dart';
+import 'package:yuri/models/model_owner.dart';
+import 'package:yuri/models/user/info.dart';
+import 'package:yuri/models_new/video/video_detail/data.dart';
+import 'package:yuri/models_new/video/video_detail/stat.dart';
+import 'package:yuri/services/share_ticket_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

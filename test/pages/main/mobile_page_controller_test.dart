@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/pages/main/mobile_page_controller.dart';
+import 'package:yuri/pages/main/mobile_page_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

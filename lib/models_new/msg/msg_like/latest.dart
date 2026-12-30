@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/msg/msg_like/item.dart';
+import 'package:yuri/models_new/msg/msg_like/item.dart';
 
 class Latest {
   List<MsgLikeItem>? items;

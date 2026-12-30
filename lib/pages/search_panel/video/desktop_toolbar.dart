@@ -1,16 +1,16 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/models/common/search/video_search_type.dart';
-import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_layout.dart';
-import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
-import 'package:ex_piliplus/pages/search_panel/video/controller.dart';
-import 'package:ex_piliplus/pages/search_panel/video/desktop_filters.dart';
-import 'package:ex_piliplus/pages/search_panel/video/desktop_preferences.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/models/common/search/video_search_type.dart';
+import 'package:yuri/pages/rcmd/widgets/desktop_feed_layout.dart';
+import 'package:yuri/pages/search/widgets/search_text.dart';
+import 'package:yuri/pages/search_panel/video/controller.dart';
+import 'package:yuri/pages/search_panel/video/desktop_filters.dart';
+import 'package:yuri/pages/search_panel/video/desktop_preferences.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 

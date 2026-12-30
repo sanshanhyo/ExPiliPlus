@@ -17,10 +17,10 @@
 
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/custom_height_widget.dart';
-import 'package:ex_piliplus/common/widgets/dynamic_sliver_app_bar/rendering/sliver_persistent_header.dart';
-import 'package:ex_piliplus/common/widgets/dynamic_sliver_app_bar/sliver_persistent_header.dart';
-import 'package:ex_piliplus/common/widgets/only_layout_widget.dart'
+import 'package:yuri/common/widgets/custom_height_widget.dart';
+import 'package:yuri/common/widgets/dynamic_sliver_app_bar/rendering/sliver_persistent_header.dart';
+import 'package:yuri/common/widgets/dynamic_sliver_app_bar/sliver_persistent_header.dart';
+import 'package:yuri/common/widgets/only_layout_widget.dart'
     show LayoutCallback;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart'

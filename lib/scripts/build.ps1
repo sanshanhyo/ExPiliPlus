@@ -15,13 +15,6 @@ try {
     $versionCode = [int]$versions[0].Matches[0].Groups[2].Value
     if ($versionCode -gt 2100000000) { throw 'Invalid native build number' }
 
-    $upstreamVersion = (Get-Content -Path 'UPSTREAM_VERSION' -Raw -Encoding UTF8).Trim()
-    # Upstream uses both three- and four-part versions. Keep its full version
-    # as provenance; ExPiliPlus/native versions remain independently validated.
-    if ($upstreamVersion -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?$') {
-        throw "invalid upstream version: $upstreamVersion"
-    }
-
     $normalizedTag = $Tag.Trim()
     $isRelease = -not [string]::IsNullOrWhiteSpace($normalizedTag)
     if ($isRelease -and $normalizedTag -ne "v$releaseVersion") {
@@ -40,7 +33,6 @@ try {
     $data = @{
         'pili.name' = $displayVersion
         'pili.code' = $versionCode
-        'pili.upstream' = $upstreamVersion
         'pili.release' = $isRelease
         'pili.hash' = $commitHash
         'pili.time' = $buildTime

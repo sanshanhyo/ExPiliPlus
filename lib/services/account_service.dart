@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/models/user/info.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:get/get.dart';
 
 class AccountService extends GetxService {
@@ -11,14 +11,20 @@ class AccountService extends GetxService {
   @override
   void onInit() {
     super.onInit();
-    UserInfoData? userInfo = Pref.userInfoCache;
-    if (userInfo != null) {
-      face.value = userInfo.face ?? '';
-      isLogin.value = true;
-    } else {
-      face.value = '';
-      isLogin.value = false;
-    }
+    _readCurrentProfile();
+    Accounts.mainRevision.addListener(_readCurrentProfile);
+  }
+
+  void _readCurrentProfile() {
+    final profile = Pref.userInfoCache;
+    face.value = profile?.face ?? '';
+    isLogin.value = profile != null;
+  }
+
+  @override
+  void onClose() {
+    Accounts.mainRevision.removeListener(_readCurrentProfile);
+    super.onClose();
   }
 }
 

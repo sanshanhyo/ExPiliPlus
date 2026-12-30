@@ -1,4 +1,4 @@
-name: Build ExPiliplus for Windows x64
+name: Build Yuri for Windows x64
 
 on:
   workflow_call:
@@ -126,14 +126,14 @@ jobs:
 
       - name: Prepare Upload
         run: |
-          mkdir -p Release/ExPiliplus-Win
-          mkdir -p ExPiliplus-Win-Setup
-          mv build/windows/x64/runner/Release/* Release/ExPiliplus-Win/
-          mv dist/**/*.exe ExPiliplus-Win-Setup/ExPiliplus_windows_${{ env.version }}_x64_setup.exe
+          mkdir -p Release/Yuri-Win
+          mkdir -p Yuri-Win-Setup
+          mv build/windows/x64/runner/Release/* Release/Yuri-Win/
+          mv dist/**/*.exe Yuri-Win-Setup/Yuri_windows_${{ env.version }}_x64_setup.exe
 
       - name: Compress
         run: |
-          Compress-Archive -Path "Release/ExPiliplus-Win" -DestinationPath "ExPiliplus_windows_${{ env.version }}_x64_portable.zip"
+          Compress-Archive -Path "Release/Yuri-Win" -DestinationPath "Yuri_windows_${{ env.version }}_x64_portable.zip"
         shell: pwsh
 
       - name: Verify release source
@@ -153,19 +153,19 @@ jobs:
           prerelease: ${{ fromJSON(env.is_prerelease) }}
           make_latest: ${{ env.is_prerelease == 'true' && 'false' || 'true' }}
           files: |
-            ExPiliplus_windows_*.zip
-            ExPiliplus-Win-Setup/ExPiliplus_windows_*.exe
+            Yuri_windows_*.zip
+            Yuri-Win-Setup/Yuri_windows_*.exe
 
       - name: Upload windows file release
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          name: ExPiliplus_Windows_file_x64_release
-          path: ExPiliplus_windows_*.zip
+          name: Yuri_Windows_file_x64_release
+          path: Yuri_windows_*.zip
 
       - name: Upload windows setup release
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          name: ExPiliplus_Windows_setup_x64_release
-          path: ExPiliplus-Win-Setup/ExPiliplus_windows_*.exe
+          name: Yuri_Windows_setup_x64_release
+          path: Yuri-Win-Setup/Yuri_windows_*.exe

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/comment_plus_one_request.dart';
-import 'package:ex_piliplus/services/comment_plus_one_service.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/comment_plus_one_request.dart';
+import 'package:yuri/services/comment_plus_one_service.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 

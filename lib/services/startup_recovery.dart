@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:ui' show FlutterView;
 
-import 'package:ex_piliplus/services/logger.dart';
-import 'package:ex_piliplus/services/startup_configuration.dart';
-import 'package:ex_piliplus/services/startup_journal.dart';
+import 'package:yuri/services/logger.dart';
+import 'package:yuri/services/startup_configuration.dart';
+import 'package:yuri/services/startup_journal.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hive_ce/hive.dart';

@@ -1,15 +1,15 @@
-import 'package:ex_piliplus/pages/common/reply/desktop_reply_owner.dart';
-import 'package:ex_piliplus/pages/video/reply/comment_plus_one_reply_mixin.dart';
+import 'package:yuri/pages/common/reply/desktop_reply_owner.dart';
+import 'package:yuri/pages/video/reply/comment_plus_one_reply_mixin.dart';
 import 'package:fixnum/fixnum.dart' show Int64;
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
-import 'package:ex_piliplus/grpc/reply.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
-import 'package:ex_piliplus/pages/common/reply/fold/reply_fold_mixin.dart';
-import 'package:ex_piliplus/pages/common/reply/reply_controller.dart';
-import 'package:ex_piliplus/pages/common/reply/vote/reply_vote_mixin.dart';
-import 'package:ex_piliplus/utils/reply_scheme_helper.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart';
+import 'package:yuri/grpc/reply.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/item.dart';
+import 'package:yuri/pages/common/reply/fold/reply_fold_mixin.dart';
+import 'package:yuri/pages/common/reply/reply_controller.dart';
+import 'package:yuri/pages/common/reply/vote/reply_vote_mixin.dart';
+import 'package:yuri/utils/reply_scheme_helper.dart';
+import 'package:yuri/utils/storage_pref.dart';
 
 import 'package:get/get.dart';
 

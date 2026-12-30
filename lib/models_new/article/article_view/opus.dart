@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models/dynamics/article_content_model.dart';
+import 'package:yuri/models/dynamics/article_content_model.dart';
 
 class ArticleOpus {
   List<ArticleContentModel>? content;

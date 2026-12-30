@@ -1,4 +1,4 @@
-part of 'package:ex_piliplus/common/widgets/flutter/draggable_scrollable_sheet.dart';
+part of 'package:yuri/common/widgets/flutter/draggable_scrollable_sheet.dart';
 
 class DynDraggableScrollableSheet extends DraggableScrollableSheet {
   const DynDraggableScrollableSheet({

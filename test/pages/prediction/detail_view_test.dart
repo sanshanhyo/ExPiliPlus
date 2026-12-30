@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/prediction/prediction_form.dart';
-import 'package:ex_piliplus/models/prediction/prediction_snapshot.dart';
-import 'package:ex_piliplus/pages/prediction/detail_view.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/prediction/prediction_form.dart';
+import 'package:yuri/models/prediction/prediction_snapshot.dart';
+import 'package:yuri/pages/prediction/detail_view.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

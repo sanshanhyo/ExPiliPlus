@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:ex_piliplus/services/ojinjinnet_nano_native.dart';
+import 'package:yuri/services/ojinjinnet_nano_native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as path;

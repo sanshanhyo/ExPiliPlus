@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/pages/search_result/mobile_filters.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/pages/search_result/mobile_filters.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 import 'dart:math';
 
-import 'package:ex_piliplus/models/common/search/user_search_type.dart';
-import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
-import 'package:ex_piliplus/pages/search_panel/controller.dart';
+import 'package:yuri/models/common/search/user_search_type.dart';
+import 'package:yuri/models/search/result.dart';
+import 'package:yuri/pages/search/widgets/search_text.dart';
+import 'package:yuri/pages/search_panel/controller.dart';
 import 'package:get/get.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SearchUserController

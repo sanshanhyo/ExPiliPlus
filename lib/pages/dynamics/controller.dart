@@ -1,22 +1,23 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
-import 'package:ex_piliplus/models/dynamics/up.dart';
-import 'package:ex_piliplus/pages/common/common_data_controller.dart';
-import 'package:ex_piliplus/pages/dynamics/desktop_controller.dart';
-import 'package:ex_piliplus/pages/dynamics/follow_pagination.dart';
-import 'package:ex_piliplus/pages/dynamics_tab/controller.dart';
-import 'package:ex_piliplus/services/account_service.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/dynamic/dynamics_type.dart';
+import 'package:yuri/models/dynamics/up.dart';
+import 'package:yuri/pages/common/common_data_controller.dart';
+import 'package:yuri/pages/dynamics/desktop_controller.dart';
+import 'package:yuri/pages/dynamics/follow_pagination.dart';
+import 'package:yuri/pages/dynamics_tab/controller.dart';
+import 'package:yuri/services/account_service.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
@@ -87,7 +88,7 @@ class DynamicsController
           .watch(key: SettingBoxKey.dynamicsWaterfallFlow)
           .listen((_) => _syncLayout());
     }
-    tabController = TabController(
+    tabController = AppTabController(
       vsync: this,
       length: DynamicsTabType.values.length,
       initialIndex:

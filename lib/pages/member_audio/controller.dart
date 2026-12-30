@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/grpc/bilibili/app/listener/v1.pbenum.dart'
+import 'package:yuri/grpc/bilibili/app/listener/v1.pbenum.dart'
     show PlaylistSource;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/member.dart';
-import 'package:ex_piliplus/models_new/space/space_audio/data.dart';
-import 'package:ex_piliplus/models_new/space/space_audio/item.dart';
-import 'package:ex_piliplus/pages/audio/view.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/member.dart';
+import 'package:yuri/models_new/space/space_audio/data.dart';
+import 'package:yuri/models_new/space/space_audio/item.dart';
+import 'package:yuri/pages/audio/view.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 
 class MemberAudioController
     extends CommonListController<SpaceAudioData, SpaceAudioItem> {

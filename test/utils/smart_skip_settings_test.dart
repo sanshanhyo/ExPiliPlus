@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
-import 'package:ex_piliplus/utils/settings_backup.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/models/common/sponsor_block/segment_type.dart';
+import 'package:yuri/models/common/sponsor_block/skip_type.dart';
+import 'package:yuri/utils/settings_backup.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 

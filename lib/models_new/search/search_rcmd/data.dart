@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/search/search_trending/list.dart';
+import 'package:yuri/models_new/search/search_trending/list.dart';
 
 class SearchRcmdData {
   List<SearchTrendingItemModel>? list;

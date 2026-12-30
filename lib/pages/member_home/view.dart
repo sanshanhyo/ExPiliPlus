@@ -1,32 +1,33 @@
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/video_card/desktop_video_thumbnail.dart';
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/button/more_btn.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/space/space/data.dart';
-import 'package:ex_piliplus/models_new/space/space/tab2.dart';
-import 'package:ex_piliplus/models_new/space/space_archive/item.dart';
-import 'package:ex_piliplus/models_new/space/space_article/item.dart';
-import 'package:ex_piliplus/models_new/space/space_audio/item.dart';
-import 'package:ex_piliplus/models_new/space/space_fav/list.dart';
-import 'package:ex_piliplus/pages/member/controller.dart';
-import 'package:ex_piliplus/pages/member_article/widget/item.dart';
-import 'package:ex_piliplus/pages/member_audio/widgets/item.dart';
-import 'package:ex_piliplus/pages/member_coin_arc/view.dart';
-import 'package:ex_piliplus/pages/member_comic/widgets/item.dart';
-import 'package:ex_piliplus/pages/member_contribute/controller.dart';
-import 'package:ex_piliplus/pages/member_home/widgets/fav_item.dart';
-import 'package:ex_piliplus/pages/member_home/widgets/video_card_v_member_home.dart';
-import 'package:ex_piliplus/pages/member_like_arc/view.dart';
-import 'package:ex_piliplus/pages/member_opus/widgets/opus_grid.dart';
-import 'package:ex_piliplus/pages/member_pgc/widgets/pgc_card_v_member_pgc.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/video_card/desktop_video_thumbnail.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/button/more_btn.dart';
+import 'package:yuri/common/widgets/loading_widget/loading_widget.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/space/space/data.dart';
+import 'package:yuri/models_new/space/space/tab2.dart';
+import 'package:yuri/models_new/space/space_archive/item.dart';
+import 'package:yuri/models_new/space/space_article/item.dart';
+import 'package:yuri/models_new/space/space_audio/item.dart';
+import 'package:yuri/models_new/space/space_fav/list.dart';
+import 'package:yuri/pages/member/controller.dart';
+import 'package:yuri/pages/member_article/widget/item.dart';
+import 'package:yuri/pages/member_audio/widgets/item.dart';
+import 'package:yuri/pages/member_coin_arc/view.dart';
+import 'package:yuri/pages/member_comic/widgets/item.dart';
+import 'package:yuri/pages/member_contribute/controller.dart';
+import 'package:yuri/pages/member_home/widgets/fav_item.dart';
+import 'package:yuri/pages/member_home/widgets/video_card_v_member_home.dart';
+import 'package:yuri/pages/member_like_arc/view.dart';
+import 'package:yuri/pages/member_opus/widgets/opus_grid.dart';
+import 'package:yuri/pages/member_pgc/widgets/pgc_card_v_member_pgc.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart'
     show BoxHitTestEntry, BoxHitTestResult, RenderObjectWithChildMixin;
@@ -35,15 +36,15 @@ import 'package:flutter/services.dart'
         MouseTrackerAnnotation,
         PointerEnterEventListener,
         PointerExitEventListener;
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart'
     show platformAlwaysClampingPhysics;
 
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 part 'desktop_overview.dart';
-part 'package:ex_piliplus/pages/member_home/widgets/live_item.dart';
+part 'package:yuri/pages/member_home/widgets/live_item.dart';
 
 class MemberHome extends StatefulWidget {
   const MemberHome({super.key, this.heroTag});
@@ -283,7 +284,7 @@ class _MemberHomeState extends State<MemberHome>
                   _ctr.tabController?.animateTo(index);
                 } else {
                   if (param == 'coinArchive') {
-                    Get.to(
+                    MobilePageRoute.open<void>(
                       MemberCoinArcPage(
                         mid: _ctr.mid,
                         name: _ctr.username,
@@ -293,7 +294,7 @@ class _MemberHomeState extends State<MemberHome>
                   }
 
                   if (param == 'likeArchive') {
-                    Get.to(
+                    MobilePageRoute.open<void>(
                       MemberLikeArcPage(
                         mid: _ctr.mid,
                         name: _ctr.username,

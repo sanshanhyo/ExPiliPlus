@@ -1,15 +1,15 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/setting/models/dm_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/dyn_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/extra_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/ex_features_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/pages/setting/models/play_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/privacy_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/recommend_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/reply_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/style_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/video_settings.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/setting/models/dm_settings.dart';
+import 'package:yuri/pages/setting/models/dyn_settings.dart';
+import 'package:yuri/pages/setting/models/extra_settings.dart';
+import 'package:yuri/pages/setting/models/ex_features_settings.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/pages/setting/models/play_settings.dart';
+import 'package:yuri/pages/setting/models/privacy_settings.dart';
+import 'package:yuri/pages/setting/models/recommend_settings.dart';
+import 'package:yuri/pages/setting/models/reply_settings.dart';
+import 'package:yuri/pages/setting/models/style_settings.dart';
+import 'package:yuri/pages/setting/models/video_settings.dart';
 import 'package:flutter/widgets.dart';
 
 enum SettingType {

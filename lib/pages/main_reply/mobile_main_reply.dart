@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
-import 'package:ex_piliplus/pages/video/reply/controller.dart';
-import 'package:ex_piliplus/pages/video/reply/view.dart';
-import 'package:ex_piliplus/pages/video/reply_reply/view.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/widget_ext.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/item.dart';
+import 'package:yuri/pages/video/reply/controller.dart';
+import 'package:yuri/pages/video/reply/view.dart';
+import 'package:yuri/pages/video/reply_reply/view.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/widget_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 

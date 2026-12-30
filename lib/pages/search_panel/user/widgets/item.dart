@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/pages/search_panel/mobile_result_items.dart';
-import 'package:ex_piliplus/common/widgets/pendant_avatar.dart';
-import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/utils/bili_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/pages/search_panel/mobile_result_items.dart';
+import 'package:yuri/common/widgets/pendant_avatar.dart';
+import 'package:yuri/models/search/result.dart';
+import 'package:yuri/utils/bili_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/num_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';

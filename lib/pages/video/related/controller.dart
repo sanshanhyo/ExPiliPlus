@@ -1,7 +1,7 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/model_hot_video_item.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models/model_hot_video_item.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 import 'package:get/get.dart';
 
 class RelatedController

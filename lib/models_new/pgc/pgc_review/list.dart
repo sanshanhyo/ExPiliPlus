@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models_new/pgc/pgc_review/author.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_review/stat.dart';
+import 'package:yuri/models_new/pgc/pgc_review/author.dart';
+import 'package:yuri/models_new/pgc/pgc_review/stat.dart';
 
 class PgcReviewItemModel {
   Author? author;

@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/models_new/live/live_feed_index/feedback.dart';
-import 'package:ex_piliplus/models_new/live/live_feed_index/watched_show.dart';
-import 'package:ex_piliplus/utils/parse_string.dart';
+import 'package:yuri/models_new/live/live_feed_index/feedback.dart';
+import 'package:yuri/models_new/live/live_feed_index/watched_show.dart';
+import 'package:yuri/utils/parse_string.dart';
 
 class CardLiveItem {
   final int? roomid;

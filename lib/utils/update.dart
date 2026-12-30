@@ -1,16 +1,16 @@
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/build_config.dart';
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/http/browser_ua.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/update_policy.dart';
+import 'package:yuri/build_config.dart';
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/http/browser_ua.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/update_policy.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;

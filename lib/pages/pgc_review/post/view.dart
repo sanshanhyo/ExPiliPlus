@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/pages/pgc_review/mobile_review.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/http/pgc.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/pages/pgc_review/mobile_review.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/http/pgc.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';

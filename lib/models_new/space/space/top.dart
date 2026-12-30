@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/parse_string.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/parse_string.dart';
 
 class Top {
   List<TopImage>? imgUrls;

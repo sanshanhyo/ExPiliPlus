@@ -1,7 +1,7 @@
-import 'package:ex_piliplus/common/widgets/flutter/page/tabs.dart';
-import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/flutter/page/tabs.dart';
+import 'package:yuri/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart' hide TabBarView;
 
 Widget tabBarView({

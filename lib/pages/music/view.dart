@@ -1,42 +1,43 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
-import 'package:ex_piliplus/pages/music/widget/mobile_music_page.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_toolbar.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/sliver/sliver_pinned_header.dart';
+import 'package:yuri/pages/music/widget/mobile_music_page.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_toolbar.dart';
+import 'package:yuri/utils/platform_utils.dart';
 
 import 'dart:io';
 import 'dart:math';
 
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/image_viewer/hero.dart';
-import 'package:ex_piliplus/common/widgets/marquee.dart';
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
-import 'package:ex_piliplus/common/widgets/sliver/sliver_to_box_adapter.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/music.dart';
-import 'package:ex_piliplus/models/common/image_preview_type.dart';
-import 'package:ex_piliplus/models/common/image_type.dart';
-import 'package:ex_piliplus/models_new/music/bgm_detail.dart';
-import 'package:ex_piliplus/pages/common/dyn/common_dyn_page.dart';
-import 'package:ex_piliplus/pages/music/controller.dart';
-import 'package:ex_piliplus/pages/music/video/view.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/android/android_helper.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/share_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/image_viewer/hero.dart';
+import 'package:yuri/common/widgets/marquee.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/common/widgets/sliver/sliver_to_box_adapter.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/music.dart';
+import 'package:yuri/models/common/image_preview_type.dart';
+import 'package:yuri/models/common/image_type.dart';
+import 'package:yuri/models_new/music/bgm_detail.dart';
+import 'package:yuri/pages/common/dyn/common_dyn_page.dart';
+import 'package:yuri/pages/music/controller.dart';
+import 'package:yuri/pages/music/video/view.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/android/android_helper.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/num_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/share_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -76,25 +77,28 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
                   ? Column(
                       children: [
                         Expanded(
-                          child: refreshIndicator(
-                            onRefresh: controller.onRefresh,
-                            child: CustomScrollView(
-                              key: PageStorageKey(
-                                'music-comments-${controller.musicId}',
-                              ),
-                              slivers: [
-                                SliverPinnedHeader(
-                                  backgroundColor: theme.colorScheme.surface,
-                                  child: DesktopReplyToolbar(
-                                    controller: controller,
-                                    mobile: true,
+                          child: observeReplyScroll(
+                            refreshIndicator(
+                              onRefresh: controller.onRefresh,
+                              child: CustomScrollView(
+                                key: PageStorageKey(
+                                  'music-comments-${controller.musicId}',
+                                ),
+                                slivers: [
+                                  SliverPinnedHeader(
+                                    backgroundColor: theme.colorScheme.surface,
+                                    child: DesktopReplyToolbar(
+                                      controller: controller,
+                                      mobile: true,
+                                    ),
                                   ),
-                                ),
-                                Obx(
-                                  () =>
-                                      replyList(controller.loadingState.value),
-                                ),
-                              ],
+                                  Obx(
+                                    () => replyList(
+                                      controller.loadingState.value,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -659,7 +663,7 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
                   _buildRank(
                     item.musicRelation,
                     context.l10n.musicVideosUsingTrack,
-                    () => Get.to(
+                    () => MobilePageRoute.open<void>(
                       const MusicRecommendPage(),
                       arguments: (id: controller.musicId, item: item),
                     ),

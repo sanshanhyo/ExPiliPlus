@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:ex_piliplus/services/logger.dart';
+import 'package:yuri/services/logger.dart';
 import 'package:flutter/services.dart';
 
 /// A new Activity must explicitly ask the running Dart engine for its status.

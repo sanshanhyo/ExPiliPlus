@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/fav.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_topic_feed/item.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_topic_feed/topic_card_list.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_topic_feed/topic_sort_by_conf.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_topic_top/top_details.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/fav.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/dynamic/dyn_topic_feed/item.dart';
+import 'package:yuri/models_new/dynamic/dyn_topic_feed/topic_card_list.dart';
+import 'package:yuri/models_new/dynamic/dyn_topic_feed/topic_sort_by_conf.dart';
+import 'package:yuri/models_new/dynamic/dyn_topic_top/top_details.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 

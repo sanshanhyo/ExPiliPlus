@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/common/comment_plus_one_request.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models/common/comment_plus_one_request.dart';
 
 typedef CommentPlusOneSender =
     Future<LoadingState<ReplyInfo?>> Function(CommentPlusOneRequest request);

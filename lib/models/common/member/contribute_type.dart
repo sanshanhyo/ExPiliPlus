@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/http/api.dart';
+import 'package:yuri/http/api.dart';
 
 enum ContributeType {
   video(Api.spaceArchive),

@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/models/common/search/search_type.dart';
-import 'package:ex_piliplus/pages/search_panel/all/view.dart';
-import 'package:ex_piliplus/pages/search_panel/article/view.dart';
-import 'package:ex_piliplus/pages/search_panel/live/view.dart';
-import 'package:ex_piliplus/pages/search_panel/pgc/view.dart';
-import 'package:ex_piliplus/pages/search_panel/user/view.dart';
-import 'package:ex_piliplus/pages/search_panel/video/view.dart';
+import 'package:yuri/models/common/search/search_type.dart';
+import 'package:yuri/pages/search_panel/all/view.dart';
+import 'package:yuri/pages/search_panel/article/view.dart';
+import 'package:yuri/pages/search_panel/live/view.dart';
+import 'package:yuri/pages/search_panel/pgc/view.dart';
+import 'package:yuri/pages/search_panel/user/view.dart';
+import 'package:yuri/pages/search_panel/video/view.dart';
 import 'package:flutter/widgets.dart' show Widget;
 
 typedef SearchResultPanelBuilder = Widget Function(

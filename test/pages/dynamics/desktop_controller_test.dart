@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/dynamics/desktop_controller.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/dynamics/desktop_controller.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -59,6 +59,33 @@ void main() {
 
       expect(requests, [(-1, null), (-1, 'next')]);
       expect(_ids(controller), ['a', 'b', 'c']);
+      expect(controller.isEnd, isTrue);
+    },
+  );
+
+  test(
+    'publishes appends without rescanning or replacing desktop rows',
+    () async {
+      final controller = _controller((mid, offset, banned) async {
+        return switch (offset) {
+          null => Success(_page(['a', 'b'], offset: '1', hasMore: true)),
+          '1' => Success(_page(['b', 'c'], offset: '2', hasMore: true)),
+          _ => Success(_page(['c'])),
+        };
+      });
+      addTearDown(controller.onClose);
+      await controller.queryData();
+      final first = controller.loadingState.value.data;
+      final lengths = <int>[];
+      final subscription = controller.loadingState.listen(
+        (state) => lengths.add(state.data!.length),
+      );
+      addTearDown(subscription.cancel);
+      await controller.onLoadMore();
+      await controller.onLoadMore();
+      expect(controller.loadingState.value.data, same(first));
+      expect(_ids(controller), ['a', 'b', 'c']);
+      expect(lengths, [3, 3]);
       expect(controller.isEnd, isTrue);
     },
   );

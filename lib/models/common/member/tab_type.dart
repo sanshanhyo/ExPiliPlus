@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 
 enum MemberTabType {
   def('默认'),

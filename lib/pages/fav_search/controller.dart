@@ -1,13 +1,13 @@
-import 'package:ex_piliplus/http/fav.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/fav_order_type.dart';
-import 'package:ex_piliplus/models/common/video/source_type.dart';
-import 'package:ex_piliplus/models_new/fav/fav_detail/data.dart';
-import 'package:ex_piliplus/models_new/fav/fav_detail/media.dart';
-import 'package:ex_piliplus/pages/common/multi_select/base.dart';
-import 'package:ex_piliplus/pages/common/search/common_search_controller.dart';
-import 'package:ex_piliplus/pages/fav_detail/controller.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/http/fav.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/fav_order_type.dart';
+import 'package:yuri/models/common/video/source_type.dart';
+import 'package:yuri/models_new/fav/fav_detail/data.dart';
+import 'package:yuri/models_new/fav/fav_detail/media.dart';
+import 'package:yuri/pages/common/multi_select/base.dart';
+import 'package:yuri/pages/common/search/common_search_controller.dart';
+import 'package:yuri/pages/fav_detail/controller.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:get/get.dart';
 
 typedef FavSearchQuery = ({

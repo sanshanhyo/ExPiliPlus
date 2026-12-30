@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models_new/fav/fav_folder/list.dart';
-import 'package:ex_piliplus/pages/fav/video/widgets/library_folder.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models_new/fav/fav_folder/list.dart';
+import 'package:yuri/pages/fav/video/widgets/library_folder.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

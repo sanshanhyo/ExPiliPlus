@@ -2,18 +2,18 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:math' show max;
 
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/size_ext.dart';
-import 'package:ex_piliplus/utils/extension/widget_ext.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/pages/common/publish/publish_route.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/size_ext.dart';
+import 'package:yuri/utils/extension/widget_ext.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+import 'package:yuri/common/widgets/scroll_physics.dart'
     show clampingScrollPhysics;
 
 import 'package:get/get.dart';

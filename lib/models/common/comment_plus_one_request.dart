@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
 
 /// A safe, plain-text replay of a video comment through the normal reply API.

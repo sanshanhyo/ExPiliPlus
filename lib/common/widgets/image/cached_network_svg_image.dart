@@ -2,7 +2,7 @@
 
 import 'dart:developer';
 
-import 'package:ex_piliplus/utils/cache_manager.dart';
+import 'package:yuri/utils/cache_manager.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';

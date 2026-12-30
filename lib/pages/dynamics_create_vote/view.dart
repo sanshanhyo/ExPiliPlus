@@ -1,18 +1,18 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:io' show File;
 
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/time_picker.dart';
-import 'package:ex_piliplus/models/dynamics/vote_model.dart';
-import 'package:ex_piliplus/pages/dynamics_create_vote/controller.dart';
-import 'package:ex_piliplus/pages/dynamics_create_vote/mobile_vote_editor.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/file_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/button/icon_button.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/time_picker.dart';
+import 'package:yuri/models/dynamics/vote_model.dart';
+import 'package:yuri/pages/dynamics_create_vote/controller.dart';
+import 'package:yuri/pages/dynamics_create_vote/mobile_vote_editor.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/file_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:material_ui/material_ui.dart' hide showTimePicker;
 import 'package:flutter/services.dart';

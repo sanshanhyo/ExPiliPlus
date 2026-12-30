@@ -100,20 +100,16 @@ packages:
   audio_service:
     dependency: "direct main"
     description:
-      path: audio_service
-      ref: dev
-      resolved-ref: "9f91eb8d6aa0905661ab3914ebdd3c9fb5c37cc2"
-      url: "https://github.com/bggRGjQaUbCoE/audio_service.git"
-    source: git
+      path: "third_party/audio_service"
+      relative: true
+    source: path
     version: "0.18.19"
   audio_service_mpris:
     dependency: "direct main"
     description:
-      path: "."
-      ref: piliplus
-      resolved-ref: "9a60ad52c7102c82dc919bfd082f17fd8e7b62d7"
-      url: "https://github.com/Tobiichi-Origuchi/audio-service-mpris.git"
-    source: git
+      path: "third_party/audio_service_mpris"
+      relative: true
+    source: path
     version: "1.0.0-beta.3"
   audio_service_platform_interface:
     dependency: transitive
@@ -134,11 +130,10 @@ packages:
   audio_session:
     dependency: "direct main"
     description:
-      path: "."
-      ref: dev
-      resolved-ref: c8c2143c1720292801f72867e29ddeb50c36134e
-      url: "https://github.com/bggRGjQaUbCoE/audio_session.git"
-    source: git
+      name: audio_session
+      sha256: f9e7711a0e24ca8b40f5d7ac374c3c6e55016f3157912badd18199cdbbca5c4d
+      url: "https://pub.dev"
+    source: hosted
     version: "0.2.4"
   battery_plus:
     dependency: "direct main"
@@ -223,38 +218,30 @@ packages:
   cached_network_image_ce:
     dependency: "direct main"
     description:
-      path: cached_network_image
-      ref: develop
-      resolved-ref: b1597d6d58ad3bc5bcf2d93022bc893add7ce66b
-      url: "https://github.com/bggRGjQaUbCoE/flutter_cached_network_image_ce.git"
-    source: git
+      path: "third_party/cached_network_image_ce"
+      relative: true
+    source: path
     version: "4.11.1"
   cached_network_image_platform_interface_ce:
     dependency: transitive
     description:
-      path: cached_network_image_platform_interface
-      ref: b1597d6d58ad3bc5bcf2d93022bc893add7ce66b
-      resolved-ref: b1597d6d58ad3bc5bcf2d93022bc893add7ce66b
-      url: "https://github.com/bggRGjQaUbCoE/flutter_cached_network_image_ce.git"
-    source: git
+      path: "third_party/cached_network_image_platform_interface_ce"
+      relative: true
+    source: path
     version: "5.2.0"
   canvas_danmaku:
     dependency: "direct main"
     description:
-      path: "."
-      ref: main
-      resolved-ref: "435063d093bdc0dde70616a2c30552411c9e13e0"
-      url: "https://github.com/bggRGjQaUbCoE/canvas_danmaku.git"
-    source: git
+      path: "third_party/canvas_danmaku"
+      relative: true
+    source: path
     version: "0.2.6"
   catcher_2:
     dependency: "direct main"
     description:
-      path: "."
-      ref: dev
-      resolved-ref: "0a9f6fd4ee2ac13ab75591ea70530e245ddb4366"
-      url: "https://github.com/My-Responsitories/catcher_2.git"
-    source: git
+      path: "third_party/catcher_2"
+      relative: true
+    source: path
     version: "2.1.9"
   characters:
     dependency: "direct main"
@@ -275,11 +262,9 @@ packages:
   chat_bottom_container:
     dependency: "direct main"
     description:
-      path: "packages/chat_bottom_container"
-      ref: dev
-      resolved-ref: "8a04b5fff08ac1267c59eec35d2299dca04fe92b"
-      url: "https://github.com/bggRGjQaUbCoE/flutter_chat_packages.git"
-    source: git
+      path: "third_party/chat_bottom_container"
+      relative: true
+    source: path
     version: "0.5.4"
   checked_yaml:
     dependency: transitive
@@ -420,11 +405,9 @@ packages:
   desktop_webview_window:
     dependency: "direct main"
     description:
-      path: "."
-      ref: main
-      resolved-ref: b429f8ba6b8a99cd0f7eb5fe8d1621f325635c3d
-      url: "https://github.com/Predidit/linux_webview_window"
-    source: git
+      path: "third_party/desktop_webview_window"
+      relative: true
+    source: path
     version: "0.2.4"
   device_info_plus:
     dependency: "direct main"
@@ -517,11 +500,9 @@ packages:
   extended_nested_scroll_view:
     dependency: "direct main"
     description:
-      path: "."
-      ref: dev
-      resolved-ref: d9136d5d85f41cd92f80771b84ef7c9d4c97e95c
-      url: "https://github.com/bggRGjQaUbCoE/extended_nested_scroll_view.git"
-    source: git
+      path: "third_party/extended_nested_scroll_view"
+      relative: true
+    source: path
     version: "6.2.1"
   fake_async:
     dependency: transitive
@@ -672,11 +653,9 @@ packages:
   flutter_html:
     dependency: "direct main"
     description:
-      path: "."
-      ref: dev
-      resolved-ref: e33a789a4dce561267a995d3bc48c638c3950e02
-      url: "https://github.com/bggRGjQaUbCoE/flutter_html.git"
-    source: git
+      path: "third_party/flutter_html"
+      relative: true
+    source: path
     version: "3.0.0"
   flutter_inappwebview:
     dependency: "direct main"
@@ -689,11 +668,9 @@ packages:
   flutter_inappwebview_android:
     dependency: "direct overridden"
     description:
-      path: flutter_inappwebview_android
-      ref: "v6.1.5"
-      resolved-ref: "0bfa46dfff87f0d9e9d5e13cbd5c4a7c7310f8c9"
-      url: "https://github.com/bggRGjQaUbCoE/flutter_inappwebview.git"
-    source: git
+      path: "third_party/flutter_inappwebview_android"
+      relative: true
+    source: path
     version: "1.1.3"
   flutter_inappwebview_internal_annotations:
     dependency: transitive
@@ -736,13 +713,12 @@ packages:
     source: hosted
     version: "1.1.2"
   flutter_inappwebview_windows:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: flutter_inappwebview_windows
-      ref: "v6.1.5"
-      resolved-ref: "0bfa46dfff87f0d9e9d5e13cbd5c4a7c7310f8c9"
-      url: "https://github.com/bggRGjQaUbCoE/flutter_inappwebview.git"
-    source: git
+      name: flutter_inappwebview_windows
+      sha256: "8b4d3a46078a2cdc636c4a3d10d10f2a16882f6be607962dbfff8874d1642055"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.6.0"
   flutter_launcher_icons:
     dependency: "direct dev"
@@ -784,20 +760,16 @@ packages:
   flutter_smart_dialog:
     dependency: "direct main"
     description:
-      path: "."
-      ref: main
-      resolved-ref: "2991ccd510b2eebfea5f394a289737b184dac74a"
-      url: "https://github.com/bggRGjQaUbCoE/flutter_smart_dialog.git"
-    source: git
+      path: "third_party/flutter_smart_dialog"
+      relative: true
+    source: path
     version: "5.3.1"
   flutter_sortable_wrap:
     dependency: "direct main"
     description:
-      path: "."
-      ref: master
-      resolved-ref: "4c26cbdad3b6efb5625cc5bd5fd0ae2459bf31f7"
-      url: "https://github.com/bggRGjQaUbCoE/flutter_sortable_wrap.git"
-    source: git
+      path: "third_party/flutter_sortable_wrap"
+      relative: true
+    source: path
     version: "1.0.6"
   flutter_staggered_grid_view:
     dependency: "direct main"
@@ -836,11 +808,9 @@ packages:
   font_awesome_flutter:
     dependency: "direct main"
     description:
-      path: "."
-      ref: "v10.9.0"
-      resolved-ref: cf4a19ece5cb296d73d90f0d73106f779c85fa26
-      url: "https://github.com/bggRGjQaUbCoE/font_awesome_flutter.git"
-    source: git
+      path: "third_party/font_awesome_flutter"
+      relative: true
+    source: path
     version: "10.9.0"
   fuchsia_remote_debug_protocol:
     dependency: transitive
@@ -850,11 +820,9 @@ packages:
   get:
     dependency: "direct main"
     description:
-      path: "."
-      ref: dev
-      resolved-ref: "3e65da893d9736135b2631a39e46c8f5388c2536"
-      url: "https://github.com/bggRGjQaUbCoE/getx.git"
-    source: git
+      path: "third_party/get"
+      relative: true
+    source: path
     version: "4.7.2"
   glob:
     dependency: transitive
@@ -872,6 +840,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.2"
+  gt3_flutter_plugin:
+    dependency: "direct main"
+    description:
+      path: "third_party/gt3_flutter_plugin"
+      relative: true
+    source: path
+    version: "0.1.1"
   hive_ce:
     dependency: "direct main"
     description:
@@ -1184,11 +1159,9 @@ packages:
   material_design_icons_flutter:
     dependency: "direct main"
     description:
-      path: "."
-      ref: const
-      resolved-ref: "2bb68d1de3c7bb8c6117fce54d43da65a2387163"
-      url: "https://github.com/bggRGjQaUbCoE/material_design_icons_flutter.git"
-    source: git
+      path: "third_party/material_design_icons_flutter"
+      relative: true
+    source: path
     version: "7.0.7447"
   material_new_shapes:
     dependency: "direct main"
@@ -1223,11 +1196,9 @@ packages:
   media_kit_libs_ios_video:
     dependency: "direct overridden"
     description:
-      path: "libs/ios/media_kit_libs_ios_video"
-      ref: native
-      resolved-ref: "73771ec38176be2d984a3049c28177bce23b54a0"
-      url: "https://github.com/My-Responsitories/media-kit.git"
-    source: git
+      path: "third_party/media_kit_libs_ios_video"
+      relative: true
+    source: path
     version: "1.1.4"
   media_kit_libs_linux:
     dependency: transitive
@@ -1248,38 +1219,31 @@ packages:
   media_kit_libs_video:
     dependency: "direct main"
     description:
-      path: "libs/universal/media_kit_libs_video"
-      ref: native
-      resolved-ref: "73771ec38176be2d984a3049c28177bce23b54a0"
-      url: "https://github.com/My-Responsitories/media-kit.git"
-    source: git
+      name: media_kit_libs_video
+      sha256: "20bb4aefa8fece282b59580e1cd8528117297083a6640c98c2e98cfc96b93288"
+      url: "https://pub.dev"
+    source: hosted
     version: "1.0.5"
   media_kit_libs_windows_video:
     dependency: "direct overridden"
     description:
-      path: "libs/windows/media_kit_libs_windows_video"
-      ref: native
-      resolved-ref: "73771ec38176be2d984a3049c28177bce23b54a0"
-      url: "https://github.com/My-Responsitories/media-kit.git"
-    source: git
+      path: "third_party/media_kit_libs_windows_video"
+      relative: true
+    source: path
     version: "1.0.10"
   media_kit_native_event_loop:
     dependency: "direct overridden"
     description:
-      path: media_kit_native_event_loop
-      ref: native
-      resolved-ref: "73771ec38176be2d984a3049c28177bce23b54a0"
-      url: "https://github.com/My-Responsitories/media-kit.git"
-    source: git
+      path: "third_party/media_kit_native_event_loop"
+      relative: true
+    source: path
     version: "1.0.9"
   media_kit_video:
     dependency: "direct main"
     description:
-      path: media_kit_video
-      ref: native
-      resolved-ref: "85f0a69ea66b100882b27a3375c72e5155375343"
-      url: "https://github.com/bggRGjQaUbCoE/media-kit.git"
-    source: git
+      path: "third_party/media_kit_video"
+      relative: true
+    source: path
     version: "1.2.5"
   meta:
     dependency: transitive
@@ -1300,11 +1264,9 @@ packages:
   native_device_orientation:
     dependency: "direct main"
     description:
-      path: "."
-      ref: master
-      resolved-ref: "7be186c79adca7d3ff5abc34bc75d171c68c2694"
-      url: "https://github.com/bggRGjQaUbCoE/flutter_native_device_orientation.git"
-    source: git
+      path: "third_party/native_device_orientation"
+      relative: true
+    source: path
     version: "2.0.5"
   native_toolchain_c:
     dependency: transitive
@@ -1349,11 +1311,9 @@ packages:
   octo_image:
     dependency: transitive
     description:
-      path: "."
-      ref: dev
-      resolved-ref: "78472680933ac632e2f1ee1eb5994ca2951d562c"
-      url: "https://github.com/bggRGjQaUbCoE/octo_image.git"
-    source: git
+      path: "third_party/octo_image"
+      relative: true
+    source: path
     version: "2.1.2"
   package_config:
     dependency: transitive
@@ -1763,11 +1723,9 @@ packages:
   super_sliver_list:
     dependency: "direct main"
     description:
-      path: "."
-      ref: mod
-      resolved-ref: "71f34fa179e2d05818004e22e632dd59f2a223be"
-      url: "https://github.com/bggRGjQaUbCoE/super_sliver_list.git"
-    source: git
+      path: "third_party/super_sliver_list"
+      relative: true
+    source: path
     version: "0.4.1"
   sync_http:
     dependency: transitive
@@ -2012,11 +1970,10 @@ packages:
   webdav_client:
     dependency: "direct main"
     description:
-      path: "."
-      ref: main
-      resolved-ref: "2f669c98fb81cff1c64fee93466a1475c77e4273"
-      url: "https://github.com/wgh136/webdav_client.git"
-    source: git
+      name: webdav_client
+      sha256: "682fffc50b61dc0e8f46717171db03bf9caaa17347be41c0c91e297553bf86b2"
+      url: "https://pub.dev"
+    source: hosted
     version: "1.2.2"
   webdriver:
     dependency: transitive
@@ -2091,7 +2048,7 @@ packages:
     source: hosted
     version: "6.6.1"
   yaml:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: yaml
       sha256: f67cdd8e07d3c6329146aaef1ba043542b3134c12489f553ca9a7435d1068aea

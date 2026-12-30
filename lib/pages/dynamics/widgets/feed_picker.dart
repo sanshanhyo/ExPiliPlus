@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/member.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/models/dynamics/up.dart';
-import 'package:ex_piliplus/pages/dynamics/controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/member.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/models/dynamics/up.dart';
+import 'package:yuri/pages/dynamics/controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> showFeedPicker(
@@ -125,7 +125,6 @@ class _PickerState extends State<_Picker> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final zh = Localizations.localeOf(context).languageCode == 'zh';
     final posts = widget.authors
         ? const <DynamicItemModel>[]
         : (widget.owner.controller?.loadingState.value.dataOrNull ??
@@ -158,9 +157,7 @@ class _PickerState extends State<_Picker> {
                     prefixIcon: const Icon(Icons.search),
                     hintText: widget.authors
                         ? '${l.commonSearch} ${l.mineFollowing}'
-                        : zh
-                        ? '搜索当前已加载的动态'
-                        : 'Search loaded posts',
+                        : l.feedSearchLoadedPosts,
                   ),
                   radius: 24,
                 ),
@@ -188,7 +185,7 @@ class _PickerState extends State<_Picker> {
                               padding: const EdgeInsets.all(18),
                               child: Text(
                                 count == 0
-                                    ? (zh ? '暂无匹配结果' : 'No matches')
+                                    ? l.feedNoMatches
                                     : l.commonNoMore,
                               ),
                             ),

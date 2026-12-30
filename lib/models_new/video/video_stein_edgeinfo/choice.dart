@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/video/video_detail/episode.dart';
+import 'package:yuri/models_new/video/video_detail/episode.dart';
 
 class Choice extends BaseEpisodeItem {
   String? option;

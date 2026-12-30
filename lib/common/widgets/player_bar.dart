@@ -17,7 +17,7 @@
 
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/slotted_layout_helper.dart';
+import 'package:yuri/common/widgets/slotted_layout_helper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart'
     show

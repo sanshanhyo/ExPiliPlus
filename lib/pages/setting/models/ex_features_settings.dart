@@ -1,29 +1,30 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/pages/setting/models/bili_smart_skip_settings.dart';
-import 'package:ex_piliplus/models/common/app_font_family.dart';
-import 'package:ex_piliplus/models/common/app_language.dart';
-import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
-import 'package:ex_piliplus/models/common/theme/theme_color_type.dart';
-import 'package:ex_piliplus/pages/dynamic_banned_up_list/view.dart';
-import 'package:ex_piliplus/pages/dynamics/controller.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
-import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/pages/setting/models/up_follower_filter_settings.dart';
-import 'package:ex_piliplus/pages/setting/pages/comment_plus_one_uploader_list.dart';
-import 'package:ex_piliplus/pages/setting/pages/ai_comment_filter.dart';
-import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
-import 'package:ex_piliplus/pages/setting/widgets/app_font_family_dialog.dart';
-import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
-import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
-import 'package:ex_piliplus/services/app_locale_controller.dart';
-import 'package:ex_piliplus/services/app_font_manager.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/services/ojinjinnet_nano.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/pages/setting/models/bili_smart_skip_settings.dart';
+import 'package:yuri/models/common/app_font_family.dart';
+import 'package:yuri/models/common/app_language.dart';
+import 'package:yuri/models/common/comment_plus_one_mode.dart';
+import 'package:yuri/models/common/theme/theme_color_type.dart';
+import 'package:yuri/pages/dynamic_banned_up_list/view.dart';
+import 'package:yuri/pages/dynamics/controller.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/pages/setting/models/comment_author_filter_settings.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/pages/setting/models/up_follower_filter_settings.dart';
+import 'package:yuri/pages/setting/pages/comment_plus_one_uploader_list.dart';
+import 'package:yuri/pages/setting/pages/ai_comment_filter.dart';
+import 'package:yuri/pages/setting/slide_color_picker.dart';
+import 'package:yuri/pages/setting/widgets/app_font_family_dialog.dart';
+import 'package:yuri/pages/setting/widgets/select_dialog.dart';
+import 'package:yuri/pages/setting/widgets/slider_dialog.dart';
+import 'package:yuri/services/app_locale_controller.dart';
+import 'package:yuri/services/app_font_manager.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/services/ojinjinnet_nano.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -97,7 +98,7 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       onTap: (context, setState) {
         final settings = DesktopSettingsNavigator.maybeOf(context);
         final page = settings == null
-            ? Get.to<void>(() => const DynamicBannedUpListPage())
+            ? MobilePageRoute.openBuilder<void>(() => const DynamicBannedUpListPage())
             : settings.push<void>(
                 l10n.settingsDynamicBlockedUpList,
                 (_) => const DynamicBannedUpListPage(),
@@ -156,7 +157,7 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       onTap: (context, setState) {
         final settings = DesktopSettingsNavigator.maybeOf(context);
         final page = settings == null
-            ? Get.to<void>(() => const CommentPlusOneUploaderListPage())
+            ? MobilePageRoute.openBuilder<void>(() => const CommentPlusOneUploaderListPage())
             : settings.push<void>(
                 l10n.settingsCommentPlusOneUploaderList,
                 (_) => const CommentPlusOneUploaderListPage(),

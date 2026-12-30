@@ -1,9 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageRoute;
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/models/member/tags.dart';
-import 'package:ex_piliplus/models/dynamics/up.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/models/member/tags.dart';
+import 'package:yuri/models/dynamics/up.dart';
 import 'package:get/get.dart';
-import 'package:ex_piliplus/pages/follow/widgets/mobile_follow_content.dart';
+import 'package:yuri/pages/follow/widgets/mobile_follow_content.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

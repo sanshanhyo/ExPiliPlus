@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:ex_piliplus/http/browser_ua.dart';
-import 'package:ex_piliplus/models/prediction/prediction_snapshot.dart';
-import 'package:ex_piliplus/utils/prediction_square.dart';
+import 'package:yuri/http/browser_ua.dart';
+import 'package:yuri/models/prediction/prediction_snapshot.dart';
+import 'package:yuri/utils/prediction_square.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 /// Reads only the content rendered by the public activity page.

@@ -1,9 +1,10 @@
 import 'dart:math';
 
-import 'package:ex_piliplus/http/live.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/live/live_area_list/area_item.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/http/live.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/live/live_area_list/area_item.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 import 'package:material_ui/material_ui.dart' show TabController;
 import 'package:get/get_state_manager/src/rx_flutter/rx_ticket_provider_mixin.dart';
 
@@ -29,7 +30,7 @@ class LiveAreaDetailController
     if (response != null && response.isNotEmpty) {
       assert(tabController == null);
       final initialIndex = max(0, response.indexWhere((e) => e.id == areaId));
-      tabController = TabController(
+      tabController = AppTabController(
         length: response.length,
         initialIndex: initialIndex,
         vsync: this,

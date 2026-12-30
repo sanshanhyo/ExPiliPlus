@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/live/live_emote/datum.dart';
+import 'package:yuri/models_new/live/live_emote/datum.dart';
 
 class LiveEmoteData {
   List<LiveEmoteDatum>? data;

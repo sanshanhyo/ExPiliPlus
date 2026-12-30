@@ -1,7 +1,8 @@
-import 'package:ex_piliplus/pages/fav/note/child_view.dart';
-import 'package:ex_piliplus/pages/fav/note/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/pages/fav/note/child_view.dart';
+import 'package:yuri/pages/fav/note/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
@@ -19,7 +20,7 @@ class _FavNotePageState extends State<FavNotePage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(
+    _tabController = AppTabController(
       length: 2,
       vsync: this,
     );

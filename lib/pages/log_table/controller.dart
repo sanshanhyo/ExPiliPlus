@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 
 abstract class LogController<R, T> extends CommonListController<R, T> {
   @override

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models/dynamics/up.dart';
+import 'package:yuri/models/dynamics/up.dart';
 
 /// The first request is always recent activity. In "all followed" mode it
 /// does not consume a page of the actual follow list, even if it was empty.

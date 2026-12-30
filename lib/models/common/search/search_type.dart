@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 
 // ignore_for_file: constant_identifier_names
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/models/common/enum_with_label.dart';
+import 'package:yuri/http/api.dart';
+import 'package:yuri/models/common/enum_with_label.dart';
 
 enum SearchType implements EnumWithLabel {
   all('综合', api: Api.searchAll),

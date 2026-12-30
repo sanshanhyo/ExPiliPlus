@@ -1,22 +1,22 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/tool_app_bar.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/tool_app_bar.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
-import 'package:ex_piliplus/http/browser_ua.dart';
-import 'package:ex_piliplus/services/app_webview_environment.dart';
-import 'package:ex_piliplus/models/common/webview_menu_type.dart';
-import 'package:ex_piliplus/pages/webview/prediction_navigation.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/login_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/prediction_square.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/http/browser_ua.dart';
+import 'package:yuri/services/app_webview_environment.dart';
+import 'package:yuri/models/common/webview_menu_type.dart';
+import 'package:yuri/pages/webview/prediction_navigation.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/login_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/prediction_square.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';

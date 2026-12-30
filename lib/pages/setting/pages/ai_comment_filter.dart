@@ -1,18 +1,19 @@
-import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/pages/setting/pages/mobile_tools.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async';
 
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
-import 'package:ex_piliplus/services/ai_comment_filter_settings.dart';
-import 'package:ex_piliplus/services/ai_comment_scanner.dart';
-import 'package:ex_piliplus/services/ojinjinnet_nano_model.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/pages/setting/widgets/slider_dialog.dart';
+import 'package:yuri/services/ai_comment_filter_settings.dart';
+import 'package:yuri/services/ai_comment_scanner.dart';
+import 'package:yuri/services/ojinjinnet_nano_model.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 NormalModel aiCommentFilterSetting(BuildContext context) => NormalModel(
@@ -23,7 +24,7 @@ NormalModel aiCommentFilterSetting(BuildContext context) => NormalModel(
   onTap: (context, _) {
     final settings = DesktopSettingsNavigator.maybeOf(context);
     if (settings == null) {
-      Get.to<void>(() => const AiCommentFilterPage());
+      MobilePageRoute.openBuilder<void>(() => const AiCommentFilterPage());
     } else {
       settings.push<void>(
         context.l10n.aiCommentFilterTitle,
@@ -89,7 +90,10 @@ class _AiCommentFilterPageState extends State<AiCommentFilterPage> {
   Widget build(BuildContext context) => Scaffold(
     appBar: widget.embedded
         ? null
-        : toolAppBar(title: Text(context.l10n.aiCommentFilterTitle)),
+        : toolAppBar(
+            leading: DesktopBackButton.leading(context),
+            title: Text(context.l10n.aiCommentFilterTitle),
+          ),
     body: AnimatedBuilder(
       animation: _changes,
       builder: (context, _) {

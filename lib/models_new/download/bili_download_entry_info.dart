@@ -1,21 +1,21 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 import 'dart:io' show Platform, Process;
 
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/video/video_type.dart';
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/models/common/video/base_quality.dart';
-import 'package:ex_piliplus/models/video/play/url.dart' show Volume;
-import 'package:ex_piliplus/models_new/download/download_info.dart';
-import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
-import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
-import 'package:ex_piliplus/models_new/video/video_play_info/view_point.dart';
-import 'package:ex_piliplus/pages/common/multi_select/base.dart'
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/video/video_type.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/models/common/video/base_quality.dart';
+import 'package:yuri/models/video/play/url.dart' show Volume;
+import 'package:yuri/models_new/download/download_info.dart';
+import 'package:yuri/models_new/sponsor_block/segment_item.dart';
+import 'package:yuri/models_new/video/video_play_info/subtitle.dart';
+import 'package:yuri/models_new/video/video_play_info/view_point.dart';
+import 'package:yuri/pages/common/multi_select/base.dart'
     show MultiSelectData;
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 

@@ -1,13 +1,13 @@
 import 'package:cached_network_image_ce/cached_network_image.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/models/common/image_type.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_topic_top/top_details.dart';
-import 'package:ex_piliplus/pages/member/widget/mobile_member_hero.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/models/common/image_type.dart';
+import 'package:yuri/models_new/dynamic/dyn_topic_top/top_details.dart';
+import 'package:yuri/pages/member/widget/mobile_member_hero.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/num_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MobileTopicHero extends StatefulWidget {

@@ -11,7 +11,7 @@ final class _OrtApiBase extends Struct {
 
 @Native<Pointer<_OrtApiBase> Function()>(
   symbol: 'OrtGetApiBase',
-  assetId: 'package:ex_piliplus/ojinjinnet_onnxruntime',
+  assetId: 'package:yuri/ojinjinnet_onnxruntime',
 )
 external Pointer<_OrtApiBase> _getApiBase();
 

@@ -1,33 +1,33 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async';
 import 'dart:io' show File, Platform;
 
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/flutter/text_field/controller.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/flutter/text_field/controller.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart'
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models/dynamics/result.dart'
     show FilePicModel, PicModel;
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
-import 'package:ex_piliplus/pages/common/publish/common_rich_text_pub_page.dart';
-import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
-import 'package:ex_piliplus/pages/common/reply/reply_controller.dart';
-import 'package:ex_piliplus/pages/emote/view.dart';
-import 'package:ex_piliplus/pages/login/controller.dart';
-import 'package:ex_piliplus/pages/video/reply_new/view.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/file_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/item.dart';
+import 'package:yuri/pages/common/publish/common_rich_text_pub_page.dart';
+import 'package:yuri/pages/common/publish/publish_route.dart';
+import 'package:yuri/pages/common/reply/reply_controller.dart';
+import 'package:yuri/pages/emote/view.dart';
+import 'package:yuri/pages/login/controller.dart';
+import 'package:yuri/pages/video/reply_new/view.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/file_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';

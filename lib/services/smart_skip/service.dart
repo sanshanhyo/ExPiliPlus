@@ -2,17 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/grpc/bilibili/community/service/dm/v1.pb.dart';
-import 'package:ex_piliplus/grpc/dm.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
-import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
-import 'package:ex_piliplus/models_new/video/video_play_info/data.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
-import 'package:ex_piliplus/services/smart_skip/detector.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
+import 'package:yuri/grpc/bilibili/community/service/dm/v1.pb.dart';
+import 'package:yuri/grpc/dm.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models_new/sponsor_block/segment_item.dart';
+import 'package:yuri/models_new/video/video_play_info/subtitle.dart';
+import 'package:yuri/models_new/video/video_play_info/data.dart';
+import 'package:yuri/models_new/video/video_detail/data.dart';
+import 'package:yuri/services/smart_skip/detector.dart';
+import 'package:yuri/utils/id_utils.dart';
 import 'package:flutter/foundation.dart' show compute;
 
 class SmartSkipMetadata {

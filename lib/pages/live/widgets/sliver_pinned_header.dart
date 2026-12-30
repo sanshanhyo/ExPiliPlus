@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
+import 'package:yuri/common/widgets/sliver/sliver_pinned_header.dart';
 import 'package:flutter/widgets.dart';
 
 class LiveSliverPinnedHeader extends SliverPinnedHeader {

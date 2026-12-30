@@ -1,10 +1,11 @@
-import 'package:ex_piliplus/http/live.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/live/live_area_list/area_item.dart';
-import 'package:ex_piliplus/models_new/live/live_area_list/area_list.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/http/live.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/live/live_area_list/area_item.dart';
+import 'package:yuri/models_new/live/live_area_list/area_list.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart' show TabController;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -40,7 +41,7 @@ class LiveAreaController extends CommonListController<List<AreaList>?, AreaList>
     assert(tabController == null);
     final length = response.response?.length;
     if (length != null && length != 0) {
-      tabController = TabController(length: length, vsync: this);
+      tabController = AppTabController(length: length, vsync: this);
     }
     return super.customHandleResponse(isRefresh, response);
   }

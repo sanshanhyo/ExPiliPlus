@@ -35,7 +35,7 @@ NEXT_LABELS = [
     ["Start fresh", "全新开始", "全新開始"],
     ["Next", "下一步"],
     ["Not now", "暂不登录", "暫不登入"],
-    ["Start using ExPiliPlus", "开始使用", "開始使用"],
+    ["Start using Yuri", "Start using ExPiliPlus", "开始使用", "開始使用"],
 ]
 
 

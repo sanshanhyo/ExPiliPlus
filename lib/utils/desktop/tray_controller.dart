@@ -1,9 +1,9 @@
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/utils/desktop/window_controller.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/utils/desktop/window_controller.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:tray_manager/tray_manager.dart' as tray_manager show Image;
 import 'package:tray_manager/tray_manager.dart';
 

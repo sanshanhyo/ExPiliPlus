@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/skeleton/skeleton.dart';
+import 'package:yuri/common/skeleton/skeleton.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MsgFeedSysMsgSkeleton extends StatelessWidget {

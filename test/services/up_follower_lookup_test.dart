@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/services/up_follower_lookup.dart';
+import 'package:yuri/services/up_follower_lookup.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

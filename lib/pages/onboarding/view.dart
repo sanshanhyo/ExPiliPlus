@@ -1,35 +1,35 @@
-import 'dart:async' show unawaited;
+import 'dart:async' show Timer, unawaited;
 import 'dart:convert' show jsonDecode, utf8;
 import 'dart:typed_data' show Uint8List;
 
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/dialog/export_import.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/app_language.dart';
-import 'package:ex_piliplus/pages/login/controller.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
-import 'package:ex_piliplus/pages/mine/controller.dart';
-import 'package:ex_piliplus/pages/onboarding/account_step.dart';
-import 'package:ex_piliplus/pages/onboarding/entry.dart';
-import 'package:ex_piliplus/pages/onboarding/guide_popup.dart';
-import 'package:ex_piliplus/pages/onboarding/guide_shell.dart';
-import 'package:ex_piliplus/pages/onboarding/preferences.dart';
-import 'package:ex_piliplus/pages/rcmd/controller.dart';
-import 'package:ex_piliplus/pages/webdav/webdav.dart';
-import 'package:ex_piliplus/services/app_locale_controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/config_archive.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/login_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/settings_backup.dart';
-import 'package:ex_piliplus/utils/settings_import.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/dialog/export_import.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/app_language.dart';
+import 'package:yuri/pages/login/controller.dart';
+import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:yuri/pages/mine/controller.dart';
+import 'package:yuri/pages/onboarding/account_step.dart';
+import 'package:yuri/pages/onboarding/entry.dart';
+import 'package:yuri/pages/onboarding/guide_popup.dart';
+import 'package:yuri/pages/onboarding/guide_shell.dart';
+import 'package:yuri/pages/onboarding/preferences.dart';
+import 'package:yuri/pages/rcmd/controller.dart';
+import 'package:yuri/pages/webdav/webdav.dart';
+import 'package:yuri/services/app_locale_controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/config_archive.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/login_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/settings_backup.dart';
+import 'package:yuri/utils/settings_import.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart' show KeyDownEvent, KeyEvent;
 import 'package:material_ui/material_ui.dart';
@@ -99,13 +99,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
   static const _webDavAppNames = [
     Constants.appName,
     'ExPiliPlus',
-    'ExPiliplus',
+    Constants.legacyAppName,
     'PiliPlus',
   ];
 
   int _step = 0;
   bool _busy = false;
   bool _finishing = false;
+  bool _finished = false;
+  bool _saveFailed = false;
+  bool _resumeFinish = false;
+  Timer? _finishDelay;
   final _accountStep = GlobalKey<OnboardingAccountStepState>();
   String? _accountStatus;
 
@@ -133,7 +137,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_resumeFinish && ModalRoute.isCurrentOf(context) != false) {
+      _resumeFinish = false;
+      _onEmblemEnd();
+    }
+  }
+
+  @override
   void dispose() {
+    _finishDelay?.cancel();
     if (PlatformUtils.isDesktop) {
       FocusManager.instance.removeEarlyKeyEventHandler(_onAdvanceKey);
     }
@@ -211,7 +225,18 @@ class _OnboardingPageState extends State<OnboardingPage> {
           ),
         ],
       ),
-      _ => const GuideEmblem(complete: true),
+      _ when _saveFailed => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.commonSaveFailed),
+          TextButton.icon(
+            onPressed: _finishing ? null : _finish,
+            icon: const Icon(Icons.refresh_rounded),
+            label: Text(l10n.commonTapToRetry),
+          ),
+        ],
+      ),
+      _ => GuideEmblem(complete: true, onEnd: _onEmblemEnd),
     };
   }
 
@@ -345,12 +370,16 @@ class _OnboardingPageState extends State<OnboardingPage> {
     0 => l10n.onboardingGetStarted,
     3 when Accounts.main.isLogin => l10n.onboardingKeepAccount,
     3 => _accountStatus == null ? l10n.onboardingSkipSignIn : l10n.commonNext,
-    4 => l10n.commonDone,
     _ => l10n.commonNext,
   };
 
   void _handlePrimary() {
-    if (_busy || _finishing || _accountStep.currentState?.busy == true) return;
+    if (_finished ||
+        _busy ||
+        _finishing ||
+        _accountStep.currentState?.busy == true) {
+      return;
+    }
     if (_step == _steps.length - 1) {
       _finish();
     } else {
@@ -378,7 +407,29 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   void _previous() {
     if (_step <= 0 || _finishing) return;
-    setState(() => _step--);
+    _finishDelay?.cancel();
+    _finishDelay = null;
+    setState(() {
+      _resumeFinish = false;
+      _saveFailed = false;
+      _step--;
+    });
+  }
+
+  // Hold the final pose briefly, including when motion is disabled.
+  void _onEmblemEnd() {
+    if (!mounted || _finished || _finishing || _step != _steps.length - 1) {
+      return;
+    }
+    _finishDelay ??= Timer(const Duration(milliseconds: 400), () {
+      _finishDelay = null;
+      if (!mounted || _finishing || _step != _steps.length - 1) return;
+      if (ModalRoute.isCurrentOf(context) == false) {
+        _resumeFinish = true;
+        return;
+      }
+      unawaited(_finish());
+    });
   }
 
   Future<Uint8List?> _pickBackup() async {
@@ -538,27 +589,44 @@ class _OnboardingPageState extends State<OnboardingPage> {
   }
 
   Future<void> _finish() async {
-    if (_busy || _finishing) return;
+    if (_finished || _busy || _finishing) return;
+    _finishDelay?.cancel();
+    _finishDelay = null;
     setState(() => _finishing = true);
     try {
       await OnboardingEntry.complete();
-      if (!mounted) return;
-      if (widget.onFinished case final finish?) {
-        finish();
-        if (mounted) setState(() => _finishing = false);
-      } else {
-        await WidgetsBinding.instance.endOfFrame;
-        if (!mounted) return;
-        final navigator = Navigator.of(context);
-        if (navigator.canPop()) {
-          navigator.pop();
-        } else {
-          Get.offAllNamed('/');
-        }
-      }
     } catch (_) {
-      if (mounted) setState(() => _finishing = false);
-      rethrow;
+      if (!mounted) return;
+      setState(() {
+        _finishing = false;
+        _saveFailed = _step == _steps.length - 1;
+      });
+      if (!_saveFailed) SmartDialog.showToast(context.l10n.commonSaveFailed);
+      return;
+    }
+    if (!mounted) return;
+    if (widget.onFinished case final finish?) {
+      setState(() {
+        _finished = true;
+        _finishing = false;
+      });
+      finish();
+      return;
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    if (ModalRoute.isCurrentOf(context) == false) {
+      setState(() {
+        _finishing = false;
+        _resumeFinish = _step == _steps.length - 1;
+      });
+      return;
+    }
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      Get.offAllNamed('/');
     }
   }
 

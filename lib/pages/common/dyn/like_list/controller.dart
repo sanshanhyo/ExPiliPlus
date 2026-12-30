@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/grpc/bilibili/app/dynamic/v2.pb.dart'
+import 'package:yuri/grpc/bilibili/app/dynamic/v2.pb.dart'
     show LikeListReply, ModuleAuthor;
-import 'package:ex_piliplus/grpc/dyn.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/grpc/dyn.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 import 'package:fixnum/fixnum.dart' show Int64;
 import 'package:get/get.dart';
 

@@ -1,17 +1,17 @@
-import 'package:ex_piliplus/pages/live/widgets/mobile_live_discovery.dart';
-import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/live/live_feed_index/card_data_list_item.dart';
-import 'package:ex_piliplus/pages/live/widgets/live_item_app.dart';
-import 'package:ex_piliplus/pages/live_area_detail/child/controller.dart';
-import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/pages/live/widgets/mobile_live_discovery.dart';
+import 'package:yuri/common/skeleton/video_card_v.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/sliver/sliver_pinned_header.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/live/live_feed_index/card_data_list_item.dart';
+import 'package:yuri/pages/live/widgets/live_item_app.dart';
+import 'package:yuri/pages/live_area_detail/child/controller.dart';
+import 'package:yuri/pages/search/widgets/search_text.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
 import 'package:get/get.dart';
 
 class LiveAreaChildPage extends StatefulWidget {

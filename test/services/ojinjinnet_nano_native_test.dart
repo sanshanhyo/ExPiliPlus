@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/services/ojinjinnet_nano_ort.dart';
+import 'package:yuri/services/ojinjinnet_nano_ort.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

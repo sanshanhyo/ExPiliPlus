@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/utils/storage.dart';
 
 /// A hot-path preference can be updated immediately by the settings editor
 /// and re-read lazily after a full restore. No global listener retains the

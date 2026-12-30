@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart'
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart'
     show displacement, kIndicatorSize;
-import 'package:ex_piliplus/common/widgets/slotted_layout_helper.dart';
+import 'package:yuri/common/widgets/slotted_layout_helper.dart';
 import 'package:flutter/rendering.dart' show BoxHitTestResult, ClipRectLayer;
 import 'package:material_ui/material_ui.dart' hide RefreshIndicatorStatus;
 

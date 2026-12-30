@@ -1,18 +1,18 @@
-import 'package:ex_piliplus/http/fav.dart';
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/pages/pgc/desktop_pgc_history.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/pgc.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/models_new/fav/fav_pgc/list.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_index_result/list.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_timeline/result.dart';
-import 'package:ex_piliplus/pages/common/common_controller.dart'
+import 'package:yuri/http/fav.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/pages/pgc/desktop_pgc_history.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/pgc.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/models_new/fav/fav_pgc/list.dart';
+import 'package:yuri/models_new/pgc/pgc_index_result/list.dart';
+import 'package:yuri/models_new/pgc/pgc_timeline/result.dart';
+import 'package:yuri/pages/common/common_controller.dart'
     show RefreshImplMixin;
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/services/account_service.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/services/account_service.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/widgets.dart' show ScrollController;
 import 'package:get/get.dart';
 

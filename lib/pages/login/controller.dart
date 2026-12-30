@@ -1,22 +1,24 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 import 'dart:io';
 
-import 'package:ex_piliplus/common/dial_prefix.dart';
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/common/widgets/radio_widget.dart';
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/login.dart';
-import 'package:ex_piliplus/models/common/account_type.dart';
-import 'package:ex_piliplus/models/login/captcha_config.dart';
-import 'package:ex_piliplus/models/login/model.dart';
-import 'package:ex_piliplus/pages/login/geetest/geetest_webview_dialog.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/theme_utils.dart';
+import 'package:yuri/common/dial_prefix.dart';
+import 'package:yuri/common/widgets/button/icon_button.dart';
+import 'package:yuri/pages/login/account_switch_dialog.dart';
+import 'package:yuri/http/init.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/login.dart';
+import 'package:yuri/models/common/account_type.dart';
+import 'package:yuri/models/login/captcha_config.dart';
+import 'package:yuri/models/login/model.dart';
+import 'package:yuri/pages/login/geetest/geetest_webview_dialog.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/theme_utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
@@ -83,7 +85,7 @@ class LoginPageController extends GetxController
   @override
   void onInit() {
     super.onInit();
-    tabController = TabController(length: 4, vsync: this)
+    tabController = AppTabController(length: 4, vsync: this)
       ..addListener(_handleTabChange);
   }
 
@@ -846,159 +848,52 @@ class LoginPageController extends GetxController
     }
   }
 
-  static Future<void>? switchAccountDialog(BuildContext parentContext) {
-    final l10n = parentContext.l10n;
-    // if (Accounts.account.isEmpty) {
-    //   SmartDialog.showToast(Get.context!.l10n.accountSignInFirst);
-    //   return Get.toNamed('/loginPage');
-    // }
-    final selectAccount = List.of(Accounts.accountMode);
-    final options = {
-      AnonymousAccount(): '0',
-      ...Accounts.account.toMap().map(
-        (k, v) => MapEntry(v, k as String),
-      ),
-    };
-    bool quickSelect = selectAccount.every((e) => e == selectAccount.first);
-    return showGlassDialog(
-      context: parentContext,
-      builder: (context) {
-        final colorScheme = ColorScheme.of(context);
-        return AlertDialog(
-          title: Row(
-            crossAxisAlignment: .start,
-            children: [
-              Text.rich(
-                style: const TextStyle(height: 1.5),
-                TextSpan(
-                  children: [
-                    TextSpan(text: l10n.settingsSwitchAccount),
-                    TextSpan(
-                      text: '\n${l10n.accountSwitchAnonymousHint}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: colorScheme.outline,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Spacer(),
-              TextButton(
-                style: TextButton.styleFrom(
-                  visualDensity: .compact,
-                  tapTargetSize: .shrinkWrap,
-                ),
-                onPressed: () {
-                  quickSelect = !quickSelect;
-                  (context as Element).markNeedsBuild();
-                },
-                child: Text(
-                  quickSelect
-                      ? Get.context!.l10n.accountSwitchDetailed
-                      : Get.context!.l10n.accountSwitchQuick,
-                ),
-              ),
-              IconButton(
-                visualDensity: .compact,
-                tooltip: context.l10n.commonLogin,
-                onPressed: () async {
-                  Get.back();
-                  await Get.toNamed('/loginPage');
-                  if (parentContext.mounted) {
-                    switchAccountDialog(parentContext);
-                  }
-                },
-                iconSize: 18,
-                icon: Icon(Icons.login_outlined, color: colorScheme.secondary),
-              ),
-            ],
-          ),
-          titlePadding: const .only(left: 22, top: 16, right: 22, bottom: 3),
-          contentPadding: const .symmetric(vertical: 5),
-          actionsPadding: const .only(left: 16, right: 16, bottom: 10),
-          content: SingleChildScrollView(
-            child: AnimatedSize(
-              curve: Curves.easeIn,
-              alignment: .topCenter,
-              duration: const Duration(milliseconds: 200),
-              child: quickSelect
-                  ? Builder(
-                      builder: (context) => RadioGroup<Account>(
-                        groupValue: selectAccount[0],
-                        onChanged: (v) {
-                          selectAccount.fillRange(0, selectAccount.length, v);
-                          (context as Element).markNeedsBuild();
-                        },
-                        child: Column(
-                          crossAxisAlignment: .start,
-                          children: options.entries
-                              .map(
-                                (entry) => RadioWidget<Account>(
-                                  value: entry.key,
-                                  title: entry.value,
-                                  mainAxisSize: .max,
-                                  padding: PlatformUtils.isDesktop
-                                      ? const .only(left: 12)
-                                      : const .only(
-                                          left: 12,
-                                          top: 2,
-                                          bottom: 2,
-                                        ),
-                                ),
-                              )
-                              .toList(),
-                        ),
-                      ),
-                    )
-                  : Column(
-                      crossAxisAlignment: .start,
-                      children: AccountType.values
-                          .map(
-                            (e) => Builder(
-                              builder: (context) => RadioGroup<Account>(
-                                groupValue: selectAccount[e.index],
-                                onChanged: (v) {
-                                  selectAccount[e.index] = v!;
-                                  (context as Element).markNeedsBuild();
-                                },
-                                child: WrapRadioOptionsGroup<Account>(
-                                  groupTitle: e.localizedTitle(l10n),
-                                  options: options,
-                                ),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: Get.back,
-              child: Text(
-                Get.context!.l10n.commonCancel,
-                style: TextStyle(color: colorScheme.outline),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Get.back();
-                for (final type in AccountType.values) {
-                  final index = type.index;
-                  final account = quickSelect
-                      ? selectAccount.first
-                      : selectAccount[index];
-                  if (account != Accounts.accountMode[index]) {
-                    Accounts.set(type, account);
-                  }
-                }
-              },
-              child: Text(l10n.commonConfirm),
-            ),
-          ],
-        );
-      },
-    );
+  static Future<void> switchAccountDialog(BuildContext parentContext) async {
+    while (true) {
+      if (!parentContext.mounted) return;
+      final initial = List.of(Accounts.accountMode);
+      final accounts = <int, Account>{
+        for (final account in Accounts.account.values) account.mid: account,
+        0: AnonymousAccount(),
+      };
+      final l10n = parentContext.l10n;
+      final mainName = Pref.userInfoCache?.uname;
+      final result = await showGlassDialog<List<int>>(
+        context: parentContext,
+        builder: (_) => AccountSwitchDialog(
+          assignments: initial.map((account) => account.mid).toList(),
+          ids: accounts.keys.toList(),
+          mainName: mainName,
+        ),
+      );
+      if (result == null) return;
+      if (result.isEmpty) {
+        await Get.toNamed('/loginPage');
+        continue;
+      }
+      // A login refresh replaces the object even when its UID is unchanged.
+      // Never write a retired account or overwrite a concurrent role change.
+      if (AccountType.values.any(
+            (type) => !identical(initial[type.index], Accounts.get(type)),
+          ) ||
+          result.any((id) {
+            final account = accounts[id];
+            return account == null ||
+                account is LoginAccount && !Accounts.isStored(account);
+          })) {
+        SmartDialog.showToast(l10n.commonUpdateFailed);
+        continue;
+      }
+      try {
+        await Future.wait([
+          for (final type in AccountType.values)
+            if (initial[type.index].mid != result[type.index])
+              Accounts.set(type, accounts[result[type.index]]!),
+        ]);
+      } catch (_) {
+        SmartDialog.showToast(l10n.commonSaveFailed);
+      }
+      return;
+    }
   }
 }

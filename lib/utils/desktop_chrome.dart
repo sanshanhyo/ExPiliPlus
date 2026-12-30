@@ -1,6 +1,6 @@
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Space shared by the compact desktop navigation and native window controls.

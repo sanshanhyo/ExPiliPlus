@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/services/audio_service_startup.dart';
+import 'package:yuri/services/audio_service_startup.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

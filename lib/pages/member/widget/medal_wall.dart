@@ -1,13 +1,13 @@
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/pendant_avatar.dart';
-import 'package:ex_piliplus/models_new/live/live_medal_wall/data.dart';
-import 'package:ex_piliplus/pages/member/widget/medal_widget.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/pendant_avatar.dart';
+import 'package:yuri/models_new/live/live_medal_wall/data.dart';
+import 'package:yuri/pages/member/widget/medal_widget.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MedalWall extends StatelessWidget {

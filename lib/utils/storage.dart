@@ -1,35 +1,58 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/models/model_owner.dart';
-import 'package:ex_piliplus/models/user/danmaku_rule_adapter.dart';
-import 'package:ex_piliplus/models/user/info.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account_adapter.dart';
-import 'package:ex_piliplus/utils/accounts/account_type_adapter.dart';
-import 'package:ex_piliplus/utils/accounts/cookie_jar_adapter.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/set_int_adapter.dart';
-import 'package:ex_piliplus/utils/settings_backup.dart';
-import 'package:ex_piliplus/utils/settings_import.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/app/storage_lifecycle.dart';
+import 'package:yuri/models/model_owner.dart';
+import 'package:yuri/services/logger.dart';
+import 'package:yuri/models/user/danmaku_rule_adapter.dart';
+import 'package:yuri/models/user/info.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account_adapter.dart';
+import 'package:yuri/utils/accounts/account_type_adapter.dart';
+import 'package:yuri/utils/accounts/cookie_jar_adapter.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/set_int_adapter.dart';
+import 'package:yuri/utils/settings_backup.dart';
+import 'package:yuri/utils/settings_import.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:path/path.dart' as path;
 
 abstract final class GStorage {
   static final importRevision = ValueNotifier(0);
-  static late final Box<UserInfoData> userInfo;
-  static late final Box<dynamic> historyWord;
-  static late final Box<dynamic> localCache;
-  static late final Box<dynamic> setting;
-  static late final Box<dynamic> video;
-  static late final Box<int> watchProgress;
+  static late Box<UserInfoData> userInfo;
+  static late Box<dynamic> historyWord;
+  static late Box<dynamic> localCache;
+  static late Box<dynamic> setting;
+  static late Box<dynamic> video;
+  static late Box<int> watchProgress;
   static Box<Uint8List>? reply;
 
-  static Future<void> init() async {
+  static final _lifecycle = StorageLifecycle(
+    openBoxes: _open,
+    closeBoxes: () async {
+      // The Hive registry also contains successful siblings of a failed open.
+      // Reading late fields here would mask the original failure.
+      await Hive.close();
+      reply = null;
+      _importer = null;
+    },
+    flushBoxes: Hive.flush,
+    compactBoxes: compact,
+    reportCleanupError: (error, stack) => LoggerUtils.reportWarning(
+      'Storage cleanup failed',
+      error: error,
+      stackTrace: stack,
+    ),
+  );
+
+  static Future<void> init() => _lifecycle.open();
+  static Future<void> flush() => _lifecycle.flush();
+
+  static Future<void> _open() async {
     Hive.init(path.join(appSupportDirPath, 'hive'));
     regAdapter();
 
@@ -100,7 +123,9 @@ abstract final class GStorage {
     });
   }
 
-  static final _settingsImporter = SettingsImporter(setting, video, localCache);
+  static SettingsImporter? _importer;
+  static SettingsImporter get _settingsImporter =>
+      _importer ??= SettingsImporter(setting, video, localCache);
 
   static SettingsImportPlan prepareSettingsImport(
     Map<String, dynamic> data, {
@@ -132,15 +157,20 @@ abstract final class GStorage {
   }
 
   static void regAdapter() {
-    Hive
-      ..registerAdapter(OwnerAdapter())
-      ..registerAdapter(UserInfoDataAdapter())
-      ..registerAdapter(LevelInfoAdapter())
-      ..registerAdapter(BiliCookieJarAdapter())
-      ..registerAdapter(LoginAccountAdapter())
-      ..registerAdapter(AccountTypeAdapter())
-      ..registerAdapter(SetIntAdapter())
-      ..registerAdapter(RuleFilterAdapter());
+    void register<T>(TypeAdapter<T> adapter) {
+      if (!Hive.isAdapterRegistered(adapter.typeId)) {
+        Hive.registerAdapter<T>(adapter);
+      }
+    }
+
+    register(OwnerAdapter());
+    register(UserInfoDataAdapter());
+    register(LevelInfoAdapter());
+    register(BiliCookieJarAdapter());
+    register(LoginAccountAdapter());
+    register(AccountTypeAdapter());
+    register(SetIntAdapter());
+    register(RuleFilterAdapter());
   }
 
   static Future<List<void>> compact() {
@@ -156,18 +186,8 @@ abstract final class GStorage {
     ]);
   }
 
-  static Future<List<void>> close() {
-    return Future.wait([
-      userInfo.close(),
-      historyWord.close(),
-      localCache.close(),
-      setting.close(),
-      video.close(),
-      Accounts.account.close(),
-      watchProgress.close(),
-      ?reply?.close(),
-    ]);
-  }
+  static Future<void> close({bool compact = false}) =>
+      _lifecycle.close(compact: compact);
 
   static Future<List<void>> clear() {
     return Future.wait([

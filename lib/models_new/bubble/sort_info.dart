@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/bubble/sort_item.dart';
+import 'package:yuri/models_new/bubble/sort_item.dart';
 
 class SortInfo {
   bool? showSort;

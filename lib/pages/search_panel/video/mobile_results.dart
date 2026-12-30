@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/common/widgets/video_card/video_card_h.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/models/common/search/video_search_type.dart';
-import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/grid.dart' show Grid;
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/common/widgets/video_card/video_card_h.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/models/common/search/video_search_type.dart';
+import 'package:yuri/models/search/result.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/grid.dart' show Grid;
 import 'package:material_ui/material_ui.dart';
 
 class MobileVideoOrderBar extends StatelessWidget {

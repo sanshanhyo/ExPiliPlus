@@ -1,31 +1,31 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/pages/dynamics_create/draft_store.dart';
-import 'package:ex_piliplus/pages/dynamics_create/mobile_composer.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/pages/dynamics_create/draft_store.dart';
+import 'package:yuri/pages/dynamics_create/mobile_composer.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
-import 'package:ex_piliplus/common/widgets/flutter/draggable_scrollable_sheet.dart';
-import 'package:ex_piliplus/common/widgets/flutter/text_field/text_field.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+import 'package:yuri/common/widgets/flutter/draggable_scrollable_sheet.dart';
+import 'package:yuri/common/widgets/flutter/text_field/text_field.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart'
     show platformClampingPhysics;
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/common/publish/common_rich_text_pub_page.dart';
-import 'package:ex_piliplus/pages/dynamics_mention/controller.dart';
-import 'package:ex_piliplus/pages/emote/controller.dart';
-import 'package:ex_piliplus/pages/emote/view.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/request_utils.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/common/publish/common_rich_text_pub_page.dart';
+import 'package:yuri/pages/dynamics_mention/controller.dart';
+import 'package:yuri/pages/emote/controller.dart';
+import 'package:yuri/pages/emote/view.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/request_utils.dart';
 import 'package:material_ui/material_ui.dart' hide TextField;
 
 import 'dart:async';
 
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/item.dart';
 
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';

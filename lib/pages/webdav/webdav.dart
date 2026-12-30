@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:ex_piliplus/common/constants.dart';
-import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/services/app_locale_controller.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/constants.dart';
+import 'package:yuri/common/widgets/pair.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/services/app_locale_controller.dart';
+import 'package:yuri/utils/device_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:webdav_client/webdav_client.dart' as webdav;
@@ -95,8 +95,8 @@ class WebDav {
     return '${Constants.appName}_settings_${DeviceUtils.platformName}.json';
   }
 
-  String _getLegacyFileName() =>
-      'piliplus_settings_${DeviceUtils.platformName}.json';
+  String _getLegacyFileName(String appName) =>
+      '${appName}_settings_${DeviceUtils.platformName}.json';
 
   Future<void> backup() async {
     final _Connection connection;
@@ -141,13 +141,24 @@ class WebDav {
   }
 
   Future<String> readSettingsBackup({
-    Iterable<String> appNames = const [Constants.appName],
+    Iterable<String> appNames = const [
+      Constants.appName,
+      Constants.legacyAppName,
+      'ExPiliPlus',
+      'PiliPlus',
+    ],
   }) async {
     final connection = await _connect();
     Object? lastError;
     final names = appNames.toSet();
     for (final appName in names) {
-      for (final fileName in {_getFileName(), _getLegacyFileName()}) {
+      for (final fileName in {
+        _getFileName(),
+        _getLegacyFileName(appName),
+        _getLegacyFileName(Constants.legacyAppName),
+        _getLegacyFileName('ExPiliPlus'),
+        _getLegacyFileName('piliplus'),
+      }) {
         _requireCurrent(connection);
         final path = '${connection.target.directory}$appName/$fileName';
         try {

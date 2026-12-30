@@ -1,4 +1,4 @@
-name: Build ExPiliplus for iOS
+name: Build Yuri for iOS
 
 on:
   workflow_call:
@@ -93,7 +93,7 @@ jobs:
         run: |
           python3 tool/package_ios.py \
             --app build/ios/iphoneos/Runner.app \
-            --output "ExPiliplus_ios_${{ env.version }}.ipa" \
+            --output "Yuri_ios_${{ env.version }}.ipa" \
             --report build/ios/ipa-packaging.json
 
       - name: Verify release source
@@ -113,11 +113,11 @@ jobs:
           prerelease: ${{ fromJSON(env.is_prerelease) }}
           make_latest: ${{ env.is_prerelease == 'true' && 'false' || 'true' }}
           files: |
-            ExPiliplus_ios_*.ipa
+            Yuri_ios_*.ipa
 
       - name: Upload ios release
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          name: ExPiliplus_iOS_release
-          path: ExPiliplus_ios_*.ipa
+          name: Yuri_iOS_release
+          path: Yuri_ios_*.ipa

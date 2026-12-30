@@ -1,21 +1,22 @@
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/pages/fav/video/view.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/fav_type.dart';
-import 'package:ex_piliplus/pages/fav/article/controller.dart';
-import 'package:ex_piliplus/pages/fav/cheese/controller.dart';
-import 'package:ex_piliplus/pages/fav/topic/controller.dart';
-import 'package:ex_piliplus/pages/fav/video/controller.dart';
-import 'package:ex_piliplus/pages/fav_folder_sort/view.dart';
-import 'package:ex_piliplus/pages/fav_create/view.dart';
-import 'package:ex_piliplus/pages/fav_search/view.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/pages/fav/video/view.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/fav_type.dart';
+import 'package:yuri/pages/fav/article/controller.dart';
+import 'package:yuri/pages/fav/cheese/controller.dart';
+import 'package:yuri/pages/fav/topic/controller.dart';
+import 'package:yuri/pages/fav/video/controller.dart';
+import 'package:yuri/pages/fav_folder_sort/view.dart';
+import 'package:yuri/pages/fav_create/view.dart';
+import 'package:yuri/pages/fav_search/view.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -47,7 +48,7 @@ class _FavPageState extends State<FavPage>
     super.initState();
     int initialIndex = Get.arguments is int ? Get.arguments as int : 0;
     _showVideoFavMenu = (initialIndex == 0).obs;
-    _tabController = TabController(
+    _tabController = AppTabController(
       length: FavTabType.values.length,
       vsync: this,
       initialIndex: initialIndex,
@@ -118,7 +119,7 @@ class _FavPageState extends State<FavPage>
           favController: _favController,
         );
         if (panel == null) {
-          Get.to(page);
+          MobilePageRoute.open<void>(page);
         } else {
           panel.push<void>((_) => page);
         }

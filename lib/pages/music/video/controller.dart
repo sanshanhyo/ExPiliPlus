@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/music.dart';
-import 'package:ex_piliplus/models_new/music/bgm_detail.dart';
-import 'package:ex_piliplus/models_new/music/bgm_recommend_list.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/music.dart';
+import 'package:yuri/models_new/music/bgm_detail.dart';
+import 'package:yuri/models_new/music/bgm_recommend_list.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 import 'package:get/get.dart';
 
 typedef MusicRecommendArgs = ({String id, MusicDetail item});

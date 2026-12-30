@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/pages/live_room/live_service_timer.dart';
+import 'package:yuri/pages/live_room/live_service_timer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

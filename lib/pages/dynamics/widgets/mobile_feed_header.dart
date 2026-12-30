@@ -1,23 +1,24 @@
-import 'package:ex_piliplus/http/loading_state.dart' show Loading;
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/http/loading_state.dart' show Loading;
 
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/models/common/dynamic/dynamics_type.dart';
-import 'package:ex_piliplus/models/dynamics/up.dart';
-import 'package:ex_piliplus/pages/dynamics/controller.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/feed_picker.dart';
-import 'package:ex_piliplus/pages/dynamics_create/view.dart';
-import 'package:ex_piliplus/pages/home/view.dart' show userAvatar;
-import 'package:ex_piliplus/pages/live_follow/view.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/models/common/dynamic/dynamics_type.dart';
+import 'package:yuri/models/dynamics/up.dart';
+import 'package:yuri/pages/dynamics/controller.dart';
+import 'package:yuri/pages/dynamics/widgets/feed_picker.dart';
+import 'package:yuri/pages/dynamics_create/view.dart';
+import 'package:yuri/pages/home/view.dart' show userAvatar;
+import 'package:yuri/pages/live_follow/view.dart';
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -144,7 +145,7 @@ class MobileFeedActions extends StatelessWidget {
               case _Action.authors:
                 showFeedPicker(context, owner, authors: true);
               case _Action.live:
-                Get.to(const LiveFollowPage());
+                MobilePageRoute.open<void>(const LiveFollowPage());
               case _Action.mine:
                 owner.onSelectUp(Accounts.main.mid);
                 owner.loadingState.refresh();
@@ -157,7 +158,6 @@ class MobileFeedActions extends StatelessWidget {
           },
           itemBuilder: (_) {
             final waterfall = owner.waterfall.value;
-            final zh = Localizations.localeOf(context).languageCode == 'zh';
             return [
               for (final (value, icon, title) in [
                 if (showSize)
@@ -165,18 +165,8 @@ class MobileFeedActions extends StatelessWidget {
                     _Action.avatarSize,
                     Icons.account_circle_outlined,
                     owner.largeAvatars.value
-                        ? (zh
-                              ? (Localizations.localeOf(context).scriptCode ==
-                                        'Hant'
-                                    ? '切換為小頭像'
-                                    : '切换为小头像')
-                              : 'Small avatars')
-                        : (zh
-                              ? (Localizations.localeOf(context).scriptCode ==
-                                        'Hant'
-                                    ? '切換為大頭像'
-                                    : '切换为大头像')
-                              : 'Large avatars'),
+                        ? l.feedSmallAvatars
+                        : l.feedLargeAvatars,
                   ),
                 (_Action.create, Icons.edit_square, l.feedCreatePost),
                 if (owner.tabController.index == DynamicsTabType.up.index &&
@@ -184,7 +174,7 @@ class MobileFeedActions extends StatelessWidget {
                   (
                     _Action.profile,
                     Icons.account_circle_outlined,
-                    zh ? '进入个人空间' : 'View profile',
+                    l.feedOpenProfile,
                   ),
                 (
                   _Action.authors,
@@ -207,8 +197,8 @@ class MobileFeedActions extends StatelessWidget {
                       ? Icons.view_agenda_outlined
                       : Icons.grid_view_rounded,
                   waterfall
-                      ? (zh ? '切换为单列' : 'Single column')
-                      : (zh ? '切换为瀑布流' : 'Waterfall'),
+                      ? l.feedSingleColumn
+                      : l.feedWaterfall,
                 ),
               ])
                 PopupMenuItem(

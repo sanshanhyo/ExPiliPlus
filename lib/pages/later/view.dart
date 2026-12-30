@@ -1,25 +1,26 @@
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/pages/later/child_view.dart';
-import 'package:ex_piliplus/pages/later_search/view.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/appbar/appbar.dart';
-import 'package:ex_piliplus/common/widgets/flutter/page/tabs.dart';
-import 'package:ex_piliplus/common/widgets/flutter/pop_scope.dart';
-import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/models/common/later_view_type.dart';
-import 'package:ex_piliplus/models_new/later/list.dart';
-import 'package:ex_piliplus/pages/common/fab_mixin.dart'
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/pages/later/child_view.dart';
+import 'package:yuri/pages/later_search/view.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/appbar/appbar.dart';
+import 'package:yuri/common/widgets/flutter/page/tabs.dart';
+import 'package:yuri/common/widgets/flutter/pop_scope.dart';
+import 'package:yuri/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/models/common/later_view_type.dart';
+import 'package:yuri/models_new/later/list.dart';
+import 'package:yuri/pages/common/fab_mixin.dart'
     show NoRightMarginFabLocation;
-import 'package:ex_piliplus/pages/later/base_controller.dart';
-import 'package:ex_piliplus/pages/later/controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/request_utils.dart';
+import 'package:yuri/pages/later/base_controller.dart';
+import 'package:yuri/pages/later/controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/request_utils.dart';
 import 'package:material_ui/material_ui.dart' hide TabBarView;
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -55,7 +56,7 @@ class _LaterPageState extends State<LaterPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(
+    _tabController = AppTabController(
       length: LaterViewType.values.length,
       vsync: this,
     )..addListener(listener);
@@ -261,9 +262,7 @@ class _LaterPageState extends State<LaterPage>
               checked: _baseCtr.isPlayAll.value,
               onTap: () => _baseCtr.setIsPlayAll(!_baseCtr.isPlayAll.value),
               child: Text(
-                Localizations.localeOf(context).languageCode == 'en'
-                    ? 'Continue with playlist'
-                    : '连续播放列表',
+                l10n.laterContinuePlaylist,
               ),
             ),
             const PopupMenuDivider(),

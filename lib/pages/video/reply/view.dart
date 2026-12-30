@@ -1,16 +1,17 @@
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_selection.dart';
-import 'package:ex_piliplus/common/skeleton/video_reply.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/pages/common/reply/reply_composer_visibility.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_selection.dart';
+import 'package:yuri/common/skeleton/video_reply.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo, MainListReply;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/common/reply/reply_footer_mixin.dart';
-import 'package:ex_piliplus/pages/common/reply/vote/reply_vote_item.dart';
-import 'package:ex_piliplus/pages/video/reply/controller.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/desktop_reply_toolbar.dart';
-import 'package:ex_piliplus/pages/common/reply/desktop_reply_section.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/common/reply/reply_footer_mixin.dart';
+import 'package:yuri/pages/common/reply/vote/reply_vote_item.dart';
+import 'package:yuri/pages/video/reply/controller.dart';
+import 'package:yuri/pages/video/reply/widgets/desktop_reply_toolbar.dart';
+import 'package:yuri/pages/common/reply/desktop_reply_section.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,6 +37,7 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
     with
         AutomaticKeepAliveClientMixin,
         ReplyFooterMixin<VideoReplyPanel, MainListReply>,
+        ReplyComposerVisibility<VideoReplyPanel>,
         DesktopReplySection<VideoReplyPanel> {
   @override
   late ColorScheme colorScheme;
@@ -71,13 +73,15 @@ class _VideoReplyPanelState extends State<VideoReplyPanel>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final scroll = CustomScrollView(
-      controller: widget.isNested ? null : controller.scrollController,
-      physics: const AlwaysScrollableScrollPhysics(),
-      key: const PageStorageKey(_VideoReplyPanelState),
-      slivers: [
-        Obx(() => _buildBody(controller.loadingState.value)),
-      ],
+    final scroll = observeReplyScroll(
+      CustomScrollView(
+        controller: widget.isNested ? null : controller.scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        key: const PageStorageKey(_VideoReplyPanelState),
+        slivers: [
+          Obx(() => _buildBody(controller.loadingState.value)),
+        ],
+      ),
     );
     if (widget.desktopSidebar) {
       return Column(

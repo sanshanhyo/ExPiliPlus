@@ -1,20 +1,20 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/avatars.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/common/widgets/image/image_save.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/action_panel.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/author_panel.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/dyn_content.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/interaction.dart';
-import 'package:ex_piliplus/pages/save_panel/view.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/avatars.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/common/widgets/image/image_save.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/dynamics/widgets/action_panel.dart';
+import 'package:yuri/pages/dynamics/widgets/author_panel.dart';
+import 'package:yuri/pages/dynamics/widgets/dyn_content.dart';
+import 'package:yuri/pages/dynamics/widgets/interaction.dart';
+import 'package:yuri/pages/save_panel/view.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _DynamicMenuAction { copyLink, cover, more }

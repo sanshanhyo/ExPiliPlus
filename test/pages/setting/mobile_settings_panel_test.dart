@@ -1,14 +1,17 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/setting/mobile_settings_panel.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/setting/mobile_settings_panel.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/pages/setting/models/style_settings.dart';
+import 'package:yuri/pages/setting/widgets/dual_slider_dialog.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
@@ -102,6 +105,50 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(VerticalDivider), findsOneWidget);
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'column width uses the glass dialog and cancel keeps both widths',
+    (tester) async {
+      await tester.pumpWidget(
+        const GetMaterialApp(
+          locale: Locale('zh'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: SizedBox.shrink()),
+        ),
+      );
+      final context = tester.element(find.byType(Scaffold));
+      final width = styleSettings(context).whereType<NormalModel>().singleWhere(
+        (entry) => entry.desktopId == 'cardWidthLimits',
+      );
+      final initial = [
+        GStorage.setting.get(SettingBoxKey.recommendCardWidth),
+        GStorage.setting.get(SettingBoxKey.smallCardWidth),
+      ];
+      var applied = false;
+      width.onTap!(context, () => applied = true);
+      await tester.pumpAndSettle();
+      final dialog = find.byType(DualSliderDialog);
+      expect(
+        find.ancestor(of: dialog, matching: find.byType(BackdropFilter)),
+        findsOneWidget,
+      );
+      final sliders = find.descendant(
+        of: dialog,
+        matching: find.byType(Slider),
+      );
+      expect(sliders, findsNWidgets(2));
+      await tester.drag(sliders.first, const Offset(50, 0));
+      await tester.tap(find.byType(TextButton).first);
+      await tester.pumpAndSettle();
+      expect(dialog, findsNothing);
+      expect(applied, isFalse);
+      expect([
+        GStorage.setting.get(SettingBoxKey.recommendCardWidth),
+        GStorage.setting.get(SettingBoxKey.smallCardWidth),
+      ], initial);
     },
   );
 }

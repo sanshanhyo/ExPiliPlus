@@ -1,49 +1,49 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
-import 'package:ex_piliplus/pages/setting/models/bili_smart_skip_settings.dart';
-import 'package:ex_piliplus/utils/desktop/window_controller.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/pages/setting/desktop/settings_restart_notice.dart';
+import 'package:yuri/pages/setting/models/bili_smart_skip_settings.dart';
+import 'package:yuri/utils/desktop/window_controller.dart';
 
 import 'dart:io' show Platform, Directory;
 
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/dialog/simple_dialog_option.dart';
-import 'package:ex_piliplus/common/widgets/emote_tooltip.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart'
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/common/widgets/dialog/simple_dialog_option.dart';
+import 'package:yuri/common/widgets/emote_tooltip.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart'
     show deviceTouchSlop, touchSlopH;
-import 'package:ex_piliplus/common/widgets/image_grid/image_grid_view.dart'
+import 'package:yuri/common/widgets/image_grid/image_grid_view.dart'
     show ImageGridView, ImageModel;
-import 'package:ex_piliplus/common/widgets/pendant_avatar.dart';
-import 'package:ex_piliplus/http/fav.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/audio_normalization.dart';
-import 'package:ex_piliplus/models/common/member/tab_type.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
-import 'package:ex_piliplus/models/common/super_resolution_type.dart';
-import 'package:ex_piliplus/pages/common/slide/common_slide_page.dart';
-import 'package:ex_piliplus/pages/home/controller.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_navigator.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/pages/setting/widgets/select_dialog.dart';
-import 'package:ex_piliplus/pages/setting/widgets/slider_dialog.dart';
-import 'package:ex_piliplus/pages/sponsor_block/view.dart';
-import 'package:ex_piliplus/services/download/download_service.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/filtering_text.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/update.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/utils/android/bindings.g.dart';
+import 'package:yuri/common/widgets/pendant_avatar.dart';
+import 'package:yuri/http/fav.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/audio_normalization.dart';
+import 'package:yuri/models/common/member/tab_type.dart';
+import 'package:yuri/models/common/sponsor_block/skip_type.dart';
+import 'package:yuri/models/common/super_resolution_type.dart';
+import 'package:yuri/pages/common/slide/common_slide_page.dart';
+import 'package:yuri/pages/home/controller.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/pages/setting/widgets/select_dialog.dart';
+import 'package:yuri/pages/setting/widgets/slider_dialog.dart';
+import 'package:yuri/pages/sponsor_block/view.dart';
+import 'package:yuri/services/download/download_service.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/filtering_text.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/update.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:yuri/utils/android/bindings.g.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -367,10 +367,8 @@ List<SettingsModel> extraSettings(BuildContext context) {
     ),
     SwitchModel(
       setKey: SettingBoxKey.feedBackEnable,
-      onChanged: (value) {
-        enableFeedback = value;
-        feedBack();
-      },
+      defaultVal: PlatformUtils.isMobile,
+      onChanged: (_) => feedBack(),
       leading: const Icon(Icons.vibration_outlined),
       title: l10n.settingsHapticFeedback,
       subtitle: l10n.settingsHapticFeedbackDescription,
@@ -380,9 +378,7 @@ List<SettingsModel> extraSettings(BuildContext context) {
         setKey: SettingBoxKey.authorWheelHaptics,
         defaultVal: Pref.authorWheelHapticsDefault,
         leading: const Icon(Icons.vibration_outlined),
-        title: Localizations.localeOf(context).languageCode == 'zh'
-            ? '动态轮盘触觉反馈'
-            : 'Feed wheel haptics',
+        title: l10n.settingsFeedWheelHaptics,
       ),
     SwitchModel(
       title: l10n.settingsTrendingSearches,

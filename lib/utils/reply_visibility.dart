@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter/foundation.dart';
 
 /// Last conclusive visibility check. Absent entries are deliberately unlabelled.

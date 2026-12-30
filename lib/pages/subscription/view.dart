@@ -1,15 +1,15 @@
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/view_sliver_safe_area.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/sub/sub/list.dart';
-import 'package:ex_piliplus/pages/subscription/controller.dart';
-import 'package:ex_piliplus/pages/subscription/widgets/item.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/view_sliver_safe_area.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/sub/sub/list.dart';
+import 'package:yuri/pages/subscription/controller.dart';
+import 'package:yuri/pages/subscription/widgets/item.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

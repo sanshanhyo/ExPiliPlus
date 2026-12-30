@@ -1,6 +1,6 @@
 import 'dart:convert' show utf8, jsonEncode;
 
-import 'package:ex_piliplus/models_new/live/live_trace/data.dart';
+import 'package:yuri/models_new/live/live_trace/data.dart';
 import 'package:crypto/crypto.dart'
     show Hmac, md5, sha1, sha256, sha224, sha512, sha384, Hash;
 import 'package:flutter/foundation.dart' show kDebugMode;

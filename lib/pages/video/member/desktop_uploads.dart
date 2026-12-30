@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
 
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/member/archive_order_type_app.dart';
-import 'package:ex_piliplus/models_new/space/space_archive/data.dart';
-import 'package:ex_piliplus/models_new/space/space_archive/item.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/member/archive_order_type_app.dart';
+import 'package:yuri/models_new/space/space_archive/data.dart';
+import 'package:yuri/models_new/space/space_archive/item.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef UploaderPageLoader = Future<LoadingState<SpaceArchiveData>> Function(
@@ -314,8 +314,10 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
                     },
                   ),
               ],
-              Flexible(
-                flex: 2,
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * .46,
+                ),
                 child: TextButton.icon(
                   onPressed: () {
                     _order = _order == .pubdate ? .click : .pubdate;

@@ -1,19 +1,19 @@
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/image/image_save.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/fav_type.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_index_result/list.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_timeline/result.dart';
-import 'package:ex_piliplus/pages/pgc/controller.dart';
-import 'package:ex_piliplus/pages/pgc/desktop_pgc_history.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/image/image_save.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/fav_type.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/models_new/pgc/pgc_index_result/list.dart';
+import 'package:yuri/models_new/pgc/pgc_timeline/result.dart';
+import 'package:yuri/pages/pgc/controller.dart';
+import 'package:yuri/pages/pgc/desktop_pgc_history.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -19,6 +19,7 @@ import 'package:media_kit/src/player/platform_player.dart';
 import 'package:media_kit/src/player/native/core/initializer.dart';
 import 'package:media_kit/src/player/native/core/android_native_disposer.dart';
 import 'package:media_kit/src/player/native/core/native_library.dart';
+import 'package:media_kit/src/player/native/core/string_property.dart';
 
 import 'package:media_kit/src/player/native/utils/android_helper.dart';
 
@@ -976,18 +977,7 @@ class NativePlayer extends PlatformPlayer {
   ///
   String getProperty(String property) {
     throwIfDisposed();
-
-    final name = property.toNativeUtf8();
-    final value = mpv.mpv_get_property_string(ctx, name);
-    if (value != nullptr) {
-      final result = value.toDartString();
-      calloc.free(name);
-      mpv.mpv_free(value.cast());
-
-      return result;
-    }
-
-    return "";
+    return readMpvStringProperty(mpv, ctx, property);
   }
 
   Future<void> _handler(Pointer<generated.mpv_event> event) async {

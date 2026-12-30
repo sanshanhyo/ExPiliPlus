@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/utils/danmaku_utils.dart';
+import 'package:yuri/utils/danmaku_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart'
     show LengthLimitingTextInputFormatter, FilteringTextInputFormatter;
 import 'package:get/get.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 
 class SlideColorPicker extends StatefulWidget {
   const SlideColorPicker({

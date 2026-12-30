@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/pgc.dart';
-import 'package:ex_piliplus/models/common/pgc_review_type.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_review/data.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_review/list.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/pgc.dart';
+import 'package:yuri/models/common/pgc_review_type.dart';
+import 'package:yuri/models_new/pgc/pgc_review/data.dart';
+import 'package:yuri/models_new/pgc/pgc_review/list.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 

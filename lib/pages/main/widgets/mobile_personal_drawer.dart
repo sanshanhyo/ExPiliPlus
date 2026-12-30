@@ -1,21 +1,21 @@
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/models/user/info.dart';
-import 'package:ex_piliplus/models/user/stat.dart';
-import 'package:ex_piliplus/pages/login/controller.dart';
-import 'package:ex_piliplus/pages/mine/controller.dart';
-import 'package:ex_piliplus/pages/main/widgets/mobile_edge_zones.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/models/user/info.dart';
+import 'package:yuri/models/user/stat.dart';
+import 'package:yuri/pages/login/controller.dart';
+import 'package:yuri/pages/mine/controller.dart';
+import 'package:yuri/pages/main/widgets/mobile_edge_zones.dart';
 import 'package:flutter/rendering.dart' show RenderProxyBox, BoxHitTestResult;
-import 'package:ex_piliplus/services/account_service.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/services/account_service.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,6 +36,15 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
     with TickerProviderStateMixin {
   late final _progress = AnimationController(vsync: this);
   late final _detail = AnimationController(vsync: this);
+  final _shown = ValueNotifier(false);
+  static final _fullBlur = ImageFilter.blur(
+    sigmaX: 10,
+    sigmaY: 10,
+  );
+  late final _slide = Tween<Offset>(
+    begin: const Offset(-.26, 0),
+    end: Offset.zero,
+  ).animate(_progress);
   _Section _section = .tools;
   bool? _dragOrigin;
   bool _mountedMenu = false;
@@ -97,12 +106,14 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
     super.initState();
     _progress.addListener(() {
       if (_progress.value > 0) _mountedMenu = true;
+      _shown.value = _progress.value > 0;
       if (_progress.value == 0 && _detail.value != 0) _detail.reset();
     });
   }
 
   @override
   void dispose() {
+    _shown.dispose();
     _progress.dispose();
     _detail.dispose();
     super.dispose();
@@ -130,24 +141,27 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
     final base = dark ? Colors.black : colors.surface;
     final reduced = MediaQuery.disableAnimationsOf(context);
     final effects = VisualEffects.of(context);
+    final tints = [
+      (dark ? const Color(0xff1c1c1e) : colors.surfaceContainerLow).withValues(
+        alpha: effects.opacity(.96),
+      ),
+      base.withValues(alpha: effects.opacity(.88)),
+      base.withValues(alpha: effects.opacity(.75)),
+      base.withValues(alpha: effects.opacity(.59)),
+    ];
     final width = MediaQuery.sizeOf(context).width;
     final menuWidth = math.min(380.0, width * .82);
     return Stack(
       fit: StackFit.expand,
       children: [
         RepaintBoundary(child: widget.child),
-        AnimatedBuilder(
-          animation: _progress,
+        ValueListenableBuilder<bool>(
+          valueListenable: _shown,
           child: Material(
             type: MaterialType.transparency,
             child: RepaintBoundary(child: SafeArea(child: _sections())),
           ),
-          builder: (context, child) {
-            final t = _progress.value;
-            final shown = t > 0;
-            // The tint already obscures most of the backdrop. Cap the
-            // kernel early while retaining a gradual fade at the swipe edge.
-            final sigma = math.min(10.0, 15 * t);
+          builder: (context, shown, child) {
             return Positioned(
               top: 0,
               bottom: 0,
@@ -192,78 +206,69 @@ class MobileDrawerHostState extends State<MobileDrawerHost>
                                 enabled: shown,
                                 child: BlockSemantics(
                                   child: ClipRect(
-                                    child: BackdropFilter(
-                                      enabled: shown && effects.blur,
-                                      filter: ImageFilter.blur(
-                                        sigmaX: sigma,
-                                        sigmaY: sigma,
-                                      ),
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            begin: Alignment.centerLeft,
-                                            end: Alignment.centerRight,
-                                            stops: const [0, .48, .83, 1],
-                                            colors: [
-                                              (dark
-                                                      ? const Color(
-                                                          0xff1c1c1e,
-                                                        )
-                                                      : colors
-                                                            .surfaceContainerLow)
-                                                  .withValues(
-                                                    alpha:
-                                                        effects.opacity(.96) *
-                                                        t,
-                                                  ),
-                                              base.withValues(
-                                                alpha: effects.opacity(.88) * t,
+                                    child: AnimatedBuilder(
+                                      animation: _progress,
+                                      builder: (_, menu) {
+                                        final t = _progress.value;
+                                        final sigma = math.min(10.0, 15 * t);
+                                        final blur = shown && effects.blur;
+                                        return BackdropFilter(
+                                          enabled: blur,
+                                          filter: !blur || sigma == 10
+                                              ? _fullBlur
+                                              : ImageFilter.blur(
+                                                  sigmaX: sigma,
+                                                  sigmaY: sigma,
+                                                ),
+                                          child: DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              gradient: LinearGradient(
+                                                begin: Alignment.centerLeft,
+                                                end: Alignment.centerRight,
+                                                stops: const [0, .48, .83, 1],
+                                                colors: [
+                                                  for (final tint in tints)
+                                                    tint.withValues(
+                                                      alpha: tint.a * t,
+                                                    ),
+                                                ],
                                               ),
-                                              base.withValues(
-                                                alpha: effects.opacity(.75) * t,
-                                              ),
-                                              base.withValues(
-                                                alpha: effects.opacity(.59) * t,
-                                              ),
-                                            ],
+                                            ),
+                                            child: menu,
                                           ),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            SizedBox(
-                                              width: menuWidth,
-                                              child: Transform.translate(
-                                                offset: Offset(
-                                                  reduced
-                                                      ? 0
-                                                      : -menuWidth *
-                                                            .26 *
-                                                            (1 - t),
-                                                  0,
-                                                ),
-                                                child: Opacity(
-                                                  opacity: t,
-                                                  child: child,
-                                                ),
+                                        );
+                                      },
+                                      child: Row(
+                                        children: [
+                                          SizedBox(
+                                            width: menuWidth,
+                                            child: SlideTransition(
+                                              position: reduced
+                                                  ? const AlwaysStoppedAnimation(
+                                                      Offset.zero,
+                                                    )
+                                                  : _slide,
+                                              child: FadeTransition(
+                                                opacity: _progress,
+                                                child: child,
                                               ),
                                             ),
-                                            Expanded(
-                                              child: Semantics(
-                                                label: MaterialLocalizations.of(
-                                                  context,
-                                                ).modalBarrierDismissLabel,
-                                                button: true,
-                                                child: GestureDetector(
-                                                  behavior:
-                                                      HitTestBehavior.opaque,
-                                                  onTap: closeDrawer,
-                                                  child:
-                                                      const SizedBox.expand(),
-                                                ),
+                                          ),
+                                          Expanded(
+                                            child: Semantics(
+                                              label: MaterialLocalizations.of(
+                                                context,
+                                              ).modalBarrierDismissLabel,
+                                              button: true,
+                                              child: GestureDetector(
+                                                behavior:
+                                                    HitTestBehavior.opaque,
+                                                onTap: closeDrawer,
+                                                child: const SizedBox.expand(),
                                               ),
                                             ),
-                                          ],
-                                        ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),

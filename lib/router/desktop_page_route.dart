@@ -1,9 +1,10 @@
-import 'package:ex_piliplus/router/mobile_page_route.dart';
-import 'package:ex_piliplus/pages/member/desktop_member_route.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_center.dart';
-import 'package:ex_piliplus/pages/onboarding/view.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/pages/member/desktop_member_route.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_center.dart';
+import 'package:yuri/pages/onboarding/view.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +41,10 @@ class AppMaterialApp extends GetMaterialApp {
       return OnboardingRoute(settings: route.settings);
     }
     final target = Uri.tryParse(route.settings.name ?? '');
+    if (target?.path == '/prediction' &&
+        target?.queryParameters['fullscreen'] != '1') {
+      return desktopNamedSidePanel(route);
+    }
     if (target?.path == '/member') {
       return DesktopMemberRoute(
         route,
@@ -57,7 +62,8 @@ class AppMaterialApp extends GetMaterialApp {
     if (PlatformUtils.isMobile) return [generator(RouteSettings(name: name))];
     if (!PlatformUtils.isDesktop) return super.initialRoutesGenerate(name);
     final first = generator(RouteSettings(name: name));
-    if ((first is DesktopSettingsRoute ||
+    if ((isDesktopSidePanelRoute(first) ||
+            first is DesktopSettingsRoute ||
             (first is DesktopMemberRoute && !first.fullscreen)) &&
         (getPages?.any((page) => page.name == '/') ?? false)) {
       // Resolving the background route replaces GetX's active query parameters.

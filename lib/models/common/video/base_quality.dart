@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/video/play/url.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/video/play/url.dart';
 
 part 'audio_quality.dart';
 part 'live_quality.dart';

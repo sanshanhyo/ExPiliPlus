@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
-import 'package:ex_piliplus/pages/common/common_intro_controller.dart';
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/pages/video/widgets/desktop_mini_player.dart';
-import 'package:ex_piliplus/pages/video/widgets/desktop_mini_player_session.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models_new/video/video_detail/data.dart';
+import 'package:yuri/pages/common/common_intro_controller.dart';
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/pages/video/widgets/desktop_mini_player.dart';
+import 'package:yuri/pages/video/widgets/desktop_mini_player_session.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

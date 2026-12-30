@@ -1,15 +1,15 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/models/common/search/article_search_type.dart';
-import 'package:ex_piliplus/models/common/search/user_search_type.dart';
-import 'package:ex_piliplus/models/common/search/video_search_type.dart';
-import 'package:ex_piliplus/pages/search_panel/article/controller.dart';
-import 'package:ex_piliplus/pages/search_panel/controller.dart';
-import 'package:ex_piliplus/pages/search_panel/user/controller.dart';
-import 'package:ex_piliplus/pages/search_panel/video/controller.dart';
-import 'package:ex_piliplus/pages/search_panel/video/desktop_filters.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/models/common/search/article_search_type.dart';
+import 'package:yuri/models/common/search/user_search_type.dart';
+import 'package:yuri/models/common/search/video_search_type.dart';
+import 'package:yuri/pages/search_panel/article/controller.dart';
+import 'package:yuri/pages/search_panel/controller.dart';
+import 'package:yuri/pages/search_panel/user/controller.dart';
+import 'package:yuri/pages/search_panel/video/controller.dart';
+import 'package:yuri/pages/search_panel/video/desktop_filters.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Filters are a local draft until confirmation, including the date range.

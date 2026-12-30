@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart';
-import 'package:ex_piliplus/grpc/reply.dart';
-import 'package:ex_piliplus/services/followed_uploader_comment_settings.dart';
-import 'package:ex_piliplus/services/followed_uploader_filter.dart';
-import 'package:ex_piliplus/services/followed_uploader_reply_filter.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart';
+import 'package:yuri/grpc/reply.dart';
+import 'package:yuri/services/followed_uploader_comment_settings.dart';
+import 'package:yuri/services/followed_uploader_filter.dart';
+import 'package:yuri/services/followed_uploader_reply_filter.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter/widgets.dart';
 
 /// Checks only the root and inline previews of a mounted comment row. Results

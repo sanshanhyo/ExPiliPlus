@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/member.dart';
-import 'package:ex_piliplus/models/common/member/archive_sort_type_app.dart';
-import 'package:ex_piliplus/models/common/member/web_ss_type.dart';
-import 'package:ex_piliplus/models_new/member/season_web/archive.dart';
-import 'package:ex_piliplus/models_new/member/season_web/data.dart';
-import 'package:ex_piliplus/pages/member_video_web/base/controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/member.dart';
+import 'package:yuri/models/common/member/archive_sort_type_app.dart';
+import 'package:yuri/models/common/member/web_ss_type.dart';
+import 'package:yuri/models_new/member/season_web/archive.dart';
+import 'package:yuri/models_new/member/season_web/data.dart';
+import 'package:yuri/pages/member_video_web/base/controller.dart';
 import 'package:get/get.dart';
 
 class MemberSSWebCtr

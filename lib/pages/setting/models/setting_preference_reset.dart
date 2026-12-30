@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter/widgets.dart';
 
 /// Restores one known preference through the same live update as its editor.

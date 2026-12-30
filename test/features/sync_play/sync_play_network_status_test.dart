@@ -1,5 +1,5 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_network_status.dart';
+import 'package:yuri/features/sync_play/sync_play_network_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,13 +1,13 @@
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/common/widgets/badge.dart';
-import 'package:ex_piliplus/common/widgets/progress_bar/video_progress_indicator.dart';
-import 'package:ex_piliplus/models/model_owner.dart';
-import 'package:ex_piliplus/models_new/later/bangumi.dart';
-import 'package:ex_piliplus/models_new/later/rights.dart';
-import 'package:ex_piliplus/models_new/later/stat.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/dimension.dart';
-import 'package:ex_piliplus/pages/common/multi_select/base.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/badge.dart';
+import 'package:yuri/common/widgets/progress_bar/video_progress_indicator.dart';
+import 'package:yuri/models/model_owner.dart';
+import 'package:yuri/models_new/later/bangumi.dart';
+import 'package:yuri/models_new/later/rights.dart';
+import 'package:yuri/models_new/later/stat.dart';
+import 'package:yuri/models_new/video/video_detail/dimension.dart';
+import 'package:yuri/pages/common/multi_select/base.dart';
+import 'package:yuri/utils/duration_utils.dart';
 import 'package:material_ui/material_ui.dart'
     show ColorScheme, Widget, Positioned, Builder, SizedBox;
 

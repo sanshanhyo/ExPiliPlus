@@ -1,35 +1,23 @@
 import 'dart:async';
-import 'dart:math' as math;
 
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/common/rcmd_source.dart';
-import 'package:ex_piliplus/models/model_rec_video_item.dart';
-import 'package:ex_piliplus/models/model_video.dart';
-import 'package:ex_piliplus/pages/common/common_controller.dart'
-    show RefreshImplMixin;
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/pages/rcmd/desktop_recommendation_session.dart';
-import 'package:ex_piliplus/services/up_follower_lookup.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/recommend_filter.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/features/recommendations/desktop_recommendation_session.dart';
+import 'package:yuri/features/recommendations/mobile_recommendation_session.dart';
+import 'package:yuri/features/recommendations/recommendation_repository.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/rcmd_source.dart';
+import 'package:yuri/models/model_video.dart';
+import 'package:yuri/pages/common/common_controller.dart' show RefreshImplMixin;
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:get/get.dart';
 
-typedef RecommendationPageFetcher =
-    Future<LoadingState<List<BaseVideoItemModel>>> Function(
-      RcmdSource source,
-      int page,
-    );
-
-typedef RecommendationFollowerLookup = Future<Map<int, int>> Function(
-  Iterable<int> mids, {
-  Duration? timeout,
-});
+export 'package:yuri/features/recommendations/recommendation_repository.dart'
+    show RecommendationPageFetcher, RecommendationFollowerLookup;
 
 class RcmdController
     extends CommonListController<List<BaseVideoItemModel>, BaseVideoItemModel>
@@ -41,23 +29,18 @@ class RcmdController
     int? minUpFollowerCount,
     bool? useDesktopFeed,
   }) : useDesktopFeed = useDesktopFeed ?? PlatformUtils.isDesktop,
-       _fetchPage = fetchPage ?? _fetchRecommendationPage,
-       _lookupFollowers =
-           lookupFollowers ?? UpFollowerLookup.instance.getFollowerCounts,
+       _repository = RecommendationRepository(
+         fetchPage: fetchPage,
+         lookupFollowers: lookupFollowers,
+       ),
        rcmdSource = source ?? Pref.rcmdSource,
        _minUpFollowerCount =
            minUpFollowerCount ?? Pref.minUpFollowerCountForRecommend;
 
-  static const _maxFollowerFilterPages = 3;
-  static const _followerLookupBudget = Duration(seconds: 2);
-
-  final RecommendationPageFetcher _fetchPage;
-  final RecommendationFollowerLookup _lookupFollowers;
+  final RecommendationRepository _repository;
+  late final _mobile = MobileRecommendationSession<BaseVideoItemModel>();
   int _minUpFollowerCount;
-  int _generation = 0;
   bool _closed = false;
-  bool _followerFilterPaused = false;
-  Future<void>? _activeRequest;
 
   final bool useDesktopFeed;
   final desktopRefresh = ValueNotifier(0);
@@ -96,22 +79,21 @@ class RcmdController
   final RxBool desktopPausedOnLimit = false.obs;
 
   final _desktopLookupTime = Stopwatch();
-  int _desktopScreenCount = 12;
-  bool _desktopViewportConfigured = false;
   int _desktopRevision = 0;
   List<BaseVideoItemModel>? _visibleDesktopItems;
+  int _visibleAppendRevision = 0;
   late final DesktopRecommendationSession<BaseVideoItemModel> _desktopSession =
       DesktopRecommendationSession(
         fetchPage: _fetchDesktopPage,
-        itemKey: _desktopItemKey,
+        itemKey: RecommendationRepository.itemKey,
         onChanged: _publishDesktopState,
         onFillStarted: _desktopLookupTime.reset,
       );
 
-  bool get followerFilterPaused => _followerFilterPaused;
+  bool get followerFilterPaused => !useDesktopFeed && _mobile.paused;
 
   @override
-  bool get isEnd => _followerFilterPaused;
+  bool get isEnd => followerFilterPaused;
 
   @override
   void onInit() {
@@ -141,53 +123,30 @@ class RcmdController
     required double viewportHeight,
     required double itemExtent,
   }) {
-    if (!useDesktopFeed ||
-        columns < 1 ||
-        !viewportHeight.isFinite ||
-        !itemExtent.isFinite ||
-        viewportHeight <= 0 ||
-        itemExtent <= 0) {
-      return;
-    }
-    final rows = (viewportHeight / itemExtent).ceil().clamp(1, 12);
-    final screenCount = (columns * rows).clamp(1, 120);
-    final changed =
-        !_desktopViewportConfigured || screenCount != _desktopScreenCount;
-    _desktopViewportConfigured = true;
-    _desktopScreenCount = screenCount;
-    _desktopSession.minimumItemCount = (screenCount * 2).clamp(12, 120);
-    if (changed && !_desktopSession.isLoading) {
-      unawaited(_desktopSession.fillTo(_desktopSession.minimumItemCount));
-    }
-  }
-
-  /// The view calls this about one viewport before reaching the bottom.
-  Future<void> ensureDesktopBuffer() {
-    if (!useDesktopFeed || _desktopSession.isLoading) {
-      return Future.value();
-    }
-    if (_desktopSession.items.length < _desktopSession.minimumItemCount) {
-      return _desktopSession.fillTo(_desktopSession.minimumItemCount);
-    }
-    if (scrollController.hasClients &&
-        scrollController.position.extentAfter >
-            scrollController.position.viewportDimension) {
-      return Future.value();
-    }
-    return _desktopSession.fillTo(
-      _desktopSession.items.length + _desktopScreenCount,
-    );
-  }
-
-  Future<void> desktopRetry() {
-    return _desktopSession.retry(
-      keepHistory: enableSaveLastData,
-      targetCount: math.max(
-        _desktopSession.minimumItemCount,
-        _desktopSession.items.length + _desktopScreenCount,
+    if (_closed || !useDesktopFeed) return;
+    unawaited(
+      _desktopSession.configureViewport(
+        columns: columns,
+        viewportHeight: viewportHeight,
+        itemExtent: itemExtent,
       ),
     );
   }
+
+  Future<void> ensureDesktopBuffer() {
+    if (_closed || !useDesktopFeed || _desktopSession.isLoading) {
+      return Future.value();
+    }
+    return _desktopSession.ensureBuffer(
+      nearEnd:
+          !scrollController.hasClients ||
+          scrollController.position.extentAfter <=
+              scrollController.position.viewportDimension,
+    );
+  }
+
+  Future<void> desktopRetry() =>
+      _desktopSession.retryViewport(keepHistory: enableSaveLastData);
 
   void desktopPrevious() {
     _saveDesktopOffset();
@@ -223,9 +182,15 @@ class RcmdController
       _ => const Error(null),
     };
     if (session.items.isNotEmpty) {
-      loadingState
-        ..value = Success(session.items)
-        ..refresh();
+      // The footer observes its own status fields. Only invalidate the grid
+      // for a batch swap or an append to its existing mutable list.
+      final revision = session.active!.appendRevision;
+      if (!identical(loadingState.rawValue.dataOrNull, session.items)) {
+        loadingState.value = Success(session.items);
+      } else if (_visibleAppendRevision != revision) {
+        loadingState.refresh();
+      }
+      _visibleAppendRevision = revision;
       if (!identical(_visibleDesktopItems, session.items)) {
         _visibleDesktopItems = session.items;
         final items = session.items;
@@ -250,177 +215,60 @@ class RcmdController
     }
   }
 
-  static String? _desktopItemKey(BaseVideoItemModel item) {
-    final aid = item.aid;
-    if (aid != null && aid > 0) return 'av:$aid';
-    final bvid = item.bvid;
-    if (bvid != null && bvid.isNotEmpty) return 'bv:$bvid';
-    final uri = item is BaseRcmdVideoItemModel ? item.uri : null;
-    return uri == null || uri.isEmpty ? null : 'uri:$uri';
-  }
-
   Future<List<BaseVideoItemModel>> _fetchDesktopPage(int page) async {
-    final source = rcmdSource;
     final minimum = _minUpFollowerCount;
     final revision = _desktopRevision;
-    final result = await _fetchPage(source, page);
+    final items = await _repository.load(rcmdSource, page);
     if (_closed || revision != _desktopRevision) return const [];
-    return switch (result) {
-      Success(:final response) => _filterFollowers(
-        response,
-        minimum,
-        _desktopLookupTime,
-      ),
-      final Error error => throw error,
-      _ => throw const Error(null),
-    };
-  }
-
-  static Future<LoadingState<List<BaseVideoItemModel>>>
-  _fetchRecommendationPage(
-    RcmdSource source,
-    int page,
-  ) {
-    return switch (source) {
-      RcmdSource.app => VideoHttp.rcmdVideoListApp(freshIdx: page),
-      // 桌面端：与官方 Windows 客户端一致，每次请求 30 条
-      RcmdSource.desktop => VideoHttp.rcmdVideoList(
-        freshIdx: page,
-        ps: 30,
-        desktop: true,
-      ),
-      RcmdSource.web => VideoHttp.rcmdVideoList(freshIdx: page, ps: 20),
-    };
+    return _repository.filterFollowers(items, minimum, _desktopLookupTime);
   }
 
   @override
   Future<LoadingState<List<BaseVideoItemModel>>> customGetData() =>
-      _fetchPage(rcmdSource, page);
-
-  bool _isCurrent(int generation, RcmdSource source, int minimum) =>
-      !_closed &&
-      generation == _generation &&
-      source == rcmdSource &&
-      minimum == _minUpFollowerCount;
-
-  Future<List<BaseVideoItemModel>> _filterFollowers(
-    List<BaseVideoItemModel> items,
-    int minimum,
-    Stopwatch lookupTime,
-  ) async {
-    if (minimum <= 0 || items.isEmpty) return items;
-    final mids = items
-        .map((item) => item.owner.mid)
-        .whereType<int>()
-        .where((mid) => mid > 0)
-        .toSet();
-    if (mids.isEmpty) return items;
-    final remaining = _followerLookupBudget - lookupTime.elapsed;
-    Map<int, int> counts;
-    lookupTime.start();
-    try {
-      counts = await _lookupFollowers(
-        mids,
-        timeout: remaining.isNegative ? Duration.zero : remaining,
-      );
-    } catch (_) {
-      // A failed statistics lookup must not make the recommendation feed vanish.
-      return items;
-    } finally {
-      lookupTime.stop();
-    }
-    return items.where((item) {
-      final followers = counts[item.owner.mid];
-      return followers == null || followers < 0 || followers >= minimum;
-    }).toList();
-  }
+      _repository.fetchPage(rcmdSource, page);
 
   @override
-  Future<void> queryData([bool isRefresh = true]) {
+  Future<void> queryData([bool isRefresh = true]) async {
+    if (_closed) return;
     if (useDesktopFeed) {
       return isRefresh ? onRefresh() : ensureDesktopBuffer();
     }
-    if (_closed || isLoading || (!isRefresh && _followerFilterPaused)) {
-      return Future.value();
-    }
+    if (isLoading || (!isRefresh && _mobile.paused)) return;
+    final source = rcmdSource;
+    final minimum = _minUpFollowerCount;
+    final budget = Stopwatch();
     isLoading = true;
-    final request = _queryData(
-      isRefresh: isRefresh,
-      generation: _generation,
-      source: rcmdSource,
-      minimum: _minUpFollowerCount,
-      firstPage: page,
-    );
-    _activeRequest = request;
-    return request;
-  }
-
-  Future<void> _queryData({
-    required bool isRefresh,
-    required int generation,
-    required RcmdSource source,
-    required int minimum,
-    required int firstPage,
-  }) async {
-    var nextPage = firstPage;
-    final lookupTime = Stopwatch();
     try {
-      var items = <BaseVideoItemModel>[];
-      final attempts = minimum > 0 ? _maxFollowerFilterPages : 1;
-      for (var attempt = 0; attempt < attempts; attempt++) {
-        final result = await _fetchPage(source, nextPage);
-        if (!_isCurrent(generation, source, minimum)) return;
-        if (result case Success(:final response)) {
-          // Retain the previous no-filter empty-page behavior. With follower
-          // filtering, every fetched page is consumed even when none survive.
-          if (minimum > 0 || response.isNotEmpty) nextPage++;
-          items = await _filterFollowers(response, minimum, lookupTime);
-          if (!_isCurrent(generation, source, minimum)) return;
-          if (items.isNotEmpty || minimum <= 0) break;
-        } else {
-          page = nextPage;
-          if (isRefresh && !handleError(result.toString())) {
-            loadingState.value = result;
+      await _mobile.load(
+        refresh: isRefresh,
+        filterEnabled: minimum > 0,
+        stillCurrent: () =>
+            source == rcmdSource && minimum == _minUpFollowerCount,
+        fetch: (page) => _repository.load(source, page),
+        filter: (items) => _repository.filterFollowers(items, minimum, budget),
+        previous: () =>
+            enableSaveLastData ? loadingState.value.dataOrNull : null,
+        publish: (items, boundary) {
+          page = _mobile.nextPage;
+          if (isRefresh) {
+            lastRefreshAt = boundary != null && savedRcmdTip ? boundary : null;
+            loadingState.value = Success(items);
+          } else if (loadingState.value case Success(:final response)) {
+            response?.addAll(items);
+            loadingState.refresh();
           }
-          return;
-        }
-      }
-
-      if (items.isNotEmpty &&
-          isRefresh &&
-          firstPage == 0 &&
-          enableSaveLastData) {
-        final previous = loadingState.value.dataOrNull;
-        if (previous != null && previous.isNotEmpty) {
-          final retained = await _filterFollowers(
-            previous.length > 200 ? previous.take(50).toList() : previous,
-            minimum,
-            lookupTime,
-          );
-          if (!_isCurrent(generation, source, minimum)) return;
-          if (retained.isNotEmpty) {
-            if (savedRcmdTip) lastRefreshAt = items.length;
-            items.addAll(retained);
+        },
+        onError: (error) {
+          page = _mobile.nextPage;
+          if (isRefresh && !handleError(error.toString())) {
+            loadingState.value = error is Error
+                ? error
+                : Error(error.toString());
           }
-        }
-      }
-      page = nextPage;
-      _followerFilterPaused = minimum > 0 && items.isEmpty;
-      if (isRefresh) {
-        loadingState.value = Success(items);
-      } else if (loadingState.value case Success(:final response)) {
-        response?.addAll(items);
-        loadingState.refresh();
-      }
-    } catch (error) {
-      if (!_isCurrent(generation, source, minimum)) return;
-      page = nextPage;
-      if (isRefresh && !handleError(error.toString())) {
-        loadingState.value = Error(error.toString());
-      }
+        },
+      );
     } finally {
-      isLoading = false;
-      _activeRequest = null;
+      isLoading = _mobile.isLoading;
     }
   }
 
@@ -430,20 +278,16 @@ class RcmdController
       (loadingState.value.dataOrNull?.isNotEmpty ?? false);
 
   Future<void> _refresh({required bool clearPrevious}) async {
-    final generation = ++_generation;
+    final pending = _mobile.reset();
     page = 0;
-    isEnd = false;
     lastRefreshAt = null;
-    _followerFilterPaused = false;
     if (clearPrevious) {
       loadingState.value = LoadingState.loading();
     } else {
       loadingState.refresh();
     }
-    // Finish the superseded request before starting another. Rapid setting or
-    // source changes only launch the latest refresh, and never publish old data.
-    await _activeRequest;
-    if (_closed || generation != _generation) return;
+    if (!await pending || _closed) return;
+    isLoading = _mobile.isLoading;
     await queryData();
   }
 
@@ -452,26 +296,8 @@ class RcmdController
     rcmdSource = Pref.rcmdSource;
     _minUpFollowerCount = Pref.minUpFollowerCountForRecommend;
     enableSaveLastData = Pref.enableSaveLastData;
-    RecommendFilter.minDurationForRcmd = Pref.minDurationForRcmd;
-    RecommendFilter.minPlayForRcmd = Pref.minPlayForRcmd;
-    RecommendFilter.minLikeRatioForRecommend = Pref.minLikeRatioForRecommend;
-    RecommendFilter.exemptFilterForFollowed = Pref.exemptFilterForFollowed;
-    RecommendFilter.applyFilterToRelatedVideos =
-        Pref.applyFilterToRelatedVideos;
-    RecommendFilter.rcmdRegExp = _importedPattern(Pref.banWordForRecommend);
-    RecommendFilter.enableFilter =
-        RecommendFilter.rcmdRegExp.pattern.isNotEmpty;
-    VideoHttp.zoneRegExp = _importedPattern(Pref.banWordForZone);
-    VideoHttp.enableFilter = VideoHttp.zoneRegExp.pattern.isNotEmpty;
+    RecommendationRepository.reloadFilters();
     return onReload();
-  }
-
-  static RegExp _importedPattern(String pattern) {
-    try {
-      return RegExp(pattern, caseSensitive: false);
-    } on FormatException {
-      return RegExp(RegExp.escape(pattern), caseSensitive: false);
-    }
   }
 
   Future<void> applyFollowerThreshold(int value) async {
@@ -487,7 +313,7 @@ class RcmdController
   Future<void> loadNextRecommendations() {
     if (_closed || isLoading) return Future.value();
     final hasItems = loadingState.value.dataOrNull?.isNotEmpty ?? false;
-    _followerFilterPaused = false;
+    _mobile.paused = false;
     if (hasItems) {
       loadingState.refresh();
     } else {
@@ -499,7 +325,7 @@ class RcmdController
   @override
   Future<void> onRefresh() {
     if (!useDesktopFeed) return _refresh(clearPrevious: false);
-    if (_desktopSession.isLoading) return Future.value();
+    if (_desktopSession.isRefreshing) return Future.value();
     _saveDesktopOffset();
     return _refreshDesktop();
   }
@@ -532,7 +358,7 @@ class RcmdController
   void onClose() {
     Accounts.recommendRevision.removeListener(_onRecommendationRoleChanged);
     _closed = true;
-    _generation++;
+    if (!useDesktopFeed) _mobile.dispose();
     desktopRefresh.dispose();
     if (useDesktopFeed) _desktopSession.dispose();
     super.onClose();

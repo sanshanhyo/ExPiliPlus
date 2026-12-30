@@ -1,30 +1,30 @@
 import 'dart:io' show File, HttpException;
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/common/widgets/button/toolbar_icon_button.dart';
-import 'package:ex_piliplus/common/widgets/flutter/text_field/controller.dart';
-import 'package:ex_piliplus/common/widgets/flutter/text_field/text_field.dart';
-import 'package:ex_piliplus/http/msg.dart';
-import 'package:ex_piliplus/models/common/image_preview_type.dart';
-import 'package:ex_piliplus/models/common/publish_panel_type.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart'
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/button/icon_button.dart';
+import 'package:yuri/common/widgets/button/toolbar_icon_button.dart';
+import 'package:yuri/common/widgets/flutter/text_field/controller.dart';
+import 'package:yuri/common/widgets/flutter/text_field/text_field.dart';
+import 'package:yuri/http/msg.dart';
+import 'package:yuri/models/common/image_preview_type.dart';
+import 'package:yuri/models/common/publish_panel_type.dart';
+import 'package:yuri/models/dynamics/result.dart'
     show PicModel, FilePicModel, OpusPicModel;
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
-import 'package:ex_piliplus/models_new/emote/emote.dart' as e;
-import 'package:ex_piliplus/models_new/live/live_emote/emoticon.dart';
-import 'package:ex_piliplus/pages/common/publish/common_publish_page.dart';
-import 'package:ex_piliplus/pages/dynamics_mention/view.dart';
-import 'package:ex_piliplus/utils/cache_manager.dart';
-import 'package:ex_piliplus/utils/extension/file_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/item.dart';
+import 'package:yuri/models_new/emote/emote.dart' as e;
+import 'package:yuri/models_new/live/live_emote/emoticon.dart';
+import 'package:yuri/pages/common/publish/common_publish_page.dart';
+import 'package:yuri/pages/dynamics_mention/view.dart';
+import 'package:yuri/utils/cache_manager.dart';
+import 'package:yuri/utils/extension/file_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart'
     hide CacheManager;
 import 'package:dio/dio.dart' show CancelToken;
@@ -135,7 +135,7 @@ abstract class CommonRichTextPubPageState<T extends CommonRichTextPubPage>
             initialPage: index,
           ),
           onLongPress: () {
-            Feedback.forLongPress(context);
+            longPressFeedback(context);
             onClear();
           },
           onSecondaryTap: PlatformUtils.isMobile ? null : onClear,

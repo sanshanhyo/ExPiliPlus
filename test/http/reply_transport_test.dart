@@ -2,11 +2,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:ex_piliplus/grpc/url.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/http/reply_transport.dart';
-import 'package:ex_piliplus/http/retry_interceptor.dart';
-import 'package:ex_piliplus/utils/accounts/account_manager/account_mgr.dart';
+import 'package:yuri/grpc/url.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/http/reply_transport.dart';
+import 'package:yuri/http/retry_interceptor.dart';
+import 'package:yuri/utils/accounts/account_manager/account_mgr.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Adapter implements HttpClientAdapter {

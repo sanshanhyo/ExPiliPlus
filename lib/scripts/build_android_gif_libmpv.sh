@@ -2,16 +2,19 @@
 
 set -euo pipefail
 
-readonly SOURCE_REPOSITORY="https://github.com/bggRGjQaUbCoE/libmpv-android-video-build.git"
+readonly RECIPE="third_party/android-gif-libmpv/recipe"
 readonly SOURCE_COMMIT="0bb77586769b9e882123197ef8dc940bae5de8b2"
-readonly SOURCE_TAG="vnext"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUTPUT_DIR="${1:-$ROOT_DIR/build/android-gif-libmpv}"
 if [[ "$OUTPUT_DIR" != /* ]]; then
   OUTPUT_DIR="$ROOT_DIR/$OUTPUT_DIR"
 fi
-RUN_ROOT="${RUNNER_TEMP:-$(mktemp -d /tmp/expiliplus-android-gif-build.XXXXXX)}"
+export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
+NDK="$ANDROID_HOME/ndk/28.2.13676358"
+test -f "$NDK/source.properties" || { echo "Android NDK required at $NDK" >&2; exit 1; }
+RUN_ROOT="$(mktemp -d "${RUNNER_TEMP:-/tmp}/yuri-android-gif.XXXXXX")"
+trap 'rm -rf "$RUN_ROOT"' EXIT
 SOURCE_DIR="$RUN_ROOT/libmpv-android-video-build"
 
 mkdir -p "$OUTPUT_DIR"
@@ -22,44 +25,18 @@ rm -rf "$OUTPUT_DIR/licenses"
 
 exec > >(tee "$OUTPUT_DIR/build.log") 2>&1
 
-echo "source_repository=$SOURCE_REPOSITORY"
-echo "source_tag=$SOURCE_TAG"
-echo "source_commit_expected=$SOURCE_COMMIT"
-echo "patch=$ROOT_DIR/third_party/android-gif-libmpv/enable-gif.patch"
-echo "compatibility_patch=$ROOT_DIR/third_party/android-gif-libmpv/local-build-compat.patch"
-
-git clone --depth 1 --branch "$SOURCE_TAG" "$SOURCE_REPOSITORY" "$SOURCE_DIR"
-actual_commit="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
-test "$actual_commit" = "$SOURCE_COMMIT"
-git -C "$SOURCE_DIR" apply \
-  "$ROOT_DIR/third_party/android-gif-libmpv/enable-gif.patch"
-git -C "$SOURCE_DIR" apply \
-  "$ROOT_DIR/third_party/android-gif-libmpv/local-build-compat.patch"
-
-# Reuse a complete local Android SDK on macOS when available. The pinned
-# upstream bootstrap otherwise downloads the 137 MB command-line-tools ZIP
-# into every fresh temporary checkout before sdkmanager can validate/install
-# the pinned platform, build-tools, NDK and CMake versions.
-if [[ "$OSTYPE" == darwin* ]]; then
-  local_android_sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-${HOME:-}/Library/Android/sdk}}"
-  if [ -x "$local_android_sdk/cmdline-tools/latest/bin/sdkmanager" ]; then
-    mkdir -p "$SOURCE_DIR/buildscripts/sdk"
-    ln -s "$local_android_sdk" \
-      "$SOURCE_DIR/buildscripts/sdk/android-sdk-mac"
-    # The pinned path.sh currently uses the Linux directory name even on
-    # macOS when constructing the NDK toolchain path.
-    ln -s "$local_android_sdk" \
-      "$SOURCE_DIR/buildscripts/sdk/android-sdk-linux"
-    echo "reusing_local_android_sdk=$local_android_sdk"
-  fi
-fi
-
-# The pinned bundle script assumes these ignored paths already exist before
-# it removes and recreates them on a clean checkout.
-mkdir -p "$SOURCE_DIR/deps" "$SOURCE_DIR/prefix" "$SOURCE_DIR/buildscripts/scripts"
-touch "$SOURCE_DIR/buildscripts/scripts/ffmpeg.sh"
-
-cd "$SOURCE_DIR/buildscripts"
+echo "source_recipe=$RECIPE"
+echo "source_commit=$SOURCE_COMMIT"
+cp -R "$ROOT_DIR/$RECIPE" "$SOURCE_DIR"
+cd "$SOURCE_DIR"
+git apply "$ROOT_DIR/third_party/android-gif-libmpv/enable-gif.patch"
+cd buildscripts
+mkdir -p sdk/bin
+curl --fail --location --retry 3 \
+  https://raw.githubusercontent.com/FFmpeg/gas-preprocessor/ac1836309c2e77023c228b7184485597286289d3/gas-preprocessor.pl \
+  -o sdk/bin/gas-preprocessor.pl
+echo '7124d70cdecba7c5612f9a71fbf3f28514dd9c2ca3022f58ad793f88bb925fcf  sdk/bin/gas-preprocessor.pl' | shasum -a 256 -c -
+chmod +x sdk/bin/gas-preprocessor.pl
 echo "build_phase=bundle_default_start"
 ./bundle_default.sh
 echo "build_phase=bundle_default_complete"
@@ -115,17 +92,20 @@ mkdir -p "$OUTPUT_DIR/licenses"
     cp "$license_file" "$destination"
     echo "$relative_path"
   done < <(
-    find "$SOURCE_DIR/deps" -type f \
+    find "$SOURCE_DIR/buildscripts/deps" "$SOURCE_DIR/buildscripts/helper" -type f \
       \( -iname 'LICENSE*' -o -iname 'COPYING*' \) -print0 | sort -z
   )
 } > "$OUTPUT_DIR/licenses.txt"
 
 {
-  echo "source_repository=$SOURCE_REPOSITORY"
-  echo "source_tag=$SOURCE_TAG"
-  echo "source_commit=$actual_commit"
+  echo "source_recipe=$RECIPE"
+  echo "source_commit=$SOURCE_COMMIT"
+  for checkout in "$SOURCE_DIR"/buildscripts/deps/*; do
+    if [ -d "$checkout/.git" ]; then
+      echo "dependency_${checkout##*/}=$(git -C "$checkout" rev-parse HEAD)"
+    fi
+  done
   echo "patch_sha256=$(shasum -a 256 "$ROOT_DIR/third_party/android-gif-libmpv/enable-gif.patch" | awk '{print $1}')"
-  echo "compatibility_patch_sha256=$(shasum -a 256 "$ROOT_DIR/third_party/android-gif-libmpv/local-build-compat.patch" | awk '{print $1}')"
   echo "ffmpeg_config_gif_encoder=$gif_encoder_config"
   echo "ffmpeg_config_gif_muxer=$gif_muxer_config"
   echo "build_command=buildscripts/bundle_default.sh"
@@ -148,6 +128,6 @@ mkdir -p "$OUTPUT_DIR/licenses"
 
 python3 "$ROOT_DIR/lib/scripts/android_media_kit_native.py" \
   --artifacts "$OUTPUT_DIR" --rebuild \
-  --ndk "$SOURCE_DIR/buildscripts/sdk/android-sdk-linux/ndk/28.2.13676358"
+  --ndk "$NDK"
 
 echo "Android GIF libmpv artifacts written to $OUTPUT_DIR"

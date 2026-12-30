@@ -1,8 +1,9 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/models/common/rank_type.dart';
-import 'package:ex_piliplus/pages/common/common_controller.dart';
-import 'package:ex_piliplus/pages/rank/zone/controller.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/models/common/rank_type.dart';
+import 'package:yuri/pages/common/common_controller.dart';
+import 'package:yuri/pages/rank/zone/controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
@@ -22,7 +23,7 @@ class RankController extends GetxController
   @override
   void onInit() {
     super.onInit();
-    tabController = TabController(length: RankType.values.length, vsync: this);
+    tabController = AppTabController(length: RankType.values.length, vsync: this);
   }
 
   @override

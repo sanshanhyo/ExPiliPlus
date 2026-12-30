@@ -1,20 +1,20 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/grpc/reply.dart';
-import 'package:ex_piliplus/pages/setting/view.dart';
-import 'package:ex_piliplus/pages/setting/common_setting.dart';
-import 'package:ex_piliplus/pages/setting/models/comment_author_filter_settings.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/models/common/setting_type.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/grpc/reply.dart';
+import 'package:yuri/pages/setting/view.dart';
+import 'package:yuri/pages/setting/common_setting.dart';
+import 'package:yuri/pages/setting/models/comment_author_filter_settings.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/models/common/setting_type.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -369,7 +369,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('ExPiliPlus 设置'));
+    await tester.tap(find.text('Yuri 设置'));
     await tester.pumpAndSettle();
 
     final body = find.byKey(const ValueKey('settings-body-background'));

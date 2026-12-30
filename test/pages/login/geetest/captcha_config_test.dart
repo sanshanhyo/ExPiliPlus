@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models/login/captcha_config.dart';
+import 'package:yuri/models/login/captcha_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

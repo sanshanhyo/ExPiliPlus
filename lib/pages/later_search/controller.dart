@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/models_new/later/data.dart';
-import 'package:ex_piliplus/models_new/later/list.dart';
-import 'package:ex_piliplus/pages/common/multi_select/base.dart';
-import 'package:ex_piliplus/pages/common/search/common_search_controller.dart';
-import 'package:ex_piliplus/pages/later/controller.dart'
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/models_new/later/data.dart';
+import 'package:yuri/models_new/later/list.dart';
+import 'package:yuri/pages/common/multi_select/base.dart';
+import 'package:yuri/pages/common/search/common_search_controller.dart';
+import 'package:yuri/pages/later/controller.dart'
     show BaseLaterController;
 import 'package:get/get.dart';
 

@@ -1,26 +1,26 @@
-import 'package:ex_piliplus/pages/search/widgets/mobile_discovery.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:yuri/pages/search/widgets/mobile_discovery.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
 
 import 'dart:convert';
 
-import 'package:ex_piliplus/common/widgets/dialog/export_import.dart';
-import 'package:ex_piliplus/common/widgets/disabled_icon.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/sliver_wrap.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/search/search_rcmd/data.dart';
-import 'package:ex_piliplus/pages/search/controller.dart';
-import 'package:ex_piliplus/pages/search/widgets/hot_keyword.dart';
-import 'package:ex_piliplus/pages/search/widgets/home_search_flight.dart';
-import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
-import 'package:ex_piliplus/utils/em.dart' show Em;
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/dialog/export_import.dart';
+import 'package:yuri/common/widgets/disabled_icon.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/sliver_wrap.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/search/search_rcmd/data.dart';
+import 'package:yuri/pages/search/controller.dart';
+import 'package:yuri/pages/search/widgets/hot_keyword.dart';
+import 'package:yuri/pages/search/widgets/home_search_flight.dart';
+import 'package:yuri/pages/search/widgets/search_text.dart';
+import 'package:yuri/utils/em.dart' show Em;
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/view_insets_safe_area.dart';
+import 'package:yuri/common/widgets/view_insets_safe_area.dart';
 import 'package:get/get.dart';
 
 class SearchPage extends StatefulWidget {

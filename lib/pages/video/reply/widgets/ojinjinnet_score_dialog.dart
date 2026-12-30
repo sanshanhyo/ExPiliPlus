@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/services/ojinjinnet_nano.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/services/ojinjinnet_nano.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OjinjinScoreDialog extends StatefulWidget {

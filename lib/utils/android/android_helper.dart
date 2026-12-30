@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:io' show Platform;
 import 'dart:ui';
 
-import 'package:ex_piliplus/utils/android/bindings.g.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/utils/android/bindings.g.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:yuri/utils/device_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
 
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:jni/jni.dart';

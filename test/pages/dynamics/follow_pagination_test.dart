@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models/dynamics/up.dart';
-import 'package:ex_piliplus/pages/dynamics/follow_pagination.dart';
+import 'package:yuri/models/dynamics/up.dart';
+import 'package:yuri/pages/dynamics/follow_pagination.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 FollowUpModel _batch(List<int> mids, {String? offset}) =>

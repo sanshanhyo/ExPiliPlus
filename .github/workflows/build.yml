@@ -1,4 +1,4 @@
-name: Build ExPiliplus
+name: Build Yuri
 
 on:
     # pull_request:
@@ -181,18 +181,18 @@ jobs:
               run: |
                   for file in build/app/outputs/flutter-apk/app-*-release.apk; do
                     abi=$(echo "$file" | sed -E 's|.*app-(.*)-release\.apk|\1|')
-                    mv "$file" "ExPiliplus_android_${{ env.version }}_${abi}.apk"
+                    mv "$file" "Yuri_android_${{ env.version }}_${abi}.apk"
                   done
               shell: bash
 
             - name: Verify the accepted APK before publication
               run: |
                   python3 .github/scripts/android_startup_acceptance.py \
-                    --apk "ExPiliplus_android_${{ env.version }}_arm64-v8a.apk" \
+                    --apk "Yuri_android_${{ env.version }}_arm64-v8a.apk" \
                     --commit "${{ github.sha }}" \
                     --verify-report build/startup-acceptance/acceptance.json
                   /usr/bin/python3 .github/scripts/android_playback_acceptance.py \
-                    --apk "ExPiliplus_android_${{ env.version }}_arm64-v8a.apk" \
+                    --apk "Yuri_android_${{ env.version }}_arm64-v8a.apk" \
                     --commit "${{ github.sha }}" \
                     --verify-report build/playback-acceptance/acceptance.json
 
@@ -212,28 +212,28 @@ jobs:
                   name: ${{ github.event.inputs.tag }}
                   prerelease: ${{ fromJSON(env.is_prerelease) }}
                   make_latest: ${{ env.is_prerelease == 'true' && 'false' || 'true' }}
-                  files: ExPiliplus_android_*.apk
+                  files: Yuri_android_*.apk
 
             - name: 上传
               uses: actions/upload-artifact@v7
               with:
                   archive: false
-                  name: ExPiliplus_Android_arm64-v8a
-                  path: ExPiliplus_android_*_arm64-v8a.apk
+                  name: Yuri_Android_arm64-v8a
+                  path: Yuri_android_*_arm64-v8a.apk
 
             - name: 上传
               uses: actions/upload-artifact@v7
               with:
                   archive: false
-                  name: ExPiliplus_Android_armeabi-v7a
-                  path: ExPiliplus_android_*_armeabi-v7a.apk
+                  name: Yuri_Android_armeabi-v7a
+                  path: Yuri_android_*_armeabi-v7a.apk
 
             - name: 上传
               uses: actions/upload-artifact@v7
               with:
                   archive: false
-                  name: ExPiliplus_Android_x86_64
-                  path: ExPiliplus_android_*_x86_64.apk
+                  name: Yuri_Android_x86_64
+                  path: Yuri_android_*_x86_64.apk
 
     ios:
         if: ${{ github.event_name == 'pull_request' || github.event.inputs.build_ios == 'true' }}

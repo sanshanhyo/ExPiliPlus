@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 
 enum SubtitlePrefType {
   off('默认不显示字幕'),

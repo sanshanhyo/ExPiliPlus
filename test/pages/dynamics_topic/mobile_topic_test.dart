@@ -1,13 +1,13 @@
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_topic_top/top_details.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_topic_top/topic_item.dart';
-import 'package:ex_piliplus/pages/dynamics_select_topic/recent_topics.dart';
-import 'package:ex_piliplus/pages/dynamics_select_topic/widgets/mobile_topic_row.dart';
-import 'package:ex_piliplus/pages/dynamics_topic/mobile_topic_hero.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models_new/dynamic/dyn_topic_top/top_details.dart';
+import 'package:yuri/models_new/dynamic/dyn_topic_top/topic_item.dart';
+import 'package:yuri/pages/dynamics_select_topic/recent_topics.dart';
+import 'package:yuri/pages/dynamics_select_topic/widgets/mobile_topic_row.dart';
+import 'package:yuri/pages/dynamics_topic/mobile_topic_hero.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';

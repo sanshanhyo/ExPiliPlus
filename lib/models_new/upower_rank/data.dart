@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/models_new/upower_rank/level_info.dart';
-import 'package:ex_piliplus/models_new/upower_rank/rank_info.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
+import 'package:yuri/models_new/upower_rank/level_info.dart';
+import 'package:yuri/models_new/upower_rank/rank_info.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
 
 class UpowerRankData {
   List<UpowerRankInfo>? rankInfo;

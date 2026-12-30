@@ -1,15 +1,28 @@
-import 'package:ex_piliplus/http/init.dart';
-import 'package:ex_piliplus/models/common/account_type.dart';
-import 'package:ex_piliplus/pages/mine/controller.dart';
-import 'package:ex_piliplus/services/desktop_watch_history.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/login_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/account/session.dart';
+import 'package:yuri/account/account_bootstrap.dart';
+import 'package:yuri/models/common/account_type.dart';
+import 'package:yuri/pages/mine/controller.dart';
+import 'package:yuri/services/desktop_watch_history.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/login_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier;
 
 abstract final class Accounts {
+  static AccountSession<Account> get mainSession =>
+      AccountSession.capture(() => main, () => mainRevision.value);
+
+  static AccountSession<Account> get historySession => AccountSession.capture(
+    () => history,
+    () => (_heartbeatRevision, heartbeat.isLogin ? null : mainRevision.value),
+  );
+
+  static bool isStored(LoginAccount login) =>
+      identical(account.get(login.mid.toString()), login);
+
   static final mainRevision = ValueNotifier(0);
   static final recommendRevision = ValueNotifier(0);
   static int _heartbeatRevision = 0;
@@ -25,7 +38,7 @@ abstract final class Accounts {
   // The temporary override must not remove the persisted heartbeat role.
   static LoginAccount? _suspendedHeartbeat;
 
-  static late final Box<LoginAccount> account;
+  static late Box<LoginAccount> account;
   static final List<Account> accountMode = List.filled(
     AccountType.values.length,
     AnonymousAccount(),
@@ -87,7 +100,15 @@ abstract final class Accounts {
     _watchHistoryAccountChanged();
   }
 
+  static void _publishMainChange(Account previous) {
+    // Invalidate before notifying listeners, even when fetching the new
+    // profile later fails. A refreshed token for the same MID keeps its coins.
+    if (previous.isLogin && previous.mid != main.mid) GlobalData().coins = null;
+    mainRevision.value++;
+  }
+
   static Future<void> refresh() {
+    final previousMain = main;
     final suspended = _suspendedHeartbeat;
     accountMode.fillRange(0, accountMode.length, AnonymousAccount());
     for (final a in account.values) {
@@ -107,16 +128,17 @@ abstract final class Accounts {
     _watchHistoryAccountChanged();
     _heartbeatRevision++;
     _videoRevision++;
-    mainRevision.value++;
+    _publishMainChange(previousMain);
     recommendRevision.value++;
     return Future.wait(
       (accountMode.toSet()..removeWhere((i) => i.activated)).map(
-        Request.buvidActive,
+        AccountBootstrap.activateDevice,
       ),
     );
   }
 
   static Future<void> clear() async {
+    final previousMain = main;
     _suspendedHeartbeat = null;
     await account.clear();
     for (int i = 0; i < AccountType.values.length; i++) {
@@ -125,14 +147,18 @@ abstract final class Accounts {
     _watchHistoryAccountChanged();
     _heartbeatRevision++;
     _videoRevision++;
-    mainRevision.value++;
+    _publishMainChange(previousMain);
     recommendRevision.value++;
     await AnonymousAccount().delete();
-    Request.buvidActive(AnonymousAccount());
+    AccountBootstrap.activateDevice(AnonymousAccount());
   }
 
   static Future<void> deleteAll(Set<Account> accounts) async {
-    final isLoginMain = Accounts.main.isLogin;
+    // LoginAccount equality uses the MID, but re-login replaces the object.
+    accounts = accounts.where((a) => a is! LoginAccount || isStored(a)).toSet();
+    if (accounts.isEmpty) return;
+    final previousMain = main;
+    final removesMain = main.isLogin && accounts.contains(main);
     final removesRecommendation = accounts.contains(get(AccountType.recommend));
     if (accounts.contains(_suspendedHeartbeat)) _suspendedHeartbeat = null;
     for (int i = 0; i < AccountType.values.length; i++) {
@@ -143,10 +169,11 @@ abstract final class Accounts {
       }
     }
     _watchHistoryAccountChanged();
-    mainRevision.value++;
+    if (removesMain) _publishMainChange(previousMain);
+    final session = mainSession;
     if (removesRecommendation) recommendRevision.value++;
     await Future.wait(accounts.map((i) => i.delete()));
-    if (isLoginMain && !Accounts.main.isLogin) {
+    if (removesMain && session.isCurrent && !main.isLogin) {
       await LoginUtils.onLogoutMain();
     }
   }
@@ -165,12 +192,14 @@ abstract final class Accounts {
     if (key == AccountType.main || key == AccountType.heartbeat) {
       _watchHistoryAccountChanged();
     }
-    if (key == AccountType.main) mainRevision.value++;
+    if (key == AccountType.main) _publishMainChange(oldAccount);
     if (key == AccountType.recommend) recommendRevision.value++;
+    final session = mainSession;
     await Future.wait([?account.onChange(), ?oldAccount.onChange()]);
-    if (!account.activated) await Request.buvidActive(account);
+    if (!account.activated) await AccountBootstrap.activateDevice(account);
     switch (key) {
       case AccountType.main:
+        if (!session.isCurrent || !identical(account, session.account)) return;
         await (account.isLogin
             ? LoginUtils.onLoginMain()
             : LoginUtils.onLogoutMain());

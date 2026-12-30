@@ -1,12 +1,15 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/utils/desktop_chrome.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/pages/onboarding/guide_emblem.dart';
+import 'package:yuri/utils/desktop_chrome.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart'
     show DragToMoveArea, WindowCaption;
+
+export 'guide_emblem.dart' show GuideEmblem, GuideLogo;
 
 class GuideShell extends StatelessWidget {
   const GuideShell({
@@ -160,16 +163,7 @@ class GuideShell extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(inset, 4, inset, _last ? 56 : 16),
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: step == 3 ? 664 : 572),
-                child: _last
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          content,
-                          const SizedBox(height: 24),
-                          _primary(),
-                        ],
-                      )
-                    : content,
+                child: content,
               ),
             ),
           ),
@@ -192,6 +186,9 @@ class GuideShell extends StatelessWidget {
                   height: 44,
                   child: wide
                       ? PlatformUtils.isDesktop
+                            // Dart 3.13 incremental builds misparse the outer
+                            // const here when reloading the nested conditional.
+                            // ignore: prefer_const_constructors
                             ? DragToMoveArea(child: const SizedBox.expand())
                             : const SizedBox.expand()
                       : Align(
@@ -260,13 +257,13 @@ class GuideShell extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Flexible(child: Text(primaryLabel)),
-        if (busy || !_last) const SizedBox(width: 12),
+        const SizedBox(width: 12),
         if (busy)
           const SizedBox.square(
             dimension: 18,
             child: GlassMotion.ring(),
           )
-        else if (!_last)
+        else
           const Icon(Icons.arrow_forward_rounded, size: 19),
       ],
     ),
@@ -358,7 +355,7 @@ class _StepsRail extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'ExPiliPlus',
+                          'Yuri',
                           style: text.titleLarge?.copyWith(
                             fontWeight: FontWeight.w700,
                             letterSpacing: -.6,
@@ -436,148 +433,4 @@ class _StepsRail extends StatelessWidget {
       ),
     );
   }
-}
-
-class GuideLogo extends StatelessWidget {
-  const GuideLogo({super.key, required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(size * .24),
-      gradient: const LinearGradient(
-        colors: [Color(0xFF536477), Color(0xFF243142)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
-    ),
-    child: Image.asset(
-      'assets/images/logo/logo_2.png',
-      width: size,
-      height: size,
-      excludeFromSemantics: true,
-    ),
-  );
-}
-
-/// The welcome and completion illustrations share a single, finite transition.
-class GuideEmblem extends StatelessWidget {
-  const GuideEmblem({super.key, this.complete = false});
-
-  final bool complete;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = ColorScheme.of(context);
-    final size = MediaQuery.sizeOf(context).height < 580 ? 70.0 : 102.0;
-    return ExcludeSemantics(
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: DesktopMotion.reduced(context) ? 1 : 0, end: 1),
-        duration: DesktopMotion.durationOf(context, DesktopMotion.page),
-        curve: DesktopMotion.curve,
-        builder: (context, progress, child) => CustomPaint(
-          painter: _OrbitPainter(colors.primary, colors.tertiary, progress),
-          child: SizedBox(
-            width: size * 2.55,
-            height: size * 1.48,
-            child: Center(
-              child: Transform.scale(scale: .84 + .16 * progress, child: child),
-            ),
-          ),
-        ),
-        child: complete
-            ? Container(
-                width: size * .86,
-                height: size * .86,
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.done_rounded,
-                  size: size * .52,
-                  color: colors.onPrimary,
-                ),
-              )
-            : GuideLogo(size: size * .8),
-      ),
-    );
-  }
-}
-
-class _OrbitPainter extends CustomPainter {
-  const _OrbitPainter(this.primary, this.accent, this.progress);
-
-  final Color primary;
-  final Color accent;
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = size.height * .48;
-    canvas
-      ..save()
-      ..translate(center.dx, center.dy)
-      ..scale(.86 + .14 * progress);
-    final paint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          primary.withValues(alpha: .21),
-          primary.withValues(alpha: 0),
-        ],
-      ).createShader(Rect.fromCircle(center: Offset.zero, radius: radius));
-    canvas.drawCircle(Offset.zero, radius, paint);
-    paint
-      ..shader = null
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    for (var i = 0; i < 2; i++) {
-      canvas
-        ..save()
-        ..rotate((i == 0 ? -.29 : .26) * progress);
-      paint.color = (i == 0 ? primary : accent).withValues(alpha: .25);
-      canvas
-        ..drawOval(
-          Rect.fromCenter(
-            center: Offset.zero,
-            width: radius * (i == 0 ? 2.95 : 2.49),
-            height: radius * .99,
-          ),
-          paint,
-        )
-        ..restore();
-    }
-    paint.style = PaintingStyle.fill;
-    for (final (x, y, factor, color) in [
-      (-1.31, -.31, .09, primary),
-      (.99, .51, .065, primary),
-      (1.25, -.61, .11, accent),
-      (-.68, .76, .055, accent),
-    ]) {
-      final dx = x * radius;
-      final dy = y * radius;
-      final r = radius * factor;
-      paint.color = color.withValues(alpha: .9);
-      canvas.drawPath(
-        Path()
-          ..moveTo(dx, dy - r)
-          ..quadraticBezierTo(dx, dy, dx + r, dy)
-          ..quadraticBezierTo(dx, dy, dx, dy + r)
-          ..quadraticBezierTo(dx, dy, dx - r, dy)
-          ..quadraticBezierTo(dx, dy, dx, dy - r)
-          ..close(),
-        paint,
-      );
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_OrbitPainter oldDelegate) =>
-      oldDelegate.progress != progress ||
-      oldDelegate.primary != primary ||
-      oldDelegate.accent != accent;
 }

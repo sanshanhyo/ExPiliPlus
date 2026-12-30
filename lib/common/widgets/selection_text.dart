@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/extension/selectable_region_ext.dart';
+import 'package:yuri/utils/extension/selectable_region_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 

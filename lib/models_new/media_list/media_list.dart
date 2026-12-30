@@ -1,7 +1,7 @@
-import 'package:ex_piliplus/models/model_owner.dart';
-import 'package:ex_piliplus/models_new/fav/fav_detail/cnt_info.dart';
-import 'package:ex_piliplus/models_new/media_list/page.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/episode.dart';
+import 'package:yuri/models/model_owner.dart';
+import 'package:yuri/models_new/fav/fav_detail/cnt_info.dart';
+import 'package:yuri/models_new/media_list/page.dart';
+import 'package:yuri/models_new/video/video_detail/episode.dart';
 
 class MediaListItemModel extends BaseEpisodeItem {
   @override

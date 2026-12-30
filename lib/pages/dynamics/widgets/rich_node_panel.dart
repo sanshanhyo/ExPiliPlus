@@ -1,20 +1,20 @@
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/widgets/gesture/tap_gesture_recognizer.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/image_grid/image_grid_view.dart';
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/search.dart';
-import 'package:ex_piliplus/common/widgets/emote_tooltip.dart';
-import 'package:ex_piliplus/models/common/image_preview_type.dart'
+import 'package:yuri/common/widgets/gesture/tap_gesture_recognizer.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/image_grid/image_grid_view.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/search.dart';
+import 'package:yuri/common/widgets/emote_tooltip.dart';
+import 'package:yuri/models/common/image_preview_type.dart'
     show SourceModel;
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/article/view.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/vote.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/parse_string.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/article/view.dart';
+import 'package:yuri/pages/dynamics/widgets/vote.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/parse_string.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';

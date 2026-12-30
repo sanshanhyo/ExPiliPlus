@@ -1,13 +1,13 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 import 'dart:math' show min;
 
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/result.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/episode.dart' as ugc;
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/pages/video/download_panel/view.dart';
-import 'package:ex_piliplus/services/download/download_service.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/result.dart';
+import 'package:yuri/models_new/video/video_detail/data.dart';
+import 'package:yuri/models_new/video/video_detail/episode.dart' as ugc;
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/pages/video/download_panel/view.dart';
+import 'package:yuri/services/download/download_service.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';

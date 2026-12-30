@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/stat/stat.dart';
-import 'package:ex_piliplus/grpc/bilibili/app/dynamic/v2.pb.dart'
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/stat/stat.dart';
+import 'package:yuri/grpc/bilibili/app/dynamic/v2.pb.dart'
     show OpusFlowItem;
-import 'package:ex_piliplus/models/common/stat_type.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/models/common/stat_type.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:flutter/foundation.dart' show clampDouble;
 import 'package:material_ui/material_ui.dart';
 

@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/search.dart';
-import 'package:ex_piliplus/models/search/suggest.dart';
-import 'package:ex_piliplus/models_new/search/search_rcmd/data.dart';
-import 'package:ex_piliplus/models_new/search/search_trending/data.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/search.dart';
+import 'package:yuri/models/search/suggest.dart';
+import 'package:yuri/models_new/search/search_rcmd/data.dart';
+import 'package:yuri/models_new/search/search_trending/data.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
+import 'package:yuri/utils/app_scheme.dart';
 
 import 'package:get/get.dart';
 import 'package:stream_transform/stream_transform.dart';

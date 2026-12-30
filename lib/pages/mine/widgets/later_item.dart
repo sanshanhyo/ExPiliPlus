@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/models_new/later/list.dart';
-import 'package:ex_piliplus/pages/later/widgets/video_card_h_later.dart'
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/models_new/later/list.dart';
+import 'package:yuri/pages/later/widgets/video_card_h_later.dart'
     show onPushLater;
 import 'package:material_ui/material_ui.dart';
 

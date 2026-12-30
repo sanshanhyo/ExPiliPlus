@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 
 enum UserOrderType {
   def('默认排序', 0, ''),

@@ -1,7 +1,7 @@
-import 'package:ex_piliplus/models/common/member/archive_order_type_app.dart';
-import 'package:ex_piliplus/models_new/space/space/tab2.dart';
-import 'package:ex_piliplus/pages/member_contribute/controller.dart';
-import 'package:ex_piliplus/pages/member_video/view.dart';
+import 'package:yuri/models/common/member/archive_order_type_app.dart';
+import 'package:yuri/models_new/space/space/tab2.dart';
+import 'package:yuri/pages/member_contribute/controller.dart';
+import 'package:yuri/pages/member_video/view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

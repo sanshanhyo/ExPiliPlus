@@ -1,30 +1,30 @@
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async' show Timer;
 
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
-import 'package:ex_piliplus/models_new/live/live_superchat/item.dart';
-import 'package:ex_piliplus/pages/member/widget/medal_widget.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/color_utils.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/selectable_region_ext.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/utils/screenshot.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/models_new/live/live_superchat/item.dart';
+import 'package:yuri/pages/member/widget/medal_widget.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/color_utils.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/selectable_region_ext.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:yuri/utils/screenshot.dart';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
-part 'package:ex_piliplus/common/widgets/context_menu/live_menu_helper.dart';
+part 'package:yuri/common/widgets/context_menu/live_menu_helper.dart';
 
 class SuperChatCard extends StatefulWidget {
   const SuperChatCard({

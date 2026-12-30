@@ -1,11 +1,11 @@
-import 'package:ex_piliplus/common/widgets/progress_bar/segment_progress_bar.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/segment_model.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
-import 'package:ex_piliplus/pages/danmaku_block/mobile_rules.dart';
-import 'package:ex_piliplus/pages/sponsor_block/mobile_segments.dart';
+import 'package:yuri/common/widgets/progress_bar/segment_progress_bar.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/sponsor_block/segment_model.dart';
+import 'package:yuri/models/common/sponsor_block/segment_type.dart';
+import 'package:yuri/models/common/sponsor_block/skip_type.dart';
+import 'package:yuri/pages/danmaku_block/mobile_rules.dart';
+import 'package:yuri/pages/sponsor_block/mobile_segments.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

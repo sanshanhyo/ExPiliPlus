@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/common/widgets/flutter/text_field/controller.dart';
+import 'package:yuri/common/widgets/flutter/text_field/controller.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -58,7 +58,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsGeneralSummary => '震动、搜索、收藏、AI、评论、动态、代理和更新等';
 
   @override
-  String get settingsExPiliPlusTitle => 'ExPiliPlus 设置';
+  String get settingsExPiliPlusTitle => 'Yuri 设置';
 
   @override
   String get settingsExPiliPlusSummary => '语言、字体、随机播放和自动点赞等';
@@ -384,7 +384,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingDesktopExportPath =>
-      '在 ExPiliPlus 桌面端，点击左下角头像，进入「设置 › 数据与同步」导出备份。';
+      '在 Yuri 桌面端，点击左下角头像，进入「设置 › 数据与同步」导出备份。';
 
   @override
   String get onboardingExportTitle => '如何导出备份';
@@ -420,7 +420,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingStepFinish => '完成';
 
   @override
-  String get onboardingWelcomeTitle => '欢迎使用 ExPiliPlus';
+  String get onboardingWelcomeTitle => '欢迎使用 Yuri';
 
   @override
   String get onboardingWelcomeSubtitle => '选择外观和常用功能，\n也可以直接导入备份。';
@@ -439,7 +439,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingImportSubtitle =>
-      '可从 PiliPlus 或 ExPiliPlus 恢复备份。没有备份也可以直接继续。';
+      '可从 PiliPlus 或 ExPiliPlus / Yuri 恢复备份。没有备份也可以直接继续。';
 
   @override
   String get onboardingImportLocal => '从本地文件导入';
@@ -520,7 +520,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingReadyTitle => '一切就绪';
 
   @override
-  String get onboardingReadyDescription => '设置已保存，开始探索 ExPiliPlus 吧。';
+  String get onboardingReadyDescription => '设置已保存，开始探索 Yuri 吧。';
 
   @override
   String get onboardingUsingDefaultSettings => '使用默认设置';
@@ -3528,7 +3528,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDynamicColor => '动态取色';
 
   @override
-  String get settingsExPiliPlusCustomColor => 'ExPiliPlus 自定义颜色';
+  String get settingsExPiliPlusCustomColor => 'Yuri 自定义颜色';
 
   @override
   String get settingsSpecifiedColor => '指定颜色';
@@ -4442,7 +4442,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get aboutAppDescription => '使用 Flutter 开发的 B 站第三方客户端';
+  String get aboutAppDescription => '哔哩哔哩第三方客户端';
+
+  @override
+  String get aboutSourceCode => '源代码';
+
+  @override
+  String get aboutBuildTime => '构建时间';
+
+  @override
+  String get aboutCommitHash => '提交哈希';
 
   @override
   String get aboutAppSemantics => '与你一起，发现不一样的世界';
@@ -4454,7 +4463,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutCurrentVersion => '当前版本';
 
   @override
-  String get aboutUpstreamVersion => '上游版本';
+  String get aboutOpenSourceCredits => '开源致谢';
 
   @override
   String get aboutBuildType => '构建类型';
@@ -7634,7 +7643,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareTicketSharer => '分享者';
 
   @override
-  String get shareTicketFrom => '分享来自 ExPiliPlus';
+  String get shareTicketFrom => '分享来自 Yuri';
 
   @override
   String get videoNoteWindowPinned => '已置顶笔记窗口';
@@ -7967,6 +7976,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importFromArchive => '从压缩包导入';
 
   @override
+  String get loginCaptchaCancelled => '已取消验证';
+
+  @override
   String get loginCaptchaIncomplete => '验证结果不完整，请重试';
 
   @override
@@ -8054,7 +8066,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onboardingImportArchiveDescription =>
-      '一次恢复设置、特色功能和账号，支持 PiliPlus / ExPiliPlus 导出的 ZIP 文件';
+      '一次恢复设置、特色功能和账号，支持 PiliPlus / ExPiliPlus / Yuri 导出的 ZIP 文件';
 
   @override
   String get onboardingImportHelpArchivePath =>
@@ -8290,7 +8302,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get qrRecognitionBiliLogin =>
-      '识别到哔哩哔哩账号页面二维码。登录授权请使用哔哩哔哩官方 App 扫码并确认，ExPiliPlus 当前不支持授权其他设备登录。';
+      '识别到哔哩哔哩账号页面二维码。登录授权请使用哔哩哔哩官方 App 扫码并确认，Yuri 当前不支持授权其他设备登录。';
 
   @override
   String qrRecognitionWebsite(String host) {
@@ -9106,6 +9118,111 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsBarOther => '其他入口';
+
+  @override
+  String get replyMobilePopular => '热门';
+
+  @override
+  String get hotTrendingPicks => '热门精选';
+
+  @override
+  String get liveWatchNow => '进入直播间';
+
+  @override
+  String get liveFollowFailed => '关注失败，请重试';
+
+  @override
+  String get feedSearchLoadedPosts => '搜索当前已加载的动态';
+
+  @override
+  String get feedNoMatches => '暂无匹配结果';
+
+  @override
+  String get wheelReleaseToCancel => '松手取消';
+
+  @override
+  String get feedSmallAvatars => '切换为小头像';
+
+  @override
+  String get feedLargeAvatars => '切换为大头像';
+
+  @override
+  String get feedOpenProfile => '进入个人空间';
+
+  @override
+  String get feedSingleColumn => '切换为单列';
+
+  @override
+  String get feedWaterfall => '切换为瀑布流';
+
+  @override
+  String get settingsMobileGeneral => '常规';
+
+  @override
+  String get settingsDisplayNavigation => '屏幕与导航栏';
+
+  @override
+  String get settingsMotionEffects => '动画与视觉效果';
+
+  @override
+  String get settingsGesturesControls => '手势与操作';
+
+  @override
+  String get desktopSettingsAliasQuality => '清晰度|画质|resolution|quality';
+
+  @override
+  String get settingsNormalSpeed => '标准 1×';
+
+  @override
+  String get settingsTransparencyLow => '低';
+
+  @override
+  String get settingsTransparencyHigh => '高';
+
+  @override
+  String get settingsGlassEffects => '毛玻璃效果';
+
+  @override
+  String get settingsGlassEffectsSubtitle => '为导航栏、侧栏和浮层添加背景模糊';
+
+  @override
+  String get settingsGlassTransparency => '玻璃透明度';
+
+  @override
+  String get settingsLowPowerEffects => '低开销模式';
+
+  @override
+  String get settingsLowPowerEffectsSubtitle => '暂停背景模糊和骨架屏流光，保留透明度偏好';
+
+  @override
+  String get settingsReduceMotion => '减少动态效果';
+
+  @override
+  String get settingsReduceMotionSubtitle => '简化过渡和加载动画，同时遵循系统设置';
+
+  @override
+  String get settingsAnimationSpeed => '动画速度';
+
+  @override
+  String get settingsFeedLargeAvatars => '关注栏大头像与昵称';
+
+  @override
+  String get settingsFeedWheelHaptics => '动态轮盘触觉反馈';
+
+  @override
+  String get settingsSearchEmptyHint => '试试其他关键词，或减少筛选条件。';
+
+  @override
+  String get blacklistFilterLoadedUsers => '筛选已加载的用户';
+
+  @override
+  String get laterContinuePlaylist => '连续播放列表';
+
+  @override
+  String get commonYesterday => '昨天';
+
+  @override
+  String get feedPostBody => '正文';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -9161,7 +9278,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsGeneralSummary => '震動、搜尋、收藏、AI、留言、動態、Proxy 和更新等';
 
   @override
-  String get settingsExPiliPlusTitle => 'ExPiliPlus 設定';
+  String get settingsExPiliPlusTitle => 'Yuri 設定';
 
   @override
   String get settingsExPiliPlusSummary => '語言、字型、隨機播放和自動按讚等';
@@ -9487,7 +9604,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get onboardingDesktopExportPath =>
-      '在 ExPiliPlus 桌面版，點選左下角頭像，進入「設定 › 資料與同步」匯出備份。';
+      '在 Yuri 桌面版，點選左下角頭像，進入「設定 › 資料與同步」匯出備份。';
 
   @override
   String get onboardingExportTitle => '如何匯出備份';
@@ -9523,7 +9640,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get onboardingStepFinish => '完成';
 
   @override
-  String get onboardingWelcomeTitle => '歡迎使用 ExPiliPlus';
+  String get onboardingWelcomeTitle => '歡迎使用 Yuri';
 
   @override
   String get onboardingWelcomeSubtitle => '選擇外觀和常用功能，\n也可以直接匯入備份。';
@@ -9542,7 +9659,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get onboardingImportSubtitle =>
-      '可從 PiliPlus 或 ExPiliPlus 還原備份。沒有備份也可以直接繼續。';
+      '可從 PiliPlus 或 ExPiliPlus / Yuri 還原備份。沒有備份也可以直接繼續。';
 
   @override
   String get onboardingImportLocal => '從本機檔案匯入';
@@ -9623,7 +9740,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get onboardingReadyTitle => '一切就緒';
 
   @override
-  String get onboardingReadyDescription => '設定已儲存，開始探索 ExPiliPlus 吧。';
+  String get onboardingReadyDescription => '設定已儲存，開始探索 Yuri 吧。';
 
   @override
   String get onboardingUsingDefaultSettings => '使用預設設定';
@@ -12632,7 +12749,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsDynamicColor => '動態取色';
 
   @override
-  String get settingsExPiliPlusCustomColor => 'ExPiliPlus 自訂顏色';
+  String get settingsExPiliPlusCustomColor => 'Yuri 自訂顏色';
 
   @override
   String get settingsSpecifiedColor => '指定顏色';
@@ -13546,7 +13663,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get aboutAppDescription => '使用 Flutter 開發的 B 站第三方用戶端';
+  String get aboutAppDescription => '嗶哩嗶哩第三方用戶端';
+
+  @override
+  String get aboutSourceCode => '原始碼';
+
+  @override
+  String get aboutBuildTime => '建置時間';
+
+  @override
+  String get aboutCommitHash => '提交雜湊值';
 
   @override
   String get aboutAppSemantics => '與你一起，發現不一樣的世界';
@@ -13558,7 +13684,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get aboutCurrentVersion => '目前版本';
 
   @override
-  String get aboutUpstreamVersion => '上游版本';
+  String get aboutOpenSourceCredits => '開源致謝';
 
   @override
   String get aboutBuildType => '建置類型';
@@ -16738,7 +16864,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get shareTicketSharer => '分享者';
 
   @override
-  String get shareTicketFrom => '分享來自 ExPiliPlus';
+  String get shareTicketFrom => '分享來自 Yuri';
 
   @override
   String get videoNoteWindowPinned => '筆記視窗已置頂';
@@ -17072,6 +17198,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get importFromArchive => '從壓縮檔匯入';
 
   @override
+  String get loginCaptchaCancelled => '已取消驗證';
+
+  @override
   String get loginCaptchaIncomplete => '驗證結果不完整，請重試';
 
   @override
@@ -17159,7 +17288,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get onboardingImportArchiveDescription =>
-      '一次還原設定、特色功能和帳號，支援 PiliPlus / ExPiliPlus 匯出的 ZIP 檔案';
+      '一次還原設定、特色功能和帳號，支援 PiliPlus / ExPiliPlus / Yuri 匯出的 ZIP 檔案';
 
   @override
   String get onboardingImportHelpArchivePath =>
@@ -17395,7 +17524,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get qrRecognitionBiliLogin =>
-      '識別到嗶哩嗶哩帳號頁面 QR Code。登入授權請使用嗶哩嗶哩官方 App 掃碼並確認，ExPiliPlus 目前不支援授權其他裝置登入。';
+      '識別到嗶哩嗶哩帳號頁面 QR Code。登入授權請使用嗶哩嗶哩官方 App 掃碼並確認，Yuri 目前不支援授權其他裝置登入。';
 
   @override
   String qrRecognitionWebsite(String host) {
@@ -18211,4 +18340,109 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsBarOther => '其他入口';
+
+  @override
+  String get replyMobilePopular => '熱門';
+
+  @override
+  String get hotTrendingPicks => '熱門精選';
+
+  @override
+  String get liveWatchNow => '進入直播間';
+
+  @override
+  String get liveFollowFailed => '關注失敗，請重試';
+
+  @override
+  String get feedSearchLoadedPosts => '搜尋目前已載入的動態';
+
+  @override
+  String get feedNoMatches => '暫無符合的結果';
+
+  @override
+  String get wheelReleaseToCancel => '放開取消';
+
+  @override
+  String get feedSmallAvatars => '切換為小頭像';
+
+  @override
+  String get feedLargeAvatars => '切換為大頭像';
+
+  @override
+  String get feedOpenProfile => '進入個人空間';
+
+  @override
+  String get feedSingleColumn => '切換為單欄';
+
+  @override
+  String get feedWaterfall => '切換為瀑布流';
+
+  @override
+  String get settingsMobileGeneral => '一般';
+
+  @override
+  String get settingsDisplayNavigation => '螢幕與導覽列';
+
+  @override
+  String get settingsMotionEffects => '動畫與視覺效果';
+
+  @override
+  String get settingsGesturesControls => '手勢與操作';
+
+  @override
+  String get desktopSettingsAliasQuality => '清晰度|畫質|画质|resolution|quality';
+
+  @override
+  String get settingsNormalSpeed => '標準 1×';
+
+  @override
+  String get settingsTransparencyLow => '低';
+
+  @override
+  String get settingsTransparencyHigh => '高';
+
+  @override
+  String get settingsGlassEffects => '毛玻璃效果';
+
+  @override
+  String get settingsGlassEffectsSubtitle => '為導覽列、側邊欄與浮層加入背景模糊';
+
+  @override
+  String get settingsGlassTransparency => '玻璃透明度';
+
+  @override
+  String get settingsLowPowerEffects => '低負載模式';
+
+  @override
+  String get settingsLowPowerEffectsSubtitle => '暫停背景模糊和骨架屏流光，保留透明度偏好';
+
+  @override
+  String get settingsReduceMotion => '減少動態效果';
+
+  @override
+  String get settingsReduceMotionSubtitle => '簡化轉場和載入動畫，同時遵循系統設定';
+
+  @override
+  String get settingsAnimationSpeed => '動畫速度';
+
+  @override
+  String get settingsFeedLargeAvatars => '關注欄大頭像與暱稱';
+
+  @override
+  String get settingsFeedWheelHaptics => '動態輪盤觸覺回饋';
+
+  @override
+  String get settingsSearchEmptyHint => '試試其他關鍵字，或減少篩選條件。';
+
+  @override
+  String get blacklistFilterLoadedUsers => '篩選已載入的使用者';
+
+  @override
+  String get laterContinuePlaylist => '連續播放清單';
+
+  @override
+  String get commonYesterday => '昨天';
+
+  @override
+  String get feedPostBody => '正文';
 }

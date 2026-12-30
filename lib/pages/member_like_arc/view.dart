@@ -1,18 +1,18 @@
-import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/member/coin_like_arc/item.dart';
-import 'package:ex_piliplus/pages/member_coin_arc/widgets/item.dart';
-import 'package:ex_piliplus/pages/member_like_arc/controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/skeleton/video_card_v.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/member/coin_like_arc/item.dart';
+import 'package:yuri/pages/member_coin_arc/widgets/item.dart';
+import 'package:yuri/pages/member_like_arc/controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:get/get.dart';
 
 class MemberLikeArcPage extends StatefulWidget {

@@ -1,79 +1,79 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/common/widgets/disabled_icon.dart';
-import 'package:ex_piliplus/common/widgets/gesture/immediate_tap_gesture_recognizer.dart';
-import 'package:ex_piliplus/common/widgets/gesture/mouse_interactive_viewer.dart';
-import 'package:ex_piliplus/common/widgets/gesture/player_gesture_recognizer.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget.dart';
-import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/common/widgets/player_bar.dart';
-import 'package:ex_piliplus/common/widgets/progress_bar/audio_video_progress_bar.dart';
-import 'package:ex_piliplus/common/widgets/progress_bar/segment_progress_bar.dart';
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/models/common/super_resolution_type.dart';
-import 'package:ex_piliplus/models/common/video/base_quality.dart';
-import 'package:ex_piliplus/models/video/play/url.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/episode.dart' as ugc;
-import 'package:ex_piliplus/pages/common/common_intro_controller.dart';
-import 'package:ex_piliplus/pages/danmaku/danmaku_model.dart';
-import 'package:ex_piliplus/pages/live_room/widgets/bottom_control.dart'
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/common/widgets/disabled_icon.dart';
+import 'package:yuri/common/widgets/gesture/immediate_tap_gesture_recognizer.dart';
+import 'package:yuri/common/widgets/gesture/mouse_interactive_viewer.dart';
+import 'package:yuri/common/widgets/gesture/player_gesture_recognizer.dart';
+import 'package:yuri/common/widgets/loading_widget.dart';
+import 'package:yuri/common/widgets/pair.dart';
+import 'package:yuri/common/widgets/player_bar.dart';
+import 'package:yuri/common/widgets/progress_bar/audio_video_progress_bar.dart';
+import 'package:yuri/common/widgets/progress_bar/segment_progress_bar.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/models/common/super_resolution_type.dart';
+import 'package:yuri/models/common/video/base_quality.dart';
+import 'package:yuri/models/video/play/url.dart';
+import 'package:yuri/models_new/video/video_detail/episode.dart' as ugc;
+import 'package:yuri/pages/common/common_intro_controller.dart';
+import 'package:yuri/pages/danmaku/danmaku_model.dart';
+import 'package:yuri/pages/live_room/widgets/bottom_control.dart'
     as live_bottom;
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/pages/video/introduction/pgc/controller.dart';
-import 'package:ex_piliplus/pages/video/introduction/ugc/controller.dart';
-import 'package:ex_piliplus/pages/video/widgets/desktop_danmaku_bar.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/popup_menu_text.dart';
-import 'package:ex_piliplus/pages/video/widgets/header_control.dart';
-import 'package:ex_piliplus/pages/video/widgets/time_battery_mixin.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/bottom_control_type.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/data_status.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/double_tap_type.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/fullscreen_mode.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/gesture_type.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/video_fit_type.dart';
-import 'package:ex_piliplus/plugin/pl_player/view/ios_video_texture.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/app_bar_ani.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/backward_seek.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/bottom_control.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/common_btn.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/desktop_playback_actions.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/desktop_playback_context_menu.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/desktop_playback_controls.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/forward_seek.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/gif_converter.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/gif_converter_base.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/gif_record_dialog.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/mpv_convert_webp.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/play_pause_btn.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/video_time_range_editor.dart';
-import 'package:ex_piliplus/utils/android/bindings.g.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/playback_quality.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/video_shot_image.dart';
-import 'package:ex_piliplus/utils/desktop/window_controller.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/mobile_observer.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/utils/ios/pip_helper.dart';
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/pages/video/introduction/pgc/controller.dart';
+import 'package:yuri/pages/video/introduction/ugc/controller.dart';
+import 'package:yuri/pages/video/widgets/desktop_danmaku_bar.dart';
+import 'package:yuri/plugin/pl_player/widgets/popup_menu_text.dart';
+import 'package:yuri/pages/video/widgets/header_control.dart';
+import 'package:yuri/pages/video/widgets/time_battery_mixin.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/plugin/pl_player/models/bottom_control_type.dart';
+import 'package:yuri/plugin/pl_player/models/data_status.dart';
+import 'package:yuri/plugin/pl_player/models/double_tap_type.dart';
+import 'package:yuri/plugin/pl_player/models/fullscreen_mode.dart';
+import 'package:yuri/plugin/pl_player/models/gesture_type.dart';
+import 'package:yuri/plugin/pl_player/models/video_fit_type.dart';
+import 'package:yuri/plugin/pl_player/view/ios_video_texture.dart';
+import 'package:yuri/plugin/pl_player/widgets/app_bar_ani.dart';
+import 'package:yuri/plugin/pl_player/widgets/backward_seek.dart';
+import 'package:yuri/plugin/pl_player/widgets/bottom_control.dart';
+import 'package:yuri/plugin/pl_player/widgets/common_btn.dart';
+import 'package:yuri/plugin/pl_player/widgets/desktop_playback_actions.dart';
+import 'package:yuri/plugin/pl_player/widgets/desktop_playback_context_menu.dart';
+import 'package:yuri/plugin/pl_player/widgets/desktop_playback_controls.dart';
+import 'package:yuri/plugin/pl_player/widgets/forward_seek.dart';
+import 'package:yuri/plugin/pl_player/widgets/gif_converter.dart';
+import 'package:yuri/plugin/pl_player/widgets/gif_converter_base.dart';
+import 'package:yuri/plugin/pl_player/widgets/gif_record_dialog.dart';
+import 'package:yuri/plugin/pl_player/widgets/mpv_convert_webp.dart';
+import 'package:yuri/plugin/pl_player/widgets/play_pause_btn.dart';
+import 'package:yuri/plugin/pl_player/widgets/video_time_range_editor.dart';
+import 'package:yuri/utils/android/bindings.g.dart';
+import 'package:yuri/plugin/pl_player/utils/playback_quality.dart';
+import 'package:yuri/plugin/pl_player/widgets/video_shot_image.dart';
+import 'package:yuri/utils/desktop/window_controller.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/mobile_observer.dart';
+import 'package:yuri/utils/path_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:yuri/utils/ios/pip_helper.dart';
 
 import 'package:canvas_danmaku/canvas_danmaku.dart';
 import 'package:collection/collection.dart';
@@ -857,7 +857,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               ),
               onTap: widget.showViewPoints,
               onLongPress: () {
-                Feedback.forLongPress(context);
+                longPressFeedback(context);
                 videoDetailController.showVP.toggle();
               },
               onSecondaryTap: PlatformUtils.isMobile
@@ -1602,7 +1602,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   LongPressGestureRecognizer? _longPressRecognizer;
   LongPressGestureRecognizer get longPressRecognizer => _longPressRecognizer ??=
       LongPressGestureRecognizer(
-          duration: plPlayerController.enableTapDm
+          duration: PlatformUtils.isMobile || plPlayerController.enableTapDm
               ? const Duration(milliseconds: 300)
               : null,
         )

@@ -1,21 +1,23 @@
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/sponsor_block.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
-import 'package:ex_piliplus/models_new/sponsor_block/user_info.dart';
-import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
-import 'package:ex_piliplus/pages/sponsor_block/server_list_page.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/filtering_text.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/pair.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/sponsor_block.dart';
+import 'package:yuri/models/common/sponsor_block/segment_type.dart';
+import 'package:yuri/models/common/sponsor_block/skip_type.dart';
+import 'package:yuri/models_new/sponsor_block/user_info.dart';
+import 'package:yuri/pages/setting/slide_color_picker.dart';
+import 'package:yuri/pages/sponsor_block/server_list_page.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/filtering_text.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:crypto/crypto.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
@@ -359,8 +361,10 @@ class _SkipSettingsPageState extends State<_SkipSettingsPage> {
       title: Text(l10n.sponsorBlockServerAddress, style: titleStyle),
       trailing: const Icon(Icons.chevron_right),
       onTap: () async {
-        await Navigator.of(context).push<void>(
-          GetPageRoute(page: () => const SponsorBlockServerListPage()),
+        await openLocalSettingsDetail<void>(
+          context,
+          l10n.sponsorBlockServerAddress,
+          () => const SponsorBlockServerListPage(),
         );
         if (!mounted || !Pref.enableSponsorBlock) return;
         _getUserInfo();
@@ -519,6 +523,7 @@ class _SkipSettingsPageState extends State<_SkipSettingsPage> {
       appBar: widget.embedded
           ? null
           : AppBar(
+              leading: DesktopBackButton.leading(context),
               title: Text(
                 widget.local
                     ? l10n.settingsBiliSmartSkip

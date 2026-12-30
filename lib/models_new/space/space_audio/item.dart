@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/space/space_audio/statistic.dart';
+import 'package:yuri/models_new/space/space_audio/statistic.dart';
 
 class SpaceAudioItem {
   int? id;

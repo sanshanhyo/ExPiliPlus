@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/models_new/live/live_feed_index/watched_show.dart';
-import 'package:ex_piliplus/models_new/live/live_room_info_h5/anchor_info.dart';
-import 'package:ex_piliplus/models_new/live/live_room_info_h5/room_info.dart';
+import 'package:yuri/models_new/live/live_feed_index/watched_show.dart';
+import 'package:yuri/models_new/live/live_room_info_h5/anchor_info.dart';
+import 'package:yuri/models_new/live/live_room_info_h5/room_info.dart';
 
 class RoomInfoH5Data {
   RoomInfo? roomInfo;

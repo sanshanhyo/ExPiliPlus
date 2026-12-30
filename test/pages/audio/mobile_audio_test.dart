@@ -1,13 +1,13 @@
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/grpc/bilibili/app/listener/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/app/listener/v1.pb.dart'
     show Author, BKArchive, DetailItem;
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/audio/audio_palette.dart';
-import 'package:ex_piliplus/pages/audio/controller.dart';
-import 'package:ex_piliplus/pages/audio/view.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/audio/audio_palette.dart';
+import 'package:yuri/pages/audio/controller.dart';
+import 'package:yuri/pages/audio/view.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';

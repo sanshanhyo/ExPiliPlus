@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/utils/coin_balance_refresh_coordinator.dart';
+import 'package:yuri/utils/coin_balance_refresh_coordinator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

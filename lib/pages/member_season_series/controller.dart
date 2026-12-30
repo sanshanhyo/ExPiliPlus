@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/member.dart';
-import 'package:ex_piliplus/models_new/space/space_season_series/item.dart';
-import 'package:ex_piliplus/models_new/space/space_season_series/season.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/member.dart';
+import 'package:yuri/models_new/space/space_season_series/item.dart';
+import 'package:yuri/models_new/space/space_season_series/season.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 
 class SeasonSeriesController
     extends CommonListController<SpaceSsData, SpaceSsModel> {

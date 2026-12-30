@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/pages/common/multi_select/base.dart';
+import 'package:yuri/pages/common/multi_select/base.dart';
 
 class FavNoteItemModel with MultiSelectData {
   FavNoteItemModel({

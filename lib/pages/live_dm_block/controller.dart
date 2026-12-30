@@ -1,9 +1,10 @@
-import 'package:ex_piliplus/http/live.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/live/live_info_by_user/shield_user_list.dart';
-import 'package:ex_piliplus/pages/live_room/controller.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/http/live.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/live/live_info_by_user/shield_user_list.dart';
+import 'package:yuri/pages/live_room/controller.dart';
 import 'package:get/get.dart';
-import 'package:ex_piliplus/models/common/live/live_dm_silent_type.dart';
+import 'package:yuri/models/common/live/live_dm_silent_type.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LiveDmBlockController extends GetxController
@@ -21,7 +22,7 @@ class LiveDmBlockController extends GetxController
   @override
   void onInit() {
     super.onInit();
-    tabController = TabController(length: 2, vsync: this);
+    tabController = AppTabController(length: 2, vsync: this);
     queryData();
   }
 

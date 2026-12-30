@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/http/constants.dart';
+import 'package:yuri/http/constants.dart';
 
 abstract final class Api {
   // 推荐视频

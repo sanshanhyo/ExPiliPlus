@@ -1,13 +1,13 @@
 import 'dart:convert' show jsonEncode;
 import 'dart:io';
 
-import 'package:ex_piliplus/utils/settings_backup.dart';
-import 'package:ex_piliplus/utils/set_int_adapter.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
-import 'package:ex_piliplus/models/common/app_language.dart';
+import 'package:yuri/utils/settings_backup.dart';
+import 'package:yuri/utils/set_int_adapter.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/models/common/comment_plus_one_mode.dart';
+import 'package:yuri/models/common/app_language.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 

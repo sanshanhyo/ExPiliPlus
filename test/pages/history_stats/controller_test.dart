@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/history/data.dart';
-import 'package:ex_piliplus/models_new/history/history.dart';
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/pages/history_stats/controller.dart';
-import 'package:ex_piliplus/pages/history_stats/statistics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/history/data.dart';
+import 'package:yuri/models_new/history/history.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/pages/history_stats/controller.dart';
+import 'package:yuri/pages/history_stats/statistics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,26 +1,26 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/flutter/draggable_scrollable_sheet.dart';
-import 'package:ex_piliplus/common/widgets/marquee.dart';
-import 'package:ex_piliplus/pages/live_room/controller.dart';
-import 'package:ex_piliplus/pages/setting/models/play_settings.dart'
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/flutter/draggable_scrollable_sheet.dart';
+import 'package:yuri/common/widgets/marquee.dart';
+import 'package:yuri/pages/live_room/controller.dart';
+import 'package:yuri/pages/setting/models/play_settings.dart'
     show showPlayerVolumeDialog;
-import 'package:ex_piliplus/pages/video/widgets/header_control.dart';
-import 'package:ex_piliplus/pages/video/widgets/time_battery_mixin.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/widgets/common_btn.dart';
-import 'package:ex_piliplus/services/shutdown_timer_service.dart'
+import 'package:yuri/pages/video/widgets/header_control.dart';
+import 'package:yuri/pages/video/widgets/time_battery_mixin.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/plugin/pl_player/widgets/common_btn.dart';
+import 'package:yuri/services/shutdown_timer_service.dart'
     show shutdownTimerService;
-import 'package:ex_piliplus/utils/android/android_helper.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/ios/pip_helper.dart';
+import 'package:yuri/utils/android/android_helper.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/ios/pip_helper.dart';
 
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';

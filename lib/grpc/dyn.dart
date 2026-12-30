@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/grpc/bilibili/app/dynamic/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/app/dynamic/v1.pb.dart'
     show DynRedReq, TabOffset, DynRedReply;
-import 'package:ex_piliplus/grpc/bilibili/app/dynamic/v2.pb.dart'
+import 'package:yuri/grpc/bilibili/app/dynamic/v2.pb.dart'
     show
         OpusType,
         OpusDetailReq,
@@ -10,9 +10,9 @@ import 'package:ex_piliplus/grpc/bilibili/app/dynamic/v2.pb.dart'
         RepostListReq,
         RepostListRsp,
         RepostType;
-import 'package:ex_piliplus/grpc/grpc_req.dart';
-import 'package:ex_piliplus/grpc/url.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
+import 'package:yuri/grpc/grpc_req.dart';
+import 'package:yuri/grpc/url.dart';
+import 'package:yuri/http/loading_state.dart';
 import 'package:fixnum/fixnum.dart';
 
 abstract final class DynGrpc {

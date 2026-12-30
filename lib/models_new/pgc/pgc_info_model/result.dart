@@ -1,15 +1,15 @@
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/area.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/brief.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/cooperator.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/episode.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/new_ep.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/publish.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/rating.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/section.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/stat.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/up_info.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/user_status.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/season.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/area.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/brief.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/cooperator.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/episode.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/new_ep.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/publish.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/rating.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/section.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/stat.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/up_info.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/user_status.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/season.dart';
 
 import 'package:collection/collection.dart';
 

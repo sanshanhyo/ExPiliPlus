@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/pages/home/widgets/desktop_search_bar.dart';
-import 'package:ex_piliplus/utils/desktop_chrome.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/pages/home/widgets/desktop_search_bar.dart';
+import 'package:yuri/utils/desktop_chrome.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart' show DragToMoveArea;
 

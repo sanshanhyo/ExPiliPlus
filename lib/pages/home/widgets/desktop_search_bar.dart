@@ -1,24 +1,24 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/desktop_motion_surface.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/http/search.dart';
-import 'package:ex_piliplus/models/common/account_type.dart';
-import 'package:ex_piliplus/models/search/suggest.dart';
-import 'package:ex_piliplus/models_new/search/search_trending/list.dart';
-import 'package:ex_piliplus/pages/search/controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
-import 'package:ex_piliplus/utils/em.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/desktop_motion_surface.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/http/search.dart';
+import 'package:yuri/models/common/account_type.dart';
+import 'package:yuri/models/search/suggest.dart';
+import 'package:yuri/models_new/search/search_trending/list.dart';
+import 'package:yuri/pages/search/controller.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/em.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,7 +83,8 @@ class _DesktopSearchBarState extends State<DesktopSearchBar> {
 
   Timer? _suggestionTimer;
   int _requestGeneration = 0;
-  bool _submitting = false;
+  int _submission = 0;
+  String? _submitting;
   bool _changingText = false;
   bool _loading = false;
   String _lastTerm = '';
@@ -400,9 +401,14 @@ class _DesktopSearchBarState extends State<DesktopSearchBar> {
   Future<void> _submit([String? choice]) async {
     final keyword = (choice ?? (_term.isEmpty ? widget.hintText ?? '' : _term))
         .trim();
-    if (keyword.isEmpty || _submitting || _composing) return;
+    if (_composing || _submitting == keyword) return;
+    if (keyword.isEmpty) {
+      _focusNode.requestFocus();
+      return;
+    }
 
-    _submitting = true;
+    final submission = ++_submission;
+    _submitting = keyword;
     final recordHistory =
         Pref.recordSearchHistory && Accounts.anonymousSearchAccount == null;
     _setText(keyword);
@@ -410,7 +416,11 @@ class _DesktopSearchBarState extends State<DesktopSearchBar> {
     _dismiss();
     try {
       if (await PiliScheme.routePushFromUrl(keyword, selfHandle: true)) return;
-      if (!mounted) return;
+      if (!mounted ||
+          submission != _submission ||
+          ModalRoute.isCurrentOf(context) == false) {
+        return;
+      }
 
       if (recordHistory &&
           Pref.recordSearchHistory &&
@@ -427,12 +437,16 @@ class _DesktopSearchBarState extends State<DesktopSearchBar> {
 
       final onSearch = widget.onSearch;
       if (onSearch == null) {
-        await Get.toNamed('/searchResult', parameters: {'keyword': keyword});
+        // Navigation completes only after the result route has been popped.
+        // A retained home field must be ready as soon as it is visible again.
+        unawaited(
+          Get.toNamed<void>('/searchResult', parameters: {'keyword': keyword}),
+        );
       } else {
         await onSearch(keyword);
       }
     } finally {
-      _submitting = false;
+      if (submission == _submission) _submitting = null;
     }
   }
 

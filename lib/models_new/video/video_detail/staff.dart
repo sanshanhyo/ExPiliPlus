@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models/model_avatar.dart';
+import 'package:yuri/models/model_avatar.dart';
 
 class Staff {
   dynamic mid;

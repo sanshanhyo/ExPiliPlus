@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/pages/video/playback_request.dart';
-import 'package:ex_piliplus/plugin/pl_player/utils/source_load_queue.dart';
+import 'package:yuri/pages/video/playback_request.dart';
+import 'package:yuri/plugin/pl_player/utils/source_load_queue.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

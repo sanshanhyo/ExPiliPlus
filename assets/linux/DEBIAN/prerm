@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 if [ "$1" = "remove" ] || [ "$1" = "deconfigure" ]; then
-    echo "Stopping ExPiliplus if running..."
+    echo "Stopping Yuri if running..."
     pkill -f '/opt/ExPiliplus/expiliplus' || true
 fi
 

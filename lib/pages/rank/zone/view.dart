@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/pages/hot/mobile_discovery.dart';
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/video_card/video_card_h.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/model_hot_video_item.dart';
-import 'package:ex_piliplus/pages/rank/zone/controller.dart';
-import 'package:ex_piliplus/pages/rank/zone/widget/pgc_rank_item.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/pages/hot/mobile_discovery.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/video_card/video_card_h.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/model_hot_video_item.dart';
+import 'package:yuri/pages/rank/zone/controller.dart';
+import 'package:yuri/pages/rank/zone/widget/pgc_rank_item.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

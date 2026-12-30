@@ -1,13 +1,14 @@
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/widgets/back_detector.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/search/search_type.dart';
-import 'package:ex_piliplus/pages/home/widgets/desktop_search_bar.dart';
-import 'package:ex_piliplus/pages/search_result/controller.dart';
-import 'package:ex_piliplus/pages/search_result/desktop_view.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/common/widgets/back_detector.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/search/search_type.dart';
+import 'package:yuri/pages/home/widgets/desktop_search_bar.dart';
+import 'package:yuri/pages/search_result/controller.dart';
+import 'package:yuri/pages/search_result/desktop_view.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +18,8 @@ import 'package:material_ui/material_ui.dart';
 
 class _MemoryBox implements Box<dynamic> {
   @override
-  dynamic get(dynamic key, {dynamic defaultValue}) => defaultValue;
+  dynamic get(dynamic key, {dynamic defaultValue}) =>
+      key == SettingBoxKey.enableHotKey ? false : defaultValue;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -70,6 +72,7 @@ Future<void> _pumpSearch(
   WidgetTester tester, {
   Map<String, String>? tags,
   VoidCallback? onBack,
+  String initialKeyword = 'first',
   SearchType category = SearchType.all,
 }) async {
   await tester.pumpWidget(
@@ -80,7 +83,7 @@ Future<void> _pumpSearch(
       home: BackDetector(
         onBack: onBack ?? () {},
         child: DesktopSearchResultPage(
-          keyword: 'first',
+          keyword: initialKeyword,
           initialCategory: category,
           panelBuilder: (category, keyword, tag, {required desktop}) {
             expect(desktop, isTrue);
@@ -121,6 +124,7 @@ Future<void> _mouseHistory(WidgetTester tester, int button) async {
 void main() {
   setUpAll(() {
     GStorage.setting = _MemoryBox();
+    GStorage.historyWord = _MemoryBox();
   });
 
   setUp(() => Get.testMode = true);
@@ -128,6 +132,25 @@ void main() {
     BackDetector.desktopNavigationHandler = null;
     Get.reset();
   });
+
+  testWidgets(
+    'empty desktop search focuses the field without an empty request',
+    (tester) async {
+      final tags = <String, String>{};
+      await _pumpSearch(tester, tags: tags, initialKeyword: '');
+      expect(tags, isEmpty);
+      expect(
+        tester
+            .widget<DesktopSearchBar>(find.byType(DesktopSearchBar))
+            .focusNode!
+            .hasFocus,
+        isTrue,
+      );
+      await _submitSearch(tester, 'actual query');
+      expect(tags.keys, ['actual query']);
+      expect(find.text('actual query result 0'), findsOneWidget);
+    },
+  );
 
   testWidgets('refresh and Home target the visible query and category', (
     tester,

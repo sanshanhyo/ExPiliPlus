@@ -1,15 +1,15 @@
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/common/account_type.dart';
-import 'package:ex_piliplus/models/common/video/base_quality.dart';
-import 'package:ex_piliplus/models/common/video/video_decode_type.dart';
-import 'package:ex_piliplus/models/common/video/video_type.dart';
-import 'package:ex_piliplus/models/video/play/url.dart';
-import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
-import 'package:ex_piliplus/models_new/download/bili_download_media_file_info.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/video_utils.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models/common/account_type.dart';
+import 'package:yuri/models/common/video/base_quality.dart';
+import 'package:yuri/models/common/video/video_decode_type.dart';
+import 'package:yuri/models/common/video/video_type.dart';
+import 'package:yuri/models/video/play/url.dart';
+import 'package:yuri/models_new/download/bili_download_entry_info.dart';
+import 'package:yuri/models_new/download/bili_download_media_file_info.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/video_utils.dart';
 import 'package:collection/collection.dart';
 
 abstract final class DownloadHttp {

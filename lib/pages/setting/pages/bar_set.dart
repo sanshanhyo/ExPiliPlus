@@ -1,15 +1,16 @@
-import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
-import 'package:ex_piliplus/common/widgets/pair.dart';
-import 'package:ex_piliplus/common/widgets/reorder_mixin.dart';
-import 'package:ex_piliplus/models/common/enum_with_label.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/pages/setting/pages/mobile_tools.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/pages/setting/desktop/settings_restart_notice.dart';
+import 'package:yuri/common/widgets/pair.dart';
+import 'package:yuri/common/widgets/reorder_mixin.dart';
+import 'package:yuri/models/common/enum_with_label.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
@@ -102,6 +103,7 @@ class _BarSetPageState extends State<BarSetPage> with ReorderMixin {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
+        leading: DesktopBackButton.leading(context),
         title: Text(context.l10n.settingsEditTitle(title)),
         actions: [
           TextButton(

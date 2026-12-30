@@ -1,36 +1,36 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/custom_icon.dart';
-import 'package:ex_piliplus/http/fav.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/account_type.dart';
-import 'package:ex_piliplus/models/common/later_view_type.dart';
-import 'package:ex_piliplus/models/common/mine_tab_type.dart';
-import 'package:ex_piliplus/models/common/theme/theme_type.dart';
-import 'package:ex_piliplus/models/user/info.dart';
-import 'package:ex_piliplus/models/user/stat.dart';
-import 'package:ex_piliplus/models_new/fav/fav_folder/data.dart';
-import 'package:ex_piliplus/models_new/fav/fav_folder/list.dart';
-import 'package:ex_piliplus/models_new/history/data.dart';
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/models_new/later/data.dart';
-import 'package:ex_piliplus/models_new/later/list.dart';
-import 'package:ex_piliplus/models_new/sub/sub/data.dart';
-import 'package:ex_piliplus/models_new/sub/sub/list.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/pages/mine/widgets/desktop_incognito_notice.dart';
-import 'package:ex_piliplus/services/account_service.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/theme_utils.dart';
+import 'package:yuri/common/widgets/custom_icon.dart';
+import 'package:yuri/http/fav.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/account_type.dart';
+import 'package:yuri/models/common/later_view_type.dart';
+import 'package:yuri/models/common/mine_tab_type.dart';
+import 'package:yuri/models/common/theme/theme_type.dart';
+import 'package:yuri/models/user/info.dart';
+import 'package:yuri/models/user/stat.dart';
+import 'package:yuri/models_new/fav/fav_folder/data.dart';
+import 'package:yuri/models_new/fav/fav_folder/list.dart';
+import 'package:yuri/models_new/history/data.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/models_new/later/data.dart';
+import 'package:yuri/models_new/later/list.dart';
+import 'package:yuri/models_new/sub/sub/data.dart';
+import 'package:yuri/models_new/sub/sub/list.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/pages/mine/widgets/desktop_incognito_notice.dart';
+import 'package:yuri/services/account_service.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/theme_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -125,8 +125,8 @@ class MineController extends GetxController with AccountMixin {
     super.onInit();
     _initTabs();
     final userInfoCache = Pref.userInfoCache;
-    if (userInfoCache != null) {
-      userInfo.value = userInfoCache;
+    if (userInfoCache != null) userInfo.value = userInfoCache;
+    if (Accounts.main.isLogin) {
       queryUserInfo();
       tabCtr().forEach((ctr) => ctr.queryData());
     }
@@ -135,15 +135,18 @@ class MineController extends GetxController with AccountMixin {
   bool get isLogin => accountService.isLogin.value;
 
   Future<void> queryUserInfo() async {
-    final res = await UserHttp.userInfo();
+    final session = Accounts.mainSession;
+    final res = await UserHttp.userInfo(account: session.account);
+    if (!session.isCurrent) return;
     if (res case Success(:final response)) {
       if (response.isLogin == true) {
+        if (response.mid != session.account.mid) return;
         userInfo.value = response;
         if (response != Pref.userInfoCache) {
           GStorage.userInfo.put('userInfoCache', response);
         }
         accountService
-          ..face.value = response.face!
+          ..face.value = response.face ?? ''
           ..isLogin.value = true;
       } else {
         _onLogoutMain();
@@ -163,7 +166,9 @@ class MineController extends GetxController with AccountMixin {
   void _onLogoutMain() => Accounts.deleteAll({Accounts.main});
 
   Future<void> queryUserStatOwner() async {
-    final res = await UserHttp.userStatOwner();
+    final session = Accounts.mainSession;
+    final res = await UserHttp.userStatOwner(account: session.account);
+    if (!session.isCurrent) return;
     if (res case Success(:final response)) {
       userStat.value = response;
     }

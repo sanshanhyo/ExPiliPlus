@@ -1,13 +1,13 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/common/widgets/image_viewer/desktop_image_clipboard.dart';
-import 'package:ex_piliplus/common/widgets/image_viewer/gallery_viewer.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/common/widgets/image_viewer/desktop_image_clipboard.dart';
+import 'package:yuri/common/widgets/image_viewer/gallery_viewer.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:ex_piliplus/common/widgets/image_viewer/viewer.dart';
-import 'package:ex_piliplus/models/common/image_preview_type.dart';
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/common/widgets/image_viewer/viewer.dart';
+import 'package:yuri/models/common/image_preview_type.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

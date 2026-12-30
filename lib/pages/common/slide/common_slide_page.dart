@@ -1,8 +1,10 @@
+import 'dart:io' show Platform;
 import 'dart:math' show max;
 
-import 'package:ex_piliplus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:flutter/gestures.dart' show HorizontalDragGestureRecognizer;
+import 'package:yuri/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:flutter/gestures.dart'
+    show DeviceGestureSettings, HorizontalDragGestureRecognizer;
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
@@ -146,6 +148,11 @@ class SlideDragGestureRecognizer extends HorizontalDragGestureRecognizer {
   });
 
   final IsDxAllowed isDxAllowed;
+
+  @override
+  DeviceGestureSettings? get gestureSettings => Platform.isIOS
+      ? const DeviceGestureSettings(touchSlop: 5.0)
+      : super.gestureSettings;
 
   @override
   bool isPointerAllowed(PointerEvent event) {

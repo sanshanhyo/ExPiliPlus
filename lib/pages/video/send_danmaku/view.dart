@@ -1,21 +1,22 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+import 'package:yuri/common/widgets/button/icon_button.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart'
     show platformClampingPhysics;
-import 'package:ex_piliplus/common/widgets/view_safe_area.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/publish_panel_type.dart';
-import 'package:ex_piliplus/pages/common/publish/common_text_pub_page.dart';
-import 'package:ex_piliplus/pages/danmaku/danmaku_model.dart';
-import 'package:ex_piliplus/pages/setting/slide_color_picker.dart';
-import 'package:ex_piliplus/pages/video/send_danmaku/submission.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
+import 'package:yuri/common/widgets/view_safe_area.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/publish_panel_type.dart';
+import 'package:yuri/pages/common/publish/common_text_pub_page.dart';
+import 'package:yuri/pages/danmaku/danmaku_model.dart';
+import 'package:yuri/pages/setting/slide_color_picker.dart';
+import 'package:yuri/pages/video/send_danmaku/submission.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:canvas_danmaku/models/danmaku_content_item.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
@@ -157,7 +158,9 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
           constraints: const BoxConstraints(maxWidth: 450),
           decoration: BoxDecoration(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-            color: themeData.colorScheme.surface,
+            color: PlatformUtils.isDesktop
+                ? Colors.transparent
+                : themeData.colorScheme.surface,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -381,17 +384,27 @@ class _SendDanmakuPanelState extends CommonTextPubPageState<SendDanmakuPanel> {
               textInputAction: TextInputAction.send,
               onSubmitted: onSubmitted,
               focusNode: focusNode,
-              decoration: glassInput(
-                context,
-                InputDecoration(
-                  hintText: context.l10n.playerDanmakuInputHint,
-                  border: InputBorder.none,
-                  hintStyle: TextStyle(
-                    fontSize: 15,
-                    color: themeData.colorScheme.outline,
-                  ),
-                ),
-              ),
+              decoration: PlatformUtils.isDesktop
+                  ? InputDecoration(
+                      hintText: context.l10n.playerDanmakuInputHint,
+                      hintStyle: const TextStyle(color: Colors.white70),
+                      filled: false,
+                      fillColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      focusColor: Colors.transparent,
+                      border: InputBorder.none,
+                    )
+                  : glassInput(
+                      context,
+                      InputDecoration(
+                        hintText: context.l10n.playerDanmakuInputHint,
+                        border: InputBorder.none,
+                        hintStyle: TextStyle(
+                          fontSize: 15,
+                          color: themeData.colorScheme.outline,
+                        ),
+                      ),
+                    ),
               style: themeData.textTheme.bodyLarge,
             ),
           ),

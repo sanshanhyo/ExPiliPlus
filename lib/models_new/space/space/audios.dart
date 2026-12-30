@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/space/space_audio/item.dart';
+import 'package:yuri/models_new/space/space_audio/item.dart';
 
 class Audios {
   int? count;

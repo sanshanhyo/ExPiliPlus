@@ -1,14 +1,14 @@
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart'
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/loading_widget/loading_widget.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart'
     show platformAlwaysClampingPhysics;
-import 'package:ex_piliplus/grpc/bilibili/app/dynamic/v2.pb.dart'
+import 'package:yuri/grpc/bilibili/app/dynamic/v2.pb.dart'
     show ModuleAuthor;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/pages/common/dyn/common_dyn_page.dart';
-import 'package:ex_piliplus/pages/common/dyn/like_list/controller.dart';
-import 'package:ex_piliplus/pages/common/dyn/like_list/widgets/item.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/pages/common/dyn/common_dyn_page.dart';
+import 'package:yuri/pages/common/dyn/like_list/controller.dart';
+import 'package:yuri/pages/common/dyn/like_list/widgets/item.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 

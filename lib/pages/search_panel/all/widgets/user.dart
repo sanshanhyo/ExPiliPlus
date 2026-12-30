@@ -1,19 +1,20 @@
 import 'dart:io' show Platform;
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/image/image_save.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/pendant_avatar.dart';
-import 'package:ex_piliplus/common/widgets/stat/stat.dart';
-import 'package:ex_piliplus/common/widgets/video_card/video_card_h.dart'
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/image/image_save.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/pendant_avatar.dart';
+import 'package:yuri/common/widgets/stat/stat.dart';
+import 'package:yuri/common/widgets/video_card/video_card_h.dart'
     show pushVideoH;
-import 'package:ex_piliplus/models/search/result.dart';
-import 'package:ex_piliplus/utils/bili_utils.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/duration_utils.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/models/search/result.dart';
+import 'package:yuri/utils/bili_utils.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/duration_utils.dart';
+import 'package:yuri/utils/num_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:get/get_core/src/get_main.dart';
@@ -195,9 +196,9 @@ Widget _buildVideoItem(
         onTap: () => pushVideoH(video),
         onLongPress: PlatformUtils.isMobile
             ? () {
-                Platform.isIOS
-                    ? HapticFeedback.heavyImpact()
-                    : HapticFeedback.vibrate();
+                feedBack(Platform.isIOS
+                    ? HapticFeedback.heavyImpact
+                    : HapticFeedback.vibrate);
                 onLongPress();
               }
             : null,

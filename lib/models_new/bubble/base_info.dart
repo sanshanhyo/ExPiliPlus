@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/bubble/tribee_info.dart';
+import 'package:yuri/models_new/bubble/tribee_info.dart';
 
 class BaseInfo {
   TribeInfo? tribeInfo;

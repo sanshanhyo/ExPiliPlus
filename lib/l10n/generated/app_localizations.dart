@@ -198,7 +198,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsExPiliPlusTitle.
   ///
   /// In zh, this message translates to:
-  /// **'ExPiliPlus 设置'**
+  /// **'Yuri 设置'**
   String get settingsExPiliPlusTitle;
 
   /// No description provided for @settingsExPiliPlusSummary.
@@ -786,7 +786,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingDesktopExportPath.
   ///
   /// In zh, this message translates to:
-  /// **'在 ExPiliPlus 桌面端，点击左下角头像，进入「设置 › 数据与同步」导出备份。'**
+  /// **'在 Yuri 桌面端，点击左下角头像，进入「设置 › 数据与同步」导出备份。'**
   String get onboardingDesktopExportPath;
 
   /// No description provided for @onboardingExportTitle.
@@ -858,7 +858,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingWelcomeTitle.
   ///
   /// In zh, this message translates to:
-  /// **'欢迎使用 ExPiliPlus'**
+  /// **'欢迎使用 Yuri'**
   String get onboardingWelcomeTitle;
 
   /// No description provided for @onboardingWelcomeSubtitle.
@@ -894,7 +894,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingImportSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'可从 PiliPlus 或 ExPiliPlus 恢复备份。没有备份也可以直接继续。'**
+  /// **'可从 PiliPlus 或 ExPiliPlus / Yuri 恢复备份。没有备份也可以直接继续。'**
   String get onboardingImportSubtitle;
 
   /// No description provided for @onboardingImportLocal.
@@ -1050,7 +1050,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingReadyDescription.
   ///
   /// In zh, this message translates to:
-  /// **'设置已保存，开始探索 ExPiliPlus 吧。'**
+  /// **'设置已保存，开始探索 Yuri 吧。'**
   String get onboardingReadyDescription;
 
   /// No description provided for @onboardingUsingDefaultSettings.
@@ -6312,7 +6312,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsExPiliPlusCustomColor.
   ///
   /// In zh, this message translates to:
-  /// **'ExPiliPlus 自定义颜色'**
+  /// **'Yuri 自定义颜色'**
   String get settingsExPiliPlusCustomColor;
 
   /// No description provided for @settingsSpecifiedColor.
@@ -8040,8 +8040,26 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAppDescription.
   ///
   /// In zh, this message translates to:
-  /// **'使用 Flutter 开发的 B 站第三方客户端'**
+  /// **'哔哩哔哩第三方客户端'**
   String get aboutAppDescription;
+
+  /// No description provided for @aboutSourceCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'源代码'**
+  String get aboutSourceCode;
+
+  /// No description provided for @aboutBuildTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'构建时间'**
+  String get aboutBuildTime;
+
+  /// No description provided for @aboutCommitHash.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交哈希'**
+  String get aboutCommitHash;
 
   /// No description provided for @aboutAppSemantics.
   ///
@@ -8061,11 +8079,11 @@ abstract class AppLocalizations {
   /// **'当前版本'**
   String get aboutCurrentVersion;
 
-  /// No description provided for @aboutUpstreamVersion.
+  /// No description provided for @aboutOpenSourceCredits.
   ///
   /// In zh, this message translates to:
-  /// **'上游版本'**
-  String get aboutUpstreamVersion;
+  /// **'开源致谢'**
+  String get aboutOpenSourceCredits;
 
   /// No description provided for @aboutBuildType.
   ///
@@ -13802,7 +13820,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareTicketFrom.
   ///
   /// In zh, this message translates to:
-  /// **'分享来自 ExPiliPlus'**
+  /// **'分享来自 Yuri'**
   String get shareTicketFrom;
 
   /// No description provided for @videoNoteWindowPinned.
@@ -14429,6 +14447,12 @@ abstract class AppLocalizations {
   /// **'从压缩包导入'**
   String get importFromArchive;
 
+  /// No description provided for @loginCaptchaCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消验证'**
+  String get loginCaptchaCancelled;
+
   /// No description provided for @loginCaptchaIncomplete.
   ///
   /// In zh, this message translates to:
@@ -14582,7 +14606,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingImportArchiveDescription.
   ///
   /// In zh, this message translates to:
-  /// **'一次恢复设置、特色功能和账号，支持 PiliPlus / ExPiliPlus 导出的 ZIP 文件'**
+  /// **'一次恢复设置、特色功能和账号，支持 PiliPlus / ExPiliPlus / Yuri 导出的 ZIP 文件'**
   String get onboardingImportArchiveDescription;
 
   /// No description provided for @onboardingImportHelpArchivePath.
@@ -15014,7 +15038,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrRecognitionBiliLogin.
   ///
   /// In zh, this message translates to:
-  /// **'识别到哔哩哔哩账号页面二维码。登录授权请使用哔哩哔哩官方 App 扫码并确认，ExPiliPlus 当前不支持授权其他设备登录。'**
+  /// **'识别到哔哩哔哩账号页面二维码。登录授权请使用哔哩哔哩官方 App 扫码并确认，Yuri 当前不支持授权其他设备登录。'**
   String get qrRecognitionBiliLogin;
 
   /// No description provided for @qrRecognitionWebsite.
@@ -16582,6 +16606,216 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'其他入口'**
   String get settingsBarOther;
+
+  /// No description provided for @replyMobilePopular.
+  ///
+  /// In zh, this message translates to:
+  /// **'热门'**
+  String get replyMobilePopular;
+
+  /// No description provided for @hotTrendingPicks.
+  ///
+  /// In zh, this message translates to:
+  /// **'热门精选'**
+  String get hotTrendingPicks;
+
+  /// No description provided for @liveWatchNow.
+  ///
+  /// In zh, this message translates to:
+  /// **'进入直播间'**
+  String get liveWatchNow;
+
+  /// No description provided for @liveFollowFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注失败，请重试'**
+  String get liveFollowFailed;
+
+  /// No description provided for @feedSearchLoadedPosts.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索当前已加载的动态'**
+  String get feedSearchLoadedPosts;
+
+  /// No description provided for @feedNoMatches.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无匹配结果'**
+  String get feedNoMatches;
+
+  /// No description provided for @wheelReleaseToCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'松手取消'**
+  String get wheelReleaseToCancel;
+
+  /// No description provided for @feedSmallAvatars.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换为小头像'**
+  String get feedSmallAvatars;
+
+  /// No description provided for @feedLargeAvatars.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换为大头像'**
+  String get feedLargeAvatars;
+
+  /// No description provided for @feedOpenProfile.
+  ///
+  /// In zh, this message translates to:
+  /// **'进入个人空间'**
+  String get feedOpenProfile;
+
+  /// No description provided for @feedSingleColumn.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换为单列'**
+  String get feedSingleColumn;
+
+  /// No description provided for @feedWaterfall.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换为瀑布流'**
+  String get feedWaterfall;
+
+  /// No description provided for @settingsMobileGeneral.
+  ///
+  /// In zh, this message translates to:
+  /// **'常规'**
+  String get settingsMobileGeneral;
+
+  /// No description provided for @settingsDisplayNavigation.
+  ///
+  /// In zh, this message translates to:
+  /// **'屏幕与导航栏'**
+  String get settingsDisplayNavigation;
+
+  /// No description provided for @settingsMotionEffects.
+  ///
+  /// In zh, this message translates to:
+  /// **'动画与视觉效果'**
+  String get settingsMotionEffects;
+
+  /// No description provided for @settingsGesturesControls.
+  ///
+  /// In zh, this message translates to:
+  /// **'手势与操作'**
+  String get settingsGesturesControls;
+
+  /// No description provided for @desktopSettingsAliasQuality.
+  ///
+  /// In zh, this message translates to:
+  /// **'清晰度|画质|resolution|quality'**
+  String get desktopSettingsAliasQuality;
+
+  /// No description provided for @settingsNormalSpeed.
+  ///
+  /// In zh, this message translates to:
+  /// **'标准 1×'**
+  String get settingsNormalSpeed;
+
+  /// No description provided for @settingsTransparencyLow.
+  ///
+  /// In zh, this message translates to:
+  /// **'低'**
+  String get settingsTransparencyLow;
+
+  /// No description provided for @settingsTransparencyHigh.
+  ///
+  /// In zh, this message translates to:
+  /// **'高'**
+  String get settingsTransparencyHigh;
+
+  /// No description provided for @settingsGlassEffects.
+  ///
+  /// In zh, this message translates to:
+  /// **'毛玻璃效果'**
+  String get settingsGlassEffects;
+
+  /// No description provided for @settingsGlassEffectsSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'为导航栏、侧栏和浮层添加背景模糊'**
+  String get settingsGlassEffectsSubtitle;
+
+  /// No description provided for @settingsGlassTransparency.
+  ///
+  /// In zh, this message translates to:
+  /// **'玻璃透明度'**
+  String get settingsGlassTransparency;
+
+  /// No description provided for @settingsLowPowerEffects.
+  ///
+  /// In zh, this message translates to:
+  /// **'低开销模式'**
+  String get settingsLowPowerEffects;
+
+  /// No description provided for @settingsLowPowerEffectsSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停背景模糊和骨架屏流光，保留透明度偏好'**
+  String get settingsLowPowerEffectsSubtitle;
+
+  /// No description provided for @settingsReduceMotion.
+  ///
+  /// In zh, this message translates to:
+  /// **'减少动态效果'**
+  String get settingsReduceMotion;
+
+  /// No description provided for @settingsReduceMotionSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'简化过渡和加载动画，同时遵循系统设置'**
+  String get settingsReduceMotionSubtitle;
+
+  /// No description provided for @settingsAnimationSpeed.
+  ///
+  /// In zh, this message translates to:
+  /// **'动画速度'**
+  String get settingsAnimationSpeed;
+
+  /// No description provided for @settingsFeedLargeAvatars.
+  ///
+  /// In zh, this message translates to:
+  /// **'关注栏大头像与昵称'**
+  String get settingsFeedLargeAvatars;
+
+  /// No description provided for @settingsFeedWheelHaptics.
+  ///
+  /// In zh, this message translates to:
+  /// **'动态轮盘触觉反馈'**
+  String get settingsFeedWheelHaptics;
+
+  /// No description provided for @settingsSearchEmptyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'试试其他关键词，或减少筛选条件。'**
+  String get settingsSearchEmptyHint;
+
+  /// No description provided for @blacklistFilterLoadedUsers.
+  ///
+  /// In zh, this message translates to:
+  /// **'筛选已加载的用户'**
+  String get blacklistFilterLoadedUsers;
+
+  /// No description provided for @laterContinuePlaylist.
+  ///
+  /// In zh, this message translates to:
+  /// **'连续播放列表'**
+  String get laterContinuePlaylist;
+
+  /// No description provided for @commonYesterday.
+  ///
+  /// In zh, this message translates to:
+  /// **'昨天'**
+  String get commonYesterday;
+
+  /// No description provided for @feedPostBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'正文'**
+  String get feedPostBody;
 }
 
 class _AppLocalizationsDelegate

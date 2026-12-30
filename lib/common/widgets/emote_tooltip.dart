@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/common/widgets/custom_tooltip.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/extension/theme_ext.dart';
+import 'package:yuri/common/widgets/custom_tooltip.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/extension/theme_ext.dart';
 import 'package:material_ui/material_ui.dart';
 
 

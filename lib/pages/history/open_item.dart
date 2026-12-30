@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/http/search.dart';
-import 'package:ex_piliplus/models_new/history/list.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/dimension.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
+import 'package:yuri/http/search.dart';
+import 'package:yuri/models_new/history/list.dart';
+import 'package:yuri/models_new/video/video_detail/dimension.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 

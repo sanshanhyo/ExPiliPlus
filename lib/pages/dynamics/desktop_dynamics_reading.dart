@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/utils/storage.dart';
 
 class DesktopDynamicsAnchor {
   const DesktopDynamicsAnchor(this.id, this.offsetInCard, this.scrollOffset);

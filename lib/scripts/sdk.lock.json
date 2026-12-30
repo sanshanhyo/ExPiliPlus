@@ -1,0 +1,25 @@
+{
+  "flutter": {
+    "revision": "c197ca5199e9ee5661e865596c9c07294dfab51c",
+    "clean": "777b18a616f69ffb780ffd2f9e3248ed1bf145d92fe1a785093f5b811bae2a84",
+    "desktop": "b05d0dcd89d08420748b30624c1cc79a2f0b487dbfa243e467b6968347551da5",
+    "android": "eef69ec1f3723f861142aa35bda5d73f02ccc84079707c9e4c528f6df62fef1c",
+    "ios": "81fc737b82a617f86140ae3f69de10c2d50e3fcc031b56eaa1404f8ca4c395fa"
+  },
+  "material_ui": {
+    "version": "1.11.0",
+    "archiveSha256": "474c135fd46b56ff1d35ca982155e8863d28fbc6464d1192acf4ee53a738680e",
+    "clean": "4e070905c7c239645afc8e9bfdc1738e0d713e5c8ca975878afcc5c810b9826d",
+    "desktop": "26871fb2b2e2b7430fca07ba450cf1192c5889b04bb9c6c25bc2b3b2efda9518",
+    "android": "7d1963d76aaab6a61e55d7e971f0abe0b1b9fc608b5a528cfc973d760a1091e8",
+    "ios": "30dc0ad507c44fca66c3811876281353b93b64b16b86e705b90ef88ce9f96c0e"
+  },
+  "cupertino_ui": {
+    "version": "1.1.6",
+    "archiveSha256": "369e39a1c5c030a6212589c3da1809920b1c2cfade7b02aade7695bfa4b88c3a",
+    "clean": "34aacc80b12abc422e92ff1a17142d7a201f11fea33c02cb7d0a5cce76e81827",
+    "desktop": "34aacc80b12abc422e92ff1a17142d7a201f11fea33c02cb7d0a5cce76e81827",
+    "android": "34aacc80b12abc422e92ff1a17142d7a201f11fea33c02cb7d0a5cce76e81827",
+    "ios": "7fb7dd69d4f7c60f8d73a789e0fccc03a584c269f4a2d8fad2a89505430f27e6"
+  }
+}

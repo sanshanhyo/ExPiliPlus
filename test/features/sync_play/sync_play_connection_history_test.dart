@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/features/sync_play/sync_play_connection_history.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_service.dart';
+import 'package:yuri/features/sync_play/sync_play_connection_history.dart';
+import 'package:yuri/features/sync_play/sync_play_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

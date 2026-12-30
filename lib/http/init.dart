@@ -2,19 +2,15 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:ex_piliplus/http/api.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/retry_interceptor.dart';
-import 'package:ex_piliplus/http/reply_transport.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/accounts/account_manager/account_mgr.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/login_utils.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/core/network/transport.dart';
+import 'package:yuri/core/network/connection_policy.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/http/retry_interceptor.dart';
+import 'package:yuri/http/reply_transport.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account_manager/account_mgr.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:brotli/brotli.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
@@ -22,83 +18,17 @@ import 'package:dio/io.dart';
 import 'package:dio_http2_adapter/dio_http2_adapter.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, listEquals;
 
-class Request {
+class Request extends RequestTransport {
   static final gzip = ZLibDecoder(gzip: true);
   static const brotli = BrotliDecoder();
 
   static final Request _instance = Request._internal();
-  static late AccountManager accountManager;
   static final _enableHttp2 = Pref.enableHttp2;
   static late final Dio dio;
   static Dio? _http11Dio;
   static Dio get http11Dio =>
       _http11Dio ??= _enableHttp2 ? _cloneHttp11Dio() : dio;
   factory Request() => _instance;
-
-  /// 设置cookie
-  static void setCookie() {
-    accountManager = AccountManager();
-    dio.interceptors.add(accountManager);
-    Accounts.refresh();
-    LoginUtils.setWebCookie();
-
-    if (Accounts.main.isLogin) {
-      final coin = Pref.userInfoCache?.money;
-      if (coin == null) {
-        setCoin();
-      } else {
-        GlobalData().coins = coin;
-      }
-    }
-  }
-
-  static Future<void> setCoin() async {
-    final res = await UserHttp.getCoin();
-    if (res case Success(:final response)) {
-      GlobalData().coins = response;
-    }
-  }
-
-  static Future<void> buvidActive(Account account) async {
-    // 这样线程不安全, 但仍按预期进行
-    if (account.activated) return;
-    account.activated = true;
-    try {
-      // final html = await Request().get(Api.dynamicSpmPrefix,
-      //     options: Options(extra: {'account': account}));
-      // final String spmPrefix = _spmPrefixExp.firstMatch(html.data)!.group(1)!;
-      final String randPngEnd = base64.encode([
-        ...Iterable<int>.generate(32, (_) => Utils.random.nextInt(256)),
-        0,
-        0,
-        0,
-        0,
-        73,
-        69,
-        78,
-        68,
-        ...Iterable<int>.generate(4, (_) => Utils.random.nextInt(256)),
-      ]);
-
-      final jsonData = json.encode({
-        '3064': 1,
-        '39c8': '333.1387.fp.risk',
-        '3c43': {
-          'adca': 'Linux',
-          'bfe9': randPngEnd.substring(randPngEnd.length - 50),
-        },
-      });
-
-      await Request().post(
-        Api.activateBuvidApi,
-        data: {'payload': jsonData},
-        options: Options(
-          extra: {'account': account},
-          contentType: Headers.jsonContentType,
-        ),
-      );
-    } catch (_) {}
-  }
 
   static Dio _cloneHttp11Dio() {
     final h11 = dio.clone(
@@ -133,48 +63,14 @@ class Request {
     Connectivity().onConnectivityChanged.skip(1).listen(_onConnectivityChanged);
   }
 
-  static (IOHttpClientAdapter, ConnectionManager?) _createPool() {
-    final bool enableSystemProxy;
-    late final String systemProxyHost;
-    late final int? systemProxyPort;
-    if (Pref.enableSystemProxy) {
-      systemProxyHost = Pref.systemProxyHost;
-      systemProxyPort = int.tryParse(Pref.systemProxyPort);
-      enableSystemProxy = systemProxyPort != null && systemProxyHost.isNotEmpty;
-    } else {
-      enableSystemProxy = false;
-    }
-
-    final http11Adapter = IOHttpClientAdapter(
-      createHttpClient: enableSystemProxy
-          ? () => HttpClient()
-              ..idleTimeout = const Duration(seconds: 15)
-              ..autoUncompress = false
-              ..findProxy = ((_) => 'PROXY $systemProxyHost:$systemProxyPort')
-              ..badCertificateCallback = (cert, host, port) => true
-          : () => HttpClient()
-              ..idleTimeout = const Duration(seconds: 15)
-              ..autoUncompress = false, // Http2Adapter没有自动解压, 统一行为
-    );
-
-    final connectionManager = _enableHttp2
-        ? ConnectionManager(
-            idleTimeout: const Duration(seconds: 15),
-            onClientCreate: enableSystemProxy
-                ? (_, config) => config
-                    ..proxy = Uri(
-                      scheme: 'http',
-                      host: systemProxyHost,
-                      port: systemProxyPort,
-                    )
-                    ..onBadCertificate = (_) => true
-                : Pref.badCertificateCallback
-                ? (_, config) => config.onBadCertificate = (_) => true
-                : null,
-          )
-        : null;
-    return (http11Adapter, connectionManager);
-  }
+  static (IOHttpClientAdapter, ConnectionManager?) _createPool() =>
+      ConnectionPolicy(
+        http2: _enableHttp2,
+        allowInvalidCertificates: Pref.badCertificateCallback,
+        useProxy: Pref.enableSystemProxy,
+        proxyHost: Pref.systemProxyHost,
+        proxyPort: Pref.systemProxyPort,
+      ).createPool();
 
   @pragma('vm:notify-debugger-on-exception')
   static void _resetAdaptersForNetworkChange() {
@@ -198,7 +94,16 @@ class Request {
   /*
    * config it and create
    */
-  Request._internal() {
+  Request._internal()
+    : super(
+        client: () => dio,
+        errorMessage: AccountManager.dioError,
+        onPostError: (error) {
+          if (!ReplyTransport.isRead(error.requestOptions)) {
+            AccountManager.toast(error);
+          }
+        },
+      ) {
     //BaseOptions、Options、RequestOptions 都可以配置参数，优先级别依次递增，且可以根据优先级别覆盖参数
     BaseOptions options = BaseOptions(
       //请求基地址,可以包含子路径
@@ -228,7 +133,9 @@ class Request {
     if (Pref.retryCount != 0) {
       dio.interceptors.add(
         RetryInterceptor(
-          dio, Pref.retryCount, Pref.retryDelay,
+          dio,
+          Pref.retryCount,
+          Pref.retryDelay,
           sessionRevision: AccountManager.retryRevision,
         ),
       );
@@ -269,123 +176,6 @@ class Request {
       };
 
     if (Platform.isIOS) _watchConnectivity();
-  }
-
-  /*
-   * get请求
-   */
-  Future<Response> get<T>(
-    String url, {
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-  }) async {
-    try {
-      return await dio.get<T>(
-        url,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-      );
-    } on DioException catch (e) {
-      return Response(
-        data: {
-          'message': await AccountManager.dioError(e),
-        }, // 将自定义 Map 数据赋值给 Response 的 data 属性
-        statusCode: e.response?.statusCode ?? -1,
-        requestOptions: e.requestOptions,
-      );
-    }
-  }
-
-  /*
-   * post请求
-   */
-  Future<Response> post<T>(
-    String url, {
-    Object? data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onSendProgress,
-  }) async {
-    // if (kDebugMode) debugPrint('post-data: $data');
-    try {
-      return await dio.post<T>(
-        url,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-        onSendProgress: onSendProgress,
-      );
-    } on DioException catch (e) {
-      if (!ReplyTransport.isRead(e.requestOptions)) AccountManager.toast(e);
-      return Response(
-        data: {
-          'message': await AccountManager.dioError(e),
-        }, // 将自定义 Map 数据赋值给 Response 的 data 属性
-        statusCode: e.response?.statusCode ?? -1,
-        requestOptions: e.requestOptions,
-      );
-    }
-  }
-
-  Future<Response> request<T>(
-    String url, {
-    Map<String, dynamic>? queryParameters,
-    Object? data,
-    Options? options,
-    CancelToken? cancelToken,
-  }) async {
-    try {
-      return await dio.request<T>(
-        url,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-      );
-    } on DioException catch (e) {
-      return Response(
-        data: {
-          'message': await AccountManager.dioError(e),
-        }, // 将自定义 Map 数据赋值给 Response 的 data 属性
-        statusCode: e.response?.statusCode ?? -1,
-        requestOptions: e.requestOptions,
-      );
-    }
-  }
-
-  /*
-   * 下载文件
-   */
-  Future<Response> downloadFile(
-    String urlPath,
-    String savePath, {
-    CancelToken? cancelToken,
-  }) async {
-    try {
-      return await dio.download(
-        urlPath,
-        savePath,
-        cancelToken: cancelToken,
-        // onReceiveProgress: (int count, int total) {
-        // 进度
-        // if (kDebugMode) debugPrint("$count $total");
-        // },
-      );
-      // if (kDebugMode) debugPrint('downloadFile success: ${response.data}');
-    } on DioException catch (e) {
-      // if (kDebugMode) debugPrint('downloadFile error: $e');
-      return Response(
-        data: {
-          'message': await AccountManager.dioError(e),
-        },
-        statusCode: e.response?.statusCode ?? -1,
-        requestOptions: e.requestOptions,
-      );
-    }
   }
 
   static List<int> responseBytesDecoder(

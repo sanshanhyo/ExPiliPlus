@@ -2,19 +2,19 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart' as crypto;
-import 'package:ex_piliplus/common/widgets/custom_toast.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_player_binding.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_network_status.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_protocol.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_service.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/sync_play/view.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart';
-import 'package:ex_piliplus/plugin/pl_player/models/data_source.dart';
-import 'package:ex_piliplus/utils/path_utils.dart'
+import 'package:yuri/common/widgets/custom_toast.dart';
+import 'package:yuri/features/sync_play/sync_play_player_binding.dart';
+import 'package:yuri/features/sync_play/sync_play_network_status.dart';
+import 'package:yuri/features/sync_play/sync_play_protocol.dart';
+import 'package:yuri/features/sync_play/sync_play_service.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/sync_play/view.dart';
+import 'package:yuri/plugin/pl_player/controller.dart';
+import 'package:yuri/plugin/pl_player/models/data_source.dart';
+import 'package:yuri/utils/path_utils.dart'
     show appSupportDirPath, tmpDirPath;
-import 'package:ex_piliplus/utils/storage.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';

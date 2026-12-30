@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/fav/article/view.dart';
-import 'package:ex_piliplus/pages/fav/cheese/view.dart';
-import 'package:ex_piliplus/pages/fav/note/view.dart';
-import 'package:ex_piliplus/pages/fav/pgc/view.dart';
-import 'package:ex_piliplus/pages/fav/topic/view.dart';
-import 'package:ex_piliplus/pages/fav/video/view.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/fav/article/view.dart';
+import 'package:yuri/pages/fav/cheese/view.dart';
+import 'package:yuri/pages/fav/note/view.dart';
+import 'package:yuri/pages/fav/pgc/view.dart';
+import 'package:yuri/pages/fav/topic/view.dart';
+import 'package:yuri/pages/fav/video/view.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum FavTabType {

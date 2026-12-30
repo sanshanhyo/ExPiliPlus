@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models/model_owner.dart';
-import 'package:ex_piliplus/models_new/sub/sub/list.dart';
+import 'package:yuri/models/model_owner.dart';
+import 'package:yuri/models_new/sub/sub/list.dart';
 
 class SpaceFavItemModel extends SubItemModel {
   int? mediaId;

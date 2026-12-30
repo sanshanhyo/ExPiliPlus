@@ -1,4 +1,4 @@
-part of 'package:ex_piliplus/pages/live_room/controller.dart';
+part of 'package:yuri/pages/live_room/controller.dart';
 
 mixin _LiveDMStreamMixin
     on
@@ -31,7 +31,7 @@ mixin _LiveDMStreamMixin
 
   void startLiveMsgStream() {
     if (isClosed || _msgStream != null || _dmTokenPending) return;
-    if (messages.isEmpty) {
+    if (messages.isEmpty && _backlog.length == 0) {
       prefetchDM();
       if (showSuperChat) getSuperChatMsg();
     }
@@ -73,14 +73,17 @@ mixin _LiveDMStreamMixin
   }
 
   void addDm(dynamic msg, [DanmakuContentItem<DanmakuExtra>? item]) {
-    _trimDm();
+    if (isClosed) return;
+    // Only desktop uses sparse absolute indices. Mobile compacts when
+    // publishing a batch at the live edge, never during history reading.
+    if (!PlatformUtils.isMobile) _trimDm();
 
     if (plPlayerController.showDanmaku) {
       if (item != null && plPlayerController.enableShowLiveDanmaku.value) {
         danmakuController?.addDanmaku(item);
       }
       if (PlatformUtils.isMobile) {
-        messages.addOnly(msg);
+        _backlog.add(msg);
         _chatBatch.schedule();
         return;
       }
@@ -91,7 +94,11 @@ mixin _LiveDMStreamMixin
       }
     }
 
-    messages.addOnly(msg);
+    if (PlatformUtils.isMobile) {
+      _backlog.add(msg);
+    } else {
+      messages.addOnly(msg);
+    }
   }
 
   @pragma('vm:notify-debugger-on-exception')

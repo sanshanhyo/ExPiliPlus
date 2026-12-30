@@ -1,0 +1,14 @@
+name: super_sliver_list
+publish_to: none
+description: "Drop-in replacement for SliverList and ListView that can handle large lists with variable extents and jump/animate to specific items."
+version: 0.4.1
+homepage: https://github.com/superlistapp/super_sliver_list
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  collection: ^1.17.2

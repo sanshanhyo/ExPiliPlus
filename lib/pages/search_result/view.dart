@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/models/common/search/search_type.dart';
-import 'package:ex_piliplus/pages/search/controller.dart';
-import 'package:ex_piliplus/pages/search_result/desktop_view.dart';
-import 'package:ex_piliplus/pages/search_result/mobile_results.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/models/common/search/search_type.dart';
+import 'package:yuri/pages/search/controller.dart';
+import 'package:yuri/pages/search_result/desktop_view.dart';
+import 'package:yuri/pages/search_result/mobile_results.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

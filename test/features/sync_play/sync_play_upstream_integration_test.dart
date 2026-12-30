@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:io' show HttpClient, HttpOverrides, Platform;
 
 import 'package:crypto/crypto.dart' as crypto;
-import 'package:ex_piliplus/features/sync_play/sync_play_player_binding.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_protocol.dart';
-import 'package:ex_piliplus/features/sync_play/sync_play_service.dart';
-import 'package:ex_piliplus/plugin/pl_player/controller.dart'
+import 'package:yuri/features/sync_play/sync_play_player_binding.dart';
+import 'package:yuri/features/sync_play/sync_play_protocol.dart';
+import 'package:yuri/features/sync_play/sync_play_service.dart';
+import 'package:yuri/plugin/pl_player/controller.dart'
     show PlPlayerExplicitAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:web_socket_channel/io.dart';

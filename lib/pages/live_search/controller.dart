@@ -1,9 +1,10 @@
-import 'package:ex_piliplus/models/common/live/live_search_type.dart';
-import 'package:ex_piliplus/pages/live_search/child/controller.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/models/common/live/live_search_type.dart';
+import 'package:yuri/pages/live_search/child/controller.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
@@ -32,7 +33,7 @@ class LiveSearchController extends GetxController
   @override
   void onInit() {
     super.onInit();
-    tabController = TabController(vsync: this, length: 2);
+    tabController = AppTabController(vsync: this, length: 2);
   }
 
   void onClear() {

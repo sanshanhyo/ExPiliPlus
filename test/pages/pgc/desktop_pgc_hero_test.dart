@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/pages/pgc/widgets/desktop_pgc_hero.dart';
+import 'package:yuri/pages/pgc/widgets/desktop_pgc_hero.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

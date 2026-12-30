@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/services/network_type_service.dart';
+import 'package:yuri/services/network_type_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

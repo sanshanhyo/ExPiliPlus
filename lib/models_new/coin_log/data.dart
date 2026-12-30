@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/coin_log/list.dart';
+import 'package:yuri/models_new/coin_log/list.dart';
 
 class CoinLogData {
   CoinLogData({this.list});

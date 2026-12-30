@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/video/video_ai_conclusion/outline.dart';
+import 'package:yuri/models_new/video/video_ai_conclusion/outline.dart';
 
 class AiConclusionResult {
   String? summary;

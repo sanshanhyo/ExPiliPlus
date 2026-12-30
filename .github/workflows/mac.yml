@@ -1,4 +1,4 @@
-name: Build ExPiliplus for Mac
+name: Build Yuri for Mac
 
 on:
   workflow_call:
@@ -52,11 +52,11 @@ jobs:
       - name: Prepare Upload
         run: |
           npm install --global create-dmg
-          create-dmg build/macos/Build/Products/Release/ExPiliplus.app || true
+          create-dmg build/macos/Build/Products/Release/Yuri.app || true
         continue-on-error: true
 
       - name: Rename DMG
-        run: mv ExPiliplus*.dmg ExPiliplus_macos_${{ env.version }}.dmg
+        run: mv Yuri*.dmg Yuri_macos_${{ env.version }}.dmg
 
       - name: Verify release source
         if: ${{ inputs.tag != '' }}
@@ -75,11 +75,11 @@ jobs:
           prerelease: ${{ fromJSON(env.is_prerelease) }}
           make_latest: ${{ env.is_prerelease == 'true' && 'false' || 'true' }}
           files: |
-            ExPiliplus_macos_*.dmg
+            Yuri_macos_*.dmg
 
       - name: Upload macos release
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          name: ExPiliplus_macOS_release
-          path: ExPiliplus_macos_*.dmg
+          name: Yuri_macOS_release
+          path: Yuri_macos_*.dmg

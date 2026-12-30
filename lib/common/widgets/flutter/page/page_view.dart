@@ -4,7 +4,7 @@
 
 // ignore_for_file: prefer_initializing_formals
 
-import 'package:ex_piliplus/common/widgets/flutter/page/scrollable.dart';
+import 'package:yuri/common/widgets/flutter/page/scrollable.dart';
 import 'package:flutter/gestures.dart'
     show DragStartBehavior, HorizontalDragGestureRecognizer;
 import 'package:flutter/material.dart'

@@ -1,19 +1,20 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/onboarding/view.dart';
-import 'package:ex_piliplus/router/desktop_page_route.dart';
-import 'package:ex_piliplus/models/common/account_type.dart';
-import 'package:ex_piliplus/models/common/theme/theme_type.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/config_archive.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/onboarding/view.dart';
+import 'package:yuri/router/desktop_page_route.dart';
+import 'package:yuri/models/common/account_type.dart';
+import 'package:yuri/models/common/theme/theme_type.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/config_archive.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -159,7 +160,165 @@ void main() {
     expect(finished, 0);
     await tester.sendKeyEvent(LogicalKeyboardKey.numpadEnter);
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
     expect(finished, 1);
+    await closePage(tester);
+  });
+
+  Future<void> openCompletion(
+    WidgetTester tester,
+    VoidCallback onFinished, {
+    bool reduceMotion = false,
+  }) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    await tester.pumpWidget(
+      GetMaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: reduceMotion),
+          child: OnboardingPage(loadQr: false, onFinished: onFinished),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('guide-welcome-art')), findsOneWidget);
+    await tapPrimary(tester, l10n.onboardingGetStarted);
+    await tapPrimary(tester, l10n.commonNext);
+    await tapPrimary(tester, l10n.commonNext);
+    expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), isNull);
+    await tester.tap(find.byKey(const ValueKey('guide-continue')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('guide-complete-art')), findsOneWidget);
+    expect(find.byKey(const ValueKey('guide-continue')), findsNothing);
+    expect(find.byType(FilledButton), findsNothing);
+  }
+
+  testWidgets('completion animates once then finishes without a button', (
+    tester,
+  ) async {
+    var calls = 0;
+    await openCompletion(tester, () => calls++);
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(calls, 0);
+    expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), isNull);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), 1);
+    await tester.pump(const Duration(seconds: 2));
+    expect(calls, 1);
+    await closePage(tester);
+  });
+
+  testWidgets('completion waits for a covering route to close', (tester) async {
+    var calls = 0;
+    await openCompletion(tester, () => calls++);
+    await tester.pumpAndSettle();
+    final nav = Navigator.of(tester.element(find.byType(OnboardingPage)));
+    unawaited(
+      nav.push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('Overlay')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Overlay'), findsOneWidget);
+    expect(calls, 0);
+    nav.pop();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    await closePage(tester);
+  });
+
+  testWidgets('first-run popup returns to the existing home automatically', (
+    tester,
+  ) async {
+    final old = Accounts.main;
+    Accounts.accountMode[AccountType.main.index] = LoginAccount(
+      BiliCookieJar.fromJson({'DedeUserID': '123', 'bili_jct': 'test-only'}),
+      null,
+      null,
+    );
+    addTearDown(() => Accounts.accountMode[AccountType.main.index] = old);
+    await tester.pumpWidget(
+      const GetMaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: Text('Home marker')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final home = tester.element(find.text('Home marker'));
+    unawaited(
+      Navigator.of(home).push(
+        OnboardingRoute(
+          firstRun: true,
+          settings: const RouteSettings(name: '/onboarding'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.byKey(const ValueKey('guide-continue')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byKey(const ValueKey('guide-complete-art')), findsOneWidget);
+    expect(find.byKey(const ValueKey('guide-continue')), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingPage), findsNothing);
+    expect(tester.element(find.text('Home marker')), same(home));
+    expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), 1);
+    await closePage(tester);
+  });
+
+  testWidgets('reduced motion still completes automatically', (tester) async {
+    var calls = 0;
+    await openCompletion(tester, () => calls++, reduceMotion: true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    await closePage(tester);
+  });
+
+  testWidgets('disposing the completion page cancels pending finish', (
+    tester,
+  ) async {
+    var calls = 0;
+    await openCompletion(tester, () => calls++);
+    await tester.pumpAndSettle();
+    expect(calls, 0);
+    await closePage(tester);
+    await tester.pump(const Duration(seconds: 2));
+    expect(calls, 0);
+    expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), isNull);
+  });
+
+  testWidgets('back on the last page cancels completion and allows retry', (
+    tester,
+  ) async {
+    var calls = 0;
+    await openCompletion(tester, () => calls++);
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+    expect(calls, 0);
+    expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), isNull);
+    await tester.tap(find.byKey(const ValueKey('guide-continue')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(calls, 1);
     await closePage(tester);
   });
 
@@ -239,7 +398,9 @@ void main() {
       await tapPrimary(tester, l10n.onboardingKeepAccount);
       expect(find.text(l10n.onboardingNotSignedIn), findsNothing);
       expect(find.text(l10n.onboardingSignedInMid(123)), findsNothing);
-      await tapPrimary(tester, l10n.commonDone);
+      expect(find.byKey(const ValueKey('guide-continue')), findsNothing);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
       expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), 7);
       await closePage(tester);
     },
@@ -334,10 +495,12 @@ void main() {
     expect(find.text(l10n.onboardingArchiveSettingsImported), findsNothing);
     expect(find.text(l10n.onboardingArchiveAccountsImported), findsNothing);
     expect(find.text(l10n.onboardingReadyDescription), findsNothing);
-    expect(find.byType(FilledButton), findsOneWidget);
+    expect(find.byType(FilledButton), findsNothing);
+    expect(find.byKey(const ValueKey('guide-complete-art')), findsOneWidget);
     expect(finished.isCompleted, isFalse);
     expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), isNull);
-    await tapPrimary(tester, l10n.commonDone);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
     expect(finished.isCompleted, isTrue);
     expect(GStorage.localCache.get(LocalCacheKey.onboardingVersion), 1);
     await closePage(tester);
@@ -566,7 +729,9 @@ void main() {
     await tapPrimary(l10n.onboardingSkipSignIn);
     expect(Get.currentRoute, '/onboarding');
     expect(Get.previousRoute, '/settings');
-    await tapPrimary(l10n.commonDone);
+    expect(find.byKey(const ValueKey('guide-continue')), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
 
     expect(
       GStorage.localCache.get(LocalCacheKey.onboardingVersion),

@@ -1,33 +1,34 @@
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
 
 import 'dart:async' show unawaited;
 import 'dart:ui' show ImageFilter;
 
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/back_detector.dart';
-import 'package:ex_piliplus/common/widgets/custom_height_widget.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/home_tab_type.dart';
-import 'package:ex_piliplus/models/common/nav_bar_config.dart';
-import 'package:ex_piliplus/pages/common/common_page.dart';
-import 'package:ex_piliplus/pages/home/controller.dart';
-import 'package:ex_piliplus/pages/home/widgets/desktop_search_bar.dart';
-import 'package:ex_piliplus/pages/main/controller.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
-import 'package:ex_piliplus/pages/mine/controller.dart';
-import 'package:ex_piliplus/pages/rcmd/controller.dart';
-import 'package:ex_piliplus/pages/rcmd/view.dart';
-import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_toolbar.dart';
-import 'package:ex_piliplus/pages/search/widgets/home_search_flight.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/desktop_chrome.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/back_detector.dart';
+import 'package:yuri/common/widgets/custom_height_widget.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/retained_page_activity.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/models/common/nav_bar_config.dart';
+import 'package:yuri/pages/common/common_page.dart';
+import 'package:yuri/pages/home/controller.dart';
+import 'package:yuri/pages/home/widgets/desktop_search_bar.dart';
+import 'package:yuri/pages/main/controller.dart';
+import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:yuri/pages/mine/controller.dart';
+import 'package:yuri/pages/rcmd/controller.dart';
+import 'package:yuri/pages/rcmd/view.dart';
+import 'package:yuri/pages/rcmd/widgets/desktop_feed_toolbar.dart';
+import 'package:yuri/pages/search/widgets/home_search_flight.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/desktop_chrome.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -201,7 +202,14 @@ class _HomePageState extends CommonPageState<HomePage>
               : onBuild(
                   tabBarView(
                     controller: _homeController.tabController,
-                    children: _homeController.tabs.map((e) => e.page).toList(),
+                    children: [
+                      for (final (index, tab) in _homeController.tabs.indexed)
+                        RetainedPageActivity.tab(
+                          controller: _homeController.tabController,
+                          index: index,
+                          child: tab.page,
+                        ),
+                    ],
                   ),
                 ),
         ),
@@ -280,14 +288,17 @@ class _HomePageState extends CommonPageState<HomePage>
             tabBarView(
               controller: _homeController.tabController,
               children: [
-                for (final page in tabPages)
-                  if (page == null)
-                    RcmdPage(topInset: inset)
-                  else
-                    Padding(
-                      padding: EdgeInsets.only(top: inset),
-                      child: page,
-                    ),
+                for (final (index, page) in tabPages.indexed)
+                  RetainedPageActivity.tab(
+                    controller: _homeController.tabController,
+                    index: index,
+                    child: page == null
+                        ? RcmdPage(topInset: inset)
+                        : Padding(
+                            padding: EdgeInsets.only(top: inset),
+                            child: page,
+                          ),
+                  ),
               ],
             ),
           ),

@@ -1,16 +1,17 @@
-import 'package:ex_piliplus/pages/dynamics/widgets/feed_picker.dart';
-import 'package:ex_piliplus/common/assets.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/models/common/dynamic/up_panel_position.dart';
-import 'package:ex_piliplus/models/dynamics/up.dart';
-import 'package:ex_piliplus/pages/dynamics/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/pages/live_follow/view.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/num_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/pages/dynamics/widgets/feed_picker.dart';
+import 'package:yuri/common/assets.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/models/common/dynamic/up_panel_position.dart';
+import 'package:yuri/models/dynamics/up.dart';
+import 'package:yuri/pages/dynamics/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/pages/live_follow/view.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/num_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
@@ -32,7 +33,7 @@ class _UpPanelState extends State<UpPanel> {
   late final controller = widget.dynamicsController;
   late final isTop = controller.upPanelPosition == UpPanelPosition.top;
 
-  void toFollowPage() => Get.to(const LiveFollowPage());
+  void toFollowPage() => MobilePageRoute.open<void>(const LiveFollowPage());
 
   @override
   Widget build(BuildContext context) {

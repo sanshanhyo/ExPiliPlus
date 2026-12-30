@@ -1,16 +1,16 @@
-import 'package:ex_piliplus/common/skeleton/msg_feed_top.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/view_sliver_safe_area.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/follow/list.dart';
-import 'package:ex_piliplus/pages/follow/widgets/follow_item.dart';
-import 'package:ex_piliplus/pages/follow_type/controller.dart';
-import 'package:ex_piliplus/pages/follow/widgets/mobile_relation_item.dart';
-import 'package:ex_piliplus/utils/grid.dart';
+import 'package:yuri/common/skeleton/msg_feed_top.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/view_sliver_safe_area.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/follow/list.dart';
+import 'package:yuri/pages/follow/widgets/follow_item.dart';
+import 'package:yuri/pages/follow_type/controller.dart';
+import 'package:yuri/pages/follow/widgets/mobile_relation_item.dart';
+import 'package:yuri/utils/grid.dart';
 import 'package:material_ui/material_ui.dart'
     hide SliverGridDelegateWithMaxCrossAxisExtent;
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
 import 'package:get/get.dart';
 
 abstract class FollowTypePageState<T extends StatefulWidget> extends State<T> {

@@ -1,11 +1,11 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_shortcut_settings.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:yuri/pages/setting/desktop/desktop_shortcut_settings.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -216,7 +216,12 @@ void main() {
       });
       DesktopShortcutScope.installMacOSMenuHandler();
       await tester.pump();
-      expect(sent.last, {'key': 'f', 'modifiers': 1, 'recording': false});
+      expect(sent.last, {
+        'key': 'f',
+        'modifiers': 1,
+        'recording': false,
+        'defaultRefresh': true,
+      });
       DesktopShortcutBindings.setRecording(true);
       await tester.pump();
       expect(sent.last['recording'], isTrue);
@@ -231,7 +236,12 @@ void main() {
       );
       DesktopShortcutBindings.setRecording(false);
       await tester.pump();
-      expect(sent.last, {'key': 'k', 'modifiers': 3, 'recording': false});
+      expect(sent.last, {
+        'key': 'k',
+        'modifiers': 3,
+        'recording': false,
+        'defaultRefresh': true,
+      });
     },
   );
 

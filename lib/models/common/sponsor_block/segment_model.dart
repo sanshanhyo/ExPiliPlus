@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/models/common/sponsor_block/segment_type.dart';
-import 'package:ex_piliplus/models/common/sponsor_block/skip_type.dart';
-import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
-import 'package:ex_piliplus/pages/sponsor_block/block_mixin.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/models/common/sponsor_block/segment_type.dart';
+import 'package:yuri/models/common/sponsor_block/skip_type.dart';
+import 'package:yuri/models_new/sponsor_block/segment_item.dart';
+import 'package:yuri/pages/sponsor_block/block_mixin.dart';
+import 'package:yuri/utils/storage_pref.dart';
 
 class SegmentModel implements Comparable<SegmentModel> {
   SegmentModel({

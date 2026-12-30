@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/widgets/desktop_hero_background.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/models/model_hot_video_item.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
+import 'package:yuri/common/widgets/desktop_hero_background.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/models/model_hot_video_item.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/num_utils.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -177,17 +177,7 @@ class _DesktopHotBannerState extends State<DesktopHotBanner> {
   }
 
   Widget _details(BuildContext context, HotVideoItemModel item, double width) {
-    final locale = Localizations.localeOf(context);
-    final label = switch (locale.languageCode) {
-      'zh'
-          when locale.scriptCode == 'Hant' ||
-              locale.countryCode == 'TW' ||
-              locale.countryCode == 'HK' =>
-        '熱門精選',
-      'zh' => '热门精选',
-      'en' => 'Trending picks',
-      _ => context.l10n.navigationTrending,
-    };
+    final label = context.l10n.hotTrendingPicks;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,

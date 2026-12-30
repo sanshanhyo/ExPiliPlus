@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/pgc/pgc_timeline/result.dart';
+import 'package:yuri/models_new/pgc/pgc_timeline/result.dart';
 
 class PgcTimeline {
   List<TimelineResult>? result;

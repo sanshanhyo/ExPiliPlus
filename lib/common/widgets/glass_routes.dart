@@ -1,9 +1,31 @@
-import 'package:ex_piliplus/common/widgets/visual_effects.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/visual_effects.dart';
 
 import 'dart:ui' as ui;
 
+import 'package:get/get.dart' show Get, GetNavigation;
+
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+
+AnimationStyle? _popupMotion(
+  BuildContext? context,
+  AnimationStyle? custom, {
+  int enter = 180,
+  int exit = 140,
+}) {
+  if (context != null && MediaQuery.maybeDisableAnimationsOf(context) == true) {
+    return AnimationStyle.noAnimation;
+  }
+  if (custom != null || !PlatformUtils.isMobile) return custom;
+  final effects = VisualEffects.read(context);
+  return effects.reduced
+      ? AnimationStyle.noAnimation
+      : AnimationStyle(
+          duration: effects.duration(enter),
+          reverseDuration: effects.duration(exit),
+        );
+}
 
 /// Keep DialogRoute's focus trapping, result handling and accessibility intact.
 Future<T?> showGlassDialog<T>({
@@ -108,9 +130,12 @@ Future<T?> showGlassSheet<T>({
     routeSettings: routeSettings,
     transitionAnimationController: transitionAnimationController,
     anchorPoint: anchorPoint,
-    sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
-        ? AnimationStyle.noAnimation
-        : sheetAnimationStyle,
+    sheetAnimationStyle: _popupMotion(
+      context,
+      sheetAnimationStyle,
+      enter: 280,
+      exit: 220,
+    ),
     requestFocus: requestFocus,
     builder: (ctx) {
       if (backgroundColor == Colors.transparent) return builder(ctx);
@@ -123,11 +148,12 @@ Future<T?> showGlassSheet<T>({
           child: Builder(builder: builder),
         ),
       );
-      if (floating)
+      if (floating) {
         return SafeArea(
           top: false,
           child: Padding(padding: const EdgeInsets.all(12), child: pane),
         );
+      }
       return ClipRRect(
         borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
         child: pane,
@@ -155,9 +181,7 @@ Future<T?> showGlassMenu<T>({
   shape: shape,
   elevation: elevation ?? 6,
   constraints: constraints,
-  popUpAnimationStyle: MediaQuery.disableAnimationsOf(context)
-      ? AnimationStyle.noAnimation
-      : popUpAnimationStyle,
+  popUpAnimationStyle: _popupMotion(context, popUpAnimationStyle),
   requestFocus: requestFocus,
   clipBehavior: Clip.antiAlias,
   // Preserve native scroll-to-selection for long lists of choices.
@@ -196,7 +220,7 @@ class _GlassMenuGroupState<T> extends State<GlassMenuGroup<T>> {
   Widget build(BuildContext context) {
     final speed = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 95);
+        : VisualEffects.of(context).duration(95);
     return GlassSurface(
       radius: 16,
       padding: const EdgeInsets.all(5),
@@ -323,7 +347,9 @@ PopupMenuButton<T> glassPopupButton<T>({
     position: position,
     clipBehavior: clipBehavior,
     useRootNavigator: useRootNavigator,
-    popUpAnimationStyle: popUpAnimationStyle,
+    popUpAnimationStyle: PlatformUtils.isMobile
+        ? _popupMotion(Get.context, popUpAnimationStyle)
+        : popUpAnimationStyle,
     routeSettings: routeSettings,
     style: style,
     requestFocus: requestFocus,

@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/video_card/desktop_cover_watch_overlay.dart';
-import 'package:ex_piliplus/models_new/space/space_archive/item.dart';
-import 'package:ex_piliplus/services/desktop_watch_history.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/video_card/desktop_cover_watch_overlay.dart';
+import 'package:yuri/models_new/space/space_archive/item.dart';
+import 'package:yuri/services/desktop_watch_history.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Desktop cards share physical decode bounds, independent of their metadata.

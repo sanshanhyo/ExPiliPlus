@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:ex_piliplus/common/widgets/scroll_behavior.dart';
+import 'package:yuri/common/widgets/scroll_behavior.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,43 +1,44 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/mini_scaffold.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/scaffold/mini_scaffold.dart';
 
 import 'dart:math';
 
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/fractionally_sized_box.dart';
-import 'package:ex_piliplus/common/widgets/image_viewer/gallery_viewer.dart';
-import 'package:ex_piliplus/common/widgets/image_viewer/hero_dialog_route.dart';
-import 'package:ex_piliplus/grpc/im.dart';
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/search.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/common/image_preview_type.dart';
-import 'package:ex_piliplus/models/common/video/video_type.dart';
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/models_new/pgc/pgc_info_model/episode.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/dimension.dart';
-import 'package:ex_piliplus/pages/article/view.dart';
-import 'package:ex_piliplus/pages/common/common_intro_controller.dart';
-import 'package:ex_piliplus/pages/common/publish/publish_route.dart';
-import 'package:ex_piliplus/pages/contact/view.dart';
-import 'package:ex_piliplus/pages/fav_panel/view.dart';
-import 'package:ex_piliplus/pages/share/view.dart';
-import 'package:ex_piliplus/router/pgc_destination.dart';
-import 'package:ex_piliplus/utils/android/android_helper.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/size_ext.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/reply_scheme_helper.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/url_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/fractionally_sized_box.dart';
+import 'package:yuri/common/widgets/image_viewer/gallery_viewer.dart';
+import 'package:yuri/common/widgets/image_viewer/hero_dialog_route.dart';
+import 'package:yuri/grpc/im.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/search.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models/common/image_preview_type.dart';
+import 'package:yuri/models/common/video/video_type.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/models_new/pgc/pgc_info_model/episode.dart';
+import 'package:yuri/models_new/video/video_detail/dimension.dart';
+import 'package:yuri/pages/article/view.dart';
+import 'package:yuri/pages/common/common_intro_controller.dart';
+import 'package:yuri/pages/common/publish/publish_route.dart';
+import 'package:yuri/pages/contact/view.dart';
+import 'package:yuri/pages/fav_panel/view.dart';
+import 'package:yuri/pages/share/view.dart';
+import 'package:yuri/router/pgc_destination.dart';
+import 'package:yuri/utils/android/android_helper.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/size_ext.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/reply_scheme_helper.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/url_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
@@ -97,7 +98,7 @@ abstract final class PageUtils {
 
     if (userList.isEmpty && context.mounted) {
       final UserModel? userModel = await Navigator.of(context).push(
-        GetPageRoute(page: () => const ContactPage()),
+        MobilePageRoute.local(page: () => const ContactPage()),
       );
       if (userModel != null) {
         userList.add(userModel);

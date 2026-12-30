@@ -292,19 +292,22 @@ class _MobileReaderState extends State<_MobileReader>
                                   mobile: true,
                                 ),
                                 Expanded(
-                                  child: refreshIndicator(
-                                    onRefresh: _controller.onRefresh,
-                                    child: CustomScrollView(
-                                      controller: _controller.scrollController,
-                                      physics:
-                                          const AlwaysScrollableScrollPhysics(),
-                                      slivers: [
-                                        Obx(
-                                          () => owner.replyList(
-                                            _controller.loadingState.value,
+                                  child: owner.observeReplyScroll(
+                                    refreshIndicator(
+                                      onRefresh: _controller.onRefresh,
+                                      child: CustomScrollView(
+                                        controller:
+                                            _controller.scrollController,
+                                        physics:
+                                            const AlwaysScrollableScrollPhysics(),
+                                        slivers: [
+                                          Obx(
+                                            () => owner.replyList(
+                                              _controller.loadingState.value,
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),

@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models_new/follow/list.dart';
-import 'package:ex_piliplus/utils/parse_int.dart';
+import 'package:yuri/models_new/follow/list.dart';
+import 'package:yuri/utils/parse_int.dart';
 
 class FollowUpModel {
   LiveUsers? liveUsers;

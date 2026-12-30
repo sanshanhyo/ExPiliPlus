@@ -1,36 +1,36 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:ex_piliplus/common/skeleton/video_card_v.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/route_aware_mixin.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:ex_piliplus/common/widgets/video_card/video_card_v.dart';
-import 'package:ex_piliplus/common/widgets/video_card/video_card_h.dart'
+import 'package:yuri/common/skeleton/video_card_v.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/route_aware_mixin.dart';
+import 'package:yuri/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:yuri/common/widgets/video_card/video_card_v.dart';
+import 'package:yuri/common/widgets/video_card/video_card_h.dart'
     show pushVideoH;
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/model_hot_video_item.dart';
-import 'package:ex_piliplus/pages/hot/desktop_hot_banner.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/pages/common/browsing_activity.dart';
-import 'package:ex_piliplus/pages/rcmd/controller.dart';
-import 'package:ex_piliplus/pages/rcmd/widgets/desktop_feed_layout.dart';
-import 'package:ex_piliplus/pages/rcmd/widgets/desktop_video_card.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models/model_hot_video_item.dart';
+import 'package:yuri/pages/hot/desktop_hot_banner.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/pages/common/browsing_activity.dart';
+import 'package:yuri/pages/rcmd/controller.dart';
+import 'package:yuri/pages/rcmd/widgets/desktop_feed_layout.dart';
+import 'package:yuri/pages/rcmd/widgets/desktop_video_card.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
 import 'package:get/get.dart';
 
 class RcmdPage extends StatefulWidget {
@@ -182,6 +182,18 @@ class _RcmdPageState extends State<RcmdPage>
     super.dispose();
   }
 
+  // The phone's collapsing toolbar changes topInset on every drag update.
+  // Keep the inner sliver mounted so these layout-only updates don't build
+  // all visible cards again. Theme and data still invalidate their own scope.
+  late final Widget _feed = Builder(
+    builder: (context) {
+      final colors = ColorScheme.of(context);
+      return Obx(
+        () => _buildBody(context, colors, controller.loadingState.value),
+      );
+    },
+  );
+
   @override
   bool get wantKeepAlive => true;
 
@@ -198,7 +210,6 @@ class _RcmdPageState extends State<RcmdPage>
         },
       );
     }
-    final colorScheme = ColorScheme.of(context);
     final child = Container(
       clipBehavior: .hardEdge,
       margin: const .symmetric(horizontal: Style.safeSpace),
@@ -216,15 +227,14 @@ class _RcmdPageState extends State<RcmdPage>
                 top: widget.topInset + Style.cardSpace,
                 bottom: 100,
               ),
-              sliver: Obx(
-                () => _buildBody(colorScheme, controller.loadingState.value),
-              ),
+              sliver: _feed,
             ),
           ],
         ),
       ),
     );
     if (PlatformUtils.isDesktop && Pref.showRefreshFAB) {
+      final colorScheme = ColorScheme.of(context);
       return ScaffoldLayout(
         body: child,
         fab: Padding(
@@ -526,6 +536,7 @@ class _RcmdPageState extends State<RcmdPage>
   );
 
   Widget _buildBody(
+    BuildContext context,
     ColorScheme colorScheme,
     LoadingState<List<dynamic>?> loadingState,
   ) {

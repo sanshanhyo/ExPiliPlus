@@ -1,6 +1,6 @@
 import 'dart:ui' show Size;
 
-import 'package:ex_piliplus/pages/dynamics/widgets/author_wheel_motion.dart';
+import 'package:yuri/pages/dynamics/widgets/author_wheel_motion.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

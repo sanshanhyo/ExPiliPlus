@@ -89,8 +89,9 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
+            // path_provider uses CompanyName and ProductName for existing data directories.
             VALUE "CompanyName", "ExPiliplus contributors" "\0"
-            VALUE "FileDescription", "ExPiliplus" "\0"
+            VALUE "FileDescription", "Yuri" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "expiliplus" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 ExPiliplus contributors." "\0"

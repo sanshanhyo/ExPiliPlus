@@ -1,10 +1,10 @@
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 import 'dart:async';
 
-import 'package:ex_piliplus/common/skeleton/skeleton.dart';
-import 'package:ex_piliplus/common/widgets/desktop_menu.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
+import 'package:yuri/common/skeleton/skeleton.dart';
+import 'package:yuri/common/widgets/desktop_menu.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

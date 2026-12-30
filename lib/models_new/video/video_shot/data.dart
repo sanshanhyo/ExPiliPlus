@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
 
 class VideoShotData {
   String? pvdata;

@@ -1,24 +1,26 @@
 import 'dart:async' show FutureOr, Timer;
 
-import 'package:ex_piliplus/http/fav.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/http/video.dart';
-import 'package:ex_piliplus/models/common/video/source_type.dart';
-import 'package:ex_piliplus/models_new/fav/fav_folder/data.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/episode.dart';
-import 'package:ex_piliplus/models_new/video/video_detail/stat_detail.dart';
-import 'package:ex_piliplus/models_new/video/video_tag/data.dart';
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/pages/video/introduction/ugc/widgets/triple_mixin.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/http/fav.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/http/video.dart';
+import 'package:yuri/models/common/video/source_type.dart';
+import 'package:yuri/models_new/fav/fav_folder/data.dart';
+import 'package:yuri/models_new/video/video_detail/data.dart';
+import 'package:yuri/models_new/video/video_detail/episode.dart';
+import 'package:yuri/models_new/video/video_detail/stat_detail.dart';
+import 'package:yuri/models_new/video/video_tag/data.dart';
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/pages/video/introduction/ugc/widgets/triple_mixin.dart';
+import 'package:yuri/services/desktop_online_poll.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -104,6 +106,8 @@ abstract class CommonIntroController extends GetxController
   final bool isShowOnlineTotal = Pref.enableOnlineTotal;
   late final RxString total = '1'.obs;
   Timer? timer;
+  DesktopOnlinePoll? _desktopPoll;
+  AppLifecycleListener? _onlineLifecycle;
 
   @override
   void onInit() {
@@ -119,32 +123,57 @@ abstract class CommonIntroController extends GetxController
   }
 
   void startTimer() {
-    if (isShowOnlineTotal) {
-      queryOnlineTotal();
-      timer ??= Timer.periodic(const Duration(seconds: 10), (Timer timer) {
-        queryOnlineTotal();
-      });
+    if (!isShowOnlineTotal) return;
+    if (PlatformUtils.isDesktop) {
+      if (_desktopPoll != null) return;
+      final poll = _desktopPoll = DesktopOnlinePoll(
+        _fetchOnlineTotal,
+        onValue: (value) => total.value = value,
+      );
+      void sync(AppLifecycleState? state) {
+        poll.setForeground(state == null || state == AppLifecycleState.resumed);
+      }
+
+      _onlineLifecycle = AppLifecycleListener(onStateChange: sync);
+      sync(WidgetsBinding.instance.lifecycleState);
+      return;
     }
+    queryOnlineTotal();
+    timer ??= Timer.periodic(const Duration(seconds: 10), (Timer timer) {
+      queryOnlineTotal();
+    });
   }
 
   void cancelTimer() {
+    _onlineLifecycle?.dispose();
+    _onlineLifecycle = null;
+    _desktopPoll?.dispose();
+    _desktopPoll = null;
     timer?.cancel();
     timer = null;
   }
 
   // 查看同时在看人数
   Future<void> queryOnlineTotal() async {
-    if (!isShowOnlineTotal) {
-      return;
-    }
+    if (!isShowOnlineTotal) return;
+    if (PlatformUtils.isDesktop) return _desktopPoll?.refresh();
+    final count = await _fetchOnlineTotal();
+    if (count != null) total.value = count;
+  }
+
+  Future<String?> _fetchOnlineTotal() async {
+    final video = bvid;
+    final part = cid.value;
     final result = await VideoHttp.onlineTotal(
       aid: aid,
-      bvid: bvid,
-      cid: cid.value,
+      bvid: video,
+      cid: part,
     );
-    if (result case Success(:final response)) {
-      total.value = response;
+    if (PlatformUtils.isDesktop &&
+        (isClosed || video != bvid || part != cid.value)) {
+      return null;
     }
+    return result.dataOrNull;
   }
 
   @override

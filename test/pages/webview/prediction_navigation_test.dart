@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/pages/webview/prediction_navigation.dart';
-import 'package:ex_piliplus/utils/prediction_square.dart';
+import 'package:yuri/pages/webview/prediction_navigation.dart';
+import 'package:yuri/utils/prediction_square.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

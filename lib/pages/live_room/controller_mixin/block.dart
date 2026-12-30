@@ -1,4 +1,4 @@
-part of 'package:ex_piliplus/pages/live_room/controller.dart';
+part of 'package:yuri/pages/live_room/controller.dart';
 
 mixin _LiveBlockMixin on _LiveMedalMixin {
   late final List<String> _keywordList = [];

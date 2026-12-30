@@ -1,6 +1,6 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/models/common/enum_with_label.dart';
+import 'package:yuri/models/common/enum_with_label.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
 enum ThemeType implements EnumWithLabel {

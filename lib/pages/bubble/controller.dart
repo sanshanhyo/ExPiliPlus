@@ -1,10 +1,11 @@
-import 'package:ex_piliplus/http/dynamics.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/bubble/category_list.dart';
-import 'package:ex_piliplus/models_new/bubble/data.dart';
-import 'package:ex_piliplus/models_new/bubble/dyn_list.dart';
-import 'package:ex_piliplus/models_new/bubble/sort_info.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/bubble/category_list.dart';
+import 'package:yuri/models_new/bubble/data.dart';
+import 'package:yuri/models_new/bubble/dyn_list.dart';
+import 'package:yuri/models_new/bubble/sort_info.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
 import 'package:material_ui/material_ui.dart' show TabController;
 import 'package:get/get.dart';
 
@@ -43,7 +44,7 @@ class BubbleController extends CommonListController<BubbleData, DynList>
         if (tabController == null) {
           if (data.category?.categoryList case final categories?
               when categories.isNotEmpty) {
-            tabController = TabController(
+            tabController = AppTabController(
               length: categories.length,
               vsync: this,
             );

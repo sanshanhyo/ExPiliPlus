@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:ex_piliplus/models_new/download/bili_download_entry_info.dart';
-import 'package:ex_piliplus/models_new/sponsor_block/segment_item.dart';
-import 'package:ex_piliplus/models_new/video/video_play_info/subtitle.dart';
-import 'package:ex_piliplus/models_new/video/video_play_info/view_point.dart';
-import 'package:ex_piliplus/services/smart_skip/download_detector.dart';
-import 'package:ex_piliplus/utils/path_utils.dart';
+import 'package:yuri/models_new/download/bili_download_entry_info.dart';
+import 'package:yuri/models_new/sponsor_block/segment_item.dart';
+import 'package:yuri/models_new/video/video_play_info/subtitle.dart';
+import 'package:yuri/models_new/video/video_play_info/view_point.dart';
+import 'package:yuri/services/smart_skip/download_detector.dart';
+import 'package:yuri/utils/path_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
 

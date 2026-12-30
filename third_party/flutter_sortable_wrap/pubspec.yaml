@@ -1,0 +1,20 @@
+name: flutter_sortable_wrap
+publish_to: none
+description: A Reorder-able/Sortable/Rearrange-able Wrap Widget. Written with pure dart, support both iOS/Android/Web and Macos/Linux/Windows.
+
+version: 1.0.6
+homepage: https://github.com/isaacselement/flutter_sortable_wrap
+
+environment:
+  sdk: ">=2.12.0"
+  flutter: ">=2.0.4"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_ui: any
+  material_ui: any
+
+flutter:
+
+  uses-material-design: true

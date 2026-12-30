@@ -1,21 +1,21 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/pages/common/common_intro_controller.dart';
-import 'package:ex_piliplus/pages/video/controller.dart';
-import 'package:ex_piliplus/pages/video/related/controller.dart';
-import 'package:ex_piliplus/pages/video/related/desktop_list.dart';
-import 'package:ex_piliplus/pages/video/reply/controller.dart';
-import 'package:ex_piliplus/pages/video/reply/view.dart';
-import 'package:ex_piliplus/pages/video/reply_reply/view.dart';
-import 'package:ex_piliplus/pages/video/widgets/desktop_episode_list.dart';
-import 'package:ex_piliplus/pages/video/widgets/desktop_sidebar_swipe.dart';
-import 'package:ex_piliplus/utils/extension/get_ext.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
-import 'package:ex_piliplus/utils/reply_scheme_helper.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/pages/common/common_intro_controller.dart';
+import 'package:yuri/pages/video/controller.dart';
+import 'package:yuri/pages/video/related/controller.dart';
+import 'package:yuri/pages/video/related/desktop_list.dart';
+import 'package:yuri/pages/video/reply/controller.dart';
+import 'package:yuri/pages/video/reply/view.dart';
+import 'package:yuri/pages/video/reply_reply/view.dart';
+import 'package:yuri/pages/video/widgets/desktop_episode_list.dart';
+import 'package:yuri/pages/video/widgets/desktop_sidebar_swipe.dart';
+import 'package:yuri/utils/extension/get_ext.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/num_utils.dart';
+import 'package:yuri/utils/reply_scheme_helper.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -1,12 +1,12 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
 
-import 'package:ex_piliplus/common/widgets/loading_widget/glass_state.dart';
-export 'package:ex_piliplus/common/widgets/loading_widget/glass_state.dart';
+import 'package:yuri/common/widgets/loading_widget/glass_state.dart';
+export 'package:yuri/common/widgets/loading_widget/glass_state.dart';
 
 class HttpError extends StatelessWidget {
   const HttpError({

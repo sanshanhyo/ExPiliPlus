@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/common/skeleton/dynamic_card.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/utils/global_data.dart';
-import 'package:ex_piliplus/utils/grid.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/widgets/sliver/sliver_constrained_cross_axis.dart';
+import 'package:yuri/common/skeleton/dynamic_card.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/utils/global_data.dart';
+import 'package:yuri/utils/grid.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/widgets/sliver/sliver_constrained_cross_axis.dart';
 import 'package:flutter/rendering.dart' show SliverConstraints;
 import 'package:waterfall_flow/waterfall_flow.dart'
     show SliverWaterfallFlowDelegate;

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:ex_piliplus/plugin/pl_player/widgets/gif_source_cache.dart';
+import 'package:yuri/plugin/pl_player/widgets/gif_source_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

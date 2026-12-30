@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/utils/update_policy.dart';
+import 'package:yuri/utils/update_policy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> release(

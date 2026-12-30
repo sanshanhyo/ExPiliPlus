@@ -49,19 +49,17 @@ def locked_commit():
         if block is None:
             raise ValueError(f"Missing {package} in pubspec.lock")
         details = block[1]
-        if package == "media_kit" and re.search(r"^    source: path$", details, re.M):
-            if not re.search(r'^      path: "?third_party/media_kit"?$', details, re.M):
-                raise ValueError("media_kit must use the approved vendored package path")
-            resolved = (ROOT / "third_party/media_kit/SOURCE_COMMIT").read_text().strip()
-        else:
-            git_ref = re.search(r'resolved-ref: "([0-9a-f]+)"', details)
-            resolved = git_ref[1] if git_ref else None
+        if not re.search(r"^    source: path$", details, re.M) or not re.search(
+            rf'^      path: "?third_party/{package}"?$', details, re.M
+        ):
+            raise ValueError(f"{package} must use the approved vendored package path")
+        resolved = (ROOT / "third_party" / package / "SOURCE_COMMIT").read_text().strip()
         if resolved != commit:
             raise ValueError(f"{package} lock differs from the vendored event-loop source")
     return commit
 
 
-def elf_exports(data, abi):
+def elf_exports(data, abi, required=REQUIRED_SYMBOLS):
     if data[:4] != b"\x7fELF" or data[5] != 1:
         raise ValueError(f"{abi}: expected a little-endian ELF library")
     if struct.unpack_from("<H", data, 18)[0] != ABIS[abi][1]:
@@ -88,15 +86,15 @@ def elf_exports(data, abi):
             if index != 0 and info >> 4 in (1, 2) and other & 3 in (0, 3):
                 end = strings.find(b"\0", name)
                 exports.add(strings[name:end].decode("ascii"))
-    missing = REQUIRED_SYMBOLS - exports
+    missing = required - exports
     if missing:
-        raise ValueError(f"{abi}: missing exported event-loop symbols {sorted(missing)}")
+        raise ValueError(f"{abi}: missing exported symbols {sorted(missing)}")
     program_format = "<IIQQQQQQ" if is_64 else "<IIIIIIII"
     for index in range(header[10]):
         program = struct.unpack_from(program_format, data, header[5] + index * header[9])
         if program[0] == 1 and program[7] < 16384:  # PT_LOAD
-            raise ValueError(f"{abi}: event-loop ELF load alignment is below 16 KiB")
-    return sorted(REQUIRED_SYMBOLS)
+            raise ValueError(f"{abi}: ELF load alignment is below 16 KiB")
+    return sorted(required)
 
 
 def verify_archive(path, abis):
@@ -108,6 +106,10 @@ def verify_archive(path, abis):
             prefix = f"lib/{abi}/"
             shim = archive.read(prefix + LIBRARY)
             symbols = elf_exports(shim, abi)
+            elf_exports(archive.read(prefix + "libmediakitandroidhelper.so"), abi, {
+                "MediaKitAndroidHelperGetJavaVM", "MediaKitAndroidHelperOpenFileDescriptor",
+                "Java_com_alexmercerind_mediakitandroidhelper_MediaKitAndroidHelper_setApplicationContextNative",
+            })
             mpv = archive.read(prefix + "libmpv.so")
             for symbol in (b"ff_gif_encoder", b"ff_gif_muxer"):
                 if symbol not in mpv:
@@ -149,8 +151,11 @@ def rebuild(artifacts, ndk, commit):
                         if info.filename == entry:
                             data = replacement
                         output.writestr(info, data)
+                    if entry not in original.namelist():
+                        # Fresh local bundles contain only mpv and its JNI helper.
+                        output.writestr(zipfile.ZipInfo(entry), replacement)
                 with zipfile.ZipFile(artifact) as original, zipfile.ZipFile(updated) as output:
-                    if original.namelist() != output.namelist():
+                    if set(original.namelist()) | {entry} != set(output.namelist()):
                         raise ValueError(f"JAR entry list changed for {abi}")
                     for name in original.namelist():
                         if name != entry and original.read(name) != output.read(name):

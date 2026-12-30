@@ -1,5 +1,5 @@
-name: ex_piliplus
-description: An unofficial PiliPlus build developed in Flutter.
+name: yuri
+description: Yuri, a third-party Bilibili client built with Flutter.
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
@@ -16,8 +16,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-# ExPiliPlus follows its own semantic version. The tracked PiliPlus version is
-# stored separately in UPSTREAM_VERSION.
+# Yuri uses its own semantic version and native build number.
 version: 1.1.0+11025
 
 environment:
@@ -39,49 +38,29 @@ dependencies:
   app_links: ^7.1.1
   archive: ^4.0.0
   audio_service:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/audio_service.git
-      path: audio_service
-      ref: dev
+    path: third_party/audio_service
   audio_service_mpris:
-    git:
-      url: https://github.com/Tobiichi-Origuchi/audio-service-mpris.git
-      ref: piliplus
-  audio_session:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/audio_session.git
-      ref: dev
+    path: third_party/audio_service_mpris
+  audio_session: 0.2.4
   battery_plus: ^7.0.0
   brotli: ^0.6.0
   cached_network_image_ce:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/flutter_cached_network_image_ce.git
-      path: cached_network_image
-      ref: develop
+    path: third_party/cached_network_image_ce
   canvas_danmaku:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/canvas_danmaku.git
-      ref: main
+    path: third_party/canvas_danmaku
   catcher_2:
-    git:
-      url: https://github.com/My-Responsitories/catcher_2.git
-      ref: dev
+    path: third_party/catcher_2
   characters: ^1.4.1
   code_assets: ^2.2.0
   chat_bottom_container:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/flutter_chat_packages.git
-      path: packages/chat_bottom_container
-      ref: dev
+    path: third_party/chat_bottom_container
   collection: ^1.19.1
   connectivity_plus: ^7.1.1
   cookie_jar: ^4.0.8
   crypto: ^3.0.6
-  cupertino_ui: ^1.0.0
+  cupertino_ui: 1.1.6
   desktop_webview_window:
-    git:
-      url: https://github.com/Predidit/linux_webview_window
-      ref: main
+    path: third_party/desktop_webview_window
   device_info_plus: ^13.1.0
   dio: ^5.9.1
   dio_http2_adapter: ^2.7.1
@@ -90,9 +69,7 @@ dependencies:
   easy_debounce: ^2.0.3
   encrypt: ^5.0.3
   extended_nested_scroll_view:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/extended_nested_scroll_view.git
-      ref: dev
+    path: third_party/extended_nested_scroll_view
   ffi: ^2.2.0
   file_picker: ^13.1.0
   fixnum: ^1.1.1
@@ -101,29 +78,21 @@ dependencies:
   flex_seed_scheme: ^5.0.0
   flutter_displaymode: ^0.7.0
   flutter_html:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/flutter_html.git
-      ref: dev
+    path: third_party/flutter_html
   flutter_inappwebview: ^6.1.5
   flutter_smart_dialog:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/flutter_smart_dialog.git
-      ref: main
+    path: third_party/flutter_smart_dialog
   flutter_sortable_wrap:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/flutter_sortable_wrap.git
-      ref: master
+    path: third_party/flutter_sortable_wrap
   flutter_staggered_grid_view: ^0.7.0
   flutter_svg: ^2.0.14
   flutter_volume_controller: ^2.0.0
   font_awesome_flutter:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/font_awesome_flutter.git
-      ref: v10.9.0
+    path: third_party/font_awesome_flutter
   get:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/getx.git
-      ref: dev
+    path: third_party/get
+  gt3_flutter_plugin:
+    path: third_party/gt3_flutter_plugin
   hive_ce: ^2.19.3
   hooks: ^2.2.0
   html: ^0.15.4
@@ -138,20 +107,19 @@ dependencies:
   logger: ^2.5.0
   material_color_utilities: ^0.13.0
   material_design_icons_flutter:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/material_design_icons_flutter.git
-      ref: const
+    path: third_party/material_design_icons_flutter
   material_new_shapes: ^1.0.0
-  material_ui: ^1.0.0
-  media_kit: 1.1.11
+  # The checked-in platform patches target these exact UI releases.
+  material_ui: 1.11.0
+  media_kit:
+    path: third_party/media_kit
   media_kit_libs_video: 1.0.5
-  media_kit_video: 1.2.5
+  media_kit_video:
+    path: third_party/media_kit_video
   mime: ^2.0.0
   nativeapi: ^0.5.2
   native_device_orientation:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/flutter_native_device_orientation.git
-      ref: master
+    path: third_party/native_device_orientation
   nm: ^0.5.0
   package_info_plus: ^10.1.0
   path: ^1.9.1
@@ -170,9 +138,7 @@ dependencies:
   share_plus: ^13.1.0
   stream_transform: ^2.1.1
   super_sliver_list:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/super_sliver_list.git
-      ref: mod
+    path: third_party/super_sliver_list
   synchronized: ^3.3.0
   tray_manager: ^0.8.0
   unorm_dart: ^0.3.4
@@ -182,10 +148,7 @@ dependencies:
   wakelock_plus: ^1.2.8
   waterfall_flow: ^3.1.0
   web_socket_channel: ^3.0.3
-  webdav_client:
-    git:
-      url: https://github.com/wgh136/webdav_client.git
-      ref: main
+  webdav_client: 1.2.2
   webview_all_linux: ^1.4.9
   webview_platform_interface: ^1.4.9
   win32: ^6.3.0
@@ -195,46 +158,20 @@ dependencies:
 dependency_overrides:
   # Keep compatibility with the pinned Flutter native-assets API.
   objective_c: 9.6.0
+  # AGP 9 removed the legacy default ProGuard file used by the hosted release.
   flutter_inappwebview_android:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/flutter_inappwebview.git
-      path: flutter_inappwebview_android
-      ref: v6.1.5
-  flutter_inappwebview_windows:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/flutter_inappwebview.git
-      path: flutter_inappwebview_windows
-      ref: v6.1.5
+    path: third_party/flutter_inappwebview_android
   media_kit:
     path: third_party/media_kit
-  # The local Android build enables ExPiliPlus GIF recording.
+  # The local Android build enables Yuri GIF recording.
   media_kit_libs_android_video:
     path: third_party/media_kit_libs_android_video
   media_kit_libs_ios_video:
-    git:
-      url: https://github.com/My-Responsitories/media-kit.git
-      path: libs/ios/media_kit_libs_ios_video
-      ref: native
-  media_kit_libs_video:
-    git:
-      url: https://github.com/My-Responsitories/media-kit.git
-      path: libs/universal/media_kit_libs_video
-      ref: native
+    path: third_party/media_kit_libs_ios_video
   media_kit_libs_windows_video:
-    git:
-      url: https://github.com/My-Responsitories/media-kit.git
-      path: libs/windows/media_kit_libs_windows_video
-      ref: native
+    path: third_party/media_kit_libs_windows_video
   media_kit_native_event_loop:
-    git:
-      url: https://github.com/My-Responsitories/media-kit.git
-      path: media_kit_native_event_loop
-      ref: native
-  media_kit_video:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/media-kit.git
-      path: media_kit_video
-      ref: native
+    path: third_party/media_kit_native_event_loop
 
 dev_dependencies:
   integration_test:
@@ -247,6 +184,7 @@ dev_dependencies:
   flutter_native_splash: ^2.4.6
   jnigen: ^1.0.0
   wakelock_plus_platform_interface: ^1.7.0
+  yaml: ^3.1.4
 
 flutter_launcher_icons:
   android: true
@@ -254,8 +192,8 @@ flutter_launcher_icons:
   remove_alpha_ios: true
   image_path: assets/images/logo/logo.png
   image_path_android: assets/images/logo/logo.png
-  image_path_ios: assets/images/logo/logo.png
-  adaptive_icon_background: "#465361"
+  image_path_ios: assets/images/logo/logo_ios.png
+  adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: assets/images/logo/logo_2.png
   adaptive_icon_monochrome: assets/images/logo/logo_monochrome.png
   macos:

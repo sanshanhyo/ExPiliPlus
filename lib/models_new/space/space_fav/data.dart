@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/space/space_fav/media_list_response.dart';
+import 'package:yuri/models_new/space/space_fav/media_list_response.dart';
 
 class SpaceFavData {
   int? id;

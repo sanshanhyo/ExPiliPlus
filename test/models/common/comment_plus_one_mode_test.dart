@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models/common/comment_plus_one_mode.dart';
+import 'package:yuri/models/common/comment_plus_one_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

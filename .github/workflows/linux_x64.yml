@@ -1,4 +1,4 @@
-name: Build ExPiliplus for Linux x64
+name: Build Yuri for Linux x64
 
 on:
   workflow_call:
@@ -53,13 +53,13 @@ jobs:
         run: flutter build linux --release --dart-define-from-file=pili_release.json --no-pub
 
       - name: Package .tar.gz
-        run: tar -zcvf ExPiliplus_linux_${{ env.version }}_amd64.tar.gz -C build/linux/x64/release/bundle .
+        run: tar -zcvf Yuri_linux_${{ env.version }}_amd64.tar.gz -C build/linux/x64/release/bundle .
 
       - name: Packege deb
         run: |
           printf "建立构建目录...\n"
-          mkdir "ExPiliplus_linux_${{ env.version }}_amd64"
-          pushd "ExPiliplus_linux_${{ env.version }}_amd64"
+          mkdir "Yuri_linux_${{ env.version }}_amd64"
+          pushd "Yuri_linux_${{ env.version }}_amd64"
           mkdir -p opt/ExPiliplus
           mkdir -p usr/bin
           mkdir -p usr/share/applications
@@ -100,8 +100,8 @@ jobs:
 
           printf "打包 deb 文件...\n"
           popd
-          dpkg-deb --build --verbose --root-owner-group "ExPiliplus_linux_${{ env.version }}_amd64"
-          printf "完成: ExPiliplus_linux_%s_amd64.deb\n" "${{ env.version }}"
+          dpkg-deb --build --verbose --root-owner-group "Yuri_linux_${{ env.version }}_amd64"
+          printf "完成: Yuri_linux_%s_amd64.deb\n" "${{ env.version }}"
         shell: bash
 
       - name: Packege rpm
@@ -142,13 +142,13 @@ jobs:
           Name:           expiliplus
           Version:        ${RPM_VERSION}
           Release:        ${RPM_RELEASE}%{?dist}
-          Summary:        ExPiliplus Linux Version
+          Summary:        Yuri Linux Version
           License:        GPL-3.0
           Source0:        expiliplus-${{ env.version }}.tar.gz
           Requires:       desktop-file-utils, hicolor-icon-theme
 
           %description
-          ExPiliplus, an unofficial Flutter client based on PiliPlus
+          Yuri, a third-party Bilibili client built with Flutter
 
           %prep
           %setup -q -n expiliplus-${{ env.version }}
@@ -217,9 +217,9 @@ jobs:
               exit 1
             fi
           done
-          mv -- "$RPM_PACKAGE" "ExPiliplus_linux_${{ env.version }}_amd64.rpm"
+          mv -- "$RPM_PACKAGE" "Yuri_linux_${{ env.version }}_amd64.rpm"
 
-          printf "完成: ExPiliplus_linux_%s_amd64.rpm\n" "${{ env.version }}"
+          printf "完成: Yuri_linux_%s_amd64.rpm\n" "${{ env.version }}"
         shell: bash
 
       - name: Package AppImage
@@ -229,7 +229,7 @@ jobs:
           chmod +x appimagetool-x86_64.AppImage
 
           printf "建立 AppDir 目录结构...\n"
-          APPDIR="ExPiliplus.AppDir"
+          APPDIR="Yuri.AppDir"
           mkdir -p "$APPDIR/usr/bin"
           mkdir -p "$APPDIR/usr/lib"
           mkdir -p "$APPDIR/usr/share/applications"
@@ -257,9 +257,9 @@ jobs:
           chmod +x "$APPDIR/AppRun"
 
           printf "打包 AppImage...\n"
-          ARCH=x86_64 ./appimagetool-x86_64.AppImage "$APPDIR" "ExPiliplus_linux_${{ env.version }}_amd64.AppImage"
+          ARCH=x86_64 ./appimagetool-x86_64.AppImage "$APPDIR" "Yuri_linux_${{ env.version }}_amd64.AppImage"
 
-          printf "完成: ExPiliplus_linux_%s_amd64.AppImage\n" "${{ env.version }}"
+          printf "完成: Yuri_linux_%s_amd64.AppImage\n" "${{ env.version }}"
         shell: bash
 
       - name: Verify release source
@@ -279,35 +279,35 @@ jobs:
           prerelease: ${{ fromJSON(env.is_prerelease) }}
           make_latest: ${{ env.is_prerelease == 'true' && 'false' || 'true' }}
           files: |
-            ExPiliplus_linux_*.tar.gz
-            ExPiliplus_linux_*.deb
-            ExPiliplus_linux_*.rpm
-            ExPiliplus_linux_*.AppImage
+            Yuri_linux_*.tar.gz
+            Yuri_linux_*.deb
+            Yuri_linux_*.rpm
+            Yuri_linux_*.AppImage
 
       - name: Upload linux targz package
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          name: ExPiliplus_Linux_targz_amd64_package
-          path: ExPiliplus_linux_*.tar.gz
+          name: Yuri_Linux_targz_amd64_package
+          path: Yuri_linux_*.tar.gz
 
       - name: Upload linux deb package
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          name: ExPiliplus_Linux_deb_amd64_package
-          path: ExPiliplus_linux_*.deb
+          name: Yuri_Linux_deb_amd64_package
+          path: Yuri_linux_*.deb
 
       - name: Upload linux rpm package
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          name: ExPiliplus_Linux_rpm_amd64_package
-          path: ExPiliplus_linux_*.rpm
+          name: Yuri_Linux_rpm_amd64_package
+          path: Yuri_linux_*.rpm
 
       - name: Upload linux AppImage package
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          name: ExPiliplus_Linux_AppImage_amd64_package
-          path: ExPiliplus_linux_*.AppImage
+          name: Yuri_Linux_AppImage_amd64_package
+          path: Yuri_linux_*.AppImage

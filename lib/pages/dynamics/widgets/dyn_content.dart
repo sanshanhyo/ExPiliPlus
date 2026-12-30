@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/models/dynamics/result.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/additional_panel.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/blocked_item.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/content_panel.dart';
-import 'package:ex_piliplus/pages/dynamics/widgets/module_panel.dart';
+import 'package:yuri/models/dynamics/result.dart';
+import 'package:yuri/pages/dynamics/widgets/additional_panel.dart';
+import 'package:yuri/pages/dynamics/widgets/blocked_item.dart';
+import 'package:yuri/pages/dynamics/widgets/content_panel.dart';
+import 'package:yuri/pages/dynamics/widgets/module_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 List<Widget> dynContent(

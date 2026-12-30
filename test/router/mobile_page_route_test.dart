@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/router/mobile_page_route.dart';
+import 'package:yuri/router/mobile_page_route.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/live/live_fans_medal/item.dart';
+import 'package:yuri/models_new/live/live_fans_medal/item.dart';
 
 class FansMedalData {
   List<FansMedalItem>? list;

@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/video/video_stein_edgeinfo/edges.dart';
+import 'package:yuri/models_new/video/video_stein_edgeinfo/edges.dart';
 
 class EdgeInfoData {
   Edges? edges;

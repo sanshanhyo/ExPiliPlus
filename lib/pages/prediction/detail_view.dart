@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/glass_motion.dart';
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/pages/prediction/mobile_prediction.dart';
+import 'package:yuri/common/widgets/glass_motion.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/pages/prediction/mobile_prediction.dart';
 
-import 'package:ex_piliplus/common/widgets/floating_notice.dart';
-import 'package:ex_piliplus/models/prediction/prediction_form.dart';
-import 'package:ex_piliplus/models/prediction/prediction_snapshot.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
-import 'package:ex_piliplus/pages/prediction/option_style.dart';
-import 'package:ex_piliplus/pages/prediction/rule_text.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/floating_notice.dart';
+import 'package:yuri/models/prediction/prediction_form.dart';
+import 'package:yuri/models/prediction/prediction_snapshot.dart';
+import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:yuri/pages/prediction/option_style.dart';
+import 'package:yuri/pages/prediction/rule_text.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -253,6 +253,7 @@ class _PredictionDetailPageState extends State<PredictionDetailPage> {
       canPop: !_submitting,
       child: Scaffold(
         appBar: predictionBar(
+          context: context,
           title: Text(l10n.predictionFormTitle),
           actions: [
             IconButton(

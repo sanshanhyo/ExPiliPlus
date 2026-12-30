@@ -1,8 +1,8 @@
-import 'package:ex_piliplus/http/member.dart';
-import 'package:ex_piliplus/models_new/follow/data.dart';
-import 'package:ex_piliplus/models_new/follow/list.dart';
-import 'package:ex_piliplus/pages/common/common_list_controller.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
+import 'package:yuri/http/member.dart';
+import 'package:yuri/models_new/follow/data.dart';
+import 'package:yuri/models_new/follow/list.dart';
+import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/utils/accounts.dart';
 import 'package:get/get.dart';
 
 abstract class FollowTypeController

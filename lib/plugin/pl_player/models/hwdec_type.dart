@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 
 // mpv --hwdec=help
 import 'dart:io' show Platform;

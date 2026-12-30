@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:cookie_jar/cookie_jar.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/account_type.dart';
-import 'package:ex_piliplus/models/search/suggest.dart';
-import 'package:ex_piliplus/models_new/search/search_trending/list.dart';
-import 'package:ex_piliplus/pages/home/widgets/desktop_search_bar.dart';
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/accounts/account.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/account_type.dart';
+import 'package:yuri/models/search/suggest.dart';
+import 'package:yuri/models_new/search/search_trending/list.dart';
+import 'package:yuri/pages/home/widgets/desktop_search_bar.dart';
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -115,6 +115,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a slow submission does not block a different query', (
+    tester,
+  ) async {
+    final pending = Completer<void>();
+    final submitted = <String>[];
+    await _pumpSearch(
+      tester,
+      search: DesktopSearchBar(
+        onSearch: (word) async {
+          submitted.add(word);
+          if (word == 'first') await pending.future;
+        },
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.search_outlined));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+    for (final word in ['first', 'second']) {
+      await tester.enterText(find.byType(TextField), word);
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump();
+    }
+    expect(submitted, ['first', 'second']);
+    pending.complete();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('search icon submits the default query with history disabled', (
     tester,
   ) async {
@@ -187,8 +214,12 @@ void main() {
 
     await tester.tap(find.text('Clear'));
     await tester.pumpAndSettle();
-    expect(find.text('Confirm'), findsOneWidget);
-    await tester.tap(find.text('Confirm'));
+    final confirm = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.widgetWithText(TextButton, 'Clear'),
+    );
+    expect(confirm, findsOneWidget);
+    await tester.tap(confirm);
     await tester.pumpAndSettle();
 
     expect(history.data['cacheList'], isNull);

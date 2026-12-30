@@ -1,13 +1,15 @@
-import 'package:ex_piliplus/pages/setting/pages/mobile_tools.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/pages/follow/child/child_view.dart';
-import 'package:ex_piliplus/pages/follow_search/view.dart';
-import 'package:ex_piliplus/pages/share/view.dart' show UserModel;
-import 'package:ex_piliplus/utils/accounts.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
+import 'package:yuri/pages/setting/pages/mobile_tools.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/pages/follow/child/child_view.dart';
+import 'package:yuri/pages/follow_search/view.dart';
+import 'package:yuri/pages/share/view.dart' show UserModel;
+import 'package:yuri/utils/accounts.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
@@ -60,10 +62,10 @@ class _CommentPlusOneUploaderListPageState
       return null;
     }
     FocusScope.of(context).unfocus();
-    final mid = await Navigator.of(context).push<int>(
-      GetPageRoute(
-        page: () => _SelectFollowingUploaderPage(mid: account.mid),
-      ),
+    final mid = await openLocalSettingsDetail<int>(
+      context,
+      context.l10n.commentPlusOneSelectFollowingUploader,
+      () => _SelectFollowingUploaderPage(mid: account.mid),
     );
     if (!Accounts.main.isLogin || Accounts.main.mid != account.mid) return null;
     return mid;
@@ -101,6 +103,7 @@ class _CommentPlusOneUploaderListPageState
     final theme = Theme.of(context);
     return Scaffold(
       appBar: toolAppBar(
+        leading: DesktopBackButton.leading(context),
         title: Text(l10n.commentPlusOneUploaderListTitle),
         actions: [
           IconButton(
@@ -165,16 +168,17 @@ class _SelectFollowingUploaderPage extends StatelessWidget {
     final l10n = context.l10n;
     return Scaffold(
       appBar: toolAppBar(
+        leading: DesktopBackButton.leading(context),
         title: Text(l10n.commentPlusOneSelectFollowingUploader),
         actions: [
           IconButton(
             tooltip: l10n.commonSearch,
             icon: const Icon(Icons.search),
             onPressed: () async {
-              final user = await Navigator.of(context).push<UserModel>(
-                GetPageRoute(
-                  page: () => FollowSearchPage(mid: mid, isFromSelect: true),
-                ),
+              final user = await openLocalSettingsDetail<UserModel>(
+                context,
+                l10n.commonSearch,
+                () => FollowSearchPage(mid: mid, isFromSelect: true),
               );
               if (user != null && context.mounted) {
                 Navigator.of(context).pop(user.mid);

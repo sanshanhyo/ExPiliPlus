@@ -1,21 +1,21 @@
 import 'dart:io' show Platform;
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
-import 'package:ex_piliplus/common/widgets/desktop_hero_background.dart';
-import 'package:ex_piliplus/common/widgets/desktop_motion.dart';
-import 'package:ex_piliplus/common/widgets/pendant_avatar.dart';
-import 'package:ex_piliplus/models/common/image_preview_type.dart';
-import 'package:ex_piliplus/models_new/space/space/data.dart';
-import 'package:ex_piliplus/pages/fan/view.dart';
-import 'package:ex_piliplus/pages/follow/view.dart';
-import 'package:ex_piliplus/pages/member/controller.dart';
-import 'package:ex_piliplus/utils/bili_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/extension/string_ext.dart';
-import 'package:ex_piliplus/models_new/space/space/images.dart';
-import 'package:ex_piliplus/utils/num_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/widgets/desktop_hero_background.dart';
+import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/pendant_avatar.dart';
+import 'package:yuri/models/common/image_preview_type.dart';
+import 'package:yuri/models_new/space/space/data.dart';
+import 'package:yuri/pages/fan/view.dart';
+import 'package:yuri/pages/follow/view.dart';
+import 'package:yuri/pages/member/controller.dart';
+import 'package:yuri/utils/bili_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/extension/string_ext.dart';
+import 'package:yuri/models_new/space/space/images.dart';
+import 'package:yuri/utils/num_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 

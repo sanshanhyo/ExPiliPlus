@@ -1,33 +1,34 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 
 import 'dart:typed_data';
 
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/common/widgets/media_library.dart';
-import 'package:ex_piliplus/pages/my_reply/mobile_record.dart';
-import 'package:ex_piliplus/utils/reply_visibility.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/dialog/export_import.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/view_sliver_safe_area.dart';
-import 'package:ex_piliplus/grpc/bilibili/main/community/reply/v1.pb.dart'
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/common/widgets/media_library.dart';
+import 'package:yuri/pages/my_reply/mobile_record.dart';
+import 'package:yuri/utils/reply_visibility.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/dialog/export_import.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/view_sliver_safe_area.dart';
+import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
-import 'package:ex_piliplus/models/common/setting_type.dart';
-import 'package:ex_piliplus/pages/article/view.dart';
-import 'package:ex_piliplus/pages/setting/common_setting.dart';
-import 'package:ex_piliplus/pages/video/reply/widgets/reply_item_grpc.dart';
-import 'package:ex_piliplus/pages/video/reply_reply/view.dart';
-import 'package:ex_piliplus/utils/app_scheme.dart';
-import 'package:ex_piliplus/utils/bili_utils.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/id_utils.dart';
-import 'package:ex_piliplus/utils/page_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/reply_utils.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_pref.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:ex_piliplus/utils/waterfall.dart';
+import 'package:yuri/models/common/setting_type.dart';
+import 'package:yuri/pages/article/view.dart';
+import 'package:yuri/pages/setting/common_setting.dart';
+import 'package:yuri/pages/video/reply/widgets/reply_item_grpc.dart';
+import 'package:yuri/pages/video/reply_reply/view.dart';
+import 'package:yuri/utils/app_scheme.dart';
+import 'package:yuri/utils/bili_utils.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/page_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/reply_utils.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:yuri/utils/waterfall.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'package:get/get.dart';
@@ -86,7 +87,7 @@ class _MyReplyState extends State<MyReply> with DynMixin {
             btnText: l10n.settingsTitle,
             onReload: () => PlatformUtils.isDesktop
                 ? Get.toNamed<void>('/setting?category=comments')
-                : Get.to<void>(
+                : MobilePageRoute.openBuilder<void>(
                     () => const CommonSetting(
                       settingType: SettingType.replySetting,
                     ),

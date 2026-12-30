@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models_new/live/live_info_by_user/medal.dart';
-import 'package:ex_piliplus/models_new/live/live_info_by_user/shield_info.dart';
+import 'package:yuri/models_new/live/live_info_by_user/medal.dart';
+import 'package:yuri/models_new/live/live_info_by_user/shield_info.dart';
 
 class LiveInfoByUserData {
   ShieldInfo? shieldInfo;

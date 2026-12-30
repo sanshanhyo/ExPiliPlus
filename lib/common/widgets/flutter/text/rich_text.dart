@@ -6,8 +6,8 @@
 
 import 'dart:ui' as ui show TextHeightBehavior;
 
-import 'package:ex_piliplus/common/widgets/flutter/text/paragraph.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/flutter/text/paragraph.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:flutter/material.dart' hide RichText;
 import 'package:flutter/rendering.dart' hide RenderParagraph;
 

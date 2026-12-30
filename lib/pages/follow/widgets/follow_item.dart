@@ -1,9 +1,9 @@
-import 'package:ex_piliplus/common/widgets/pendant_avatar.dart';
-import 'package:ex_piliplus/models_new/follow/list.dart';
-import 'package:ex_piliplus/pages/share/view.dart' show UserModel;
-import 'package:ex_piliplus/utils/feed_back.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/request_utils.dart';
+import 'package:yuri/common/widgets/pendant_avatar.dart';
+import 'package:yuri/models_new/follow/list.dart';
+import 'package:yuri/pages/share/view.dart' show UserModel;
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/request_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 

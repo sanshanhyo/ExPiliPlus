@@ -1,5 +1,5 @@
-import 'package:ex_piliplus/models_new/msg/msg_reply/content.dart';
-import 'package:ex_piliplus/models_new/msg/msg_reply/user.dart';
+import 'package:yuri/models_new/msg/msg_reply/content.dart';
+import 'package:yuri/models_new/msg/msg_reply/user.dart';
 
 class MsgReplyItem {
   int? id;

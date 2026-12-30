@@ -1,4 +1,4 @@
-import 'package:ex_piliplus/models_new/video/video_detail/data.dart';
+import 'package:yuri/models_new/video/video_detail/data.dart';
 
 class VideoDetailResponse {
   int? code;

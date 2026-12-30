@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:ex_piliplus/common/widgets/desktop_side_panel.dart';
-import 'package:ex_piliplus/pages/video/widgets/desktop_mini_player.dart';
-import 'package:ex_piliplus/router/desktop_page_route.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:yuri/pages/video/widgets/desktop_mini_player.dart';
+import 'package:yuri/router/desktop_page_route.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';

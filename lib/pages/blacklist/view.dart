@@ -1,27 +1,28 @@
-import 'package:ex_piliplus/common/skeleton/msg_feed_top.dart';
-import 'package:ex_piliplus/common/widgets/flutter/refresh_indicator.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models/common/image_type.dart';
-import 'package:ex_piliplus/models_new/blacklist/list.dart';
-import 'package:ex_piliplus/pages/blacklist/controller.dart';
-import 'package:ex_piliplus/utils/date_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/router/mobile_page_route.dart';
-import 'package:ex_piliplus/pages/blacklist/mobile_blacklist.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
+import 'package:yuri/common/widgets/button/desktop_back_button.dart';
+import 'package:yuri/common/skeleton/msg_feed_top.dart';
+import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models/common/image_type.dart';
+import 'package:yuri/models_new/blacklist/list.dart';
+import 'package:yuri/pages/blacklist/controller.dart';
+import 'package:yuri/utils/date_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/pages/blacklist/mobile_blacklist.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/common/sliver_single_child_delegate.dart';
-import 'package:ex_piliplus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:ex_piliplus/common/widgets/dialog/dialog.dart';
-import 'package:ex_piliplus/common/widgets/dialog/export_import.dart';
-import 'package:ex_piliplus/common/widgets/scroll_physics.dart';
-import 'package:ex_piliplus/common/widgets/sliver_wrap.dart';
-import 'package:ex_piliplus/common/widgets/view_sliver_safe_area.dart';
-import 'package:ex_piliplus/pages/search/widgets/search_text.dart';
-import 'package:ex_piliplus/utils/utils.dart';
+import 'package:yuri/common/sliver_single_child_delegate.dart';
+import 'package:yuri/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/common/widgets/dialog/export_import.dart';
+import 'package:yuri/common/widgets/scroll_physics.dart';
+import 'package:yuri/common/widgets/sliver_wrap.dart';
+import 'package:yuri/common/widgets/view_sliver_safe_area.dart';
+import 'package:yuri/pages/search/widgets/search_text.dart';
+import 'package:yuri/utils/utils.dart';
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 
@@ -79,6 +80,7 @@ class _BlackListPageState extends State<BlackListPage>
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
+        leading: DesktopBackButton.leading(context),
         title: Obx(
           () => Text(
             context.l10n.blacklistTitle(

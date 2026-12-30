@@ -1,22 +1,22 @@
-import 'package:ex_piliplus/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:math';
 
-import 'package:ex_piliplus/common/widgets/flutter/draggable_scrollable_sheet.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/http_error.dart';
-import 'package:ex_piliplus/common/widgets/loading_widget/loading_widget.dart';
-import 'package:ex_piliplus/common/widgets/sliver/sliver_pinned_header.dart';
-import 'package:ex_piliplus/http/loading_state.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/group.dart';
-import 'package:ex_piliplus/pages/dynamics_mention/controller.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/pages/dynamics_mention/widgets/item.dart';
-import 'package:ex_piliplus/pages/search/controller.dart'
+import 'package:yuri/common/widgets/flutter/draggable_scrollable_sheet.dart';
+import 'package:yuri/common/widgets/loading_widget/http_error.dart';
+import 'package:yuri/common/widgets/loading_widget/loading_widget.dart';
+import 'package:yuri/common/widgets/sliver/sliver_pinned_header.dart';
+import 'package:yuri/http/loading_state.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/group.dart';
+import 'package:yuri/pages/dynamics_mention/controller.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/pages/dynamics_mention/widgets/item.dart';
+import 'package:yuri/pages/search/controller.dart'
     show DebounceStreamState;
-import 'package:ex_piliplus/utils/extension/iterable_ext.dart';
-import 'package:ex_piliplus/utils/extension/scroll_controller_ext.dart';
+import 'package:yuri/utils/extension/iterable_ext.dart';
+import 'package:yuri/utils/extension/scroll_controller_ext.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ex_piliplus/models_new/dynamic/dyn_mention/item.dart';
+import 'package:yuri/models_new/dynamic/dyn_mention/item.dart';
 
 import 'package:get/get.dart';
 

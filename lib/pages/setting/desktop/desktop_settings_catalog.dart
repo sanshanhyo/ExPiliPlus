@@ -1,18 +1,18 @@
-import 'package:ex_piliplus/pages/setting/models/follow_wheel_setting.dart';
-import 'package:ex_piliplus/pages/setting/models/visual_effect_settings.dart';
-import 'package:ex_piliplus/utils/device_utils.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/models/common/desktop_sidebar_shortcut.dart';
-import 'package:ex_piliplus/models/common/setting_type.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_catalog_entries.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_settings_catalog_resets.dart';
-import 'package:ex_piliplus/pages/setting/desktop/desktop_shortcut_settings.dart';
-import 'package:ex_piliplus/pages/setting/desktop/settings_restart_notice.dart';
-import 'package:ex_piliplus/pages/setting/models/model.dart';
-import 'package:ex_piliplus/pages/setting/models/setting_preference_reset.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/storage.dart';
-import 'package:ex_piliplus/utils/storage_key.dart';
+import 'package:yuri/pages/setting/models/follow_wheel_setting.dart';
+import 'package:yuri/pages/setting/models/visual_effect_settings.dart';
+import 'package:yuri/utils/device_utils.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/models/common/desktop_sidebar_shortcut.dart';
+import 'package:yuri/models/common/setting_type.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_catalog_entries.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_catalog_resets.dart';
+import 'package:yuri/pages/setting/desktop/desktop_shortcut_settings.dart';
+import 'package:yuri/pages/setting/desktop/settings_restart_notice.dart';
+import 'package:yuri/pages/setting/models/model.dart';
+import 'package:yuri/pages/setting/models/setting_preference_reset.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'settings_restart_notice.dart' show showDesktopSettingsRestartNotice;
@@ -186,7 +186,7 @@ class DesktopSettingsCatalog {
         title: l10n.settingsHomeSearchAutoFocus,
         leading: const Icon(Icons.keyboard_outlined),
         setKey: SettingBoxKey.homeSearchAutoFocus,
-        defaultVal: false,
+        defaultVal: true,
       );
       remaining[SettingBoxKey.followWheelAuthors] = followWheelSetting(l10n);
       remaining[SettingBoxKey.liveRoomWheel] = SwitchModel(
@@ -282,7 +282,9 @@ class DesktopSettingsCatalog {
       DesktopSettingsCategory(
         id: .general,
         group: .application,
-        title: mobile && zh ? '常规' : l10n.settingsGeneralTitle,
+        title: mobile && zh
+            ? l10n.settingsMobileGeneral
+            : l10n.settingsGeneralTitle,
         icon: Icons.tune_rounded,
         sections: general,
       ),
@@ -319,7 +321,9 @@ class DesktopSettingsCatalog {
       DesktopSettingsCategory(
         id: .appearance,
         group: .application,
-        title: mobile && zh ? '外观' : l10n.settingsAppearanceTitle,
+        title: mobile && zh
+            ? l10n.onboardingAppearanceTitle
+            : l10n.settingsAppearanceTitle,
         icon: Icons.palette_outlined,
         sections: sections([
           section('theme', l10n.desktopSettingsTheme, [
@@ -344,7 +348,7 @@ class DesktopSettingsCatalog {
             SettingBoxKey.showMemberShop,
           ]),
           if (mobile)
-            section('layout', zh ? '屏幕与导航栏' : 'Display & navigation', [
+            section('layout', l10n.settingsDisplayNavigation, [
               SettingBoxKey.horizontalScreen,
               SettingBoxKey.horizontalMemberPage,
               SettingBoxKey.optTabletNav,
@@ -359,9 +363,7 @@ class DesktopSettingsCatalog {
             ]),
           section(
             'motion',
-            mobile
-                ? (zh ? '动画与视觉效果' : 'Motion & visual effects')
-                : l10n.desktopSettingsMotion,
+            mobile ? l10n.settingsMotionEffects : l10n.desktopSettingsMotion,
             [
               ...effects,
               'pageTransition',
@@ -387,7 +389,7 @@ class DesktopSettingsCatalog {
         DesktopSettingsCategory(
           id: .shortcuts,
           group: .application,
-          title: zh ? '手势与操作' : 'Gestures & controls',
+          title: l10n.settingsGesturesControls,
           icon: Icons.touch_app_outlined,
           sections: sections([
             section('gestures', l10n.desktopSettingsNavigation, [
@@ -477,7 +479,7 @@ class DesktopSettingsCatalog {
       DesktopSettingsCategory(
         id: .dynamics,
         group: .content,
-        title: mobile && zh ? '动态' : l10n.settingsDynamicsTitle,
+        title: mobile && zh ? l10n.navigationFeed : l10n.settingsDynamicsTitle,
         icon: Icons.motion_photos_on_outlined,
         sections: sections([
           section('reading', l10n.desktopSettingsReading, [
@@ -612,7 +614,9 @@ class DesktopSettingsCatalog {
       DesktopSettingsCategory(
         id: .danmaku,
         group: .content,
-        title: mobile && zh ? '弹幕' : l10n.settingsDanmakuTitle,
+        title: mobile && zh
+            ? l10n.shareTicketDanmaku
+            : l10n.settingsDanmakuTitle,
         icon: Icons.subtitles_outlined,
         sections: sections([
           section('danmakuDisplay', l10n.desktopSettingsDanmakuDisplay, [
@@ -631,7 +635,7 @@ class DesktopSettingsCatalog {
       DesktopSettingsCategory(
         id: .comments,
         group: .content,
-        title: mobile && zh ? '评论' : l10n.settingsReplyTitle,
+        title: mobile && zh ? l10n.videoComments : l10n.settingsReplyTitle,
         icon: Icons.chat_bubble_outline,
         sections: sections([
           section('commentDisplay', l10n.desktopSettingsReading, [
@@ -670,7 +674,7 @@ class DesktopSettingsCatalog {
       DesktopSettingsCategory(
         id: .enhancements,
         group: .management,
-        title: mobile && zh ? 'ExPiliPlus' : l10n.settingsExPiliPlusTitle,
+        title: mobile && zh ? 'Yuri' : l10n.settingsExPiliPlusTitle,
         icon: Icons.auto_awesome_outlined,
         sections: sections([
           section('tools', l10n.desktopSettingsTools, [
@@ -839,7 +843,14 @@ DesktopSettingsEntry _createEntry(
       'defaultVideoQa' ||
       'defaultVideoQaCellular' ||
       'liveQuality' ||
-      'liveQualityCellular' => const ['清晰度', '画质', 'resolution', 'quality'],
+      'liveQualityCellular' => [
+        ...l10n.desktopSettingsAliasQuality.split('|'),
+        if (l10n.localeName == 'en')
+          ...lookupAppLocalizations(const Locale('zh'))
+              .desktopSettingsAliasQuality
+              .split('|')
+              .take(2),
+      ],
       'incognito' => l10n.desktopSettingsAliasIncognito.split('|'),
       'themeMode' || 'customColor' => l10n.desktopSettingsAliasTheme.split('|'),
       'navBarSort' => l10n.desktopSettingsAliasSidebar.split('|'),

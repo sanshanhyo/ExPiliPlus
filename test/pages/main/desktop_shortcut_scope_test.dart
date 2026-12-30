@@ -1,10 +1,10 @@
 import 'dart:io' show File, Platform;
 
-import 'package:ex_piliplus/common/widgets/back_detector.dart';
-import 'package:ex_piliplus/l10n/app_localization_delegates.dart';
-import 'package:ex_piliplus/l10n/generated/app_localizations.dart';
-import 'package:ex_piliplus/pages/main/widgets/desktop_shortcut_help.dart';
-import 'package:ex_piliplus/utils/desktop_shortcuts.dart';
+import 'package:yuri/common/widgets/back_detector.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:yuri/utils/desktop_shortcuts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,11 +19,14 @@ const _menuChannel = MethodChannel(
   'io.github.sanshanhyo.expiliplus/desktop_shortcuts',
 );
 
-Future<bool> _invokeNativeFind(WidgetTester tester) async {
+Future<bool> _invokeNativeFind(
+  WidgetTester tester, [
+  String action = 'focusSearch',
+]) async {
   final reply = await tester.binding.defaultBinaryMessenger
       .handlePlatformMessage(
         _menuChannel.name,
-        _menuChannel.codec.encodeMethodCall(const MethodCall('focusSearch')),
+        _menuChannel.codec.encodeMethodCall(MethodCall(action)),
         null,
       );
   return _menuChannel.codec.decodeEnvelope(reply!) as bool;
@@ -65,6 +68,8 @@ void main() {
   testWidgets('one visible page responds to the exact platform chord', (
     tester,
   ) async {
+    DesktopShortcutScope.installMacOSMenuHandler();
+    addTearDown(() => _menuChannel.setMethodCallHandler(null));
     final refreshes = <String>[];
     var visible = 'home';
     var focused = 0;
@@ -98,10 +103,11 @@ void main() {
 
     await _chord(tester, .keyR, [_command]);
     expect(find.text('Refresh…'), findsOneWidget);
+    expect(await _invokeNativeFind(tester, 'refresh'), isTrue);
     visible = 'dynamics';
     await _chord(tester, .keyR, [_command]);
     await _chord(tester, .keyF, [_command]);
-    expect(refreshes, ['home', 'dynamics']);
+    expect(refreshes, ['home', 'home', 'dynamics']);
     expect(find.text('Refresh…'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1200));
     expect(find.text('Refresh…'), findsNothing);

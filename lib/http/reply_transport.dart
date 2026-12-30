@@ -3,9 +3,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:ex_piliplus/grpc/url.dart';
-import 'package:ex_piliplus/http/constants.dart';
-import 'package:ex_piliplus/http/retry_delay.dart';
+import 'package:yuri/grpc/url.dart';
+import 'package:yuri/http/constants.dart';
+import 'package:yuri/http/retry_delay.dart';
 import 'package:http2/http2.dart';
 import 'package:dio_http2_adapter/dio_http2_adapter.dart';
 

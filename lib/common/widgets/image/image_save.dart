@@ -1,16 +1,19 @@
-import 'package:ex_piliplus/common/widgets/glass_surface.dart';
-import 'package:ex_piliplus/common/style.dart';
-import 'package:ex_piliplus/common/widgets/button/icon_button.dart';
-import 'package:ex_piliplus/common/widgets/image/network_img_layer.dart';
-import 'package:ex_piliplus/common/widgets/selection_text.dart';
-import 'package:ex_piliplus/http/user.dart';
-import 'package:ex_piliplus/utils/extension/l10n_ext.dart';
-import 'package:ex_piliplus/utils/image_utils.dart';
-import 'package:ex_piliplus/utils/platform_utils.dart';
-import 'package:ex_piliplus/utils/utils.dart';
-import 'package:material_ui/material_ui.dart';
-
+import 'dart:math' as math;
 import 'dart:ui' as ui;
+
+import 'package:yuri/common/widgets/visual_effects.dart';
+import 'package:yuri/common/widgets/glass_surface.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/button/icon_button.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/http/user.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
+import 'package:yuri/utils/feed_back.dart';
+import 'package:yuri/utils/image_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/utils.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -26,9 +29,27 @@ void showPgcCover({
   cover: cover,
   aid: aid,
   bvid: bvid,
-  orientation: .portrait,
   aspectRatio: Style.aspectRatio3x4,
 );
+
+/// Reserve space for the action row and constrain tall posters on short screens.
+double previewCoverWidth(
+  Size viewport,
+  EdgeInsets padding,
+  double aspectRatio,
+) {
+  final available =
+      math.min(
+        viewport.shortestSide,
+        viewport.width - padding.horizontal,
+      ) -
+      2 * Style.safeSpace;
+  final height = viewport.height - padding.vertical - 80;
+  // Keep all three actions accessible even in a short landscape window.
+  return math
+      .min(available, math.max(164.0, height * aspectRatio))
+      .clamp(1.0, double.infinity);
+}
 
 void imageSaveDialog({
   BuildContext? origin,
@@ -36,21 +57,26 @@ void imageSaveDialog({
   required String? cover,
   dynamic aid,
   String? bvid,
-  Orientation orientation = .landscape,
   double aspectRatio = Style.aspectRatio16x9,
 }) {
-  final double imgWidth = MediaQuery.sizeOf(Get.context!).shortestSide - 16;
   final mobilePreview = PlatformUtils.isMobile && origin != null;
   final source = mobilePreview ? origin.findRenderObject() as RenderBox? : null;
   final center = source != null && source.hasSize
       ? source.localToGlobal(source.size.center(Offset.zero))
       : null;
-  if (mobilePreview) HapticFeedback.selectionClick();
+  if (mobilePreview) feedBack(HapticFeedback.selectionClick);
   SmartDialog.show(
     animationType: SmartAnimationType.centerScale_otherSlide,
+    useAnimation:
+        MediaQuery.maybeDisableAnimationsOf(origin ?? Get.context!) == true
+        ? false
+        : null,
     builder: (context) {
       const iconSize = 20.0;
       final theme = Theme.of(context);
+      final viewport = MediaQuery.sizeOf(context);
+      final padding = MediaQuery.paddingOf(context);
+      final imgWidth = previewCoverWidth(viewport, padding, aspectRatio);
       final pane = Container(
         width: imgWidth,
         margin: const .symmetric(horizontal: Style.safeSpace),
@@ -70,7 +96,7 @@ void imageSaveDialog({
                         src: cover,
                         quality: 100,
                         width: imgWidth,
-                        height: imgWidth / Style.aspectRatio16x9,
+                        height: imgWidth / aspectRatio,
                         borderRadius: const .vertical(top: Style.imgRadius),
                       ),
                     ),
@@ -161,8 +187,9 @@ void imageSaveDialog({
           ),
         ),
       );
-      if (!mobilePreview) return pane;
-      final viewport = MediaQuery.sizeOf(context);
+      final content = SafeArea(child: SingleChildScrollView(child: pane));
+      if (!mobilePreview) return content;
+      final effects = VisualEffects.of(context);
       final anchor = center == null
           ? Alignment.center
           : Alignment(
@@ -177,6 +204,7 @@ void imageSaveDialog({
               behavior: HitTestBehavior.opaque,
               onTap: SmartDialog.dismiss,
               child: BackdropFilter(
+                enabled: effects.blur && !MediaQuery.highContrastOf(context),
                 filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7),
                 child: const SizedBox.expand(),
               ),
@@ -186,7 +214,7 @@ void imageSaveDialog({
             tween: Tween(begin: 0, end: 1),
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
-                : const Duration(milliseconds: 230),
+                : effects.duration(230),
             curve: Curves.easeOutCubic,
             builder: (_, t, child) => Transform.translate(
               offset: center == null
@@ -198,7 +226,7 @@ void imageSaveDialog({
                 child: child,
               ),
             ),
-            child: SafeArea(child: SingleChildScrollView(child: pane)),
+            child: content,
           ),
         ],
       );
