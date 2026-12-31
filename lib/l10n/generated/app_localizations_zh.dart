@@ -8529,6 +8529,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get desktopSettingsAliasTheme => '夜间|深色|浅色|配色';
 
   @override
+  String get desktopSettingsAliasStudioSidebar =>
+      '侧栏|侧边栏快捷入口|侧边栏快捷项|侧栏宽度|侧边栏宽度|排序';
+
+  @override
+  String get desktopSettingsAliasStudioHome =>
+      '推荐卡片密度|首页密度|推荐密度|首页卡片宽度|推荐卡片宽度|主页推荐流';
+
+  @override
+  String get desktopSettingsAliasScripts => '插件|扩展|脚本管理器';
+
+  @override
   String get desktopSettingsAliasSidebar => '侧边栏|边栏|工具条';
 
   @override
@@ -17749,6 +17760,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get desktopSettingsAliasTheme => '夜間|深色|淺色|配色';
+
+  @override
+  String get desktopSettingsAliasStudioSidebar =>
+      '側欄|側邊欄快捷入口|側邊欄快捷項|側欄寬度|側邊欄寬度|排序';
+
+  @override
+  String get desktopSettingsAliasStudioHome =>
+      '推薦卡片密度|首頁密度|推薦密度|首頁卡片寬度|推薦卡片寬度|主頁推薦流';
+
+  @override
+  String get desktopSettingsAliasScripts => '外掛|擴充功能|腳本管理員';
 
   @override
   String get desktopSettingsAliasSidebar => '側邊欄|邊欄|工具列';

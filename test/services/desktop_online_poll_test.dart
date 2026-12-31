@@ -67,8 +67,9 @@ void main() {
       },
       onValue: (_) {},
       now: tester.binding.clock.now,
-    )..setForeground(true);
-    poll.setForeground(false);
+    )
+      ..setForeground(true)
+      ..setForeground(false);
     await poll.refresh();
     await poll.refresh();
     expect(calls, 1);

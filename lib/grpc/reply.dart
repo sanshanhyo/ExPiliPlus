@@ -1,3 +1,5 @@
+import 'package:yuri/services/lua/lua_comment_hooks.dart';
+import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/common/constants.dart';
 import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart';
 import 'package:yuri/grpc/bilibili/pagination.pb.dart';
@@ -285,6 +287,10 @@ abstract final class ReplyGrpc {
           );
           if (isCurrent?.call() == false) return const Error(null);
         }
+        if (LuaService.instance.hasHook('comments')) {
+          await LuaCommentFilter.instance.main(response, isCurrent);
+          if (isCurrent?.call() == false) return const Error(null);
+        }
         for (final entry in previewLengths.entries) {
           final root = entry.key;
           final removed = entry.value - root.replies.length;
@@ -343,12 +349,24 @@ abstract final class ReplyGrpc {
         response.root,
       ]);
     }
-    if (res.dataOrNull case final response? when scanAi) {
-      final hidden = await AiCommentScanner.instance.filterDetail(
-        response.root,
-        removed: removed,
-        isCurrent: isCurrent,
-      );
+    if (res.dataOrNull case final response?) {
+      var hidden = false;
+      if (scanAi) {
+        hidden = await AiCommentScanner.instance.filterDetail(
+          response.root,
+          removed: removed,
+          isCurrent: isCurrent,
+        );
+      }
+      if (LuaService.instance.hasHook('comments')) {
+        final luaHidden = await LuaCommentFilter.instance.replies(
+          response.root.replies,
+          isCurrent,
+          root: response.root,
+          removed: removed,
+        );
+        hidden = hidden || luaHidden;
+      }
       if (isCurrent?.call() != false) onAiRootHidden?.call(hidden);
     }
     return res;
@@ -390,6 +408,11 @@ abstract final class ReplyGrpc {
         nested: nested,
       );
     }
+    if (res.dataOrNull case final response?
+        when LuaService.instance.hasHook('comments')) {
+      await LuaCommentFilter.instance.replies(response.replies, isCurrent);
+      if (isCurrent?.call() == false) return const Error(null);
+    }
     return res;
   }
 
@@ -426,6 +449,11 @@ abstract final class ReplyGrpc {
         isCurrent: isCurrent,
         nested: true,
       );
+    }
+    if (res.dataOrNull case final response?
+        when LuaService.instance.hasHook('comments')) {
+      await LuaCommentFilter.instance.replies(response.replies, isCurrent);
+      if (isCurrent?.call() == false) return const Error(null);
     }
     return res;
   }

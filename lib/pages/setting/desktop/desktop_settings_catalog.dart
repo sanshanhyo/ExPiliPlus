@@ -1,3 +1,5 @@
+import 'package:yuri/pages/lua/lua_manager.dart';
+import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/pages/setting/models/follow_wheel_setting.dart';
 import 'package:yuri/pages/setting/models/visual_effect_settings.dart';
 import 'package:yuri/utils/device_utils.dart';
@@ -39,6 +41,7 @@ enum DesktopSettingsCategoryId {
   danmaku,
   comments,
   enhancements,
+  scripts,
   downloads,
   sync,
   about,
@@ -134,6 +137,11 @@ class DesktopSettingsMatch {
 
 @immutable
 class DesktopSettingsCatalog {
+  // Keep settings discoverable when the search language differs from the UI.
+  static final searchLocales = AppLocalizations.supportedLocales
+      .map(lookupAppLocalizations)
+      .toList(growable: false);
+
   const DesktopSettingsCatalog(
     this.categories, {
     this.unassignedLegacyIds = const [],
@@ -702,6 +710,32 @@ class DesktopSettingsCatalog {
           ),
         ]),
       ),
+      if (!mobile && LuaService.supported)
+        DesktopSettingsCategory(
+          id: .scripts,
+          group: .management,
+          title: LuaManager.title,
+          icon: LuaManager.icon,
+          bodyBuilder: (_) => const LuaManager(),
+          sections: [
+            DesktopSettingsSection(
+              id: 'scripts',
+              title: LuaManager.title,
+              entries: [
+                DesktopSettingsEntry(
+                  id: 'lua.scripts',
+                  title: LuaManager.title,
+                  aliases: [
+                    'lua',
+                    'scripts',
+                    for (final locale in searchLocales)
+                      ...locale.desktopSettingsAliasScripts.split('|'),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
       DesktopSettingsCategory(
         id: .downloads,
         group: .management,

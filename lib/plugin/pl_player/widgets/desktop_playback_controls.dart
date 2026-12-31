@@ -21,6 +21,7 @@ class DesktopStudioPlaybackControls extends StatelessWidget {
     required this.options,
     required this.window,
     required this.separateDanmakuBar,
+    this.scriptAction,
     this.composer,
   });
 
@@ -28,6 +29,7 @@ class DesktopStudioPlaybackControls extends StatelessWidget {
   final Map<String, Widget> options;
   final Map<String, Widget> window;
   final bool separateDanmakuBar;
+  final Future<void> Function(String id)? scriptAction;
   final Widget? composer;
 
   @override
@@ -46,6 +48,18 @@ class DesktopStudioPlaybackControls extends StatelessWidget {
             if (entry.key != 'danmaku' || !standard || !separateDanmakuBar)
               entry.key: entry.value,
           ...window,
+          if (scriptAction != null &&
+              order != null &&
+              order.any(StudioLayout.isScript))
+            for (final entry in StudioArea.player.scriptBlocks.entries)
+              if (order.contains(entry.key))
+                entry.key: DesktopPlaybackButton(
+                  icon: Icons.extension_outlined,
+                  tooltip: entry.value,
+                  onPressed: () => unawaited(
+                    scriptAction!(StudioLayout.scriptId(entry.key)),
+                  ),
+                ),
         },
         composer: composer,
       );

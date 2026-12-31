@@ -169,17 +169,18 @@ class _Sparkles extends CustomPainter {
         ..translate(x * drift, y * drift)
         ..scale(r * .82, r);
       paint.color = color.withValues(alpha: radius > .08 ? .94 : .73);
-      canvas.drawPath(
-        Path()
-          ..moveTo(0, -1)
-          ..quadraticBezierTo(.11, -.12, 1, 0)
-          ..quadraticBezierTo(.11, .12, 0, 1)
-          ..quadraticBezierTo(-.11, .12, -1, 0)
-          ..quadraticBezierTo(-.11, -.12, 0, -1)
-          ..close(),
-        paint,
-      );
-      canvas.restore();
+      canvas
+        ..drawPath(
+          Path()
+            ..moveTo(0, -1)
+            ..quadraticBezierTo(.11, -.12, 1, 0)
+            ..quadraticBezierTo(.11, .12, 0, 1)
+            ..quadraticBezierTo(-.11, .12, -1, 0)
+            ..quadraticBezierTo(-.11, -.12, 0, -1)
+            ..close(),
+          paint,
+        )
+        ..restore();
     }
   }
 

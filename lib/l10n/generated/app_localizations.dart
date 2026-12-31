@@ -15455,6 +15455,24 @@ abstract class AppLocalizations {
   /// **'夜间|深色|浅色|配色'**
   String get desktopSettingsAliasTheme;
 
+  /// No description provided for @desktopSettingsAliasStudioSidebar.
+  ///
+  /// In zh, this message translates to:
+  /// **'侧栏|侧边栏快捷入口|侧边栏快捷项|侧栏宽度|侧边栏宽度|排序'**
+  String get desktopSettingsAliasStudioSidebar;
+
+  /// No description provided for @desktopSettingsAliasStudioHome.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐卡片密度|首页密度|推荐密度|首页卡片宽度|推荐卡片宽度|主页推荐流'**
+  String get desktopSettingsAliasStudioHome;
+
+  /// No description provided for @desktopSettingsAliasScripts.
+  ///
+  /// In zh, this message translates to:
+  /// **'插件|扩展|脚本管理器'**
+  String get desktopSettingsAliasScripts;
+
   /// No description provided for @desktopSettingsAliasSidebar.
   ///
   /// In zh, this message translates to:

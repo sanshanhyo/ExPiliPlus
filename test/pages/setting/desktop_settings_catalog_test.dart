@@ -15,6 +15,7 @@ import 'package:yuri/pages/setting/models/model.dart';
 import 'package:yuri/pages/setting/models/follow_wheel_setting.dart';
 import 'package:yuri/utils/settings_import_schema.dart';
 import 'package:yuri/pages/video/reply/widgets/reply_item_grpc.dart';
+import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/utils/accounts.dart';
 import 'package:yuri/utils/accounts/account.dart';
 import 'package:yuri/utils/path_utils.dart';
@@ -113,7 +114,11 @@ void main() {
       catalog = DesktopSettingsCatalog.mobile(settingsContext);
       expect(
         catalog.categories.map((c) => c.id),
-        DesktopSettingsCategoryId.values,
+        DesktopSettingsCategoryId.values.where((id) => id != .scripts),
+      );
+      expect(
+        catalog.search('lua').any((entry) => entry.category.id == .scripts),
+        isFalse,
       );
       expect(catalog.unassignedLegacyIds, isEmpty);
       final ids = catalog.categories
@@ -191,7 +196,9 @@ void main() {
       await openCatalog(tester);
       expect(
         catalog.categories.map((category) => category.id),
-        DesktopSettingsCategoryId.values,
+        DesktopSettingsCategoryId.values.where(
+          (id) => id != .scripts || LuaService.supported,
+        ),
       );
       expect(catalog.unassignedLegacyIds, isEmpty);
       final ids = catalog.categories
@@ -200,6 +207,10 @@ void main() {
           .map((entry) => entry.id)
           .toList();
       expect(ids.toSet().length, ids.length);
+      expect(
+        catalog.search('lua').any((entry) => entry.category.id == .scripts),
+        LuaService.supported,
+      );
       expect(ids.length, greaterThan(130));
       expect(
         ids,

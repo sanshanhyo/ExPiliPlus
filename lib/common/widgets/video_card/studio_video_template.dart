@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show ValueListenable, listEquals;
 import 'package:material_ui/material_ui.dart';
+import 'package:yuri/models/model_video.dart';
 import 'package:yuri/pages/studio/studio_layout.dart';
+import 'package:yuri/services/lua/lua_video_hooks.dart';
 import 'package:yuri/utils/platform_utils.dart';
 
 /// One desktop subscription for the entire virtualized feed and its overlays.
@@ -45,6 +47,7 @@ class StudioVideoTemplate {
   Widget metadata(
     BuildContext context, {
     required Widget title,
+    BaseSimpleVideoItemModel? publicVideo,
     String? author,
     String? date,
     Widget? stats,
@@ -53,6 +56,13 @@ class StudioVideoTemplate {
   }) {
     final theme = Theme.of(context);
     final rows = <String, Widget>{
+      if (publicVideo != null && order != null)
+        for (final id in order!)
+          if (StudioLayout.isScript(id))
+            id: LuaVideoBadge(
+              id: StudioLayout.scriptId(id),
+              video: publicVideo,
+            ),
       'title': DefaultTextStyle(
         style: theme.textTheme.bodyMedium!.copyWith(
           fontSize: titleSize,

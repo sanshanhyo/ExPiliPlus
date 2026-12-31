@@ -198,6 +198,7 @@
 				33CC110E2044A8840003C045 /* Bundle Framework */,
 				3399D490228B24CF009A79C7 /* ShellScript */,
 				02C468425C99B15D8DFFA40D /* [CP] Embed Pods Frameworks */,
+				BC985AC7840018491A07C446 /* Build Yuri Lua helper */,
 			);
 			buildRules = (
 			);
@@ -270,6 +271,18 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		BC985AC7840018491A07C446 /* Build Yuri Lua helper */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = ("$(SRCROOT)/Lua",);
+			name = "Build Yuri Lua helper";
+			outputPaths = ("$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Helpers/YuriLua",);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "\"$SRCROOT/Lua/build.sh\" \"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Helpers/YuriLua\" \"${EXPANDED_CODE_SIGN_IDENTITY:--}\"\n";
+		};
 		02C468425C99B15D8DFFA40D /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;

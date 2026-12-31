@@ -7,7 +7,7 @@ import 'dart:io';
 
 import 'package:media_kit/ffi/ffi.dart';
 import 'package:media_kit/generated/libmpv/bindings.dart';
-import 'package:media_kit/src/player/native/core/string_property.dart';
+import 'package:media_kit/mpv_properties.dart';
 
 final class _TrackedAllocator implements Allocator {
   final live = <int>{};

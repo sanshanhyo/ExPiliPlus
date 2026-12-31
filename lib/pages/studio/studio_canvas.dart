@@ -112,7 +112,7 @@ extension _StudioCanvas on _StudioEditorState {
   }
 
   Widget _homePreview(String id, int count) {
-    final (label, icon) = _blocks[id]!;
+    final (label, icon) = _block(id);
     final disabled = id == 'popular' && !widget.trending;
     return switch (id) {
       'feed' => _feed(count),
@@ -353,13 +353,15 @@ extension _StudioCanvas on _StudioEditorState {
                           const Divider(height: 8, indent: 10, endIndent: 10)
                         else
                           Icon(
-                            _blocks[StudioLayout.kind(id)]!.$2,
+                            _block(id).$2,
                             size: StudioLayout.kind(id) == 'gap' ? 15 : 21,
                           ),
                         if (size >= 88 &&
                             !{'gap', 'divider'}.contains(StudioLayout.kind(id)))
                           Text(
-                            _blocks[StudioLayout.kind(id)]!.$1,
+                            _block(id).$1,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 11),
                           ),
                       ],
@@ -450,7 +452,8 @@ extension _StudioCanvas on _StudioEditorState {
                           'title' => '你所热爱的就是你的生活',
                           'author' => 'Yuri',
                           'date' => '3 小时前',
-                          _ => '▷ 32.5 万     7:11',
+                          'stats' => '▷ 32.5 万     7:11',
+                          _ => _block(id).$1,
                         },
                         style: TextStyle(
                           color: id == 'title'
@@ -479,7 +482,7 @@ extension _StudioCanvas on _StudioEditorState {
     Widget control(String id) => _piece(
       id,
       Tooltip(
-        message: _blocks[id]!.$1,
+        message: _block(id).$1,
         child: SizedBox(
           width: id == 'time' ? 83 : 34,
           height: 34,
@@ -499,7 +502,7 @@ extension _StudioCanvas on _StudioEditorState {
                 color: Colors.white54,
                 size: 18,
               ),
-              _ => Icon(_blocks[id]!.$2, size: 20, color: Colors.white),
+              _ => Icon(_block(id).$2, size: 20, color: Colors.white),
             },
           ),
         ),

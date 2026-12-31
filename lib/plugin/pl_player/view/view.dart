@@ -1199,6 +1199,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
     if (desktop) {
       return DesktopStudioPlaybackControls(
+        scriptAction: isNotFileSource && !plPlayerController.isLive
+            ? plPlayerController.runLuaButton
+            : null,
         composer: _showsDesktopFullscreenComposer
             ? Focus(
                 canRequestFocus: false,

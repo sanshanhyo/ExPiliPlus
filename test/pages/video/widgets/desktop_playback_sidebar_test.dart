@@ -1,3 +1,4 @@
+import 'package:yuri/pages/login/account_switch_dialog.dart';
 import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
@@ -32,6 +33,9 @@ class _MemoryBox<T> implements Box<T> {
 
   @override
   Map<dynamic, T> toMap() => {};
+
+  @override
+  Iterable<T> get values => toMap().values;
 
   @override
   Stream<BoxEvent> watch({dynamic key}) => const Stream.empty();
@@ -285,7 +289,7 @@ void main() {
     expect(avatar, findsOneWidget);
     await tester.tap(avatar);
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(AccountSwitchDialog), findsOneWidget);
     expect(find.text('Confirm'), findsOneWidget);
     expect(attempts, isEmpty);
 

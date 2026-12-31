@@ -817,7 +817,8 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
       common,
       l10n.desktopSettingsSidebarShortcuts,
       l10n.desktopSettingsAliasSidebar,
-      '侧栏 侧边栏快捷入口 侧边栏快捷项 侧栏宽度 侧边栏宽度 排序 sidebar shortcuts',
+      for (final locale in DesktopSettingsCatalog.searchLocales)
+        ...locale.desktopSettingsAliasStudioSidebar.split('|'),
     ].join(' ').toLowerCase();
     // Destination names qualify a sidebar query, but must not hijack other
     // results when searching for "history" or "downloads" on their own.
@@ -834,7 +835,8 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
       common,
       l10n.desktopSettingsHomeCardDensity,
       l10n.settingsHomeRecommendationFeed,
-      '推荐卡片密度 首页密度 推荐密度 首页卡片宽度 推荐卡片宽度 主页推荐流 home card width feed density',
+      for (final locale in DesktopSettingsCatalog.searchLocales)
+        ...locale.desktopSettingsAliasStudioHome.split('|'),
     ].join(' ').toLowerCase();
     if (tokens.every(home.contains)) {
       return (title: l10n.desktopSettingsHomeCardDensity, area: .home);
@@ -884,6 +886,18 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
           );
         }
         final match = matches[index - (layoutMatch == null ? 0 : 1)];
+        if (match.category.id == .scripts) {
+          return ListTile(
+            key: const ValueKey('settings-search-scripts'),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            tileColor: theme.colorScheme.surfaceContainerLow,
+            leading: Icon(match.category.icon),
+            title: Text(match.category.title),
+            onTap: () => _select(match.category.id),
+          );
+        }
         return Material(
           color: theme.colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(12),

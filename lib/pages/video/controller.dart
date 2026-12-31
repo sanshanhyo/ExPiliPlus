@@ -1,7 +1,7 @@
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:convert' show utf8, jsonDecode;
-import 'dart:io' show File;
+import 'dart:io' show File, Platform;
 import 'dart:ui';
 
 import 'package:dio/dio.dart' show CancelToken;
@@ -51,6 +51,8 @@ import 'package:yuri/plugin/pl_player/utils/playback_session.dart';
 import 'package:yuri/plugin/pl_player/models/data_source.dart';
 import 'package:yuri/plugin/pl_player/models/heart_beat_type.dart';
 import 'package:yuri/plugin/pl_player/models/play_status.dart';
+import 'package:yuri/services/lua/lua_media_text.dart';
+import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/services/smart_skip/detector.dart';
 import 'package:yuri/services/smart_skip/download_detector.dart';
 import 'package:yuri/services/smart_skip/fallback.dart';
@@ -949,6 +951,10 @@ class VideoDetailController extends GetxController
       aid: aid,
       bvid: targetBvid,
       cid: targetCid,
+      reportOpen: revision != _openedRevision,
+      publicTitle: () => isUgc
+          ? ugcIntroCtr.videoDetail.value.title
+          : pgcIntroCtr.videoDetail.value.title,
       autoplay: autoplay ?? _autoPlay.value,
       epid: isUgc ? null : epId,
       seasonId: isUgc ? null : seasonId,
@@ -1355,7 +1361,18 @@ class VideoDetailController extends GetxController
         isCurrent() &&
         index <= subtitles.length &&
         identical(subtitles[index - 1], rawSub);
-    var subtitle = vttSubtitles[index - 1];
+    // Keep exports and local, manually loaded tracks untouched. A previous
+    // selection must not pin a plugin's text after it has been disabled.
+    final service = LuaService.instance;
+    final transform =
+        Platform.isMacOS &&
+        !isFileSource &&
+        rawSub is! LocalSubtitle &&
+        rawSub.subtitleUrl?.isNotEmpty == true &&
+        service.hasHook('subtitle');
+    final scriptRevision = service.revision;
+    final videoAccount = Accounts.revisionFor(AccountType.video);
+    var subtitle = transform ? null : vttSubtitles[index - 1];
     if (subtitle == null) {
       if (rawSub is LocalSubtitle) {
         subtitle = await loadFileSubtitle(
@@ -1371,18 +1388,36 @@ class VideoDetailController extends GetxController
           return;
         }
         if (!isSameSubtitle() || cues.isEmpty) return;
-        final result = await compute<List, String>(SubtitleUtils.json2Vtt, [
-          for (final cue in cues)
-            {
-              'from': cue.startMs / 1000,
-              'to': (cue.endMs ?? cue.startMs) / 1000,
-              'content': cue.text,
-            },
-        ]);
-        subtitle = (isData: true, id: result);
+        Future<String> encode(List<SmartSkipCue> lines) =>
+            compute<List, String>(SubtitleUtils.json2Vtt, [
+              for (final cue in lines)
+                {
+                  'from': cue.startMs / 1000,
+                  'to': (cue.endMs ?? cue.startMs) / 1000,
+                  'content': cue.text,
+                },
+            ]);
+        if (transform) {
+          bool active() => isSameSubtitle() &&
+              videoAccount == Accounts.revisionFor(AccountType.video);
+          final result = await LuaMediaText(service).encodeTrack(
+            cues, scriptRevision, active, encode,
+          );
+          if (result == null || !active()) return;
+          if (result.isEmpty) {
+            await plPlayerController.videoPlayerController?.setSubtitleTrack(
+              .no(),
+            );
+            if (active()) vttSubtitlesIndex.value = index;
+            return;
+          }
+          subtitle = (isData: true, id: result);
+        } else {
+          subtitle = (isData: true, id: await encode(cues));
+        }
       }
       if (!isSameSubtitle() || subtitle == null) return;
-      vttSubtitles[index - 1] = subtitle;
+      if (!transform) vttSubtitles[index - 1] = subtitle;
     }
     if (!isSameSubtitle()) return;
     final subUri = subtitle.isData ? 'memory://${subtitle.id}' : subtitle.id;

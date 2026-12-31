@@ -14,6 +14,7 @@ import 'package:yuri/pages/history/open_item.dart';
 import 'package:yuri/pages/main/widgets/desktop_account_menu_actions.dart';
 import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/services/desktop_watch_history.dart';
+import 'package:yuri/services/lua/lua_surface.dart';
 import 'package:yuri/utils/accounts.dart';
 import 'package:yuri/utils/desktop_chrome.dart';
 import 'package:yuri/utils/extension/l10n_ext.dart';
@@ -48,6 +49,12 @@ class DesktopHomeModules extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           child: search,
         ),
+      for (final slot in layout.resolvedItems(StudioArea.home))
+        if (StudioLayout.isScript(slot))
+          slot: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: LuaSurface(id: StudioLayout.scriptId(slot)),
+          ),
       'quick': const _QuickLinks(),
       'recent': const _ContinueWatching(),
       'popular': const _Trending(),
@@ -214,7 +221,7 @@ class _ContinueWatching extends StatelessWidget {
         leading: TextButton.icon(
           onPressed: () => DesktopAccountMenuActions.invoke(context, .history),
           icon: const Icon(Icons.history_rounded, size: 20),
-          label: const Text('继续观看'),
+          label: Text(context.l10n.statisticsContinueWatching),
         ),
         children: [
           for (final item in history.resumableVideos.take(10))

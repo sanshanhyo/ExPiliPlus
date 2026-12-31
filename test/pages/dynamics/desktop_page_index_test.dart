@@ -42,8 +42,7 @@ void main() {
   });
 
   test('manual removal, list replacement and refresh invalidate old IDs', () {
-    final first = index.merge(null, [('a', 1), ('b', 2)], {});
-    first.removeAt(0);
+    final first = index.merge(null, [('a', 1), ('b', 2)], {})..removeAt(0);
     final second = index.merge(first, [('a', 1)], {});
     expect(second, [('b', 2), ('a', 1)]);
     expect(index.merge([('c', 1), ('d', 2)], [('a', 3)], {}), [

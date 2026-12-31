@@ -8,6 +8,7 @@ import 'package:yuri/models/common/rcmd_source.dart';
 import 'package:yuri/models/model_video.dart';
 import 'package:yuri/pages/common/common_controller.dart' show RefreshImplMixin;
 import 'package:yuri/pages/common/common_list_controller.dart';
+import 'package:yuri/services/lua/lua_video_hooks.dart';
 import 'package:yuri/utils/accounts.dart';
 import 'package:yuri/utils/extension/scroll_controller_ext.dart';
 import 'package:yuri/utils/platform_utils.dart';
@@ -220,7 +221,15 @@ class RcmdController
     final revision = _desktopRevision;
     final items = await _repository.load(rcmdSource, page);
     if (_closed || revision != _desktopRevision) return const [];
-    return _repository.filterFollowers(items, minimum, _desktopLookupTime);
+    final filtered = await _repository.filterFollowers(
+      items,
+      minimum,
+      _desktopLookupTime,
+    );
+    bool current() => !_closed && revision == _desktopRevision;
+    if (!current()) return const [];
+    final result = await filterLuaRecommendations(filtered, current);
+    return current() ? result : const [];
   }
 
   @override

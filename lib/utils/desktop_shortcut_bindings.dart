@@ -339,6 +339,25 @@ abstract final class DesktopShortcutBindings {
           chord == DesktopShortcut.focusSearch.defaultChord &&
           action != .focusSearch);
 
+  /// Plugins never own an application key, even while a built-in is rebound.
+  static bool availableToPlugin(DesktopShortcutChord chord) {
+    if (chord._isReserved(isMacOS: Platform.isMacOS)) return false;
+    if (chord.modifiers &
+                (DesktopShortcutChord.primaryModifier |
+                    DesktopShortcutChord.controlModifier |
+                    DesktopShortcutChord.altModifier) ==
+            0 &&
+        DesktopShortcutChord._functionKeyOffset(chord.key) == null) {
+      return false;
+    }
+    final signature = chord._comparisonChord;
+    return !DesktopShortcut.values.any(
+      (key) =>
+          key.chord._comparisonChord == signature ||
+          key.defaultChord._comparisonChord == signature,
+    );
+  }
+
   static DesktopShortcutProblem? check(
     DesktopShortcut action,
     DesktopShortcutChord chord,

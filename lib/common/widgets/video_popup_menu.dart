@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_context_actions.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/common/widgets/desktop_menu.dart';
 import 'package:yuri/common/widgets/custom_icon.dart';
@@ -426,6 +427,13 @@ class VideoPopupMenu extends StatelessWidget {
                     ),
                   ),
                 ],
+                if (PlatformUtils.isDesktop)
+                  for (final action in LuaContextAction.video(videoItem))
+                    _VideoCustomAction(
+                      action.name,
+                      const Icon(Icons.code_rounded, size: 16),
+                      action.invoke,
+                    ),
                 if (onSaveCover != null)
                   _VideoCustomAction(
                     context.l10n.videoSaveCover,

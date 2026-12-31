@@ -129,6 +129,20 @@ class _StudioEditorState extends State<StudioEditor> {
   int? _dragSize;
 
   List<String> get items => draft.resolvedItems(area);
+  // This modal cannot change script permissions. A dormant slot can still be
+  // dragged or removed even if its owner was disabled on another device.
+  late final _scripts = {
+    for (final a in StudioArea.values) a: a.scriptBlocks,
+  };
+  (String, IconData) _block(String id) {
+    final known = _blocks[StudioLayout.kind(id)];
+    if (known != null) return known;
+    final name = _scripts[area]?[id];
+    return name == null
+        ? (StudioLayout.scriptId(id), Icons.extension_off_outlined)
+        : (name, Icons.extension_outlined);
+  }
+
   int get size => _dragSize ?? draft.size(area) ?? area.defaultSize;
   ColorScheme get colors => Theme.of(context).colorScheme;
 
@@ -416,7 +430,9 @@ class _StudioEditorState extends State<StudioEditor> {
   );
 
   Widget _library() {
-    final extras = area.options.where((id) => !items.contains(id));
+    final extras = area.options
+        .followedBy(_scripts[area]!.keys)
+        .where((id) => !items.contains(id));
     return ListView(
       key: ValueKey(area),
       primary: false,
@@ -487,7 +503,7 @@ class _StudioEditorState extends State<StudioEditor> {
 
   Widget _libraryItem(String id, bool enabled) {
     final locked = area.requiredItems.contains(id);
-    final (name, icon) = _blocks[StudioLayout.kind(id)]!;
+    final (name, icon) = _block(id);
     return _drag(
       id,
       Material(
@@ -554,7 +570,7 @@ class _StudioEditorState extends State<StudioEditor> {
   }
 
   Widget _drag(String id, Widget child) {
-    final (name, icon) = _blocks[StudioLayout.kind(id)]!;
+    final (name, icon) = _block(id);
     return MouseRegion(
       cursor: SystemMouseCursors.grab,
       child: Draggable<_Drag>(

@@ -23,6 +23,8 @@ abstract final class Accounts {
   static bool isStored(LoginAccount login) =>
       identical(account.get(login.mid.toString()), login);
 
+  // Includes heartbeat-only and incognito changes, even for the same MID.
+  static final libraryRevision = ValueNotifier(0);
   static final mainRevision = ValueNotifier(0);
   static final recommendRevision = ValueNotifier(0);
   static int _heartbeatRevision = 0;
@@ -240,6 +242,7 @@ abstract final class Accounts {
   }
 
   static void _watchHistoryAccountChanged() {
+    libraryRevision.value++;
     if (PlatformUtils.isDesktop) {
       DesktopWatchHistory.instance.accountChanged();
     }

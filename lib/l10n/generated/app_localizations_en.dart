@@ -8851,6 +8851,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'dark mode|light mode|accent|theme colour';
 
   @override
+  String get desktopSettingsAliasStudioSidebar =>
+      'sidebar|shortcuts|sidebar width|sort';
+
+  @override
+  String get desktopSettingsAliasStudioHome => 'home|card width|feed|density';
+
+  @override
+  String get desktopSettingsAliasScripts => 'plugins|extensions|script manager';
+
+  @override
   String get desktopSettingsAliasSidebar => 'sidebar|toolbar|tabs';
 
   @override

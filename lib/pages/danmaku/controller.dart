@@ -1,7 +1,10 @@
+import 'dart:async' show unawaited;
 import 'dart:collection';
-import 'dart:io' show File;
+import 'dart:io' show File, Platform;
 
 import 'package:yuri/grpc/bilibili/community/service/dm/v1.pb.dart';
+import 'package:yuri/services/lua/lua_media_text.dart';
+import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/services/smart_skip/service.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/plugin/pl_player/controller.dart';
@@ -30,13 +33,19 @@ class PlDanmakuController {
   // 已请求的段落标记
   late final Set<int> _requestedSeg = HashSet();
 
+  bool _disposed = false;
+  final _hidden = HashSet<DanmakuElem>.identity();
+  int _maskRevision = -1;
+
   void dispose() {
+    _disposed = true;
+    _hidden.clear();
     _dmSegMap.clear();
     _requestedSeg.clear();
   }
 
   Future<void> queryDanmaku(int segmentIndex) async {
-    if (_isFileSource) {
+    if (_isFileSource || _disposed) {
       return;
     }
     if (_requestedSeg.contains(segmentIndex)) {
@@ -48,17 +57,48 @@ class PlDanmakuController {
       segmentIndex: segmentIndex + 1,
     );
 
+    if (_disposed) return;
     if (res case Success(:final response)) {
       if (response.state == 1) {
         _plPlayerController.dmState.add(_cid);
       }
-      handleDanmaku(response.elems);
+      final service = LuaService.instance;
+      final batch = Platform.isMacOS && service.hasHook('danmaku')
+          ? <DanmakuElem>[]
+          : null;
+      handleDanmaku(response.elems, publicBatch: batch);
+      if (batch != null && batch.isNotEmpty) {
+        unawaited(_filterOnline(batch, service));
+      }
     } else {
       _requestedSeg.remove(segmentIndex);
     }
   }
 
-  void handleDanmaku(List<DanmakuElem> elems) {
+  // Filtering is independent of the first video frame. Until a complete
+  // segment result arrives the existing built-in filters remain in effect.
+  Future<void> _filterOnline(
+    List<DanmakuElem> batch,
+    LuaService service,
+  ) async {
+    final revision = service.revision;
+    final account = Accounts.mainRevision.value;
+    bool valid() =>
+        !_disposed &&
+        service.revision == revision &&
+        Accounts.mainRevision.value == account;
+    final kept = await LuaMediaText(service).filter(batch, valid);
+    if (!valid() || identical(kept, batch)) return;
+    if (_maskRevision != revision) _hidden.clear();
+    _maskRevision = revision;
+    final visible = HashSet<DanmakuElem>.identity()..addAll(kept);
+    _hidden.addAll(batch.where((item) => !visible.contains(item)));
+  }
+
+  void handleDanmaku(
+    List<DanmakuElem> elems, {
+    List<DanmakuElem>? publicBatch,
+  }) {
     if (elems.isEmpty) return;
     final uniques = HashMap<String, DanmakuElem>();
 
@@ -83,6 +123,7 @@ class PlDanmakuController {
         if (shouldFilter && filters.remove(element)) {
           continue;
         }
+        publicBatch?.add(element);
       }
 
       final int pos = element.progress ~/ 100; //每0.1秒存储一次
@@ -100,7 +141,13 @@ class PlDanmakuController {
         return null;
       }
     }
-    return _dmSegMap[progress ~/ 100];
+    final chunk = _dmSegMap[progress ~/ 100];
+    if (chunk == null || _hidden.isEmpty) return chunk;
+    if (_maskRevision != LuaService.instance.revision) {
+      _hidden.clear();
+      return chunk;
+    }
+    return chunk.where((item) => !_hidden.contains(item)).toList();
   }
 
   bool _fileDmLoaded = false;

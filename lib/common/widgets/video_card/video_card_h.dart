@@ -203,6 +203,7 @@ class VideoCardH extends StatelessWidget {
       return Expanded(
         child: template.metadata(
           context,
+          publicVideo: videoItem,
           title: Text(videoItem.title),
           author: videoItem.owner.name,
           date: videoItem.pubdate == null

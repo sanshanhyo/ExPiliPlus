@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_context_actions.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/utils/storage.dart';
 import 'package:yuri/pages/video/reply/widgets/desktop_reply_menu.dart';
@@ -1977,6 +1978,22 @@ class ReplyItemGrpc extends StatelessWidget {
               style: style,
             ),
           ),
+        if (desktop && historyBuilder == null)
+          for (final action in LuaContextAction.comment(item))
+            ListTile(
+              onTap: () {
+                Navigator.of(context).pop();
+                action.invoke();
+              },
+              minLeadingWidth: 0,
+              leading: const Icon(Icons.code_rounded, size: 19),
+              title: Text(
+                action.name,
+                style: style,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
         if (!desktop && (kDebugMode || item.mid == ownerMid))
           ListTile(
             onTap: () {

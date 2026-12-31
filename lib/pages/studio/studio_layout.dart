@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:yuri/models/common/desktop_sidebar_shortcut.dart';
+import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/utils/storage_key.dart';
 
 enum StudioArea {
@@ -97,6 +98,18 @@ enum StudioArea {
   final int min, max, defaultSize;
 
   Iterable<String> get options => defaults.followedBy(extras);
+
+  String get luaHook => switch (this) {
+    home => 'widget',
+    sidebar => 'page',
+    card => 'card',
+    player => 'button',
+  };
+
+  Map<String, String> get scriptBlocks => {
+    for (final script in LuaService.instance.active(luaHook))
+      'lua:${script.id}': script.name,
+  };
 }
 
 /// A vertical root contains the feed, header and optional groups. The leaf
@@ -224,16 +237,70 @@ final class StudioLayout {
     if (raw is! Map || raw[StudioProfiles.independentDefaults] != true) {
       _profiles = _profiles._inheritLegacyPreferences(store);
     }
-    _active.value = _profiles.active;
+    _scriptRevision = LuaService.instance.revision;
+    LuaService.instance
+      ..removeListener(_refreshScripts)
+      ..addListener(_refreshScripts);
+    _publish();
+  }
+
+  static int _scriptRevision = -1;
+  static void _refreshScripts() {
+    final revision = LuaService.instance.revision;
+    if (_scriptRevision == revision) return;
+    _scriptRevision = revision;
+    _publish();
+  }
+
+  // Persist slot identity independently from the local permissions / install
+  // state. Disabled extensions are absent from the live layout, not erased.
+  static void _publish() {
+    final layout = _profiles.active;
+    if (!layout._items.values.any((keys) => keys.any(isScript))) {
+      _active.value = layout;
+      return;
+    }
+    _active.value = layout.projectScripts(
+      (area) => area.scriptBlocks.keys.toSet(),
+    );
+  }
+
+  @visibleForTesting
+  StudioLayout projectScripts(Set<String> Function(StudioArea) available) {
+    final resolved = {..._items};
+    var tree = _tree;
+    for (final entry in _items.entries) {
+      final ids = entry.value;
+      if (!ids.any(isScript)) continue;
+      final active = available(entry.key);
+      bool hidden(String id) => isScript(id) && !active.contains(id);
+      final retained = ids.where((id) => !hidden(id)).toList();
+      resolved[entry.key] = List.unmodifiable(retained);
+      if (entry.key == StudioArea.home) {
+        tree = tree?.transform(
+          (node) => node is String && hidden(node) ? [] : [node],
+        );
+      }
+    }
+    return StudioLayout._(resolved, _sizes, _gaps, tree);
+  }
+
+  static final _scriptId = RegExp(r'^lua:[a-zA-Z][a-zA-Z0-9_.-]{0,63}$');
+  static bool isScript(String id) => id.startsWith('lua:');
+  static String scriptId(String id) {
+    assert(isScript(id));
+    return id.substring(4);
   }
 
   static String kind(String id) => id.split('#').first;
   static bool repeatable(StudioArea area, String id) =>
       (area == StudioArea.home &&
+          !isScript(id) &&
           !{'header', 'feed', 'search'}.contains(kind(id))) ||
       (area == StudioArea.sidebar && {'gap', 'divider'}.contains(kind(id)));
 
   static bool _valid(StudioArea area, String id) {
+    if (isScript(id)) return _scriptId.hasMatch(id);
     if (area.options.contains(id)) return true;
     if (id.length > 40 || !repeatable(area, id)) return false;
     final parts = id.split('#');
@@ -481,6 +548,6 @@ final class StudioProfiles {
     });
     if (version != StudioLayout._version) return;
     StudioLayout._profiles = this;
-    StudioLayout._active.value = active;
+    StudioLayout._publish();
   }
 }

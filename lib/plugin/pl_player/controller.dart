@@ -2,7 +2,7 @@ import 'package:yuri/common/widgets/glass_routes.dart';
 import 'dart:async' show StreamSubscription, Timer, unawaited;
 import 'dart:convert' show ascii;
 import 'dart:io' show Platform;
-import 'dart:math' show max, min;
+import 'dart:math' show max, min, Random;
 
 import 'package:yuri/common/assets.dart';
 import 'package:yuri/http/browser_ua.dart';
@@ -38,6 +38,8 @@ import 'package:yuri/plugin/pl_player/utils/media_uri.dart';
 import 'package:yuri/plugin/pl_player/utils/native_source_queue.dart';
 import 'package:yuri/services/desktop_watch_history.dart';
 import 'package:yuri/services/logger.dart';
+import 'package:yuri/services/lua/lua_playback.dart';
+import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/services/service_locator.dart';
 import 'package:yuri/utils/accounts.dart';
 import 'package:yuri/utils/android/android_helper.dart';
@@ -103,6 +105,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   ) => _explicitActionListeners.remove(listener);
 
   void notifyExplicitAction(PlPlayerExplicitAction action) {
+    _luaRequest++;
+    if (action == PlPlayerExplicitAction.seek) _luaLoop.clear();
     for (final listener in _explicitActionListeners.toList()) {
       listener(action);
     }
@@ -784,6 +788,135 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       _bvid == bvid &&
       this.cid == cid;
 
+  int _luaRequest = 0;
+  String _luaTitle = '';
+  String _luaSession = '';
+  final _luaLoop = LuaLoop();
+  final _luaProgress = LuaProgressGate();
+  Object? _pendingLuaAction;
+
+  static Future<void> onLuaShortcutButton(String id) async {
+    await _instance?.runLuaButton(id);
+  }
+
+  Future<void> runLuaButton(String id) =>
+      _luaEvent('click', hook: 'button', target: id);
+
+  Future<void> runLuaMenu(String id) =>
+      _luaEvent('menu', hook: 'playerMenu', target: id);
+
+  void _sampleLua(Duration position) {
+    if (isLive ||
+        isFileSource ||
+        !playerStatus.isPlaying ||
+        isSeeking.value ||
+        longPressStatus.value) {
+      return;
+    }
+    final service = LuaService.instance;
+    if (_luaLoop.active) {
+      final jump = _luaLoop.advance(position.inMilliseconds, service.revision);
+      if (jump != null) {
+        unawaited(seekTo(jump));
+        return;
+      }
+    }
+    if (_pendingLuaAction == null && service.hasHook('progress')) {
+      unawaited(
+        _luaProgress.sample(() => _luaEvent('progress', hook: 'progress')),
+      );
+    }
+  }
+
+  Future<void> _luaEvent(
+    String event, {
+    String hook = 'player',
+    String? target,
+  }) async {
+    if (!Platform.isMacOS ||
+        !_ownsSource ||
+        _changingSource ||
+        isLive ||
+        isFileSource) {
+      return;
+    }
+    final service = LuaService.instance;
+    final scripts = service.active(hook);
+    if (scripts.isEmpty) return;
+    final progress = hook == 'progress';
+    final request = progress ? _luaRequest : ++_luaRequest;
+    final revision = service.revision;
+    final account = Accounts.revisionFor(AccountType.video);
+    final owner = _ownership.capture();
+    final source = dataSource;
+    final marker = Object();
+    if (!progress) _pendingLuaAction = marker;
+    final budget = Stopwatch()..start();
+
+    bool current() =>
+        request == _luaRequest &&
+        revision == service.revision &&
+        account == Accounts.revisionFor(AccountType.video) &&
+        owner() &&
+        _ownsSource &&
+        !_sourceLoads.closed &&
+        !_changingSource &&
+        identical(source, dataSource) &&
+        !longPressStatus.value &&
+        (!progress ||
+            (playerStatus.isPlaying &&
+                !isSeeking.value &&
+                budget.elapsedMilliseconds < 800));
+    try {
+      for (final script in scripts) {
+        if (target != null && script.id != target) continue;
+        if (!current()) return;
+        final range = _luaLoop.rangeFor(script.id, revision);
+        final positionMs = positionInMilliseconds;
+        final raw = await service.call(script.id, hook, {
+          'title': _luaTitle,
+          'duration': duration.value,
+          'durationMs': durationInMilliseconds,
+          'position': positionMs / 1000,
+          'positionMs': positionMs,
+          'session': _luaSession,
+          if (range != null) ...{
+            'loopStartMs': range.startMs,
+            'loopEndMs': range.endMs,
+          },
+          'playing': _videoPlayerController?.state.playing == true,
+          'speed': playbackSpeed,
+          'event': event,
+        }, stillCurrent: current);
+        if (!current()) return;
+        if (raw is! Map || !script.permissions.contains('player.control')) {
+          continue;
+        }
+        _luaLoop.update(
+          script.id,
+          revision,
+          raw['loop'],
+          durationInMilliseconds,
+        );
+        final command = LuaPlaybackCommand.parse(
+          raw,
+          Duration(milliseconds: durationInMilliseconds),
+        );
+        await command.apply(
+          current: current,
+          rate: setPlaybackSpeed,
+          jump: seekTo,
+          playback: (resume) => resume ? play(hideControls: false) : pause(),
+          notify: (text) => SmartDialog.showToast('${script.name}  $text'),
+        );
+      }
+    } catch (_) {
+      // A transport failure must not stop the video or surface stale actions.
+    } finally {
+      if (identical(_pendingLuaAction, marker)) _pendingLuaAction = null;
+    }
+  }
+
   // offline
   bool get isFileSource => dataSource is FileSource;
 
@@ -810,6 +943,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     int? pgcType,
     VideoType? videoType,
     VoidCallback? onInit,
+    String? Function()? publicTitle,
+    bool reportOpen = true,
     Volume? volume,
     bool autoFullScreenFlag = false,
     int? rotate,
@@ -818,6 +953,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (_playerCount == 0 || !(isCurrent?.call() ?? true)) {
       return Future<void>.value();
     }
+    _luaRequest++;
+    _luaProgress.reset();
+    _luaLoop.clear();
+    _pendingLuaAction = null;
     final ownsPlayer = _ownership.capture();
     _resetTemporaryRate();
     cancelRetry();
@@ -883,6 +1022,23 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         onInit?.call();
         if (_autoPlay && canOpen() && _retry.wantsPlay) {
           playIfExists();
+        }
+        if (Platform.isMacOS && canOpen() && !isLive && !isFileSource) {
+          final random = Random();
+          _luaSession = List.generate(
+            4,
+            (_) => random.nextInt(1 << 30).toRadixString(36),
+          ).join('-');
+          _luaTitle = '';
+          try {
+            final title = publicTitle?.call();
+            if (title != null) {
+              _luaTitle = String.fromCharCodes(title.runes.take(256));
+            }
+          } catch (_) {
+            // Some providers have no title until their metadata arrives.
+          }
+          if (reportOpen) unawaited(_luaEvent('open'));
         }
       } catch (err, stackTrace) {
         if (canOpen()) {
@@ -1210,6 +1366,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         if (_changingSource || !_ownsSource) return;
         if (completed) {
           playerStatus = .completed;
+          unawaited(_luaEvent('end'));
           _startWakeLockTimer();
 
           for (final element in _statusListeners) {
@@ -1225,6 +1382,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         if (_changingSource || !_ownsSource) return;
         final posInSeconds = position.inSeconds;
         _retry.onProgress(posInSeconds);
+        if (Platform.isMacOS) _sampleLua(position);
 
         if (posInSeconds != this.position.value) {
           if (posInSeconds == 0 && playerStatus.isPlaying) {
@@ -1323,6 +1481,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   /// Seek after a direct user action and publish it to any active room binding.
   Future<void> seekToFromUser(Duration position, {bool isSeek = true}) async {
+    _luaLoop.clear();
     await seekTo(position, isSeek: isSeek);
     notifyExplicitAction(PlPlayerExplicitAction.seek);
   }

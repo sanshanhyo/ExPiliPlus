@@ -1,4 +1,5 @@
 import 'package:yuri/common/widgets/glass_routes.dart';
+
 import 'dart:async';
 
 import 'package:yuri/common/widgets/desktop_menu.dart';
@@ -8,6 +9,7 @@ import 'package:yuri/pages/video/controller.dart';
 import 'package:yuri/pages/video/widgets/header_control.dart';
 import 'package:yuri/plugin/pl_player/controller.dart';
 import 'package:yuri/plugin/pl_player/widgets/desktop_playback_actions.dart';
+import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/utils/desktop_shortcuts.dart';
 import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:yuri/utils/utils.dart';
@@ -35,6 +37,12 @@ Future<void> showDesktopPlaybackContextMenu(
   final aid = detail.aid;
   final episode = detail.epId;
   final hasLinks = !detail.isFileSource && (sourceBvid.isNotEmpty || aid > 0);
+
+  final lua = LuaService.instance;
+  final menuRevision = lua.revision;
+  final extensions = !detail.isFileSource && !player.isLive
+      ? lua.active('playerMenu')
+      : const <LuaScript>[];
 
   bool isCurrentSource() =>
       !detail.isClosed &&
@@ -122,6 +130,15 @@ Future<void> showDesktopPlaybackContextMenu(
             () => unawaited(player.triggerFullScreen(status: !fullScreen)),
             shortcut: DesktopShortcut.fullscreen.label(),
           ),
+        if (extensions.isNotEmpty) ...[
+          const PopupMenuDivider(),
+          for (final script in extensions)
+            item(script.name, Icons.extension_outlined, () {
+              if (lua.revision == menuRevision && isCurrentSource()) {
+                unawaited(player.runLuaMenu(script.id));
+              }
+            }),
+        ],
         if (hasLinks) ...[
           const PopupMenuDivider(),
           item(

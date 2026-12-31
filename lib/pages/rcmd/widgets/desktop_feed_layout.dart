@@ -115,6 +115,8 @@ double studioCardDetailsExtent(
       'author' => 6 + math.max(22.0, (scaler.scale(12) * 1.25).ceil() + 4.0),
       'date' => 6 + (scaler.scale(11) * 1.2).ceilToDouble(),
       'stats' => 6 + math.max(14.0, scaler.scale(11).ceilToDouble()),
+      _ when StudioLayout.isScript(id) =>
+        10 + (scaler.scale(11) * 1.2).ceilToDouble(),
       _ => 0.0,
     };
   }

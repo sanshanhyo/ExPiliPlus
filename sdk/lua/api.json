@@ -1,0 +1,580 @@
+{
+  "api": 1,
+  "manifest": {
+    "api": "integer",
+    "id": "string",
+    "name": "string",
+    "version": "string?",
+    "description": "string?",
+    "hooks": "string[]",
+    "permissions": "string[]?",
+    "options": "LuaOption[]?",
+    "shortcuts": "LuaShortcut[]?",
+    "interval": "integer?",
+    "storageKiB": "integer?"
+  },
+  "permissions": {
+    "video.read": "读取视频信息",
+    "player.control": "控制播放器",
+    "danmaku.read": "读取弹幕",
+    "subtitle.read": "读取字幕",
+    "comment.read": "读取评论",
+    "history.read": "读取当前账号的观看历史",
+    "favorites.read": "读取当前账号的收藏夹",
+    "following.read": "读取当前账号的关注列表",
+    "timer.run": "定时运行"
+  },
+  "library": {
+    "history.read": "history",
+    "favorites.read": "favorites",
+    "following.read": "following"
+  },
+  "fields": {
+    "LuaOption": {
+      "key": "string",
+      "label": "string",
+      "type": "string",
+      "value": "string|boolean|number",
+      "min": "number?",
+      "max": "number?",
+      "step": "number?"
+    },
+    "LuaShortcut": {
+      "id": "string",
+      "label": "string"
+    },
+    "LuaContext": {
+      "time": "integer",
+      "state": "table",
+      "options": "table"
+    },
+    "LuaVideo": {
+      "title": "string",
+      "duration": "integer",
+      "views": "integer",
+      "coins": "integer"
+    },
+    "LuaComment": {
+      "text": "string",
+      "author": "string",
+      "level": "integer",
+      "likes": "integer"
+    },
+    "LuaDanmaku": {
+      "text": "string",
+      "time": "integer",
+      "type": "integer",
+      "color": "integer"
+    },
+    "LuaSubtitle": {
+      "text": "string",
+      "start": "integer",
+      "end": "integer"
+    },
+    "LuaHistory": {
+      "title": "string",
+      "author": "string",
+      "duration": "integer",
+      "progress": "integer",
+      "viewAt": "integer"
+    },
+    "LuaFavorite": {
+      "title": "string",
+      "count": "integer",
+      "videos": "LuaFavoriteVideo[]?"
+    },
+    "LuaFavoriteVideo": {
+      "title": "string",
+      "author": "string",
+      "duration": "integer"
+    },
+    "LuaFollowing": {
+      "name": "string"
+    },
+    "LuaLibrary": {
+      "history": "LuaHistory[]?",
+      "favorites": "LuaFavorite[]?",
+      "following": "LuaFollowing[]?"
+    },
+    "LuaPlayer": {
+      "event": "string",
+      "title": "string",
+      "position": "number",
+      "duration": "integer",
+      "positionMs": "integer",
+      "durationMs": "integer",
+      "session": "string",
+      "playing": "boolean",
+      "speed": "number",
+      "loopStartMs": "integer?",
+      "loopEndMs": "integer?"
+    },
+    "LuaLoop": {
+      "startMs": "integer",
+      "endMs": "integer"
+    },
+    "LuaCommand": {
+      "speed": "number?",
+      "seek": "number?",
+      "play": "boolean?",
+      "loop": "LuaLoop|false|nil",
+      "toast": "string?",
+      "state": "table?"
+    },
+    "LuaMenuResult": {
+      "message": "string?",
+      "state": "table?"
+    },
+    "LuaUpdate": {
+      "state": "table?"
+    }
+  },
+  "hooks": {
+    "card": {
+      "label": "视频卡片",
+      "description": "每批最多 32 条公开视频。每个位置返回一条文字徽章，最多显示 60 个字符。",
+      "requiredPermissions": [
+        "video.read"
+      ],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "videos": "LuaVideo[]"
+      },
+      "output": "string[]"
+    },
+    "filter": {
+      "label": "推荐过滤",
+      "description": "每批最多 32 条推荐视频。true 保留，false 隐藏，不改变顺序。",
+      "requiredPermissions": [
+        "video.read"
+      ],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "videos": "LuaVideo[]"
+      },
+      "output": "boolean[]"
+    },
+    "player": {
+      "label": "播放事件",
+      "description": "点播打开或结束时触发，event 取 open 或 end。",
+      "requiredPermissions": [
+        "video.read",
+        "player.control"
+      ],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "event": "string",
+        "title": "string",
+        "position": "number",
+        "duration": "integer",
+        "positionMs": "integer",
+        "durationMs": "integer",
+        "session": "string",
+        "playing": "boolean",
+        "speed": "number",
+        "loopStartMs": "integer?",
+        "loopEndMs": "integer?"
+      },
+      "output": "LuaCommand"
+    },
+    "button": {
+      "label": "播放器按钮",
+      "description": "播放控件或其快捷键触发，event 为 click。",
+      "requiredPermissions": [
+        "video.read",
+        "player.control"
+      ],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "event": "string",
+        "title": "string",
+        "position": "number",
+        "duration": "integer",
+        "positionMs": "integer",
+        "durationMs": "integer",
+        "session": "string",
+        "playing": "boolean",
+        "speed": "number",
+        "loopStartMs": "integer?",
+        "loopEndMs": "integer?"
+      },
+      "output": "LuaCommand"
+    },
+    "widget": {
+      "label": "首页组件",
+      "description": "首页组件。组件的 open 动作保留给当前插件的 page。",
+      "requiredPermissions": [],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "library": "LuaLibrary?"
+      },
+      "output": "LuaNode"
+    },
+    "page": {
+      "label": "独立页面",
+      "description": "独立页面和侧栏入口。返回一棵 UI 树，状态变化时重新构建。",
+      "requiredPermissions": [],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "library": "LuaLibrary?"
+      },
+      "output": "LuaNode"
+    },
+    "action": {
+      "label": "操作",
+      "description": "组件交互或快捷操作。返回完整 state 即可刷新自己的页面与组件。",
+      "requiredPermissions": [],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "action": "string",
+        "input": "string?",
+        "value": "string|number|boolean|nil",
+        "x": "number?",
+        "y": "number?",
+        "library": "LuaLibrary?"
+      },
+      "output": "LuaUpdate"
+    },
+    "progress": {
+      "label": "播放进度",
+      "description": "每秒最多一次，event 为 progress。未授权 player.control 时只处理状态。",
+      "requiredPermissions": [
+        "video.read"
+      ],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "event": "string",
+        "title": "string",
+        "position": "number",
+        "duration": "integer",
+        "positionMs": "integer",
+        "durationMs": "integer",
+        "session": "string",
+        "playing": "boolean",
+        "speed": "number",
+        "loopStartMs": "integer?",
+        "loopEndMs": "integer?"
+      },
+      "output": "LuaCommand"
+    },
+    "playerMenu": {
+      "label": "播放器菜单",
+      "description": "播放器菜单触发，event 为 menu。",
+      "requiredPermissions": [
+        "video.read",
+        "player.control"
+      ],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "event": "string",
+        "title": "string",
+        "position": "number",
+        "duration": "integer",
+        "positionMs": "integer",
+        "durationMs": "integer",
+        "session": "string",
+        "playing": "boolean",
+        "speed": "number",
+        "loopStartMs": "integer?",
+        "loopEndMs": "integer?"
+      },
+      "output": "LuaCommand"
+    },
+    "videoMenu": {
+      "label": "视频菜单",
+      "description": "用户主动选择视频菜单项。message 最多显示 160 个字符。",
+      "requiredPermissions": [
+        "video.read"
+      ],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "video": "LuaVideo"
+      },
+      "output": "LuaMenuResult"
+    },
+    "commentMenu": {
+      "label": "评论菜单",
+      "description": "用户主动选择评论菜单项。message 最多显示 160 个字符。",
+      "requiredPermissions": [
+        "comment.read"
+      ],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "comment": "LuaComment"
+      },
+      "output": "LuaMenuResult"
+    },
+    "comments": {
+      "label": "评论过滤",
+      "description": "主评与楼中楼。每批最多 24 条，单页最多 256 条。true 保留，false 隐藏。",
+      "requiredPermissions": [
+        "comment.read"
+      ],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "comments": "LuaComment[]"
+      },
+      "output": "boolean[]"
+    },
+    "danmaku": {
+      "label": "弹幕过滤",
+      "description": "在线点播新载入的普通弹幕分段，每批最多 96 条。true 保留，false 隐藏。",
+      "requiredPermissions": [
+        "danmaku.read"
+      ],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "items": "LuaDanmaku[]"
+      },
+      "output": "boolean[]"
+    },
+    "subtitle": {
+      "label": "字幕处理",
+      "description": "在线点播新载入的字幕轨道，每批最多 96 条。返回纯文本，空串隐藏，时间不变。",
+      "requiredPermissions": [
+        "subtitle.read"
+      ],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "items": "LuaSubtitle[]"
+      },
+      "output": "string[]"
+    },
+    "timer": {
+      "label": "定时器",
+      "description": "仅应用运行时按 interval 秒调度，忙时跳过，不补发。返回完整 state。",
+      "requiredPermissions": [
+        "timer.run"
+      ],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "interval": "integer"
+      },
+      "output": "LuaUpdate"
+    }
+  },
+  "inputKinds": [
+    "tap",
+    "doubleTap",
+    "secondaryTap",
+    "longPress",
+    "swipeLeft",
+    "swipeRight",
+    "swipeUp",
+    "swipeDown",
+    "shortcut",
+    "submit",
+    "change"
+  ],
+  "limits": {
+    "sourceBytes": 65536,
+    "maxScripts": 48,
+    "maxOptions": 16,
+    "maxShortcuts": 16,
+    "defaultStorageKiB": 8,
+    "maxStorageKiB": 64,
+    "minInterval": 1,
+    "maxInterval": 86400,
+    "maxTimers": 8,
+    "inputBytes": 524288,
+    "outputBytes": 131072,
+    "heapBytes": 4194304,
+    "instructions": 1000000,
+    "wallTimeMs": 250
+  },
+  "ui": {
+    "nodes": {
+      "text": {
+        "text": "string"
+      },
+      "title": {
+        "text": "string"
+      },
+      "metric": {
+        "text": "string"
+      },
+      "badge": {
+        "text": "string"
+      },
+      "button": {
+        "text": "string",
+        "action": "string"
+      },
+      "link": {
+        "text": "string",
+        "action": "string"
+      },
+      "column": {
+        "children": "LuaNode[]"
+      },
+      "list": {
+        "children": "LuaNode[]"
+      },
+      "row": {
+        "children": "LuaNode[]"
+      },
+      "card": {
+        "children": "LuaNode[]"
+      },
+      "grid": {
+        "children": "LuaNode[]",
+        "columns": "integer?"
+      },
+      "stack": {
+        "children": "LuaNode[]"
+      },
+      "divider": {},
+      "progress": {
+        "value": "number"
+      },
+      "dice": {
+        "left": "integer",
+        "right": "integer"
+      },
+      "icon": {
+        "name": "string",
+        "size": "number?",
+        "color": "string?",
+        "text": "string?"
+      },
+      "image": {
+        "data": "string",
+        "width": "number?",
+        "height": "number?",
+        "radius": "number?",
+        "fit": "string?"
+      },
+      "chart": {
+        "values": "number[]",
+        "color": "string?",
+        "kind": "string?",
+        "width": "number?",
+        "height": "number?"
+      },
+      "canvas": {
+        "commands": "LuaCanvasOp[]",
+        "color": "string?",
+        "width": "number?",
+        "height": "number?"
+      },
+      "gesture": {
+        "child": "LuaNode",
+        "tap": "string?",
+        "doubleTap": "string?",
+        "secondaryTap": "string?",
+        "longPress": "string?",
+        "swipeLeft": "string?",
+        "swipeRight": "string?",
+        "swipeUp": "string?",
+        "swipeDown": "string?"
+      },
+      "slider": {
+        "text": "string?",
+        "action": "string",
+        "value": "number",
+        "min": "number?",
+        "max": "number?",
+        "divisions": "integer?"
+      },
+      "switch": {
+        "text": "string?",
+        "action": "string",
+        "value": "boolean"
+      },
+      "input": {
+        "text": "string?",
+        "action": "string",
+        "value": "string?"
+      }
+    },
+    "ops": {
+      "rect": {
+        "x": "number",
+        "y": "number",
+        "width": "number",
+        "height": "number",
+        "fill": "boolean?",
+        "color": "string?",
+        "stroke": "number?"
+      },
+      "circle": {
+        "x": "number",
+        "y": "number",
+        "radius": "number",
+        "fill": "boolean?",
+        "color": "string?",
+        "stroke": "number?"
+      },
+      "line": {
+        "x": "number",
+        "y": "number",
+        "x2": "number",
+        "y2": "number",
+        "color": "string?",
+        "stroke": "number?"
+      }
+    },
+    "icons": [
+      "play",
+      "pause",
+      "favorite",
+      "star",
+      "home",
+      "clock",
+      "chart",
+      "check",
+      "add",
+      "remove",
+      "refresh",
+      "bookmark",
+      "info",
+      "settings"
+    ],
+    "limits": {
+      "maxNodes": 64,
+      "maxDepth": 7,
+      "maxChildren": 20,
+      "maxText": 512,
+      "maxAction": 64,
+      "maxInput": 160,
+      "maxImages": 4,
+      "maxPngBytes": 49152,
+      "maxImageSide": 512,
+      "maxGraphicsEntries": 128,
+      "maxTotalGraphicsEntries": 256,
+      "maxCanvasWidth": 1024,
+      "maxCanvasHeight": 512,
+      "maxColumns": 6
+    }
+  }
+}

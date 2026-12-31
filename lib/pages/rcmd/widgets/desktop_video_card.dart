@@ -23,6 +23,7 @@ import 'package:yuri/pages/rcmd/widgets/desktop_video_preview.dart';
 import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/services/desktop_watch_history.dart';
 import 'package:yuri/services/desktop_watch_later_changes.dart';
+import 'package:yuri/services/lua/lua_video_hooks.dart';
 import 'package:yuri/utils/accounts.dart';
 import 'package:yuri/utils/date_utils.dart';
 import 'package:yuri/utils/duration_utils.dart';
@@ -550,6 +551,10 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
           ),
         if (date.isNotEmpty) 'date': dateLabel,
         if (separateStats) 'stats': stats,
+        if (_isVideo)
+          for (final id in order)
+            if (StudioLayout.isScript(id))
+              id: LuaVideoBadge(id: StudioLayout.scriptId(id), video: video),
       };
 
       Widget column(Iterable<String> keys) => Column(

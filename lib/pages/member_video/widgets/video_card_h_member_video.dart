@@ -260,6 +260,7 @@ class VideoCardHMemberVideo extends StatelessWidget {
       return Expanded(
         child: template.metadata(
           context,
+          publicVideo: videoItem,
           title: Text(
             videoItem.title,
             style: isCurr

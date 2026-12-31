@@ -40,9 +40,18 @@ def preflight(update=False):
         run('codesign', '--verify', '--deep', '--strict', TARGET)
         if not (support(DEV) / 'hive/setting.hive').is_file():
             raise SystemExit('Missing local Dev preferences.')
-        if run('git', 'status', '--porcelain', '--', 'macos', 'pubspec.yaml',
-               'pubspec.lock', 'hook', 'third_party', cwd=ROOT,
-               stdout=subprocess.PIPE).stdout:
+        # The helper is rebuilt separately on every update. Allow only its
+        # reviewed Xcode build phase when the project file is locally modified.
+        project = 'macos/Runner.xcodeproj/project.pbxproj'
+        reviewed = '47d8a3524be7d9d896b68db400f2fb31bdbca922a139bde1a6b9e817cbb61b63'
+        changes = run('git', 'status', '--porcelain', '--no-renames', '-uall',
+                      '--', 'macos', 'pubspec.yaml', 'pubspec.lock', 'hook',
+                      'third_party', ':(exclude)macos/Lua/Runner.m',
+                      ':(exclude)macos/Lua/build.sh', ':(exclude)macos/Lua/YuriLua.entitlements',
+                      ':(exclude,glob)macos/Lua/vendor/*.[ch]', cwd=ROOT,
+                      stdout=subprocess.PIPE).stdout.decode().splitlines()
+        if changes and (len(changes) != 1 or changes[0][3:] != project or
+                        hashlib.sha256((ROOT / project).read_bytes()).hexdigest() != reviewed):
             raise SystemExit('Native inputs changed; use a full build.')
     elif TARGET.exists() or TARGET.is_symlink():
         raise SystemExit(f'Existing app will not be replaced: {TARGET}')
@@ -97,6 +106,12 @@ def sign(bundle, update=False):
     for framework in (bundle / 'Contents/Frameworks').glob('*.framework'):
         if not update or framework.name == 'App.framework':
             resign(framework)
+    helper = bundle / 'Contents/Helpers/YuriLua'
+    run('/bin/bash', ROOT / 'macos/Lua/build.sh', helper, identity)
+    archs = run('lipo', '-archs', helper, stdout=subprocess.PIPE).stdout.split()
+    if set(archs) != {b'arm64', b'x86_64'}:
+        raise SystemExit('Expected a universal Lua helper.')
+    run('codesign', '--verify', '--strict', helper)
     resign(bundle, '--entitlements', ENTITLEMENTS)
     run('codesign', '--verify', '--deep', '--strict', bundle)
     actual = run('codesign', '-d', '--entitlements', ':-', bundle,

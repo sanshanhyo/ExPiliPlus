@@ -11,6 +11,7 @@ import 'package:yuri/pages/main/controller.dart';
 import 'package:yuri/pages/main/widgets/desktop_account_menu.dart';
 import 'package:yuri/pages/whisper/view.dart';
 import 'package:yuri/pages/studio/studio_layout.dart';
+import 'package:yuri/services/lua/lua_surface.dart';
 import 'package:yuri/utils/desktop_chrome.dart';
 import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:get/get.dart';
@@ -45,6 +46,7 @@ class DesktopMainSidebar extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final shortcuts = layout.resolvedItems(StudioArea.sidebar);
+    final pages = StudioArea.sidebar.scriptBlocks;
     return _SidebarGlass(
       width: width + viewPadding.left,
       child: Padding(
@@ -121,6 +123,13 @@ class DesktopMainSidebar extends StatelessWidget {
                                     indent: 12,
                                     endIndent: 12,
                                   ),
+                                  final name when StudioLayout.isScript(name) =>
+                                    _scriptPage(
+                                      context,
+                                      name,
+                                      pages[name],
+                                      showLabels,
+                                    ),
                                   final name => _shortcut(
                                     context,
                                     DesktopSidebarShortcut.values.byName(
@@ -158,6 +167,20 @@ class DesktopMainSidebar extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _scriptPage(
+    BuildContext context,
+    String slot,
+    String? title,
+    bool showLabel,
+  ) {
+    if (title == null) return const SizedBox.shrink();
+    void open() => openLuaPage(context, StudioLayout.scriptId(slot));
+    const icon = Icon(Icons.extension_outlined);
+    return showLabel
+        ? TextButton(onPressed: open, child: _labeled(context, icon, title))
+        : IconButton(onPressed: open, tooltip: title, icon: icon);
   }
 
   Widget _shortcut(

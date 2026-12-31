@@ -34,6 +34,10 @@ import 'package:yuri/services/app_font_manager.dart';
 import 'package:yuri/services/app_theme.dart';
 import 'package:yuri/services/app_webview_environment.dart';
 import 'package:yuri/services/download/download_service.dart';
+import 'package:yuri/plugin/pl_player/controller.dart' show PlPlayerController;
+import 'package:yuri/services/lua/lua_input.dart';
+import 'package:yuri/services/lua/lua_library.dart';
+import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/services/logger.dart';
 import 'package:yuri/services/service_locator.dart';
 import 'package:yuri/services/startup_journal.dart';
@@ -77,10 +81,7 @@ Future<void> _initDownPath() async {
     final customDownPath = Pref.downloadPath;
     if (customDownPath != null && customDownPath.isNotEmpty) {
       try {
-        final dir = Directory(customDownPath);
-        if (!await dir.exists()) {
-          await dir.create(recursive: true);
-        }
+        await Directory(customDownPath).create(recursive: true);
         downloadPath = customDownPath;
       } catch (e) {
         downloadPath = defDownloadPath;
@@ -296,6 +297,7 @@ Future<void> _initializeStorage(StartupRecoveryController? startup) async {
   await OnboardingEntry.prepare();
   await startup?.settingsReady(GStorage.setting);
   if (PlatformUtils.isDesktop) {
+    if (LuaService.supported) await LuaService.instance.init(appSupportDirPath);
     StudioLayout.attach(GStorage.setting);
     DesktopShortcutBindings.attachToStore(GStorage.setting);
   }
@@ -337,6 +339,13 @@ Future<void> _initializePlatform() async {
 
   Request();
   AccountBootstrap.initialize();
+  if (LuaService.supported) {
+    bindLuaLibrary();
+    await LuaInput.instance.attach(
+      appSupportDirPath,
+      onButton: PlPlayerController.onLuaShortcutButton,
+    );
+  }
   RequestUtils.syncHistoryStatus();
 
   SmartDialog.config.toast = SmartConfigToast(displayType: .onlyRefresh);
