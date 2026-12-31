@@ -1,8 +1,16 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
+import 'dart:ffi';
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:math';
 import 'dart:typed_data';
+
+import 'package:yuri/services/lua/lua_resident_limits.dart';
+
+part 'lua_embedded.dart';
+part 'lua_resident.dart';
 
 final class LuaRuntimeException implements Exception {
   const LuaRuntimeException(this.message);
@@ -12,7 +20,7 @@ final class LuaRuntimeException implements Exception {
 }
 
 /// Requests contain only JSON values explicitly selected by the host. Each
-/// invocation has a new address space, environment and heap. No shell, file
+/// invocation is isolated unless a single owner opts into a warm VM. No shell, file
 /// names, account handles or script-controlled arguments cross this boundary.
 abstract final class LuaRuntime {
   static const _inputLimit = 512 * 1024;
@@ -32,7 +40,9 @@ abstract final class LuaRuntime {
     return '${contents.path}/Helpers/YuriLua';
   }
 
-  static final bool supported = Platform.isMacOS && File(_helper).existsSync();
+  static final bool supported = _EmbeddedLua.selected
+      ? _EmbeddedLua.instance != null
+      : Platform.isMacOS && File(_helper).existsSync();
 
   static Future<void> _enter() async {
     if (_running < _maxRunning) {
@@ -67,6 +77,13 @@ abstract final class LuaRuntime {
     String source,
     String handler,
     Map<String, Object?> input,
+  ) => _call(source, handler, input, null);
+
+  static Future<Object?> _call(
+    String source,
+    String handler,
+    Map<String, Object?> input,
+    LuaResident? resident,
   ) async {
     if (!supported) throw const LuaRuntimeException('当前平台未提供 Lua');
     if (source.length > 65536 ||
@@ -77,12 +94,19 @@ abstract final class LuaRuntime {
     await _enter();
     try {
       final bytes = utf8.encode(
-        jsonEncode({'source': source, 'handler': handler, 'input': input}),
+        jsonEncode({
+          'source': resident?.isWarm == true ? '' : source,
+          'handler': handler,
+          'input': input,
+        }),
       );
       if (bytes.length > _inputLimit) {
         throw const LuaRuntimeException('脚本输入过长');
       }
-      return await _execute(bytes);
+      if (resident != null) return await resident._execute(bytes);
+      return _EmbeddedLua.selected
+          ? await _EmbeddedLua.execute(bytes)
+          : await _execute(bytes);
     } on LuaRuntimeException {
       rethrow;
     } on JsonUnsupportedObjectError {

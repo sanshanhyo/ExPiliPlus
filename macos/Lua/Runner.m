@@ -1,4 +1,5 @@
-// One process, one JSON request, one fresh Lua state. No callbacks into Yuri.
+// A disposable process handles either one metadata/ordinary call or one
+// opt-in resident script. Only the resident protocol uses line-delimited JSON.
 // A hard wall-clock limit also bounds work inside Lua's native library routines.
 #import <Foundation/Foundation.h>
 #import <sys/time.h>
@@ -181,7 +182,7 @@ static void checkHooks(lua_State *L) {
     lua_rawget(L, -2);
     if (lua_istable(L, -1)) {
         const size_t count = lua_rawlen(L, -1);
-        if (count > 16) fail("声明入口过多");
+        if (count > 18) fail("声明入口过多");
         for (size_t i = 1; i <= count; ++i) {
             lua_rawgeti(L, -1, (lua_Integer)i);
             if (lua_type(L, -1) != LUA_TSTRING) fail("入口名须为字符串");
@@ -197,43 +198,71 @@ static void checkHooks(lua_State *L) {
     lua_pop(L, 1);
 }
 
-int main(void) {
-    @autoreleasepool {
-        alarm(2);
-        static unsigned char bytes[requestLimit + 1];
-        size_t length = fread(bytes, 1, sizeof(bytes), stdin);
-        if (!length || length > requestLimit || ferror(stdin)) fail("脚本输入过长");
-        NSData *payload = [NSData dataWithBytesNoCopy:bytes length:length freeWhenDone:NO];
-        NSDictionary *request = [NSJSONSerialization JSONObjectWithData:payload options:0 error:NULL];
-        if (![request isKindOfClass:[NSDictionary class]] ||
-            ![request[@"source"] isKindOfClass:[NSString class]] ||
-            ![request[@"handler"] isKindOfClass:[NSString class]] ||
-            ![request[@"input"] isKindOfClass:[NSDictionary class]]) fail("脚本请求格式错误");
-        NSData *source = [request[@"source"] dataUsingEncoding:NSUTF8StringEncoding];
-        NSString *handler = request[@"handler"];
-        if (source.length > scriptLimit || handler.length > 128) fail("脚本过长");
-        lua_State *L = lua_newstate(allocate, NULL, arc4random());
-        if (!L) fail("无法初始化 Lua");
-        initRuntime(L);
-        struct itimerval budget = {.it_value = {.tv_usec = 250000}};
-        if (setitimer(ITIMER_REAL, &budget, NULL)) fail("无法设置脚本时限");
+static void execute(lua_State *L, NSData *payload, BOOL first, BOOL resident) {
+    NSDictionary *request = [NSJSONSerialization JSONObjectWithData:payload options:0 error:NULL];
+    if (![request isKindOfClass:[NSDictionary class]] ||
+        ![request[@"source"] isKindOfClass:[NSString class]] ||
+        ![request[@"handler"] isKindOfClass:[NSString class]] ||
+        ![request[@"input"] isKindOfClass:[NSDictionary class]]) fail("脚本请求格式错误");
+    NSData *source = [request[@"source"] dataUsingEncoding:NSUTF8StringEncoding];
+    NSString *handler = request[@"handler"];
+    if (source.length > scriptLimit || handler.length > 128) fail("脚本过长");
+    if (resident && (!handler.length || (!first && source.length))) fail("脚本会话已变更");
+    ticks = 1000;
+    nodes = 0;
+    textBytes = 0;
+    lua_sethook(L, countHook, LUA_MASKCOUNT, 1000);
+    if (first) {
         if (luaL_loadbufferx(L, source.bytes, source.length, "=script", "t") != LUA_OK ||
             lua_pcall(L, 0, 1, 0) != LUA_OK) panicHandler(L);
         if (!lua_istable(L, -1)) fail("脚本须返回插件表");
-        if (!handler.length) checkHooks(L);
-    if (handler.length) {
-            pushString(L, handler);
-            lua_rawget(L, -2);
-            if (!lua_isfunction(L, -1)) fail("未找到脚本函数");
-            pushJSON(L, request[@"input"], 0);
-            if (lua_pcall(L, 1, 1, 0) != LUA_OK) panicHandler(L);
-        }
-        id result = readJSON(L, 0, handler.length == 0);
+    }
+    if (!handler.length) checkHooks(L);
+    else {
+        pushString(L, handler);
+        lua_rawget(L, -2);
+        if (!lua_isfunction(L, -1)) fail("未找到脚本函数");
+        pushJSON(L, request[@"input"], 0);
+        if (lua_pcall(L, 1, 1, 0) != LUA_OK) panicHandler(L);
+    }
+    id result = readJSON(L, 0, handler.length == 0);
+    lua_settop(L, 1);  // Only the root table remains between requests.
+    NSData *data = [NSJSONSerialization dataWithJSONObject:result
+                       options:NSJSONWritingFragmentsAllowed error:NULL];
+    if (!data || data.length > responseLimit) fail("脚本输出过长");
+    if (fwrite(data.bytes, 1, data.length, stdout) != data.length ||
+        (resident && fputc('\n', stdout) == EOF) || fflush(stdout)) fail("输出失败");
+}
+
+int main(int argc, const char *argv[]) {
+    const BOOL resident = argc == 2 && strcmp(argv[1], "--resident") == 0;
+    @autoreleasepool {
+        lua_State *L = lua_newstate(allocate, NULL, arc4random());
+        if (!L) fail("无法初始化 Lua");
+        initRuntime(L);
+        BOOL first = YES;
+        do {
+            @autoreleasepool {
+                // A parent that disconnects or stops reading cannot leave an idle helper.
+                alarm(first ? 2 : 60);
+                static char bytes[requestLimit + 2];
+                size_t length;
+                if (resident) {
+                    if (!fgets(bytes, sizeof(bytes), stdin)) break;
+                    length = strlen(bytes);
+                    if (!length || bytes[length - 1] != '\n') fail("脚本输入过长");
+                    length--;
+                } else {
+                    length = fread(bytes, 1, sizeof(bytes), stdin);
+                }
+                if (!length || length > requestLimit || ferror(stdin)) fail("脚本输入过长");
+                struct itimerval budget = {.it_value = {.tv_usec = 250000}};
+                if (setitimer(ITIMER_REAL, &budget, NULL)) fail("无法设置脚本时限");
+                execute(L, [NSData dataWithBytesNoCopy:bytes length:length freeWhenDone:NO], first, resident);
+                first = NO;
+            }
+        } while (resident);
         lua_close(L);
-        NSData *data = [NSJSONSerialization dataWithJSONObject:result
-                           options:NSJSONWritingFragmentsAllowed error:NULL];
-        if (!data || data.length > responseLimit) fail("脚本输出过长");
-        if (fwrite(data.bytes, 1, data.length, stdout) != data.length) return 1;
     }
     return 0;
 }

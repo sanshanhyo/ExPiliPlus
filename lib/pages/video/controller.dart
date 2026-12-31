@@ -1,7 +1,7 @@
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'dart:async';
 import 'dart:convert' show utf8, jsonDecode;
-import 'dart:io' show File, Platform;
+import 'dart:io' show File;
 import 'dart:ui';
 
 import 'package:dio/dio.dart' show CancelToken;
@@ -51,7 +51,9 @@ import 'package:yuri/plugin/pl_player/utils/playback_session.dart';
 import 'package:yuri/plugin/pl_player/models/data_source.dart';
 import 'package:yuri/plugin/pl_player/models/heart_beat_type.dart';
 import 'package:yuri/plugin/pl_player/models/play_status.dart';
+import 'package:yuri/services/lua/lua_content.dart';
 import 'package:yuri/services/lua/lua_media_text.dart';
+import 'package:yuri/services/lua/lua_text_resource.dart';
 import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/services/smart_skip/detector.dart';
 import 'package:yuri/services/smart_skip/download_detector.dart';
@@ -1343,6 +1345,34 @@ class VideoDetailController extends GetxController
     return data;
   }
 
+  LuaTextResource luaTextResource() => LuaTextResource.video(
+    aid: aid,
+    bvid: bvid,
+    cid: cid.value,
+    detail: isUgc && Get.isRegistered<UgcIntroController>(tag: heroTag)
+        ? ugcIntroCtr.videoDetail.rawValue
+        : null,
+  );
+
+  Future<LuaTextResource> luaMediaResource() async {
+    final current = luaTextResource();
+    if ((current.ownerId ?? 0) > 0 || !isUgc ||
+        !Get.isRegistered<UgcIntroController>(tag: heroTag)) {
+      return current;
+    }
+    final pending = ugcIntroCtr.pendingPublicIntro;
+    if (pending == null || pending.bvid != current.bvid) return current;
+    try {
+      final intro = await pending.request.timeout(const Duration(milliseconds: 250));
+      return LuaTextResource.video(
+        aid: current.id!, bvid: pending.bvid, cid: current.cid!,
+        detail: intro.dataOrNull,
+      );
+    } catch (_) {
+      return current;
+    }
+  }
+
   // 设定字幕轨道
   Future<void> setSubtitle(int index) async {
     final revision = _sourceRevision;
@@ -1365,11 +1395,11 @@ class VideoDetailController extends GetxController
     // selection must not pin a plugin's text after it has been disabled.
     final service = LuaService.instance;
     final transform =
-        Platform.isMacOS &&
+        LuaService.supported &&
         !isFileSource &&
         rawSub is! LocalSubtitle &&
         rawSub.subtitleUrl?.isNotEmpty == true &&
-        service.hasHook('subtitle');
+        LuaMediaText(service).active('subtitle');
     final scriptRevision = service.revision;
     final videoAccount = Accounts.revisionFor(AccountType.video);
     var subtitle = transform ? null : vttSubtitles[index - 1];
@@ -1402,6 +1432,8 @@ class VideoDetailController extends GetxController
               videoAccount == Accounts.revisionFor(AccountType.video);
           final result = await LuaMediaText(service).encodeTrack(
             cues, scriptRevision, active, encode,
+            resource: LuaContent.has('subtitle') ? await luaMediaResource() : null,
+            language: rawSub.lan,
           );
           if (result == null || !active()) return;
           if (result.isEmpty) {

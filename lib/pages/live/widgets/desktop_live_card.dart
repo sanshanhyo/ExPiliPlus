@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart' show LuaContentBadge;
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/http/user.dart';
@@ -9,8 +10,7 @@ import 'package:yuri/common/widgets/image/network_img_layer.dart';
 import 'package:yuri/common/widgets/video_card/desktop_video_thumbnail.dart';
 import 'package:yuri/http/live.dart';
 import 'package:yuri/models_new/live/live_feed_index/card_data_list_item.dart';
-import 'package:yuri/models_new/live/live_feed_index/feedback.dart'
-    show Reason;
+import 'package:yuri/models_new/live/live_feed_index/feedback.dart' show Reason;
 import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:yuri/utils/page_utils.dart';
 import 'package:yuri/utils/utils.dart';
@@ -181,6 +181,15 @@ class _DesktopLiveCardState extends State<DesktopLiveCard> {
                           ),
                         ),
                       ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 10,
+                    left: 70,
+                    right: 8,
+                    child: Align(
+                      alignment: Alignment.topRight,
+                      child: LuaContentBadge(item: room),
                     ),
                   ),
                   if (room.watchedShow?.textLarge case final text?)

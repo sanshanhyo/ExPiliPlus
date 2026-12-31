@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:yuri/http/live.dart';
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/models_new/live/live_feed_index/card_data_list_item.dart';
 import 'package:yuri/models_new/live/live_second_list/data.dart';
@@ -10,7 +11,8 @@ import 'package:yuri/utils/extension/scroll_controller_ext.dart';
 import 'package:get/get.dart';
 
 class LiveAreaChildController
-    extends CommonListController<LiveSecondData, CardLiveItem> {
+    extends CommonListController<LiveSecondData, CardLiveItem>
+    with LuaDiscoveryPaging {
   LiveAreaChildController(this.areaId, this.parentAreaId);
   final dynamic areaId;
   final dynamic parentAreaId;
@@ -31,7 +33,7 @@ class LiveAreaChildController
 
   @override
   void checkIsEnd(int length) {
-    if (count != null && length >= count!) {
+    if (count != null && serverLength(length) >= count!) {
       isEnd = true;
     }
   }
@@ -44,17 +46,19 @@ class LiveAreaChildController
       0,
       newTags?.indexWhere((e) => e.sortType == sortType) ?? 0,
     );
-    return response.cardList;
+    return discoveryRows(response, response.cardList);
   }
 
   @override
-  Future<LoadingState<LiveSecondData>> customGetData() =>
-      LiveHttp.liveSecondList(
-        pn: page,
-        areaId: areaId,
-        parentAreaId: parentAreaId,
-        sortType: sortType,
-      );
+  Future<LoadingState<LiveSecondData>> customGetData() => LuaDiscovery.display(
+    LiveHttp.liveSecondList(
+      pn: page,
+      areaId: areaId,
+      parentAreaId: parentAreaId,
+      sortType: sortType,
+    ),
+    'live',
+  );
 
   void onSelectTag(int index, String? sortType) {
     if (isLoading) {

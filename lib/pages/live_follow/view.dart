@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/pages/live/widgets/mobile_live_discovery.dart';
 import 'package:yuri/common/widgets/desktop_side_panel.dart';
 import 'package:yuri/common/skeleton/video_card_v.dart';
@@ -60,7 +61,12 @@ class _LiveFollowPageState extends State<LiveFollowPage> {
                 right: Style.safeSpace + padding.right,
                 bottom: padding.bottom + 100,
               ),
-              sliver: Obx(() => _buildBody(_controller.loadingState.value)),
+              sliver: Obx(
+                () => filteredPageFooter(
+                  _controller,
+                  _buildBody(_controller.loadingState.value),
+                ),
+              ),
             ),
           ],
         ),

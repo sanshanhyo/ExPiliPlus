@@ -1,3 +1,4 @@
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/common/widgets/custom_toast.dart';
 import 'package:yuri/common/widgets/image/network_img_layer.dart';
 import 'package:yuri/models/common/comment_plus_one_mode.dart';
@@ -79,6 +80,7 @@ SettingPreferenceReset? desktopSettingReset(String id) => switch (id) {
     keys: const [SettingBoxKey.appLanguage],
     onRestored: (_) async => AppLocaleController.syncFromStorage(),
   ),
+  'navBarSort' when StudioLayout.mobile => null,
   'navBarSort' ||
   'tabBarSort' ||
   'springDescription' ||
@@ -92,13 +94,7 @@ SettingPreferenceReset? desktopSettingReset(String id) => switch (id) {
     isModified: () => Pref.defaultHomePageIndex != NavigationBarType.home.index,
     requiresRestart: true,
   ),
-  'cardWidthLimits' => SettingPreferenceReset.preferences(
-    keys: const [
-      SettingBoxKey.recommendCardWidth,
-      SettingBoxKey.smallCardWidth,
-    ],
-    requiresRestart: true,
-  ),
+  'cardWidthLimits' ||
   SettingBoxKey.smallCardWidth => SettingPreferenceReset.preferences(
     keys: const [SettingBoxKey.smallCardWidth],
     requiresRestart: true,

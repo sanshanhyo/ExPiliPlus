@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/pages/live/widgets/mobile_live_discovery.dart';
 import 'package:yuri/common/skeleton/video_card_v.dart';
 import 'package:yuri/common/style.dart';
@@ -66,7 +67,12 @@ class _LiveAreaChildPageState extends State<LiveAreaChildPage>
               right: Style.safeSpace,
               bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
             ),
-            sliver: Obx(() => _buildBody(_controller.loadingState.value)),
+            sliver: Obx(
+              () => filteredPageFooter(
+                _controller,
+                _buildBody(_controller.loadingState.value),
+              ),
+            ),
           ),
         ],
       ),

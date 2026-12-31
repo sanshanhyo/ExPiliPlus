@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/models/dynamics/up.dart';
 
 /// The first request is always recent activity. In "all followed" mode it
@@ -21,7 +22,8 @@ class FollowPagination {
   List<UpItem> accept(FollowUpModel response, {required bool first}) {
     final incoming = response.upList ?? const <UpItem>[];
     if (showAll) {
-      hasNext = first || incoming.isNotEmpty;
+      hasNext =
+          first || incoming.isNotEmpty || LuaDiscovery.removed(response) > 0;
       if (!first) page++;
       offset = '';
     } else {

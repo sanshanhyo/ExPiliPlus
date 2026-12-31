@@ -1,3 +1,6 @@
+import 'package:yuri/services/lua/lua_content.dart';
+import 'package:yuri/services/lua/lua_video_hooks.dart';
+
 import 'dart:io' show Platform;
 
 import 'package:yuri/utils/feed_back.dart';
@@ -87,6 +90,8 @@ class SearchAllUserItem extends StatelessWidget {
                                     : null,
                               ),
                             ),
+                            if (LuaContent.badge(item) != null)
+                              Flexible(child: LuaContentBadge(item: item)),
                             if (item.level case final level?)
                               BiliUtils.levelPicture(
                                 level,
@@ -196,9 +201,11 @@ Widget _buildVideoItem(
         onTap: () => pushVideoH(video),
         onLongPress: PlatformUtils.isMobile
             ? () {
-                feedBack(Platform.isIOS
-                    ? HapticFeedback.heavyImpact
-                    : HapticFeedback.vibrate);
+                feedBack(
+                  Platform.isIOS
+                      ? HapticFeedback.heavyImpact
+                      : HapticFeedback.vibrate,
+                );
                 onLongPress();
               }
             : null,
@@ -217,6 +224,7 @@ Widget _buildVideoItem(
                       ? BorderRadius.circular(11)
                       : _kBorderRadius,
                 ),
+                LuaContentOverlay(item: video),
                 Positioned(
                   left: 0,
                   right: 0,

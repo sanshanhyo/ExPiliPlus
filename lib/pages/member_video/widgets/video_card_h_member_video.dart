@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart';
 import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/style.dart';
 import 'package:yuri/common/widgets/badge.dart';
@@ -122,6 +123,7 @@ class VideoCardHMemberVideo extends StatelessWidget {
                                   width: maxWidth,
                                   height: maxHeight,
                                 ),
+                              LuaContentOverlay(item: videoItem),
                               if (fromViewAid != null &&
                                   fromViewAid == videoItem.param)
                                 Positioned.fill(

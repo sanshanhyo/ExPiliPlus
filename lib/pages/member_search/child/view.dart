@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
 import 'package:yuri/common/widgets/loading_widget/http_error.dart';
 import 'package:yuri/http/loading_state.dart';
@@ -46,10 +47,18 @@ class _MemberSearchChildPageState extends State<MemberSearchChildPage>
             ),
             sliver: switch (widget.searchType) {
               MemberSearchType.archive => Obx(
-                () => _buildBody(_controller.loadingState.value),
+                () => filteredPageFooter(
+                  _controller,
+                  _buildBody(_controller.loadingState.value),
+                ),
               ),
               MemberSearchType.dynamic => buildPage(
-                Obx(() => _buildBody(_controller.loadingState.value)),
+                Obx(
+                  () => filteredPageFooter(
+                    _controller,
+                    _buildBody(_controller.loadingState.value),
+                  ),
+                ),
               ),
             },
           ),

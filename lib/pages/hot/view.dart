@@ -1,3 +1,5 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
+import 'package:yuri/pages/home/widgets/mobile_home_fallback.dart';
 import 'package:yuri/router/mobile_page_route.dart';
 import 'package:yuri/common/widgets/desktop_side_panel.dart';
 import 'package:yuri/pages/hot/mobile_discovery.dart';
@@ -102,6 +104,7 @@ class _HotPageState extends State<HotPage>
         physics: const AlwaysScrollableScrollPhysics(),
         controller: controller.scrollController,
         slivers: [
+          ?MobileHomeFallback.sliverOf(context),
           if (Pref.showHotRcmd && PlatformUtils.isMobile)
             SliverToBoxAdapter(
               child: DiscoveryShortcuts(
@@ -139,7 +142,10 @@ class _HotPageState extends State<HotPage>
           SliverPadding(
             padding: const EdgeInsets.only(top: 7, bottom: 100),
             sliver: Obx(
-              () => _buildBody(controller.loadingState.value),
+              () => filteredPageFooter(
+                controller,
+                _buildBody(controller.loadingState.value),
+              ),
             ),
           ),
         ],

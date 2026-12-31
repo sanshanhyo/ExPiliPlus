@@ -60,7 +60,15 @@ class HorizontalMemberPageController
 
   @override
   bool customHandleResponse(bool isRefresh, Success response) {
-    SpaceArchiveData data = response.response;
+    final SpaceArchiveData data = response.response;
+    if (!isLoadPrevious) {
+      filteredPagePending =
+          data.filteredEmpty &&
+          data.hasNext == true &&
+          data.lastCursor != lastAid;
+    }
+    if (page == 1 || isLoadPrevious) firstAid = data.firstCursor ?? firstAid;
+    if (page == 1 || !isLoadPrevious) lastAid = data.lastCursor ?? lastAid;
     count = data.count;
     if (isRefresh) {
       if (isLoadPrevious) {
@@ -78,8 +86,6 @@ class HorizontalMemberPageController
         (data.item ??= <SpaceArchiveItem>[]).insertAll(0, response!);
       }
     }
-    firstAid = data.item?.firstOrNull?.param;
-    lastAid = data.item?.lastOrNull?.param;
     loadingState.value = Success(data.item);
     isLoadPrevious = false;
     page++;

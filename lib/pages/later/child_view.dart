@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/common/widgets/media_library.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
@@ -61,7 +62,10 @@ class _LaterViewChildPageState extends State<LaterViewChildPage>
                   (widget.layout == null ? 85 : 12),
             ),
             sliver: Obx(
-              () => _buildBody(_laterController.loadingState.value),
+              () => filteredPageFooter(
+                _laterController,
+                _buildBody(_laterController.loadingState.value),
+              ),
             ),
           ),
         ],

@@ -15,6 +15,15 @@ const luaUiLimits = <String, int>{
   'maxCanvasWidth': 1024,
   'maxCanvasHeight': 512,
   'maxColumns': 6,
+  'maxRows': 20,
+  'maxOptions': 12,
+  'maxMotionMs': 1200,
+  'maxScrollHeight': 600,
+  'maxPathPoints': 32,
+  'maxTotalPathPoints': 512,
+  'maxCanvasLabels': 16,
+  'maxTotalCells': 120,
+  'maxOverlays': 3,
 };
 
 const luaUiIcons = <String>[
@@ -34,7 +43,15 @@ const luaUiIcons = <String>[
   'settings',
 ];
 
-const _children = {'children': 'LuaNode[]'};
+const _children = {'children': 'LuaNode[]', 'gap': 'number?'};
+const _child = {'child': 'LuaNode'};
+const _typography = {
+  'color': 'string?',
+  'size': 'number?',
+  'bold': 'boolean?',
+  'align': 'string?',
+  'lines': 'integer?',
+};
 const _label = {'text': 'string'};
 const _button = {'text': 'string', 'action': 'string'};
 const _size = {'width': 'number?', 'height': 'number?'};
@@ -42,7 +59,7 @@ const _paint = {'color': 'string?', 'stroke': 'number?'};
 const _point = {'x': 'number', 'y': 'number'};
 const _control = {'text': 'string?', 'action': 'string'};
 const luaUiNodes = <String, Map<String, String>>{
-  'text': _label,
+  'text': {..._label, ..._typography},
   'title': _label,
   'metric': _label,
   'badge': _label,
@@ -50,10 +67,57 @@ const luaUiNodes = <String, Map<String, String>>{
   'link': _button,
   'column': _children,
   'list': _children,
+  'wrap': _children,
+  'space': _size,
+  'scroll': {..._children, 'height': 'number?'},
+  'box': {
+    ..._child,
+    'width': 'number?',
+    'padding': 'number?',
+    'radius': 'number?',
+    'color': 'string?',
+    'gradient': 'string?',
+    'border': 'string?',
+    'durationMs': 'integer?',
+  },
+  'align': {..._child, 'x': 'number?', 'y': 'number?'},
+  'transform': {
+    ..._child,
+    'turns': 'number?',
+    'scale': 'number?',
+    'opacity': 'number?',
+    'durationMs': 'integer?',
+  },
+  'tabs': {
+    ..._children,
+    'labels': 'string[]',
+    'index': 'integer?',
+    'action': 'string?',
+  },
+  'details': {..._children, 'text': 'string', 'expanded': 'boolean?'},
+  'table': {'rows': 'string[][]', 'header': 'boolean?'},
+  'dialog': {..._child, 'text': 'string'},
+  'sheet': {..._child, 'text': 'string'},
+  'checkbox': {..._control, 'value': 'boolean'},
+  'select': {..._control, 'options': 'string[]', 'index': 'integer?'},
+  'choices': {..._control, 'options': 'string[]', 'index': 'integer?'},
+  'reorder': {..._control, 'items': 'string[]', 'height': 'number?'},
+  'tile': {
+    'text': 'string',
+    'subtitle': 'string?',
+    'icon': 'string?',
+    'action': 'string?',
+  },
+  'pixels': {
+    'rgba': 'string',
+    'width': 'integer',
+    'height': 'integer',
+    'size': 'number?',
+  },
   'row': _children,
   'card': _children,
-  'grid': {..._children, 'columns': 'integer?'},
-  'stack': _children,
+  'grid': {'children': 'LuaNode[]', 'columns': 'integer?'},
+  'stack': {'children': 'LuaNode[]'},
   'divider': {},
   'progress': {'value': 'number'},
   'dice': {'left': 'integer', 'right': 'integer'},
@@ -101,6 +165,60 @@ const luaCanvasOps = <String, Map<String, String>>{
     'fill': 'boolean?',
     ..._paint,
   },
+  'ellipse': {
+    ..._point,
+    'width': 'number',
+    'height': 'number',
+    'fill': 'boolean?',
+    ..._paint,
+  },
+  'rounded': {
+    ..._point,
+    'width': 'number',
+    'height': 'number',
+    'radius': 'number?',
+    'fill': 'boolean?',
+    ..._paint,
+  },
+  'arc': {
+    ..._point,
+    'width': 'number',
+    'height': 'number',
+    'start': 'number',
+    'sweep': 'number',
+    'fill': 'boolean?',
+    ..._paint,
+  },
+  'path': {
+    'points': 'number[]',
+    'closed': 'boolean?',
+    'fill': 'boolean?',
+    ..._paint,
+  },
+  'label': {..._point, 'text': 'string', 'size': 'number?', 'color': 'string?'},
   'circle': {..._point, 'radius': 'number', 'fill': 'boolean?', ..._paint},
   'line': {..._point, 'x2': 'number', 'y2': 'number', ..._paint},
+};
+
+/// Presentation semantics shared with the SDK and offline UI inspectors.
+const luaUiNotes = <String, String>{
+  'text': 'size 10–48，lines 1–12，align 为 start/center/end，color 使用 #RRGGBB。',
+  'box': '裁切圆角容器。width 32–1024，padding 0–48，radius 0–64。color 与 gradient 组合为左上至右下渐变。durationMs 只用于属性更新。',
+  'transform': '中心缩放 scale 0.1–2，turns 按圈，opacity 0–1。裁切在原区域内。动画最长 1200ms，跟随减少动态设置。',
+  'wrap': '按空间自动换行。gap 是子节点间距，范围 0–48 逻辑像素。',
+  'align': 'x/y 取 -1 至 1，中心为 0。纵向滚动区域内高度按内容收缩。',
+  'space': '宽高各 0–96 逻辑像素。',
+  'scroll': '垂直滚动区域，height 为最大高度 48–600，默认 240。',
+  'tabs': 'labels 与 children 按相同位置配对，index 从 1 开始。切换后若有 action，则 input=change，value 为新序号。',
+  'details': '点标题在本地展开或收起，expanded 指定初始状态。',
+  'choices': '选中序号 index 从 1 开始。input=change，value 为序号，最多 12 个选项。',
+  'select': '选中序号 index 从 1 开始。input=change，value 为序号，最多 12 个选项。',
+  'checkbox': 'input=change，value 为布尔值。',
+  'tile': '带可选图标和副标题的行。提供 action 时点击发送 input=tap。',
+  'reorder': '拖放后发送 input=change，value 字符串为“原位置:最终位置”，均从 1 开始。脚本负责更新 items。最多 20 项。',
+  'table': 'rows 为字符串二维数组。可横向滚动，header=true 时首行加亮。最多 20 行、6 列，同一界面共 120 格。',
+  'pixels': '使用 media.pixels 的 width/height 和 RGBA8 Base64，最长边 32 个采样点。size 控制画面长边，和 image 共用图片配额。',
+  'dialog': '点击 text 按钮后打开带宿主关闭按钮的弹窗，显示 child。最多 3 层。',
+  'sheet': '点击 text 按钮后打开带宿主关闭按钮的底部面板，显示 child。最多 3 层。',
+  'canvas': '坐标与尺寸归一化至 0–1。arc 的 start 和 sweep 按圈。path.points 为 x,y 交替的数值数组，2–32 点，默认描边。label 最长 64 字符。每棵 UI 树最多 512 个路径点及 16 个绘制标签。',
 };

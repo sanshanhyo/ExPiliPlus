@@ -4,6 +4,7 @@ import 'package:yuri/http/user.dart';
 import 'package:yuri/models_new/history/list.dart';
 import 'package:yuri/utils/accounts.dart';
 import 'package:yuri/utils/id_utils.dart';
+import 'package:yuri/utils/platform_utils.dart';
 import 'package:flutter/foundation.dart';
 
 String? desktopWatchHistoryKey({int? aid, String? bvid, int? episodeId}) {
@@ -44,7 +45,7 @@ class _WatchEntry {
 }
 
 /// A shared, bounded view of the signed-in history account's recent playback.
-/// Cards read the index synchronously. Only the desktop page lifecycle fetches.
+/// Desktop cover marks and explicitly mounted mobile shelves share this index.
 class DesktopWatchHistory extends ChangeNotifier {
   DesktopWatchHistory({
     required this._fetch,
@@ -76,7 +77,45 @@ class DesktopWatchHistory extends ChangeNotifier {
   bool _active = false;
   bool _disposed = false;
 
+  int _mobileReaders = 0;
+  bool get mobileListening => _mobileReaders > 0;
+
+  /// A normal mobile home never requests history. Multiple copies of the
+  /// same shelf share one fetch, and the last unmount invalidates pending work.
+  void retainMobileShelf() {
+    if (_disposed || ++_mobileReaders != 1) return;
+    Accounts.libraryRevision.addListener(_mobileAccountChanged);
+    unawaited(refresh());
+  }
+
+  void _mobileAccountChanged() {
+    if (_disposed || !mobileListening) return;
+    _clearMobileCache();
+    notifyListeners();
+    unawaited(refresh());
+  }
+
+  void _clearMobileCache() {
+    _revision++;
+    _pending = null;
+    _lastAttempt = null;
+    _mid = null;
+    _active = false;
+    _entries.clear();
+    _local.clear();
+    _recentParts.clear();
+  }
+
+  void releaseMobileShelf() {
+    if (!mobileListening || --_mobileReaders != 0) return;
+    Accounts.libraryRevision.removeListener(_mobileAccountChanged);
+    _clearMobileCache();
+  }
+
   static int? _historyAccountId() {
+    // Deliberately do not fall back to the main account for an incognito
+    // heartbeat. The user can still open History manually.
+    if (PlatformUtils.isMobile && !Accounts.heartbeat.isLogin) return null;
     final account = Accounts.history;
     return account.isLogin ? account.mid : null;
   }
@@ -218,6 +257,12 @@ class DesktopWatchHistory extends ChangeNotifier {
     if (_disposed || mid <= 0 || mid != _accountId() || progress < -1) return;
     _syncAccount();
     final partKey = cid == null || cid <= 0 ? null : (key, cid);
+    // The next route return needs a title and thumbnail for a new video.
+    // Never fetch on the playback heartbeat itself.
+    if (mobileListening &&
+        (!_entries.containsKey(key) || _entries[key]?.cid != cid)) {
+      _lastAttempt = null;
+    }
     final previous = _local[key]?.entry ?? _entries[key];
     final previousPart = partKey == null ? previous : _recentParts[partKey];
     final samePart = previousPart ?? (previous?.cid == cid ? previous : null);
@@ -323,6 +368,10 @@ class DesktopWatchHistory extends ChangeNotifier {
 
   @override
   void dispose() {
+    if (mobileListening) {
+      Accounts.libraryRevision.removeListener(_mobileAccountChanged);
+      _mobileReaders = 0;
+    }
     _disposed = true;
     super.dispose();
   }

@@ -114,11 +114,13 @@ void main() {
       catalog = DesktopSettingsCatalog.mobile(settingsContext);
       expect(
         catalog.categories.map((c) => c.id),
-        DesktopSettingsCategoryId.values.where((id) => id != .scripts),
+        DesktopSettingsCategoryId.values.where(
+          (id) => id != .scripts || LuaService.supported,
+        ),
       );
       expect(
         catalog.search('lua').any((entry) => entry.category.id == .scripts),
-        isFalse,
+        LuaService.supported,
       );
       expect(catalog.unassignedLegacyIds, isEmpty);
       final ids = catalog.categories

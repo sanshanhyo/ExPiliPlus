@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart';
 import 'package:yuri/utils/platform_utils.dart';
 import 'package:yuri/pages/search_panel/mobile_result_items.dart';
 import 'package:yuri/common/widgets/pendant_avatar.dart';
@@ -46,40 +47,47 @@ class SearchUserItem extends StatelessWidget {
               roomId: item.isLive == 1 ? item.roomId : null,
             ),
             const SizedBox(width: 10),
-            Column(
-              mainAxisSize: MainAxisSize.max,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      item.uname!,
-                      style: const TextStyle(
-                        fontSize: 14,
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.max,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          item.uname!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    BiliUtils.levelPicture(
-                      item.level!,
-                      isSeniorMember: item.isSeniorMember == 1,
-                      height: 11,
-                    ),
-                  ],
-                ),
-                Text(
-                  context.l10n.memberFollowersAndVideos(
-                    NumUtils.numFormat(item.fans),
-                    NumUtils.numFormat(item.videos),
+                      LuaContentBadge(item: item),
+                      const SizedBox(width: 6),
+                      BiliUtils.levelPicture(
+                        item.level!,
+                        isSeniorMember: item.isSeniorMember == 1,
+                        height: 11,
+                      ),
+                    ],
                   ),
-                  style: style,
-                ),
-                if (item.officialVerify?.desc?.isNotEmpty == true)
                   Text(
-                    item.officialVerify!.desc!,
+                    context.l10n.memberFollowersAndVideos(
+                      NumUtils.numFormat(item.fans),
+                      NumUtils.numFormat(item.videos),
+                    ),
                     style: style,
                   ),
-              ],
+                  if (item.officialVerify?.desc?.isNotEmpty == true)
+                    Text(
+                      item.officialVerify!.desc!,
+                      style: style,
+                    ),
+                ],
+              ),
             ),
           ],
         ),

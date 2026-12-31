@@ -1,3 +1,5 @@
+import 'package:yuri/services/lua/lua_public_video.dart';
+import 'package:yuri/services/lua/lua_content.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/http/member.dart';
 import 'package:yuri/models/common/member/archive_sort_type_app.dart';
@@ -43,13 +45,28 @@ class MemberSSWebCtr
   }
 
   @override
-  Future<LoadingState<SeasonWebData>> customGetData() =>
-      MemberHttp.seasonSeriesWeb(
-        type: _type,
-        mid: mid,
-        id: _id,
-        ps: ps,
-        pn: page,
-        sort: order.value,
-      );
+  Future<LoadingState<SeasonWebData>> customGetData() {
+    Future<LoadingState<SeasonWebData>> fetch(int n) =>
+        MemberHttp.seasonSeriesWeb(
+          type: _type,
+          mid: mid,
+          id: _id,
+          ps: ps,
+          pn: n,
+          sort: order.value,
+        );
+    if (!LuaContent.has('space')) return fetch(page);
+    final generation = requestGeneration;
+    return LuaPublicVideo.page<SeasonWebData, SeasonArchive>(
+      source: 'space',
+      first: page,
+      fetch: fetch,
+      rows: (data) => data.archives,
+      replace: (data, items) => data..archives = items,
+      current: () => !isClosed && generation == requestGeneration,
+      consumed: consumeFilteredPage,
+      spaceId: int.tryParse(mid.toString()),
+      hasMore: (data, n) => n * ps < (data.page?.total ?? 0),
+    );
+  }
 }

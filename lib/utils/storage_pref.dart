@@ -1,4 +1,5 @@
 import 'package:yuri/models/common/live_preview_mode.dart';
+
 import 'dart:io';
 
 import 'package:crypto/crypto.dart' show Digest;
@@ -32,6 +33,7 @@ import 'package:yuri/models/common/video/subtitle_pref_type.dart';
 import 'package:yuri/models/common/video/video_decode_type.dart';
 import 'package:yuri/models/user/danmaku_rule.dart';
 import 'package:yuri/models/user/info.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/pages/setting/pages/fullscreen_sc.dart'
     show kFullScreenSCWidth;
 import 'package:yuri/pages/video/widgets/player_quick_actions.dart';
@@ -302,8 +304,20 @@ abstract final class Pref {
           .toSet() ??
       MsgUnReadType.values.toSet();
 
-  static List<NavigationBarType> get navigationBars =>
-      navigationBarsFor(desktop: PlatformUtils.isDesktop);
+  static List<NavigationBarType> get navigationBars {
+    if (!StudioLayout.mobile) {
+      return navigationBarsFor(desktop: PlatformUtils.isDesktop);
+    }
+    // On a phone "mine" opens a drawer, not a page the app can start on.
+    final destinations = StudioLayout.tablet
+        ? NavigationBarType.values
+        : NavigationBarType.desktopValues;
+    return [
+      for (final id in StudioLayout.current.resolvedItems(.sidebar))
+        for (final page in destinations)
+          if (page.name == id) page,
+    ];
+  }
 
   static bool get usesPhoneDrawer =>
       PlatformUtils.isMobile && !DeviceUtils.isTablet;
@@ -1269,8 +1283,9 @@ abstract final class Pref {
   static bool get showDesktopDanmakuBar =>
       _setting.get(SettingBoxKey.showDesktopDanmakuBar, defaultValue: true);
 
-  static LivePreviewMode get desktopLivePreview =>
-      LivePreviewMode.fromStorage(_setting.get(SettingBoxKey.desktopLivePreview));
+  static LivePreviewMode get desktopLivePreview => LivePreviewMode.fromStorage(
+    _setting.get(SettingBoxKey.desktopLivePreview),
+  );
 
   static bool get desktopShowHotBanner =>
       _setting.get(SettingBoxKey.desktopShowHotBanner, defaultValue: false);

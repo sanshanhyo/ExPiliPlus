@@ -4,8 +4,14 @@ import 'dart:io';
 import 'package:yuri/services/lua/lua_contract.dart';
 import 'package:yuri/services/lua/lua_ui_contract.dart';
 
+import 'content.dart';
+import 'kernel.dart';
+
 const apiVersion = 1;
 const hookNotes = {
+  'event': '已订阅的事件。检查 event 和 payload，允许同名事件合并。',
+  'result': '宿主请求的响应。读取 origin、input、round、responses、carry，最终返回原入口需要的值。',
+  'content': '按来源订阅已加载的内容。除 content.read 外必须声明每个来源对应权限，详见内容来源矩阵。',
   'page': '独立页面和侧栏入口。返回一棵 UI 树，状态变化时重新构建。',
   'widget': '首页组件。组件的 open 动作保留给当前插件的 page。',
   'action': '组件交互或快捷操作。返回完整 state 即可刷新自己的页面与组件。',
@@ -13,7 +19,8 @@ const hookNotes = {
   'filter': '每批最多 32 条推荐视频。true 保留，false 隐藏，不改变顺序。',
   'player': '点播打开或结束时触发，event 取 open 或 end。',
   'button': '播放控件或其快捷键触发，event 为 click。',
-  'progress': '每秒最多一次，event 为 progress。未授权 player.control 时只处理状态。',
+  'progress':
+      '每秒最多一次，event 为 progress。未授权 player.control 时仍可更新 state 和已开通的 memory。',
   'playerMenu': '播放器菜单触发，event 为 menu。',
   'danmaku': '在线点播新载入的普通弹幕分段，每批最多 96 条。true 保留，false 隐藏。',
   'subtitle': '在线点播新载入的字幕轨道，每批最多 96 条。返回纯文本，空串隐藏，时间不变。',
@@ -25,14 +32,23 @@ const hookNotes = {
 
 Map<String, Object> contract() => {
   'api': apiVersion,
+  'kernel': kernelContract(),
   'manifest': luaManifestFields,
   'permissions': luaPermissionLabels,
   'library': luaLibraryPermissions,
   'fields': luaFields,
+  'objects': luaObjectCatalog,
   'hooks': {
     for (final entry in luaHookPermissions.entries)
       entry.key: {
         'label': luaHookLabels[entry.key]!,
+        if (entry.key == 'content') ...{
+          'version': luaContentVersion,
+          'sources': sourceMatrix(),
+          'units': units,
+          'requiredItemFields': ['source', 'type'],
+          'missing': 'nil',
+        },
         'description': hookNotes[entry.key]!,
         'requiredPermissions': entry.value,
         'input': {...luaFields['LuaContext']!, ...luaInputs[entry.key]!},
@@ -42,6 +58,7 @@ Map<String, Object> contract() => {
   'inputKinds': luaInputKinds.toList(),
   'limits': luaLimits,
   'ui': {
+    'notes': luaUiNotes,
     'nodes': luaUiNodes,
     'ops': luaCanvasOps,
     'icons': luaUiIcons,
@@ -74,10 +91,30 @@ String annotations() {
     ..writeln('---@alias YuriHook ${literals(luaHookPermissions.keys)}')
     ..writeln('---@alias YuriPermission ${literals(luaPermissionLabels.keys)}')
     ..writeln('---@alias YuriInput ${literals(luaInputKinds)}')
-    ..writeln('---@alias YuriIcon ${literals(luaUiIcons)}');
+    ..writeln('---@alias YuriIcon ${literals(luaUiIcons)}')
+    ..writeln('---@alias YuriContentSource ${literals(luaContentSources.keys)}')
+    ..writeln(
+      '---@alias YuriContentType ${literals(luaContentTypes.values.expand((e) => e).toSet())}',
+    )
+    ..writeln(
+      '---@alias YuriContentField ${literals(luaContentItemFields.keys)}',
+    )
+    ..writeln(kernelTypes());
+  for (final name in luaObjectTypes.where((s) => !luaFields.containsKey(s))) {
+    final obj = describeLuaObject(name)!;
+    type('YuriObject$name', (obj['fields'] as Map).cast<String, String>());
+  }
   for (final e in luaFields.entries) {
     type(e.key, {
       ...e.value,
+      if (e.key == 'LuaContentItem') ...{
+        'source': 'YuriContentSource',
+        'type': 'YuriContentType',
+      },
+      if (e.key == 'LuaRequest' || e.key == 'LuaResponse')
+        'method': 'YuriMethod',
+      if (e.key == 'LuaObjectRef') 'type': 'YuriResolvable',
+      if (e.key == 'LuaObjectDescriptor') 'name': 'YuriObjectName',
       if (e.key == 'LuaOption') 'type': '"text"|"number"|"bool"',
     });
   }
@@ -106,15 +143,22 @@ String annotations() {
     b.writeln('---${hookNotes[h]}');
     type('Yuri${cap(h)}Context: LuaContext', {
       ...luaInputs[h]!,
+      if (h == 'content') 'source': 'YuriContentSource',
+      if (h == 'event') 'event': 'YuriEvent',
       if (h == 'action') 'input': 'YuriInput?',
     });
   }
   type('YuriPlugin', {
     ...luaManifestFields,
     'hooks': 'YuriHook[]',
+    'methods': 'YuriMethod[]?',
+    'events': 'YuriEvent[]?',
+    'contentSources': 'YuriContentSource[]?',
+    'contentTypes': 'YuriContentType[]?',
+    'contentFields': 'YuriContentField[]?',
     'permissions': 'YuriPermission[]?',
     for (final h in luaHookPermissions.keys)
-      h: 'fun(ctx: Yuri${cap(h)}Context): ${luaOutputs[h]}|nil',
+      h: 'fun(ctx: Yuri${cap(h)}Context): ${luaOutputs[h]}|LuaRequestBatch|nil',
   });
   return '${b.toString().trimRight()}\n';
 }
@@ -150,7 +194,10 @@ String reference() {
     }
     b.writeln('- 返回　`${luaOutputs[h]}`');
   }
-  b.writeln('\n## 数据类型');
+  b
+    ..writeln(kernelDoc())
+    ..writeln(matrixDoc())
+    ..writeln('\n## 数据类型');
   luaFields.forEach(fields);
   b.writeln(
     '\n## UI 节点\n\n必填 type 使用下列名称之一。图标名可选 ${luaUiIcons.join("、")}。\n\n交互 input 可取 ${luaInputKinds.join("、")}。',

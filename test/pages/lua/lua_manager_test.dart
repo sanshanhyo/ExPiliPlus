@@ -16,13 +16,17 @@ void main() {
   });
   tearDownAll(() => temp.delete(recursive: true));
 
-  Future<void> open(WidgetTester tester, {double width = 820}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    double width = 820,
+    bool mobile = false,
+  }) async {
     await tester.binding.setSurfaceSize(Size(width, 720));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData.dark(),
-        home: const Scaffold(body: LuaManager()),
+        home: Scaffold(body: LuaManager(mobile: mobile)),
       ),
     );
     await tester.pumpAndSettle();
@@ -33,6 +37,24 @@ void main() {
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('phone routes widget placement through the layout editor only', (
+    tester,
+  ) async {
+    await open(tester, width: 320, mobile: true);
+    final menu = find.byKey(const ValueKey('lua-menu-yuri.dice'));
+    await click(tester, menu);
+    expect(find.text('首页布局'), findsOneWidget);
+    expect(find.text('侧边栏布局'), findsNothing);
+    expect(find.text('添加到首页'), findsNothing);
+    expect(find.text('导航栏布局'), findsOneWidget);
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+    await click(tester, find.text('双骰探险'));
+    expect(find.text('快捷键'), findsNothing);
+    await click(tester, find.text('关闭'));
+    expect(tester.takeException(), isNull);
+  });
 
   test('forking a bundled script changes its identity, not the handlers', () {
     for (final script in luaExamples) {

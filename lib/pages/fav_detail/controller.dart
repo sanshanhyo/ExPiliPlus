@@ -1,6 +1,7 @@
 import 'package:yuri/router/mobile_page_route.dart';
 import 'package:yuri/common/widgets/dialog/dialog.dart';
 import 'package:yuri/http/fav.dart';
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/models/common/fav_order_type.dart';
 import 'package:yuri/models/common/video/source_type.dart';
@@ -91,7 +92,7 @@ mixin BaseFavController
 
 class FavDetailController
     extends MultiSelectController<FavDetailData, FavDetailItemModel>
-    with BaseFavController, PageOrderMixin {
+    with BaseFavController, PageOrderMixin, LuaDiscoveryPaging {
   FavDetailController({this.initialMediaId, this.initialHeroTag});
 
   final int? initialMediaId;
@@ -148,12 +149,12 @@ class FavDetailController
     } else if (response.hasMore == false) {
       isEnd = true;
     }
-    return response.medias;
+    return discoveryRows(response, response.medias);
   }
 
   @override
   void checkIsEnd(int length) {
-    if (length >= folderInfo.value.mediaCount) {
+    if (serverLength(length) >= folderInfo.value.mediaCount) {
       isEnd = true;
     }
   }
@@ -175,14 +176,16 @@ class FavDetailController
         ..refresh();
 
   @override
-  Future<LoadingState<FavDetailData>> customGetData() =>
-      FavHttp.userFavFolderDetail(
-        pn: page,
-        ps: _ps,
-        mediaId: mediaId,
-        order: order.value,
-        pageDesc: pageDesc,
-      );
+  Future<LoadingState<FavDetailData>> customGetData() => LuaDiscovery.display(
+    FavHttp.userFavFolderDetail(
+      pn: page,
+      ps: _ps,
+      mediaId: mediaId,
+      order: order.value,
+      pageDesc: pageDesc,
+    ),
+    'favorites',
+  );
 
   void toViewPlayAll() {
     if (loadingState.value case Success(:final response)) {

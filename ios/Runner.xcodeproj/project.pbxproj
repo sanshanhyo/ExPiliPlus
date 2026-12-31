@@ -24,6 +24,33 @@
 		B7D3A9F12FCB1A0000C0D3E1 /* PipPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7D3A9F02FCB1A0000C0D3E1 /* PipPlugin.swift */; };
 		BB6D04012FCB1A0000C0D3E1 /* LiquidGlassBottomBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB6D04002FCB1A0000C0D3E1 /* LiquidGlassBottomBar.swift */; };
 		DF1A09D09483E374447C7272 /* OjinjinNanoScorer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 567E1D9F4EAA4771007458CF /* OjinjinNanoScorer.swift */; };
+		6062FA61FD49B1F0505900AC /* lapi.c in Sources */ = {isa = PBXBuildFile; fileRef = E5514DDCC515CF10F50A0D56 /* lapi.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		ACB1934B918A5388EEFDBBF8 /* lauxlib.c in Sources */ = {isa = PBXBuildFile; fileRef = 132B1F1961C3D6E786907438 /* lauxlib.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		EB726CEB7817ACA29E694BC4 /* lbaselib.c in Sources */ = {isa = PBXBuildFile; fileRef = 7EBDF83577442F01684FECB1 /* lbaselib.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		5C5386933280E1C4AE41388A /* lcode.c in Sources */ = {isa = PBXBuildFile; fileRef = 3C5BB9A0D6AE64BA570D3D9D /* lcode.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		64D12F5180A7F3C680FB4531 /* lctype.c in Sources */ = {isa = PBXBuildFile; fileRef = A98D5FD68BC3E3FC97FEC648 /* lctype.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		04CC3218CBF7D3783805E69A /* ldebug.c in Sources */ = {isa = PBXBuildFile; fileRef = F5DF7792B94038879495A1B9 /* ldebug.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		DA429D6E2E7C2730719AAFB1 /* ldo.c in Sources */ = {isa = PBXBuildFile; fileRef = FE4C2F8C4D4F4F7DFF97FFAA /* ldo.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		408FF3E2D97DA79DA35F29AC /* ldump.c in Sources */ = {isa = PBXBuildFile; fileRef = 02B3DB518840F8568D168DBB /* ldump.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		DCB48FFBC19FF593E886B4F3 /* lfunc.c in Sources */ = {isa = PBXBuildFile; fileRef = B41FFF5A25E39185E30B4024 /* lfunc.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		919396799EA82EAE7B44F0E7 /* lgc.c in Sources */ = {isa = PBXBuildFile; fileRef = 273634BC297873F3B04B4568 /* lgc.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		1F91B9B2444FD812E2FEFF7B /* llex.c in Sources */ = {isa = PBXBuildFile; fileRef = 70BB058366DCEA030A2336E1 /* llex.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		FFF581ECE8EBD7288962979A /* lmathlib.c in Sources */ = {isa = PBXBuildFile; fileRef = F72FC6C576ABBF3AF4B8421D /* lmathlib.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		B348747C868415871F09C234 /* lmem.c in Sources */ = {isa = PBXBuildFile; fileRef = 0D907CB1FE5531D70D2B8852 /* lmem.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		73C2045AA08ED5ED16FD84C4 /* lobject.c in Sources */ = {isa = PBXBuildFile; fileRef = 4530A08FF4D8715DDB4BD439 /* lobject.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		66AB14C4EFA3339D29631AE4 /* lopcodes.c in Sources */ = {isa = PBXBuildFile; fileRef = 99B2622D39D28503FE111773 /* lopcodes.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		2D3E611E46F4274FAF5B9830 /* lparser.c in Sources */ = {isa = PBXBuildFile; fileRef = B9D63B7D90254FB689092456 /* lparser.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		7A9E36811105CC992886A44C /* lstate.c in Sources */ = {isa = PBXBuildFile; fileRef = BD2B4B58DA43D8A73FDCF192 /* lstate.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		E028468504B335FC9A8AD30A /* lstring.c in Sources */ = {isa = PBXBuildFile; fileRef = 8A381DED94B03E708C9FC7A7 /* lstring.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		41DFC0EBBAA6F78B58160CC1 /* lstrlib.c in Sources */ = {isa = PBXBuildFile; fileRef = C6704B6EB757FB3964D91742 /* lstrlib.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		A3A1C9DB8F861BDB58240114 /* ltable.c in Sources */ = {isa = PBXBuildFile; fileRef = A46AE3C168763E1271AC67B5 /* ltable.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		C4A8E28EB37FF1C92E99A7EE /* ltablib.c in Sources */ = {isa = PBXBuildFile; fileRef = DCC19A59A3EA2CF842574CDB /* ltablib.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		71A1305FC610DD4632EBCA9B /* ltm.c in Sources */ = {isa = PBXBuildFile; fileRef = BA6A2B41A7B5BD4945FC78E8 /* ltm.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		C0CC1EC1A13DCC9F5921FECC /* lundump.c in Sources */ = {isa = PBXBuildFile; fileRef = 6D9E8A1AA1F326F0F8100F3B /* lundump.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		F64A46C9BDA3A56DA3EF680F /* lutf8lib.c in Sources */ = {isa = PBXBuildFile; fileRef = 4F2E5EAC63C3C82723249416 /* lutf8lib.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		BACFACA1BBD20861DBEB118E /* lvm.c in Sources */ = {isa = PBXBuildFile; fileRef = CA58DB33EDD7C1B95E62B7B9 /* lvm.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		8DD7E0BFB4E24739FC03E824 /* lzio.c in Sources */ = {isa = PBXBuildFile; fileRef = B3958A86C8F995920C0C3EB9 /* lzio.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
+		13B9A05809EAD6CFD900DF83 /* yuri_lua.c in Sources */ = {isa = PBXBuildFile; fileRef = EB5D0C747C3AA0EC32C4DE0F /* yuri_lua.c */; settings = {COMPILER_FLAGS = "$(YURI_LUA_CFLAGS)"; }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -68,6 +95,33 @@
 		A7E909022D6479A1009F1001 /* GifExportSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GifExportSession.swift; sourceTree = "<group>"; };
 		B7D3A9F02FCB1A0000C0D3E1 /* PipPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipPlugin.swift; sourceTree = "<group>"; };
 		BB6D04002FCB1A0000C0D3E1 /* LiquidGlassBottomBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassBottomBar.swift; sourceTree = "<group>"; };
+		E5514DDCC515CF10F50A0D56 /* lapi.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lapi.c"; sourceTree = SOURCE_ROOT; };
+		132B1F1961C3D6E786907438 /* lauxlib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lauxlib.c"; sourceTree = SOURCE_ROOT; };
+		7EBDF83577442F01684FECB1 /* lbaselib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lbaselib.c"; sourceTree = SOURCE_ROOT; };
+		3C5BB9A0D6AE64BA570D3D9D /* lcode.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lcode.c"; sourceTree = SOURCE_ROOT; };
+		A98D5FD68BC3E3FC97FEC648 /* lctype.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lctype.c"; sourceTree = SOURCE_ROOT; };
+		F5DF7792B94038879495A1B9 /* ldebug.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/ldebug.c"; sourceTree = SOURCE_ROOT; };
+		FE4C2F8C4D4F4F7DFF97FFAA /* ldo.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/ldo.c"; sourceTree = SOURCE_ROOT; };
+		02B3DB518840F8568D168DBB /* ldump.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/ldump.c"; sourceTree = SOURCE_ROOT; };
+		B41FFF5A25E39185E30B4024 /* lfunc.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lfunc.c"; sourceTree = SOURCE_ROOT; };
+		273634BC297873F3B04B4568 /* lgc.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lgc.c"; sourceTree = SOURCE_ROOT; };
+		70BB058366DCEA030A2336E1 /* llex.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/llex.c"; sourceTree = SOURCE_ROOT; };
+		F72FC6C576ABBF3AF4B8421D /* lmathlib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lmathlib.c"; sourceTree = SOURCE_ROOT; };
+		0D907CB1FE5531D70D2B8852 /* lmem.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lmem.c"; sourceTree = SOURCE_ROOT; };
+		4530A08FF4D8715DDB4BD439 /* lobject.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lobject.c"; sourceTree = SOURCE_ROOT; };
+		99B2622D39D28503FE111773 /* lopcodes.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lopcodes.c"; sourceTree = SOURCE_ROOT; };
+		B9D63B7D90254FB689092456 /* lparser.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lparser.c"; sourceTree = SOURCE_ROOT; };
+		BD2B4B58DA43D8A73FDCF192 /* lstate.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lstate.c"; sourceTree = SOURCE_ROOT; };
+		8A381DED94B03E708C9FC7A7 /* lstring.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lstring.c"; sourceTree = SOURCE_ROOT; };
+		C6704B6EB757FB3964D91742 /* lstrlib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lstrlib.c"; sourceTree = SOURCE_ROOT; };
+		A46AE3C168763E1271AC67B5 /* ltable.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/ltable.c"; sourceTree = SOURCE_ROOT; };
+		DCC19A59A3EA2CF842574CDB /* ltablib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/ltablib.c"; sourceTree = SOURCE_ROOT; };
+		BA6A2B41A7B5BD4945FC78E8 /* ltm.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/ltm.c"; sourceTree = SOURCE_ROOT; };
+		6D9E8A1AA1F326F0F8100F3B /* lundump.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lundump.c"; sourceTree = SOURCE_ROOT; };
+		4F2E5EAC63C3C82723249416 /* lutf8lib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lutf8lib.c"; sourceTree = SOURCE_ROOT; };
+		CA58DB33EDD7C1B95E62B7B9 /* lvm.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lvm.c"; sourceTree = SOURCE_ROOT; };
+		B3958A86C8F995920C0C3EB9 /* lzio.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../macos/Lua/vendor/lzio.c"; sourceTree = SOURCE_ROOT; };
+		EB5D0C747C3AA0EC32C4DE0F /* yuri_lua.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "../native/lua/yuri_lua.c"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -107,6 +161,7 @@
 			isa = PBXGroup;
 			children = (
 				9740EEB11CF90186004384FC /* Flutter */,
+				93F1EEB531FC5E3020954E2A /* YuriLua */,
 				97C146F01CF9000F007C117D /* Runner */,
 				97C146EF1CF9000F007C117D /* Products */,
 				EFBDDDF3F822865E6D1BB6D7 /* Pods */,
@@ -155,6 +210,40 @@
 				32E2926120A1A8DC0E629BC6 /* Pods-Runner.profile.xcconfig */,
 			);
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		93F1EEB531FC5E3020954E2A /* YuriLua */ = {
+			isa = PBXGroup;
+			children = (
+				E5514DDCC515CF10F50A0D56 /* lapi.c */,
+				132B1F1961C3D6E786907438 /* lauxlib.c */,
+				7EBDF83577442F01684FECB1 /* lbaselib.c */,
+				3C5BB9A0D6AE64BA570D3D9D /* lcode.c */,
+				A98D5FD68BC3E3FC97FEC648 /* lctype.c */,
+				F5DF7792B94038879495A1B9 /* ldebug.c */,
+				FE4C2F8C4D4F4F7DFF97FFAA /* ldo.c */,
+				02B3DB518840F8568D168DBB /* ldump.c */,
+				B41FFF5A25E39185E30B4024 /* lfunc.c */,
+				273634BC297873F3B04B4568 /* lgc.c */,
+				70BB058366DCEA030A2336E1 /* llex.c */,
+				F72FC6C576ABBF3AF4B8421D /* lmathlib.c */,
+				0D907CB1FE5531D70D2B8852 /* lmem.c */,
+				4530A08FF4D8715DDB4BD439 /* lobject.c */,
+				99B2622D39D28503FE111773 /* lopcodes.c */,
+				B9D63B7D90254FB689092456 /* lparser.c */,
+				BD2B4B58DA43D8A73FDCF192 /* lstate.c */,
+				8A381DED94B03E708C9FC7A7 /* lstring.c */,
+				C6704B6EB757FB3964D91742 /* lstrlib.c */,
+				A46AE3C168763E1271AC67B5 /* ltable.c */,
+				DCC19A59A3EA2CF842574CDB /* ltablib.c */,
+				BA6A2B41A7B5BD4945FC78E8 /* ltm.c */,
+				6D9E8A1AA1F326F0F8100F3B /* lundump.c */,
+				4F2E5EAC63C3C82723249416 /* lutf8lib.c */,
+				CA58DB33EDD7C1B95E62B7B9 /* lvm.c */,
+				B3958A86C8F995920C0C3EB9 /* lzio.c */,
+				EB5D0C747C3AA0EC32C4DE0F /* yuri_lua.c */,
+			);
+			name = YuriLua;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -332,6 +421,33 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6062FA61FD49B1F0505900AC /* lapi.c in Sources */,
+				ACB1934B918A5388EEFDBBF8 /* lauxlib.c in Sources */,
+				EB726CEB7817ACA29E694BC4 /* lbaselib.c in Sources */,
+				5C5386933280E1C4AE41388A /* lcode.c in Sources */,
+				64D12F5180A7F3C680FB4531 /* lctype.c in Sources */,
+				04CC3218CBF7D3783805E69A /* ldebug.c in Sources */,
+				DA429D6E2E7C2730719AAFB1 /* ldo.c in Sources */,
+				408FF3E2D97DA79DA35F29AC /* ldump.c in Sources */,
+				DCB48FFBC19FF593E886B4F3 /* lfunc.c in Sources */,
+				919396799EA82EAE7B44F0E7 /* lgc.c in Sources */,
+				1F91B9B2444FD812E2FEFF7B /* llex.c in Sources */,
+				FFF581ECE8EBD7288962979A /* lmathlib.c in Sources */,
+				B348747C868415871F09C234 /* lmem.c in Sources */,
+				73C2045AA08ED5ED16FD84C4 /* lobject.c in Sources */,
+				66AB14C4EFA3339D29631AE4 /* lopcodes.c in Sources */,
+				2D3E611E46F4274FAF5B9830 /* lparser.c in Sources */,
+				7A9E36811105CC992886A44C /* lstate.c in Sources */,
+				E028468504B335FC9A8AD30A /* lstring.c in Sources */,
+				41DFC0EBBAA6F78B58160CC1 /* lstrlib.c in Sources */,
+				A3A1C9DB8F861BDB58240114 /* ltable.c in Sources */,
+				C4A8E28EB37FF1C92E99A7EE /* ltablib.c in Sources */,
+				71A1305FC610DD4632EBCA9B /* ltm.c in Sources */,
+				C0CC1EC1A13DCC9F5921FECC /* lundump.c in Sources */,
+				F64A46C9BDA3A56DA3EF680F /* lutf8lib.c in Sources */,
+				BACFACA1BBD20861DBEB118E /* lvm.c in Sources */,
+				8DD7E0BFB4E24739FC03E824 /* lzio.c in Sources */,
+				13B9A05809EAD6CFD900DF83 /* yuri_lua.c in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				A6C2F8E92FCB1A0000C0D3E1 /* SceneDelegate.swift in Sources */,
 				B7D3A9F12FCB1A0000C0D3E1 /* PipPlugin.swift in Sources */,

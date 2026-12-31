@@ -1,3 +1,5 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
+import 'package:yuri/pages/home/widgets/mobile_home_fallback.dart';
 import 'package:yuri/utils/feed_back.dart';
 import 'package:yuri/router/mobile_page_route.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
@@ -72,10 +74,16 @@ class _LivePageState extends State<LivePage>
           controller: controller.scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
+            ?MobileHomeFallback.sliverOf(context),
             Obx(() => _buildFollow(controller.topState.value.first)),
             Obx(() => _buildTop(controller.topState.value)),
             const SliverToBoxAdapter(child: SizedBox(height: 8)),
-            Obx(() => _buildBody(controller.loadingState.value)),
+            Obx(
+              () => filteredPageFooter(
+                controller,
+                _buildBody(controller.loadingState.value),
+              ),
+            ),
             const SliverPadding(padding: .only(bottom: 100)),
           ],
         ),
@@ -160,7 +168,8 @@ class _LivePageState extends State<LivePage>
             IconButton(
               tooltip: l.liveSearchHint,
               icon: const Icon(Icons.search_rounded, size: 21),
-              onPressed: () => MobilePageRoute.open<void>(const LiveSearchPage()),
+              onPressed: () =>
+                  MobilePageRoute.open<void>(const LiveSearchPage()),
             ),
             glassPopupButton<_LiveAction>(
               tooltip: l.feedMoreActions,
@@ -360,7 +369,8 @@ class _LivePageState extends State<LivePage>
                   ),
                 ),
                 TextButton(
-                  onPressed: () => MobilePageRoute.open<void>(const LiveFollowPage()),
+                  onPressed: () =>
+                      MobilePageRoute.open<void>(const LiveFollowPage()),
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),

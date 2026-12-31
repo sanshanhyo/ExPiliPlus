@@ -16,6 +16,7 @@ import 'package:yuri/utils/duration_utils.dart';
 import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:yuri/utils/page_utils.dart';
 import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/services/lua/lua_video_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
 // 视频卡片 - 水平布局
@@ -64,6 +65,27 @@ class VideoCardH extends StatelessWidget {
           clipBehavior: .none,
           children: [
             flight?.thumbnail(image) ?? image,
+            if (PlatformUtils.isMobile &&
+                template.order == null &&
+                videoItem.isLive != true &&
+                videoItem.badge == null)
+              Positioned(
+                top: 5,
+                left: 5,
+                right: 5,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxHeight * .55),
+                  child: LuaCoverBadges(video: videoItem),
+                ),
+              ),
+            if (!PlatformUtils.isMobile ||
+                template.order != null ||
+                videoItem.isLive == true ||
+                videoItem.badge != null)
+              LuaContentOverlay(
+                item: videoItem,
+                trailing: videoItem.badge == null ? 6 : maxWidth * .5,
+              ),
             if (videoItem.badge case final badge?)
               PBadge(
                 text: badge,
@@ -115,6 +137,11 @@ class VideoCardH extends StatelessWidget {
           ? ''
           : DateFormatUtils.dateFormat(videoItem.pubdate!);
       return LibraryItem(
+        video: LibraryVideoFields(
+          publicVideo: videoItem.isLive == true ? null : videoItem,
+          author: videoItem.owner.name,
+          date: date,
+        ),
         layout: layout,
         cover: cover,
         title: libraryTitle ?? Text(videoItem.title),

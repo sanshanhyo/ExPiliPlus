@@ -1,3 +1,4 @@
+import 'dart:async' show Timer;
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -7,16 +8,39 @@ import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/pages/studio/studio_group_view.dart';
 import 'package:yuri/pages/studio/studio_media_geometry.dart';
 import 'package:yuri/utils/storage_pref.dart';
+import 'package:yuri/features/home/home_tabs.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/pages/main/widgets/mobile_studio_navigation.dart';
+import 'package:yuri/utils/grid.dart' show SliverGridDelegateWithExtentAndRatio;
+import 'package:yuri/utils/storage.dart';
+import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 
 part 'studio_canvas.dart';
 part 'studio_profiles_menu.dart';
 part 'studio_composition.dart';
+part 'studio_mobile.dart';
 
 class StudioButton extends StatelessWidget {
   const StudioButton({super.key});
 
   static const title = '自定义布局';
   static const icon = Icons.dashboard_customize_outlined;
+
+  static StudioArea? matchMobileSearch(String query) {
+    final tokens = query.toLowerCase().split(RegExp(r'\s+'));
+    return const {
+          StudioArea.home: '自定义布局 首页主页 频道 组合 布局方案 推荐卡片密度 layout home',
+          StudioArea.sidebar: '自定义布局 导航栏 底栏 layout navigation',
+          StudioArea.card: '自定义布局 视频卡片 layout card',
+          StudioArea.player: '自定义布局 播放器 控件 layout player',
+        }.entries
+        .where((entry) => tokens.every(entry.value.contains))
+        .firstOrNull
+        ?.key;
+  }
 
   static Future<void> open(
     BuildContext context, {
@@ -48,6 +72,14 @@ const _areas = {
 };
 
 const _blocks = {
+  'home': ('首页', Icons.home_outlined),
+  'mine': ('我的', Icons.person_outline_rounded),
+  'dmChart': ('弹幕热度', Icons.insights_rounded),
+  'superResolution': ('超分', Icons.hd_outlined),
+  'viewPoints': ('看点', Icons.bookmarks_outlined),
+  'episode': ('选集', Icons.playlist_play_rounded),
+  'fit': ('画面比例', Icons.aspect_ratio),
+  'aiTranslate': ('AI 翻译', Icons.translate_rounded),
   'search': ('搜索', Icons.search_rounded),
   'following': ('我的关注', Icons.people_outline),
   'live': ('直播', Icons.live_tv_outlined),
@@ -109,14 +141,143 @@ class StudioEditor extends StatefulWidget {
 }
 
 typedef _Drag = ({StudioArea area, String id});
-typedef _Revision = ({StudioArea area, StudioProfiles profiles});
+typedef _Revision = ({StudioArea area, StudioBook book, bool landscape});
 
 class _StudioEditorState extends State<StudioEditor> {
   late StudioArea area = widget.initialArea;
-  StudioProfiles _base = StudioLayout.profiles;
-  StudioProfiles _profiles = StudioLayout.profiles;
+  StudioBook _base = StudioLayout.book;
+  StudioBook _book = StudioLayout.book;
+  bool _landscape = StudioLayout.landscape;
+  Orientation? _deviceOrientation;
+  final _canvasScroll = ScrollController(keepScrollOffset: false);
+  final _libraryScroll = ScrollController(keepScrollOffset: false);
+  Timer? _edgeTimer;
+  bool _dragging = false;
+  Offset? _pointer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!StudioLayout.mobile) return;
+    final direction = MediaQuery.orientationOf(context);
+    // Honor a manually selected target until the device actually rotates.
+    if (_deviceOrientation == direction) return;
+    _deviceOrientation = direction;
+    _stopDrag();
+    _landscape = direction == Orientation.landscape;
+    _clearSelection();
+  }
+
+  Size get _phoneViewport {
+    final window = MediaQuery.sizeOf(context);
+    return (window.width > window.height) == _landscape
+        ? window
+        : window.flipped;
+  }
+
+  double get _phoneContentWidth {
+    final insets = MediaQuery.viewPaddingOf(context);
+    final same =
+        _deviceOrientation ==
+        (_landscape ? Orientation.landscape : Orientation.portrait);
+    return math.max(
+      1.0,
+      _phoneViewport.width -
+          (same
+              ? insets.horizontal
+              : _landscape
+              ? insets.vertical
+              : 0),
+    );
+  }
+
+  bool get _verticalRail => _landscape || Pref.useSideBar;
+  double get _phoneFeedWidth {
+    final railWidth = customNavigation(draft)
+        ? (draft.size(.sidebar) ?? StudioArea.sidebar.platformDefaultSize)
+              .toDouble()
+        : StudioLayout.tablet && Pref.optTabletNav
+        ? (Pref.hideSideBarLabel ? 80.0 : 130.0)
+        : 72.0;
+    return math.max(
+      1.0,
+      _phoneContentWidth -
+          (_verticalRail ? railWidth + 1 : 0) -
+          2 * Style.safeSpace,
+    );
+  }
+
+  bool get _mobileFeed => StudioLayout.mobile && area == StudioArea.home;
+  int get _previewColumns =>
+      (_mobileFeed ? _dragSize : null) ??
+      draft.homeColumns ??
+      SliverGridDelegateWithExtentAndRatio.columnsFor(
+        _phoneFeedWidth,
+        (draft.size(.home) ?? StudioArea.home.defaultSize).toDouble(),
+        Style.cardSpace,
+      );
+
+  void _stopDrag() {
+    _dragging = false;
+    _pointer = null;
+    _edgeTimer?.cancel();
+    _edgeTimer = null;
+  }
+
+  void _updateDrag(Offset global) {
+    if (!_dragging) return;
+    _pointer = global;
+    _edgeTimer ??= Timer.periodic(const Duration(milliseconds: 16), (_) {
+      final pointer = _pointer;
+      if (!mounted || pointer == null) return _stopDrag();
+      for (final controller in [_canvasScroll, _libraryScroll]) {
+        if (controller.positions.length != 1) continue;
+        final position = controller.position;
+        final box = position.context.notificationContext?.findRenderObject();
+        if (box is! RenderBox ||
+            !box.attached ||
+            !box.hasSize ||
+            !position.hasContentDimensions) {
+          continue;
+        }
+        final local = box.globalToLocal(pointer);
+        if (!(Offset.zero & box.size).contains(local)) continue;
+        final edge = math.min(48.0, box.size.height / 4);
+        final amount = local.dy < edge
+            ? local.dy - edge
+            : math.max(0.0, local.dy - box.size.height + edge);
+        final target = (position.pixels + amount / 4).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        );
+        if (target != position.pixels) controller.jumpTo(target);
+        break;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _stopDrag();
+    _canvasScroll.dispose();
+    _libraryScroll.dispose();
+    super.dispose();
+  }
+
+  StudioProfiles get _profiles => _book.forDirection(_landscape);
+  double _drawerFraction = .43;
+  bool _horizontalCard = false;
+  bool get _mobileNav => StudioLayout.mobile && area == StudioArea.sidebar;
+  bool _locked(String id) =>
+      area.requiredItems.contains(id) ||
+      (_mobileNav &&
+          (id == 'home' || id == 'dynamics') &&
+          !items.contains(id == 'home' ? 'dynamics' : 'home') &&
+          items.contains(id));
   StudioLayout get draft => _profiles.active;
-  bool _previewSeries = true;
+  bool _previewSeries = !StudioLayout.mobile;
+  bool? _previewFullscreen;
+  bool _previewExtras = false;
   bool _multi = false;
   final _selected = <String>{};
   int? _dragGap;
@@ -143,19 +304,26 @@ class _StudioEditorState extends State<StudioEditor> {
         : (name, Icons.extension_outlined);
   }
 
-  int get size => _dragSize ?? draft.size(area) ?? area.defaultSize;
+  int get size => _dragSize ?? draft.size(area) ?? area.platformDefaultSize;
   ColorScheme get colors => Theme.of(context).colorScheme;
 
   void _change(StudioLayout next) => _changeProfiles(_profiles.update(next));
 
-  void _changeProfiles(StudioProfiles next) {
-    if (identical(next, _profiles)) return;
+  void _changeProfiles(StudioProfiles next) =>
+      _changeBook(_book.update(next, _landscape));
+
+  void _changeBook(StudioBook next, {bool? landscape}) {
+    if (identical(next, _book) && landscape == null) return;
     setState(() {
-      _undo.add((area: area, profiles: _profiles));
+      _undo.add((area: area, book: _book, landscape: _landscape));
       if (_undo.length > 100) _undo.removeAt(0);
       _redo.clear();
-      if (next.name != _profiles.name) _clearSelection();
-      _profiles = next;
+      if (landscape != null ||
+          next.forDirection(_landscape).name != _profiles.name) {
+        _clearSelection();
+      }
+      _landscape = landscape ?? _landscape;
+      _book = next;
       _error = false;
     });
   }
@@ -164,9 +332,10 @@ class _StudioEditorState extends State<StudioEditor> {
     if (_saving || from.isEmpty) return;
     setState(() {
       final revision = from.removeLast();
-      to.add((area: revision.area, profiles: _profiles));
+      to.add((area: revision.area, book: _book, landscape: _landscape));
       area = revision.area;
-      _profiles = revision.profiles;
+      _book = revision.book;
+      _landscape = revision.landscape;
       _clearSelection();
     });
   }
@@ -200,9 +369,9 @@ class _StudioEditorState extends State<StudioEditor> {
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      if (!identical(_base, StudioLayout.profiles)) {
+      if (!identical(_base, StudioLayout.book)) {
         setState(() {
-          _base = _profiles = StudioLayout.profiles;
+          _base = _book = StudioLayout.book;
           _undo.clear();
           _redo.clear();
           _clearSelection();
@@ -210,7 +379,7 @@ class _StudioEditorState extends State<StudioEditor> {
         });
         return;
       }
-      await _profiles.save();
+      await _book.save();
       if (mounted) Navigator.of(context).pop();
     } catch (_) {
       if (!mounted) return;
@@ -223,6 +392,16 @@ class _StudioEditorState extends State<StudioEditor> {
 
   @override
   Widget build(BuildContext context) {
+    if (StudioLayout.mobile) {
+      // Listener remains mounted even when the item that started the drag
+      // scrolls off screen and its lazy list element gets disposed.
+      return Listener(
+        onPointerMove: (e) => _updateDrag(e.position),
+        onPointerUp: (_) => _stopDrag(),
+        onPointerCancel: (_) => _stopDrag(),
+        child: _mobileEditor(),
+      );
+    }
     final window = MediaQuery.sizeOf(context);
     return Dialog(
       // The app's 420 px dialog limit is for prompts, not the layout canvas.
@@ -430,11 +609,12 @@ class _StudioEditorState extends State<StudioEditor> {
   );
 
   Widget _library() {
-    final extras = area.options
+    final extras = area.platformOptions
         .followedBy(_scripts[area]!.keys)
         .where((id) => !items.contains(id));
     return ListView(
       key: ValueKey(area),
+      controller: _libraryScroll,
       primary: false,
       padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
       children: [
@@ -444,11 +624,46 @@ class _StudioEditorState extends State<StudioEditor> {
             children: [
               Expanded(
                 child: Text(
-                  _areas[area]!.$3,
+                  _mobileNav
+                      ? '按钮宽度'
+                      : _mobileFeed
+                      ? '推荐列数'
+                      : _areas[area]!.$3,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
-              if (area == StudioArea.home)
+              if (_mobileFeed)
+                PopupMenuButton<int>(
+                  key: const ValueKey('studio-density'),
+                  tooltip: '推荐列数',
+                  itemBuilder: (_) => [
+                    for (var i = 0; i <= 4; i++)
+                      CheckedPopupMenuItem(
+                        key: ValueKey('studio-columns-$i'),
+                        value: i,
+                        checked: (draft.homeColumns ?? 0) == i,
+                        child: Text(i == 0 ? '自动' : '$i 列'),
+                      ),
+                  ],
+                  onSelected: (count) =>
+                      _change(draft.withHomeColumns(count == 0 ? null : count)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        draft.homeColumns == null && _dragSize == null
+                            ? '自动 $_previewColumns 列'
+                            : '$_previewColumns 列',
+                        style: TextStyle(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const Icon(Icons.arrow_drop_down, size: 18),
+                    ],
+                  ),
+                )
+              else if (area == StudioArea.home)
                 PopupMenuButton<DesktopFeedDensity>(
                   key: const ValueKey('studio-density'),
                   tooltip: '推荐卡片密度',
@@ -478,15 +693,21 @@ class _StudioEditorState extends State<StudioEditor> {
         ),
         Slider(
           key: const ValueKey('studio-size'),
-          value: size.toDouble(),
-          min: area.min.toDouble(),
-          max: area.max.toDouble(),
-          divisions: area.max - area.min,
+          value: _mobileFeed
+              ? _previewColumns.clamp(1, 4).toDouble()
+              : size.toDouble(),
+          min: _mobileFeed ? 1 : area.platformMin.toDouble(),
+          max: _mobileFeed ? 4 : area.platformMax.toDouble(),
+          divisions: _mobileFeed ? 3 : area.platformMax - area.platformMin,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
           onChanged: (value) => setState(() => _dragSize = value.round()),
           onChangeEnd: (value) {
             setState(() => _dragSize = null);
-            _change(draft.withSize(area, value.round()));
+            _change(
+              _mobileFeed
+                  ? draft.withHomeColumns(value.round())
+                  : draft.withSize(area, value.round()),
+            );
           },
         ),
         if (area == StudioArea.home || area == StudioArea.sidebar)
@@ -502,7 +723,7 @@ class _StudioEditorState extends State<StudioEditor> {
   }
 
   Widget _libraryItem(String id, bool enabled) {
-    final locked = area.requiredItems.contains(id);
+    final locked = _locked(id);
     final (name, icon) = _block(id);
     return _drag(
       id,
@@ -571,34 +792,49 @@ class _StudioEditorState extends State<StudioEditor> {
 
   Widget _drag(String id, Widget child) {
     final (name, icon) = _block(id);
+    final data = (area: area, id: id);
+    final feedback = FractionalTranslation(
+      translation: const Offset(-.5, -.5),
+      child: Material(
+        elevation: 6,
+        color: colors.primary,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Icon(icon, color: colors.onPrimary, size: 18),
+              Text(
+                name,
+                style: TextStyle(color: colors.onPrimary, fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final faded = Opacity(opacity: .35, child: child);
+    if (StudioLayout.mobile) {
+      return LongPressDraggable<_Drag>(
+        data: data,
+        delay: const Duration(milliseconds: 260),
+        onDragStarted: () => _dragging = true,
+        onDragEnd: (_) => _stopDrag(),
+        dragAnchorStrategy: pointerDragAnchorStrategy,
+        feedback: feedback,
+        childWhenDragging: faded,
+        child: child,
+      );
+    }
     return MouseRegion(
       cursor: SystemMouseCursors.grab,
       child: Draggable<_Drag>(
-        data: (area: area, id: id),
+        data: data,
         dragAnchorStrategy: pointerDragAnchorStrategy,
-        feedback: FractionalTranslation(
-          translation: const Offset(-.5, -.5),
-          child: Material(
-            elevation: 6,
-            color: colors.primary,
-            borderRadius: BorderRadius.circular(14),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  Icon(icon, color: colors.onPrimary, size: 18),
-                  Text(
-                    name,
-                    style: TextStyle(color: colors.onPrimary, fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        childWhenDragging: Opacity(opacity: .35, child: child),
+        feedback: feedback,
+        childWhenDragging: faded,
         child: child,
       ),
     );

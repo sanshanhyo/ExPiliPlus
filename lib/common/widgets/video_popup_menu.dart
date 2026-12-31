@@ -427,13 +427,12 @@ class VideoPopupMenu extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (PlatformUtils.isDesktop)
-                  for (final action in LuaContextAction.video(videoItem))
-                    _VideoCustomAction(
-                      action.name,
-                      const Icon(Icons.code_rounded, size: 16),
-                      action.invoke,
-                    ),
+                for (final action in LuaContextAction.video(videoItem))
+                  _VideoCustomAction(
+                    action.name,
+                    const Icon(Icons.code_rounded, size: 16),
+                    action.invoke,
+                  ),
                 if (onSaveCover != null)
                   _VideoCustomAction(
                     context.l10n.videoSaveCover,
@@ -462,7 +461,14 @@ class VideoPopupMenu extends StatelessWidget {
                           children: [
                             e.icon,
                             const SizedBox(width: 6),
-                            Text(e.title, style: const TextStyle(fontSize: 13)),
+                            Flexible(
+                              child: Text(
+                                e.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ),
                           ],
                         ),
                 ),

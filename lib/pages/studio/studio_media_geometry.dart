@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show clampDouble, listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:yuri/common/widgets/player_bar.dart';
 import 'package:yuri/pages/studio/studio_layout.dart';
@@ -190,6 +190,163 @@ class DesktopPlaybackControls extends StatelessWidget {
               title: constraints.maxWidth >= 500 * extent / 34 ? center : null,
               right: group(options),
             ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// A single capability pass precedes both layout and control construction.
+/// No space is reserved for pending tracks or actions unavailable on this source.
+class MobilePlayerCapabilities {
+  const MobilePlayerCapabilities({
+    required this.series,
+    required this.wide,
+    this.file = false,
+    this.animated = false,
+    this.heatmap = false,
+    this.chapters = false,
+    this.translation = false,
+    this.subtitles = false,
+    this.quality = true,
+  });
+
+  final bool series, wide, file, animated, heatmap, chapters;
+  final bool translation, subtitles, quality;
+
+  bool supports(String id) => switch (id) {
+    'prev' || 'next' => file || series,
+    'episode' => !file && series,
+    'fit' => wide,
+    'quality' => !file && wide && quality,
+    'dmChart' => !file && heatmap,
+    'aiTranslate' => !file && translation,
+    'subtitle' => subtitles,
+    'superResolution' => animated,
+    'viewPoints' => chapters,
+    _ => !file || !StudioLayout.isScript(id),
+  };
+}
+
+class MobileStudioControlStrip extends StatelessWidget {
+  const MobileStudioControlStrip({
+    super.key,
+    required this.order,
+    required this.extent,
+    required this.controls,
+    this.divider,
+    this.standard = false,
+  });
+
+  final List<String> order;
+  final double extent;
+  final Map<String, Widget> controls;
+  final Widget? divider;
+
+  /// The unedited phone player keeps its original single-line control bar.
+  final bool standard;
+
+  static bool available(
+    String id, {
+    required bool series,
+    required bool wide,
+    bool file = false,
+    bool animated = false,
+    bool heatmap = false,
+    bool chapters = false,
+    bool translation = false,
+    bool subtitles = false,
+    bool quality = true,
+  }) => MobilePlayerCapabilities(
+    series: series,
+    wide: wide,
+    file: file,
+    animated: animated,
+    heatmap: heatmap,
+    chapters: chapters,
+    translation: translation,
+    subtitles: subtitles,
+    quality: quality,
+  ).supports(id);
+
+  // Match the mobile player's stacked timestamps, textual menus and buttons.
+  static double slotWidth(String id) => switch (id) {
+    'play' || 'speed' => 42,
+    'fit' || 'superResolution' || 'quality' => 55,
+    _ => 35,
+  };
+
+  static double landscapePanelWidth(double width, double height) {
+    final ideal = clampDouble(height / width * 1.08, 0.5, 0.7) * width;
+    return width < 560 ? ideal : width - clampDouble(width - ideal, 280, 425);
+  }
+
+  static double subtitleClearance(double height) =>
+      height > 70 ? height.ceilToDouble() : 70;
+
+  @override
+  Widget build(BuildContext context) {
+    final ids = order.where((id) => id == 'space' || controls.containsKey(id));
+    final split = ids.toList().indexOf('space');
+    final keys = ids.where((id) => id != 'space').toList();
+
+    Widget group(Iterable<String> ids) {
+      final buttons = [
+        for (final id in ids)
+          if (controls[id] case final control?)
+            KeyedSubtree(key: ValueKey('mobile-control-$id'), child: control),
+      ];
+      if (buttons.isEmpty) return const SizedBox.shrink();
+      final row = Row(mainAxisSize: MainAxisSize.min, children: buttons);
+      if (extent == 34) return row;
+      return SizedBox(
+        height: extent,
+        child: FittedBox(child: SizedBox(height: 34, child: row)),
+      );
+    }
+
+    Widget line(Widget left, Widget right, {Widget? marker}) => PlayerBar(
+      left: left,
+      right: marker == null
+          ? right
+          : Row(mainAxisSize: MainAxisSize.min, children: [marker, right]),
+    );
+
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final span =
+            keys.fold<double>(0, (sum, id) => sum + slotWidth(id)) *
+            extent /
+            34;
+        final wrap =
+            !standard && keys.length > 5 && span > bounds.maxWidth * 1.12;
+        if (!wrap) {
+          final cut = split < 0 ? keys.length : split;
+          return line(
+            group(keys.take(cut)),
+            group(keys.skip(cut)),
+            marker: divider,
+          );
+        }
+        // An explicit spacer separates the two rows. Without it keep both rows
+        // on the same edge, and never create an empty second row.
+        final hasGroups = split > 0 && split < keys.length;
+        final cut = hasGroups ? split : (keys.length / 2).ceil();
+        const empty = SizedBox.shrink();
+        final first = group(keys.take(cut));
+        final last = group(keys.skip(cut));
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (split == 0)
+              line(empty, first, marker: divider)
+            else
+              line(first, hasGroups ? divider ?? empty : empty),
+            if (hasGroups || split == 0)
+              line(empty, last)
+            else
+              line(last, divider ?? empty),
           ],
         );
       },

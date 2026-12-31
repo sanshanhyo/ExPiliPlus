@@ -96,6 +96,19 @@ jobs:
             --output "Yuri_ios_${{ env.version }}.ipa" \
             --report build/ios/ipa-packaging.json
 
+      - name: Verify Lua exports in the packaged iOS executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          binary="$(mktemp)"
+          trap 'rm -f "$binary"' EXIT
+          unzip -p "Yuri_ios_${{ env.version }}.ipa" Payload/Runner.app/Runner > "$binary"
+          exports="$(xcrun dyld_info -exports "$binary" | awk '{print $NF}')"
+          for symbol in abi alloc free run session_create session_run session_destroy; do
+            grep -Fx "_yuri_lua_$symbol" <<< "$exports"
+          done
+          LC_ALL=C grep -aqF 'PUC-Rio' "$binary"
+
       - name: Verify release source
         if: ${{ inputs.tag != '' }}
         shell: bash

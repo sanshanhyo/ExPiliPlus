@@ -1,3 +1,4 @@
+import 'package:yuri/pages/home/widgets/mobile_home_fallback.dart';
 import 'package:yuri/pages/hot/mobile_discovery.dart';
 import 'package:yuri/common/widgets/media_library.dart';
 import 'package:yuri/utils/platform_utils.dart';
@@ -48,6 +49,7 @@ class _ZonePageState extends State<ZonePage>
         controller: controller.scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
+          ?(widget.rid == 0 ? MobileHomeFallback.sliverOf(context) : null),
           SliverPadding(
             padding: const EdgeInsets.only(top: 7, bottom: 100),
             sliver: Obx(() => _buildBody(controller.loadingState.value)),

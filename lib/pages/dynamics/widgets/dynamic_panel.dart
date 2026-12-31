@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart' show LuaContentBadge;
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/common/widgets/avatars.dart';
 import 'package:yuri/common/widgets/desktop_motion_surface.dart';
@@ -127,6 +128,7 @@ class DynamicPanel extends StatelessWidget {
                   : const EdgeInsets.fromLTRB(12, 12, 12, 6),
               child: authorWidget,
             ),
+            if (!isSave && !isDetail) LuaContentBadge(item: item),
             if (item.modules.moduleDispute case final moduleDispute?)
               _buildDispute(theme, moduleDispute),
             ...dynContent(

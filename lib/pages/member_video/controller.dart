@@ -88,15 +88,23 @@ class MemberVideoCtr
     bool isRefresh,
     Success<SpaceArchiveData> response,
   ) {
-    final data = response.response;
+    final SpaceArchiveData data = response.response;
+    final lastBefore = lastAid;
+    if (page == 0 || isLoadPrevious) firstAid = data.firstCursor ?? firstAid;
+    if (page == 0 || !isLoadPrevious) lastAid = data.lastCursor ?? lastAid;
     episodicButton = data.episodicButton;
     next = data.next;
     if (page == 0 || isLoadPrevious) {
       hasPrev = data.hasPrev;
     }
     if (page == 0 || !isLoadPrevious) {
-      if ((isVideo ? data.hasNext == false : data.next == 0) ||
-          data.item.isNullOrEmpty) {
+      filteredPagePending =
+          data.filteredEmpty &&
+          (isVideo ? data.hasNext == true : (data.next ?? 0) > 0) &&
+          data.lastCursor != lastBefore;
+      if (!filteredPagePending &&
+          ((isVideo ? data.hasNext == false : data.next == 0) ||
+              data.item.isNullOrEmpty)) {
         isEnd = true;
       }
     }
@@ -111,8 +119,6 @@ class MemberVideoCtr
         }
       }
     }
-    firstAid = data.item?.firstOrNull?.param;
-    lastAid = data.item?.lastOrNull?.param;
     isLoadPrevious = false;
     loadingState.value = Success(data.item);
     return true;

@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart';
 import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/style.dart';
 import 'package:yuri/common/widgets/badge.dart';
@@ -116,6 +117,7 @@ class VideoCardVMemberHome extends StatelessWidget {
                             height: maxHeight,
                             type: .emote,
                           ),
+                        LuaContentOverlay(item: videoItem),
                         if (videoItem.duration > 0)
                           PBadge(
                             bottom: 6,

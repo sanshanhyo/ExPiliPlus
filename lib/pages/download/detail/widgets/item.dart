@@ -358,6 +358,16 @@ class DetailItem extends StatelessWidget {
         ?entry.ownerName,
       ].join(' ');
       return LibraryItem(
+        video: LibraryVideoFields(
+          author: entry.ownerName,
+          extra: Text(
+            [
+              if (showTitle && entry.showTitle != entry.title)
+                context.l10n.localizedEpisodeTitle(entry.showTitle),
+              entry.totalBytes.formatSize,
+            ].join(' '),
+          ),
+        ),
         layout: display,
         cover: cover,
         title: Text(

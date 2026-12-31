@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yuri/services/lua/lua_contract.dart';
@@ -19,7 +20,7 @@ void main() {
   Future<void> start() async {
     host = LuaService.forTesting(
       (source, hook, data) async =>
-          hook.isEmpty ? manifest : dispatch(hook, data),
+          hook.isEmpty ? manifest : await dispatch(hook, data),
     );
     await host.init(dir.path);
   }
@@ -39,6 +40,68 @@ void main() {
     await dir.delete(recursive: true);
   });
 
+  test('legacy pins transfer only after layout persistence succeeds', () async {
+    final id = host.active('widget').first.id;
+    await host.flush();
+    host.dispose();
+    final file = File('${dir.path}/lua/v1.json');
+    final data = jsonDecode(await file.readAsString()) as Map;
+    data[id]['pinned'] = true;
+    await file.writeAsString(jsonEncode(data));
+    await start();
+    await host.setEnabled(id, false);
+    await host.migrateHomePins((ids) async => throw StateError('write failed'));
+    await host.flush();
+    host.dispose();
+    await start();
+    final added = <String>[];
+    await host.migrateHomePins((ids) async => added.addAll(ids));
+    expect(added, [id]);
+    expect(host.active('widget').any((s) => s.id == id), isFalse);
+    host.dispose();
+    await start();
+    await host.migrateHomePins((ids) async => added.addAll(ids));
+    expect(added, [id]);
+    expect(jsonDecode(await file.readAsString())[id]['pinned'], isNull);
+  });
+
+  test(
+    'mobile timer pause, resume and shutdown preserve delayed state',
+    () async {
+      manifest.addAll({
+        'permissions': ['timer.run'],
+        'hooks': ['timer', 'page'],
+        'interval': 1,
+      });
+      var count = 0;
+      dispatch = (hook, data) async => hook == 'timer'
+          ? {
+              'state': {'ticks': ++count},
+            }
+          : data['state'];
+      await host.save('timer');
+      host.setBackgrounded(true);
+      await host.setEnabled('local.tests', true, approved: true);
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      expect(count, 0);
+      final changed = Completer<void>();
+      host
+        ..addListener(() {
+          if (count > 0 && !changed.isCompleted) changed.complete();
+        })
+        ..setBackgrounded(false);
+      await changed.future.timeout(const Duration(seconds: 5));
+      expect(host.logs.first, isNot(contains('失败')));
+      expect(await host.call('local.tests', 'page', {}), {'ticks': 1});
+      expect(count, 1);
+      await host.shutdown();
+      host.dispose();
+      await start();
+      host.setBackgrounded(true);
+      expect(await host.call('local.tests', 'page', {}), {'ticks': 1});
+    },
+  );
+
   test('all contract entries agree with the validator', () {
     expect(luaHookPermissions.keys.toSet(), luaHookLabels.keys.toSet());
     expect(luaInputs.keys.toSet(), luaOutputs.keys.toSet());
@@ -46,9 +109,12 @@ void main() {
     for (final e in luaHookPermissions.entries) {
       final data = {
         ...base,
-        'hooks': [e.key, if (e.key == 'action') 'page'],
+        'hooks': [e.key, if (e.key == 'action' || e.key == 'result') 'page'],
+        if (e.key == 'event') 'events': ['app.ready'],
+        if (e.key == 'result') 'methods': ['host.capabilities'],
         if (e.key == 'timer') 'interval': 1,
-        'permissions': e.value,
+        if (e.key == 'content') 'contentSources': ['recommend'],
+        'permissions': [...e.value, if (e.key == 'content') 'video.read'],
       };
       expect(validateLuaManifest(data).hooks.first, e.key);
       if (e.value.isNotEmpty) {

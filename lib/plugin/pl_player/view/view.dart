@@ -26,6 +26,8 @@ import 'package:yuri/models/video/play/url.dart';
 import 'package:yuri/models_new/video/video_detail/episode.dart' as ugc;
 import 'package:yuri/pages/common/common_intro_controller.dart';
 import 'package:yuri/pages/danmaku/danmaku_model.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
+import 'package:yuri/pages/studio/studio_media_geometry.dart';
 import 'package:yuri/pages/live_room/widgets/bottom_control.dart'
     as live_bottom;
 import 'package:yuri/pages/video/controller.dart';
@@ -142,6 +144,18 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   final _playerKey = GlobalKey();
   final _videoKey = GlobalKey();
   final _desktopControlsKey = GlobalKey();
+  final _mobileControlsKey = GlobalKey();
+  bool _paddingUpdatePending = false;
+
+  void _scheduleSubtitlePadding() {
+    if (_paddingUpdatePending) return;
+    _paddingUpdatePending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _paddingUpdatePending = false;
+      if (mounted) _updateSubtitlePadding();
+    });
+  }
+
   final _desktopSettingsKey = GlobalKey();
   final _menuControlHolder = Object();
   final _danmakuControlHolder = Object();
@@ -283,6 +297,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
   void _adjustSubPaddingIfNeeded() {
     var minPadding = 70;
+    if (StudioLayout.mobile) {
+      final box = _mobileControlsKey.currentContext?.findRenderObject();
+      if (box is RenderBox && box.attached && box.hasSize) {
+        minPadding = MobileStudioControlStrip.subtitleClearance(box.size.height)
+            .round();
+      }
+    }
     if (usesDesktopControls) {
       if (widget.maxWidth < 696) minPadding += 32;
       if (_showsDesktopFullscreenComposer) {
@@ -321,7 +342,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     _controlsListener = plPlayerController.showControls.listen(
       _onControlChanged,
     );
-    if (PlatformUtils.isDesktop) {
+    if (PlatformUtils.isDesktop || StudioLayout.mobile) {
       _subtitleSelectionListener = widget
           .videoDetailController
           ?.vttSubtitlesIndex
@@ -1305,7 +1326,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       if (isNotFileSource && flag) .qa,
       if (!plPlayerController.isDesktopPip) .fullscreen,
     ];
-    return PlayerBar(
+    Widget original() => PlayerBar(
       left: Row(
         mainAxisSize: .min,
         children: userSpecifyItemLeft.map(progressWidget).toList(),
@@ -1314,6 +1335,88 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         mainAxisSize: .min,
         children: userSpecifyItemRight.map(progressWidget).toList(),
       ),
+    );
+    if (!StudioLayout.mobile) return original();
+    final file = !isNotFileSource;
+    return ValueListenableBuilder(
+      valueListenable: StudioLayout.listenable,
+      builder: (context, layout, _) {
+        final size = layout.size(.player);
+        if (layout.items(.player) == null && size == null) return original();
+        final order = layout.resolvedItems(.player);
+        final scripts = !file && order.any(StudioLayout.isScript)
+            ? StudioArea.player.scriptBlocks
+            : const <String, String>{};
+        const buttons = <String, BottomControlType>{
+          'play': .playOrPause,
+          'time': .time,
+          'prev': .pre,
+          'next': .next,
+          'dmChart': .dmChart,
+          'superResolution': .superResolution,
+          'viewPoints': .viewPoints,
+          'episode': .episode,
+          'fit': .fit,
+          'aiTranslate': .aiTranslate,
+          'subtitle': .subtitle,
+          'speed': .speed,
+          'quality': .qa,
+          'fullscreen': .fullscreen,
+        };
+        return Obx(() {
+          // Track source metadata as it arrives, before deciding row count.
+          final hasSubtitles = videoDetailController.subtitles.isNotEmpty;
+          final capabilities = MobilePlayerCapabilities(
+            series: anySeason,
+            wide: flag,
+            file: file,
+            animated: plPlayerController.isAnim,
+            heatmap:
+                !file &&
+                plPlayerController.showDmChart &&
+                (videoDetailController.dmTrend.value?.dataOrNull?.isNotEmpty ??
+                    false),
+            chapters:
+                plPlayerController.showViewPoints &&
+                videoDetailController.viewPointList.isNotEmpty,
+            translation:
+                !file &&
+                (videoDetailController.languages.value?.isNotEmpty ?? false),
+            subtitles: hasSubtitles,
+            quality:
+                !file &&
+                flag &&
+                videoDetailController.currentVideoQa.value != null &&
+                videoDetailController.data.supportFormats != null &&
+                videoDetailController.data.dash?.video != null,
+          );
+          return MobileStudioControlStrip(
+            order: order,
+            extent: (size ?? StudioArea.player.defaultSize).toDouble(),
+            controls: {
+              for (final id in order.where(capabilities.supports))
+                if (buttons[id] case final type?)
+                  id: progressWidget(type)
+                else if (scripts[id] case final name?)
+                  id: ComBtn(
+                    width: widgetWidth,
+                    height: 30,
+                    tooltip: name,
+                    icon: const Icon(
+                      Icons.extension_outlined,
+                      size: 22,
+                      color: Colors.white,
+                    ),
+                    onTap: () => unawaited(
+                      plPlayerController.runLuaButton(
+                        StudioLayout.scriptId(id),
+                      ),
+                    ),
+                  ),
+            },
+          );
+        });
+      },
     );
   }
 
@@ -1790,7 +1893,20 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         maxWidth > maxHeight,
       ),
     );
-    if (!usesDesktopControls) return control;
+    if (!usesDesktopControls) {
+      if (!StudioLayout.mobile) return control;
+      _scheduleSubtitlePadding();
+      return NotificationListener<SizeChangedLayoutNotification>(
+        onNotification: (_) {
+          _scheduleSubtitlePadding();
+          return false;
+        },
+        child: SizeChangedLayoutNotifier(
+          key: _mobileControlsKey,
+          child: control,
+        ),
+      );
+    }
     return Obx(() {
       final visible =
           plPlayerController.showControls.value &&

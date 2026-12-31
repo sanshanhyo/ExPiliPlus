@@ -1,3 +1,5 @@
+import 'package:yuri/services/lua/lua_content.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -6,7 +8,65 @@ import 'package:yuri/models/model_hot_video_item.dart';
 import 'package:yuri/models/model_video.dart';
 import 'package:yuri/services/lua/lua_service.dart';
 
-/// The only public metadata available to card and recommendation handlers.
+/// A stored result only. This widget cannot send the item to a script.
+class LuaContentBadge extends StatelessWidget {
+  const LuaContentBadge({super.key, required this.item});
+  final Object item;
+
+  @override
+  Widget build(BuildContext context) {
+    if (LuaContent.badge(item) == null) return const SizedBox.shrink();
+    return ValueListenableBuilder(
+      valueListenable: LuaService.instance.configuration,
+      builder: (context, _, _) {
+        final label = LuaContent.badge(item);
+        if (label == null || label.isEmpty) return const SizedBox.shrink();
+        return IgnorePointer(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 128),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.black87,
+                borderRadius: BorderRadius.circular(5),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class LuaContentOverlay extends StatelessWidget {
+  const LuaContentOverlay({super.key, required this.item, this.trailing = 6});
+  final Object item;
+  final double trailing;
+  @override
+  Widget build(BuildContext context) => Positioned(
+    top: 5,
+    left: 5,
+    right: trailing,
+    child: Align(
+      alignment: Alignment.topLeft,
+      child: LuaContentBadge(item: item),
+    ),
+  );
+}
+
+/// The only public metadata available to legacy card and recommendation handlers.
 /// Never pass model objects, owner IDs, URLs, account state or progress.
 typedef LuaVideoData = ({String title, int duration, int views, int coins});
 
@@ -186,6 +246,42 @@ class LuaVideoBadge extends StatelessWidget {
                 height: 1.2,
                 color: theme.onSecondaryContainer,
               ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Bounded overlays on public mobile thumbnails. Private library rows
+/// (history, downloads, favourites) deliberately never instantiate these.
+class LuaCoverBadges extends StatelessWidget {
+  const LuaCoverBadges({super.key, required this.video});
+
+  final BaseSimpleVideoItemModel video;
+
+  @override
+  Widget build(BuildContext context) {
+    final service = LuaService.instance;
+    return ValueListenableBuilder(
+      valueListenable: service.configuration,
+      builder: (context, _, _) {
+        final scripts = service.active('card');
+        if (scripts.isEmpty && LuaContent.badge(video) == null) {
+          return const SizedBox.shrink();
+        }
+        return IgnorePointer(
+          child: ClipRect(
+            child: Wrap(
+              spacing: 3,
+              runSpacing: 3,
+              children: [
+                if (LuaContent.badge(video) != null)
+                  LuaContentBadge(item: video),
+                for (final script in scripts.take(3))
+                  LuaVideoBadge(id: script.id, video: video),
+              ],
             ),
           ),
         );

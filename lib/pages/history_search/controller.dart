@@ -1,4 +1,5 @@
 import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/http/user.dart';
 import 'package:yuri/models_new/history/data.dart';
@@ -13,17 +14,24 @@ import 'package:get/get.dart';
 
 class HistorySearchController
     extends CommonSearchController<HistoryData, HistoryItemModel>
-    with CommonMultiSelectMixin<HistoryItemModel>, DeleteItemMixin {
+    with
+        CommonMultiSelectMixin<HistoryItemModel>,
+        DeleteItemMixin,
+        LuaDiscoveryPaging {
   @override
-  Future<LoadingState<HistoryData>> customGetData() => UserHttp.searchHistory(
-    pn: page,
-    keyword: editController.value.text,
-    account: account,
+  Future<LoadingState<HistoryData>> customGetData() => LuaDiscovery.display(
+    UserHttp.searchHistory(
+      pn: page,
+      keyword: editController.value.text,
+      account: account,
+    ),
+    'history',
+    historyAccount: account,
   );
 
   @override
   List<HistoryItemModel>? getDataList(HistoryData response) {
-    return response.list;
+    return discoveryRows(response, response.list);
   }
 
   final account = Accounts.history;

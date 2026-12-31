@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_content.dart';
 import 'package:yuri/common/widgets/desktop_motion.dart';
 
 import 'dart:async';
@@ -136,6 +137,7 @@ class _DesktopReplyLayoutState extends State<DesktopReplyLayout> {
           );
     final control = reply.replyControl;
     final labels = <String>{
+      ?LuaContent.badge(reply),
       for (final label in control.cardLabels)
         if (label.textContent.trim().isNotEmpty) label.textContent.trim(),
       if (control.chargedDesc.trim().isNotEmpty) control.chargedDesc.trim(),

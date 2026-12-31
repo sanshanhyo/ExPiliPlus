@@ -1,3 +1,5 @@
+import 'package:yuri/pages/studio/studio_layout.dart';
+import 'package:yuri/pages/studio/studio_editor.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/models/common/live_preview_mode.dart';
 import 'package:yuri/pages/setting/desktop/settings_restart_notice.dart';
@@ -32,7 +34,6 @@ import 'package:yuri/pages/setting/pages/bar_set.dart';
 import 'package:yuri/pages/setting/pages/color_select.dart';
 import 'package:yuri/pages/setting/pages/font_size_select.dart';
 import 'package:yuri/pages/setting/slide_color_picker.dart';
-import 'package:yuri/pages/setting/widgets/dual_slider_dialog.dart';
 import 'package:yuri/pages/setting/widgets/multi_select_dialog.dart';
 import 'package:yuri/pages/setting/widgets/select_dialog.dart';
 import 'package:yuri/pages/setting/widgets/slider_dialog.dart';
@@ -167,11 +168,8 @@ List<SettingsModel> styleSettings(BuildContext context) {
       desktopId: 'cardWidthLimits',
       leading: const Icon(Icons.calendar_view_week_outlined),
       title: l10n.settingsListWidthLimit,
-      getSubtitle: () => l10n.settingsListWidthDescription(
-        Pref.recommendCardWidth.toInt(),
-        Pref.smallCardWidth.toInt(),
-        MediaQuery.widthOf(Get.context!).toPrecision(2).toString(),
-      ),
+      getSubtitle: () =>
+          l10n.settingsCurrentValue('${Pref.smallCardWidth.toInt()} dp'),
       onTap: _showCardWidthDialog,
     ),
     SwitchModel(
@@ -486,6 +484,10 @@ List<SettingsModel> styleSettings(BuildContext context) {
 }
 
 void _openBarEditor(BuildContext context, {required bool home}) {
+  if (!home && StudioLayout.mobile) {
+    StudioButton.open(context, initialArea: .sidebar);
+    return;
+  }
   final l10n = context.l10n;
   final title = home ? l10n.settingsHomeTabs : l10n.settingsNavigationBarEditor;
   final arguments = <String, dynamic>{
@@ -810,25 +812,20 @@ Future<void> _showCardWidthDialog(
   BuildContext context,
   VoidCallback setState,
 ) async {
-  final res = await showGlassDialog<(double, double)>(
+  final res = await showGlassDialog<double>(
     context: context,
-    builder: (context) => DualSliderDialog(
+    builder: (context) => SliderDialog(
       title: Text(context.l10n.settingsListMaxColumnWidth),
-      value1: Pref.recommendCardWidth,
-      value2: Pref.smallCardWidth,
-      description1: Text(context.l10n.settingsHomeRecommendationFeed),
-      description2: Text(context.l10n.commonOther),
+      value: Pref.smallCardWidth.clamp(150.0, 500.0),
       min: 150.0,
       max: 500.0,
       divisions: 35,
+      precise: 0,
       suffix: 'dp',
     ),
   );
   if (res != null) {
-    await GStorage.setting.putAll({
-      SettingBoxKey.recommendCardWidth: res.$1,
-      SettingBoxKey.smallCardWidth: res.$2,
-    });
+    await GStorage.setting.put(SettingBoxKey.smallCardWidth, res);
     if (!context.mounted) return;
     showSettingsRestartNotice(context);
     setState();

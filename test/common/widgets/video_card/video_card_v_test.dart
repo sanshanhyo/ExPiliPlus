@@ -1,4 +1,6 @@
 import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/image/network_img_layer.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/common/widgets/video_card/video_card_v.dart';
 import 'package:yuri/l10n/app_localization_delegates.dart';
 import 'package:yuri/l10n/generated/app_localizations.dart';
@@ -14,6 +16,9 @@ import 'package:material_ui/material_ui.dart';
 class _MemoryBox implements Box<dynamic> {
   @override
   dynamic get(dynamic key, {dynamic defaultValue}) => defaultValue;
+
+  @override
+  Future<void> put(dynamic key, dynamic value) async {}
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -91,6 +96,50 @@ void main() {
 
   setUp(() => Get.testMode = true);
   tearDown(Get.reset);
+
+  testWidgets(
+    'mobile grid respects a split layout and keeps the interactive thumbnail',
+    (tester) async {
+      final store = GStorage.setting;
+      StudioLayout.attach(store, mobile: true);
+      addTearDown(() => StudioLayout.attach(store, mobile: false));
+      final layout = const StudioLayout()
+          .withItems(.card, ['author', 'cover', 'title'])
+          .withSize(.card, 17);
+      await layout.save();
+      final video = _video();
+      await _pumpCard(tester, video: video);
+      final cover = tester.getRect(find.byType(NetworkImgLayer));
+      expect(tester.getCenter(find.text('记录生活的小王')).dy, lessThan(cover.top));
+      expect(
+        tester.getCenter(find.text(video.title)).dy,
+        greaterThan(cover.bottom),
+      );
+      expect(tester.widget<Text>(find.text(video.title)).style?.fontSize, 17);
+      expect(find.byIcon(StatType.play.iconData), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('four-column cards fit both default and moved caption groups', (
+    tester,
+  ) async {
+    StudioLayout.attach(GStorage.setting, mobile: true);
+    addTearDown(() => StudioLayout.attach(GStorage.setting, mobile: false));
+    for (final layout in [
+      const StudioLayout(),
+      const StudioLayout()
+          .withItems(.card, ['author', 'cover', 'date', 'stats', 'title'])
+          .withSize(.card, 18),
+    ]) {
+      await layout.save();
+      for (final width in [72.0, 85.0]) {
+        await _pumpCard(tester, video: _video(), cardWidth: width);
+        expect(find.text('记录生活的小王'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
 
   testWidgets(
     'default narrow grid keeps uploader and following status visible',

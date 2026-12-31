@@ -15,6 +15,7 @@ class FavDetailItemModel with MultiSelectData {
   int? attr;
   CntInfo? cntInfo;
   int? favTime;
+  int? pubtime;
   String? bvid;
   Ogv? ogv;
   Ugc? ugc;
@@ -30,6 +31,7 @@ class FavDetailItemModel with MultiSelectData {
     this.attr,
     this.cntInfo,
     this.favTime,
+    this.pubtime,
     this.bvid,
     this.ogv,
     this.ugc,
@@ -51,6 +53,7 @@ class FavDetailItemModel with MultiSelectData {
             ? null
             : CntInfo.fromJson(json['cnt_info'] as Map<String, dynamic>),
         favTime: json['fav_time'] as int?,
+        pubtime: json['pubtime'] is int ? json['pubtime'] as int : null,
         bvid: json['bvid'] ?? json['bv_id'],
         ogv: json['ogv'] == null ? null : Ogv.fromJson(json['ogv']),
         ugc: json['ugc'] == null

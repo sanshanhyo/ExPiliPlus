@@ -1,4 +1,6 @@
+import 'package:yuri/utils/accounts.dart';
 import 'package:yuri/http/follow.dart';
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/http/member.dart';
 import 'package:yuri/http/user.dart';
@@ -13,7 +15,8 @@ import 'package:yuri/utils/storage_pref.dart';
 import 'package:get/get.dart';
 
 class FollowChildController
-    extends CommonListController<FollowData, FollowItemModel> {
+    extends CommonListController<FollowData, FollowItemModel>
+    with LuaDiscoveryPaging {
   FollowChildController(
     this.controller,
     this.mid,
@@ -50,12 +53,12 @@ class FollowChildController
   @override
   List<FollowItemModel>? getDataList(FollowData response) {
     total = response.total;
-    return response.list;
+    return discoveryRows(response, response.list);
   }
 
   @override
   void checkIsEnd(int length) {
-    if (total != null && length >= total!) {
+    if (total != null && serverLength(length) >= total!) {
       isEnd = true;
     }
   }
@@ -79,6 +82,13 @@ class FollowChildController
 
   @override
   Future<LoadingState<FollowData>> customGetData() {
+    final request = _fetch();
+    return mid == Accounts.main.mid && controller != null
+        ? LuaDiscovery.display(request, 'following')
+        : request;
+  }
+
+  Future<LoadingState<FollowData>> _fetch() {
     final sort = useParentSort
         ? controller?.orderType.value ?? orderType.value
         : orderType.value;

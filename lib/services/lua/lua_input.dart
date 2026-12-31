@@ -39,6 +39,10 @@ class LuaInput extends ChangeNotifier {
   }) async {
     if (_file != null) return;
     _onButton = onButton;
+    host.onClearBindings = () => _lock.synchronized(() {
+      _bound.clear();
+      notifyListeners();
+    });
     final file = _file = File('$root/lua/shortcuts.json');
     try {
       if (file.existsSync() && await file.length() <= 256 * 1024) {
@@ -69,7 +73,10 @@ class LuaInput extends ChangeNotifier {
 
   @override
   void dispose() {
-    if (_file != null) FocusManager.instance.removeLateKeyEventHandler(handle);
+    if (_file != null) {
+      host.onClearBindings = null;
+      FocusManager.instance.removeLateKeyEventHandler(handle);
+    }
     super.dispose();
   }
 
@@ -170,7 +177,10 @@ class LuaInput extends ChangeNotifier {
           unawaited(_onButton!(script.id));
         } else {
           unawaited(
-            host.call(script.id, 'action', {'action': id, 'input': 'shortcut'}),
+            host.call(script.id, 'action', {
+              'action': id,
+              'input': 'shortcut',
+            }, interactive: true),
           );
         }
         return .handled;

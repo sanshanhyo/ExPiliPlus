@@ -1,4 +1,5 @@
 import 'package:yuri/common/widgets/glass_routes.dart';
+
 import 'dart:async' show StreamSubscription, Timer, unawaited;
 import 'dart:convert' show ascii;
 import 'dart:io' show Platform;
@@ -38,6 +39,13 @@ import 'package:yuri/plugin/pl_player/utils/media_uri.dart';
 import 'package:yuri/plugin/pl_player/utils/native_source_queue.dart';
 import 'package:yuri/services/desktop_watch_history.dart';
 import 'package:yuri/services/logger.dart';
+import 'package:yuri/services/lua/lua_invocation.dart';
+import 'package:yuri/services/lua/lua_av.dart';
+import 'package:yuri/services/lua/lua_media.dart';
+import 'package:yuri/services/lua/lua_command_contract.dart';
+import 'package:yuri/services/download/download_service.dart';
+import 'package:yuri/plugin/pl_player/utils/lua_audio_probe.dart';
+import 'package:yuri/plugin/pl_player/utils/lua_frame_probe.dart';
 import 'package:yuri/services/lua/lua_playback.dart';
 import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/services/service_locator.dart';
@@ -795,6 +803,247 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   final _luaProgress = LuaProgressGate();
   Object? _pendingLuaAction;
 
+  bool get _luaPlayable =>
+      _ownsSource &&
+      !_sourceLoads.closed &&
+      !_changingSource &&
+      !isLive &&
+      !isFileSource &&
+      dataStatus.loaded &&
+      _videoPlayerController != null &&
+      _luaSession.isNotEmpty;
+
+  Map<String, Object?> get _luaPosition => {
+    'session': _luaSession,
+    'positionMs': positionInMilliseconds,
+    'durationMs': durationInMilliseconds,
+    'playing': _videoPlayerController?.state.playing == true,
+    'speed': playbackSpeed,
+    'fullscreen': isFullScreen.value,
+  };
+
+  void _emitLuaPlayback(String event) {
+    if (LuaService.instance.hasHook('event') && _luaPlayable) {
+      LuaService.instance.emit(event, _luaPosition);
+    }
+  }
+
+  static final _avBudget = LuaAvBudget();
+
+  String? _localAudio() {
+    final source = dataSource;
+    if (source is FileSource) {
+      return source.audioSource ?? (source.isMp4 ? source.videoSource : null);
+    }
+    if (_aid == null || cid == null || !Get.isRegistered<DownloadService>()) {
+      return null;
+    }
+    for (final entry in Get.find<DownloadService>().downloadList) {
+      if (entry.avid != _aid ||
+          entry.ep != null ||
+          !entry.isCompleted ||
+          entry.pageData?.cid != cid ||
+          entry.typeTag == null) {
+        continue;
+      }
+      if (entry.mediaType != 1 && !entry.hasDashAudio) continue;
+      return path.join(
+        entry.entryDirPath,
+        entry.typeTag!,
+        entry.mediaType == 1
+            ? PathUtils.videoNameType1
+            : PathUtils.audioNameType2,
+      );
+    }
+    return null;
+  }
+
+  Future<Object?> _luaAv(LuaInvocation call) async {
+    final op = luaCommandOperations[call.method]!;
+    final token = _luaSession;
+    final backend = _videoPlayerController;
+    final videoRevision = Accounts.revisionFor(AccountType.video);
+    final plain =
+        _videoType == VideoType.ugc && _epid == null && _seasonId == null;
+    final local = call.permissions.contains('media.local');
+    bool current() =>
+        call.active &&
+        token.isNotEmpty &&
+        token == _luaSession &&
+        videoRevision == Accounts.revisionFor(AccountType.video) &&
+        _ownsSource &&
+        !_sourceLoads.closed &&
+        !_changingSource &&
+        !isLive &&
+        (!isFileSource || local && plain) &&
+        dataStatus.loaded &&
+        identical(_videoPlayerController, backend);
+    final snapshot = call.method == 'player.media';
+    if (backend == null ||
+        !call.permissions.containsAll(op.permissions) ||
+        op.interactive && !call.interactive ||
+        !current() ||
+        (!snapshot || call.args.containsKey('session')) &&
+            call.args['session'] != token) {
+      throw StateError('media unavailable');
+    }
+    final dims = backend.state.videoParams;
+    final w = dims.w ?? backend.state.width, h = dims.h ?? backend.state.height;
+    final frame =
+        plain &&
+        !onlyPlayAudio.value &&
+        w > 0 &&
+        h > 0 &&
+        w <= 4096 &&
+        h <= 4096 &&
+        w * h <= 4096 * 2160 &&
+        call.permissions.containsAll(
+          luaCommandOperations['player.frame']!.permissions,
+        );
+    final audio =
+        !plain ||
+            !call.permissions.containsAll(
+              luaCommandOperations['player.audio']!.permissions,
+            )
+        ? null
+        : _localAudio();
+    if (snapshot) {
+      bool? muted;
+      try {
+        muted = switch (backend.getProperty('mute')) {
+          'yes' => true,
+          'no' => false,
+          _ => null,
+        };
+      } on Object {
+        /* Optional backend property. */
+      }
+      return luaAvSnapshot(
+        state: backend.state,
+        session: token,
+        positionMs: positionInMilliseconds,
+        durationMs: durationInMilliseconds,
+        audioCandidate: audio != null,
+        frameCandidate: frame,
+        muted: muted,
+      );
+    }
+    if (call.method == 'player.frame') {
+      if (!frame) return {'available': false, 'reason': 'unsupported'};
+      return _avBudget.sample(
+        frame: true,
+        load: () async {
+          final image = await probeLuaFrame(backend, current);
+          if (image == null || !current()) return null;
+          return LuaMedia.consumeFrame(call, image);
+        },
+      );
+    }
+    if (audio == null) {
+      return {
+        'available': false,
+        'reason': plain ? 'noLocalAudio' : 'unsupported',
+      };
+    }
+    return _avBudget.sample(
+      frame: false,
+      load: () async {
+        final result = await probeLuaAudio(audio, positionInMilliseconds);
+        return current() ? result : null;
+      },
+    );
+  }
+
+  static Future<Object?> runLuaCommand(LuaInvocation call) async {
+    final player = _instance;
+    if (player != null &&
+        const {
+          'player.media',
+          'player.frame',
+          'player.audio',
+        }.contains(call.method)) {
+      return player._luaAv(call);
+    }
+    if (!call.active ||
+        !call.permissions.contains('video.read') ||
+        player == null ||
+        !player._luaPlayable) {
+      throw StateError('No active streaming video');
+    }
+    final revision = LuaService.instance.revision;
+    if (call.method == 'player.snapshot') {
+      final range = player._luaLoop.rangeFor(call.scriptId, revision);
+      return {
+        ...player._luaPosition,
+        'title': player._luaTitle,
+        if (player.width != null) 'width': player.width!,
+        if (player.height != null) 'height': player.height!,
+        'bufferedMs': player.buffered.value * 1000,
+        'buffering': player.isBuffering.value,
+        if (range != null) ...{
+          'loopStartMs': range.startMs,
+          'loopEndMs': range.endMs,
+        },
+      };
+    }
+    final args = call.args;
+    if (!call.interactive ||
+        !call.permissions.contains('player.control') ||
+        player._luaSession != args['session'] ||
+        player.longPressStatus.value ||
+        player.isSeeking.value) {
+      return false;
+    }
+    switch (call.method) {
+      case 'player.play':
+        await player.play(hideControls: false);
+      case 'player.pause':
+        await player.pause();
+      case 'player.speed':
+        final rate = args['speed'];
+        if (rate is! num || !rate.isFinite || rate < .25 || rate > 4) {
+          return false;
+        }
+        await player.setPlaybackSpeed(rate.toDouble());
+      case 'player.seek':
+        final ms = args['positionMs'];
+        if (ms is! int || ms < 0 || ms > player.durationInMilliseconds) {
+          return false;
+        }
+        player._luaLoop.clear();
+        await player.seekTo(Duration(milliseconds: ms));
+      case 'player.loop':
+        final start = args['startMs'], end = args['endMs'];
+        if (start == null && end == null) {
+          player._luaLoop.update(
+            call.scriptId,
+            revision,
+            false,
+            player.durationInMilliseconds,
+          );
+        } else {
+          if (start is! int ||
+              end is! int ||
+              start < 0 ||
+              end > player.durationInMilliseconds ||
+              end - start < 1000) {
+            return false;
+          }
+          player._luaLoop.update(
+            call.scriptId,
+            revision,
+            args,
+            player.durationInMilliseconds,
+          );
+        }
+      default:
+        throw const FormatException('Unknown playback action');
+    }
+    return call.active &&
+        player._luaPlayable &&
+        player._luaSession == args['session'];
+  }
+
   static Future<void> onLuaShortcutButton(String id) async {
     await _instance?.runLuaButton(id);
   }
@@ -833,7 +1082,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     String hook = 'player',
     String? target,
   }) async {
-    if (!Platform.isMacOS ||
+    if (!LuaService.supported ||
         !_ownsSource ||
         _changingSource ||
         isLive ||
@@ -873,21 +1122,27 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         if (!current()) return;
         final range = _luaLoop.rangeFor(script.id, revision);
         final positionMs = positionInMilliseconds;
-        final raw = await service.call(script.id, hook, {
-          'title': _luaTitle,
-          'duration': duration.value,
-          'durationMs': durationInMilliseconds,
-          'position': positionMs / 1000,
-          'positionMs': positionMs,
-          'session': _luaSession,
-          if (range != null) ...{
-            'loopStartMs': range.startMs,
-            'loopEndMs': range.endMs,
+        final raw = await service.call(
+          script.id,
+          hook,
+          {
+            'title': _luaTitle,
+            'duration': duration.value,
+            'durationMs': durationInMilliseconds,
+            'position': positionMs / 1000,
+            'positionMs': positionMs,
+            'session': _luaSession,
+            if (range != null) ...{
+              'loopStartMs': range.startMs,
+              'loopEndMs': range.endMs,
+            },
+            'playing': _videoPlayerController?.state.playing == true,
+            'speed': playbackSpeed,
+            'event': event,
           },
-          'playing': _videoPlayerController?.state.playing == true,
-          'speed': playbackSpeed,
-          'event': event,
-        }, stillCurrent: current);
+          stillCurrent: current,
+          interactive: target != null,
+        );
         if (!current()) return;
         if (raw is! Map || !script.permissions.contains('player.control')) {
           continue;
@@ -1023,13 +1278,14 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         if (_autoPlay && canOpen() && _retry.wantsPlay) {
           playIfExists();
         }
-        if (Platform.isMacOS && canOpen() && !isLive && !isFileSource) {
+        if (LuaService.supported && canOpen() && !isLive) {
           final random = Random();
           _luaSession = List.generate(
             4,
             (_) => random.nextInt(1 << 30).toRadixString(36),
           ).join('-');
           _luaTitle = '';
+          if (isFileSource) return;
           try {
             final title = publicTitle?.call();
             if (title != null) {
@@ -1038,7 +1294,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           } catch (_) {
             // Some providers have no title until their metadata arrives.
           }
-          if (reportOpen) unawaited(_luaEvent('open'));
+          if (reportOpen) {
+            _emitLuaPlayback('player.open');
+            unawaited(_luaEvent('open'));
+          }
         }
       } catch (err, stackTrace) {
         if (canOpen()) {
@@ -1148,7 +1407,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         player.setProperty('force-window', 'no');
       }
 
-      player.setMediaHeader(userAgent: BrowserUa.pc, referer: HttpString.baseUrl);
+      player.setMediaHeader(
+        userAgent: BrowserUa.pc,
+        referer: HttpString.baseUrl,
+      );
 
       _startListeners(player);
 
@@ -1351,6 +1613,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           _updateIOSPip();
         }
 
+        _emitLuaPlayback(playing ? 'player.play' : 'player.pause');
         for (final element in _statusListeners) {
           element(playing ? .playing : .paused);
         }
@@ -1366,6 +1629,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         if (_changingSource || !_ownsSource) return;
         if (completed) {
           playerStatus = .completed;
+          _emitLuaPlayback('player.completed');
           unawaited(_luaEvent('end'));
           _startWakeLockTimer();
 
@@ -1382,7 +1646,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         if (_changingSource || !_ownsSource) return;
         final posInSeconds = position.inSeconds;
         _retry.onProgress(posInSeconds);
-        if (Platform.isMacOS) _sampleLua(position);
+        if (LuaService.supported) _sampleLua(position);
 
         if (posInSeconds != this.position.value) {
           if (posInSeconds == 0 && playerStatus.isPlaying) {
@@ -1469,7 +1733,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
     danmakuController?.clear();
     try {
+      final session = _luaSession;
       await _videoPlayerController?.seek(position);
+      if (session == _luaSession) _emitLuaPlayback('player.seek');
       _updateIOSPip(position);
     } catch (e) {
       if (kDebugMode) debugPrint('seek failed: $e');
@@ -1518,6 +1784,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (!isLive) {
       if (_playbackSpeed.value == speed) return;
       _playbackSpeed.value = speed;
+      if (!longPressStatus.value) _emitLuaPlayback('player.speedChanged');
     }
     _updatePlaybackState();
     if (danmakuController != null) {
@@ -1839,6 +2106,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   void _setFullScreen(bool val) {
     isFullScreen.value = val;
+    _emitLuaPlayback('player.fullscreenChanged');
     updateSubtitleStyle();
   }
 
@@ -1966,7 +2234,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       final recordedCid = cid ?? this.cid;
       final recordedEpisode = epid ?? _epid;
       final recordedType = videoType ?? _videoType;
-      if (PlatformUtils.isDesktop && !Pref.historyPause) {
+      if ((PlatformUtils.isDesktop ||
+              DesktopWatchHistory.instance.mobileListening) &&
+          !Pref.historyPause) {
         final account = Accounts.heartbeat;
         if (account.isLogin) {
           final key = switch (recordedType) {
@@ -2073,9 +2343,11 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     cancelRetry();
     _loadedOwner = null;
     final retiringPlayer = _videoPlayerController;
-    unawaited(_sourceLoads.close(() async {
-      await retiringPlayer?.dispose();
-    }));
+    unawaited(
+      _sourceLoads.close(() async {
+        await retiringPlayer?.dispose();
+      }),
+    );
     if (removeSafeArea) {
       showSystemBar();
     }

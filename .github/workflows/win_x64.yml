@@ -106,6 +106,9 @@ jobs:
       - name: Verify packaged ClearType engine
         run: python lib/scripts/windows_cleartype_engine.py verify --bundle build/windows/x64/runner/Release
 
+      - name: Verify packaged Lua runtime
+        run: python -B lib/scripts/verify_lua_bundle.py --windows build/windows/x64/runner/Release
+
       - name: Verify Nano runtime bundle
         shell: pwsh
         run: |

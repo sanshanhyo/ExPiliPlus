@@ -178,6 +178,10 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
       );
       final first = pageInfo.entries.first;
       return LibraryItem(
+        video: LibraryVideoFields(
+          author: first.ownerName,
+          extra: Text(bytes.formatSize),
+        ),
         layout: display,
         cover: cover,
         title: Text(pageInfo.title),

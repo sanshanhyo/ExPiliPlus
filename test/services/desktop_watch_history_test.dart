@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:yuri/models_new/history/history.dart';
 import 'package:yuri/models_new/history/list.dart';
 import 'package:yuri/services/desktop_watch_history.dart';
+import 'package:yuri/utils/accounts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 HistoryItemModel _item(
@@ -27,6 +28,76 @@ HistoryItemModel _item(
 );
 
 void main() {
+  test('mobile duplicate shelves share history and invalidate requests on last removal', () async {
+    int? mid = 17;
+    final pending = Completer<List<HistoryItemModel>>();
+    final requested = <int>[];
+    final history = DesktopWatchHistory(
+      accountId: () => mid,
+      fetch: (id, _, _) async {
+        requested.add(id);
+        return id == 17 ? pending.future : [_item(id, 5)..title = 'current'];
+      },
+    );
+    addTearDown(history.dispose);
+    expect(history.mobileListening, isFalse);
+    history
+      ..retainMobileShelf()
+      ..retainMobileShelf();
+    expect(requested, [17]);
+    final first = history.refresh();
+    history.releaseMobileShelf();
+    expect(history.mobileListening, isTrue);
+    history.releaseMobileShelf();
+    expect(history.mobileListening, isFalse);
+    pending.complete([_item(17, 3)..title = 'stale']);
+    await first;
+    expect(history.resumableVideos, isEmpty);
+    mid = 18;
+    Accounts.libraryRevision.value++;
+    expect(requested, [17]);
+    history.retainMobileShelf();
+    await history.refresh();
+    expect(history.resumableVideos.single.title, 'current');
+    mid = null;
+    Accounts.libraryRevision.value++;
+    expect(history.resumableVideos, isEmpty);
+    expect(requested, [17, 18]);
+    history.releaseMobileShelf();
+  });
+
+  test('mobile history revalidates a same-account revision and observes new videos on return', () async {
+    var calls = 0;
+    final history = DesktopWatchHistory(
+      accountId: () => 7,
+      fetch: (_, _, _) async {
+        calls++;
+        return [_item(calls, 12, cid: 9)..title = 'item $calls'];
+      },
+    );
+    addTearDown(history.dispose);
+    history.retainMobileShelf();
+    await history.refresh();
+    expect(history.resumableVideos.single.title, 'item 1');
+    Accounts.libraryRevision.value++;
+    expect(history.resumableVideos, isEmpty);
+    await history.refresh();
+    expect(history.resumableVideos.single.title, 'item 2');
+    history.updateFromPlayback(
+      mid: 7,
+      key: 'av:3',
+      cid: 9,
+      progress: 40,
+      duration: 120,
+    );
+    expect(calls, 2);
+    await history.refresh();
+    expect(history.resumableVideos.single.title, 'item 3');
+    expect(history.resumableVideos.single.playbackProgress, 40000);
+    history.releaseMobileShelf();
+    expect(history.resumableVideos, isEmpty);
+  });
+
   test(
     'resume shelf follows local progress, deletion and account changes',
     () async {

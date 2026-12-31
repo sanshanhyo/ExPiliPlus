@@ -1,3 +1,5 @@
+import 'package:yuri/services/lua/lua_discovery.dart';
+
 import 'dart:async';
 
 import 'package:yuri/common/widgets/custom_icon.dart';
@@ -417,13 +419,13 @@ class FavCtr extends CommonListController<FavFolderData, FavFolderInfo>
 }
 
 class HistoryCtr extends CommonListController<HistoryData, HistoryItemModel>
-    with MineRefreshMixin {
+    with MineRefreshMixin, LuaDiscoveryPaging {
   int? viewAt;
   int? max;
 
   @override
   List<HistoryItemModel>? getDataList(HistoryData response) {
-    final last = response.list?.lastOrNull;
+    final last = LuaDiscovery.historyTail(response);
     if (last == null) {
       isEnd = true;
       max = viewAt = null;
@@ -432,16 +434,20 @@ class HistoryCtr extends CommonListController<HistoryData, HistoryItemModel>
       max = last.history.oid;
       viewAt = last.viewAt;
     }
-    return response.list;
+    return discoveryRows(response, response.list);
   }
 
   @override
-  Future<LoadingState<HistoryData>> customGetData() => UserHttp.historyList(
-    type: 'all',
-    viewAt: viewAt,
-    max: max,
-    ps: _ps,
-    account: Accounts.history,
+  Future<LoadingState<HistoryData>> customGetData() => LuaDiscovery.display(
+    UserHttp.historyList(
+      type: 'all',
+      viewAt: viewAt,
+      max: max,
+      ps: _ps,
+      account: Accounts.history,
+    ),
+    'history',
+    historyAccount: Accounts.history,
   );
 
   @override
@@ -453,19 +459,25 @@ class HistoryCtr extends CommonListController<HistoryData, HistoryItemModel>
 }
 
 class LaterCtr extends CommonListController<LaterData, LaterItemModel>
-    with MineRefreshMixin {
+    with MineRefreshMixin, LuaDiscoveryPaging {
   @override
   List<LaterItemModel>? getDataList(LaterData response) {
     count = response.count;
-    return response.list;
+    return discoveryRows(response, response.list);
   }
 
   @override
-  Future<LoadingState<LaterData>> customGetData() => UserHttp.seeYouLater(
-    page: page,
-    ps: _ps,
-    viewed: LaterViewType.all.type,
+  Future<LoadingState<LaterData>> customGetData() => LuaDiscovery.display(
+    UserHttp.seeYouLater(
+      page: page,
+      ps: _ps,
+      viewed: LaterViewType.all.type,
+    ),
+    'watchLater',
   );
+
+  @override
+  void checkIsEnd(int length) => super.checkIsEnd(serverLength(length));
 }
 
 class SubCtr extends CommonListController<SubData, SubItemModel>

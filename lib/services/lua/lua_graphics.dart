@@ -108,6 +108,25 @@ extension on _LuaRenderer {
     }
     final count = math.min(math.min(data.length, _draws), 128);
     _draws -= count;
+    final allowed = <dynamic>[];
+    for (final item in data.take(count)) {
+      if (!chart && item is Map) {
+        if (item['op'] == 'label' && _labels-- <= 0) continue;
+        if (item['op'] == 'path') {
+          final points = item['points'];
+          if (points is! List ||
+              points.length.isOdd ||
+              points.length < 4 ||
+              points.length > 2 * luaUiLimits['maxPathPoints']! ||
+              points.length > 2 * _points ||
+              points.any((v) => v is! num || !v.isFinite)) {
+            continue;
+          }
+          _points -= points.length ~/ 2;
+        }
+      }
+      allowed.add(item);
+    }
     final width = _number(raw['width'], 24, 1024, 360);
     final height = _number(raw['height'], 24, 512, 160);
     final color = _ink(raw['color'], colors.primary);
@@ -116,7 +135,7 @@ extension on _LuaRenderer {
         child: CustomPaint(
           size: Size(width, height),
           painter: _LuaPainter(
-            data: data.take(count).toList(growable: false),
+            data: allowed,
             chart: chart,
             bars: raw['kind'] == 'bar',
             color: color,
@@ -158,6 +177,57 @@ class _LuaPainter extends CustomPainter {
       switch (cmd['op']) {
         case 'rect':
           canvas.drawRect(origin & Size(x('width'), y('height')), brush);
+        case 'ellipse':
+          canvas.drawOval(origin & Size(x('width'), y('height')), brush);
+        case 'rounded':
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              origin & Size(x('width'), y('height')),
+              Radius.circular(
+                _number(cmd['radius'], 0, 1, .05) * size.shortestSide,
+              ),
+            ),
+            brush,
+          );
+        case 'arc':
+          canvas.drawArc(
+            origin & Size(x('width'), y('height')),
+            _number(cmd['start'], -1, 1, 0) * 2 * math.pi,
+            _number(cmd['sweep'], -1, 1, 1) * 2 * math.pi,
+            cmd['fill'] != false,
+            brush,
+          );
+        case 'path':
+          final points = cmd['points'] as List;
+          final path = Path();
+          for (var i = 0; i < points.length; i += 2) {
+            final dx = _number(points[i], 0, 1, 0) * size.width;
+            final dy = _number(points[i + 1], 0, 1, 0) * size.height;
+            if (i == 0) {
+              path.moveTo(dx, dy);
+            } else {
+              path.lineTo(dx, dy);
+            }
+          }
+          if (cmd['closed'] == true) path.close();
+          if (cmd['fill'] != true) brush.style = PaintingStyle.stroke;
+          canvas.drawPath(path, brush);
+        case 'label':
+          TextPainter(
+              text: TextSpan(
+                text: _short(cmd['text'], 64),
+                style: TextStyle(
+                  color: brush.color,
+                  fontSize: _number(cmd['size'], 10, 40, 14),
+                ),
+              ),
+              textDirection: TextDirection.ltr,
+              maxLines: 1,
+              ellipsis: '…',
+            )
+            ..layout(maxWidth: math.max(0, size.width - origin.dx))
+            ..paint(canvas, origin)
+            ..dispose();
         case 'circle':
           canvas.drawCircle(
             origin,
@@ -221,4 +291,62 @@ class _LuaPainter extends CustomPainter {
       grid != oldDelegate.grid ||
       chart != oldDelegate.chart ||
       bars != oldDelegate.bars;
+}
+
+/// Small, bounded RGBA thumbnails already provided by media.pixels; source
+/// bytes are opaque to the UI layer and never interpreted as file names.
+Widget _pixelGrid(Map raw) {
+  final w = raw['width'], h = raw['height'], data = raw['rgba'];
+  if (w is! int ||
+      h is! int ||
+      w < 1 ||
+      w > 32 ||
+      h < 1 ||
+      h > 32 ||
+      data is! String ||
+      data.length > 5464) {
+    return const SizedBox.shrink();
+  }
+  late final Uint8List bytes;
+  try {
+    bytes = base64Decode(data);
+  } on FormatException {
+    return const SizedBox.shrink();
+  }
+  if (bytes.length != 4 * w * h) return const SizedBox.shrink();
+  final scale = _number(raw['size'], 16, 512, 128) / math.max(w, h);
+  return RepaintBoundary(
+    child: CustomPaint(
+      size: Size(w * scale, h * scale),
+      painter: _PixelPainter(bytes, w, h),
+    ),
+  );
+}
+
+class _PixelPainter extends CustomPainter {
+  _PixelPainter(this.rgba, this.w, this.h);
+  final Uint8List rgba;
+  final int w, h;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..isAntiAlias = false;
+    final dx = size.width / w, dy = size.height / h;
+    for (var y = 0, k = 0; y < h; y++) {
+      for (var x = 0; x < w; x++, k += 4) {
+        paint.color = Color.fromARGB(
+          rgba[k + 3],
+          rgba[k],
+          rgba[k + 1],
+          rgba[k + 2],
+        );
+        canvas.drawRect(Rect.fromLTWH(x * dx, y * dy, dx, dy), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PixelPainter oldDelegate) =>
+      w != oldDelegate.w ||
+      h != oldDelegate.h ||
+      !listEquals(rgba, oldDelegate.rgba);
 }

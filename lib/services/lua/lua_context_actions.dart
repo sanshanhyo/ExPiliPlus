@@ -42,7 +42,13 @@ final class LuaContextAction {
     for (final script in host.active(hook)) {
       yield LuaContextAction._(script.name, () async {
         if (!current()) return;
-        final result = await host.call(script.id, hook, data());
+        final result = await host.call(
+          script.id,
+          hook,
+          data(),
+          interactive: true,
+          stillCurrent: current,
+        );
         if (!current() || result is! Map) return;
         final message = result['message'];
         if (message is String && message.trim().isNotEmpty) {

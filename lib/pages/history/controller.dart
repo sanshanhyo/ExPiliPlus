@@ -1,5 +1,6 @@
 import 'package:yuri/router/mobile_page_route.dart';
 import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/http/user.dart';
 import 'package:yuri/models_new/history/data.dart';
@@ -19,7 +20,7 @@ import 'package:get/get.dart';
 
 class HistoryController
     extends MultiSelectController<HistoryData, HistoryItemModel>
-    with GetSingleTickerProviderStateMixin {
+    with GetSingleTickerProviderStateMixin, LuaDiscoveryPaging {
   HistoryController(this.type, {this.initialTab});
 
   final String? initialTab;
@@ -57,13 +58,13 @@ class HistoryController
 
   @override
   List<HistoryItemModel>? getDataList(HistoryData response) {
-    return response.list;
+    return discoveryRows(response, response.list);
   }
 
   @override
   bool customHandleResponse(bool isRefresh, Success<HistoryData> response) {
     final data = response.response;
-    final last = data.list?.lastOrNull;
+    final last = LuaDiscovery.historyTail(data);
     if (last == null) {
       isEnd = true;
       max = viewAt = null;
@@ -150,11 +151,15 @@ class HistoryController
   }
 
   @override
-  Future<LoadingState<HistoryData>> customGetData() => UserHttp.historyList(
-    type: type ?? 'all',
-    max: max,
-    viewAt: viewAt,
-    account: account,
+  Future<LoadingState<HistoryData>> customGetData() => LuaDiscovery.display(
+    UserHttp.historyList(
+      type: type ?? 'all',
+      max: max,
+      viewAt: viewAt,
+      account: account,
+    ),
+    'history',
+    historyAccount: account,
   );
 
   @override

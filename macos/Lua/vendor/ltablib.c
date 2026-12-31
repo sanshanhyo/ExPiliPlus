@@ -141,12 +141,18 @@ static int tmove (lua_State *L) {
                   "destination wrap around");
     if (t > e || t <= f || (tt != 1 && !lua_compare(L, 1, tt, LUA_OPEQ))) {
       for (i = 0; i < n; i++) {
+#ifdef YURI_LUA_EMBEDDED
+        yuri_lua_poll(L);
+#endif
         lua_geti(L, 1, f + i);
         lua_seti(L, tt, t + i);
       }
     }
     else {
       for (i = n - 1; i >= 0; i--) {
+#ifdef YURI_LUA_EMBEDDED
+        yuri_lua_poll(L);
+#endif
         lua_geti(L, 1, f + i);
         lua_seti(L, tt, t + i);
       }

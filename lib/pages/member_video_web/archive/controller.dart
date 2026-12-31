@@ -1,3 +1,5 @@
+import 'package:yuri/services/lua/lua_public_video.dart';
+import 'package:yuri/services/lua/lua_content.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/http/member.dart';
 import 'package:yuri/models/common/member/archive_order_type_web.dart';
@@ -59,13 +61,28 @@ class MemberVideoWebCtr
   }
 
   @override
-  Future<LoadingState<SearchArchiveData>> customGetData() =>
-      MemberHttp.searchArchive(
-        mid: mid,
-        ps: ps,
-        pn: page,
-        order: order.value,
-        tid: tid,
-        specialType: specialType,
-      );
+  Future<LoadingState<SearchArchiveData>> customGetData() {
+    Future<LoadingState<SearchArchiveData>> fetch(int n) =>
+        MemberHttp.searchArchive(
+          mid: mid,
+          ps: ps,
+          pn: n,
+          order: order.value,
+          tid: tid,
+          specialType: specialType,
+        );
+    if (!LuaContent.has('space')) return fetch(page);
+    final generation = requestGeneration;
+    return LuaPublicVideo.page<SearchArchiveData, VListItemModel>(
+      source: 'space',
+      first: page,
+      fetch: fetch,
+      rows: (data) => data.list?.vlist,
+      replace: (data, items) => data..list?.vlist = items,
+      current: () => !isClosed && generation == requestGeneration,
+      consumed: consumeFilteredPage,
+      spaceId: int.tryParse(mid.toString()),
+      hasMore: (data, n) => n * ps < (data.page?.count ?? 0),
+    );
+  }
 }

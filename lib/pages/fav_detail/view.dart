@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/common/widgets/media_library.dart';
 import 'package:yuri/models_new/fav/fav_folder/list.dart';
 import 'package:yuri/pages/fav/video/widgets/library_folder.dart';
@@ -17,8 +18,7 @@ import 'package:yuri/models/common/fav_order_type.dart';
 import 'package:yuri/models_new/fav/fav_detail/data.dart';
 import 'package:yuri/models_new/fav/fav_detail/media.dart';
 import 'package:yuri/pages/common/page_order/page_order_btn_mixin.dart';
-import 'package:yuri/pages/common/fab_mixin.dart'
-    show NoRightMarginFabLocation;
+import 'package:yuri/pages/common/fab_mixin.dart' show NoRightMarginFabLocation;
 import 'package:yuri/pages/dynamics_repost/view.dart';
 import 'package:yuri/pages/fav_create/view.dart';
 import 'package:yuri/pages/fav_detail/controller.dart';
@@ -208,10 +208,13 @@ class _FavDetailPageState extends State<FavDetailPage>
                           : padding.bottom + 100,
                     ),
                     sliver: Obx(
-                      () => _buildBody(
-                        panel,
-                        theme,
-                        controller.loadingState.value,
+                      () => filteredPageFooter(
+                        controller,
+                        _buildBody(
+                          panel,
+                          theme,
+                          controller.loadingState.value,
+                        ),
                       ),
                     ),
                   ),
@@ -812,16 +815,17 @@ class _FavDetailPageState extends State<FavDetailPage>
                             );
                           },
                         ),
-                        SliverToBoxAdapter(
-                          child: SizedBox(
-                            height: 56,
-                            child: Center(
-                              child: controller.isEnd
-                                  ? const GlassListEnd()
-                                  : const GlassMotion.dots(),
+                        if (!controller.filteredPagePending)
+                          SliverToBoxAdapter(
+                            child: SizedBox(
+                              height: 56,
+                              child: Center(
+                                child: controller.isEnd
+                                    ? const GlassListEnd()
+                                    : const GlassMotion.dots(),
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     )
                   : SliverGrid.builder(
@@ -830,6 +834,9 @@ class _FavDetailPageState extends State<FavDetailPage>
                           : DesktopSidePanelScope.listGridDelegate,
                       itemBuilder: (context, index) {
                         if (index == response.length) {
+                          if (controller.filteredPagePending) {
+                            return const SizedBox.shrink();
+                          }
                           controller.onLoadMore();
                           return Container(
                             height: 60,

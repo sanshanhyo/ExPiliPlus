@@ -3,6 +3,8 @@ import 'package:hive_ce/hive.dart';
 import 'package:yuri/models/common/desktop_sidebar_shortcut.dart';
 import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/utils/storage_key.dart';
+import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/device_utils.dart';
 
 enum StudioArea {
   home(
@@ -98,6 +100,62 @@ enum StudioArea {
   final int min, max, defaultSize;
 
   Iterable<String> get options => defaults.followedBy(extras);
+
+  static const _phoneNav = ['home', 'dynamics'];
+  static const _tabletNav = ['home', 'dynamics', 'mine'];
+  static const _mobileNavigation = [
+    ..._tabletNav,
+    'search',
+    'favorites',
+    'history',
+    'messages',
+    'watchLater',
+    'offline',
+    'settings',
+  ];
+  static const _mobileCard = ['cover', 'title', 'stats', 'author', 'date'];
+  static const _mobilePlayer = [
+    'play',
+    'time',
+    'prev',
+    'next',
+    'space',
+    'dmChart',
+    'superResolution',
+    'viewPoints',
+    'episode',
+    'fit',
+    'aiTranslate',
+    'subtitle',
+    'speed',
+    'quality',
+    'fullscreen',
+  ];
+
+  List<String> get platformDefaults => !StudioLayout.mobile
+      ? defaults
+      : switch (this) {
+          home => defaults,
+          sidebar => StudioLayout.tablet ? _tabletNav : _phoneNav,
+          card => _mobileCard,
+          player => _mobilePlayer,
+        };
+
+  Iterable<String> choices(bool mobile) => !mobile
+      ? options
+      : switch (this) {
+          home => options,
+          sidebar => _mobileNavigation,
+          card => _mobileCard,
+          player => _mobilePlayer,
+        };
+
+  Iterable<String> get platformOptions => choices(StudioLayout.mobile);
+  int get platformMin => StudioLayout.mobile && this == sidebar ? 48 : min;
+  int get platformMax => StudioLayout.mobile && this == sidebar ? 80 : max;
+  int get platformDefaultSize =>
+      StudioLayout.mobile && this == sidebar ? 66 : defaultSize;
+  int get platformGap => this == sidebar ? (StudioLayout.mobile ? 20 : 8) : 0;
 
   String get luaHook => switch (this) {
     home => 'widget',
@@ -209,7 +267,13 @@ final class StudioGroup {
 
 @immutable
 final class StudioLayout {
-  const StudioLayout._(this._items, this._sizes, this._gaps, this._tree);
+  const StudioLayout._(
+    this._items,
+    this._sizes,
+    this._gaps,
+    this._tree, [
+    this.homeColumns,
+  ]);
   const StudioLayout() : this._(const {}, const {}, const {}, null);
 
   final Map<StudioArea, List<String>> _items;
@@ -217,31 +281,104 @@ final class StudioLayout {
   final Map<StudioArea, int> _gaps;
   final StudioGroup? _tree;
 
+  /// Explicit column count is independent of legacy adaptive card widths.
+  /// Leaving this unset preserves the previous sizing on first launch.
+  final int? homeColumns;
+  StudioLayout withHomeColumns(int? columns) {
+    if (columns == homeColumns ||
+        (columns != null && (columns < 1 || columns > 4))) {
+      return this;
+    }
+    return StudioLayout._(_items, _sizes, _gaps, _tree, columns);
+  }
+
   static const storageKey = 'desktopStudioLayoutV1';
+  static const mobileStorageKey = 'mobileStudioLayoutV1';
+  static bool _mobile = PlatformUtils.isMobile;
+  static bool get mobile => _mobile;
+  static bool _tablet = false;
+  static bool get tablet => _tablet;
+  static bool _landscape = false;
+  static bool get landscape => _landscape;
+  static String get activeStorageKey => mobile ? mobileStorageKey : storageKey;
+
   static const maxItems = 48;
   static final _active = ValueNotifier(const StudioLayout());
   static ValueListenable<StudioLayout> get listenable => _active;
   static StudioLayout get current => _active.value;
-  static StudioProfiles _profiles = StudioProfiles.initial(
-    const StudioLayout(),
+  static StudioBook _book = StudioBook(
+    StudioProfiles.initial(const StudioLayout()),
   );
-  static StudioProfiles get profiles => _profiles;
+  static StudioBook get book => _book;
+  static StudioProfiles get profiles => _book.forDirection(landscape);
   static late Box<dynamic> _store;
   static int _version = 0;
 
-  static void attach(Box<dynamic> store) {
+  static void attach(
+    Box<dynamic> store, {
+    bool? mobile,
+    bool? tablet,
+    bool? landscape,
+  }) {
     _version++;
     _store = store;
-    final raw = store.get(storageKey);
-    _profiles = StudioProfiles.fromMap(raw);
+    _mobile = mobile ?? PlatformUtils.isMobile;
+    _tablet =
+        _mobile && (tablet ?? (PlatformUtils.isMobile && DeviceUtils.isTablet));
+    _landscape =
+        _mobile &&
+        (landscape ??
+            (PlatformUtils.isMobile &&
+                DeviceUtils.size.width > DeviceUtils.size.height));
+    final raw = store.get(activeStorageKey);
+    _book = StudioBook.fromMap(raw, mobile: _mobile);
     if (raw is! Map || raw[StudioProfiles.independentDefaults] != true) {
-      _profiles = _profiles._inheritLegacyPreferences(store);
+      _book = StudioBook(
+        _mobile
+            ? _book.primary._inheritMobilePreferences(store)
+            : _book.primary._inheritLegacyPreferences(store),
+        _book.horizontal,
+      );
     }
     _scriptRevision = LuaService.instance.revision;
     LuaService.instance
       ..removeListener(_refreshScripts)
       ..addListener(_refreshScripts);
     _publish();
+  }
+
+  /// Legacy Lua pins appeared before the feed in every named profile.
+  /// Preserve each nested group, including the parked orientation.
+  static Future<void> migrateHomePins(List<String> ids) async {
+    if (!mobile || ids.isEmpty) return;
+    StudioProfiles migrate(StudioProfiles profiles) => StudioProfiles._(
+      profiles.name,
+      profiles.layouts.map((name, layout) {
+        final root = layout.tree(.home);
+        final missing = ids.map((id) => 'lua:$id').toSet()
+          ..removeAll(root.leaves);
+        if (missing.isEmpty) return MapEntry(name, layout);
+        final children = [...root.children];
+        final remaining = maxItems - root.leaves.length;
+        children.insertAll(children.indexOf('feed'), missing.take(remaining));
+        return MapEntry(
+          name,
+          layout.withTree(StudioGroup(horizontal: false, children: children)),
+        );
+      }),
+    );
+    await StudioBook(
+      migrate(_book.primary),
+      _book.horizontal == null ? null : migrate(_book.horizontal!),
+      _book._standby == null ? null : migrate(_book._standby!),
+      _book._sharedLandscape,
+    ).save();
+  }
+
+  static void applyOrientation(bool landscape) {
+    if (!mobile || landscape == _landscape) return;
+    _landscape = landscape;
+    if (_book.split) _publish();
   }
 
   static int _scriptRevision = -1;
@@ -255,7 +392,7 @@ final class StudioLayout {
   // Persist slot identity independently from the local permissions / install
   // state. Disabled extensions are absent from the live layout, not erased.
   static void _publish() {
-    final layout = _profiles.active;
+    final layout = profiles.active;
     if (!layout._items.values.any((keys) => keys.any(isScript))) {
       _active.value = layout;
       return;
@@ -282,7 +419,7 @@ final class StudioLayout {
         );
       }
     }
-    return StudioLayout._(resolved, _sizes, _gaps, tree);
+    return StudioLayout._(resolved, _sizes, _gaps, tree, homeColumns);
   }
 
   static final _scriptId = RegExp(r'^lua:[a-zA-Z][a-zA-Z0-9_.-]{0,63}$');
@@ -299,26 +436,41 @@ final class StudioLayout {
           !{'header', 'feed', 'search'}.contains(kind(id))) ||
       (area == StudioArea.sidebar && {'gap', 'divider'}.contains(kind(id)));
 
-  static bool _valid(StudioArea area, String id) {
+  static bool _valid(StudioArea area, String id, bool mobile) {
     if (isScript(id)) return _scriptId.hasMatch(id);
-    if (area.options.contains(id)) return true;
+    if (area.choices(mobile).contains(id)) return true;
     if (id.length > 40 || !repeatable(area, id)) return false;
     final parts = id.split('#');
     return parts.length == 2 &&
-        area.options.contains(parts.first) &&
+        area.choices(mobile).contains(parts.first) &&
         RegExp(r'^[1-9][0-9]{0,3}$').hasMatch(parts.last);
   }
 
   List<String>? items(StudioArea area) => _items[area];
-  List<String> resolvedItems(StudioArea area) => items(area) ?? area.defaults;
+  List<String> resolvedItems(StudioArea area) =>
+      items(area) ?? area.platformDefaults;
   int? size(StudioArea area) => _sizes[area];
   int? gap(StudioArea area) => _gaps[area];
   StudioGroup tree(StudioArea area) =>
       (area == StudioArea.home ? _tree : null) ??
-      StudioGroup(horizontal: false, children: items(area) ?? area.defaults);
+      StudioGroup(
+        horizontal: false,
+        children: items(area) ?? area.platformDefaults,
+      );
 
-  StudioLayout withItems(StudioArea area, Iterable<String> items) {
-    final valid = items.where((id) => _valid(area, id)).toSet();
+  StudioLayout withItems(
+    StudioArea area,
+    Iterable<String> items, {
+    bool? mobile,
+  }) {
+    final handheld = mobile ?? StudioLayout.mobile;
+    final valid = items.where((id) => _valid(area, id, handheld)).toSet();
+    if (handheld &&
+        area == StudioArea.sidebar &&
+        !valid.contains('home') &&
+        !valid.contains('dynamics')) {
+      return this;
+    }
     if (!valid.containsAll(area.requiredItems) || valid.length > maxItems) {
       return this;
     }
@@ -328,15 +480,18 @@ final class StudioLayout {
       _sizes,
       _gaps,
       area == StudioArea.home ? null : _tree,
+      homeColumns,
     );
   }
 
-  StudioLayout withTree(StudioGroup root) {
+  StudioLayout withTree(StudioGroup root, {bool? mobile}) {
     final ids = root.leaves.toList();
     if (ids.length > maxItems ||
         ids.toSet().length != ids.length ||
         !ids.toSet().containsAll(StudioArea.home.requiredItems) ||
-        ids.any((id) => !_valid(StudioArea.home, id)) ||
+        ids.any(
+          (id) => !_valid(StudioArea.home, id, mobile ?? StudioLayout.mobile),
+        ) ||
         StudioGroup.parse(root.toMap(), ids) == null) {
       return this;
     }
@@ -345,24 +500,44 @@ final class StudioLayout {
       _sizes,
       _gaps,
       root.children.any((child) => child is StudioGroup) ? root : null,
+      homeColumns,
     );
   }
 
-  StudioLayout withSize(StudioArea area, int size) {
-    final value = size.clamp(area.min, area.max);
+  StudioLayout withSize(StudioArea area, int size, {bool? mobile}) {
+    final nav = (mobile ?? StudioLayout.mobile) && area == StudioArea.sidebar;
+    final value = nav ? size.clamp(48, 80) : size.clamp(area.min, area.max);
     if (_sizes[area] == value) return this;
-    return StudioLayout._(_items, {..._sizes, area: value}, _gaps, _tree);
+    return StudioLayout._(
+      _items,
+      {..._sizes, area: value},
+      _gaps,
+      _tree,
+      homeColumns,
+    );
   }
 
   StudioLayout withGap(StudioArea area, int gap) {
     if (area != StudioArea.home && area != StudioArea.sidebar) return this;
     final value = gap.clamp(0, 32);
     if (_gaps[area] == value) return this;
-    return StudioLayout._(_items, _sizes, {..._gaps, area: value}, _tree);
+    return StudioLayout._(
+      _items,
+      _sizes,
+      {..._gaps, area: value},
+      _tree,
+      homeColumns,
+    );
   }
 
   StudioLayout withDefaultSize(StudioArea area) => _sizes.containsKey(area)
-      ? StudioLayout._(_items, {..._sizes}..remove(area), _gaps, _tree)
+      ? StudioLayout._(
+          _items,
+          {..._sizes}..remove(area),
+          _gaps,
+          _tree,
+          homeColumns,
+        )
       : this;
   StudioLayout withDefaultItems(StudioArea area) => _items.containsKey(area)
       ? StudioLayout._(
@@ -370,11 +545,13 @@ final class StudioLayout {
           _sizes,
           _gaps,
           area == StudioArea.home ? null : _tree,
+          homeColumns,
         )
       : this;
 
   StudioLayout reset(StudioArea area) {
-    final cleaned = withDefaultSize(area).withDefaultItems(area);
+    final base = area == StudioArea.home ? withHomeColumns(null) : this;
+    final cleaned = base.withDefaultSize(area).withDefaultItems(area);
     return !_gaps.containsKey(area)
         ? cleaned
         : StudioLayout._(
@@ -382,10 +559,12 @@ final class StudioLayout {
             cleaned._sizes,
             {..._gaps}..remove(area),
             cleaned._tree,
+            cleaned.homeColumns,
           );
   }
 
-  factory StudioLayout.fromMap(Object? raw) {
+  factory StudioLayout.fromMap(Object? raw, {bool? mobile}) {
+    final handheld = mobile ?? StudioLayout.mobile;
     var result = const StudioLayout();
     if (raw is! Map) return result;
     for (final area in StudioArea.values) {
@@ -394,17 +573,26 @@ final class StudioLayout {
       if (data['items'] case final List items) {
         if (items.length <= maxItems &&
             (items.isEmpty ||
-                items.whereType<String>().any((id) => _valid(area, id)))) {
-          result = result.withItems(area, items.whereType<String>());
+                items.whereType<String>().any(
+                  (id) => _valid(area, id, handheld),
+                ))) {
+          result = result.withItems(
+            area,
+            items.whereType<String>(),
+            mobile: handheld,
+          );
         }
       }
+      if (handheld && area == StudioArea.home && data['columns'] is int) {
+        result = result.withHomeColumns(data['columns'] as int);
+      }
       if (data['size'] case final int size) {
-        result = result.withSize(area, size);
+        result = result.withSize(area, size, mobile: handheld);
       }
       if (data['gap'] case final int gap) result = result.withGap(area, gap);
       if (area == StudioArea.home && result.items(area) != null) {
         final tree = StudioGroup.parse(data['tree'], result.items(area)!);
-        if (tree != null) result = result.withTree(tree);
+        if (tree != null) result = result.withTree(tree, mobile: handheld);
       }
     }
     return result;
@@ -414,8 +602,11 @@ final class StudioLayout {
     for (final area in StudioArea.values)
       if (_items.containsKey(area) ||
           _sizes.containsKey(area) ||
-          _gaps.containsKey(area))
+          _gaps.containsKey(area) ||
+          (area == StudioArea.home && homeColumns != null))
         area.name: {
+          if (area == StudioArea.home && homeColumns != null)
+            'columns': homeColumns,
           if (_items.containsKey(area)) 'items': _items[area],
           if (_sizes.containsKey(area)) 'size': _sizes[area],
           if (_gaps.containsKey(area)) 'gap': _gaps[area],
@@ -423,7 +614,7 @@ final class StudioLayout {
         },
   };
 
-  Future<void> save() => _profiles.update(this).save();
+  Future<void> save() => profiles.update(this).save();
 }
 
 /// The active profile remains in the original V1 fields. Older builds can read
@@ -441,8 +632,8 @@ final class StudioProfiles {
   final Map<String, StudioLayout> layouts;
   StudioLayout get active => layouts[name]!;
 
-  factory StudioProfiles.fromMap(Object? raw) {
-    final active = StudioLayout.fromMap(raw);
+  factory StudioProfiles.fromMap(Object? raw, {bool? mobile}) {
+    final active = StudioLayout.fromMap(raw, mobile: mobile);
     if (raw is! Map || raw['active'] is! String || raw['profiles'] is! Map) {
       return StudioProfiles.initial(active);
     }
@@ -454,7 +645,7 @@ final class StudioProfiles {
       if (entry.key is! String || entry.value is! Map) continue;
       final key = (entry.key as String).trim();
       if (key.isNotEmpty && key.length <= 64 && key != name) {
-        result[key] = StudioLayout.fromMap(entry.value);
+        result[key] = StudioLayout.fromMap(entry.value, mobile: mobile);
       }
     }
     result[name] = active;
@@ -490,6 +681,32 @@ final class StudioProfiles {
         }
         if (width != null && layout.size(.home) == null) {
           layout = layout.withSize(.home, width);
+        }
+        return MapEntry(key, layout);
+      }),
+    );
+  }
+
+  StudioProfiles _inheritMobilePreferences(Box<dynamic> store) {
+    final order = store.get(SettingBoxKey.navBarSort);
+    final width = store.get(SettingBoxKey.recommendCardWidth);
+    const names = ['home', 'dynamics', 'mine'];
+    final navigation = <String>{
+      if (order is List)
+        for (final index in order.whereType<int>())
+          if (index >= 0 && index < (StudioLayout.tablet ? 3 : 2)) names[index],
+    };
+    return StudioProfiles._(
+      name,
+      layouts.map((key, layout) {
+        if (navigation.isNotEmpty && layout.items(.sidebar) == null) {
+          layout = layout.withItems(.sidebar, navigation);
+        }
+        if (width is num &&
+            width >= StudioArea.home.min &&
+            width <= StudioArea.home.max &&
+            layout.size(.home) == null) {
+          layout = layout.withSize(.home, width.round());
         }
         return MapEntry(key, layout);
       }),
@@ -540,14 +757,81 @@ final class StudioProfiles {
     },
   };
 
+  Future<void> save() =>
+      StudioLayout.book.update(this, StudioLayout.landscape).save();
+}
+
+/// One atomic record. Turning off split mode uses the current direction for
+/// both orientations. All edits remain in the editor history until saved.
+@immutable
+final class StudioBook {
+  const StudioBook(
+    this.primary, [
+    this.horizontal,
+    this._standby,
+    this._sharedLandscape = false,
+  ]);
+  // Joining orientations parks the other library. If the user later splits
+  // them again both libraries, including inactive named profiles, come back.
+  final StudioProfiles? _standby;
+  final bool _sharedLandscape;
+  final StudioProfiles primary;
+  final StudioProfiles? horizontal;
+  bool get split => horizontal != null;
+  StudioProfiles forDirection(bool landscape) =>
+      landscape ? horizontal ?? primary : primary;
+
+  factory StudioBook.fromMap(Object? raw, {required bool mobile}) => StudioBook(
+    StudioProfiles.fromMap(raw, mobile: mobile),
+    mobile && raw is Map && raw['landscape'] is Map
+        ? StudioProfiles.fromMap(raw['landscape'], mobile: true)
+        : null,
+    mobile && raw is Map && raw['landscape'] is! Map && raw['standby'] is Map
+        ? StudioProfiles.fromMap(raw['standby'], mobile: true)
+        : null,
+    mobile && raw is Map && raw['sharedLandscape'] == true,
+  );
+
+  StudioBook update(StudioProfiles next, bool landscape) {
+    if (identical(next, forDirection(landscape))) return this;
+    return split && landscape
+        ? StudioBook(primary, next)
+        : StudioBook(next, horizontal, _standby, _sharedLandscape);
+  }
+
+  StudioBook separate() {
+    if (split) return this;
+    final previous = _standby ?? primary;
+    return _sharedLandscape
+        ? StudioBook(previous, primary)
+        : StudioBook(primary, previous);
+  }
+
+  StudioBook link(bool landscape) => !split
+      ? this
+      : StudioBook(
+          forDirection(landscape),
+          null,
+          forDirection(!landscape),
+          landscape,
+        );
+  Map<String, dynamic> toMap() => {
+    ...primary.toMap(),
+    if (horizontal case final value?) 'landscape': value.toMap(),
+    if (_standby case final value?) ...{
+      'standby': value.toMap(),
+      'sharedLandscape': _sharedLandscape,
+    },
+  };
+
   Future<void> save() async {
     final version = ++StudioLayout._version;
-    await StudioLayout._store.put(StudioLayout.storageKey, {
+    await StudioLayout._store.put(StudioLayout.activeStorageKey, {
       ...toMap(),
-      independentDefaults: true,
+      StudioProfiles.independentDefaults: true,
     });
     if (version != StudioLayout._version) return;
-    StudioLayout._profiles = this;
+    StudioLayout._book = this;
     StudioLayout._publish();
   }
 }

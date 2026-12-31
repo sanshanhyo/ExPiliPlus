@@ -1,3 +1,5 @@
+import 'package:yuri/services/lua/lua_public_video.dart';
+import 'package:yuri/services/lua/lua_content.dart';
 import 'package:yuri/router/mobile_page_route.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
 
@@ -371,14 +373,26 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
         }
       }
 
-      final videos = result.data.list?.vlist;
+      final candidates = result.data.list?.vlist;
+      final videos = candidates != null && LuaContent.has('space')
+          ? await LuaPublicVideo.apply(
+              'space',
+              candidates,
+              spaceId: mid,
+              stillCurrent: () => !isClosed,
+            )
+          : candidates;
+      if (isClosed) return;
       if (videos == null || videos.isEmpty) {
         await SmartDialog.showToast(
           Get.context!.l10n.memberNoPlayableVideos,
         );
         return;
       }
-      final video = videos[min(randomIndex % pageSize, videos.length - 1)];
+      final video =
+          videos[videos.length == candidates?.length
+              ? min(randomIndex % pageSize, videos.length - 1)
+              : Random().nextInt(videos.length)];
 
       if (video.isPugv == true && video.seasonId != null) {
         PageUtils.viewPugv(seasonId: video.seasonId);

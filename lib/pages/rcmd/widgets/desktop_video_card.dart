@@ -365,6 +365,10 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
                 ),
                 if (!separateStats)
                   Positioned(left: 9, right: 9, bottom: 7, child: stats),
+                LuaContentOverlay(
+                  item: video,
+                  trailing: _showsVideoMenu ? 82 : 6,
+                ),
                 if (_showsVideoMenu)
                   Positioned(
                     top: 7,

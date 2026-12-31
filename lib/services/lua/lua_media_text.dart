@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:yuri/grpc/bilibili/community/service/dm/v1.pb.dart';
+import 'package:yuri/services/lua/lua_content.dart';
+import 'package:yuri/services/lua/lua_text_resource.dart';
 import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/services/smart_skip/detector.dart';
 
@@ -13,10 +15,14 @@ final class LuaMediaText {
   static const batchSize = 96;
   static const _wholeBudget = Duration(seconds: 2);
 
+  bool active(String source) =>
+      service.hasHook(source) || LuaContent.has(source, service: service);
+
   Future<List<DanmakuElem>> filter(
     List<DanmakuElem> entries,
-    bool Function() current,
-  ) => _batches<DanmakuElem>(
+    bool Function() current, {
+    LuaTextResource? resource,
+  }) => _batches<DanmakuElem>(
     'danmaku',
     entries,
     current,
@@ -32,6 +38,22 @@ final class LuaMediaText {
     },
     (entry, result) => result == false ? null : entry,
     (result) => result is bool,
+    (entry) => entry.mode >= 7 || entry.content.length > 512
+        ? null
+        : {
+            'type': 'danmaku',
+            if (entry.idStr.isNotEmpty)
+              'id': entry.idStr
+            else if (entry.id.toInt() > 0)
+              'id': entry.id.toString(),
+            'text': entry.content,
+            if (entry.ctime.toInt() > 0) 'createdAt': entry.ctime.toInt(),
+            'progressMs': entry.progress,
+            'mode': entry.mode,
+            'color': entry.color,
+            'stats': {'likes': entry.likeCount.toInt()},
+          },
+    resource,
   );
 
   /// Null cancels a retired track. An empty string hides a valid track.
@@ -40,11 +62,18 @@ final class LuaMediaText {
     List<SmartSkipCue> original,
     int revision,
     bool Function() current,
-    Future<String> Function(List<SmartSkipCue>) encode,
-  ) async {
+    Future<String> Function(List<SmartSkipCue>) encode, {
+    LuaTextResource? resource,
+    String? language,
+  }) async {
     if (!current()) return null;
     final selected = revision == service.revision
-        ? await transform(original, current)
+        ? await transform(
+            original,
+            current,
+            resource: resource,
+            language: language,
+          )
         : original;
     if (!current()) return null;
     if (revision == service.revision) {
@@ -61,8 +90,10 @@ final class LuaMediaText {
 
   Future<List<SmartSkipCue>> transform(
     List<SmartSkipCue> entries,
-    bool Function() current,
-  ) => _batches<SmartSkipCue>(
+    bool Function() current, {
+    LuaTextResource? resource,
+    String? language,
+  }) => _batches<SmartSkipCue>(
     'subtitle',
     entries,
     current,
@@ -85,6 +116,16 @@ final class LuaMediaText {
       );
     },
     (result) => result is String,
+    (entry) => entry.text.length > 512
+        ? null
+        : {
+            'type': 'subtitle',
+            'text': entry.text,
+            'startMs': entry.startMs,
+            'endMs': entry.endMs ?? entry.startMs,
+            if (language != null && language.isNotEmpty) 'language': language,
+          },
+    resource,
   );
 
   // Only plain cue text is allowed. In particular no new WebVTT timestamps,
@@ -105,14 +146,47 @@ final class LuaMediaText {
     Map<String, Object>? Function(T) expose,
     T? Function(T, Object?) apply,
     bool Function(Object?) accepts,
+    Map<String, Object?>? Function(T) describe,
+    LuaTextResource? resource,
   ) async {
     if (entries.isEmpty || !current()) return entries;
     final scripts = service.active(hook);
-    if (scripts.isEmpty) return entries;
+    final unified = LuaContent.has(hook, service: service);
+    if (!unified && scripts.isEmpty) return entries;
     final revision = service.revision;
     bool valid() => current() && service.revision == revision;
     final budget = Stopwatch()..start();
     var values = entries;
+    // The unified filter sees original timestamps and text. Keep ordered
+    // media in stream order and run the legacy transformer on survivors.
+    if (unified) {
+      final fields = resource?.fields();
+      final out = <T>[];
+      for (var i = 0; i < values.length; i += batchSize) {
+        final remaining = _wholeBudget - budget.elapsed;
+        if (remaining <= Duration.zero || !valid()) return entries;
+        final batch = values.sublist(i, math.min(i + batchSize, values.length));
+        var failed = false;
+        final kept = await LuaContent.process<T>(
+          batch,
+          source: hook,
+          service: service,
+          allowSort: false,
+          onFailure: () => failed = true,
+          stillCurrent: valid,
+          timeout: remaining,
+          describe: (item) {
+            final data = describe(item);
+            return data == null ? null : {...?fields, ...data};
+          },
+        );
+        if (failed || !valid() || budget.elapsed >= _wholeBudget) {
+          return entries;
+        }
+        out.addAll(kept);
+      }
+      if (out.length != values.length) values = out;
+    }
     for (final script in scripts) {
       final out = <T>[];
       for (var start = 0; start < values.length; start += batchSize) {

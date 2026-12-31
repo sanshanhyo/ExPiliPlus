@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/common/widgets/media_library.dart';
 import 'package:yuri/utils/platform_utils.dart';
 import 'package:yuri/pages/history/widgets/history_dates.dart';
@@ -108,7 +109,10 @@ class _HistoryPageState extends State<HistoryPage>
               bottom: padding.bottom + (_mobile || panel != null ? 12 : 100),
             ),
             sliver: Obx(
-              () => _buildBody(_historyController.loadingState.value),
+              () => filteredPageFooter(
+                _historyController,
+                _buildBody(_historyController.loadingState.value),
+              ),
             ),
           ),
         ],

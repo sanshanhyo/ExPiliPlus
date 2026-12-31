@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
+import 'package:yuri/models/model_video.dart';
 import 'package:yuri/common/widgets/glass_surface.dart';
 import 'package:yuri/common/widgets/visual_effects.dart';
 import 'package:yuri/utils/storage.dart';
@@ -291,6 +293,21 @@ class LibrarySliver extends StatelessWidget {
   }
 }
 
+/// Only video entries opt in. A library can also contain folders, articles
+/// and live rooms, which retain their own presentation. Private shelves never
+/// supply publicVideo and therefore cannot send account data to a Lua badge.
+class LibraryVideoFields {
+  const LibraryVideoFields({
+    this.author,
+    this.date,
+    this.extra,
+    this.publicVideo,
+  });
+  final String? author, date;
+  final Widget? extra;
+  final BaseSimpleVideoItemModel? publicVideo;
+}
+
 class LibraryItem extends StatelessWidget {
   const LibraryItem({
     super.key,
@@ -301,6 +318,7 @@ class LibraryItem extends StatelessWidget {
     this.subtitle,
     this.detail,
     this.trailing,
+    this.video,
     this.onTap,
     this.onLongPress,
   });
@@ -308,6 +326,7 @@ class LibraryItem extends StatelessWidget {
   final Widget cover, title;
   final double coverAspectRatio;
   final Widget? subtitle, detail, trailing;
+  final LibraryVideoFields? video;
   final VoidCallback? onTap, onLongPress;
 
   @override
@@ -315,45 +334,99 @@ class LibraryItem extends StatelessWidget {
     final theme = Theme.of(context);
     final compact = layout == LibraryLayout.compact;
     final grid = layout == LibraryLayout.grid;
-    final caption = DefaultTextStyle(
-      style: theme.textTheme.bodySmall!.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-        height: 1.35,
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          DefaultTextStyle(
-            style: theme.textTheme.bodyMedium!.copyWith(
-              fontWeight: FontWeight.w600,
-              fontSize: compact || grid ? 14 : 15,
+    final template = video == null ? null : StudioVideoTemplate.of(context);
+    final custom = template?.reordered == true;
+    final caption = custom
+        ? template!.metadata(
+            context,
+            title: title,
+            author: video!.author,
+            date: video!.date,
+            stats: detail,
+            extra: video!.extra,
+            publicVideo: video!.publicVideo,
+          )
+        : DefaultTextStyle(
+            style: theme.textTheme.bodySmall!.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
               height: 1.35,
             ),
-            maxLines: compact ? 1 : 2,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            child: title,
-          ),
-          if (subtitle != null) ...[
-            SizedBox(height: compact ? 2 : 4),
-            subtitle!,
-          ],
-          if (detail != null) ...[const SizedBox(height: 2), detail!],
-        ],
-      ),
-    );
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DefaultTextStyle(
+                  style: theme.textTheme.bodyMedium!.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize:
+                        template?.titleSize ?? (compact || grid ? 14 : 15),
+                    height: 1.35,
+                  ),
+                  maxLines: compact ? 1 : 2,
+                  overflow: TextOverflow.ellipsis,
+                  child: title,
+                ),
+                if (subtitle != null) ...[
+                  SizedBox(height: compact ? 2 : 4),
+                  subtitle!,
+                ],
+                if (detail != null) ...[const SizedBox(height: 2), detail!],
+              ],
+            ),
+          );
+    final reverse = template?.reverse == true;
     final info = Row(
       crossAxisAlignment: grid
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.center,
       children: [
         Expanded(child: caption),
-        ?trailing,
+        if (!reverse || grid) ?trailing,
       ],
     );
     final image = AspectRatio(aspectRatio: coverAspectRatio, child: cover);
+    if (custom && caption is StudioCardCaptions && template!.mobileSplit) {
+      final preview = grid
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: caption.around(image, gap: const SizedBox(height: 5)),
+            )
+          : Padding(
+              padding: EdgeInsets.symmetric(vertical: compact ? 6 : 9),
+              child: LayoutBuilder(
+                builder: (context, box) => Row(
+                  children: caption.around(
+                    SizedBox(
+                      width: math.min(
+                        box.maxWidth * (compact ? .26 : .38),
+                        coverAspectRatio == 1
+                            ? (compact ? 52.0 : 76.0)
+                            : (compact ? 115.0 : 184.0),
+                      ),
+                      child: image,
+                    ),
+                    gap: SizedBox(width: compact ? 9 : 12),
+                  ),
+                ),
+              ),
+            );
+      return Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: Row(
+            children: [
+              Expanded(child: preview),
+              ?trailing,
+            ],
+          ),
+        ),
+      );
+    }
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -363,11 +436,12 @@ class LibraryItem extends StatelessWidget {
         child: grid
             ? Column(
                 children: [
-                  image,
-                  const SizedBox(height: 7),
+                  if (!reverse) image,
+                  if (!reverse) const SizedBox(height: 7),
                   Expanded(
                     child: Align(alignment: Alignment.topLeft, child: info),
                   ),
+                  if (reverse) ...[const SizedBox(height: 7), image],
                 ],
               )
             : Padding(
@@ -375,6 +449,10 @@ class LibraryItem extends StatelessWidget {
                 child: LayoutBuilder(
                   builder: (context, box) => Row(
                     children: [
+                      if (reverse) ...[
+                        Expanded(child: info),
+                        SizedBox(width: compact ? 9 : 12),
+                      ],
                       SizedBox(
                         width: math.min(
                           box.maxWidth * (compact ? .26 : .38),
@@ -384,8 +462,11 @@ class LibraryItem extends StatelessWidget {
                         ),
                         child: image,
                       ),
-                      SizedBox(width: compact ? 9 : 12),
-                      Expanded(child: info),
+                      if (!reverse) ...[
+                        SizedBox(width: compact ? 9 : 12),
+                        Expanded(child: info),
+                      ] else
+                        ?trailing,
                     ],
                   ),
                 ),

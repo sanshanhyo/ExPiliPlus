@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/common/widgets/glass_motion.dart';
 import 'package:yuri/common/widgets/desktop_side_panel.dart';
@@ -152,34 +153,41 @@ class _DesktopLiveHomeState extends State<DesktopLiveHome> {
                       }
                       final list = (state as Success<List?>).response;
                       if (list == null || list.isEmpty) {
-                        return HttpError(onReload: c.onReload);
+                        return filteredPageFooter(
+                          c,
+                          HttpError(onReload: c.onReload),
+                        );
                       }
-                      return SliverGrid.builder(
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: geometry.columns,
-                          crossAxisSpacing: DesktopFeedLayout.spacing,
-                          mainAxisExtent: geometry.itemExtent,
+                      return filteredPageFooter(
+                        c,
+                        SliverGrid.builder(
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: geometry.columns,
+                                crossAxisSpacing: DesktopFeedLayout.spacing,
+                                mainAxisExtent: geometry.itemExtent,
+                              ),
+                          itemCount: list.length,
+                          itemBuilder: (context, index) {
+                            if (index == list.length - 1 &&
+                                !c.isEnd &&
+                                !c.isLoading) {
+                              final generation = c.requestGeneration;
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted &&
+                                    !c.isClosed &&
+                                    c.requestGeneration == generation) {
+                                  c.onLoadMore();
+                                }
+                              });
+                            }
+                            return DesktopLiveCard(
+                              room: list[index] as CardLiveItem,
+                              coverSize: coverSize,
+                              firstFrame: c.showFirstFrame,
+                            );
+                          },
                         ),
-                        itemCount: list.length,
-                        itemBuilder: (context, index) {
-                          if (index == list.length - 1 &&
-                              !c.isEnd &&
-                              !c.isLoading) {
-                            final generation = c.requestGeneration;
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              if (mounted &&
-                                  !c.isClosed &&
-                                  c.requestGeneration == generation) {
-                                c.onLoadMore();
-                              }
-                            });
-                          }
-                          return DesktopLiveCard(
-                            room: list[index] as CardLiveItem,
-                            coverSize: coverSize,
-                            firstFrame: c.showFirstFrame,
-                          );
-                        },
                       );
                     });
                   },

@@ -1,3 +1,5 @@
+import 'package:yuri/pages/main/widgets/mobile_studio_navigation.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/common/widgets/visual_effects.dart';
 
 import 'dart:ui' show ImageFilter;
@@ -9,7 +11,12 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MobileGlassNavigation extends StatelessWidget {
-  const MobileGlassNavigation({super.key, required this.controller});
+  const MobileGlassNavigation({
+    super.key,
+    required this.controller,
+    this.layout,
+  });
+  final StudioLayout? layout;
 
   final MainController controller;
 
@@ -106,76 +113,88 @@ class MobileGlassNavigation extends StatelessWidget {
                 .clamp(8.0, 34.0)
                 .toDouble(),
           ),
-          child: RepaintBoundary(
-            child: SizedBox(
-              height: 48,
-              width: _spacing * items.length,
-              child: ListenableBuilder(
-                listenable: controller.phonePages,
-                builder: (context, _) {
-                  final progress = controller.phonePages.progress;
-                  final index = progress.round();
-                  return Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      PositionedDirectional(
-                        start: (_spacing - _capsuleWidth) / 2,
-                        top: 4,
-                        width: _capsuleWidth,
-                        height: 40,
-                        child: Transform.translate(
-                          offset: Offset(
-                            _spacing *
-                                progress *
-                                (Directionality.of(context) == TextDirection.rtl
-                                    ? -1
-                                    : 1),
-                            0,
-                          ),
-                          child: DecoratedBox(
-                            decoration: ShapeDecoration(
-                              color: ink.withValues(alpha: dark ? .093 : .065),
-                              shape: const StadiumBorder(),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          for (var i = 0; i < items.length; i++)
-                            Expanded(
-                              child: Semantics(
-                                selected: i == index,
-                                button: true,
-                                label: items[i].localizedLabel(context.l10n),
-                                child: GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () => controller.setIndex(i),
-                                  child: Center(
-                                    child: IconTheme(
-                                      data: IconThemeData(
-                                        size: 25,
-                                        color: ink.withValues(
-                                          alpha:
-                                              .96 - .43 * (progress - i).abs(),
-                                        ),
-                                      ),
-                                      child: i == index
-                                          ? icons[i].$2
-                                          : icons[i].$1,
+          child: layout != null
+              ? MobileStudioNavigation(
+                  controller: controller,
+                  layout: layout!,
+                  glass: true,
+                )
+              : RepaintBoundary(
+                  child: SizedBox(
+                    height: 48,
+                    width: _spacing * items.length,
+                    child: ListenableBuilder(
+                      listenable: controller.phonePages,
+                      builder: (context, _) {
+                        final progress = controller.phonePages.progress;
+                        final index = progress.round();
+                        return Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            PositionedDirectional(
+                              start: (_spacing - _capsuleWidth) / 2,
+                              top: 4,
+                              width: _capsuleWidth,
+                              height: 40,
+                              child: Transform.translate(
+                                offset: Offset(
+                                  _spacing *
+                                      progress *
+                                      (Directionality.of(context) ==
+                                              TextDirection.rtl
+                                          ? -1
+                                          : 1),
+                                  0,
+                                ),
+                                child: DecoratedBox(
+                                  decoration: ShapeDecoration(
+                                    color: ink.withValues(
+                                      alpha: dark ? .093 : .065,
                                     ),
+                                    shape: const StadiumBorder(),
                                   ),
                                 ),
                               ),
                             ),
-                        ],
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
+                            Row(
+                              children: [
+                                for (var i = 0; i < items.length; i++)
+                                  Expanded(
+                                    child: Semantics(
+                                      selected: i == index,
+                                      button: true,
+                                      label: items[i].localizedLabel(
+                                        context.l10n,
+                                      ),
+                                      child: GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () => controller.setIndex(i),
+                                        child: Center(
+                                          child: IconTheme(
+                                            data: IconThemeData(
+                                              size: 25,
+                                              color: ink.withValues(
+                                                alpha:
+                                                    .96 -
+                                                    .43 * (progress - i).abs(),
+                                              ),
+                                            ),
+                                            child: i == index
+                                                ? icons[i].$2
+                                                : icons[i].$1,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
         ),
       ],
     );

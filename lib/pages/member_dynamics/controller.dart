@@ -1,4 +1,5 @@
 import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/http/member.dart';
 import 'package:yuri/http/msg.dart';
@@ -9,7 +10,8 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 
 class MemberDynamicsController
-    extends CommonListController<DynamicsDataModel, DynamicItemModel> {
+    extends CommonListController<DynamicsDataModel, DynamicItemModel>
+    with LuaDiscoveryPaging {
   MemberDynamicsController(this.mid);
   int mid;
   String offset = '';
@@ -36,18 +38,25 @@ class MemberDynamicsController
 
   @override
   List<DynamicItemModel>? getDataList(DynamicsDataModel response) {
+    if (LuaDiscovery.removed(response) > 0 &&
+        (response.offset == offset || response.offset?.isNotEmpty != true)) {
+      isEnd = true;
+    }
     offset = response.offset?.isNotEmpty == true ? response.offset! : '-1';
     if (response.hasMore == false) {
       isEnd = true;
     }
-    return response.items;
+    return discoveryRows(response, response.items);
   }
 
   @override
   Future<LoadingState<DynamicsDataModel>> customGetData() =>
-      MemberHttp.memberDynamic(
-        offset: offset,
-        mid: mid,
+      LuaDiscovery.display(
+        MemberHttp.memberDynamic(
+          offset: offset,
+          mid: mid,
+        ),
+        'dynamics',
       );
 
   Future<void> onRemove(dynamic dynamicId) async {

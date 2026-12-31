@@ -1,3 +1,5 @@
+import 'package:yuri/services/lua/lua_public_video.dart';
+import 'package:yuri/services/lua/lua_content.dart';
 import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
@@ -17,6 +19,8 @@ import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/http/video.dart';
 import 'package:yuri/models/model_hot_video_item.dart';
 import 'package:yuri/pages/hot/desktop_hot_banner.dart';
+import 'package:yuri/pages/home/widgets/desktop_home_modules.dart';
+import 'package:yuri/pages/studio/studio_group_view.dart';
 import 'package:yuri/utils/storage.dart';
 import 'package:yuri/utils/storage_key.dart';
 import 'package:yuri/pages/common/browsing_activity.dart';
@@ -35,7 +39,14 @@ import 'package:yuri/common/sliver_single_child_delegate.dart';
 import 'package:get/get.dart';
 
 class RcmdPage extends StatefulWidget {
-  const RcmdPage({super.key, this.fetchHot, this.topInset = 0});
+  const RcmdPage({
+    super.key,
+    this.fetchHot,
+    this.topInset = 0,
+    this.moduleSearch,
+  });
+
+  final Widget? moduleSearch;
 
   final double topInset;
   final Future<LoadingState<List<HotVideoItemModel>>> Function()? fetchHot;
@@ -86,7 +97,15 @@ class _RcmdPageState extends State<RcmdPage>
       if (!mounted || requestId != _requestId) return;
       final items = response.dataOrNull;
       if (items != null) {
-        setState(() => _hotItems = items.take(5).toList(growable: false));
+        final shown = LuaContent.has('popular')
+            ? await LuaPublicVideo.apply(
+                'popular',
+                items,
+                stillCurrent: () => mounted && requestId == _requestId,
+              )
+            : items;
+        if (!mounted || requestId != _requestId) return;
+        setState(() => _hotItems = shown.take(5).toList(growable: false));
       }
     } catch (_) {
       // The optional banner never blocks the recommendation feed.
@@ -186,11 +205,53 @@ class _RcmdPageState extends State<RcmdPage>
   // The phone's collapsing toolbar changes topInset on every drag update.
   // Keep the inner sliver mounted so these layout-only updates don't build
   // all visible cards again. Theme and data still invalidate their own scope.
-  late final Widget _feed = Builder(
-    builder: (context) {
+  late final Widget _feed = ValueListenableBuilder(
+    valueListenable: StudioLayout.listenable,
+    builder: (context, studio, _) {
       final colors = ColorScheme.of(context);
-      return Obx(
-        () => _buildBody(context, colors, controller.loadingState.value),
+      final nodes = studio.tree(.home).children;
+      final split = nodes.indexOf('feed');
+      final gap = studio.gap(.home)?.toDouble() ?? 0;
+      final modules = homeModuleWidgets(studio, search: widget.moduleSearch);
+      Widget? strip(Iterable<Object> children, {required bool before}) {
+        final group = StudioGroup(
+          horizontal: false,
+          children: children.where((item) => item != 'header'),
+        );
+        if (group.children.isEmpty) return null;
+        return SliverToBoxAdapter(
+          key: ValueKey(before ? 'home-before-feed' : 'home-after-feed'),
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: before ? 0 : gap,
+              bottom: before ? gap : 0,
+            ),
+            child: StudioGroupView(
+              group: group,
+              minColumnWidth: 156,
+              gap: gap,
+              itemBuilder: (id) =>
+                  modules[StudioLayout.kind(id)] ?? const SizedBox.shrink(),
+            ),
+          ),
+        );
+      }
+
+      final before = strip(nodes.take(split), before: true);
+      final after = strip(nodes.skip(split + 1), before: false);
+      return SliverMainAxisGroup(
+        slivers: [
+          ?before,
+          Obx(
+            () => _buildBody(
+              context,
+              colors,
+              controller.loadingState.value,
+              following: after,
+              gap: gap,
+            ),
+          ),
+        ],
       );
     },
   );
@@ -226,10 +287,15 @@ class _RcmdPageState extends State<RcmdPage>
           controller: controller.scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
+            SliverToBoxAdapter(
+              child: SizedBox(height: widget.topInset + Style.cardSpace),
+            ),
             SliverPadding(
-              padding: .only(
-                top: widget.topInset + Style.cardSpace,
-                bottom: 100,
+              padding: EdgeInsets.only(
+                bottom: math.max(
+                  100,
+                  MediaQuery.paddingOf(context).bottom + Style.cardSpace,
+                ),
               ),
               sliver: _feed,
             ),
@@ -532,26 +598,38 @@ class _RcmdPageState extends State<RcmdPage>
     return const SliverToBoxAdapter(child: SizedBox.shrink());
   }
 
-  late final gridDelegate = SliverGridDelegateWithExtentAndRatio(
-    mainAxisSpacing: Style.cardSpace,
-    crossAxisSpacing: Style.cardSpace,
-    maxCrossAxisExtent: Pref.recommendCardWidth,
-    childAspectRatio: Style.aspectRatio,
-    mainAxisExtent: MediaQuery.textScalerOf(context).scale(90),
-  );
+  SliverGridDelegateWithExtentAndRatio get gridDelegate =>
+      SliverGridDelegateWithExtentAndRatio(
+        mainAxisSpacing: Style.cardSpace,
+        crossAxisSpacing: Style.cardSpace,
+        fixedCrossAxisCount: StudioLayout.mobile
+            ? StudioLayout.current.homeColumns
+            : null,
+        maxCrossAxisExtent: StudioLayout.mobile
+            ? (StudioLayout.current.size(.home) ?? StudioArea.home.defaultSize)
+                  .toDouble()
+            : Pref.recommendCardWidth,
+        childAspectRatio: Style.aspectRatio,
+        mainAxisExtent: MediaQuery.textScalerOf(context).scale(
+          90 + 2.6 * math.max(0, (StudioLayout.current.size(.card) ?? 14) - 14),
+        ),
+      );
 
   Widget _buildBody(
     BuildContext context,
     ColorScheme colorScheme,
-    LoadingState<List<dynamic>?> loadingState,
-  ) {
+    LoadingState<List<dynamic>?> loadingState, {
+    Widget? following,
+    double gap = 0,
+  }) {
     final lastRefreshAt = controller.lastRefreshAt;
     final body = switch (loadingState) {
       Loading() => _buildSkeleton,
       Success(:final response) =>
         response != null && response.isNotEmpty
-            ? SliverGrid.builder(
-                gridDelegate: gridDelegate,
+            ? _recommendationGrid(
+                following: following,
+                gap: gap,
                 itemBuilder: (context, index) {
                   if (index == response.length - 1) {
                     controller.onLoadMore();
@@ -622,6 +700,9 @@ class _RcmdPageState extends State<RcmdPage>
         onReload: controller.onReload,
       ),
     };
+    if (following != null && (loadingState.dataOrNull?.isEmpty ?? true)) {
+      return SliverMainAxisGroup(slivers: [body, following]);
+    }
     if (controller.followerFilterPaused &&
         (loadingState.dataOrNull?.isNotEmpty ?? false)) {
       return SliverMainAxisGroup(
@@ -639,6 +720,33 @@ class _RcmdPageState extends State<RcmdPage>
       );
     }
     return body;
+  }
+
+  Widget _recommendationGrid({
+    required int itemCount,
+    required IndexedWidgetBuilder itemBuilder,
+    required Widget? following,
+    required double gap,
+  }) {
+    Widget grid(int offset, int count) => SliverGrid.builder(
+      gridDelegate: gridDelegate,
+      itemCount: count,
+      itemBuilder: (context, index) => itemBuilder(context, index + offset),
+    );
+    if (following == null) return grid(0, itemCount);
+    final boundary = controller.firstMobileBatchLength;
+    final split = boundary > 0 ? math.min(boundary, itemCount) : itemCount;
+    return SliverMainAxisGroup(
+      slivers: [
+        grid(0, split),
+        following,
+        if (split < itemCount)
+          SliverPadding(
+            padding: EdgeInsets.only(top: math.max(Style.cardSpace, gap)),
+            sliver: grid(split, itemCount - split),
+          ),
+      ],
+    );
   }
 
   Widget get _buildSkeleton => SliverGrid(

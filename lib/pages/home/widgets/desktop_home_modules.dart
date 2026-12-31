@@ -1,3 +1,5 @@
+import 'package:yuri/pages/main/widgets/mobile_studio_navigation.dart';
+
 import 'dart:math' as math;
 
 import 'package:get/get.dart';
@@ -43,28 +45,34 @@ class DesktopHomeModules extends StatelessWidget {
     gap: layout.gap(StudioArea.home)?.toDouble() ?? 0,
     header: header,
     feed: feed,
-    modules: {
-      if (search != null)
-        'search': Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: search,
-        ),
-      for (final slot in layout.resolvedItems(StudioArea.home))
-        if (StudioLayout.isScript(slot))
-          slot: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: LuaSurface(id: StudioLayout.scriptId(slot)),
-          ),
-      'quick': const _QuickLinks(),
-      'recent': const _ContinueWatching(),
-      'popular': const _Trending(),
-      for (final kind in DesktopHomeShelf.kinds)
-        kind: DesktopHomeShelf(kind: kind),
-      'gap': const SizedBox(height: 20),
-      'divider': const Divider(height: 8, indent: 16, endIndent: 16),
-    },
+    modules: homeModuleWidgets(layout, search: search),
   );
 }
+
+/// The module bodies are shared. Only the desktop shell uses fixed-height
+/// strips; mobile inserts these widgets in the recommendation scroll view.
+Map<String, Widget> homeModuleWidgets(
+  StudioLayout layout, {
+  Widget? search,
+}) => {
+  if (search != null)
+    'search': Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: search,
+    ),
+  for (final slot in layout.resolvedItems(StudioArea.home))
+    if (StudioLayout.isScript(slot))
+      slot: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: LuaSurface(id: StudioLayout.scriptId(slot)),
+      ),
+  'quick': const _QuickLinks(),
+  'recent': const _ContinueWatching(),
+  'popular': const _Trending(),
+  for (final kind in DesktopHomeShelf.kinds) kind: DesktopHomeShelf(kind: kind),
+  'gap': const SizedBox(height: 20),
+  'divider': const Divider(height: 8, indent: 16, endIndent: 16),
+};
 
 class HomeModuleStack extends StatelessWidget {
   const HomeModuleStack({
@@ -117,7 +125,8 @@ class HomeModuleStack extends StatelessWidget {
       builder: (context, constraints) {
         final extra = math.max(
           0.0,
-          constraints.maxHeight - DesktopChrome.headerHeight,
+          constraints.maxHeight -
+              (StudioLayout.mobile ? 104 : DesktopChrome.headerHeight),
         );
         final spacing = math.min(gap, extra / (2 * parts.length));
         final maxStripHeight =
@@ -140,6 +149,7 @@ class HomeModuleStack extends StatelessWidget {
                     primary: false,
                     child: StudioGroupView(
                       group: part,
+                      minColumnWidth: StudioLayout.mobile ? 156 : 198,
                       gap: gap,
                       itemBuilder: (id) =>
                           modules[StudioLayout.kind(id)] ??
@@ -192,7 +202,9 @@ class _QuickLinks extends StatelessWidget {
     final l10n = context.l10n;
     Widget link(IconData icon, String text, DesktopAccountMenuAction action) =>
         FilledButton.tonalIcon(
-          onPressed: () => DesktopAccountMenuActions.invoke(context, action),
+          onPressed: () => StudioLayout.mobile
+              ? openMobileShortcut(action.name)
+              : DesktopAccountMenuActions.invoke(context, action),
           icon: Icon(icon, size: 17),
           label: Text(text, maxLines: 1),
         );
@@ -208,28 +220,58 @@ class _QuickLinks extends StatelessWidget {
   }
 }
 
-class _ContinueWatching extends StatelessWidget {
+class _ContinueWatching extends StatefulWidget {
   const _ContinueWatching();
 
   @override
-  Widget build(BuildContext context) {
-    final history = DesktopWatchHistory.instance;
-    return ListenableBuilder(
-      listenable: history,
-      builder: (context, _) => _Shelf(
+  State<_ContinueWatching> createState() => _ContinueWatchingState();
+}
+
+class _ContinueWatchingState extends State<_ContinueWatching> {
+  final history = DesktopWatchHistory.instance;
+  bool _retained = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (StudioLayout.mobile) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _retained = true;
+        history.retainMobileShelf();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_retained) history.releaseMobileShelf();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: history,
+    builder: (context, _) {
+      final mobile = StudioLayout.mobile;
+      final header = TextButton.icon(
+        onPressed: () => mobile
+            ? openMobileShortcut('history')
+            : DesktopAccountMenuActions.invoke(context, .history),
+        icon: const Icon(Icons.history_rounded, size: 20),
+        label: Text(context.l10n.statisticsContinueWatching),
+      );
+      return _Shelf(
         height: 66,
-        leading: TextButton.icon(
-          onPressed: () => DesktopAccountMenuActions.invoke(context, .history),
-          icon: const Icon(Icons.history_rounded, size: 20),
-          label: Text(context.l10n.statisticsContinueWatching),
-        ),
+        leading: mobile ? null : header,
         children: [
+          if (mobile) header,
           for (final item in history.resumableVideos.take(10))
             _RecentVideo(item: item),
         ],
-      ),
-    );
-  }
+      );
+    },
+  );
 }
 
 class _RecentVideo extends StatelessWidget {

@@ -1,6 +1,7 @@
 import 'dart:math' show min;
 
 import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/widgets/badge.dart';
 import 'package:yuri/common/widgets/image/image_save.dart';
 import 'package:yuri/common/widgets/image/network_img_layer.dart';
@@ -20,6 +21,7 @@ import 'package:yuri/utils/id_utils.dart';
 import 'package:yuri/utils/num_utils.dart';
 import 'package:yuri/utils/page_utils.dart';
 import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/services/lua/lua_video_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:intl/intl.dart';
@@ -94,6 +96,57 @@ class VideoCardV extends StatelessWidget {
       cover: videoItem.cover,
       bvid: videoItem.bvid,
     );
+    final template = StudioVideoTemplate.of(context);
+    final theme = Theme.of(context);
+    final cover = AspectRatio(
+      aspectRatio: Style.aspectRatio,
+      child: LayoutBuilder(
+        builder: (context, boxConstraints) {
+          double maxWidth = boxConstraints.maxWidth;
+          double maxHeight = boxConstraints.maxHeight;
+          final image = NetworkImgLayer(
+            src: videoItem.cover,
+            width: maxWidth,
+            height: maxHeight,
+            type: .emote,
+          );
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              flight?.thumbnail(image) ?? image,
+              if (PlatformUtils.isMobile &&
+                  template.order == null &&
+                  videoItem.goto == 'av')
+                Positioned(
+                  top: 5,
+                  left: 5,
+                  right: 5,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: maxHeight * .55,
+                    ),
+                    child: LuaCoverBadges(video: videoItem),
+                  ),
+                ),
+              if (!PlatformUtils.isMobile ||
+                  template.order != null ||
+                  videoItem.goto != 'av')
+                LuaContentOverlay(item: videoItem),
+              if (videoItem.duration > 0)
+                PBadge(
+                  bottom: 6,
+                  right: 7,
+                  size: .small,
+                  type: .gray,
+                  text: DurationUtils.formatDuration(
+                    videoItem.duration,
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -103,43 +156,41 @@ class VideoCardV extends StatelessWidget {
             onTap: () => onPushDetail(flight),
             onLongPress: onLongPress,
             onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AspectRatio(
-                  aspectRatio: Style.aspectRatio,
-                  child: LayoutBuilder(
-                    builder: (context, boxConstraints) {
-                      double maxWidth = boxConstraints.maxWidth;
-                      double maxHeight = boxConstraints.maxHeight;
-                      final image = NetworkImgLayer(
-                        src: videoItem.cover,
-                        width: maxWidth,
-                        height: maxHeight,
-                        type: .emote,
-                      );
-                      return Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          flight?.thumbnail(image) ?? image,
-                          if (videoItem.duration > 0)
-                            PBadge(
-                              bottom: 6,
-                              right: 7,
-                              size: .small,
-                              type: .gray,
-                              text: DurationUtils.formatDuration(
-                                videoItem.duration,
-                              ),
-                            ),
-                        ],
-                      );
+            child: template.reordered
+                ? template.vertical(
+                    cover: cover,
+                    publicVideo: videoItem.goto == 'av' ? videoItem : null,
+                    fields: {
+                      'title': Text(
+                        videoItem.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: template.titleSize,
+                          height: 1.38,
+                        ),
+                      ),
+                      'stats': videoStat(context, theme, includeDate: false),
+                      'author': ownerInfo(context, theme),
+                      if (videoItem.pubdate != null && videoItem.pubdate! > 0)
+                        'date': Text(
+                          DateFormatUtils.dateFormat(
+                            videoItem.pubdate,
+                            short: shortFormat,
+                            long: longFormat,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.outline,
+                          ),
+                        ),
                     },
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [cover, content(context)],
                   ),
-                ),
-                content(context),
-              ],
-            ),
           ),
         ),
         if (videoItem.goto == 'av')
@@ -171,7 +222,8 @@ class VideoCardV extends StatelessWidget {
                 "${videoItem.title}\n",
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
+                  fontSize: StudioVideoTemplate.of(context).titleSize,
                   height: 1.38,
                 ),
               ),
@@ -309,7 +361,11 @@ class VideoCardV extends StatelessWidget {
   static final shortFormat = DateFormat('M-d');
   static final longFormat = DateFormat('yy-M-d');
 
-  Widget videoStat(BuildContext context, ThemeData theme) {
+  Widget videoStat(
+    BuildContext context,
+    ThemeData theme, {
+    bool includeDate = true,
+  }) {
     final color = theme.colorScheme.outline.withValues(alpha: 0.8);
     Widget stat(StatType type, dynamic value) => Row(
       mainAxisSize: .min,
@@ -338,8 +394,12 @@ class VideoCardV extends StatelessWidget {
             videoItem.goto != 'picture' &&
             constraints.maxWidth >= scaledFontSize * 8;
         final showDate =
+            includeDate &&
             videoItem is RcmdVideoItemModel &&
-            constraints.maxWidth >= scaledFontSize * 12;
+            StudioVideoTemplate.showInlineDate(
+              constraints.maxWidth,
+              MediaQuery.textScalerOf(context),
+            );
         return Row(
           children: [
             Expanded(

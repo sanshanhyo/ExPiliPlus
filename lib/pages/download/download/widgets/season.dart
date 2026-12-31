@@ -172,6 +172,10 @@ class SeasonInfoItem extends StatelessWidget {
           .expand((page) => page.entries)
           .fold<int>(0, (sum, e) => sum + e.totalBytes);
       return LibraryItem(
+        video: LibraryVideoFields(
+          author: seasonInfo.uname,
+          extra: Text(bytes.formatSize),
+        ),
         layout: display,
         cover: cover,
         title: Text(seasonInfo.title),

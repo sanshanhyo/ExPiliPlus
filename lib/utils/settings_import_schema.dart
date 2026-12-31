@@ -150,9 +150,13 @@ abstract final class SettingsImportSchema {
   ) {
     switch (key) {
       case StudioLayout.storageKey:
+      case StudioLayout.mobileStorageKey:
         if (value is! Map) _invalid(key);
         output[key] = {
-          ...StudioProfiles.fromMap(value).toMap(),
+          ...StudioBook.fromMap(
+            value,
+            mobile: key == StudioLayout.mobileStorageKey,
+          ).toMap(),
           if (value[StudioProfiles.independentDefaults] == true)
             StudioProfiles.independentDefaults: true,
         };

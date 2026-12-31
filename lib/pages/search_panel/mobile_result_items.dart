@@ -1,3 +1,5 @@
+import 'package:yuri/services/lua/lua_content.dart';
+import 'package:yuri/services/lua/lua_video_hooks.dart';
 import 'package:yuri/common/widgets/glass_surface.dart';
 import 'package:yuri/common/widgets/image/network_img_layer.dart';
 import 'package:yuri/common/widgets/media_library.dart';
@@ -176,6 +178,8 @@ class MobileUserResult extends StatelessWidget {
                                     size: 16,
                                   ),
                                 ),
+                                if (LuaContent.badge(item) != null)
+                                  Flexible(child: LuaContentBadge(item: item)),
                                 if (item.level case final level?) ...[
                                   const SizedBox(width: 6),
                                   BiliUtils.levelPicture(

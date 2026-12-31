@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/common/widgets/media_library.dart';
 import 'package:yuri/common/widgets/glass_surface.dart';
 import 'package:yuri/common/widgets/glass_motion.dart';
@@ -195,7 +196,10 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
                           slivers: [
                             ViewSliverSafeArea(
                               sliver: Obx(
-                                () => _buildBody(controller.loadingState.value),
+                                () => filteredPageFooter(
+                                  controller,
+                                  _buildBody(controller.loadingState.value),
+                                ),
                               ),
                             ),
                           ],
@@ -236,7 +240,12 @@ abstract class CommonSearchPageState<S extends StatefulWidget, R, T>
         controller: controller.scrollController,
         slivers: [
           ViewSliverSafeArea(
-            sliver: Obx(() => _buildBody(controller.loadingState.value)),
+            sliver: Obx(
+              () => filteredPageFooter(
+                controller,
+                _buildBody(controller.loadingState.value),
+              ),
+            ),
           ),
         ],
       ),

@@ -11,6 +11,7 @@ import 'dart:math';
 
 import 'package:yuri/common/widgets/glass_motion.dart';
 import 'package:yuri/common/style.dart';
+import 'package:yuri/pages/studio/studio_media_geometry.dart';
 import 'package:yuri/common/widgets/custom_icon.dart';
 import 'package:yuri/common/widgets/desktop_side_panel.dart';
 import 'package:yuri/common/widgets/flutter/pop_scope.dart';
@@ -88,7 +89,7 @@ import 'package:yuri/utils/storage_key.dart';
 import 'package:yuri/utils/storage_pref.dart';
 import 'package:yuri/utils/theme_utils.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, clampDouble;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
@@ -1178,11 +1179,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   Widget _childWhenDisabledLandscapeInner(bool isFullScreen) {
-    double width =
-        clampDouble(maxHeight / maxWidth * 1.08, 0.5, 0.7) * maxWidth;
-    if (maxWidth >= 560) {
-      width = maxWidth - clampDouble(maxWidth - width, 280, 425);
-    }
+    final width = MobileStudioControlStrip.landscapePanelWidth(
+      maxWidth,
+      maxHeight,
+    );
     final videoWidth = isFullScreen ? maxWidth : width;
     final double height = width / Style.aspectRatio16x9;
     final videoHeight = isFullScreen
@@ -1545,6 +1545,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                         key: ValueKey(videoDetailController.cid.value),
                         isPipMode: isPipMode,
                         cid: videoDetailController.cid.value,
+                        resource: videoDetailController.luaMediaResource,
                         playerController: plPlayerController!,
                         isFullScreen: plPlayerController!.isFullScreen.value,
                         isFileSource: videoDetailController.isFileSource,

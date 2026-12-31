@@ -197,6 +197,7 @@ class SearchVideoItemModel extends HorizontalVideoModel {
   SearchVideoItemModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     arcurl = json['arcurl'];
+    if (json['tag'] case final String tags) tag = tags;
     aid = json['aid'];
     bvid = json['bvid'];
     titleList = Em.regTitle(json['title']);

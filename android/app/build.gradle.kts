@@ -35,6 +35,13 @@ android {
         versionName = flutter.versionName
     }
 
+    externalNativeBuild {
+        cmake {
+            path = file("../../native/lua/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
     packagingOptions.jniLibs.useLegacyPackaging = true
 
     val keyProperties = Properties().also {

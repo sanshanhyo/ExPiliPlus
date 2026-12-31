@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:yuri/app/storage_lifecycle.dart';
 import 'package:yuri/models/model_owner.dart';
 import 'package:yuri/services/logger.dart';
+import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/models/user/danmaku_rule_adapter.dart';
 import 'package:yuri/models/user/info.dart';
@@ -191,7 +192,8 @@ abstract final class GStorage {
   static Future<void> close({bool compact = false}) =>
       _lifecycle.close(compact: compact);
 
-  static Future<List<void>> clear() {
+  static Future<List<void>> clear() async {
+    await LuaService.instance.clearAll();
     return Future.wait([
       userInfo.clear(),
       historyWord.clear(),

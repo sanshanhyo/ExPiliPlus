@@ -1,3 +1,4 @@
+import 'package:yuri/pages/home/widgets/mobile_home_fallback.dart';
 import 'package:yuri/common/widgets/visual_effects.dart';
 
 import 'dart:async' show unawaited;
@@ -31,10 +32,16 @@ import 'package:yuri/utils/desktop_shortcuts.dart';
 import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:yuri/utils/feed_back.dart';
 import 'package:yuri/utils/platform_utils.dart';
+import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:window_manager/window_manager.dart' show DragToMoveArea;
+
+bool mobileChannelsBelowFeed(StudioLayout layout) {
+  final ids = layout.resolvedItems(.home);
+  return ids.indexOf('header') > ids.indexOf('feed');
+}
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -48,6 +55,7 @@ class _HomePageState extends CommonPageState<HomePage>
   final _homeController = Get.putOrFind(HomeController.new);
   final _mainController = Get.find<MainController>();
   final _searchFlight = HomeSearchFlight();
+  final _moduleSearchFlight = HomeSearchFlight();
   final _desktopSearchController = TextEditingController();
   final _desktopSearchFocus = FocusNode();
   late final _mouseNavigationHandler = _handleDesktopMouseNavigation;
@@ -116,7 +124,7 @@ class _HomePageState extends CommonPageState<HomePage>
   Widget build(BuildContext context) {
     super.build(context);
     final theme = Theme.of(context);
-    final isDesktop = PlatformUtils.isDesktop;
+    final isDesktop = _mainController.useDesktopNavigation;
     Widget tabBar;
     if (_homeController.tabs.length > 1 ||
         (isDesktop && _homeController.tabs.isNotEmpty)) {
@@ -164,57 +172,55 @@ class _HomePageState extends CommonPageState<HomePage>
     if (_mainController.usePhoneNavigation &&
         !_mainController.useSideBar &&
         MediaQuery.isPortraitOf(context)) {
-      return _phoneHome(theme, tabBar);
-    }
-    final feed = isDesktop
-        ? AnimatedBuilder(
-            animation: _homeController.tabController,
-            builder: (context, child) => DesktopContentMotion(
-              revision: _homeController.tabController.index,
-              child: child!,
-            ),
-            child: tabBarView(
-              controller: _homeController.tabController,
-              children: [
-                for (final (index, tab) in _homeController.tabs.indexed)
-                  if (tab == HomeTabType.rcmd || tab == HomeTabType.live)
-                    ListenableBuilder(
-                      listenable: _homeController.tabController,
-                      builder: (context, child) => TickerMode(
-                        enabled: _homeController.tabController.index == index,
-                        child: child!,
-                      ),
-                      child: tab.page,
-                    )
-                  else
-                    tab.page,
-              ],
-              switchImmediately: true,
-            ),
-          )
-        : onBuild(
-            tabBarView(
-              controller: _homeController.tabController,
-              children: [
-                for (final (index, tab) in _homeController.tabs.indexed)
-                  RetainedPageActivity.tab(
-                    controller: _homeController.tabController,
-                    index: index,
-                    child: tab.page,
-                  ),
-              ],
-            ),
-          );
-    if (!isDesktop) {
-      return Column(
-        children: [
-          if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
-            customAppBar(theme),
-          tabBar,
-          Expanded(child: feed),
-        ],
+      return ValueListenableBuilder(
+        valueListenable: StudioLayout.listenable,
+        builder: (_, layout, _) => _phoneHome(theme, tabBar, layout),
       );
     }
+    if (!isDesktop) {
+      return ValueListenableBuilder(
+        valueListenable: StudioLayout.listenable,
+        builder: (context, layout, _) {
+          final bottom = mobileChannelsBelowFeed(layout);
+          final detached = _hasDetachedSearch(layout);
+          return Column(
+            children: [
+              if (!_mainController.useSideBar &&
+                  MediaQuery.isPortraitOf(context))
+                customAppBar(theme, detached: detached),
+              if (!bottom) tabBar,
+              Expanded(child: _mobileFeed(theme, detached: detached)),
+              if (bottom) SafeArea(top: false, child: tabBar),
+            ],
+          );
+        },
+      );
+    }
+    final feed = AnimatedBuilder(
+      animation: _homeController.tabController,
+      builder: (context, child) => DesktopContentMotion(
+        revision: _homeController.tabController.index,
+        child: child!,
+      ),
+      child: tabBarView(
+        controller: _homeController.tabController,
+        children: [
+          for (final (index, tab) in _homeController.tabs.indexed)
+            if (tab == HomeTabType.rcmd || tab == HomeTabType.live)
+              ListenableBuilder(
+                listenable: _homeController.tabController,
+                builder: (context, child) => TickerMode(
+                  enabled: _homeController.tabController.index == index,
+                  child: child!,
+                ),
+                child: tab.page,
+              )
+            else
+              tab.page,
+        ],
+        switchImmediately: true,
+      ),
+    );
     final hasCategory = _homeController.tabs.isNotEmpty;
     return DesktopShortcutScope(
       page: .home,
@@ -241,12 +247,59 @@ class _HomePageState extends CommonPageState<HomePage>
     );
   }
 
+  bool _hasDetachedSearch(StudioLayout layout) =>
+      layout.resolvedItems(.home).contains('search');
+
+  Widget _mobileFeed(
+    ThemeData theme, {
+    required bool detached,
+    double inset = 0,
+  }) {
+    final hasFeed = _homeController.tabs.contains(HomeTabType.rcmd);
+    final search = detached
+        ? Row(children: [searchBar(theme, glass: true, module: true)])
+        : null;
+    return onBuild(
+      tabBarView(
+        controller: _homeController.tabController,
+        children: [
+          for (final (index, tab) in _homeController.tabs.indexed)
+            RetainedPageActivity.tab(
+              controller: _homeController.tabController,
+              index: index,
+              child: tab == HomeTabType.rcmd
+                  ? RcmdPage(
+                      topInset: inset,
+                      moduleSearch: search,
+                    )
+                  : Padding(
+                      padding: EdgeInsets.only(top: inset),
+                      child: !hasFeed && index == 0
+                          ? MobileHomeFallback(
+                              layout: StudioLayout.current,
+                              search: search,
+                              child: tab.page,
+                            )
+                          : tab.page,
+                    ),
+            ),
+        ],
+      ),
+    );
+  }
+
   static final _toolbarBlur = ImageFilter.blur(sigmaX: 12, sigmaY: 12);
 
-  Widget _phoneHome(ThemeData theme, Widget tabs) {
+  Widget _phoneHome(ThemeData theme, Widget tabs, StudioLayout studio) {
+    final detached = _hasDetachedSearch(studio);
+    final bottom = mobileChannelsBelowFeed(studio);
     final colors = theme.colorScheme;
     final effects = VisualEffects.of(context);
-    final tabHeight = _homeController.tabs.length > 1 ? 46.0 : 6.0;
+    final tabHeight = bottom
+        ? 0.0
+        : _homeController.tabs.length > 1
+        ? 46.0
+        : 6.0;
     final toolbar = Padding(
       padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
       child: Row(
@@ -263,7 +316,7 @@ class _HomePageState extends CommonPageState<HomePage>
             ),
           ),
           const SizedBox(width: 8),
-          searchBar(theme, glass: true),
+          if (detached) _searchShortcut() else searchBar(theme, glass: true),
           Obx(
             () => _mainController.accountService.isLogin.value
                 ? Padding(
@@ -287,33 +340,12 @@ class _HomePageState extends CommonPageState<HomePage>
         ],
       ),
     );
-    final tabPages = [
-      for (final tab in _homeController.tabs)
-        if (tab == HomeTabType.rcmd) null else tab.page,
-    ];
     Widget layout(double visible) {
       final inset = visible + tabHeight;
       return Stack(
         fit: StackFit.expand,
         children: [
-          onBuild(
-            tabBarView(
-              controller: _homeController.tabController,
-              children: [
-                for (final (index, page) in tabPages.indexed)
-                  RetainedPageActivity.tab(
-                    controller: _homeController.tabController,
-                    index: index,
-                    child: page == null
-                        ? RcmdPage(topInset: inset)
-                        : Padding(
-                            padding: EdgeInsets.only(top: inset),
-                            child: page,
-                          ),
-                  ),
-              ],
-            ),
-          ),
+          _mobileFeed(theme, detached: detached, inset: inset),
           Positioned(
             top: 0,
             left: 0,
@@ -349,7 +381,7 @@ class _HomePageState extends CommonPageState<HomePage>
                             ),
                           ),
                         ),
-                        tabs,
+                        if (!bottom) tabs,
                       ],
                     ),
                   ),
@@ -361,9 +393,15 @@ class _HomePageState extends CommonPageState<HomePage>
       );
     }
 
+    Widget shell(double height) => Column(
+      children: [
+        Expanded(child: layout(height)),
+        if (bottom) SafeArea(top: false, child: tabs),
+      ],
+    );
     if (_homeController.hideTopBar) {
       if (_mainController.barOffset case final offset?) {
-        return Obx(() => layout(Style.topBarHeight - offset.value));
+        return Obx(() => shell(Style.topBarHeight - offset.value));
       }
       if (_homeController.showTopBar case final show?) {
         return Obx(
@@ -371,12 +409,12 @@ class _HomePageState extends CommonPageState<HomePage>
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeOutCubic,
             tween: Tween(end: show.value ? Style.topBarHeight : 0.0),
-            builder: (_, value, _) => layout(value),
+            builder: (_, value, _) => shell(value),
           ),
         );
       }
     }
-    return layout(Style.topBarHeight);
+    return shell(Style.topBarHeight);
   }
 
   Widget _desktopSearch() => Obx(() {
@@ -426,11 +464,22 @@ class _HomePageState extends CommonPageState<HomePage>
     );
   }
 
-  Widget customAppBar(ThemeData theme) {
+  Widget _searchShortcut() => Expanded(
+    child: Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: IconButton(
+        tooltip: context.l10n.commonSearch,
+        onPressed: () => _openSearch(Pref.homeSearchAutoFocus, null),
+        icon: const Icon(Icons.search_outlined),
+      ),
+    ),
+  );
+
+  Widget customAppBar(ThemeData theme, {required bool detached}) {
     const padding = EdgeInsets.fromLTRB(14, 6, 14, 0);
     final child = Row(
       children: [
-        searchBar(theme),
+        if (detached) _searchShortcut() else searchBar(theme),
         const SizedBox(width: 4),
         msgBadge(_mainController, context.l10n),
         const SizedBox(width: 8),
@@ -481,7 +530,20 @@ class _HomePageState extends CommonPageState<HomePage>
     );
   }
 
-  Widget searchBar(ThemeData theme, {bool glass = false}) {
+  void _openSearch(bool focus, HomeSearchFlight? flight) {
+    Get.toNamed(
+      '/search',
+      arguments: flight,
+      parameters: {
+        'focus': focus ? '1' : '0',
+        if (_homeController.enableSearchWord)
+          'hintText': _homeController.defaultSearch.value,
+      },
+    );
+  }
+
+  Widget searchBar(ThemeData theme, {bool glass = false, bool module = false}) {
+    final flight = module ? _moduleSearchFlight : _searchFlight;
     const borderRadius = BorderRadius.all(Radius.circular(25));
     final fly = glass && !MediaQuery.disableAnimationsOf(context);
     final field = SizedBox(
@@ -503,15 +565,7 @@ class _HomePageState extends CommonPageState<HomePage>
           splashColor: theme.colorScheme.primaryContainer.withValues(
             alpha: 0.3,
           ),
-          onOpen: (focus) => Get.toNamed(
-            '/search',
-            arguments: fly ? _searchFlight : null,
-            parameters: {
-              'focus': focus ? '1' : '0',
-              if (_homeController.enableSearchWord)
-                'hintText': _homeController.defaultSearch.value,
-            },
-          ),
+          onOpen: (focus) => _openSearch(focus, fly ? flight : null),
           child: Row(
             children: [
               const SizedBox(width: 14),
@@ -539,7 +593,7 @@ class _HomePageState extends CommonPageState<HomePage>
     );
     return Expanded(
       child: fly
-          ? _searchFlight.wrap(field, hint: _homeController.defaultSearch.value)
+          ? flight.wrap(field, hint: _homeController.defaultSearch.value)
           : field,
     );
   }

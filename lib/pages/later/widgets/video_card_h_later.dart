@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart' show LuaContentOverlay;
 import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/widgets/media_library.dart';
 import 'package:yuri/common/style.dart';
@@ -46,6 +47,12 @@ class VideoCardHLater extends StatelessWidget {
     if (libraryLayout case final layout?) {
       final pgc = videoItem.isPgc == true && videoItem.bangumi != null;
       return LibraryItem(
+        video: LibraryVideoFields(
+          author: pgc ? null : videoItem.owner?.name,
+          extra: pgc && videoItem.subtitle != null
+              ? Text(videoItem.subtitle!)
+              : null,
+        ),
         layout: layout,
         cover: _cover(theme),
         title: Text(
@@ -142,6 +149,7 @@ class VideoCardHLater extends StatelessWidget {
             cacheWidth: videoItem.dimension?.cacheWidth,
           ),
           videoItem.label,
+          LuaContentOverlay(item: videoItem, trailing: 32),
           if ((videoItem.duration ?? 0) > 0)
             ...videoItem.progressIndicator(theme.colorScheme),
           Positioned.fill(

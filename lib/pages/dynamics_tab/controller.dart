@@ -1,4 +1,5 @@
 import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/http/msg.dart';
 import 'package:yuri/models/common/dynamic/dynamics_type.dart';
@@ -13,7 +14,7 @@ import 'package:yuri/utils/extension/l10n_ext.dart';
 
 class DynamicsTabController
     extends CommonListController<DynamicsDataModel, DynamicItemModel>
-    with AccountMixin, RefreshImplMixin {
+    with AccountMixin, RefreshImplMixin, LuaDiscoveryPaging {
   DynamicsTabController({
     required this.dynamicsType,
     required this.bannedMids,
@@ -45,17 +46,27 @@ class DynamicsTabController
 
   @override
   List<DynamicItemModel>? getDataList(DynamicsDataModel response) {
+    if (response.hasMore == false ||
+        (LuaDiscovery.removed(response) > 0 &&
+            (response.offset == null ||
+                response.offset!.isEmpty ||
+                response.offset == offset))) {
+      isEnd = true;
+    }
     offset = response.offset;
-    return response.items;
+    return discoveryRows(response, response.items);
   }
 
   @override
   Future<LoadingState<DynamicsDataModel>> customGetData() =>
-      DynamicsHttp.followDynamic(
-        offset: offset,
-        type: dynamicsType,
-        hostMid: hostMid?.call(),
-        bannedMids: bannedMids(),
+      LuaDiscovery.display(
+        DynamicsHttp.followDynamic(
+          offset: offset,
+          type: dynamicsType,
+          hostMid: hostMid?.call(),
+          bannedMids: bannedMids(),
+        ),
+        'dynamics',
       );
 
   Future<void> onRemove(int index, dynamic dynamicId) async {

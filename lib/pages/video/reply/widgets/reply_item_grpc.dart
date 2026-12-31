@@ -12,6 +12,7 @@ import 'package:yuri/pages/video/reply/widgets/followed_uploader_comment_filter.
 import 'package:yuri/services/followed_uploader_comment_settings.dart';
 import 'package:yuri/models/common/comment_plus_one_request.dart';
 import 'package:yuri/common/widgets/selection_text.dart';
+import 'package:yuri/services/lua/lua_content.dart';
 import 'package:yuri/common/widgets/emote_span.dart';
 
 import 'dart:math';
@@ -883,13 +884,15 @@ class ReplyItemGrpc extends StatelessWidget {
                   format: DateFormatUtils.longFormatDs,
                 )
               : DateFormatUtils.dateFormat(replyItem.ctime.toInt()),
-          children: replyItem.replyControl.hasLocation()
-              ? [
-                  TextSpan(
-                    text: ' ${replyItem.replyControl.location}',
-                  ),
-                ]
-              : null,
+          children: [
+            if (replyItem.replyControl.hasLocation())
+              TextSpan(text: ' ${replyItem.replyControl.location}'),
+            if (LuaContent.badge(replyItem) case final badge?)
+              TextSpan(
+                text: '  $badge',
+                style: TextStyle(color: colorScheme.primary),
+              ),
+          ],
         ),
       ),
     );
@@ -1342,6 +1345,11 @@ class ReplyItemGrpc extends StatelessWidget {
                 ),
                 const TextSpan(text: ' '),
               ],
+              if (LuaContent.badge(childReply) case final badge?)
+                TextSpan(
+                  text: '  $badge',
+                  style: TextStyle(color: colorScheme.primary, fontSize: 11),
+                ),
               if (childReply.root == childReply.parent)
                 const TextSpan(text: ': ')
               else if (!isOwner)
@@ -1978,7 +1986,7 @@ class ReplyItemGrpc extends StatelessWidget {
               style: style,
             ),
           ),
-        if (desktop && historyBuilder == null)
+        if (historyBuilder == null)
           for (final action in LuaContextAction.comment(item))
             ListTile(
               onTap: () {

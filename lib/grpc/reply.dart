@@ -1,5 +1,5 @@
 import 'package:yuri/services/lua/lua_comment_hooks.dart';
-import 'package:yuri/services/lua/lua_service.dart';
+import 'package:yuri/services/lua/lua_text_resource.dart';
 import 'package:yuri/common/constants.dart';
 import 'package:yuri/grpc/bilibili/main/community/reply/v1.pb.dart';
 import 'package:yuri/grpc/bilibili/pagination.pb.dart';
@@ -203,6 +203,7 @@ abstract final class ReplyGrpc {
     required int type,
     required int oid,
     Int64? rpid,
+    LuaTextResource Function()? video,
     required Mode mode,
     required String? offset,
     bool scanAi = false,
@@ -265,6 +266,30 @@ abstract final class ReplyGrpc {
         }
 
         final nextOffset = response.paginationReply.nextOffset;
+        // Prepare only authors that survived the scan. Starting both operations
+        // at once would spend the eight-author budget on already hidden rows.
+        if (scanAi) {
+          await AiCommentScanner.instance.filterMain(
+            response,
+            isCurrent: isCurrent,
+          );
+          if (isCurrent?.call() == false) return const Error(null);
+        }
+        if (LuaCommentFilter.instance.active) {
+          await LuaCommentFilter.instance.main(
+            response,
+            isCurrent,
+            resource: LuaTextResource.reply(
+              type: type,
+              oid: oid,
+              video: video?.call(),
+              upMid: response.subjectControl.upMid.toInt(),
+            ),
+          );
+          if (isCurrent?.call() == false) return const Error(null);
+        }
+        // A script can empty a complete page as well. Apply the same
+        // cursor-cycle guard and shared request budget as the native filter.
         if (response.replies.isEmpty &&
             !response.hasUpTop() &&
             !response.cursor.isEnd &&
@@ -277,19 +302,6 @@ abstract final class ReplyGrpc {
           }
           // An advancing cursor survives the request cap for explicit loading
           // of the next batch. Repeated cursors are terminal to avoid loops.
-        }
-        // Prepare only authors that survived the scan. Starting both operations
-        // at once would spend the eight-author budget on already hidden rows.
-        if (scanAi) {
-          await AiCommentScanner.instance.filterMain(
-            response,
-            isCurrent: isCurrent,
-          );
-          if (isCurrent?.call() == false) return const Error(null);
-        }
-        if (LuaService.instance.hasHook('comments')) {
-          await LuaCommentFilter.instance.main(response, isCurrent);
-          if (isCurrent?.call() == false) return const Error(null);
         }
         for (final entry in previewLengths.entries) {
           final root = entry.key;
@@ -358,12 +370,17 @@ abstract final class ReplyGrpc {
           isCurrent: isCurrent,
         );
       }
-      if (LuaService.instance.hasHook('comments')) {
+      if (LuaCommentFilter.instance.active) {
         final luaHidden = await LuaCommentFilter.instance.replies(
           response.root.replies,
           isCurrent,
           root: response.root,
           removed: removed,
+          resource: LuaTextResource.reply(
+            type: type,
+            oid: oid,
+            upMid: response.subjectControl.upMid.toInt(),
+          ),
         );
         hidden = hidden || luaHidden;
       }
@@ -409,8 +426,17 @@ abstract final class ReplyGrpc {
       );
     }
     if (res.dataOrNull case final response?
-        when LuaService.instance.hasHook('comments')) {
-      await LuaCommentFilter.instance.replies(response.replies, isCurrent);
+        when LuaCommentFilter.instance.active) {
+      await LuaCommentFilter.instance.replies(
+        response.replies,
+        isCurrent,
+        nested: nested,
+        resource: LuaTextResource.reply(
+          type: type,
+          oid: oid,
+          upMid: response.subjectControl.upMid.toInt(),
+        ),
+      );
       if (isCurrent?.call() == false) return const Error(null);
     }
     return res;
@@ -451,8 +477,17 @@ abstract final class ReplyGrpc {
       );
     }
     if (res.dataOrNull case final response?
-        when LuaService.instance.hasHook('comments')) {
-      await LuaCommentFilter.instance.replies(response.replies, isCurrent);
+        when LuaCommentFilter.instance.active) {
+      await LuaCommentFilter.instance.replies(
+        response.replies,
+        isCurrent,
+        allowSort: false,
+        resource: LuaTextResource.reply(
+          type: type,
+          oid: oid,
+          upMid: response.subjectControl.upMid.toInt(),
+        ),
+      );
       if (isCurrent?.call() == false) return const Error(null);
     }
     return res;

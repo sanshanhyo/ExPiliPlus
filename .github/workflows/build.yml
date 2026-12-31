@@ -76,7 +76,7 @@ jobs:
               uses: android-actions/setup-android@v3
               with:
                   cmdline-tools-version: '14742923'
-                  packages: 'platform-tools build-tools;36.0.0'
+                  packages: 'platform-tools build-tools;36.0.0 cmake;3.22.1'
                   log-accepted-android-sdk-licenses: false
 
             - name: Check startup acceptance tools and acceleration
@@ -145,6 +145,13 @@ jobs:
               if: ${{ github.event_name == 'pull_request' }}
               run: |
                   flutter build apk --release --split-per-abi --android-project-arg dev=1 --dart-define-from-file=pili_release.json --pub
+
+            - name: Verify Lua in all Android APKs
+              run: >-
+                  python3 -B lib/scripts/verify_lua_bundle.py
+                  --apk build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+                  --apk build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+                  --apk build/app/outputs/flutter-apk/app-x86_64-release.apk
 
             - name: Verify packaged Android player libraries
               run: >-

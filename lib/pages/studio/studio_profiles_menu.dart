@@ -2,8 +2,21 @@ part of 'studio_editor.dart';
 
 enum _ProfileAction { create, copy, rename, delete }
 
+enum _Directions { both, portrait, landscape }
+
 extension _ProfileMenu on _StudioEditorState {
   Future<void> _editProfile(Object action) async {
+    if (action is _Directions) {
+      if (action == _Directions.both) {
+        if (_book.split) _changeBook(_book.link(_landscape));
+      } else {
+        _changeBook(
+          _book.separate(),
+          landscape: action == _Directions.landscape,
+        );
+      }
+      return;
+    }
     if (action is String) {
       _changeProfiles(_profiles.select(action));
       return;
@@ -45,6 +58,24 @@ extension _ProfileMenu on _StudioEditorState {
     tooltip: '布局方案',
     onSelected: _editProfile,
     itemBuilder: (_) => [
+      if (StudioLayout.mobile) ...[
+        for (final entry in const {
+          _Directions.both: '横竖屏共用',
+          _Directions.portrait: '竖屏布局',
+          _Directions.landscape: '横屏布局',
+        }.entries)
+          CheckedPopupMenuItem<Object>(
+            value: entry.key,
+            checked: !_book.split
+                ? entry.key == _Directions.both
+                : entry.key ==
+                      (_landscape
+                          ? _Directions.landscape
+                          : _Directions.portrait),
+            child: Text(entry.value),
+          ),
+        const PopupMenuDivider(),
+      ],
       for (final name in _profiles.layouts.keys)
         CheckedPopupMenuItem<Object>(
           value: name,
@@ -80,7 +111,30 @@ extension _ProfileMenu on _StudioEditorState {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (width >= 690)
+          if (StudioLayout.mobile) ...[
+            Icon(
+              !_book.split
+                  ? Icons.layers_outlined
+                  : _landscape
+                  ? Icons.stay_current_landscape
+                  : Icons.stay_current_portrait,
+              size: 18,
+            ),
+            if (width >= 346) ...[
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  _profiles.name,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ] else if (width >= 690)
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: math.min(164, width - 600)),
               child: Text(

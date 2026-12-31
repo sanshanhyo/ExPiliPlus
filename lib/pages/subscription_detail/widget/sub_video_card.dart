@@ -50,6 +50,9 @@ class SubVideoCardH extends StatelessWidget {
 
     if (layout case final mode?) {
       return LibraryItem(
+        video: LibraryVideoFields(
+          date: DateFormatUtils.dateFormat(videoItem.pubtime),
+        ),
         layout: mode,
         title: Text(videoItem.title ?? ''),
         subtitle: Text(DateFormatUtils.dateFormat(videoItem.pubtime)),

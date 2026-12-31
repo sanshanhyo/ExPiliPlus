@@ -1,4 +1,6 @@
 import 'package:yuri/common/widgets/glass_routes.dart';
+import 'package:yuri/services/lua/lua_service.dart';
+
 import 'dart:async' show unawaited;
 import 'dart:convert' show jsonDecode, utf8;
 import 'dart:io' show Platform, File;
@@ -1025,6 +1027,46 @@ class HeaderControlState extends State<HeaderControl>
     }
   }
 
+  Iterable<Widget> _mobileScriptActions(TextStyle? titleStyle) sync* {
+    if (!PlatformUtils.isMobile || isFileSource || plPlayerController.isLive) {
+      return;
+    }
+    final service = LuaService.instance;
+    final revision = service.revision;
+    final source = plPlayerController.dataSource;
+    for (final hook in const ['button', 'playerMenu']) {
+      for (final script in service.active(hook)) {
+        final button = hook == 'button';
+        yield ListTile(
+          dense: true,
+          leading: Icon(
+            button ? Icons.play_circle_outline : Icons.code_rounded,
+            size: 20,
+          ),
+          title: Text(
+            script.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: titleStyle,
+          ),
+          onTap: () {
+            Get.back<void>();
+            if (!mounted ||
+                revision != service.revision ||
+                !identical(source, plPlayerController.dataSource)) {
+              return;
+            }
+            unawaited(
+              button
+                  ? plPlayerController.runLuaButton(script.id)
+                  : plPlayerController.runLuaMenu(script.id),
+            );
+          },
+        );
+      }
+    }
+  }
+
   /// 设置面板
   void showSettingSheet() {
     showBottomSheet(
@@ -1041,6 +1083,7 @@ class HeaderControlState extends State<HeaderControl>
               padding: const EdgeInsets.symmetric(vertical: 14),
               children: [
                 _buildQuickActions(context),
+                ..._mobileScriptActions(titleStyle),
                 ListTile(
                   dense: true,
                   onTap: () {

@@ -1,4 +1,5 @@
 import 'package:yuri/http/fav.dart';
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/models/common/fav_order_type.dart';
 import 'package:yuri/models/common/video/source_type.dart';
@@ -23,7 +24,8 @@ class FavSearchController
     with
         CommonMultiSelectMixin<FavDetailItemModel>,
         DeleteItemMixin,
-        BaseFavController {
+        BaseFavController,
+        LuaDiscoveryPaging {
   FavSearchController({this.query});
 
   final FavSearchQuery? query;
@@ -59,22 +61,24 @@ class FavSearchController
   final Rx<FavOrderType> order = FavOrderType.mtime.obs;
 
   @override
-  Future<LoadingState<FavDetailData>> customGetData() =>
-      FavHttp.userFavFolderDetail(
-        pn: page,
-        ps: 20,
-        mediaId: mediaId,
-        keyword: editController.text,
-        type: type,
-        order: order.value,
-      );
+  Future<LoadingState<FavDetailData>> customGetData() => LuaDiscovery.display(
+    FavHttp.userFavFolderDetail(
+      pn: page,
+      ps: 20,
+      mediaId: mediaId,
+      keyword: editController.text,
+      type: type,
+      order: order.value,
+    ),
+    'favorites',
+  );
 
   @override
   List<FavDetailItemModel>? getDataList(FavDetailData response) {
     if (response.hasMore == false) {
       isEnd = true;
     }
-    return response.medias;
+    return discoveryRows(response, response.medias);
   }
 
   @override

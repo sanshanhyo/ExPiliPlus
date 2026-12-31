@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/common/style.dart';
 import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
 import 'package:yuri/common/widgets/glass_surface.dart';
@@ -280,8 +281,10 @@ class _MemberVideoState extends State<MemberVideo>
           SliverPadding(
             padding: EdgeInsets.only(bottom: padding.bottom + 100),
             sliver: Obx(
-              () =>
-                  _buildBody(theme, controller.loadingState.value, controller),
+              () => filteredPageFooter(
+                controller,
+                _buildBody(theme, controller.loadingState.value, controller),
+              ),
             ),
           ),
         ],

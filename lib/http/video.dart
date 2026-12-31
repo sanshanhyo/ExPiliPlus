@@ -1,3 +1,6 @@
+import 'package:yuri/services/lua/lua_public_video.dart';
+import 'package:yuri/services/lua/lua_content.dart';
+
 import 'dart:convert';
 
 import 'package:yuri/common/constants.dart';
@@ -432,6 +435,11 @@ abstract final class VideoHttp {
       final list = RecommendFilter.applyFilterToRelatedVideos
           ? items?.where((i) => !RecommendFilter.filterAll(i)).toList()
           : items?.toList();
+      if (list != null && LuaContent.has('related')) {
+        return Success(
+          await LuaPublicVideo.apply('related', list, parentBvid: bvid),
+        );
+      }
       return Success(list);
     } else {
       return Error(res.data['message']);
@@ -989,23 +997,28 @@ abstract final class VideoHttp {
 
   // 视频排行
   static Future<LoadingState<List<HotVideoItemModel>>> getRankVideoList(
-    int rid,
-  ) async {
+    int rid, {
+    bool forDisplay = true,
+  }) async {
     final res = await Request().get(
       Api.getRankApi,
       queryParameters: await WbiSign.makSign({'rid': rid, 'type': 'all'}),
     );
     if (res.data['code'] == 0) {
+      final rows = (res.data['data']['list'] as List).indexed
+          .where((entry) => _filterHotAndRank(entry.$2))
+          .map(
+            (entry) => HotVideoItemModel.fromJson(
+              entry.$2,
+              rankPosition: entry.$1 + 1,
+            ),
+          )
+          .toList();
+      final source = rid == 0 ? 'rank' : 'zone';
       return Success(
-        (res.data['data']['list'] as List).indexed
-            .where((entry) => _filterHotAndRank(entry.$2))
-            .map(
-              (entry) => HotVideoItemModel.fromJson(
-                entry.$2,
-                rankPosition: entry.$1 + 1,
-              ),
-            )
-            .toList(),
+        forDisplay && LuaContent.has(source)
+            ? await LuaPublicVideo.apply(source, rows)
+            : rows,
       );
     } else {
       return Error(res.data['message']);
@@ -1125,7 +1138,11 @@ abstract final class VideoHttp {
       ),
     );
     if (res.data['code'] == 0) {
-      return Success(PopularSeriesOneData.fromJson(res.data['data']));
+      final data = PopularSeriesOneData.fromJson(res.data['data']);
+      if (data.list != null && LuaContent.has('popular')) {
+        data.list = await LuaPublicVideo.apply('popular', data.list!);
+      }
+      return Success(data);
     } else {
       return Error(res.data['message']);
     }

@@ -1,3 +1,5 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
+
 import 'dart:math';
 
 import 'package:yuri/common/skeleton/msg_feed_top.dart';
@@ -124,7 +126,10 @@ class _FollowChildPageState extends State<FollowChildPage>
                     (inPanel || widget.mobileRelations ? 12 : 100),
               ),
               sliver: Obx(
-                () => _buildBody(_followController.loadingState.value),
+                () => filteredPageFooter(
+                  _followController,
+                  _buildBody(_followController.loadingState.value),
+                ),
               ),
             ),
           ],

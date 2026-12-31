@@ -5,13 +5,16 @@ import 'package:yuri/services/lua/lua_contract.dart';
 import 'package:yuri/services/lua/lua_runtime.dart';
 import 'package:yuri/services/lua/lua_ui_contract.dart';
 
+import 'package:yuri/services/lua/lua_media_contract.dart';
+
 import 'generate.dart' show contract;
+part 'replay.dart';
 
 const usage = '''Yuri Lua SDK · API 1
   yuri-lua check   FILE.lua                 解析脚本并校验声明和入口
   yuri-lua inspect FILE.lua                 输出 JSON 声明
   yuri-lua run     FILE.lua HOOK [CTX.json] 校验参数并执行一次，- 读取标准输入
-  yuri-lua api     [HOOK]                   查询完整契约或一个入口
+  yuri-lua api     [NAME]                   查询入口、方法、对象、事件或完整契约
   yuri-lua verify  FILE.lua                 使用离线合成数据试跑全部已声明入口
 不使用真实账号、播放器、文件存储或网络。成功时标准输出为 JSON。''';
 
@@ -36,6 +39,7 @@ Map<String, Object?> object(Object? v, String path) {
 }
 
 bool matches(Object? v, String t) => switch (t) {
+  'any' => true,
   'string' => v is String,
   'number' => v is num && v.isFinite,
   'integer' => v is int,
@@ -142,8 +146,11 @@ class Validator {
     final context = <String, Object?>{
       'time': DateTime.now().millisecondsSinceEpoch ~/ 1000,
       'state': <String, Object?>{},
+      if (manifest.methods.isNotEmpty || manifest.events.isNotEmpty)
+        'memory': <String, Object?>{},
       if (hook == 'timer') 'interval': manifest.interval,
-      if (luaInputs[hook]!.containsKey('library') &&
+      if (!manifest.permissions.contains('data.read') &&
+          luaInputs[hook]!.containsKey('library') &&
           manifest.permissions.any(luaLibraryPermissions.containsKey))
         'library': <String, Object?>{
           for (final p in manifest.permissions.where(
@@ -158,6 +165,35 @@ class Validator {
           ...object(supplied['options'], 'ctx.options'),
       },
     };
+    if (hook == 'content') {
+      final source = context['source'];
+      final items = context['items'];
+      if (source is! String || items is! List) {
+        fail('content 需要 source 和 items');
+      }
+      context
+        ..putIfAbsent('offset', () => 0)
+        ..putIfAbsent('total', () => items.length);
+      if (context.containsKey('version') &&
+          context['version'] != luaContentVersion) {
+        fail('content 版本错误');
+      }
+      if (!projectLuaContent(
+        context,
+        Map.of(context),
+        sources: manifest.contentSources,
+        types: manifest.contentTypes,
+        fields: manifest.contentFields,
+        permissions: manifest.permissions,
+      )) {
+        fail('content 来源、type、批次大小、offset 或 total 不符合订阅');
+      }
+      for (final key in ['canBadge', 'canSort']) {
+        if (supplied.containsKey(key) && context[key] != supplied[key]) {
+          fail('当前来源不支持 $key 或值不是布尔类型');
+        }
+      }
+    }
     fields(context, {...luaFields['LuaContext']!, ...luaInputs[hook]!}, 'ctx');
     final options = object(context['options'], 'ctx.options');
     for (final e in options.entries) {
@@ -175,7 +211,38 @@ class Validator {
     if (hook == 'timer' && context['interval'] != manifest.interval) {
       fail('ctx.interval 与声明不符');
     }
-    if (context['input'] != null && !luaInputKinds.contains(context['input'])) {
+    if (hook == 'event') {
+      final event = context['event'];
+      if (!manifest.events.contains(event)) fail('未订阅事件 $event');
+      if (event == 'message.received' &&
+          !manifest.messageTopics.contains(
+            object(context['payload'], 'payload')['topic'] ?? 'default',
+          )) {
+        fail('未订阅消息主题');
+      }
+      fields(
+        object(context['payload'], 'payload'),
+        luaEvents[event]!.args,
+        'payload',
+      );
+    }
+    if (hook == 'result') {
+      if (!manifest.hooks.contains(context['origin']) ||
+          context['origin'] == 'result') {
+        fail('无效 origin');
+      }
+      final n = context['round'] as int;
+      if (n < 1 || n > luaKernelLimits['requestRounds']!) fail('无效 round');
+      final rs = context['responses'] as List;
+      if (rs.isEmpty ||
+          rs.length > luaKernelLimits['requestMax']! ||
+          rs.any((r) => !manifest.methods.contains(r['method']))) {
+        fail('无效 responses');
+      }
+    }
+    if (hook == 'action' &&
+        context['input'] != null &&
+        !luaInputKinds.contains(context['input'])) {
       fail('ctx.input 未知');
     }
     if (context['input'] == 'shortcut' &&
@@ -192,6 +259,7 @@ class Validator {
   }
 
   void quota(Map map, String path) {
+    if (map.containsKey('memory')) _budget(map['memory'], 'sessionBytes');
     if (map.containsKey('state') &&
         utf8.encode(jsonEncode(map['state'])).length >
             manifest.storageKiB * 1024) {
@@ -200,6 +268,15 @@ class Validator {
   }
 
   void output(Object? result, Map<String, Object?> ctx) {
+    if (hook == 'content') {
+      validateLuaContentOutput(
+        result,
+        count: (ctx['items'] as List).length,
+        canSort: ctx['canSort'] == true,
+        canBadge: ctx['canBadge'] == true,
+      );
+      return;
+    }
     check(result, luaOutputs[hook]!, 'result');
     if (result is List) {
       final batch = (ctx['videos'] ?? ctx['items'] ?? ctx['comments']) as List;
@@ -210,7 +287,7 @@ class Validator {
       quota(result, 'result');
       if (hook == 'progress' &&
           !manifest.permissions.contains('player.control') &&
-          result.keys.any((k) => k != 'state')) {
+          result.keys.any((k) => k != 'state' && k != 'memory')) {
         fail('progress 播放控制需要 player.control');
       }
       if (result['speed'] case final num speed) {
@@ -227,6 +304,35 @@ class Validator {
 }
 
 Map<String, Object?> synthetic(LuaManifest m, String hook) {
+  if (hook == 'event') return fakeEvent(m);
+  if (hook == 'result') {
+    return {
+      'origin': 'page',
+      'round': 1,
+      'input': <String, Object?>{},
+      'responses': [
+        {'id': 'sdk', 'method': 'host.capabilities', 'ok': true, 'value': {}},
+      ],
+    };
+  }
+  if (hook == 'content') {
+    final source = m.contentSources.firstWhere(
+      (s) =>
+          m.contentTypes.isEmpty ||
+          luaContentTypes[s]!.any(m.contentTypes.contains),
+    );
+    final kind = luaContentTypes[source]!.firstWhere(
+      (t) => m.contentTypes.isEmpty || m.contentTypes.contains(t),
+    );
+    return {
+      'source': source,
+      'items': [
+        {'type': kind, 'id': '1'},
+      ],
+      'canSort': luaContentActions[source]!.contains('score'),
+      'canBadge': luaContentActions[source]!.contains('badge'),
+    };
+  }
   final video = {'title': 'SDK', 'views': 0, 'coins': 0, 'duration': 90};
   final comment = {'text': 'SDK', 'author': 'offline', 'level': 0, 'likes': 0};
   return switch (hook) {
@@ -284,7 +390,10 @@ Future<void> main(List<String> args) async {
       emit(
         args.length == 1
             ? api
-            : (api['hooks'] as Map)[args.last] ?? fail('未知入口'),
+            : (api['hooks'] as Map)[args.last] ??
+                  api[args.last] ??
+                  inspectLuaCapability(args.last) ??
+                  fail('未知能力'),
       );
       return;
     }
@@ -309,26 +418,51 @@ Future<void> main(List<String> args) async {
         'id': m.id,
         'hooks': m.hooks,
         'permissions': m.permissions,
+        'methods': m.methods,
+        'events': m.events,
+        'resident': m.resident,
+        'services': m.services.keys.toList(),
+        'messageTopics': m.messageTopics,
         'valid': true,
       });
       return;
     }
     final results = <String, Object?>{};
-    for (final hook in cmd == 'verify' ? m.hooks : [args[2]]) {
-      if (!m.hooks.contains(hook)) fail('未声明入口 $hook');
-      final test = Validator(m, hook);
-      final supplied = cmd == 'verify'
-          ? synthetic(m, hook)
-          : args.length == 4
-          ? object(
-              jsonDecode(await read(args.last, luaLimits['inputBytes']!)),
-              'ctx',
-            )
-          : <String, Object?>{};
-      final ctx = test.input(supplied);
-      final result = await LuaRuntime.run(src, hook, ctx);
-      test.output(result, ctx);
-      results[hook] = result;
+    final resident = m.resident ? LuaResident(src) : null;
+    try {
+      for (final hook in cmd == 'verify' ? m.hooks : [args[2]]) {
+        if (!m.hooks.contains(hook)) fail('未声明入口 $hook');
+        if (cmd == 'verify' && hook == 'result') continue;
+        final test = Validator(m, hook);
+        final supplied = cmd == 'verify'
+            ? synthetic(m, hook)
+            : args.length == 4
+            ? object(
+                jsonDecode(await read(args.last, luaLimits['inputBytes']!)),
+                'ctx',
+              )
+            : <String, Object?>{};
+        final mocks = object(
+          supplied.remove('_mock') ?? <String, Object?>{},
+          '_mock',
+        );
+        final ctx = test.input(supplied);
+        if (hook == 'content' && !luaContentFits(src, ctx)) {
+          fail('content 输入超过执行预算');
+        }
+        results[hook] = await replay(
+          src,
+          m,
+          hook,
+          ctx,
+          mocks,
+          invoke: resident == null
+              ? LuaRuntime.run
+              : (_, h, input) => resident.run(h, input),
+        );
+      }
+    } finally {
+      resident?.dispose();
     }
     emit(cmd == 'verify' ? results : results.values.single);
   } catch (e) {

@@ -211,7 +211,9 @@ class _MediaPageState extends CommonPageState<MinePage>
           padding: padding,
           style: style,
           tooltip: l10n.qrRecognitionTitle,
-          onPressed: () => MobilePageRoute.openBuilder<void>(() => const QrRecognitionPage()),
+          onPressed: () => MobilePageRoute.openBuilder<void>(
+            () => const QrRecognitionPage(),
+          ),
           icon: const Icon(Icons.qr_code_scanner),
         ),
         IconButton(
@@ -540,17 +542,26 @@ class _MediaPageState extends CommonPageState<MinePage>
       case Loading():
         return const SizedBox.shrink();
       case Success(:final response):
-        if (response == null || response.isEmpty) {
+        if (response == null ||
+            response.isEmpty && !tabCtr.filteredPagePending) {
           return const SizedBox.shrink();
         }
         child = SizedBox(
           height: 180,
           child: ListView.separated(
-            itemCount: response.length,
+            itemCount: response.length + (tabCtr.filteredPagePending ? 1 : 0),
             controller: tabCtr.scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const .only(left: 20, top: 10, right: 20),
             itemBuilder: (context, index) {
+              if (index == response.length) {
+                return Center(
+                  child: TextButton(
+                    onPressed: tabCtr.resumeFilteredPage,
+                    child: Text(context.l10n.commonSeeMore),
+                  ),
+                );
+              }
               if (index == response.length - 1) {
                 tabCtr.onLoadMore();
               }

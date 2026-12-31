@@ -90,139 +90,153 @@ Widget videoSeasonWidget(
       ),
     );
   }
+  final template = mobile ? StudioVideoTemplate.of(context) : null;
+  final custom = template?.reordered == true;
+  final slots = <String, Widget>{
+    if (video.cover case final cover?)
+      'cover': Stack(
+        clipBehavior: Clip.none,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) => NetworkImgLayer(
+              width: constraints.maxWidth,
+              height: constraints.maxWidth / Style.aspectRatio,
+              src: cover,
+              quality: 40,
+            ),
+          ),
+          if (video.badge?.text case final badge?)
+            PBadge(
+              text: badge == '充电专属' ? context.l10n.feedSupporterOnly : badge,
+              top: 8.0,
+              right: 10.0,
+              bottom: null,
+              left: null,
+              type: switch (badge) {
+                '充电专属' => PBadgeType.error,
+                _ => PBadgeType.primary,
+              },
+            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Container(
+              height: 70,
+              alignment: Alignment.bottomLeft,
+              padding: const EdgeInsets.fromLTRB(10, 0, 8, 8),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black54,
+                  ],
+                ),
+                borderRadius: .vertical(bottom: Style.imgRadius),
+              ),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  fontSize: theme.textTheme.labelMedium!.fontSize,
+                  color: Colors.white,
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final tight =
+                        mobile &&
+                        constraints.maxWidth <
+                            275 *
+                                MediaQuery.textScalerOf(context).scale(12) /
+                                12;
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (video.durationText case final durationText?) ...[
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: tight
+                                  ? (constraints.maxWidth - 30).clamp(
+                                      0.0,
+                                      double.infinity,
+                                    )
+                                  : double.infinity,
+                            ),
+                            child: DecoratedBox(
+                              decoration: const BoxDecoration(
+                                color: Colors.black45,
+                                borderRadius: .all(.circular(4)),
+                              ),
+                              child: Text(
+                                ' $durationText ',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        if (video.stat case final stat?
+                            when !tight && !custom) ...[
+                          Text(
+                            context.l10n.feedPlayCount(
+                              NumUtils.numFormat(stat.play),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            context.l10n.feedDanmakuCount(
+                              NumUtils.numFormat(stat.danmu),
+                            ),
+                          ),
+                        ],
+                        const Spacer(),
+                        PlayIcon(size: mobile ? (tight ? 24 : 36) : 50),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    if (video.title case final title?)
+      'title': Text(
+        title,
+        maxLines: isDetail
+            ? null
+            : mobile
+            ? 2
+            : 1,
+        style: mobile
+            ? TextStyle(
+                fontSize: template?.titleSize ?? 15,
+                height: 1.4,
+                fontWeight: FontWeight.w600,
+              )
+            : const TextStyle(fontWeight: FontWeight.bold),
+        overflow: isDetail ? null : TextOverflow.ellipsis,
+      ),
+    if (video.stat case final stat? when custom)
+      'stats': Text(
+        [
+          context.l10n.feedPlayCount(NumUtils.numFormat(stat.play)),
+          context.l10n.feedDanmakuCount(NumUtils.numFormat(stat.danmu)),
+        ].join('    '),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodySmall,
+      ),
+  };
   return Padding(
     padding: padding,
     child: Column(
       spacing: 6,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (video.cover case final cover?)
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              LayoutBuilder(
-                builder: (context, constraints) => NetworkImgLayer(
-                  width: constraints.maxWidth,
-                  height: constraints.maxWidth / Style.aspectRatio,
-                  src: cover,
-                  quality: 40,
-                ),
-              ),
-              if (video.badge?.text case final badge?)
-                PBadge(
-                  text: badge == '充电专属'
-                      ? context.l10n.feedSupporterOnly
-                      : badge,
-                  top: 8.0,
-                  right: 10.0,
-                  bottom: null,
-                  left: null,
-                  type: switch (badge) {
-                    '充电专属' => PBadgeType.error,
-                    _ => PBadgeType.primary,
-                  },
-                ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  height: 70,
-                  alignment: Alignment.bottomLeft,
-                  padding: const EdgeInsets.fromLTRB(10, 0, 8, 8),
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        Colors.black54,
-                      ],
-                    ),
-                    borderRadius: .vertical(bottom: Style.imgRadius),
-                  ),
-                  child: DefaultTextStyle.merge(
-                    style: TextStyle(
-                      fontSize: theme.textTheme.labelMedium!.fontSize,
-                      color: Colors.white,
-                    ),
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final tight =
-                            mobile &&
-                            constraints.maxWidth <
-                                275 *
-                                    MediaQuery.textScalerOf(context).scale(12) /
-                                    12;
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            if (video.durationText
-                                case final durationText?) ...[
-                              ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: tight
-                                      ? (constraints.maxWidth - 30).clamp(
-                                          0.0,
-                                          double.infinity,
-                                        )
-                                      : double.infinity,
-                                ),
-                                child: DecoratedBox(
-                                  decoration: const BoxDecoration(
-                                    color: Colors.black45,
-                                    borderRadius: .all(.circular(4)),
-                                  ),
-                                  child: Text(
-                                    ' $durationText ',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                            ],
-                            if (video.stat case final stat? when !tight) ...[
-                              Text(
-                                context.l10n.feedPlayCount(
-                                  NumUtils.numFormat(stat.play),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                context.l10n.feedDanmakuCount(
-                                  NumUtils.numFormat(stat.danmu),
-                                ),
-                              ),
-                            ],
-                            const Spacer(),
-                            PlayIcon(size: mobile ? (tight ? 24 : 36) : 50),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        if (video.title case final title?)
-          Text(
-            title,
-            maxLines: isDetail
-                ? null
-                : mobile
-                ? 2
-                : 1,
-            style: mobile
-                ? const TextStyle(
-                    fontSize: 15,
-                    height: 1.4,
-                    fontWeight: FontWeight.w600,
-                  )
-                : const TextStyle(fontWeight: FontWeight.bold),
-            overflow: isDetail ? null : TextOverflow.ellipsis,
-          ),
+        for (final id in template?.order ?? const ['cover', 'title'])
+          ?slots[id],
       ],
     ),
   );

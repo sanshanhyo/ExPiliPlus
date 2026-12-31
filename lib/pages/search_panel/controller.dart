@@ -1,3 +1,6 @@
+import 'package:yuri/services/lua/lua_public_video.dart';
+import 'package:yuri/services/lua/lua_content.dart';
+
 import 'dart:async' show StreamSubscription, Timer, unawaited;
 
 import 'package:yuri/http/loading_state.dart';
@@ -121,21 +124,84 @@ class SearchPanelController<R extends SearchNumData<T>, T>
   }
 
   @override
-  Future<LoadingState<R>> customGetData() => SearchHttp.searchByType<R>(
-    searchType: searchType_,
-    keyword: keyword,
-    page: page,
-    order: order,
-    duration: videoDurationType?.index,
-    tids: videoZoneType?.tids,
-    orderSort: userOrderType?.value.orderSort,
-    userType: userType?.value.index,
-    categoryId: articleZoneType?.value.categoryId,
-    pubBegin: pubBegin,
-    pubEnd: pubEnd,
-    gaiaVtoken: gaiaVtoken,
-    onSuccess: _onSuccess,
-  );
+  Future<LoadingState<R>> customGetData() {
+    final first = page;
+    final type = searchType_;
+    final generation = requestGeneration;
+    bool current() => !isClosed && generation == requestGeneration;
+    SearchVideoData? combined;
+    Future<LoadingState<R>> fetch(int n) async {
+      final result = await SearchHttp.searchByType<R>(
+        searchType: type == .all && n != first ? .video : type,
+        keyword: keyword,
+        page: n,
+        order: order,
+        duration: videoDurationType?.index,
+        tids: videoZoneType?.tids,
+        orderSort: userOrderType?.value.orderSort,
+        userType: userType?.value.index,
+        categoryId: articleZoneType?.value.categoryId,
+        pubBegin: pubBegin,
+        pubEnd: pubEnd,
+        gaiaVtoken: gaiaVtoken,
+        onSuccess: _onSuccess,
+      );
+      final Object? data = result.dataOrNull;
+      if (type == .all &&
+          data is SearchVideoData &&
+          current() &&
+          LuaContent.has('search')) {
+        if (n == first) {
+          combined = data;
+          final users = data.searchUser;
+          if (users != null) {
+            data.searchUser = await LuaPublicVideo.apply(
+              'search',
+              users,
+              stillCurrent: current,
+            );
+            final videos = [for (final user in data.searchUser!) ...?user.res];
+            if (videos.isNotEmpty && current()) {
+              final selected = await LuaPublicVideo.apply(
+                'search',
+                videos,
+                stillCurrent: current,
+              );
+              for (final user in data.searchUser!) {
+                final originals = user.res?.toSet();
+                if (originals != null) {
+                  user.res = selected.where(originals.contains).toList();
+                }
+              }
+            }
+          }
+        } else if (combined != null) {
+          data
+            ..searchUser = combined!.searchUser
+            ..searchMedia = combined!.searchMedia
+            ..searchActivity = combined!.searchActivity
+            ..searchEsports = combined!.searchEsports;
+        }
+      }
+      return result;
+    }
+
+    if ((type != .all && type != .video && type != .bili_user) ||
+        !LuaContent.has('search')) {
+      return fetch(first);
+    }
+    return LuaPublicVideo.page<R, T>(
+      source: 'search',
+      first: first,
+      fetch: fetch,
+      rows: (data) => data.list,
+      replace: (data, items) => data..list = items,
+      current: current,
+      consumed: consumeFilteredPage,
+      hasMore: (data, n) =>
+          data.numResults == null || n * 20 < data.numResults!,
+    );
+  }
 
   void _onSuccess(String gaiaVtoken) {
     if (!isActivePanel) return;

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:yuri/grpc/bilibili/community/service/dm/v1.pb.dart';
 import 'package:yuri/pages/danmaku/controller.dart';
+import 'package:yuri/services/lua/lua_text_resource.dart';
 import 'package:yuri/pages/danmaku/danmaku_model.dart';
 import 'package:yuri/plugin/pl_player/controller.dart';
 import 'package:yuri/plugin/pl_player/models/play_status.dart';
@@ -15,6 +16,7 @@ import 'package:get/get.dart';
 /// 传入播放器控制器，监听播放进度，加载对应弹幕
 class PlDanmaku extends StatefulWidget {
   final int cid;
+  final Future<LuaTextResource> Function()? resource;
   final PlPlayerController playerController;
   final bool isPipMode;
   final bool isFullScreen;
@@ -24,6 +26,7 @@ class PlDanmaku extends StatefulWidget {
   const PlDanmaku({
     super.key,
     required this.cid,
+    this.resource,
     required this.playerController,
     this.isPipMode = false,
     required this.isFullScreen,
@@ -51,6 +54,7 @@ class _PlDanmakuState extends State<PlDanmaku> {
       widget.cid,
       playerController,
       widget.isFileSource,
+      resource: widget.resource,
     );
     if (playerController.enableShowDanmaku.value) {
       if (widget.isFileSource) {

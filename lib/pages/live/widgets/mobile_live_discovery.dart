@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart' show LuaContentBadge;
 import 'package:yuri/common/style.dart';
 import 'package:yuri/common/widgets/glass_motion.dart';
 import 'package:yuri/common/widgets/image/network_img_layer.dart';
@@ -100,12 +101,14 @@ class MobileLiveTile extends StatelessWidget {
     this.watchers,
     this.feedback,
     this.showLive = true,
+    this.badgeSource,
   });
 
   final String? cover, face, name, title, area, watchers;
   final VoidCallback onTap, onLongPress;
   final Widget? feedback;
   final bool showLive;
+  final Object? badgeSource;
 
   @override
   Widget build(BuildContext context) {
@@ -144,6 +147,16 @@ class MobileLiveTile extends StatelessWidget {
                             ),
                           ),
                         ),
+                        if (badgeSource case final source?)
+                          Positioned(
+                            top: 7,
+                            left: 68,
+                            right: 7,
+                            child: Align(
+                              alignment: Alignment.topRight,
+                              child: LuaContentBadge(item: source),
+                            ),
+                          ),
                         if (showLive)
                           Positioned(
                             top: 7,

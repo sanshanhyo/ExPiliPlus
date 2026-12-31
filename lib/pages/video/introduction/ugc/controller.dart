@@ -98,11 +98,21 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
     videoDetail.value.title = Get.arguments['title'] ?? '';
   }
 
+  // Reuse the active public intro for playback metadata without another request.
+  ({String bvid, Future<LoadingState<VideoDetailData>> request})? pendingPublicIntro;
+
   // 获取视频简介&分p
   @override
   Future<void> queryVideoIntro() async {
     queryVideoTags();
-    final res = await VideoHttp.videoIntro(bvid: bvid);
+    final pending = (bvid: bvid, request: VideoHttp.videoIntro(bvid: bvid));
+    pendingPublicIntro = pending;
+    final LoadingState<VideoDetailData> res;
+    try {
+      res = await pending.request;
+    } finally {
+      if (pendingPublicIntro == pending) pendingPublicIntro = null;
+    }
     if (res case Success(:final response)) {
       if (response.redirectUrl != null &&
           videoDetailCtr.epId == null &&

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/http/msg.dart';
 import 'package:yuri/models/common/dynamic/dynamics_type.dart';
@@ -93,16 +94,19 @@ class DesktopDynamicsController extends DynamicsTabController {
 
   Future<LoadingState<DynamicsDataModel>> _fetchPage(int mid, String? offset) {
     final banned = _blockedAuthors(mid);
-    return loader?.call(mid, offset, banned) ??
-        DynamicsHttp.followDynamic(
-          type: mid == -1 ? DynamicsTabType.all : DynamicsTabType.up,
-          hostMid: mid == -1 ? null : mid,
-          offset: offset,
-          bannedMids: banned,
-          // Count filtered pages against the feed's bounded prefetch budget.
-          // Recursive HTTP refills otherwise bypass repeated-cursor detection.
-          skipFilteredPages: false,
-        );
+    return LuaDiscovery.display(
+      loader?.call(mid, offset, banned) ??
+          DynamicsHttp.followDynamic(
+            type: mid == -1 ? DynamicsTabType.all : DynamicsTabType.up,
+            hostMid: mid == -1 ? null : mid,
+            offset: offset,
+            bannedMids: banned,
+            // Count filtered pages against the feed's bounded prefetch budget.
+            // Recursive HTTP refills otherwise bypass repeated-cursor detection.
+            skipFilteredPages: false,
+          ),
+      'dynamics',
+    );
   }
 
   Future<void> selectAuthor(int mid) {
@@ -216,11 +220,12 @@ class DesktopDynamicsController extends DynamicsTabController {
     }
   }
 
-  static Iterable<String> _visibleIds(List<DynamicItemModel> items) => items
-      .where((item) => item.visible != false)
-      .map((item) => item.idStr?.toString())
-      .whereType<String>()
-      .where((id) => id.isNotEmpty);
+  static Iterable<String> _visibleIds(List<DynamicItemModel> items) =>
+      LuaDiscovery.chronology(items)
+          .where((item) => item.visible != false)
+          .map((item) => item.idStr?.toString())
+          .whereType<String>()
+          .where((id) => id.isNotEmpty);
 
   void _checkHead(List<DynamicItemModel> items) {
     if (!DesktopBrowsingPreferences.dynamicsUpdates) return;

@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart';
 import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
@@ -324,6 +325,7 @@ class _DesktopRelatedVideoTileState extends State<DesktopRelatedVideoTile> {
               badge: _item.badge,
               rightInset: active ? 32 : 8,
             ),
+            LuaContentOverlay(item: _item, trailing: 38),
             if (_item.duration > 0)
               Positioned(
                 right: 4,

@@ -35,6 +35,7 @@ import 'package:yuri/services/app_theme.dart';
 import 'package:yuri/services/app_webview_environment.dart';
 import 'package:yuri/services/download/download_service.dart';
 import 'package:yuri/plugin/pl_player/controller.dart' show PlPlayerController;
+import 'package:yuri/services/lua/lua_app_bridge.dart';
 import 'package:yuri/services/lua/lua_input.dart';
 import 'package:yuri/services/lua/lua_library.dart';
 import 'package:yuri/services/lua/lua_service.dart';
@@ -296,9 +297,12 @@ Future<void> _initializeStorage(StartupRecoveryController? startup) async {
   await openStartupStorage(GStorage.init, desktop: PlatformUtils.isDesktop);
   await OnboardingEntry.prepare();
   await startup?.settingsReady(GStorage.setting);
+  if (LuaService.supported) await LuaService.instance.init(appSupportDirPath);
+  StudioLayout.attach(GStorage.setting);
+  if (StudioLayout.mobile && LuaService.supported) {
+    await LuaService.instance.migrateHomePins(StudioLayout.migrateHomePins);
+  }
   if (PlatformUtils.isDesktop) {
-    if (LuaService.supported) await LuaService.instance.init(appSupportDirPath);
-    StudioLayout.attach(GStorage.setting);
     DesktopShortcutBindings.attachToStore(GStorage.setting);
   }
 }
@@ -341,10 +345,12 @@ Future<void> _initializePlatform() async {
   AccountBootstrap.initialize();
   if (LuaService.supported) {
     bindLuaLibrary();
+    LuaAppBridge.instance.install();
     await LuaInput.instance.attach(
       appSupportDirPath,
       onButton: PlPlayerController.onLuaShortcutButton,
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) => LuaService.instance.ready());
   }
   RequestUtils.syncHistoryStatus();
 
@@ -527,6 +533,7 @@ class MyApp extends StatelessWidget {
         ),
         navigatorObservers: [
           routeObserver,
+          if (LuaService.supported) LuaAppBridge.instance,
           if (PlatformUtils.isMobile) MobileAudioSession.instance,
           FlutterSmartDialog.observer,
         ],
@@ -551,6 +558,7 @@ class MyApp extends StatelessWidget {
     final textScaler = TextScaler.linear(Pref.defaultTextScale);
     // Merge motion preferences inside the scaled MediaQuery, so descendants
     // and dialog overlays never read stale system-only accessibility flags.
+    if (LuaService.supported) child = LuaViewport(child: child);
     if (!desktop) child = VisualEffectsHost(child: child);
     if (uiScale != 1.0) {
       child = MediaQuery(
@@ -591,7 +599,15 @@ class MyApp extends StatelessWidget {
         child: StudioCardScope(child: DesktopMiniPlayerHost(child: child)),
       );
     }
-    return child;
+    final landscape = mediaQuery.orientation == Orientation.landscape;
+    if (StudioLayout.landscape != landscape) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          StudioLayout.applyOrientation(MediaQuery.orientationOf(context) == Orientation.landscape);
+        }
+      });
+    }
+    return StudioCardScope(child: child);
   }
 }
 

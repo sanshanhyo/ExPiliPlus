@@ -3,8 +3,7 @@ part of 'studio_editor.dart';
 extension _Composition on _StudioEditorState {
   bool _isSelected(String id) =>
       _multi ? _selected.contains(id) : _selection == id;
-  int get _spacing =>
-      _dragGap ?? draft.gap(area) ?? (area == StudioArea.sidebar ? 8 : 0);
+  int get _spacing => _dragGap ?? draft.gap(area) ?? area.platformGap;
   StudioGroup get _root => draft.tree(StudioArea.home);
 
   void _insert(String id, String? target, {bool after = false}) {
@@ -64,7 +63,7 @@ extension _Composition on _StudioEditorState {
   void _toggle(String id) {
     if (!items.contains(id)) {
       _insert(id, area == StudioArea.home ? 'feed' : null);
-    } else if (!area.requiredItems.contains(id)) {
+    } else if (!_locked(id)) {
       _clearSelection();
       _change(
         area == StudioArea.home

@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/router/mobile_page_route.dart';
 
 import 'dart:async';
@@ -497,50 +498,56 @@ class _RelationListState extends State<_RelationList> {
                               item.uname?.toLowerCase().contains(query) == true,
                         )
                         .toList();
-              return SliverMainAxisGroup(
-                slivers: [
-                  if (visible == null || visible.isEmpty)
-                    HttpError(
-                      scene: query.isNotEmpty || !widget.isFans
-                          ? GlassScene.search
-                          : null,
-                      onReload: query.isEmpty && widget.isFans
-                          ? c.onReload
-                          : null,
-                    )
-                  else
-                    SliverList.builder(
-                      itemCount: visible.length,
-                      itemBuilder: (_, index) {
-                        final item = visible[index];
-                        return MobileRelationItem(
-                          key: ValueKey(item.mid),
-                          item: item,
-                          isFan: widget.isFans,
-                          isOwner: widget.isOwner,
-                          onRemoveFan: widget.onRemoveFan == null
-                              ? null
-                              : () => widget.onRemoveFan!(item),
-                          onChanged: c.loadingState.refresh,
-                        );
-                      },
-                    ),
-                  if (!c.isEnd && query.isEmpty && visible?.isNotEmpty == true)
-                    SliverToBoxAdapter(
-                      child: Center(
-                        child: TextButton(
-                          onPressed: _loadingMore ? null : _more,
-                          child: _loadingMore
-                              ? const GlassMotion.ring(size: 18)
-                              : Text(
-                                  _retryMore
-                                      ? l.commonTapToRetry
-                                      : l.commonSeeMore,
-                                ),
+              return filteredPageFooter(
+                c,
+                SliverMainAxisGroup(
+                  slivers: [
+                    if (visible == null || visible.isEmpty)
+                      HttpError(
+                        scene: query.isNotEmpty || !widget.isFans
+                            ? GlassScene.search
+                            : null,
+                        onReload: query.isEmpty && widget.isFans
+                            ? c.onReload
+                            : null,
+                      )
+                    else
+                      SliverList.builder(
+                        itemCount: visible.length,
+                        itemBuilder: (_, index) {
+                          final item = visible[index];
+                          return MobileRelationItem(
+                            key: ValueKey(item.mid),
+                            item: item,
+                            isFan: widget.isFans,
+                            isOwner: widget.isOwner,
+                            onRemoveFan: widget.onRemoveFan == null
+                                ? null
+                                : () => widget.onRemoveFan!(item),
+                            onChanged: c.loadingState.refresh,
+                          );
+                        },
+                      ),
+                    if (!c.isEnd &&
+                        !c.filteredPagePending &&
+                        query.isEmpty &&
+                        visible?.isNotEmpty == true)
+                      SliverToBoxAdapter(
+                        child: Center(
+                          child: TextButton(
+                            onPressed: _loadingMore ? null : _more,
+                            child: _loadingMore
+                                ? const GlassMotion.ring(size: 18)
+                                : Text(
+                                    _retryMore
+                                        ? l.commonTapToRetry
+                                        : l.commonSeeMore,
+                                  ),
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               );
             }),
             SliverToBoxAdapter(

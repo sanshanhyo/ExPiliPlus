@@ -163,6 +163,7 @@ class VideoReplyController extends ReplyController<MainListReply>
     final result = await ReplyGrpc.mainList(
       isCurrent: isCurrent,
       receivedRootIds: roots,
+      video: videoCtr.luaTextResource,
       oid: oid,
       rpid: rootRpId,
       type: replyType,

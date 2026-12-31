@@ -1,5 +1,5 @@
 #!/bin/bash
-# Lua 5.5.1 (MIT). Upstream src/*.h and interpreter sources are unmodified.
+# Lua 5.5.1 (MIT). Embedded targets add deadline polls in lstrlib/ltablib.
 # https://www.lua.org/ftp/lua-5.5.1.tar.gz
 # SHA256 1c4b4068d67061f2a2231ad2b5422e77acea1487ea9890f6320af614f4373dce
 # Omit the CLI, compiler CLI, full standard library loader, OS, IO, dynamic

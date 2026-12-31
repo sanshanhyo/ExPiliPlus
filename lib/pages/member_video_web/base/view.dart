@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/common/widgets/button/icon_button.dart';
 import 'package:yuri/common/widgets/dialog/dialog.dart';
@@ -84,7 +85,10 @@ abstract class BaseVideoWebState<
                 bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
               ),
               sliver: Obx(
-                () => buildBody(colorScheme, controller.loadingState.value),
+                () => filteredPageFooter(
+                  controller,
+                  buildBody(colorScheme, controller.loadingState.value),
+                ),
               ),
             ),
           ],

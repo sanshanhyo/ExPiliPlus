@@ -1,3 +1,4 @@
+import 'package:yuri/pages/home/widgets/mobile_home_fallback.dart';
 import 'package:yuri/router/mobile_page_route.dart';
 import 'package:yuri/common/widgets/glass_motion.dart';
 
@@ -67,6 +68,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
         controller: controller.scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
+          ?MobileHomeFallback.sliverOf(context),
           SliverToBoxAdapter(
             child: Obx(() {
               final items = controller.loadingState.value.dataOrNull;

@@ -179,7 +179,8 @@ abstract final class UserHttp {
       ),
     );
     if (res.data['code'] == 0) {
-      if (PlatformUtils.isDesktop && account.isLogin) {
+      if (account.isLogin &&
+          (PlatformUtils.isDesktop || DesktopWatchHistory.instance.mobileListening)) {
         DesktopWatchHistory.instance.historyDeleted(account.mid);
       }
       return const Success(null);
@@ -291,7 +292,8 @@ abstract final class UserHttp {
       ),
     );
     if (res.data['code'] == 0) {
-      if (PlatformUtils.isDesktop && account.isLogin) {
+      if (account.isLogin &&
+          (PlatformUtils.isDesktop || DesktopWatchHistory.instance.mobileListening)) {
         DesktopWatchHistory.instance.historyDeleted(account.mid, ids: kid);
       }
       return const Success(null);

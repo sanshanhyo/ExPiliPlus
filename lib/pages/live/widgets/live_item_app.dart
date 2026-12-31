@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart' show LuaContentOverlay;
 import 'package:yuri/pages/live/widgets/mobile_live_discovery.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/common/style.dart';
@@ -35,6 +36,7 @@ class LiveCardVApp extends StatelessWidget {
     );
     if (PlatformUtils.isMobile) {
       return MobileLiveTile(
+        badgeSource: item,
         cover: showFirstFrame ? item.systemCover : item.cover,
         face: item.face,
         name: item.uname,
@@ -71,6 +73,7 @@ class LiveCardVApp extends StatelessWidget {
                           height: boxConstraints.maxHeight,
                           type: .emote,
                         ),
+                        LuaContentOverlay(item: item),
                         Positioned(
                           left: 0,
                           right: 0,

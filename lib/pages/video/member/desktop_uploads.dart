@@ -41,6 +41,7 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
   final _items = <SpaceArchiveItem>[];
   ArchiveOrderTypeApp _order = .pubdate;
   int? _count;
+  String? _firstCursor, _lastCursor;
   bool _loading = true;
   bool _newer = false;
   bool _older = false;
@@ -114,6 +115,8 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
     final latest = await _fetch();
     if (!mounted || generation != _generation) return;
     var items = _deduplicate(latest?.item ?? []);
+    var firstCursor = latest?.firstCursor;
+    var lastCursor = latest?.lastCursor;
     var newer = false;
     var older = latest?.hasNext ?? false;
     if (locate &&
@@ -128,11 +131,14 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
         items = _deduplicate(around!.item!);
         older = around.hasNext ?? false;
         newer = around.hasPrev ?? true;
-        final first = items.first.param;
+        firstCursor = around.firstCursor;
+        lastCursor = around.lastCursor;
+        final first = firstCursor;
         if (newer && first != null && items.indexWhere(_current) < 8) {
           final before = await _fetch(aid: first, newer: true);
           if (!mounted || generation != _generation) return;
           if (before != null) {
+            firstCursor = before.firstCursor ?? firstCursor;
             items = _deduplicate([...?before.item, ...items]);
             newer = before.hasPrev ?? false;
           }
@@ -142,13 +148,11 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
     // If the current post is near the bottom of this page, add older
     // neighbours before centring. A failed neighbour request stays retryable.
     final index = locate ? items.indexWhere(_current) : -1;
-    if (index >= 0 &&
-        older &&
-        items.length - index < 8 &&
-        items.last.param != null) {
-      final after = await _fetch(aid: items.last.param);
+    if (index >= 0 && older && items.length - index < 8 && lastCursor != null) {
+      final after = await _fetch(aid: lastCursor);
       if (!mounted || generation != _generation) return;
       if (after != null) {
+        lastCursor = after.lastCursor ?? lastCursor;
         items = _deduplicate([...items, ...?after.item]);
         older = after.hasNext ?? false;
       }
@@ -157,6 +161,8 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
       _items
         ..clear()
         ..addAll(items);
+      _firstCursor = firstCursor;
+      _lastCursor = lastCursor;
       _count = latest?.count;
       _newer = newer;
       _older = older;
@@ -183,9 +189,9 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
   }
 
   Future<void> _more(bool newer) async {
-    if (_pending != null || _loading || _items.isEmpty) return;
+    if (_pending != null || _loading) return;
     final generation = _generation;
-    final aid = (newer ? _items.first : _items.last).param;
+    final aid = newer ? _firstCursor : _lastCursor;
     if (aid == null) return;
     setState(() {
       _retry = null;
@@ -204,13 +210,22 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
           .where((item) => seen.add(item.param ?? item.bvid))
           .toList();
       if (newer) {
-        _newer = rows.isNotEmpty && result.hasPrev == true;
+        _firstCursor = result.firstCursor ?? _firstCursor;
+        _newer =
+            (rows.isNotEmpty ||
+                (result.filteredEmpty && _firstCursor != aid)) &&
+            result.hasPrev == true;
+        if (_newer && rows.isEmpty) _retry = true;
         final shift =
             rows.length * _rowExtent(context) - (_newer ? 0.0 : _edgeHeight);
         _items.insertAll(0, rows);
         _position((pos) => pos.pixels + shift);
       } else {
-        _older = rows.isNotEmpty && result.hasNext == true;
+        _lastCursor = result.lastCursor ?? _lastCursor;
+        _older =
+            (rows.isNotEmpty || (result.filteredEmpty && _lastCursor != aid)) &&
+            result.hasNext == true;
+        if (_older && rows.isEmpty) _retry = false;
         _items.addAll(rows);
       }
     });
@@ -335,7 +350,10 @@ class _DesktopUploaderArchiveState extends State<DesktopUploaderArchive> {
           ),
         ),
         Expanded(
-          child: _items.isEmpty
+          child:
+              _items.isEmpty &&
+                  !(_older && _lastCursor != null ||
+                      _newer && _firstCursor != null)
               ? Center(child: Text(l10n.memberNoPlayableVideos))
               : NotificationListener<ScrollUpdateNotification>(
                   onNotification: _scrolling,

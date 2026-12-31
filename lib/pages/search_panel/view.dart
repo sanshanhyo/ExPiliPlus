@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
 import 'package:yuri/common/widgets/loading_widget/http_error.dart';
 import 'package:yuri/http/loading_state.dart';
@@ -83,7 +84,13 @@ abstract class CommonSearchPanelState<
             padding: EdgeInsets.only(
               bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
             ),
-            sliver: Obx(() => _buildBody(controller.loadingState.value)),
+            sliver: Obx(
+              () => filteredPageFooter(
+                controller,
+                _buildBody(controller.loadingState.value),
+                keepHeader: showEmptyList,
+              ),
+            ),
           ),
         ],
       ),

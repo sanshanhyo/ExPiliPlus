@@ -8,6 +8,26 @@ abstract class CommonListController<R, T> extends CommonController<R, T> {
   bool get endIfNullOrEmpty => true;
   bool get hasFooter => false;
 
+  // An empty projected page is not necessarily an empty server page. Pause
+  // auto-paging after the filter budget until the user explicitly continues.
+  bool filteredPagePending = false;
+  int? _deferredGeneration;
+
+  void consumeFilteredPage(int serverPage, bool pending) {
+    page = serverPage;
+    filteredPagePending = pending;
+    _deferredGeneration = pending ? requestGeneration : null;
+  }
+
+  @override
+  Future<void> onLoadMore() =>
+      filteredPagePending ? Future.value() : super.onLoadMore();
+
+  Future<void> resumeFilteredPage() {
+    if (!filteredPagePending || isLoading || isClosed) return Future.value();
+    return queryData(false);
+  }
+
   @override
   Rx<LoadingState<List<T>?>> loadingState =
       LoadingState<List<T>?>.loading().obs;
@@ -23,6 +43,8 @@ abstract class CommonListController<R, T> extends CommonController<R, T> {
   @override
   Future<void> queryData([bool isRefresh = true]) {
     if (!isRefresh && isEnd) return Future.value();
+    final previouslyPaused = filteredPagePending;
+    if (isRefresh) filteredPagePending = false;
     return runPageRequest(
       isRefresh: isRefresh,
       publish: (res) {
@@ -30,14 +52,27 @@ abstract class CommonListController<R, T> extends CommonController<R, T> {
           if (!customHandleResponse(isRefresh, res)) {
             final dataList = getDataList(response);
             if (dataList == null || dataList.isEmpty) {
+              if (filteredPagePending &&
+                  _deferredGeneration == requestGeneration &&
+                  dataList != null) {
+                page++;
+                if (isRefresh) {
+                  loadingState.value = Success(dataList);
+                } else {
+                  loadingState.refresh();
+                }
+                return;
+              }
+              filteredPagePending = false;
               if (endIfNullOrEmpty) isEnd = true;
               if (isRefresh) {
                 loadingState.value = Success(dataList);
-              } else if (hasFooter) {
+              } else if (hasFooter || previouslyPaused) {
                 loadingState.refresh();
               }
               return;
             }
+            filteredPagePending = false;
             handleListResponse(dataList);
             if (isRefresh) {
               checkIsEnd(dataList.length);

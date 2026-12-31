@@ -710,13 +710,13 @@ class DesktopSettingsCatalog {
           ),
         ]),
       ),
-      if (!mobile && LuaService.supported)
+      if (LuaService.supported)
         DesktopSettingsCategory(
           id: .scripts,
           group: .management,
           title: LuaManager.title,
           icon: LuaManager.icon,
-          bodyBuilder: (_) => const LuaManager(),
+          bodyBuilder: (_) => LuaManager(mobile: mobile),
           sections: [
             DesktopSettingsSection(
               id: 'scripts',

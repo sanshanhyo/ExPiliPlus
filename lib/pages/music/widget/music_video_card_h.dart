@@ -56,6 +56,7 @@ class MusicVideoCardH extends StatelessWidget {
 
     if (layout case final mode?) {
       return LibraryItem(
+        video: LibraryVideoFields(author: videoItem.upNickName),
         layout: mode,
         title: Text(videoItem.title ?? ''),
         cover: LayoutBuilder(

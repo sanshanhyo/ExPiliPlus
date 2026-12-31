@@ -14,6 +14,7 @@ class SpaceArchiveItem extends BaseSimpleVideoItemModel {
   bool? isPgc;
   bool? isPugv;
   String? publishTimeText;
+  int? publishedAt;
   List<Badge>? badges;
   SpaceArchiveSeason? season;
   History? history;
@@ -35,6 +36,10 @@ class SpaceArchiveItem extends BaseSimpleVideoItemModel {
     bvid = json['bvid'];
     cid = json['first_cid'];
     publishTimeText = json['publish_time_text'];
+    final timestamp = json['pubdate'] ?? json['publish_time'];
+    publishedAt = timestamp is num
+        ? timestamp.toInt()
+        : int.tryParse('$timestamp');
     badges = (json['badges'] as List<dynamic>?)
         ?.map((e) => Badge.fromJson(e as Map<String, dynamic>))
         .toList();
@@ -45,7 +50,10 @@ class SpaceArchiveItem extends BaseSimpleVideoItemModel {
         ? null
         : SpaceArchiveSeason.fromJson(json['season'] as Map<String, dynamic>);
     stat = PlayStat.fromJson(json);
-    owner = Owner(mid: 0, name: json['author']);
+    owner = Owner(
+      mid: int.tryParse('${json['mid']}') ?? 0,
+      name: json['author'],
+    );
     styles = json['styles'];
     label = json['label'];
   }

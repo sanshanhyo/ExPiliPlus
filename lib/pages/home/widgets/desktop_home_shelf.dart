@@ -1,3 +1,6 @@
+import 'package:yuri/services/lua/lua_discovery.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
+import 'package:yuri/pages/main/widgets/mobile_studio_navigation.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yuri/common/widgets/desktop_side_panel.dart';
@@ -88,10 +91,13 @@ class _AccountShelfState extends State<_AccountShelf> {
   }
 
   Future<List<_Entry>> _folderVideos(int id) async {
-    final result = (await FavHttp.userFavFolderDetail(
-      mediaId: id,
-      pn: 1,
-      ps: 20,
+    final result = (await LuaDiscovery.display(
+      FavHttp.userFavFolderDetail(
+        mediaId: id,
+        pn: 1,
+        ps: 20,
+      ),
+      'favorites',
     )).dataOrNull?.medias;
     if (result == null) return [];
     return [
@@ -140,9 +146,12 @@ class _AccountShelfState extends State<_AccountShelf> {
     if (!user.isLogin && kind != 'live' && kind != 'ranking') return [];
     switch (kind) {
       case 'watchLater':
-        final items = (await UserHttp.seeYouLater(
-          page: 1,
-          ps: 12,
+        final items = (await LuaDiscovery.display(
+          UserHttp.seeYouLater(
+            page: 1,
+            ps: 12,
+          ),
+          'watchLater',
         )).dataOrNull?.list;
         if (items == null) return [];
         return [
@@ -169,6 +178,17 @@ class _AccountShelfState extends State<_AccountShelf> {
               open: () {
                 final context = Get.context;
                 if (context == null || !identical(user, Accounts.main)) return;
+                if (StudioLayout.mobile) {
+                  Get.toNamed(
+                    '/favDetail',
+                    arguments: folder,
+                    parameters: {
+                      'mediaId': folder.id.toString(),
+                      'heroTag': 'home-fav-${folder.id}',
+                    },
+                  );
+                  return;
+                }
                 showDesktopSidePanel(
                   context,
                   routeName: '/favDetailPanel',
@@ -182,9 +202,12 @@ class _AccountShelfState extends State<_AccountShelf> {
             ),
         ];
       case 'following':
-        final items = (await UserHttp.followedUp(
-          mid: user.mid,
-          pn: 1,
+        final items = (await LuaDiscovery.display(
+          UserHttp.followedUp(
+            mid: user.mid,
+            pn: 1,
+          ),
+          'following',
         )).dataOrNull?.list;
         if (items == null) return [];
         return [
@@ -198,9 +221,10 @@ class _AccountShelfState extends State<_AccountShelf> {
               ),
         ];
       case 'live':
-        final items = (await LiveHttp.liveFeedIndex(pn: 1))
-            .dataOrNull
-            ?.cardList;
+        final items = (await LuaDiscovery.display(
+          LiveHttp.liveFeedIndex(pn: 1),
+          'live',
+        )).dataOrNull?.cardList;
         if (items == null) return [];
         return [
           for (final card in items)
@@ -236,11 +260,14 @@ class _AccountShelfState extends State<_AccountShelf> {
               ),
         ];
       case 'dynamics':
-        final items = (await DynamicsHttp.followDynamic(
-          skipFilteredPages: false,
-          bannedMids: Pref.enablePermanentDynamicBlock
-              ? Pref.dynamicBannedMids
-              : null,
+        final items = (await LuaDiscovery.display(
+          DynamicsHttp.followDynamic(
+            skipFilteredPages: false,
+            bannedMids: Pref.enablePermanentDynamicBlock
+                ? Pref.dynamicBannedMids
+                : null,
+          ),
+          'dynamics',
         )).dataOrNull?.items;
         if (items == null) return [];
         return [
@@ -377,6 +404,11 @@ class _AccountShelfState extends State<_AccountShelf> {
   }
 
   void _open(BuildContext context) {
+    if (StudioLayout.mobile &&
+        const {'watchLater', 'favorites'}.contains(widget.kind)) {
+      openMobileShortcut(widget.kind);
+      return;
+    }
     switch (widget.kind) {
       case 'watchLater':
         DesktopAccountMenuActions.invoke(context, .watchLater);

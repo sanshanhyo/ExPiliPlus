@@ -8,6 +8,8 @@ import 'package:yuri/common/widgets/dialog/dialog.dart';
 import 'package:yuri/common/widgets/glass_surface.dart';
 import 'package:yuri/common/widgets/loading_widget/http_error.dart';
 import 'package:yuri/pages/setting/desktop/desktop_settings_catalog.dart';
+import 'package:yuri/pages/studio/studio_editor.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/utils/accounts.dart';
 import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:yuri/utils/storage.dart';
@@ -236,6 +238,17 @@ class _MobileSettingsPanelState extends State<MobileSettingsPanel> {
     final results = catalog.search(_query);
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context);
+    final layoutArea = StudioButton.matchMobileSearch(_query);
+    Widget layoutEntry(StudioArea area) => ListTile(
+      key: const ValueKey('mobile-settings-layout'),
+      leading: const Icon(StudioButton.icon, size: 22),
+      title: const Text(StudioButton.title),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () {
+        _focus.unfocus();
+        unawaited(StudioButton.open(context, initialArea: area));
+      },
+    );
     return Material(
       color: theme.colorScheme.surface,
       child: Column(
@@ -297,7 +310,7 @@ class _MobileSettingsPanelState extends State<MobileSettingsPanel> {
                       children: [
                         for (final c in catalog.categories.where(
                           (e) => e.group == group,
-                        ))
+                        )) ...[
                           ListTile(
                             key: ValueKey('category-${c.id.name}'),
                             leading: Icon(c.icon, size: 22),
@@ -308,10 +321,12 @@ class _MobileSettingsPanelState extends State<MobileSettingsPanel> {
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: () => _select(c),
                           ),
+                          if (c.id == .enhancements) layoutEntry(.home),
+                        ],
                       ],
                     ),
                   ]
-                else if (results.isEmpty)
+                else if (results.isEmpty && layoutArea == null)
                   HttpError(
                     isSliver: false,
                     scene: GlassScene.search,
@@ -323,6 +338,7 @@ class _MobileSettingsPanelState extends State<MobileSettingsPanel> {
                   )
                 else ...[
                   const SizedBox(height: 16),
+                  if (layoutArea != null) layoutEntry(layoutArea),
                   for (final r in results)
                     ListTile(
                       contentPadding: const EdgeInsets.symmetric(horizontal: 8),

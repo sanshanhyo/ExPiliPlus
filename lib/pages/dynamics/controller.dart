@@ -6,6 +6,7 @@ import 'package:yuri/utils/storage.dart';
 import 'package:yuri/utils/storage_key.dart';
 
 import 'package:yuri/http/dynamics.dart';
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/models/common/dynamic/dynamics_type.dart';
 import 'package:yuri/models/dynamics/up.dart';
@@ -221,7 +222,10 @@ class DynamicsController
   void onChangeAccount(bool isLogin) => onReload();
 
   @override
-  Future<LoadingState<FollowUpModel>> customGetData() {
+  Future<LoadingState<FollowUpModel>> customGetData() =>
+      LuaDiscovery.display(_authorsPage(), 'following');
+
+  Future<LoadingState<FollowUpModel>> _authorsPage() {
     if (_authors.offset == null) {
       return DynamicsHttp.followUp();
     }

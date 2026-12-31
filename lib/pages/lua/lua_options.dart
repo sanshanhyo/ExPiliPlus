@@ -1,8 +1,9 @@
 part of 'lua_manager.dart';
 
 class _PermissionList extends StatelessWidget {
-  const _PermissionList(this.permissions);
-  final List<String> permissions;
+  const _PermissionList(this.script);
+  final LuaScript script;
+  List<String> get permissions => script.permissions;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -18,13 +19,28 @@ class _PermissionList extends StatelessWidget {
             Expanded(child: Text(_permissions[item] ?? item)),
           ],
         ),
+      for (final entity in script.services.entries)
+        Text('${entity.key}  /  ${entity.value}'),
+      if (script.messageTopics.isNotEmpty)
+        Text('消息主题  ${script.messageTopics.join('、')}'),
+      if (script.contentSources.isNotEmpty)
+        Text(
+          script.contentSources
+              .map((s) => luaContentSourceLabels[s]!)
+              .join('、'),
+        ),
+      if (script.methods.isNotEmpty)
+        Text(script.methods.map((k) => luaOperations[k]!.label).join('、')),
+      if (script.events.isNotEmpty)
+        Text(script.events.map((k) => luaEvents[k]!.label).join('、')),
       if (permissions.isEmpty) const Text('无额外权限'),
     ],
   );
 }
 
 class _LuaOptions extends StatefulWidget {
-  const _LuaOptions({required this.script});
+  const _LuaOptions({required this.script, required this.mobile});
+  final bool mobile;
   final LuaScript script;
 
   @override
@@ -142,7 +158,27 @@ class _LuaOptionsState extends State<_LuaOptions> {
                   children: [for (final item in script.options) _input(item)],
                 ),
               ),
-              if (LuaInput.entries(script).isNotEmpty) ...[
+              if (widget.mobile &&
+                  script.enabled &&
+                  script.shortcuts.isNotEmpty) ...[
+                const Divider(height: 1),
+                for (final action in script.shortcuts.entries)
+                  OutlinedButton(
+                    onPressed: () {
+                      if (!LuaService.instance.scripts.contains(script) ||
+                          !script.enabled) {
+                        return;
+                      }
+                      Navigator.pop(context);
+                      LuaService.instance.call(script.id, 'action', {
+                        'action': action.key,
+                        'input': 'shortcut',
+                      }, interactive: true);
+                    },
+                    child: Text(action.value),
+                  ),
+              ],
+              if (!widget.mobile && LuaInput.entries(script).isNotEmpty) ...[
                 const Divider(height: 1),
                 Text('快捷键', style: Theme.of(context).textTheme.titleSmall),
                 for (final action in LuaInput.entries(script).entries)
@@ -153,7 +189,12 @@ class _LuaOptionsState extends State<_LuaOptions> {
                   ),
               ],
               const Divider(height: 1),
-              _PermissionList(script.permissions),
+              _PermissionList(script),
+              if (script.enabled &&
+                  (script.services.isNotEmpty ||
+                      script.messageTopics.isNotEmpty ||
+                      script.permissions.contains('service.read')))
+                _SessionGrants(script),
               if (_error case final error?) _ErrorRow(message: error),
             ],
           ),
@@ -327,4 +368,113 @@ class _LuaRecorderState extends State<_LuaRecorder> {
       ],
     ),
   );
+}
+
+class _SessionGrants extends StatelessWidget {
+  const _SessionGrants(this.script);
+  final LuaScript script;
+  @override
+  Widget build(BuildContext context) {
+    final access = script.external;
+    return ListenableBuilder(
+      listenable: access,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final binding in access.bindings)
+            LuaBoundResourceTile(
+              key: ObjectKey(binding),
+              binding: binding,
+              title: script.services[binding.key] ?? binding.key,
+              revoke: () => access.revoke(binding.key),
+            ),
+          if (script.events.contains('message.received'))
+            for (final topic in script.messageTopics)
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: Text('本次接收  $topic'),
+                value: access.accepts(topic),
+                onChanged: (value) => access.setTopic(topic, value),
+              ),
+          if (access.history.isNotEmpty)
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              title: const Text('本次授权记录'),
+              children: [
+                for (final line in access.history)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(line),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class LuaBoundResourceTile extends StatefulWidget {
+  const LuaBoundResourceTile({
+    super.key,
+    required this.binding,
+    required this.title,
+    required this.revoke,
+  });
+  final LuaServiceBinding binding;
+  final String title;
+  final VoidCallback revoke;
+  @override
+  State<LuaBoundResourceTile> createState() => _LuaBoundResourceTileState();
+}
+
+class _LuaBoundResourceTileState extends State<LuaBoundResourceTile>
+    with WidgetsBindingObserver {
+  Timer? _timer;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _timer?.cancel();
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _timer?.cancel();
+    final binding = widget.binding;
+    final ms = binding.millisecondsLeft;
+    if (ms == 0 || binding.readsLeft == 0) return const SizedBox.shrink();
+    final visible = ModalRoute.isCurrentOf(context) ?? true;
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (visible &&
+        (state == null ||
+            state == AppLifecycleState.resumed ||
+            state == AppLifecycleState.inactive)) {
+      _timer = Timer(Duration(milliseconds: (ms - 1) % 60000 + 1), () {
+        if (mounted) setState(() {});
+      });
+    }
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(widget.title),
+      subtitle: Text(
+        'GET  ${binding.uri}\n剩余 ${binding.readsLeft} 次  /  ${(ms / 60000).ceil()} 分钟',
+      ),
+      trailing: TextButton(onPressed: widget.revoke, child: const Text('撤销')),
+    );
+  }
 }

@@ -1,3 +1,5 @@
+import 'package:yuri/pages/studio/studio_layout.dart';
+
 import 'dart:async';
 
 import 'package:yuri/router/mobile_page_route.dart';
@@ -102,6 +104,9 @@ class MainController extends GetxController
     if (!deferStartupActions) checkStartupUpdate();
 
     setNavBarConfig();
+    if (StudioLayout.mobile && !useDesktopNavigation) {
+      StudioLayout.listenable.addListener(_syncStudioPage);
+    }
     _homeSearchButtonSubscription = GStorage.setting
         .watch(key: SettingBoxKey.showHomeSearchButton)
         .listen((_) {
@@ -249,7 +254,50 @@ class MainController extends GetxController
     }
   }
 
+  void _syncStudioPage() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (isClosed || !StudioLayout.mobile) return;
+      final ids = StudioLayout.current.resolvedItems(.sidebar);
+      if (!ids.contains(navigationBars[selectedIndex.value].name)) {
+        setIndex(_studioStartIndex(ids));
+      }
+    });
+  }
+
+  int get visibleFirstPage {
+    if (!StudioLayout.mobile || useDesktopNavigation) return 0;
+    for (final id in StudioLayout.current.resolvedItems(.sidebar)) {
+      final index = navigationBars.indexWhere((bar) => bar.name == id);
+      if (index >= 0) return index;
+    }
+    return 0;
+  }
+
+  int _studioStartIndex(List<String> ids) {
+    final preferred = Pref.defaultHomePageIndex;
+    for (final bar in navigationBars) {
+      if (bar.index == preferred && ids.contains(bar.name)) {
+        return navigationBars.indexOf(bar);
+      }
+    }
+    for (final id in ids) {
+      final index = navigationBars.indexWhere((bar) => bar.name == id);
+      if (index >= 0) return index;
+    }
+    return 0;
+  }
+
   void setNavBarConfig() {
+    if (StudioLayout.mobile && !useDesktopNavigation) {
+      // Stable slots preserve attached page controllers when switching layouts.
+      navigationBars = usePhoneNavigation
+          ? NavigationBarType.desktopValues
+          : NavigationBarType.values;
+      selectedIndex.value = _studioStartIndex(
+        StudioLayout.current.resolvedItems(.sidebar),
+      );
+      return;
+    }
     navigationBars = Pref.navigationBarsFor(desktop: useDesktopNavigation);
     selectedIndex.value = NavigationBarType.resolveStartIndex(
       navigationBars,
@@ -383,6 +431,7 @@ class MainController extends GetxController
 
   @override
   void onClose() {
+    StudioLayout.listenable.removeListener(_syncStudioPage);
     _dynamicGeneration++;
     clearUnreadMsg();
     _homeSearchButtonSubscription?.cancel();

@@ -1,3 +1,5 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart' show LuaContentOverlay;
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/widgets/glass_motion.dart';
 
@@ -46,9 +48,12 @@ Widget buildDesktopWatchLaterPanel(BuildContext context) {
       if (!identical(Accounts.main, account)) {
         return const Error(null);
       }
-      final result = await UserHttp.seeYouLater(
-        page: page,
-        ps: _pageSize,
+      final result = await LuaDiscovery.display(
+        UserHttp.seeYouLater(
+          page: page,
+          ps: _pageSize,
+        ),
+        'watchLater',
       );
       return identical(Accounts.main, account) ? result : const Error(null);
     },
@@ -164,6 +169,7 @@ class DesktopWatchLaterPanel extends StatefulWidget {
 class _DesktopWatchLaterPanelState extends State<DesktopWatchLaterPanel> {
   final List<LaterItemModel> _items = [];
   int _nextPage = 1;
+  final _hiddenPerPage = <int, int>{};
   int? _count;
   bool _hasMore = false;
   bool _loading = false;
@@ -194,6 +200,7 @@ class _DesktopWatchLaterPanelState extends State<DesktopWatchLaterPanel> {
         setState(() {
           if (reset) {
             _items.clear();
+            _hiddenPerPage.clear();
             _failedRemoval = null;
           }
           final seen = _items.map(_itemId).whereType<Object>().toSet();
@@ -204,11 +211,23 @@ class _DesktopWatchLaterPanelState extends State<DesktopWatchLaterPanel> {
           final count = response.count ?? (reset ? null : _count);
           _count = count;
           _nextPage = page + 1;
+          final removed = LuaDiscovery.removed(response);
+          if (removed > 0) {
+            _hiddenPerPage[page] = removed;
+          } else {
+            _hiddenPerPage.remove(page);
+          }
+          final raw = nextItems.length + removed;
           _hasMore =
-              nextItems.isNotEmpty &&
+              raw > 0 &&
               (count != null
-                  ? _items.length < count
-                  : nextItems.length >= _pageSize);
+                  ? _items.length +
+                            _hiddenPerPage.values.fold<int>(
+                              0,
+                              (a, b) => a + b,
+                            ) <
+                        count
+                  : raw >= _pageSize);
         });
       } else {
         setState(() => _loadFailed = true);
@@ -391,7 +410,12 @@ class _DesktopWatchLaterPanelState extends State<DesktopWatchLaterPanel> {
                 )
               : const Icon(Icons.remove_circle_outline, size: 20),
         );
-        final thumb = NetworkImgLayer(src: item.pic, width: 88, height: 49.5);
+        final thumb = Stack(
+          children: [
+            NetworkImgLayer(src: item.pic, width: 88, height: 49.5),
+            LuaContentOverlay(item: item),
+          ],
+        );
         if (template.reordered) {
           return InkWell(
             onTap: _canPlay(item) && !isRemoving

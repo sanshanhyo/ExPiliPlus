@@ -1,3 +1,4 @@
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yuri/common/widgets/desktop_side_panel.dart';
@@ -11,6 +12,10 @@ void openDesktopFollowing(BuildContext context) {
   final user = Accounts.main;
   if (!user.isLogin) {
     Get.toNamed('/loginPage');
+    return;
+  }
+  if (StudioLayout.mobile) {
+    FollowPage.toFollowPage(mid: user.mid);
     return;
   }
   showDesktopSidePanel(
@@ -41,6 +46,17 @@ void openDesktopHomeTab(
       home.tabController.animateTo(index);
       return;
     }
+  }
+  if (StudioLayout.mobile) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: Text(tab.localizedLabel(context.l10n))),
+          body: tab.page,
+        ),
+      ),
+    );
+    return;
   }
   showDesktopSidePanel(
     context,

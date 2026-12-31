@@ -1,6 +1,1342 @@
 {
   "api": 1,
+  "kernel": {
+    "version": 1,
+    "objects": [
+      "Application",
+      "Window",
+      "Theme",
+      "Page",
+      "Player",
+      "Image",
+      "Video",
+      "User",
+      "Folder",
+      "Record",
+      "Comment",
+      "Danmaku",
+      "Subtitle",
+      "Dynamic",
+      "Live",
+      "Article",
+      "LuaAudioAnalysis",
+      "LuaSilentSpan",
+      "LuaImageRef",
+      "LuaImageAnalysis",
+      "LuaPixels",
+      "LuaExternalService",
+      "LuaExternalBinding",
+      "LuaObjectRef",
+      "LuaObjectDescriptor",
+      "LuaFolder",
+      "LuaRecord",
+      "LuaApplication",
+      "LuaPage",
+      "LuaContentAuthor",
+      "LuaContentStats",
+      "LuaContentReference",
+      "LuaContentItem",
+      "LuaContentDecision",
+      "LuaOption",
+      "LuaShortcut",
+      "LuaContext",
+      "LuaRequest",
+      "LuaResponse",
+      "LuaRequestBatch",
+      "LuaVideo",
+      "LuaComment",
+      "LuaDanmaku",
+      "LuaSubtitle",
+      "LuaHistory",
+      "LuaFavorite",
+      "LuaFavoriteVideo",
+      "LuaFollowing",
+      "LuaLibrary",
+      "LuaPlayer",
+      "LuaLoop",
+      "LuaCommand",
+      "LuaMenuResult",
+      "LuaUpdate"
+    ],
+    "resolvers": {
+      "Video": {
+        "self": "video",
+        "author": "video",
+        "owner": "video",
+        "stats": "video",
+        "cover": "video"
+      },
+      "User": {
+        "self": "profile",
+        "avatar": "profile",
+        "videos": "space"
+      },
+      "Folder": {
+        "videos": "favoriteVideos"
+      }
+    },
+    "dataMethods": [
+      "object.types",
+      "object.resolve",
+      "data.search",
+      "data.query",
+      "data.batch",
+      "data.analyze",
+      "storage.get",
+      "storage.put",
+      "storage.remove",
+      "storage.clear",
+      "storage.query",
+      "storage.collections",
+      "storage.index",
+      "storage.dropIndex",
+      "storage.insert",
+      "storage.update",
+      "storage.delete",
+      "storage.transaction",
+      "cache.get",
+      "cache.put",
+      "cache.remove",
+      "cache.clear",
+      "file.open",
+      "file.save"
+    ],
+    "methods": {
+      "host.capabilities": {
+        "label": "宿主能力与权限",
+        "permissions": [],
+        "args": {},
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "host.inspect": {
+        "label": "查询对象、操作或事件",
+        "permissions": [],
+        "args": {
+          "name": "string"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "task.after": {
+        "label": "延迟任务",
+        "permissions": [
+          "timer.run"
+        ],
+        "args": {
+          "key": "string",
+          "seconds": "integer",
+          "payload": "table?"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "task.cancel": {
+        "label": "取消任务",
+        "permissions": [
+          "timer.run"
+        ],
+        "args": {
+          "key": "string"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "task.list": {
+        "label": "活动任务",
+        "permissions": [
+          "timer.run"
+        ],
+        "args": {},
+        "result": "string[]",
+        "resultFields": {},
+        "interactive": false
+      },
+      "object.types": {
+        "label": "枚举公开对象名称；按名称读取属性、关联、方法、事件和权限",
+        "permissions": [],
+        "args": {
+          "name": "string? public type name"
+        },
+        "result": "string[] | LuaObjectDescriptor",
+        "resultFields": {},
+        "interactive": false
+      },
+      "object.resolve": {
+        "label": "按公开对象引用解析对象或关系，仍逐项检查目标来源权限",
+        "permissions": [
+          "data.read"
+        ],
+        "args": {
+          "ref": "LuaObjectRef {type:Video|User|Folder,id:string}; BV / public UID / decimal index issued by favorites",
+          "relation": "string? Video: author/owner/stats/cover; User: videos/avatar; Folder: videos only",
+          "page": "integer? only videos relation 1..50",
+          "fields": "string[]? constrain returned content fields"
+        },
+        "result": "{type,items,nextPage?}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "data.search": {
+        "label": "用户确认后搜索视频",
+        "permissions": [
+          "data.read",
+          "video.read",
+          "data.search"
+        ],
+        "args": {
+          "keyword": "string 1..80",
+          "page": "integer? 1..50",
+          "fields": "string[]? LuaContentItem fields"
+        },
+        "result": "{cancelled?,source?,page?,items?,nextPage?}",
+        "resultFields": {},
+        "interactive": true
+      },
+      "data.query": {
+        "label": "按来源权限查询一页（20 项）",
+        "permissions": [
+          "data.read"
+        ],
+        "args": {
+          "source": "popular|rank|video|profile|space|history|following|favorites|favoriteVideos|watchLater",
+          "mid": "string? required for space/profile, positive decimal ID",
+          "bvid": "string? required for video, BV + 10 alphanumeric",
+          "page": "integer? 1..50; history must follow previous page",
+          "folder": "integer? 1-based folder index returned by favorites",
+          "fields": "string[]? LuaContentItem fields; folder rows have folder,title,count"
+        },
+        "result": "{source,page,items,nextPage?}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "data.batch": {
+        "label": "一次查询最多三个已授权来源",
+        "permissions": [
+          "data.read"
+        ],
+        "args": {
+          "queries": "data.query.args[]"
+        },
+        "result": "data.query.result[]",
+        "resultFields": {},
+        "interactive": false
+      },
+      "data.analyze": {
+        "label": "内存左关联、筛选、分组统计、稳定排序与分页",
+        "permissions": [],
+        "args": {
+          "items": "table[] max 256",
+          "join": "{items,left,right,as?}? first match",
+          "where": "array? {field,op:eq|ne|gt|gte|lt|lte|contains|in|exists|prefix,value}[] AND",
+          "any": "array? OR predicates, ANDed with where",
+          "having": "array? AND predicates after groupBy or metrics",
+          "sort": "string|string[]? ordered paths, prefix - for descending (max 8)",
+          "offset": "integer? zero-based",
+          "limit": "integer? 1..256",
+          "select": "string[]? dot paths",
+          "groupBy": "string? dot path",
+          "metrics": "array? {name,op:count|sum|avg|min|max,field?}[]"
+        },
+        "result": "{total,items,nextOffset?}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "storage.get": {
+        "label": "读取记录",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main",
+          "key": "string"
+        },
+        "result": "{found,value?}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "storage.put": {
+        "label": "写入独立数据库",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main",
+          "key": "string",
+          "value": "json"
+        },
+        "result": "{revision,count,bytes,affected}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "storage.remove": {
+        "label": "删除记录",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main",
+          "key": "string"
+        },
+        "result": "{revision,count,bytes,affected}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "storage.clear": {
+        "label": "清空指定集合",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main"
+        },
+        "result": "{revision,count,bytes,affected}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "storage.query": {
+        "label": "在记录 {key,value} 上查询或统计",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main",
+          "where": "array? {field,op:eq|ne|gt|gte|lt|lte|contains|in|exists|prefix,value}[] AND",
+          "any": "array? OR predicates, ANDed with where",
+          "having": "array? AND predicates after groupBy or metrics",
+          "sort": "string|string[]? ordered paths, prefix - for descending (max 8)",
+          "offset": "integer? zero-based",
+          "limit": "integer? 1..256",
+          "select": "string[]? dot paths",
+          "groupBy": "string? dot path",
+          "metrics": "array? {name,op:count|sum|avg|min|max,field?}[]",
+          "join": "{collection,left,right,as?}? hash left join, first match",
+          "explain": "boolean? include chosen index and candidate count"
+        },
+        "result": "{total,items,nextOffset?,plan?}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "storage.collections": {
+        "label": "列出非空或已建索引的集合和版本，不含数据",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {},
+        "result": "{revision,collections:[{collection,count,indexes:[{field,unique}]}]}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "storage.index": {
+        "label": "建立相等查询索引，缺失值跳过，非标量或超长值被拒绝；唯一索引拒绝重复",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main",
+          "field": "string value.* dot path",
+          "unique": "boolean? default false"
+        },
+        "result": "{revision,count,bytes,affected}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "storage.dropIndex": {
+        "label": "删除索引，保留记录",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main",
+          "field": "string value.* dot path"
+        },
+        "result": "{revision,count,bytes,affected}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "storage.insert": {
+        "label": "仅新建记录，键已存在时不写入",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main",
+          "key": "string",
+          "value": "json"
+        },
+        "result": "{revision,count,bytes,affected}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "storage.update": {
+        "label": "按条件浅合并对象字段，单次最多 256 个匹配项，不允许无条件修改",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main",
+          "where": "array? at least one AND or OR predicate required",
+          "any": "array? OR predicates, ANDed with where",
+          "expect": "integer? matched count guard, mismatch rolls back",
+          "patch": "table nonempty fields to merge into value"
+        },
+        "result": "{revision,count,bytes,affected}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "storage.delete": {
+        "label": "按条件删除，单次最多 256 个匹配项，不允许无条件删除",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main",
+          "where": "array? at least one AND or OR predicate required",
+          "any": "array? OR predicates, ANDed with where",
+          "expect": "integer? matched count guard, mismatch rolls back"
+        },
+        "result": "{revision,count,bytes,affected}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "storage.transaction": {
+        "label": "单个脚本数据库原子事务，检查失败或超额时全部回滚；提交时校验唯一索引",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "revision": "integer? require current database revision",
+          "steps": "array 1..32 of {op, ...args}; op=put|insert|remove|clear|index|dropIndex|update|delete|assert; assert requires expect and optional where/any, no mutations"
+        },
+        "result": "{revision,count,bytes,affected,changes:integer[]}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "cache.get": {
+        "label": "读取未过期缓存",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main",
+          "key": "string"
+        },
+        "result": "{found,value?}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "cache.put": {
+        "label": "写入带有效期缓存",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main",
+          "key": "string",
+          "value": "json",
+          "ttl": "integer? seconds 1..604800 default=3600"
+        },
+        "result": "{count,bytes}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "cache.remove": {
+        "label": "删除缓存",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main",
+          "key": "string"
+        },
+        "result": "{count,bytes}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "cache.clear": {
+        "label": "清空指定缓存集合",
+        "permissions": [
+          "storage.write"
+        ],
+        "args": {
+          "collection": "string? default=main"
+        },
+        "result": "{count,bytes}",
+        "resultFields": {},
+        "interactive": false
+      },
+      "file.open": {
+        "label": "用户选择 UTF-8 文本，最多 64 KiB",
+        "permissions": [
+          "file.choose"
+        ],
+        "args": {},
+        "result": "{cancelled,text?}",
+        "resultFields": {},
+        "interactive": true
+      },
+      "file.save": {
+        "label": "用户选择 UTF-8 文本保存位置，最多 64 KiB",
+        "permissions": [
+          "file.export"
+        ],
+        "args": {
+          "text": "string",
+          "format": "txt|json|md|csv? default txt"
+        },
+        "result": "{cancelled}",
+        "resultFields": {},
+        "interactive": true
+      },
+      "media.waveform": {
+        "label": "点击选择 ≤8 MiB 的 PCM WAV（8/16/24/32 位整数或浮点 32 位，最多 8 声道），从 offsetMs 分析至多 500ms。绝对峰值波形 64 桶；最响点附近的 Hann 频谱为 32/64 个从 0 Hz 开始的等宽频带，非原始采样。静音阈值 −50dBFS，区间至少 50ms。取消或不支持时 available=false。",
+        "permissions": [
+          "media.audio",
+          "media.pick"
+        ],
+        "args": {
+          "offsetMs": "integer?"
+        },
+        "result": "LuaAudioAnalysis",
+        "resultFields": {},
+        "interactive": true
+      },
+      "media.analyze": {
+        "label": "批量分析缓存图像。id 来自当前脚本已获准内容，未缓存时 available=false；hash 为 32×32 样本指纹，dHash 为 64 位感知指纹",
+        "permissions": [
+          "media.read",
+          "media.analyze"
+        ],
+        "args": {
+          "ids": "string[]"
+        },
+        "result": "LuaImageAnalysis[]",
+        "resultFields": {},
+        "interactive": false
+      },
+      "media.fetch": {
+        "label": "优先缓存，缺失时用原资源标识请求受限 B 站缩略图。只接受已投影的 id，最多每批 8 次补载。失败原因 expired、miss、budget",
+        "permissions": [
+          "media.read",
+          "media.analyze",
+          "media.fetch"
+        ],
+        "args": {
+          "ids": "string[]"
+        },
+        "result": "LuaImageAnalysis[]",
+        "resultFields": {},
+        "interactive": false
+      },
+      "media.pick": {
+        "label": "由用户选择参考图，返回首帧摘要及临时资源标识，取消时为 null。无路径、无原图",
+        "permissions": [
+          "media.pick",
+          "media.analyze"
+        ],
+        "args": {},
+        "result": "LuaImageAnalysis?",
+        "resultFields": {},
+        "interactive": true
+      },
+      "media.pixels": {
+        "label": "读取图片首帧缩略图，crop 为归一化 [左,上,宽,高]，width/height 默认 16、上限 32。rgba 为逐行 RGBA8 Base64",
+        "permissions": [
+          "media.read",
+          "media.analyze"
+        ],
+        "args": {
+          "id": "string",
+          "crop": "number[]?",
+          "width": "integer?",
+          "height": "integer?"
+        },
+        "result": "LuaPixels?",
+        "resultFields": {},
+        "interactive": false
+      },
+      "media.similarity": {
+        "label": "两个 dHash 的相似度 0–1（1 表示指纹相同，不保证图片相同）",
+        "permissions": [],
+        "args": {
+          "left": "string",
+          "right": "string"
+        },
+        "result": "number",
+        "resultFields": {},
+        "interactive": false
+      },
+      "compute.stats": {
+        "label": "有限数列的计数、和、范围、均值、中位数、总体方差、标准差与分位数，最多 1024 项",
+        "permissions": [],
+        "args": {
+          "values": "number[]",
+          "percentile": "number? 0..1 default .95"
+        },
+        "result": "table",
+        "resultFields": {
+          "count": "integer",
+          "sum": "number",
+          "min": "number",
+          "max": "number",
+          "mean": "number",
+          "median": "number",
+          "variance": "number",
+          "stddev": "number",
+          "quantile": "number"
+        },
+        "interactive": false
+      },
+      "compute.text": {
+        "label": "Unicode 码点数、用户可见字符数、大小写、去首尾空白、空白合并与字面量查找",
+        "permissions": [],
+        "args": {
+          "text": "string",
+          "find": "string?"
+        },
+        "result": "table",
+        "resultFields": {
+          "codepoints": "integer",
+          "characters": "integer",
+          "upper": "string",
+          "lower": "string",
+          "trim": "string",
+          "compact": "string",
+          "contains": "boolean?"
+        },
+        "interactive": false
+      },
+      "compute.similarity": {
+        "label": "Unicode 码点编辑距离相似度 0–1，每串最多 256 个码点",
+        "permissions": [],
+        "args": {
+          "left": "string",
+          "right": "string"
+        },
+        "result": "number",
+        "resultFields": {},
+        "interactive": false
+      },
+      "compute.time": {
+        "label": "Unix 秒或带时区 ISO 8601 字符串转 UTC 日期、星期与日历字段；可指定偏移分钟",
+        "permissions": [],
+        "args": {
+          "timestamp": "integer?",
+          "iso": "string?",
+          "offsetMinutes": "integer?"
+        },
+        "result": "table",
+        "resultFields": {
+          "timestamp": "integer",
+          "iso": "string",
+          "year": "integer",
+          "month": "integer",
+          "day": "integer",
+          "weekday": "integer",
+          "hour": "integer",
+          "minute": "integer",
+          "second": "integer",
+          "offsetMinutes": "integer"
+        },
+        "interactive": false
+      },
+      "compute.color": {
+        "label": "#RRGGBB 转 RGB、HSL 和相对亮度",
+        "permissions": [],
+        "args": {
+          "hex": "string"
+        },
+        "result": "table",
+        "resultFields": {
+          "r": "integer",
+          "g": "integer",
+          "b": "integer",
+          "h": "number",
+          "s": "number",
+          "l": "number",
+          "luminance": "number"
+        },
+        "interactive": false
+      },
+      "compute.codec": {
+        "label": "受限 UTF-8 文本转换：base64.encode、base64.decode、json.encode、json.decode、csv.decode、csv.encode",
+        "permissions": [],
+        "args": {
+          "format": "string",
+          "value": "any"
+        },
+        "result": "any",
+        "resultFields": {},
+        "interactive": false
+      },
+      "compute.matrix": {
+        "label": "矩形矩阵转置或与另一矩阵相乘，每维最多 16",
+        "permissions": [],
+        "args": {
+          "left": "number[][]",
+          "right": "number[][]?"
+        },
+        "result": "number[][]",
+        "resultFields": {},
+        "interactive": false
+      },
+      "theme.snapshot": {
+        "label": "当前主题颜色 #RRGGBB",
+        "permissions": [],
+        "args": {},
+        "result": "table",
+        "resultFields": {
+          "dark": "boolean",
+          "primary": "string",
+          "surface": "string",
+          "onSurface": "string",
+          "secondary": "string"
+        },
+        "interactive": false
+      },
+      "window.snapshot": {
+        "label": "窗口逻辑像素和减少动态偏好",
+        "permissions": [],
+        "args": {},
+        "result": "table",
+        "resultFields": {
+          "width": "integer",
+          "height": "integer",
+          "landscape": "boolean",
+          "reduceMotion": "boolean"
+        },
+        "interactive": false
+      },
+      "ui.open": {
+        "label": "打开 search/popular/favorites/history/watchLater/downloads/subscriptions/settings/dynamics，不接受地址或参数",
+        "permissions": [
+          "ui.navigate"
+        ],
+        "args": {
+          "page": "string"
+        },
+        "result": "boolean",
+        "resultFields": {},
+        "interactive": true
+      },
+      "ui.notify": {
+        "label": "显示带插件名的短消息，至多 120 字符",
+        "permissions": [
+          "ui.notify"
+        ],
+        "args": {
+          "text": "string"
+        },
+        "result": "boolean",
+        "resultFields": {},
+        "interactive": true
+      },
+      "player.snapshot": {
+        "label": "当前在线点播快照。换源后原 session 失效",
+        "permissions": [
+          "video.read"
+        ],
+        "args": {},
+        "result": "table",
+        "resultFields": {
+          "session": "string",
+          "positionMs": "integer",
+          "durationMs": "integer",
+          "playing": "boolean",
+          "speed": "number",
+          "fullscreen": "boolean",
+          "title": "string",
+          "width": "integer?",
+          "height": "integer?",
+          "bufferedMs": "integer",
+          "buffering": "boolean",
+          "loopStartMs": "integer?",
+          "loopEndMs": "integer?"
+        },
+        "interactive": false
+      },
+      "player.media": {
+        "label": "当前点播技术参数，session 可省略。仅经 media.local 授权才能查询正在播放的本地 UGC。volume 是输出增益设置，不是信号电平。frameCandidate / audioCandidate 表示来源及权限允许尝试，解码仍取决于设备。",
+        "permissions": [
+          "video.read"
+        ],
+        "args": {
+          "session": "string?"
+        },
+        "result": "table",
+        "resultFields": {
+          "session": "string",
+          "positionMs": "integer",
+          "durationMs": "integer",
+          "width": "integer?",
+          "height": "integer?",
+          "rotation": "integer?",
+          "fps": "number?",
+          "videoCodec": "string?",
+          "audioCodec": "string?",
+          "videoBitrate": "integer?",
+          "audioBitrate": "integer?",
+          "pixelFormat": "string?",
+          "primaries": "string?",
+          "transfer": "string?",
+          "sampleRate": "integer?",
+          "channels": "integer?",
+          "audioFormat": "string?",
+          "volume": "number?",
+          "muted": "boolean?",
+          "audioTracks": "integer",
+          "videoTracks": "integer",
+          "subtitleTracks": "integer",
+          "frameCandidate": "boolean",
+          "audioCandidate": "boolean"
+        },
+        "interactive": false
+      },
+      "player.frame": {
+        "label": "点击提取当前普通 UGC 的 32×32 视频帧，不截界面。返回可用于 media.pixels 的临时图片摘要，失败或正在切换时不可用。每秒至多一次。本地视频另需 media.local。",
+        "permissions": [
+          "video.read",
+          "media.frame",
+          "media.read",
+          "media.analyze"
+        ],
+        "args": {
+          "session": "string"
+        },
+        "result": "LuaImageAnalysis",
+        "resultFields": {},
+        "interactive": true
+      },
+      "player.audio": {
+        "label": "点击分析当前普通 UGC 播放位置起本机已下载的约 500ms 音轨（16kHz 单声道），不接触麦克风、不中断主播放、不额外联网。无下载副本或不支持 PCM 时 available=false。仅返回 media.waveform 同格式特征，每 2 秒至多一次。",
+        "permissions": [
+          "video.read",
+          "media.audio",
+          "media.local"
+        ],
+        "args": {
+          "session": "string"
+        },
+        "result": "LuaAudioAnalysis",
+        "resultFields": {},
+        "interactive": true
+      },
+      "player.play": {
+        "label": "继续播放",
+        "permissions": [
+          "video.read",
+          "player.control"
+        ],
+        "args": {
+          "session": "string"
+        },
+        "result": "boolean",
+        "resultFields": {},
+        "interactive": true
+      },
+      "player.pause": {
+        "label": "暂停播放",
+        "permissions": [
+          "video.read",
+          "player.control"
+        ],
+        "args": {
+          "session": "string"
+        },
+        "result": "boolean",
+        "resultFields": {},
+        "interactive": true
+      },
+      "player.speed": {
+        "label": "切换倍速 0.25–4",
+        "permissions": [
+          "video.read",
+          "player.control"
+        ],
+        "args": {
+          "session": "string",
+          "speed": "number"
+        },
+        "result": "boolean",
+        "resultFields": {},
+        "interactive": true
+      },
+      "player.seek": {
+        "label": "跳到指定毫秒位置",
+        "permissions": [
+          "video.read",
+          "player.control"
+        ],
+        "args": {
+          "session": "string",
+          "positionMs": "integer"
+        },
+        "result": "boolean",
+        "resultFields": {},
+        "interactive": true
+      },
+      "player.loop": {
+        "label": "设定区间，最短 1000 毫秒。省略起止可清除本插件的循环",
+        "permissions": [
+          "video.read",
+          "player.control"
+        ],
+        "args": {
+          "session": "string",
+          "startMs": "integer?",
+          "endMs": "integer?"
+        },
+        "result": "boolean",
+        "resultFields": {},
+        "interactive": true
+      },
+      "service.readJson": {
+        "label": "手动输入公开 HTTPS 地址，GET 443，无查询参数、凭据或跳转。仅 JSON 对象或数组，32 KiB，5 秒。地址不会传给脚本。",
+        "permissions": [
+          "service.read"
+        ],
+        "args": {},
+        "result": "table",
+        "resultFields": {
+          "cancelled": "boolean",
+          "data": "table?"
+        },
+        "interactive": true
+      },
+      "service.bind": {
+        "label": "按 services 声明的 key 和 purpose 绑定用户指定的单个 HTTPS JSON 资源，不立即下载。仅限本会话 15 或 60 分钟，最多 12 次读取。再次绑定需重新确认。",
+        "permissions": [
+          "service.read",
+          "service.bind"
+        ],
+        "args": {
+          "key": "string"
+        },
+        "result": "table",
+        "resultFields": {
+          "cancelled": "boolean",
+          "binding": "LuaExternalBinding?"
+        },
+        "interactive": true
+      },
+      "service.bindings": {
+        "label": "列出当前脚本的有效授权及剩余预算，不包含地址。停用、修改脚本、切换账号或重启后失效。",
+        "permissions": [
+          "service.read",
+          "service.bind"
+        ],
+        "args": {},
+        "result": "LuaExternalBinding[]",
+        "resultFields": {},
+        "interactive": false
+      },
+      "service.readBound": {
+        "label": "手动刷新已绑定的公开 JSON，仅 GET 原始路径，最多 32 KiB；授权失效或用尽时返回 bound=false。每次尝试占用一次读取。",
+        "permissions": [
+          "service.read",
+          "service.bind"
+        ],
+        "args": {
+          "key": "string"
+        },
+        "result": "table",
+        "resultFields": {
+          "bound": "boolean",
+          "data": "table?"
+        },
+        "interactive": true
+      },
+      "service.revoke": {
+        "label": "解除当前脚本指定资源的授权，丢弃在途结果。",
+        "permissions": [
+          "service.read",
+          "service.bind"
+        ],
+        "args": {
+          "key": "string"
+        },
+        "result": "table",
+        "resultFields": {
+          "revoked": "boolean"
+        },
+        "interactive": true
+      },
+      "message.share": {
+        "label": "按 messageTopics 中双方共同声明的主题转交，未声明时仅使用 default。用户预览并选择单个接收者，最多 4 KiB。sent 仅表示已入队。",
+        "permissions": [
+          "message.send"
+        ],
+        "args": {
+          "payload": "table",
+          "topic": "string?"
+        },
+        "result": "table",
+        "resultFields": {
+          "sent": "boolean"
+        },
+        "interactive": true
+      }
+    },
+    "events": {
+      "app.ready": {
+        "label": "应用就绪",
+        "permissions": [],
+        "args": {},
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "app.pause": {
+        "label": "应用进入后台",
+        "permissions": [],
+        "args": {},
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "app.resume": {
+        "label": "应用回到前台",
+        "permissions": [],
+        "args": {},
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "account.changed": {
+        "label": "账号切换，不含账号身份",
+        "permissions": [],
+        "args": {},
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "theme.changed": {
+        "label": "主题颜色变化",
+        "permissions": [],
+        "args": {
+          "dark": "boolean",
+          "primary": "string",
+          "surface": "string",
+          "onSurface": "string",
+          "secondary": "string"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "window.changed": {
+        "label": "窗口尺寸或动态偏好变化",
+        "permissions": [],
+        "args": {
+          "width": "integer",
+          "height": "integer",
+          "landscape": "boolean",
+          "reduceMotion": "boolean"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "page.open": {
+        "label": "打开公开页面类型",
+        "permissions": [
+          "page.observe"
+        ],
+        "args": {
+          "page": "string"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "page.close": {
+        "label": "关闭公开页面类型",
+        "permissions": [
+          "page.observe"
+        ],
+        "args": {
+          "page": "string"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "player.open": {
+        "label": "在线点播打开",
+        "permissions": [
+          "video.read"
+        ],
+        "args": {
+          "session": "string",
+          "positionMs": "integer",
+          "durationMs": "integer",
+          "playing": "boolean",
+          "speed": "number",
+          "fullscreen": "boolean"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "player.play": {
+        "label": "继续播放",
+        "permissions": [
+          "video.read"
+        ],
+        "args": {
+          "session": "string",
+          "positionMs": "integer",
+          "durationMs": "integer",
+          "playing": "boolean",
+          "speed": "number",
+          "fullscreen": "boolean"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "player.pause": {
+        "label": "暂停播放",
+        "permissions": [
+          "video.read"
+        ],
+        "args": {
+          "session": "string",
+          "positionMs": "integer",
+          "durationMs": "integer",
+          "playing": "boolean",
+          "speed": "number",
+          "fullscreen": "boolean"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "player.completed": {
+        "label": "播放完成",
+        "permissions": [
+          "video.read"
+        ],
+        "args": {
+          "session": "string",
+          "positionMs": "integer",
+          "durationMs": "integer",
+          "playing": "boolean",
+          "speed": "number",
+          "fullscreen": "boolean"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "player.seek": {
+        "label": "跳转完成",
+        "permissions": [
+          "video.read"
+        ],
+        "args": {
+          "session": "string",
+          "positionMs": "integer",
+          "durationMs": "integer",
+          "playing": "boolean",
+          "speed": "number",
+          "fullscreen": "boolean"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "player.speedChanged": {
+        "label": "稳定倍速变化",
+        "permissions": [
+          "video.read"
+        ],
+        "args": {
+          "session": "string",
+          "positionMs": "integer",
+          "durationMs": "integer",
+          "playing": "boolean",
+          "speed": "number",
+          "fullscreen": "boolean"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "player.fullscreenChanged": {
+        "label": "全屏状态变化",
+        "permissions": [
+          "video.read"
+        ],
+        "args": {
+          "session": "string",
+          "positionMs": "integer",
+          "durationMs": "integer",
+          "playing": "boolean",
+          "speed": "number",
+          "fullscreen": "boolean"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "message.received": {
+        "label": "来自用户手动转交的消息。sender 为发送脚本 ID，topic 为消息主题，data 为嵌套数据。",
+        "permissions": [
+          "message.receive"
+        ],
+        "args": {
+          "sender": "string",
+          "topic": "string?",
+          "data": "table"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      },
+      "task.due": {
+        "label": "延迟任务到期",
+        "permissions": [
+          "timer.run"
+        ],
+        "args": {
+          "key": "string",
+          "payload": "table?"
+        },
+        "result": "table",
+        "resultFields": {},
+        "interactive": false
+      }
+    },
+    "readOnlyHooks": [
+      "content",
+      "filter",
+      "card",
+      "comments",
+      "danmaku",
+      "subtitle"
+    ],
+    "interactiveHooks": [
+      "action",
+      "button",
+      "playerMenu",
+      "videoMenu",
+      "commentMenu"
+    ],
+    "destinations": [
+      "search",
+      "popular",
+      "favorites",
+      "history",
+      "watchLater",
+      "downloads",
+      "subscriptions",
+      "settings",
+      "dynamics"
+    ],
+    "dataSources": {
+      "popular": "video.read",
+      "space": "video.read",
+      "profile": "profile.read",
+      "video": "video.read",
+      "rank": "video.read",
+      "history": "history.read",
+      "following": "following.read",
+      "favorites": "favorites.read",
+      "favoriteVideos": "favorites.read",
+      "watchLater": "watchLater.read"
+    },
+    "limits": {
+      "requestMax": 8,
+      "requestRounds": 3,
+      "responseBytes": 98304,
+      "responsesBytes": 196608,
+      "sessionBytes": 32768,
+      "taskPayloadBytes": 4096,
+      "taskCount": 8,
+      "taskTotal": 64,
+      "eventsPerSecond": 16
+    },
+    "dataLimits": {
+      "pageSize": 20,
+      "maxPages": 50,
+      "batchQueries": 3,
+      "networkPerMinute": 20,
+      "rows": 256,
+      "criteria": 8,
+      "fileBytes": 65536,
+      "storageBytes": 1048576,
+      "cacheBytes": 262144,
+      "recordBytes": 16384,
+      "records": 2048,
+      "collections": 64,
+      "indexes": 16,
+      "indexedBytes": 512,
+      "transactionSteps": 32,
+      "mutationRows": 256,
+      "maxTtlSeconds": 604800
+    },
+    "mediaLimits": {
+      "wavBytes": 8388608,
+      "audioWindowMs": 500,
+      "waveformBuckets": 64,
+      "maxSpectrumBands": 64,
+      "minFrameIntervalMs": 1000,
+      "minAudioIntervalMs": 2000,
+      "maxImageBytes": 4194304,
+      "maxImageArea": 16777216,
+      "maxImageSide": 8192,
+      "maxContentImages": 4,
+      "maxAnalysisBatch": 32,
+      "maxPixelSide": 32,
+      "cdnBytes": 65536,
+      "cdnPerMinute": 48,
+      "cdnPerBatch": 8,
+      "cdnTimeoutMs": 320,
+      "maxResourceHandles": 512,
+      "maxDescriptors": 96,
+      "maxTextBytes": 16384
+    },
+    "externalLimits": {
+      "jsonBytes": 32768,
+      "messageBytes": 4096,
+      "perMinute": 6,
+      "scriptPerMinute": 4,
+      "depth": 12,
+      "nodes": 2048,
+      "timeoutSeconds": 5,
+      "serviceSlots": 4,
+      "topicCount": 8,
+      "grantReads": 12,
+      "grantMaxMinutes": 60,
+      "auditEntries": 24
+    },
+    "externalExclusive": [
+      "dynamics.read",
+      "history.read",
+      "favorites.read",
+      "watchLater.read",
+      "following.read",
+      "file.choose",
+      "media.pick",
+      "media.frame",
+      "media.audio",
+      "media.local"
+    ]
+  },
   "manifest": {
+    "resident": "boolean?",
+    "services": "LuaExternalService[]?",
+    "messageTopics": "string[]?",
+    "methods": "string[]?",
+    "events": "string[]?",
+    "contentSources": "string[]?",
+    "contentTypes": "string[]?",
+    "contentFields": "string[]?",
     "api": "integer",
     "id": "string",
     "name": "string",
@@ -14,6 +1350,30 @@
     "storageKiB": "integer?"
   },
   "permissions": {
+    "ui.navigate": "通过点击打开指定的 Yuri 页面",
+    "ui.notify": "显示署名的应用内通知",
+    "page.observe": "观察页面类型变化，不含页面参数",
+    "data.search": "向哔哩哔哩提交你确认的搜索词",
+    "profile.read": "按公开 UID 读取用户昵称、等级和头像引用",
+    "data.read": "主动查询已授权来源的数据",
+    "storage.write": "读写当前账号下此脚本的独立数据库与缓存",
+    "file.choose": "读取你选择的文本文件",
+    "file.export": "导出文本到你选择的位置",
+    "media.frame": "点击后分析当前普通视频的单帧缩略图",
+    "media.audio": "点击后提取当前视频的本地音轨或所选 WAV 的波形、音量和频谱",
+    "media.local": "读取当前普通视频的本地下载副本及播放参数，不含文件路径",
+    "media.read": "读取已授权内容中的头像、封面与配图标识",
+    "media.analyze": "分析已有缓存图片的颜色、指纹和低分辨率像素",
+    "media.fetch": "仅按已有内容标识加载哔哩哔哩公开图片缩略图",
+    "media.pick": "通过系统选择器读取你选定的参考图片",
+    "service.read": "读取你确认的公开 HTTPS JSON",
+    "service.bind": "在当前会话中绑定指定资源，手动刷新",
+    "message.send": "向你当次选择的脚本转交数据",
+    "message.receive": "接收你从其他脚本手动转交的数据",
+    "content.read": "读取所选来源的内容、作者及时间信息",
+    "live.read": "读取公开直播列表",
+    "dynamics.read": "读取当前账号的动态列表",
+    "watchLater.read": "读取当前账号的稍后再看",
     "video.read": "读取视频信息",
     "player.control": "控制播放器",
     "danmaku.read": "读取弹幕",
@@ -30,6 +1390,166 @@
     "following.read": "following"
   },
   "fields": {
+    "LuaAudioAnalysis": {
+      "available": "boolean",
+      "reason": "string?",
+      "startMs": "integer?",
+      "durationMs": "integer?",
+      "sampleRate": "integer?",
+      "channels": "integer?",
+      "peak": "number?",
+      "rms": "number?",
+      "dbfs": "number?",
+      "silent": "boolean?",
+      "silence": "LuaSilentSpan[]?",
+      "waveform": "number[]?",
+      "spectrum": "number[]?",
+      "bandWidthHz": "number?",
+      "dominantHz": "number?"
+    },
+    "LuaSilentSpan": {
+      "startMs": "integer",
+      "endMs": "integer"
+    },
+    "LuaImageRef": {
+      "id": "string",
+      "kind": "string"
+    },
+    "LuaImageAnalysis": {
+      "id": "string?",
+      "available": "boolean",
+      "reason": "string?",
+      "width": "integer?",
+      "height": "integer?",
+      "aspectRatio": "number?",
+      "animated": "boolean?",
+      "hash": "string?",
+      "dHash": "string?",
+      "brightness": "number?",
+      "dominant": "string?",
+      "palette": "string[]?"
+    },
+    "LuaPixels": {
+      "width": "integer",
+      "height": "integer",
+      "rgba": "string"
+    },
+    "LuaExternalService": {
+      "key": "string",
+      "purpose": "string"
+    },
+    "LuaExternalBinding": {
+      "key": "string",
+      "secondsLeft": "integer",
+      "readsLeft": "integer"
+    },
+    "LuaObjectRef": {
+      "type": "string",
+      "id": "string"
+    },
+    "LuaObjectDescriptor": {
+      "name": "string",
+      "kind": "string",
+      "schema": "string",
+      "resolve": "table?",
+      "fields": "table",
+      "relations": "table",
+      "methods": "string[]",
+      "events": "string[]",
+      "permissions": "string[]",
+      "grants": "table",
+      "sources": "table"
+    },
+    "LuaFolder": {
+      "folder": "integer",
+      "title": "string",
+      "count": "integer"
+    },
+    "LuaRecord": {
+      "key": "string",
+      "value": "any"
+    },
+    "LuaApplication": {
+      "api": "integer",
+      "platform": "string",
+      "version": "integer"
+    },
+    "LuaPage": {
+      "page": "string"
+    },
+    "LuaContentAuthor": {
+      "id": "string?",
+      "name": "string?",
+      "level": "integer?",
+      "avatar": "LuaImageRef?"
+    },
+    "LuaContentStats": {
+      "views": "integer?",
+      "likes": "integer?",
+      "coins": "integer?",
+      "danmaku": "integer?",
+      "favorites": "integer?",
+      "shares": "integer?",
+      "replies": "integer?",
+      "comments": "integer?",
+      "followers": "integer?",
+      "videos": "integer?"
+    },
+    "LuaContentReference": {
+      "id": "string?",
+      "title": "string?",
+      "author": "LuaContentAuthor?",
+      "cover": "LuaImageRef?",
+      "images": "LuaImageRef[]?",
+      "owner": "LuaContentAuthor?",
+      "createdAt": "integer?",
+      "publishedAt": "integer?",
+      "bvid": "string?",
+      "cid": "string?",
+      "type": "string?"
+    },
+    "LuaContentItem": {
+      "id": "string?",
+      "title": "string?",
+      "author": "LuaContentAuthor?",
+      "cover": "LuaImageRef?",
+      "images": "LuaImageRef[]?",
+      "owner": "LuaContentAuthor?",
+      "createdAt": "integer?",
+      "publishedAt": "integer?",
+      "bvid": "string?",
+      "cid": "string?",
+      "type": "string",
+      "source": "string",
+      "text": "string?",
+      "category": "string?",
+      "tags": "string[]?",
+      "stats": "LuaContentStats?",
+      "updatedAt": "integer?",
+      "viewedAt": "integer?",
+      "favoritedAt": "integer?",
+      "rank": "integer?",
+      "duration": "integer?",
+      "progress": "integer?",
+      "progressMs": "integer?",
+      "startMs": "integer?",
+      "endMs": "integer?",
+      "mode": "integer?",
+      "color": "integer?",
+      "language": "string?",
+      "parent": "LuaContentReference?",
+      "resource": "LuaContentReference?",
+      "parentId": "string?",
+      "rootId": "string?",
+      "resourceId": "string?",
+      "resourceType": "string?",
+      "isPinned": "boolean?"
+    },
+    "LuaContentDecision": {
+      "keep": "boolean?",
+      "score": "number?",
+      "badge": "string?"
+    },
     "LuaOption": {
       "key": "string",
       "label": "string",
@@ -46,7 +1566,24 @@
     "LuaContext": {
       "time": "integer",
       "state": "table",
-      "options": "table"
+      "options": "table",
+      "memory": "table?"
+    },
+    "LuaRequest": {
+      "id": "string",
+      "method": "string",
+      "args": "table?"
+    },
+    "LuaResponse": {
+      "id": "string",
+      "method": "string",
+      "ok": "boolean",
+      "value": "any?",
+      "error": "string?"
+    },
+    "LuaRequestBatch": {
+      "requests": "LuaRequest[]",
+      "carry": "table?"
     },
     "LuaVideo": {
       "title": "string",
@@ -114,6 +1651,7 @@
       "endMs": "integer"
     },
     "LuaCommand": {
+      "memory": "table?",
       "speed": "number?",
       "seek": "number?",
       "play": "boolean?",
@@ -123,13 +1661,2701 @@
     },
     "LuaMenuResult": {
       "message": "string?",
-      "state": "table?"
+      "state": "table?",
+      "memory": "table?"
     },
     "LuaUpdate": {
-      "state": "table?"
+      "state": "table?",
+      "memory": "table?"
+    }
+  },
+  "objects": {
+    "Application": {
+      "kind": "object",
+      "name": "Application",
+      "schema": "LuaApplication",
+      "fields": {
+        "api": "integer",
+        "platform": "string",
+        "version": "integer"
+      },
+      "relations": {},
+      "methods": [
+        "host.capabilities",
+        "host.inspect",
+        "task.after",
+        "task.cancel",
+        "task.list",
+        "object.types"
+      ],
+      "events": [
+        "app.ready",
+        "app.pause",
+        "app.resume",
+        "account.changed",
+        "task.due"
+      ],
+      "permissions": [
+        "timer.run"
+      ],
+      "grants": {
+        "host.capabilities": [],
+        "host.inspect": [],
+        "task.after": [
+          "timer.run"
+        ],
+        "task.cancel": [
+          "timer.run"
+        ],
+        "task.list": [
+          "timer.run"
+        ],
+        "object.types": [],
+        "event.app.ready": [],
+        "event.app.pause": [],
+        "event.app.resume": [],
+        "event.account.changed": [],
+        "event.task.due": [
+          "timer.run"
+        ]
+      },
+      "sources": {}
+    },
+    "Window": {
+      "kind": "object",
+      "name": "Window",
+      "schema": "window.snapshot",
+      "fields": {
+        "width": "integer",
+        "height": "integer",
+        "landscape": "boolean",
+        "reduceMotion": "boolean"
+      },
+      "relations": {},
+      "methods": [
+        "window.snapshot"
+      ],
+      "events": [
+        "window.changed"
+      ],
+      "permissions": [],
+      "grants": {
+        "window.snapshot": [],
+        "event.window.changed": []
+      },
+      "sources": {}
+    },
+    "Theme": {
+      "kind": "object",
+      "name": "Theme",
+      "schema": "theme.snapshot",
+      "fields": {
+        "dark": "boolean",
+        "primary": "string",
+        "surface": "string",
+        "onSurface": "string",
+        "secondary": "string"
+      },
+      "relations": {},
+      "methods": [
+        "theme.snapshot"
+      ],
+      "events": [
+        "theme.changed"
+      ],
+      "permissions": [],
+      "grants": {
+        "theme.snapshot": [],
+        "event.theme.changed": []
+      },
+      "sources": {}
+    },
+    "Page": {
+      "kind": "object",
+      "name": "Page",
+      "schema": "LuaPage",
+      "fields": {
+        "page": "string"
+      },
+      "relations": {},
+      "methods": [
+        "ui.open",
+        "ui.notify"
+      ],
+      "events": [
+        "page.open",
+        "page.close"
+      ],
+      "permissions": [
+        "page.observe",
+        "ui.navigate",
+        "ui.notify"
+      ],
+      "grants": {
+        "ui.open": [
+          "ui.navigate"
+        ],
+        "ui.notify": [
+          "ui.notify"
+        ],
+        "event.page.open": [
+          "page.observe"
+        ],
+        "event.page.close": [
+          "page.observe"
+        ]
+      },
+      "sources": {}
+    },
+    "Player": {
+      "kind": "object",
+      "name": "Player",
+      "schema": "player.snapshot",
+      "fields": {
+        "session": "string",
+        "positionMs": "integer",
+        "durationMs": "integer",
+        "playing": "boolean",
+        "speed": "number",
+        "fullscreen": "boolean",
+        "title": "string",
+        "width": "integer?",
+        "height": "integer?",
+        "bufferedMs": "integer",
+        "buffering": "boolean",
+        "loopStartMs": "integer?",
+        "loopEndMs": "integer?"
+      },
+      "relations": {},
+      "methods": [
+        "player.snapshot",
+        "player.media",
+        "player.frame",
+        "player.audio",
+        "player.play",
+        "player.pause",
+        "player.speed",
+        "player.seek",
+        "player.loop"
+      ],
+      "events": [
+        "player.open",
+        "player.play",
+        "player.pause",
+        "player.completed",
+        "player.seek",
+        "player.speedChanged",
+        "player.fullscreenChanged"
+      ],
+      "permissions": [
+        "media.analyze",
+        "media.audio",
+        "media.frame",
+        "media.local",
+        "media.read",
+        "player.control",
+        "video.read"
+      ],
+      "grants": {
+        "player.snapshot": [
+          "video.read"
+        ],
+        "player.media": [
+          "video.read"
+        ],
+        "player.frame": [
+          "video.read",
+          "media.frame",
+          "media.read",
+          "media.analyze"
+        ],
+        "player.audio": [
+          "video.read",
+          "media.audio",
+          "media.local"
+        ],
+        "player.play": [
+          "video.read",
+          "player.control"
+        ],
+        "player.pause": [
+          "video.read",
+          "player.control"
+        ],
+        "player.speed": [
+          "video.read",
+          "player.control"
+        ],
+        "player.seek": [
+          "video.read",
+          "player.control"
+        ],
+        "player.loop": [
+          "video.read",
+          "player.control"
+        ],
+        "event.player.open": [
+          "video.read"
+        ],
+        "event.player.play": [
+          "video.read"
+        ],
+        "event.player.pause": [
+          "video.read"
+        ],
+        "event.player.completed": [
+          "video.read"
+        ],
+        "event.player.seek": [
+          "video.read"
+        ],
+        "event.player.speedChanged": [
+          "video.read"
+        ],
+        "event.player.fullscreenChanged": [
+          "video.read"
+        ]
+      },
+      "sources": {}
+    },
+    "Image": {
+      "kind": "object",
+      "name": "Image",
+      "schema": "LuaImageRef",
+      "fields": {
+        "id": "string",
+        "kind": "string"
+      },
+      "relations": {},
+      "methods": [
+        "media.waveform",
+        "media.analyze",
+        "media.fetch",
+        "media.pick",
+        "media.pixels",
+        "media.similarity"
+      ],
+      "events": [],
+      "permissions": [
+        "media.analyze",
+        "media.audio",
+        "media.fetch",
+        "media.pick",
+        "media.read"
+      ],
+      "grants": {
+        "media.waveform": [
+          "media.audio",
+          "media.pick"
+        ],
+        "media.analyze": [
+          "media.read",
+          "media.analyze"
+        ],
+        "media.fetch": [
+          "media.read",
+          "media.analyze",
+          "media.fetch"
+        ],
+        "media.pick": [
+          "media.pick",
+          "media.analyze"
+        ],
+        "media.pixels": [
+          "media.read",
+          "media.analyze"
+        ],
+        "media.similarity": []
+      },
+      "sources": {}
+    },
+    "Video": {
+      "kind": "object",
+      "name": "Video",
+      "schema": "LuaContentItem",
+      "fields": {
+        "id": "string?",
+        "title": "string?",
+        "author": "LuaContentAuthor?",
+        "cover": "LuaImageRef?",
+        "images": "LuaImageRef[]?",
+        "owner": "LuaContentAuthor?",
+        "createdAt": "integer?",
+        "publishedAt": "integer?",
+        "bvid": "string?",
+        "cid": "string?",
+        "type": "string",
+        "source": "string",
+        "text": "string?",
+        "category": "string?",
+        "tags": "string[]?",
+        "stats": "LuaContentStats?",
+        "updatedAt": "integer?",
+        "viewedAt": "integer?",
+        "favoritedAt": "integer?",
+        "rank": "integer?",
+        "duration": "integer?",
+        "progress": "integer?",
+        "progressMs": "integer?",
+        "startMs": "integer?",
+        "endMs": "integer?",
+        "mode": "integer?",
+        "color": "integer?",
+        "language": "string?",
+        "parent": "LuaContentReference?",
+        "resource": "LuaContentReference?",
+        "parentId": "string?",
+        "rootId": "string?",
+        "resourceId": "string?",
+        "resourceType": "string?",
+        "isPinned": "boolean?"
+      },
+      "relations": {
+        "author": {
+          "type": "User",
+          "many": false
+        },
+        "cover": {
+          "type": "Image",
+          "many": false
+        },
+        "images": {
+          "type": "Image",
+          "many": true
+        },
+        "owner": {
+          "type": "User",
+          "many": false
+        },
+        "stats": {
+          "type": "LuaContentStats",
+          "many": false
+        },
+        "parent": {
+          "type": "LuaContentReference",
+          "many": false
+        },
+        "resource": {
+          "type": "LuaContentReference",
+          "many": false
+        }
+      },
+      "methods": [
+        "object.resolve",
+        "data.search",
+        "data.query",
+        "data.batch",
+        "data.analyze"
+      ],
+      "events": [
+        "player.open",
+        "player.play",
+        "player.pause",
+        "player.completed",
+        "player.seek",
+        "player.speedChanged",
+        "player.fullscreenChanged"
+      ],
+      "permissions": [
+        "content.read",
+        "data.read",
+        "data.search",
+        "favorites.read",
+        "history.read",
+        "media.read",
+        "video.read",
+        "watchLater.read"
+      ],
+      "grants": {
+        "object.resolve": [
+          "data.read"
+        ],
+        "data.search": [
+          "data.read",
+          "video.read",
+          "data.search"
+        ],
+        "data.query": [
+          "data.read"
+        ],
+        "data.batch": [
+          "data.read"
+        ],
+        "data.analyze": [],
+        "event.player.open": [
+          "video.read"
+        ],
+        "event.player.play": [
+          "video.read"
+        ],
+        "event.player.pause": [
+          "video.read"
+        ],
+        "event.player.completed": [
+          "video.read"
+        ],
+        "event.player.seek": [
+          "video.read"
+        ],
+        "event.player.speedChanged": [
+          "video.read"
+        ],
+        "event.player.fullscreenChanged": [
+          "video.read"
+        ],
+        "data.video": [
+          "data.read",
+          "video.read"
+        ],
+        "content.recommend": [
+          "content.read",
+          "video.read"
+        ],
+        "content.search": [
+          "content.read",
+          "video.read"
+        ],
+        "content.popular": [
+          "content.read",
+          "video.read"
+        ],
+        "content.rank": [
+          "content.read",
+          "video.read"
+        ],
+        "content.zone": [
+          "content.read",
+          "video.read"
+        ],
+        "content.space": [
+          "content.read",
+          "video.read"
+        ],
+        "content.related": [
+          "content.read",
+          "video.read"
+        ],
+        "content.history": [
+          "content.read",
+          "history.read"
+        ],
+        "content.favorites": [
+          "content.read",
+          "favorites.read"
+        ],
+        "content.watchLater": [
+          "content.read",
+          "watchLater.read"
+        ],
+        "resolve.cover": [
+          "data.read",
+          "video.read",
+          "media.read"
+        ]
+      },
+      "sources": {
+        "recommend": "video.read",
+        "search": "video.read",
+        "popular": "video.read",
+        "rank": "video.read",
+        "zone": "video.read",
+        "space": "video.read",
+        "related": "video.read",
+        "history": "history.read",
+        "favorites": "favorites.read",
+        "watchLater": "watchLater.read"
+      },
+      "resolve": {
+        "idField": "bvid",
+        "relations": {
+          "self": "video",
+          "author": "video",
+          "owner": "video",
+          "stats": "video",
+          "cover": "video"
+        }
+      }
+    },
+    "User": {
+      "kind": "object",
+      "name": "User",
+      "schema": "LuaContentAuthor",
+      "fields": {
+        "id": "string?",
+        "name": "string?",
+        "level": "integer?",
+        "avatar": "LuaImageRef?"
+      },
+      "relations": {
+        "avatar": {
+          "type": "Image",
+          "many": false
+        },
+        "videos": {
+          "type": "Video",
+          "many": true
+        }
+      },
+      "methods": [
+        "object.resolve",
+        "data.query",
+        "data.batch"
+      ],
+      "events": [],
+      "permissions": [
+        "content.read",
+        "data.read",
+        "following.read",
+        "media.read",
+        "profile.read",
+        "video.read"
+      ],
+      "grants": {
+        "object.resolve": [
+          "data.read"
+        ],
+        "data.query": [
+          "data.read"
+        ],
+        "data.batch": [
+          "data.read"
+        ],
+        "data.profile": [
+          "data.read",
+          "profile.read"
+        ],
+        "data.space": [
+          "data.read",
+          "video.read"
+        ],
+        "content.search": [
+          "content.read",
+          "video.read"
+        ],
+        "content.following": [
+          "content.read",
+          "following.read"
+        ],
+        "resolve.avatar": [
+          "data.read",
+          "profile.read",
+          "media.read"
+        ]
+      },
+      "sources": {
+        "search": "video.read",
+        "following": "following.read"
+      },
+      "resolve": {
+        "idField": "id",
+        "relations": {
+          "self": "profile",
+          "avatar": "profile",
+          "videos": "space"
+        }
+      }
+    },
+    "Folder": {
+      "kind": "object",
+      "name": "Folder",
+      "schema": "LuaFolder",
+      "fields": {
+        "folder": "integer",
+        "title": "string",
+        "count": "integer"
+      },
+      "relations": {
+        "videos": {
+          "type": "Video",
+          "many": true
+        }
+      },
+      "methods": [
+        "object.resolve",
+        "data.query",
+        "data.batch"
+      ],
+      "events": [],
+      "permissions": [
+        "data.read",
+        "favorites.read"
+      ],
+      "grants": {
+        "object.resolve": [
+          "data.read"
+        ],
+        "data.query": [
+          "data.read"
+        ],
+        "data.batch": [
+          "data.read"
+        ],
+        "data.favorites": [
+          "data.read",
+          "favorites.read"
+        ],
+        "data.favoriteVideos": [
+          "data.read",
+          "favorites.read"
+        ]
+      },
+      "sources": {},
+      "resolve": {
+        "idField": "folder",
+        "relations": {
+          "videos": "favoriteVideos"
+        }
+      }
+    },
+    "Record": {
+      "kind": "object",
+      "name": "Record",
+      "schema": "LuaRecord",
+      "fields": {
+        "key": "string",
+        "value": "any"
+      },
+      "relations": {},
+      "methods": [
+        "storage.get",
+        "storage.put",
+        "storage.remove",
+        "storage.clear",
+        "storage.query",
+        "storage.collections",
+        "storage.index",
+        "storage.dropIndex",
+        "storage.insert",
+        "storage.update",
+        "storage.delete",
+        "storage.transaction",
+        "cache.get",
+        "cache.put",
+        "cache.remove",
+        "cache.clear"
+      ],
+      "events": [],
+      "permissions": [
+        "storage.write"
+      ],
+      "grants": {
+        "storage.get": [
+          "storage.write"
+        ],
+        "storage.put": [
+          "storage.write"
+        ],
+        "storage.remove": [
+          "storage.write"
+        ],
+        "storage.clear": [
+          "storage.write"
+        ],
+        "storage.query": [
+          "storage.write"
+        ],
+        "storage.collections": [
+          "storage.write"
+        ],
+        "storage.index": [
+          "storage.write"
+        ],
+        "storage.dropIndex": [
+          "storage.write"
+        ],
+        "storage.insert": [
+          "storage.write"
+        ],
+        "storage.update": [
+          "storage.write"
+        ],
+        "storage.delete": [
+          "storage.write"
+        ],
+        "storage.transaction": [
+          "storage.write"
+        ],
+        "cache.get": [
+          "storage.write"
+        ],
+        "cache.put": [
+          "storage.write"
+        ],
+        "cache.remove": [
+          "storage.write"
+        ],
+        "cache.clear": [
+          "storage.write"
+        ]
+      },
+      "sources": {}
+    },
+    "Comment": {
+      "kind": "object",
+      "name": "Comment",
+      "schema": "LuaContentItem",
+      "fields": {
+        "id": "string?",
+        "title": "string?",
+        "author": "LuaContentAuthor?",
+        "cover": "LuaImageRef?",
+        "images": "LuaImageRef[]?",
+        "owner": "LuaContentAuthor?",
+        "createdAt": "integer?",
+        "publishedAt": "integer?",
+        "bvid": "string?",
+        "cid": "string?",
+        "type": "string",
+        "source": "string",
+        "text": "string?",
+        "category": "string?",
+        "tags": "string[]?",
+        "stats": "LuaContentStats?",
+        "updatedAt": "integer?",
+        "viewedAt": "integer?",
+        "favoritedAt": "integer?",
+        "rank": "integer?",
+        "duration": "integer?",
+        "progress": "integer?",
+        "progressMs": "integer?",
+        "startMs": "integer?",
+        "endMs": "integer?",
+        "mode": "integer?",
+        "color": "integer?",
+        "language": "string?",
+        "parent": "LuaContentReference?",
+        "resource": "LuaContentReference?",
+        "parentId": "string?",
+        "rootId": "string?",
+        "resourceId": "string?",
+        "resourceType": "string?",
+        "isPinned": "boolean?"
+      },
+      "relations": {
+        "author": {
+          "type": "User",
+          "many": false
+        },
+        "cover": {
+          "type": "Image",
+          "many": false
+        },
+        "images": {
+          "type": "Image",
+          "many": true
+        },
+        "owner": {
+          "type": "User",
+          "many": false
+        },
+        "stats": {
+          "type": "LuaContentStats",
+          "many": false
+        },
+        "parent": {
+          "type": "LuaContentReference",
+          "many": false
+        },
+        "resource": {
+          "type": "LuaContentReference",
+          "many": false
+        }
+      },
+      "methods": [
+        "data.analyze"
+      ],
+      "events": [],
+      "permissions": [
+        "comment.read",
+        "content.read"
+      ],
+      "grants": {
+        "data.analyze": [],
+        "content.comments": [
+          "content.read",
+          "comment.read"
+        ],
+        "content.replies": [
+          "content.read",
+          "comment.read"
+        ]
+      },
+      "sources": {
+        "comments": "comment.read",
+        "replies": "comment.read"
+      }
+    },
+    "Danmaku": {
+      "kind": "object",
+      "name": "Danmaku",
+      "schema": "LuaContentItem",
+      "fields": {
+        "id": "string?",
+        "title": "string?",
+        "author": "LuaContentAuthor?",
+        "cover": "LuaImageRef?",
+        "images": "LuaImageRef[]?",
+        "owner": "LuaContentAuthor?",
+        "createdAt": "integer?",
+        "publishedAt": "integer?",
+        "bvid": "string?",
+        "cid": "string?",
+        "type": "string",
+        "source": "string",
+        "text": "string?",
+        "category": "string?",
+        "tags": "string[]?",
+        "stats": "LuaContentStats?",
+        "updatedAt": "integer?",
+        "viewedAt": "integer?",
+        "favoritedAt": "integer?",
+        "rank": "integer?",
+        "duration": "integer?",
+        "progress": "integer?",
+        "progressMs": "integer?",
+        "startMs": "integer?",
+        "endMs": "integer?",
+        "mode": "integer?",
+        "color": "integer?",
+        "language": "string?",
+        "parent": "LuaContentReference?",
+        "resource": "LuaContentReference?",
+        "parentId": "string?",
+        "rootId": "string?",
+        "resourceId": "string?",
+        "resourceType": "string?",
+        "isPinned": "boolean?"
+      },
+      "relations": {
+        "author": {
+          "type": "User",
+          "many": false
+        },
+        "cover": {
+          "type": "Image",
+          "many": false
+        },
+        "images": {
+          "type": "Image",
+          "many": true
+        },
+        "owner": {
+          "type": "User",
+          "many": false
+        },
+        "stats": {
+          "type": "LuaContentStats",
+          "many": false
+        },
+        "parent": {
+          "type": "LuaContentReference",
+          "many": false
+        },
+        "resource": {
+          "type": "LuaContentReference",
+          "many": false
+        }
+      },
+      "methods": [
+        "data.analyze"
+      ],
+      "events": [],
+      "permissions": [
+        "content.read",
+        "danmaku.read"
+      ],
+      "grants": {
+        "data.analyze": [],
+        "content.danmaku": [
+          "content.read",
+          "danmaku.read"
+        ]
+      },
+      "sources": {
+        "danmaku": "danmaku.read"
+      }
+    },
+    "Subtitle": {
+      "kind": "object",
+      "name": "Subtitle",
+      "schema": "LuaContentItem",
+      "fields": {
+        "id": "string?",
+        "title": "string?",
+        "author": "LuaContentAuthor?",
+        "cover": "LuaImageRef?",
+        "images": "LuaImageRef[]?",
+        "owner": "LuaContentAuthor?",
+        "createdAt": "integer?",
+        "publishedAt": "integer?",
+        "bvid": "string?",
+        "cid": "string?",
+        "type": "string",
+        "source": "string",
+        "text": "string?",
+        "category": "string?",
+        "tags": "string[]?",
+        "stats": "LuaContentStats?",
+        "updatedAt": "integer?",
+        "viewedAt": "integer?",
+        "favoritedAt": "integer?",
+        "rank": "integer?",
+        "duration": "integer?",
+        "progress": "integer?",
+        "progressMs": "integer?",
+        "startMs": "integer?",
+        "endMs": "integer?",
+        "mode": "integer?",
+        "color": "integer?",
+        "language": "string?",
+        "parent": "LuaContentReference?",
+        "resource": "LuaContentReference?",
+        "parentId": "string?",
+        "rootId": "string?",
+        "resourceId": "string?",
+        "resourceType": "string?",
+        "isPinned": "boolean?"
+      },
+      "relations": {
+        "author": {
+          "type": "User",
+          "many": false
+        },
+        "cover": {
+          "type": "Image",
+          "many": false
+        },
+        "images": {
+          "type": "Image",
+          "many": true
+        },
+        "owner": {
+          "type": "User",
+          "many": false
+        },
+        "stats": {
+          "type": "LuaContentStats",
+          "many": false
+        },
+        "parent": {
+          "type": "LuaContentReference",
+          "many": false
+        },
+        "resource": {
+          "type": "LuaContentReference",
+          "many": false
+        }
+      },
+      "methods": [
+        "data.analyze"
+      ],
+      "events": [],
+      "permissions": [
+        "content.read",
+        "subtitle.read"
+      ],
+      "grants": {
+        "data.analyze": [],
+        "content.subtitle": [
+          "content.read",
+          "subtitle.read"
+        ]
+      },
+      "sources": {
+        "subtitle": "subtitle.read"
+      }
+    },
+    "Dynamic": {
+      "kind": "object",
+      "name": "Dynamic",
+      "schema": "LuaContentItem",
+      "fields": {
+        "id": "string?",
+        "title": "string?",
+        "author": "LuaContentAuthor?",
+        "cover": "LuaImageRef?",
+        "images": "LuaImageRef[]?",
+        "owner": "LuaContentAuthor?",
+        "createdAt": "integer?",
+        "publishedAt": "integer?",
+        "bvid": "string?",
+        "cid": "string?",
+        "type": "string",
+        "source": "string",
+        "text": "string?",
+        "category": "string?",
+        "tags": "string[]?",
+        "stats": "LuaContentStats?",
+        "updatedAt": "integer?",
+        "viewedAt": "integer?",
+        "favoritedAt": "integer?",
+        "rank": "integer?",
+        "duration": "integer?",
+        "progress": "integer?",
+        "progressMs": "integer?",
+        "startMs": "integer?",
+        "endMs": "integer?",
+        "mode": "integer?",
+        "color": "integer?",
+        "language": "string?",
+        "parent": "LuaContentReference?",
+        "resource": "LuaContentReference?",
+        "parentId": "string?",
+        "rootId": "string?",
+        "resourceId": "string?",
+        "resourceType": "string?",
+        "isPinned": "boolean?"
+      },
+      "relations": {
+        "author": {
+          "type": "User",
+          "many": false
+        },
+        "cover": {
+          "type": "Image",
+          "many": false
+        },
+        "images": {
+          "type": "Image",
+          "many": true
+        },
+        "owner": {
+          "type": "User",
+          "many": false
+        },
+        "stats": {
+          "type": "LuaContentStats",
+          "many": false
+        },
+        "parent": {
+          "type": "LuaContentReference",
+          "many": false
+        },
+        "resource": {
+          "type": "LuaContentReference",
+          "many": false
+        }
+      },
+      "methods": [
+        "data.analyze"
+      ],
+      "events": [],
+      "permissions": [
+        "content.read",
+        "dynamics.read"
+      ],
+      "grants": {
+        "data.analyze": [],
+        "content.dynamics": [
+          "content.read",
+          "dynamics.read"
+        ]
+      },
+      "sources": {
+        "dynamics": "dynamics.read"
+      }
+    },
+    "Live": {
+      "kind": "object",
+      "name": "Live",
+      "schema": "LuaContentItem",
+      "fields": {
+        "id": "string?",
+        "title": "string?",
+        "author": "LuaContentAuthor?",
+        "cover": "LuaImageRef?",
+        "images": "LuaImageRef[]?",
+        "owner": "LuaContentAuthor?",
+        "createdAt": "integer?",
+        "publishedAt": "integer?",
+        "bvid": "string?",
+        "cid": "string?",
+        "type": "string",
+        "source": "string",
+        "text": "string?",
+        "category": "string?",
+        "tags": "string[]?",
+        "stats": "LuaContentStats?",
+        "updatedAt": "integer?",
+        "viewedAt": "integer?",
+        "favoritedAt": "integer?",
+        "rank": "integer?",
+        "duration": "integer?",
+        "progress": "integer?",
+        "progressMs": "integer?",
+        "startMs": "integer?",
+        "endMs": "integer?",
+        "mode": "integer?",
+        "color": "integer?",
+        "language": "string?",
+        "parent": "LuaContentReference?",
+        "resource": "LuaContentReference?",
+        "parentId": "string?",
+        "rootId": "string?",
+        "resourceId": "string?",
+        "resourceType": "string?",
+        "isPinned": "boolean?"
+      },
+      "relations": {
+        "author": {
+          "type": "User",
+          "many": false
+        },
+        "cover": {
+          "type": "Image",
+          "many": false
+        },
+        "images": {
+          "type": "Image",
+          "many": true
+        },
+        "owner": {
+          "type": "User",
+          "many": false
+        },
+        "stats": {
+          "type": "LuaContentStats",
+          "many": false
+        },
+        "parent": {
+          "type": "LuaContentReference",
+          "many": false
+        },
+        "resource": {
+          "type": "LuaContentReference",
+          "many": false
+        }
+      },
+      "methods": [
+        "data.analyze"
+      ],
+      "events": [],
+      "permissions": [
+        "content.read",
+        "following.read",
+        "history.read",
+        "live.read"
+      ],
+      "grants": {
+        "data.analyze": [],
+        "content.live": [
+          "content.read",
+          "live.read"
+        ],
+        "content.history": [
+          "content.read",
+          "history.read"
+        ],
+        "content.following": [
+          "content.read",
+          "following.read"
+        ]
+      },
+      "sources": {
+        "live": "live.read",
+        "history": "history.read",
+        "following": "following.read"
+      }
+    },
+    "Article": {
+      "kind": "object",
+      "name": "Article",
+      "schema": "LuaContentItem",
+      "fields": {
+        "id": "string?",
+        "title": "string?",
+        "author": "LuaContentAuthor?",
+        "cover": "LuaImageRef?",
+        "images": "LuaImageRef[]?",
+        "owner": "LuaContentAuthor?",
+        "createdAt": "integer?",
+        "publishedAt": "integer?",
+        "bvid": "string?",
+        "cid": "string?",
+        "type": "string",
+        "source": "string",
+        "text": "string?",
+        "category": "string?",
+        "tags": "string[]?",
+        "stats": "LuaContentStats?",
+        "updatedAt": "integer?",
+        "viewedAt": "integer?",
+        "favoritedAt": "integer?",
+        "rank": "integer?",
+        "duration": "integer?",
+        "progress": "integer?",
+        "progressMs": "integer?",
+        "startMs": "integer?",
+        "endMs": "integer?",
+        "mode": "integer?",
+        "color": "integer?",
+        "language": "string?",
+        "parent": "LuaContentReference?",
+        "resource": "LuaContentReference?",
+        "parentId": "string?",
+        "rootId": "string?",
+        "resourceId": "string?",
+        "resourceType": "string?",
+        "isPinned": "boolean?"
+      },
+      "relations": {
+        "author": {
+          "type": "User",
+          "many": false
+        },
+        "cover": {
+          "type": "Image",
+          "many": false
+        },
+        "images": {
+          "type": "Image",
+          "many": true
+        },
+        "owner": {
+          "type": "User",
+          "many": false
+        },
+        "stats": {
+          "type": "LuaContentStats",
+          "many": false
+        },
+        "parent": {
+          "type": "LuaContentReference",
+          "many": false
+        },
+        "resource": {
+          "type": "LuaContentReference",
+          "many": false
+        }
+      },
+      "methods": [
+        "data.analyze"
+      ],
+      "events": [],
+      "permissions": [
+        "content.read",
+        "history.read"
+      ],
+      "grants": {
+        "data.analyze": [],
+        "content.history": [
+          "content.read",
+          "history.read"
+        ]
+      },
+      "sources": {
+        "history": "history.read"
+      }
+    },
+    "LuaAudioAnalysis": {
+      "kind": "object",
+      "name": "LuaAudioAnalysis",
+      "schema": "LuaAudioAnalysis",
+      "fields": {
+        "available": "boolean",
+        "reason": "string?",
+        "startMs": "integer?",
+        "durationMs": "integer?",
+        "sampleRate": "integer?",
+        "channels": "integer?",
+        "peak": "number?",
+        "rms": "number?",
+        "dbfs": "number?",
+        "silent": "boolean?",
+        "silence": "LuaSilentSpan[]?",
+        "waveform": "number[]?",
+        "spectrum": "number[]?",
+        "bandWidthHz": "number?",
+        "dominantHz": "number?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaSilentSpan": {
+      "kind": "object",
+      "name": "LuaSilentSpan",
+      "schema": "LuaSilentSpan",
+      "fields": {
+        "startMs": "integer",
+        "endMs": "integer"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaImageRef": {
+      "kind": "object",
+      "name": "LuaImageRef",
+      "schema": "LuaImageRef",
+      "fields": {
+        "id": "string",
+        "kind": "string"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaImageAnalysis": {
+      "kind": "object",
+      "name": "LuaImageAnalysis",
+      "schema": "LuaImageAnalysis",
+      "fields": {
+        "id": "string?",
+        "available": "boolean",
+        "reason": "string?",
+        "width": "integer?",
+        "height": "integer?",
+        "aspectRatio": "number?",
+        "animated": "boolean?",
+        "hash": "string?",
+        "dHash": "string?",
+        "brightness": "number?",
+        "dominant": "string?",
+        "palette": "string[]?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaPixels": {
+      "kind": "object",
+      "name": "LuaPixels",
+      "schema": "LuaPixels",
+      "fields": {
+        "width": "integer",
+        "height": "integer",
+        "rgba": "string"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaExternalService": {
+      "kind": "object",
+      "name": "LuaExternalService",
+      "schema": "LuaExternalService",
+      "fields": {
+        "key": "string",
+        "purpose": "string"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaExternalBinding": {
+      "kind": "object",
+      "name": "LuaExternalBinding",
+      "schema": "LuaExternalBinding",
+      "fields": {
+        "key": "string",
+        "secondsLeft": "integer",
+        "readsLeft": "integer"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaObjectRef": {
+      "kind": "object",
+      "name": "LuaObjectRef",
+      "schema": "LuaObjectRef",
+      "fields": {
+        "type": "string",
+        "id": "string"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaObjectDescriptor": {
+      "kind": "object",
+      "name": "LuaObjectDescriptor",
+      "schema": "LuaObjectDescriptor",
+      "fields": {
+        "name": "string",
+        "kind": "string",
+        "schema": "string",
+        "resolve": "table?",
+        "fields": "table",
+        "relations": "table",
+        "methods": "string[]",
+        "events": "string[]",
+        "permissions": "string[]",
+        "grants": "table",
+        "sources": "table"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaFolder": {
+      "kind": "object",
+      "name": "LuaFolder",
+      "schema": "LuaFolder",
+      "fields": {
+        "folder": "integer",
+        "title": "string",
+        "count": "integer"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaRecord": {
+      "kind": "object",
+      "name": "LuaRecord",
+      "schema": "LuaRecord",
+      "fields": {
+        "key": "string",
+        "value": "any"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaApplication": {
+      "kind": "object",
+      "name": "LuaApplication",
+      "schema": "LuaApplication",
+      "fields": {
+        "api": "integer",
+        "platform": "string",
+        "version": "integer"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaPage": {
+      "kind": "object",
+      "name": "LuaPage",
+      "schema": "LuaPage",
+      "fields": {
+        "page": "string"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaContentAuthor": {
+      "kind": "object",
+      "name": "LuaContentAuthor",
+      "schema": "LuaContentAuthor",
+      "fields": {
+        "id": "string?",
+        "name": "string?",
+        "level": "integer?",
+        "avatar": "LuaImageRef?"
+      },
+      "relations": {
+        "avatar": {
+          "type": "Image",
+          "many": false
+        }
+      },
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaContentStats": {
+      "kind": "object",
+      "name": "LuaContentStats",
+      "schema": "LuaContentStats",
+      "fields": {
+        "views": "integer?",
+        "likes": "integer?",
+        "coins": "integer?",
+        "danmaku": "integer?",
+        "favorites": "integer?",
+        "shares": "integer?",
+        "replies": "integer?",
+        "comments": "integer?",
+        "followers": "integer?",
+        "videos": "integer?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaContentReference": {
+      "kind": "object",
+      "name": "LuaContentReference",
+      "schema": "LuaContentReference",
+      "fields": {
+        "id": "string?",
+        "title": "string?",
+        "author": "LuaContentAuthor?",
+        "cover": "LuaImageRef?",
+        "images": "LuaImageRef[]?",
+        "owner": "LuaContentAuthor?",
+        "createdAt": "integer?",
+        "publishedAt": "integer?",
+        "bvid": "string?",
+        "cid": "string?",
+        "type": "string?"
+      },
+      "relations": {
+        "author": {
+          "type": "User",
+          "many": false
+        },
+        "cover": {
+          "type": "Image",
+          "many": false
+        },
+        "images": {
+          "type": "Image",
+          "many": true
+        },
+        "owner": {
+          "type": "User",
+          "many": false
+        }
+      },
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaContentItem": {
+      "kind": "object",
+      "name": "LuaContentItem",
+      "schema": "LuaContentItem",
+      "fields": {
+        "id": "string?",
+        "title": "string?",
+        "author": "LuaContentAuthor?",
+        "cover": "LuaImageRef?",
+        "images": "LuaImageRef[]?",
+        "owner": "LuaContentAuthor?",
+        "createdAt": "integer?",
+        "publishedAt": "integer?",
+        "bvid": "string?",
+        "cid": "string?",
+        "type": "string",
+        "source": "string",
+        "text": "string?",
+        "category": "string?",
+        "tags": "string[]?",
+        "stats": "LuaContentStats?",
+        "updatedAt": "integer?",
+        "viewedAt": "integer?",
+        "favoritedAt": "integer?",
+        "rank": "integer?",
+        "duration": "integer?",
+        "progress": "integer?",
+        "progressMs": "integer?",
+        "startMs": "integer?",
+        "endMs": "integer?",
+        "mode": "integer?",
+        "color": "integer?",
+        "language": "string?",
+        "parent": "LuaContentReference?",
+        "resource": "LuaContentReference?",
+        "parentId": "string?",
+        "rootId": "string?",
+        "resourceId": "string?",
+        "resourceType": "string?",
+        "isPinned": "boolean?"
+      },
+      "relations": {
+        "author": {
+          "type": "User",
+          "many": false
+        },
+        "cover": {
+          "type": "Image",
+          "many": false
+        },
+        "images": {
+          "type": "Image",
+          "many": true
+        },
+        "owner": {
+          "type": "User",
+          "many": false
+        },
+        "stats": {
+          "type": "LuaContentStats",
+          "many": false
+        },
+        "parent": {
+          "type": "LuaContentReference",
+          "many": false
+        },
+        "resource": {
+          "type": "LuaContentReference",
+          "many": false
+        }
+      },
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaContentDecision": {
+      "kind": "object",
+      "name": "LuaContentDecision",
+      "schema": "LuaContentDecision",
+      "fields": {
+        "keep": "boolean?",
+        "score": "number?",
+        "badge": "string?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaOption": {
+      "kind": "object",
+      "name": "LuaOption",
+      "schema": "LuaOption",
+      "fields": {
+        "key": "string",
+        "label": "string",
+        "type": "string",
+        "value": "string|boolean|number",
+        "min": "number?",
+        "max": "number?",
+        "step": "number?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaShortcut": {
+      "kind": "object",
+      "name": "LuaShortcut",
+      "schema": "LuaShortcut",
+      "fields": {
+        "id": "string",
+        "label": "string"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaContext": {
+      "kind": "object",
+      "name": "LuaContext",
+      "schema": "LuaContext",
+      "fields": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "memory": "table?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaRequest": {
+      "kind": "object",
+      "name": "LuaRequest",
+      "schema": "LuaRequest",
+      "fields": {
+        "id": "string",
+        "method": "string",
+        "args": "table?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaResponse": {
+      "kind": "object",
+      "name": "LuaResponse",
+      "schema": "LuaResponse",
+      "fields": {
+        "id": "string",
+        "method": "string",
+        "ok": "boolean",
+        "value": "any?",
+        "error": "string?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaRequestBatch": {
+      "kind": "object",
+      "name": "LuaRequestBatch",
+      "schema": "LuaRequestBatch",
+      "fields": {
+        "requests": "LuaRequest[]",
+        "carry": "table?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaVideo": {
+      "kind": "object",
+      "name": "LuaVideo",
+      "schema": "LuaVideo",
+      "fields": {
+        "title": "string",
+        "duration": "integer",
+        "views": "integer",
+        "coins": "integer"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaComment": {
+      "kind": "object",
+      "name": "LuaComment",
+      "schema": "LuaComment",
+      "fields": {
+        "text": "string",
+        "author": "string",
+        "level": "integer",
+        "likes": "integer"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaDanmaku": {
+      "kind": "object",
+      "name": "LuaDanmaku",
+      "schema": "LuaDanmaku",
+      "fields": {
+        "text": "string",
+        "time": "integer",
+        "type": "integer",
+        "color": "integer"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaSubtitle": {
+      "kind": "object",
+      "name": "LuaSubtitle",
+      "schema": "LuaSubtitle",
+      "fields": {
+        "text": "string",
+        "start": "integer",
+        "end": "integer"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaHistory": {
+      "kind": "object",
+      "name": "LuaHistory",
+      "schema": "LuaHistory",
+      "fields": {
+        "title": "string",
+        "author": "string",
+        "duration": "integer",
+        "progress": "integer",
+        "viewAt": "integer"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaFavorite": {
+      "kind": "object",
+      "name": "LuaFavorite",
+      "schema": "LuaFavorite",
+      "fields": {
+        "title": "string",
+        "count": "integer",
+        "videos": "LuaFavoriteVideo[]?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaFavoriteVideo": {
+      "kind": "object",
+      "name": "LuaFavoriteVideo",
+      "schema": "LuaFavoriteVideo",
+      "fields": {
+        "title": "string",
+        "author": "string",
+        "duration": "integer"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaFollowing": {
+      "kind": "object",
+      "name": "LuaFollowing",
+      "schema": "LuaFollowing",
+      "fields": {
+        "name": "string"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaLibrary": {
+      "kind": "object",
+      "name": "LuaLibrary",
+      "schema": "LuaLibrary",
+      "fields": {
+        "history": "LuaHistory[]?",
+        "favorites": "LuaFavorite[]?",
+        "following": "LuaFollowing[]?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaPlayer": {
+      "kind": "object",
+      "name": "LuaPlayer",
+      "schema": "LuaPlayer",
+      "fields": {
+        "event": "string",
+        "title": "string",
+        "position": "number",
+        "duration": "integer",
+        "positionMs": "integer",
+        "durationMs": "integer",
+        "session": "string",
+        "playing": "boolean",
+        "speed": "number",
+        "loopStartMs": "integer?",
+        "loopEndMs": "integer?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaLoop": {
+      "kind": "object",
+      "name": "LuaLoop",
+      "schema": "LuaLoop",
+      "fields": {
+        "startMs": "integer",
+        "endMs": "integer"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaCommand": {
+      "kind": "object",
+      "name": "LuaCommand",
+      "schema": "LuaCommand",
+      "fields": {
+        "memory": "table?",
+        "speed": "number?",
+        "seek": "number?",
+        "play": "boolean?",
+        "loop": "LuaLoop|false|nil",
+        "toast": "string?",
+        "state": "table?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaMenuResult": {
+      "kind": "object",
+      "name": "LuaMenuResult",
+      "schema": "LuaMenuResult",
+      "fields": {
+        "message": "string?",
+        "state": "table?",
+        "memory": "table?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
+    },
+    "LuaUpdate": {
+      "kind": "object",
+      "name": "LuaUpdate",
+      "schema": "LuaUpdate",
+      "fields": {
+        "state": "table?",
+        "memory": "table?"
+      },
+      "relations": {},
+      "methods": [],
+      "events": [],
+      "permissions": [],
+      "grants": {},
+      "sources": {}
     }
   },
   "hooks": {
+    "event": {
+      "label": "事件",
+      "description": "已订阅的事件。检查 event 和 payload，允许同名事件合并。",
+      "requiredPermissions": [],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "memory": "table?",
+        "event": "string",
+        "payload": "table"
+      },
+      "output": "LuaUpdate"
+    },
+    "result": {
+      "label": "宿主响应",
+      "description": "宿主请求的响应。读取 origin、input、round、responses、carry，最终返回原入口需要的值。",
+      "requiredPermissions": [],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "memory": "table?",
+        "origin": "string",
+        "input": "table",
+        "responses": "LuaResponse[]",
+        "round": "integer",
+        "carry": "table?"
+      },
+      "output": "any"
+    },
+    "content": {
+      "label": "内容处理",
+      "version": 1,
+      "sources": {
+        "recommend": {
+          "label": "首页推荐",
+          "permissions": [
+            "content.read",
+            "video.read"
+          ],
+          "accountScoped": false,
+          "types": [
+            "video"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "id",
+            "bvid",
+            "cid",
+            "title",
+            "author",
+            "owner",
+            "cover",
+            "author.avatar",
+            "publishedAt",
+            "duration",
+            "stats.views",
+            "stats.likes",
+            "stats.danmaku"
+          ]
+        },
+        "search": {
+          "label": "搜索结果",
+          "permissions": [
+            "content.read",
+            "video.read"
+          ],
+          "accountScoped": false,
+          "types": [
+            "video",
+            "uploader"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "id",
+            "bvid",
+            "cid",
+            "title",
+            "author",
+            "owner",
+            "cover",
+            "author.avatar",
+            "publishedAt",
+            "duration",
+            "stats.views",
+            "stats.likes",
+            "stats.danmaku",
+            "tags",
+            "stats.favorites",
+            "stats.replies",
+            "stats.followers",
+            "stats.videos"
+          ],
+          "notes": "uploader 仅有 id、title、author、owner 与粉丝数和投稿数。视频不含搜索词。"
+        },
+        "popular": {
+          "label": "热门",
+          "permissions": [
+            "content.read",
+            "video.read"
+          ],
+          "accountScoped": false,
+          "types": [
+            "video"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "id",
+            "bvid",
+            "cid",
+            "title",
+            "author",
+            "owner",
+            "cover",
+            "author.avatar",
+            "publishedAt",
+            "duration",
+            "stats.views",
+            "stats.likes",
+            "stats.danmaku",
+            "category",
+            "rank",
+            "createdAt",
+            "stats.favorites",
+            "stats.coins",
+            "stats.shares",
+            "stats.replies"
+          ]
+        },
+        "rank": {
+          "label": "排行榜",
+          "permissions": [
+            "content.read",
+            "video.read"
+          ],
+          "accountScoped": false,
+          "types": [
+            "video"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "id",
+            "bvid",
+            "cid",
+            "title",
+            "author",
+            "owner",
+            "cover",
+            "author.avatar",
+            "publishedAt",
+            "duration",
+            "stats.views",
+            "stats.likes",
+            "stats.danmaku",
+            "category",
+            "rank",
+            "createdAt",
+            "stats.favorites",
+            "stats.coins",
+            "stats.shares",
+            "stats.replies"
+          ]
+        },
+        "zone": {
+          "label": "分区",
+          "permissions": [
+            "content.read",
+            "video.read"
+          ],
+          "accountScoped": false,
+          "types": [
+            "video"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "id",
+            "bvid",
+            "cid",
+            "title",
+            "author",
+            "owner",
+            "cover",
+            "author.avatar",
+            "publishedAt",
+            "duration",
+            "stats.views",
+            "stats.likes",
+            "stats.danmaku",
+            "category",
+            "rank",
+            "createdAt",
+            "stats.favorites",
+            "stats.coins",
+            "stats.shares",
+            "stats.replies"
+          ]
+        },
+        "space": {
+          "label": "用户空间",
+          "permissions": [
+            "content.read",
+            "video.read"
+          ],
+          "accountScoped": false,
+          "types": [
+            "video"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "id",
+            "bvid",
+            "cid",
+            "title",
+            "author",
+            "owner",
+            "cover",
+            "author.avatar",
+            "publishedAt",
+            "duration",
+            "stats.views",
+            "stats.likes",
+            "stats.danmaku",
+            "category",
+            "rank",
+            "createdAt",
+            "stats.favorites",
+            "stats.coins",
+            "stats.shares",
+            "stats.replies",
+            "tags"
+          ],
+          "notes": "普通投稿和合集的字段不同，部分 Arc 返回 tags 和创建时间。"
+        },
+        "related": {
+          "label": "相关推荐",
+          "permissions": [
+            "content.read",
+            "video.read"
+          ],
+          "accountScoped": false,
+          "types": [
+            "video"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "id",
+            "bvid",
+            "cid",
+            "title",
+            "author",
+            "owner",
+            "cover",
+            "author.avatar",
+            "publishedAt",
+            "duration",
+            "stats.views",
+            "stats.likes",
+            "stats.danmaku",
+            "parent"
+          ],
+          "notes": "parent.id 可能是上级视频 BV 号。"
+        },
+        "comments": {
+          "label": "评论",
+          "permissions": [
+            "content.read",
+            "comment.read"
+          ],
+          "accountScoped": false,
+          "types": [
+            "comment"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "owner",
+            "resourceId",
+            "resourceType",
+            "cid",
+            "bvid",
+            "resource",
+            "id",
+            "author",
+            "author.avatar",
+            "images",
+            "text",
+            "createdAt",
+            "publishedAt",
+            "stats.likes",
+            "stats.replies",
+            "isPinned",
+            "rootId",
+            "parentId",
+            "parent"
+          ],
+          "notes": "author 是评论者，owner 是对象作者。parent 依赖当前批次已有的上级评论。"
+        },
+        "replies": {
+          "label": "楼中楼",
+          "permissions": [
+            "content.read",
+            "comment.read"
+          ],
+          "accountScoped": false,
+          "types": [
+            "comment"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "owner",
+            "resourceId",
+            "resourceType",
+            "cid",
+            "bvid",
+            "resource",
+            "id",
+            "author",
+            "author.avatar",
+            "images",
+            "text",
+            "createdAt",
+            "publishedAt",
+            "stats.likes",
+            "stats.replies",
+            "isPinned",
+            "rootId",
+            "parentId",
+            "parent"
+          ],
+          "notes": "不保证补齐父评论。排序受当前线程限制。"
+        },
+        "danmaku": {
+          "label": "弹幕",
+          "permissions": [
+            "content.read",
+            "danmaku.read"
+          ],
+          "accountScoped": false,
+          "types": [
+            "danmaku"
+          ],
+          "actions": [
+            "keep"
+          ],
+          "batch": 96,
+          "optionalFields": [
+            "owner",
+            "resourceId",
+            "resourceType",
+            "cid",
+            "bvid",
+            "resource",
+            "id",
+            "text",
+            "createdAt",
+            "progressMs",
+            "mode",
+            "color",
+            "stats.likes"
+          ],
+          "notes": "不传发送者身份。owner 是视频作者。普通弹幕的 time 在此入口名为 progressMs。"
+        },
+        "subtitle": {
+          "label": "字幕",
+          "permissions": [
+            "content.read",
+            "subtitle.read"
+          ],
+          "accountScoped": false,
+          "types": [
+            "subtitle"
+          ],
+          "actions": [
+            "keep"
+          ],
+          "batch": 96,
+          "optionalFields": [
+            "owner",
+            "resourceId",
+            "resourceType",
+            "cid",
+            "bvid",
+            "resource",
+            "text",
+            "startMs",
+            "endMs",
+            "language"
+          ],
+          "notes": "无独立作者信息。只做保留判断，改写文本请用 subtitle 回调。"
+        },
+        "dynamics": {
+          "label": "动态",
+          "permissions": [
+            "content.read",
+            "dynamics.read"
+          ],
+          "accountScoped": true,
+          "types": [
+            "dynamic"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "id",
+            "author",
+            "owner",
+            "title",
+            "cover",
+            "images",
+            "author.avatar",
+            "text",
+            "category",
+            "publishedAt",
+            "isPinned",
+            "resource",
+            "parent",
+            "stats.likes",
+            "stats.shares",
+            "stats.comments"
+          ],
+          "notes": "转发的 parent 为原动态。置顶或折叠存在时关闭排序。"
+        },
+        "live": {
+          "label": "直播",
+          "permissions": [
+            "content.read",
+            "live.read"
+          ],
+          "accountScoped": false,
+          "types": [
+            "live"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "id",
+            "author",
+            "owner",
+            "title",
+            "cover",
+            "author.avatar",
+            "category"
+          ]
+        },
+        "history": {
+          "label": "观看历史",
+          "permissions": [
+            "content.read",
+            "history.read"
+          ],
+          "accountScoped": true,
+          "types": [
+            "video",
+            "article",
+            "live"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "id",
+            "author",
+            "owner",
+            "title",
+            "cover",
+            "images",
+            "duration",
+            "progress",
+            "bvid",
+            "cid",
+            "viewedAt",
+            "category"
+          ],
+          "notes": "支持视频、文章和直播，只有部分记录有进度。"
+        },
+        "favorites": {
+          "label": "收藏夹",
+          "permissions": [
+            "content.read",
+            "favorites.read"
+          ],
+          "accountScoped": true,
+          "types": [
+            "video"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "id",
+            "author",
+            "owner",
+            "title",
+            "cover",
+            "author.avatar",
+            "duration",
+            "bvid",
+            "cid",
+            "favoritedAt",
+            "publishedAt",
+            "stats.views",
+            "stats.danmaku"
+          ],
+          "notes": "仅投递收藏详情中的有效视频。"
+        },
+        "watchLater": {
+          "label": "稍后再看",
+          "permissions": [
+            "content.read",
+            "watchLater.read"
+          ],
+          "accountScoped": true,
+          "types": [
+            "video"
+          ],
+          "actions": [
+            "keep",
+            "score",
+            "badge"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "id",
+            "author",
+            "owner",
+            "title",
+            "cover",
+            "author.avatar",
+            "duration",
+            "progress",
+            "publishedAt",
+            "bvid",
+            "cid",
+            "stats.views",
+            "stats.danmaku"
+          ]
+        },
+        "following": {
+          "label": "关注列表",
+          "permissions": [
+            "content.read",
+            "following.read"
+          ],
+          "accountScoped": true,
+          "types": [
+            "user",
+            "live"
+          ],
+          "actions": [
+            "keep",
+            "score"
+          ],
+          "batch": 32,
+          "optionalFields": [
+            "id",
+            "author",
+            "owner",
+            "title",
+            "cover",
+            "author.avatar",
+            "category"
+          ],
+          "notes": "用户项通常只有 id、author、owner。live 仅指授权的关注直播，可有标题和分区。"
+        }
+      },
+      "units": {
+        "createdAt": "unix_s",
+        "publishedAt": "unix_s",
+        "updatedAt": "unix_s",
+        "viewedAt": "unix_s",
+        "favoritedAt": "unix_s",
+        "duration": "s",
+        "progress": "s",
+        "progressMs": "ms",
+        "startMs": "ms",
+        "endMs": "ms"
+      },
+      "requiredItemFields": [
+        "source",
+        "type"
+      ],
+      "missing": "nil",
+      "description": "按来源订阅已加载的内容。除 content.read 外必须声明每个来源对应权限，详见内容来源矩阵。",
+      "requiredPermissions": [
+        "content.read"
+      ],
+      "input": {
+        "time": "integer",
+        "state": "table",
+        "options": "table",
+        "memory": "table?",
+        "version": "integer",
+        "source": "string",
+        "items": "LuaContentItem[]",
+        "offset": "integer",
+        "total": "integer",
+        "canSort": "boolean",
+        "canBadge": "boolean"
+      },
+      "output": "(boolean|LuaContentDecision)[]"
+    },
     "card": {
       "label": "视频卡片",
       "description": "每批最多 32 条公开视频。每个位置返回一条文字徽章，最多显示 60 个字符。",
@@ -140,6 +4366,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "videos": "LuaVideo[]"
       },
       "output": "string[]"
@@ -154,6 +4381,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "videos": "LuaVideo[]"
       },
       "output": "boolean[]"
@@ -169,6 +4397,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "event": "string",
         "title": "string",
         "position": "number",
@@ -194,6 +4423,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "event": "string",
         "title": "string",
         "position": "number",
@@ -216,6 +4446,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "library": "LuaLibrary?"
       },
       "output": "LuaNode"
@@ -228,6 +4459,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "library": "LuaLibrary?"
       },
       "output": "LuaNode"
@@ -240,6 +4472,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "action": "string",
         "input": "string?",
         "value": "string|number|boolean|nil",
@@ -251,7 +4484,7 @@
     },
     "progress": {
       "label": "播放进度",
-      "description": "每秒最多一次，event 为 progress。未授权 player.control 时只处理状态。",
+      "description": "每秒最多一次，event 为 progress。未授权 player.control 时仍可更新 state 和已开通的 memory。",
       "requiredPermissions": [
         "video.read"
       ],
@@ -259,6 +4492,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "event": "string",
         "title": "string",
         "position": "number",
@@ -284,6 +4518,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "event": "string",
         "title": "string",
         "position": "number",
@@ -308,6 +4543,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "video": "LuaVideo"
       },
       "output": "LuaMenuResult"
@@ -322,6 +4558,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "comment": "LuaComment"
       },
       "output": "LuaMenuResult"
@@ -336,6 +4573,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "comments": "LuaComment[]"
       },
       "output": "boolean[]"
@@ -350,6 +4588,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "items": "LuaDanmaku[]"
       },
       "output": "boolean[]"
@@ -364,6 +4603,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "items": "LuaSubtitle[]"
       },
       "output": "string[]"
@@ -378,6 +4618,7 @@
         "time": "integer",
         "state": "table",
         "options": "table",
+        "memory": "table?",
         "interval": "integer"
       },
       "output": "LuaUpdate"
@@ -397,6 +4638,14 @@
     "change"
   ],
   "limits": {
+    "residentVMs": 3,
+    "residentIdleSeconds": 45,
+    "contentPage": 256,
+    "contentBatch": 32,
+    "contentMediaBatch": 96,
+    "contentBatchBytes": 98304,
+    "contentBadgeRunes": 24,
+    "contentMaxScore": 1000000,
     "sourceBytes": 65536,
     "maxScripts": 48,
     "maxOptions": 16,
@@ -413,9 +4662,35 @@
     "wallTimeMs": 250
   },
   "ui": {
+    "notes": {
+      "text": "size 10–48，lines 1–12，align 为 start/center/end，color 使用 #RRGGBB。",
+      "box": "裁切圆角容器。width 32–1024，padding 0–48，radius 0–64。color 与 gradient 组合为左上至右下渐变。durationMs 只用于属性更新。",
+      "transform": "中心缩放 scale 0.1–2，turns 按圈，opacity 0–1。裁切在原区域内。动画最长 1200ms，跟随减少动态设置。",
+      "wrap": "按空间自动换行。gap 是子节点间距，范围 0–48 逻辑像素。",
+      "align": "x/y 取 -1 至 1，中心为 0。纵向滚动区域内高度按内容收缩。",
+      "space": "宽高各 0–96 逻辑像素。",
+      "scroll": "垂直滚动区域，height 为最大高度 48–600，默认 240。",
+      "tabs": "labels 与 children 按相同位置配对，index 从 1 开始。切换后若有 action，则 input=change，value 为新序号。",
+      "details": "点标题在本地展开或收起，expanded 指定初始状态。",
+      "choices": "选中序号 index 从 1 开始。input=change，value 为序号，最多 12 个选项。",
+      "select": "选中序号 index 从 1 开始。input=change，value 为序号，最多 12 个选项。",
+      "checkbox": "input=change，value 为布尔值。",
+      "tile": "带可选图标和副标题的行。提供 action 时点击发送 input=tap。",
+      "reorder": "拖放后发送 input=change，value 字符串为“原位置:最终位置”，均从 1 开始。脚本负责更新 items。最多 20 项。",
+      "table": "rows 为字符串二维数组。可横向滚动，header=true 时首行加亮。最多 20 行、6 列，同一界面共 120 格。",
+      "pixels": "使用 media.pixels 的 width/height 和 RGBA8 Base64，最长边 32 个采样点。size 控制画面长边，和 image 共用图片配额。",
+      "dialog": "点击 text 按钮后打开带宿主关闭按钮的弹窗，显示 child。最多 3 层。",
+      "sheet": "点击 text 按钮后打开带宿主关闭按钮的底部面板，显示 child。最多 3 层。",
+      "canvas": "坐标与尺寸归一化至 0–1。arc 的 start 和 sweep 按圈。path.points 为 x,y 交替的数值数组，2–32 点，默认描边。label 最长 64 字符。每棵 UI 树最多 512 个路径点及 16 个绘制标签。"
+    },
     "nodes": {
       "text": {
-        "text": "string"
+        "text": "string",
+        "color": "string?",
+        "size": "number?",
+        "bold": "boolean?",
+        "align": "string?",
+        "lines": "integer?"
       },
       "title": {
         "text": "string"
@@ -435,16 +4710,115 @@
         "action": "string"
       },
       "column": {
-        "children": "LuaNode[]"
+        "children": "LuaNode[]",
+        "gap": "number?"
       },
       "list": {
-        "children": "LuaNode[]"
+        "children": "LuaNode[]",
+        "gap": "number?"
+      },
+      "wrap": {
+        "children": "LuaNode[]",
+        "gap": "number?"
+      },
+      "space": {
+        "width": "number?",
+        "height": "number?"
+      },
+      "scroll": {
+        "children": "LuaNode[]",
+        "gap": "number?",
+        "height": "number?"
+      },
+      "box": {
+        "child": "LuaNode",
+        "width": "number?",
+        "padding": "number?",
+        "radius": "number?",
+        "color": "string?",
+        "gradient": "string?",
+        "border": "string?",
+        "durationMs": "integer?"
+      },
+      "align": {
+        "child": "LuaNode",
+        "x": "number?",
+        "y": "number?"
+      },
+      "transform": {
+        "child": "LuaNode",
+        "turns": "number?",
+        "scale": "number?",
+        "opacity": "number?",
+        "durationMs": "integer?"
+      },
+      "tabs": {
+        "children": "LuaNode[]",
+        "gap": "number?",
+        "labels": "string[]",
+        "index": "integer?",
+        "action": "string?"
+      },
+      "details": {
+        "children": "LuaNode[]",
+        "gap": "number?",
+        "text": "string",
+        "expanded": "boolean?"
+      },
+      "table": {
+        "rows": "string[][]",
+        "header": "boolean?"
+      },
+      "dialog": {
+        "child": "LuaNode",
+        "text": "string"
+      },
+      "sheet": {
+        "child": "LuaNode",
+        "text": "string"
+      },
+      "checkbox": {
+        "text": "string?",
+        "action": "string",
+        "value": "boolean"
+      },
+      "select": {
+        "text": "string?",
+        "action": "string",
+        "options": "string[]",
+        "index": "integer?"
+      },
+      "choices": {
+        "text": "string?",
+        "action": "string",
+        "options": "string[]",
+        "index": "integer?"
+      },
+      "reorder": {
+        "text": "string?",
+        "action": "string",
+        "items": "string[]",
+        "height": "number?"
+      },
+      "tile": {
+        "text": "string",
+        "subtitle": "string?",
+        "icon": "string?",
+        "action": "string?"
+      },
+      "pixels": {
+        "rgba": "string",
+        "width": "integer",
+        "height": "integer",
+        "size": "number?"
       },
       "row": {
-        "children": "LuaNode[]"
+        "children": "LuaNode[]",
+        "gap": "number?"
       },
       "card": {
-        "children": "LuaNode[]"
+        "children": "LuaNode[]",
+        "gap": "number?"
       },
       "grid": {
         "children": "LuaNode[]",
@@ -527,6 +4901,50 @@
         "color": "string?",
         "stroke": "number?"
       },
+      "ellipse": {
+        "x": "number",
+        "y": "number",
+        "width": "number",
+        "height": "number",
+        "fill": "boolean?",
+        "color": "string?",
+        "stroke": "number?"
+      },
+      "rounded": {
+        "x": "number",
+        "y": "number",
+        "width": "number",
+        "height": "number",
+        "radius": "number?",
+        "fill": "boolean?",
+        "color": "string?",
+        "stroke": "number?"
+      },
+      "arc": {
+        "x": "number",
+        "y": "number",
+        "width": "number",
+        "height": "number",
+        "start": "number",
+        "sweep": "number",
+        "fill": "boolean?",
+        "color": "string?",
+        "stroke": "number?"
+      },
+      "path": {
+        "points": "number[]",
+        "closed": "boolean?",
+        "fill": "boolean?",
+        "color": "string?",
+        "stroke": "number?"
+      },
+      "label": {
+        "x": "number",
+        "y": "number",
+        "text": "string",
+        "size": "number?",
+        "color": "string?"
+      },
       "circle": {
         "x": "number",
         "y": "number",
@@ -574,7 +4992,16 @@
       "maxTotalGraphicsEntries": 256,
       "maxCanvasWidth": 1024,
       "maxCanvasHeight": 512,
-      "maxColumns": 6
+      "maxColumns": 6,
+      "maxRows": 20,
+      "maxOptions": 12,
+      "maxMotionMs": 1200,
+      "maxScrollHeight": 600,
+      "maxPathPoints": 32,
+      "maxTotalPathPoints": 512,
+      "maxCanvasLabels": 16,
+      "maxTotalCells": 120,
+      "maxOverlays": 3
     }
   }
 }

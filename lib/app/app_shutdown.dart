@@ -1,4 +1,5 @@
 import 'package:yuri/services/logger.dart';
+import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/services/network_type_service.dart';
 import 'package:yuri/services/service_locator.dart';
 import 'package:yuri/utils/platform_utils.dart';
@@ -8,6 +9,7 @@ import 'package:yuri/utils/storage.dart';
 /// Stop services that can still write preferences before releasing the boxes.
 final appShutdown = AppShutdown(
   stopServices: [
+    if (LuaService.supported) LuaService.instance.shutdown,
     disposeAudioSession,
     if (PlatformUtils.isMobile) NetworkTypeService.stop,
   ],

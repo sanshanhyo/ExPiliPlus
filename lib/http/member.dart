@@ -1,3 +1,6 @@
+import 'package:yuri/services/lua/lua_public_video.dart';
+import 'package:yuri/services/lua/lua_content.dart';
+
 import 'dart:io';
 
 import 'package:yuri/common/constants.dart';
@@ -151,21 +154,59 @@ abstract final class MemberHttp {
       'statistics': Constants.statisticsApp,
       'vmid': mid,
     };
-    final res = await Request().get(
-      type.api,
-      queryParameters: params,
-      options: Options(
-        headers: {
-          'bili-http-engine': 'cronet',
-          'user-agent': Constants.userAgentApp,
-        },
-      ),
-    );
-    if (res.data['code'] == 0) {
-      return Success(SpaceArchiveData.fromJson(res.data['data']));
-    } else {
-      return Error(res.data['message']);
+    Future<LoadingState<SpaceArchiveData>> fetch(
+      Map<String, Object?> query,
+    ) async {
+      final res = await Request().get(
+        type.api,
+        queryParameters: query,
+        options: Options(
+          headers: {
+            'bili-http-engine': 'cronet',
+            'user-agent': Constants.userAgentApp,
+          },
+        ),
+      );
+      if (res.data['code'] == 0) {
+        return Success(SpaceArchiveData.fromJson(res.data['data']));
+      } else {
+        return Error(res.data['message']);
+      }
     }
+
+    if (type == .comic || type == .bangumi || !LuaContent.has('space')) {
+      return fetch(params);
+    }
+    final newer = sort == .asc && type == .video;
+    final clock = Stopwatch()..start();
+    var result = await fetch(params);
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final data = result.dataOrNull;
+      final rows = data?.item;
+      if (data == null || rows == null || rows.isEmpty) break;
+      final visible = await LuaPublicVideo.apply('space', rows, spaceId: mid);
+      data.replaceVisible(visible);
+      if (visible.isNotEmpty ||
+          attempt == 2 ||
+          clock.elapsed >= const Duration(seconds: 3) ||
+          !LuaContent.has('space')) {
+        break;
+      }
+      if (type == .video) {
+        if ((newer ? data.hasPrev : data.hasNext) != true) break;
+        final cursor = newer ? data.firstCursor : data.lastCursor;
+        if (cursor == null || cursor == params['aid']) break;
+        params['aid'] = cursor;
+        params['include_cursor'] = false;
+      } else if (type == .series || type == .season) {
+        if ((data.next ?? 0) == 0 || data.next == params['next']) break;
+        params['next'] = data.next!;
+      } else {
+        break;
+      }
+      result = await fetch(params);
+    }
+    return result;
   }
 
   static Future<LoadingState<SpaceAudioData>> spaceAudio({
@@ -281,7 +322,17 @@ abstract final class MemberHttp {
       ),
     );
     if (res.data['code'] == 0) {
-      return Success(SpaceData.fromJson(res.data['data']));
+      final data = SpaceData.fromJson(res.data['data']);
+      final archive = data.archive;
+      if (archive?.item != null && LuaContent.has('space')) {
+        archive!.item = await LuaPublicVideo.apply(
+          'space',
+          archive.item!,
+          spaceId: mid,
+          stillCurrent: () => cancelToken?.isCancelled != true,
+        );
+      }
+      return Success(data);
     } else {
       return Error(res.data['message']);
     }

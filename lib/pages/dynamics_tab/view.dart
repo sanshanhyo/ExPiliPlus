@@ -1,3 +1,5 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
+
 import 'dart:async';
 
 import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
@@ -81,7 +83,10 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
             sliver: Obx(() {
               final waterfall = dynamicsController.waterfall.value;
               final body = _buildBody(controller.loadingState.value, waterfall);
-              return waterfall ? body : buildPage(body);
+              return filteredPageFooter(
+                controller,
+                waterfall ? body : buildPage(body),
+              );
             }),
           ),
         ],

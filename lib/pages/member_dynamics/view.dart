@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
 import 'package:yuri/common/widgets/loading_widget/http_error.dart';
 import 'package:yuri/http/loading_state.dart';
@@ -70,7 +71,10 @@ class _MemberDynamicsPageState extends State<MemberDynamicsPage>
           padding: EdgeInsets.only(bottom: padding.bottom + 100),
           sliver: buildPage(
             Obx(
-              () => _buildContent(_memberDynamicController.loadingState.value),
+              () => filteredPageFooter(
+                _memberDynamicController,
+                _buildContent(_memberDynamicController.loadingState.value),
+              ),
             ),
           ),
         ),

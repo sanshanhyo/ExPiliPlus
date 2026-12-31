@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/common/style.dart';
 import 'package:yuri/common/widgets/badge.dart';
@@ -88,6 +89,7 @@ class SearchArchiveGrpc extends StatelessWidget {
                               width: maxWidth,
                               height: maxHeight,
                             ),
+                            LuaContentOverlay(item: item),
                             if (item.isPugv)
                               PBadge(
                                 text: context.l10n.downloadCourse,

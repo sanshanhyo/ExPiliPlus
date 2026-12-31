@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart' show LuaContentOverlay;
 import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/widgets/media_library.dart';
 import 'package:yuri/common/widgets/dialog/dialog.dart';
@@ -91,6 +92,12 @@ class FavVideoCardH extends StatelessWidget {
 
     if (libraryLayout case final layout?) {
       return LibraryItem(
+        video: LibraryVideoFields(
+          author: item.upper?.name,
+          date: item.favTime == null
+              ? null
+              : DateFormatUtils.dateFormat(item.favTime),
+        ),
         layout: layout,
         onTap: enableMultiSelect ? () => ctr!.onSelect(item) : _onTap,
         onLongPress: onLongPress,
@@ -139,6 +146,7 @@ class FavVideoCardH extends StatelessWidget {
                 width: box.maxWidth,
                 height: box.maxHeight,
               ),
+              LuaContentOverlay(item: item, trailing: 32),
               PBadge(
                 text: DurationUtils.formatDuration(item.duration),
                 right: 5,
@@ -234,6 +242,7 @@ class FavVideoCardH extends StatelessWidget {
                             width: maxWidth,
                             height: maxHeight,
                           ),
+                          LuaContentOverlay(item: item, trailing: 32),
                           PBadge(
                             text: DurationUtils.formatDuration(item.duration),
                             right: 6.0,

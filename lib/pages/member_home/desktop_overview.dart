@@ -4,7 +4,34 @@ part of 'view.dart';
 Future<Object?> _fetchSpaceExtra(String path, int mid) async {
   try {
     final result = await Request().get(path, queryParameters: {'mid': mid});
-    if (result.data['code'] == 0) return result.data['data'];
+    if (result.data['code'] == 0) {
+      final Object? data = result.data['data'];
+      if (path == Api.getTopVideoApi &&
+          data is Map &&
+          LuaContent.has('space')) {
+        final owner = {'id': mid.toString()};
+        final items = await LuaContent.process(
+          [data],
+          source: 'space',
+          allowSort: false,
+          describe: (item) => {
+            'type': 'video',
+            'id': item['bvid'],
+            'bvid': item['bvid'],
+            'cid': item['cid'],
+            'title': item['title'],
+            'publishedAt': item['pubdate'],
+            'createdAt': item['ctime'],
+            'owner': owner,
+            'author': owner,
+            'duration': item['duration'],
+            'isPinned': true,
+          },
+        );
+        if (items.isEmpty) return null;
+      }
+      return data;
+    }
   } catch (_) {
     // Private spaces and unauthenticated requests may omit this section.
   }
@@ -82,6 +109,8 @@ extension _DesktopOverview on _MemberHomeState {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
+                                if (LuaContent.badge(snapshot.data) != null)
+                                  LuaContentBadge(item: snapshot.data!),
                                 const SizedBox(height: 6),
                                 Text(
                                   title,

@@ -1,3 +1,4 @@
+import 'dart:async' show Timer;
 import 'dart:convert';
 import 'dart:typed_data' show BytesBuilder;
 
@@ -8,6 +9,8 @@ import 'package:yuri/pages/studio/studio_editor.dart';
 import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/services/lua/lua_contract.dart';
 import 'package:yuri/services/lua/lua_examples.dart';
+import 'package:yuri/services/lua/lua_external.dart';
+import 'package:yuri/services/lua/lua_data_store.dart';
 import 'package:yuri/services/lua/lua_input.dart';
 import 'package:yuri/utils/desktop_shortcuts.dart';
 import 'package:yuri/services/lua/lua_service.dart';
@@ -18,6 +21,7 @@ part 'lua_options.dart';
 
 const _permissions = luaPermissionLabels;
 const _hookIcons = {
+  'content': Icons.filter_alt_outlined,
   'widget': Icons.widgets_outlined,
   'page': Icons.web_asset_rounded,
   'action': Icons.bolt_rounded,
@@ -85,7 +89,9 @@ String _errorText(Object error) {
 }
 
 class LuaManager extends StatefulWidget {
-  const LuaManager({super.key});
+  const LuaManager({super.key, this.mobile = false});
+
+  final bool mobile;
 
   static const title = '脚本管理';
   static const icon = Icons.code_rounded;
@@ -121,7 +127,7 @@ class _LuaManagerState extends State<LuaManager> {
         context,
         title: '启用「${script.name}」？',
         action: '允许并启用',
-        content: _PermissionList(script.permissions),
+        content: _PermissionList(script),
       );
       if (!granted || !mounted) return;
     }
@@ -148,13 +154,18 @@ class _LuaManagerState extends State<LuaManager> {
   );
 
   Future<void> _import() async {
+    // iOS and Android may not associate .lua with a registered UTI/MIME type.
+    // Check the chosen name and cap the stream before decoding instead.
     final file = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: const ['lua'],
+      type: widget.mobile ? FileType.any : FileType.custom,
+      allowedExtensions: widget.mobile ? null : const ['lua'],
     );
     if (file == null || !mounted) return;
     if (file.extension?.toLowerCase() != 'lua') {
       throw const FormatException('仅支持 .lua 文件');
+    }
+    if ((file.lengthSync() ?? 0) > _sourceLimit) {
+      throw const FormatException('脚本超过 64 KB');
     }
     final bytes = BytesBuilder(copy: false);
     await for (final chunk in file.readAsByteStream()) {
@@ -180,12 +191,34 @@ class _LuaManagerState extends State<LuaManager> {
         await _editor(script: script);
       case 'copy':
         await _editor(script: script, copy: true);
+      case 'exportData':
+        final directory = _service.dataDirectory(script.id);
+        if (directory == null) return;
+        final ok = await _confirm(
+          context,
+          title: '导出「${script.name}」当前账号的数据库？',
+          action: '导出',
+        );
+        if (!ok ||
+            !mounted ||
+            directory.path != _service.dataDirectory(script.id)?.path) {
+          return;
+        }
+        final bytes = await exportLuaDatabase(directory);
+        if (!mounted ||
+            directory.path != _service.dataDirectory(script.id)?.path) {
+          return;
+        }
+        await FilePicker.saveFile(
+          fileName: '${script.id}.data.json',
+          bytes: bytes,
+        );
       case 'export':
         await _export(script);
       case 'options':
         await showDialog<void>(
           context: context,
-          builder: (_) => _LuaOptions(script: script),
+          builder: (_) => _LuaOptions(script: script, mobile: widget.mobile),
         );
       case 'delete':
         final ok = await _confirm(
@@ -251,7 +284,12 @@ class _LuaManagerState extends State<LuaManager> {
       final theme = Theme.of(context);
       return ListView(
         key: const PageStorageKey('lua-scripts'),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          24 + MediaQuery.viewPaddingOf(context).bottom,
+        ),
         children: [
           LayoutBuilder(
             builder: (context, box) => Row(
@@ -336,7 +374,10 @@ class _LuaManagerState extends State<LuaManager> {
       final colors = theme.colorScheme;
       final first = _hookIcons[script.hooks.firstOrNull];
       final compact = box.maxWidth < 480;
-      final canOpen = script.hooks.contains('page') && script.enabled;
+      final hasPage = script.hooks.contains('page');
+      final canOpen =
+          script.enabled &&
+          (hasPage || widget.mobile && script.hooks.contains('widget'));
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Column(
@@ -397,7 +438,11 @@ class _LuaManagerState extends State<LuaManager> {
                     ),
                     onPressed: _busy
                         ? null
-                        : () => openLuaPage(context, script.id),
+                        : () => openLuaPage(
+                            context,
+                            script.id,
+                            widgetOnly: !hasPage,
+                          ),
                     child: const Text('打开'),
                   ),
                 if (!compact && script.options.isNotEmpty)
@@ -422,10 +467,18 @@ class _LuaManagerState extends State<LuaManager> {
                     if (script.builtIn)
                       _item('copy', '创建副本', Icons.copy_rounded),
                     _item('export', '导出脚本', Icons.file_download_outlined),
+                    if (_service.dataDirectory(script.id) != null)
+                      _item('exportData', '导出数据库', Icons.table_rows_outlined),
                     if (script.enabled)
                       for (final hook in script.hooks)
                         if (_areas[hook] case final area?)
-                          _item(hook, area.$1, StudioButton.icon),
+                          _item(
+                            hook,
+                            widget.mobile && area.$2 == StudioArea.sidebar
+                                ? '导航栏布局'
+                                : area.$1,
+                            StudioButton.icon,
+                          ),
                     const PopupMenuDivider(),
                     _item('clear', '清空运行数据', Icons.cleaning_services_outlined),
                     if (!script.builtIn)

@@ -1,3 +1,5 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart';
+
 import 'dart:math' as math;
 
 import 'package:yuri/common/widgets/desktop_hero_background.dart';
@@ -198,6 +200,7 @@ class _DesktopHotBannerState extends State<DesktopHotBanner> {
                 fontSize: 14,
               ),
             ),
+            Flexible(child: LuaContentBadge(item: item)),
           ],
         ),
         const SizedBox(height: 14),

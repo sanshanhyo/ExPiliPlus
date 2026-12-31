@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/common/widgets/desktop_side_panel.dart';
 import 'package:yuri/http/member.dart';
 import 'package:yuri/pages/video/member/desktop_uploads.dart';
@@ -261,7 +262,10 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
                               MediaQuery.viewPaddingOf(context).bottom + 100,
                         ),
                         sliver: Obx(
-                          () => _buildVideoList(_controller.loadingState.value),
+                          () => filteredPageFooter(
+                            _controller,
+                            _buildVideoList(_controller.loadingState.value),
+                          ),
                         ),
                       ),
                     ],

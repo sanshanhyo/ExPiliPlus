@@ -1,3 +1,6 @@
+import 'package:yuri/services/lua/lua_public_video.dart';
+import 'package:yuri/services/lua/lua_content.dart';
+
 import 'dart:async';
 
 import 'package:yuri/features/recommendations/desktop_recommendation_session.dart';
@@ -9,6 +12,7 @@ import 'package:yuri/models/model_video.dart';
 import 'package:yuri/pages/common/common_controller.dart' show RefreshImplMixin;
 import 'package:yuri/pages/common/common_list_controller.dart';
 import 'package:yuri/services/lua/lua_video_hooks.dart';
+import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/utils/accounts.dart';
 import 'package:yuri/utils/extension/scroll_controller_ext.dart';
 import 'package:yuri/utils/platform_utils.dart';
@@ -61,6 +65,9 @@ class RcmdController
   RcmdSource rcmdSource;
 
   int? lastRefreshAt;
+  // Loading another page must not push the user's trailing shelves forever
+  // beyond the viewport. Record the original, post-filter page boundary.
+  int firstMobileBatchLength = 0;
   late bool savedRcmdTip = Pref.savedRcmdTip;
 
   final RxBool desktopCanGoBack = false.obs;
@@ -216,6 +223,15 @@ class RcmdController
     }
   }
 
+  Future<List<BaseVideoItemModel>> _filterVideos(
+    List<BaseVideoItemModel> items,
+    bool Function() current,
+  ) async {
+    final legacy = await filterLuaRecommendations(items, current);
+    if (!current() || !LuaContent.has('recommend')) return legacy;
+    return LuaPublicVideo.apply('recommend', legacy, stillCurrent: current);
+  }
+
   Future<List<BaseVideoItemModel>> _fetchDesktopPage(int page) async {
     final minimum = _minUpFollowerCount;
     final revision = _desktopRevision;
@@ -228,7 +244,7 @@ class RcmdController
     );
     bool current() => !_closed && revision == _desktopRevision;
     if (!current()) return const [];
-    final result = await filterLuaRecommendations(filtered, current);
+    final result = await _filterVideos(filtered, current);
     return current() ? result : const [];
   }
 
@@ -248,18 +264,31 @@ class RcmdController
     final budget = Stopwatch();
     isLoading = true;
     try {
+      bool current() =>
+          !_closed && source == rcmdSource && minimum == _minUpFollowerCount;
       await _mobile.load(
         refresh: isRefresh,
-        filterEnabled: minimum > 0,
-        stillCurrent: () =>
-            source == rcmdSource && minimum == _minUpFollowerCount,
+        filterEnabled:
+            minimum > 0 ||
+            LuaService.instance.hasHook('filter') ||
+            LuaContent.has('recommend'),
+        stillCurrent: current,
         fetch: (page) => _repository.load(source, page),
-        filter: (items) => _repository.filterFollowers(items, minimum, budget),
+        filter: (items) async {
+          final filtered = await _repository.filterFollowers(
+            items,
+            minimum,
+            budget,
+          );
+          if (!current()) return const [];
+          return _filterVideos(filtered, current);
+        },
         previous: () =>
             enableSaveLastData ? loadingState.value.dataOrNull : null,
         publish: (items, boundary) {
           page = _mobile.nextPage;
           if (isRefresh) {
+            firstMobileBatchLength = boundary ?? items.length;
             lastRefreshAt = boundary != null && savedRcmdTip ? boundary : null;
             loadingState.value = Success(items);
           } else if (loadingState.value case Success(:final response)) {

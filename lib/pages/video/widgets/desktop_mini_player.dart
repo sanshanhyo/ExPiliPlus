@@ -359,6 +359,7 @@ class _DesktopMiniPlayerState extends State<_DesktopMiniPlayer> {
             PlDanmaku(
               key: ValueKey(cid),
               cid: cid,
+              resource: video.luaMediaResource,
               playerController: _player,
               isPipMode: true,
               isFullScreen: false,

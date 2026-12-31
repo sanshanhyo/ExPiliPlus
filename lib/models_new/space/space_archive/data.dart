@@ -5,6 +5,19 @@ class SpaceArchiveData {
   EpisodicButton? episodicButton;
   int? count;
   List<SpaceArchiveItem>? item;
+  // Local ranking and masking must never become the server's pagination cursor.
+  bool get filteredEmpty => item?.isEmpty == true && _rawLast != null;
+  String? _rawFirst;
+  String? _rawLast;
+  String? get firstCursor => _rawFirst ?? item?.firstOrNull?.param;
+  String? get lastCursor => _rawLast ?? item?.lastOrNull?.param;
+
+  void replaceVisible(List<SpaceArchiveItem> visible) {
+    _rawFirst ??= item?.firstOrNull?.param;
+    _rawLast ??= item?.lastOrNull?.param;
+    item = visible;
+  }
+
   bool? hasNext;
   bool? hasPrev;
   int? next;

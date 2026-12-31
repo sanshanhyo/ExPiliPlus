@@ -1,3 +1,4 @@
+import 'package:yuri/pages/common/filtered_page_footer.dart';
 import 'package:yuri/common/widgets/media_library.dart';
 import 'package:yuri/pages/hot/mobile_discovery.dart';
 import 'package:yuri/utils/platform_utils.dart';
@@ -39,7 +40,12 @@ class _PopularPreciousPageState extends State<PopularPreciousPage>
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             ViewSliverSafeArea(
-              sliver: Obx(() => _buildBody(_controller.loadingState.value)),
+              sliver: Obx(
+                () => filteredPageFooter(
+                  _controller,
+                  _buildBody(_controller.loadingState.value),
+                ),
+              ),
             ),
           ],
         ),

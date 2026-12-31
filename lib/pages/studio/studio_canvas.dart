@@ -15,6 +15,7 @@ extension _StudioCanvas on _StudioEditorState {
             final width = math.max(1.0, bounds.maxWidth - 2 * inset);
             return SingleChildScrollView(
               key: ValueKey('studio-canvas-${area.name}'),
+              controller: _canvasScroll,
               primary: false,
               padding: EdgeInsets.all(inset),
               child: ConstrainedBox(
@@ -37,8 +38,14 @@ extension _StudioCanvas on _StudioEditorState {
                     ),
                     child: switch (area) {
                       StudioArea.home => _home(width),
-                      StudioArea.sidebar => _sidebar(width),
-                      StudioArea.card => _card(math.min(width, 338)),
+                      StudioArea.sidebar =>
+                        StudioLayout.mobile
+                            ? _mobileNavigation(width)
+                            : _sidebar(width),
+                      StudioArea.card =>
+                        StudioLayout.mobile
+                            ? _mobileCard(width)
+                            : _card(math.min(width, 338)),
                       StudioArea.player => _player(width),
                     },
                   ),
@@ -84,29 +91,55 @@ extension _StudioCanvas on _StudioEditorState {
           (draft.size(StudioArea.sidebar) ?? StudioArea.sidebar.defaultSize) -
           40,
     );
-    final count = DesktopFeedGeometry(
-      width: viewport,
-      cardWidth: size.toDouble(),
-      textScaler: MediaQuery.textScalerOf(context),
-      studio: draft,
-    ).columns;
-    final scale = (width / viewport).clamp(.35, 1.0);
+    final mobileWidth = StudioLayout.mobile ? _phoneFeedWidth : viewport;
+    final count = StudioLayout.mobile
+        ? _previewColumns
+        : DesktopFeedGeometry(
+            width: viewport,
+            cardWidth: size.toDouble(),
+            textScaler: MediaQuery.textScalerOf(context),
+            studio: draft,
+          ).columns;
+    final scale =
+        (width / (StudioLayout.mobile ? math.max(1, mobileWidth) : viewport))
+            .clamp(.35, 1.0);
+    final root = _root;
+    final below = items.indexOf('header') > items.indexOf('feed');
+    final previewRoot = StudioLayout.mobile
+        ? StudioGroup(
+            horizontal: false,
+            children: [
+              if (!below) 'header',
+              ...root.children.where((node) => node != 'header'),
+              if (below) 'header',
+            ],
+          )
+        : root;
+    final group = StudioGroupView(
+      group: previewRoot,
+      gap: _spacing * scale,
+      minColumnWidth: (StudioLayout.mobile ? 156 : 198) * scale,
+      itemBuilder: (id) => _piece(
+        id,
+        Padding(
+          padding: const EdgeInsets.all(7),
+          child: _homePreview(StudioLayout.kind(id), count),
+        ),
+      ),
+    );
     return SizedBox(
       width: width,
       child: Padding(
         padding: const EdgeInsets.all(10),
-        child: StudioGroupView(
-          group: _root,
-          gap: _spacing * scale,
-          minColumnWidth: 198 * scale,
-          itemBuilder: (id) => _piece(
-            id,
-            Padding(
-              padding: const EdgeInsets.all(7),
-              child: _homePreview(StudioLayout.kind(id), count),
-            ),
-          ),
-        ),
+        child: StudioLayout.mobile && !_verticalRail
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _mobileTopBar(detached: items.contains('search')),
+                  group,
+                ],
+              )
+            : group,
       ),
     );
   }
@@ -121,6 +154,7 @@ extension _StudioCanvas on _StudioEditorState {
         child: Icon(icon, size: 16, color: colors.outline),
       ),
       'divider' => const Divider(height: 8),
+      'header' when StudioLayout.mobile => _mobileChannels(),
       'header' => Row(
         children: [
           Expanded(
@@ -151,6 +185,44 @@ extension _StudioCanvas on _StudioEditorState {
               size: 19,
             ),
         ],
+      ),
+      'quick' when StudioLayout.mobile => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        primary: false,
+        child: Row(
+          spacing: 8,
+          children: [
+            for (final target in const [
+              'watchLater',
+              'history',
+              'favorites',
+              'offline',
+              'settings',
+            ])
+              DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: colors.secondaryContainer,
+                  shape: const StadiumBorder(),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    spacing: 4,
+                    children: [
+                      Icon(_blocks[target]!.$2, size: 16),
+                      Text(
+                        _blocks[target]!.$1,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
       'quick' => Wrap(
         spacing: 14,
@@ -287,7 +359,7 @@ extension _StudioCanvas on _StudioEditorState {
                   children: [
                     for (final item
                         in draft.items(StudioArea.card) ??
-                            StudioArea.card.defaults)
+                            StudioArea.card.platformDefaults)
                       if (item == 'cover')
                         _cover(row * count + col)
                       else
@@ -394,6 +466,166 @@ extension _StudioCanvas on _StudioEditorState {
     ),
   );
 
+  Widget _mobileCard(double width) {
+    final template = StudioVideoTemplate.preview(draft);
+    final horizontal = _horizontalCard;
+    final columns = _previewColumns;
+    final available = math.max(1.0, width - 20);
+    final target = horizontal
+        ? math.min(_phoneFeedWidth, 480.0)
+        : math.max(
+            1.0,
+            (_phoneFeedWidth - Style.cardSpace * (columns - 1)) / columns,
+          );
+    Widget row(String id) => _piece(
+      id,
+      Text(
+        switch (id) {
+          'title' => '你所热爱的就是你的生活',
+          'author' => 'Yuri',
+          'date' => '3 小时前',
+          'stats' => '▷ 32.5 万',
+          _ => _block(id).$1,
+        },
+        maxLines: id == 'title' ? 2 : 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: id == 'title' ? colors.onSurface : colors.onSurfaceVariant,
+          fontSize: id == 'title' ? size.toDouble() : 12,
+          height: 1.38,
+        ),
+      ),
+    );
+    final cover = _piece(
+      'cover',
+      AspectRatio(
+        aspectRatio: Style.aspectRatio,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: const Stack(
+            fit: StackFit.expand,
+            children: [
+              CustomPaint(painter: _Hills(0)),
+              Positioned(
+                right: 7,
+                bottom: 6,
+                child: Text(
+                  '7:11',
+                  style: TextStyle(color: Colors.white, fontSize: 12),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      horizontal: horizontal,
+    );
+    final fields = {
+      for (final id in items)
+        if (id != 'cover') id: row(id),
+    };
+    Widget group(List<Widget> children) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 3,
+      children: children,
+    );
+    final Widget preview;
+    if (horizontal) {
+      final image = SizedBox(width: target * .38, child: cover);
+      final children = template.reordered
+          ? template.arrange(
+              cover: image,
+              fields: fields,
+              gap: const SizedBox(width: 10),
+              section: (rows) =>
+                  Expanded(flex: rows.length, child: group(rows)),
+            )
+          : [
+              image,
+              const SizedBox(width: 10),
+              Expanded(
+                child: group([
+                  row('title'),
+                  Row(
+                    spacing: 6,
+                    children: [
+                      Flexible(child: row('date')),
+                      Flexible(child: row('author')),
+                    ],
+                  ),
+                  row('stats'),
+                ]),
+              ),
+            ];
+      preview = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      );
+    } else if (template.reordered) {
+      preview = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: template.arrange(
+          cover: cover,
+          fields: fields,
+          section: (rows) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            child: group(rows),
+          ),
+        ),
+      );
+    } else {
+      preview = group([
+        cover,
+        row('title'),
+        Row(
+          children: [
+            Expanded(child: row('stats')),
+            if (StudioVideoTemplate.showInlineDate(
+              target - 12,
+              MediaQuery.textScalerOf(context),
+            ))
+              row('date'),
+          ],
+        ),
+        row('author'),
+      ]);
+    }
+    return SizedBox(
+      width: width,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (final list in [false, true])
+                IconButton(
+                  key: ValueKey(list ? 'studio-card-list' : 'studio-card-grid'),
+                  tooltip: list ? '横排' : '网格',
+                  iconSize: 18,
+                  color: list == horizontal ? colors.primary : colors.outline,
+                  icon: Icon(
+                    list ? Icons.view_list_outlined : Icons.grid_view_rounded,
+                  ),
+                  onPressed: () => _redraw(() => _horizontalCard = list),
+                ),
+            ],
+          ),
+          SizedBox(
+            width: available,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(width: target, child: preview),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ),
+    );
+  }
+
   Widget _card(double width) => SizedBox(
     width: width,
     child: Padding(
@@ -479,20 +711,47 @@ extension _StudioCanvas on _StudioEditorState {
   Widget _player(double width) {
     final order = draft.items(StudioArea.player);
     final standard = StudioControlStrip.isStandard(order);
+    final mobile = StudioLayout.mobile;
+    final fullscreen = mobile && (_previewFullscreen ?? _landscape);
+    final viewport = mobile ? _phoneViewport : Size.zero;
+    final panelWidth = !mobile
+        ? width
+        : _landscape && !fullscreen
+        ? MobileStudioControlStrip.landscapePanelWidth(
+            viewport.width,
+            viewport.height,
+          )
+        : viewport.width;
+    final safeWidth = mobile && fullscreen && !Pref.removeSafeArea
+        ? _phoneContentWidth
+        : panelWidth;
+    final capabilities = MobilePlayerCapabilities(
+      series: _previewSeries,
+      wide: fullscreen || panelWidth >= 500,
+      animated: _previewExtras,
+      heatmap: mobile && Pref.showDmChart,
+      chapters: mobile && _previewExtras && Pref.showViewPoints,
+      translation: _previewExtras,
+      subtitles: _previewExtras,
+    );
     Widget control(String id) => _piece(
       id,
       Tooltip(
         message: _block(id).$1,
         child: SizedBox(
-          width: id == 'time' ? 83 : 34,
+          width: mobile
+              ? MobileStudioControlStrip.slotWidth(id)
+              : id == 'time'
+              ? 83
+              : 34,
           height: 34,
           child: Center(
             child: switch (id) {
-              'time' => const FittedBox(
+              'time' => FittedBox(
                 child: Text(
-                  '03:12 / 07:11',
+                  mobile ? '03:12\n07:11' : '03:12 / 07:11',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: mobile ? 10 : 11,
                     color: Colors.white,
                   ),
                 ),
@@ -501,6 +760,15 @@ extension _StudioCanvas on _StudioEditorState {
                 Icons.more_horiz_rounded,
                 color: Colors.white54,
                 size: 18,
+              ),
+              'fullscreen' when fullscreen => const Icon(
+                Icons.fullscreen_exit,
+                size: 24,
+                color: Colors.white,
+              ),
+              'speed' when mobile => const Text(
+                '1.0X',
+                style: TextStyle(fontSize: 13, color: Colors.white),
               ),
               _ => Icon(_block(id).$2, size: 20, color: Colors.white),
             },
@@ -535,23 +803,105 @@ extension _StudioCanvas on _StudioEditorState {
                   backgroundColor: Colors.white30,
                   color: colors.primaryContainer,
                 ),
-                StudioControlStrip(
-                  order: order,
-                  extent: size.toDouble(),
-                  divider: items.contains('space') ? control('space') : null,
-                  controls: {
-                    for (final id in items)
-                      if (id != 'space' &&
-                          (_previewSeries || (id != 'prev' && id != 'next')) &&
-                          (id != 'danmaku' ||
-                              !standard ||
-                              !widget.separateDanmakuBar))
-                        id: control(id),
-                  },
-                ),
+                if (StudioLayout.mobile)
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(
+                      width: math.max(1.0, safeWidth - 20),
+                      child: MobileStudioControlStrip(
+                        standard:
+                            order == null &&
+                            draft.size(area) == null &&
+                            _dragSize == null,
+                        order: items,
+                        extent: size.toDouble(),
+                        divider: items.contains('space')
+                            ? control('space')
+                            : null,
+                        controls: {
+                          for (final id in items.where(capabilities.supports))
+                            if (id != 'space' &&
+                                (!StudioLayout.isScript(id) ||
+                                    _scripts[area]!.containsKey(id)))
+                              id: control(id),
+                        },
+                      ),
+                    ),
+                  )
+                else
+                  StudioControlStrip(
+                    order: order,
+                    extent: size.toDouble(),
+                    divider: items.contains('space') ? control('space') : null,
+                    controls: {
+                      for (final id in items)
+                        if (id != 'space' &&
+                            (_previewSeries ||
+                                (id != 'prev' && id != 'next')) &&
+                            (id != 'danmaku' ||
+                                !standard ||
+                                !widget.separateDanmakuBar))
+                          id: control(id),
+                    },
+                  ),
               ],
             ),
           ),
+          if (mobile)
+            Positioned(
+              top: 8,
+              left: 8,
+              child: Material(
+                color: Colors.black45,
+                borderRadius: BorderRadius.circular(16),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      key: const ValueKey('studio-player-fullscreen'),
+                      tooltip: _block('fullscreen').$1,
+                      color: Colors.white,
+                      iconSize: 20,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 40,
+                        height: 32,
+                      ),
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        fullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
+                      ),
+                      onPressed: () =>
+                          _redraw(() => _previewFullscreen = !fullscreen),
+                    ),
+                    IconButton(
+                      key: const ValueKey('studio-player-extras'),
+                      tooltip: [
+                        'subtitle',
+                        'aiTranslate',
+                        'viewPoints',
+                        'superResolution',
+                      ].map((id) => _block(id).$1).join(' / '),
+                      color: _previewExtras
+                          ? colors.primaryContainer
+                          : Colors.white,
+                      iconSize: 18,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 40,
+                        height: 32,
+                      ),
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        _previewExtras
+                            ? Icons.closed_caption
+                            : Icons.closed_caption_off_outlined,
+                      ),
+                      onPressed: () =>
+                          _redraw(() => _previewExtras = !_previewExtras),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           Positioned(
             top: 8,
             right: 8,

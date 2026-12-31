@@ -1,5 +1,156 @@
+import 'dart:convert';
+
+import 'package:yuri/services/lua/lua_command_contract.dart';
+import 'package:yuri/services/lua/lua_data_contract.dart';
+import 'package:yuri/services/lua/lua_external_contract.dart';
+import 'package:yuri/services/lua/lua_media_contract.dart';
+import 'package:yuri/services/lua/lua_operation.dart';
+import 'package:yuri/services/lua/lua_resident_limits.dart';
+import 'package:yuri/services/lua/lua_ui_contract.dart';
+
+export 'lua_operation.dart';
+
+part 'lua_content_contract.dart';
+part 'lua_kernel_contract.dart';
+part 'lua_object_contract.dart';
+
 /// Shared by the app and the offline SDK. Keep this file free of Flutter imports.
+/// A closed subscription catalogue; adding a source never broadens a previous approval.
+const luaContentVersion = 1;
+const luaContentSources = {
+  'recommend': 'video.read',
+  'search': 'video.read',
+  'popular': 'video.read',
+  'rank': 'video.read',
+  'zone': 'video.read',
+  'space': 'video.read',
+  'related': 'video.read',
+  'comments': 'comment.read',
+  'replies': 'comment.read',
+  'danmaku': 'danmaku.read',
+  'subtitle': 'subtitle.read',
+  'dynamics': 'dynamics.read',
+  'live': 'live.read',
+  'history': 'history.read',
+  'favorites': 'favorites.read',
+  'watchLater': 'watchLater.read',
+  'following': 'following.read',
+};
+const luaContentSourceLabels = {
+  'recommend': '首页推荐',
+  'search': '搜索结果',
+  'popular': '热门',
+  'rank': '排行榜',
+  'zone': '分区',
+  'space': '用户空间',
+  'related': '相关推荐',
+  'comments': '评论',
+  'replies': '楼中楼',
+  'danmaku': '弹幕',
+  'subtitle': '字幕',
+  'dynamics': '动态',
+  'live': '直播',
+  'history': '观看历史',
+  'favorites': '收藏夹',
+  'watchLater': '稍后再看',
+  'following': '关注列表',
+};
+const luaContentTypes = {
+  'recommend': ['video'],
+  'search': ['video', 'uploader'],
+  'popular': ['video'],
+  'rank': ['video'],
+  'zone': ['video'],
+  'space': ['video'],
+  'related': ['video'],
+  'comments': ['comment'],
+  'replies': ['comment'],
+  'danmaku': ['danmaku'],
+  'subtitle': ['subtitle'],
+  'dynamics': ['dynamic'],
+  'live': ['live'],
+  'history': ['video', 'article', 'live'],
+  'favorites': ['video'],
+  'watchLater': ['video'],
+  'following': ['user', 'live'],
+};
+const luaContentActions = {
+  'recommend': ['keep', 'score', 'badge'],
+  'search': ['keep', 'score', 'badge'],
+  'popular': ['keep', 'score', 'badge'],
+  'rank': ['keep', 'score', 'badge'],
+  'zone': ['keep', 'score', 'badge'],
+  'space': ['keep', 'score', 'badge'],
+  'related': ['keep', 'score', 'badge'],
+  'comments': ['keep', 'score', 'badge'],
+  'replies': ['keep', 'score', 'badge'],
+  'danmaku': ['keep'],
+  'subtitle': ['keep'],
+  'dynamics': ['keep', 'score', 'badge'],
+  'live': ['keep', 'score', 'badge'],
+  'history': ['keep', 'score', 'badge'],
+  'favorites': ['keep', 'score', 'badge'],
+  'watchLater': ['keep', 'score', 'badge'],
+  'following': ['keep', 'score'],
+};
+const luaContentPrivatePermissions = {
+  'dynamics.read',
+  'history.read',
+  'favorites.read',
+  'watchLater.read',
+  'following.read',
+};
+const _baseContentFields = {
+  'id': 'string?',
+  'title': 'string?',
+  'author': 'LuaContentAuthor?',
+  'cover': 'LuaImageRef?',
+  'images': 'LuaImageRef[]?',
+  'owner': 'LuaContentAuthor?',
+  'createdAt': 'integer?',
+  'publishedAt': 'integer?',
+  'bvid': 'string?',
+  'cid': 'string?',
+};
+const luaContentReferenceFields = {..._baseContentFields, 'type': 'string?'};
+const luaContentItemFields = {
+  ..._baseContentFields,
+  'type': 'string',
+  'source': 'string',
+  'text': 'string?',
+  'category': 'string?',
+  'tags': 'string[]?',
+  'stats': 'LuaContentStats?',
+  'updatedAt': 'integer?',
+  'viewedAt': 'integer?',
+  'favoritedAt': 'integer?',
+  'rank': 'integer?',
+  'duration': 'integer?',
+  'progress': 'integer?',
+  'progressMs': 'integer?',
+  'startMs': 'integer?',
+  'endMs': 'integer?',
+  'mode': 'integer?',
+  'color': 'integer?',
+  'language': 'string?',
+  'parent': 'LuaContentReference?',
+  'resource': 'LuaContentReference?',
+  'parentId': 'string?',
+  'rootId': 'string?',
+  'resourceId': 'string?',
+  'resourceType': 'string?',
+  'isPinned': 'boolean?',
+};
+
 const luaPermissionLabels = <String, String>{
+  ...luaCommandPermissionLabels,
+  ...luaDataPermissionLabels,
+  ...luaMediaPermissionLabels,
+  ...luaExternalPermissionLabels,
+  'content.read': '读取所选来源的内容、作者及时间信息',
+  'live.read': '读取公开直播列表',
+  'dynamics.read': '读取当前账号的动态列表',
+  'watchLater.read': '读取当前账号的稍后再看',
   'video.read': '读取视频信息',
   'player.control': '控制播放器',
   'danmaku.read': '读取弹幕',
@@ -18,6 +169,9 @@ const luaLibraryPermissions = {
 };
 
 const luaHookPermissions = <String, List<String>>{
+  'event': [],
+  'result': [],
+  'content': ['content.read'],
   'card': ['video.read'],
   'filter': ['video.read'],
   'player': ['video.read', 'player.control'],
@@ -36,6 +190,9 @@ const luaHookPermissions = <String, List<String>>{
 };
 
 const luaHookLabels = {
+  'event': '事件',
+  'result': '宿主响应',
+  'content': '内容处理',
   'card': '视频卡片',
   'filter': '推荐过滤',
   'player': '播放事件',
@@ -54,6 +211,14 @@ const luaHookLabels = {
 };
 
 const luaLimits = {
+  'residentVMs': luaResidentLimit,
+  'residentIdleSeconds': luaResidentIdleSeconds,
+  'contentPage': 256,
+  'contentBatch': 32,
+  'contentMediaBatch': 96,
+  'contentBatchBytes': 96 * 1024,
+  'contentBadgeRunes': 24,
+  'contentMaxScore': 1000000,
   'sourceBytes': 65536,
   'maxScripts': 48,
   'maxOptions': 16,
@@ -71,6 +236,14 @@ const luaLimits = {
 };
 
 const luaManifestFields = {
+  'resident': 'boolean?',
+  'services': 'LuaExternalService[]?',
+  'messageTopics': 'string[]?',
+  'methods': 'string[]?',
+  'events': 'string[]?',
+  'contentSources': 'string[]?',
+  'contentTypes': 'string[]?',
+  'contentFields': 'string[]?',
   'api': 'integer',
   'id': 'string',
   'name': 'string',
@@ -113,6 +286,34 @@ const luaPlayerFields = {
 };
 
 const luaFields = <String, Map<String, String>>{
+  ...luaMediaFields,
+  ...luaExternalFields,
+  ...luaObjectFields,
+  'LuaContentAuthor': {
+    'id': 'string?',
+    'name': 'string?',
+    'level': 'integer?',
+    'avatar': 'LuaImageRef?',
+  },
+  'LuaContentStats': {
+    'views': 'integer?',
+    'likes': 'integer?',
+    'coins': 'integer?',
+    'danmaku': 'integer?',
+    'favorites': 'integer?',
+    'shares': 'integer?',
+    'replies': 'integer?',
+    'comments': 'integer?',
+    'followers': 'integer?',
+    'videos': 'integer?',
+  },
+  'LuaContentReference': luaContentReferenceFields,
+  'LuaContentItem': luaContentItemFields,
+  'LuaContentDecision': {
+    'keep': 'boolean?',
+    'score': 'number?',
+    'badge': 'string?',
+  },
   'LuaOption': {
     'key': 'string',
     'label': 'string',
@@ -123,7 +324,21 @@ const luaFields = <String, Map<String, String>>{
     'step': 'number?',
   },
   'LuaShortcut': {'id': 'string', 'label': 'string'},
-  'LuaContext': {'time': 'integer', 'state': 'table', 'options': 'table'},
+  'LuaContext': {
+    'time': 'integer',
+    'state': 'table',
+    'options': 'table',
+    'memory': 'table?',
+  },
+  'LuaRequest': {'id': 'string', 'method': 'string', 'args': 'table?'},
+  'LuaResponse': {
+    'id': 'string',
+    'method': 'string',
+    'ok': 'boolean',
+    'value': 'any?',
+    'error': 'string?',
+  },
+  'LuaRequestBatch': {'requests': 'LuaRequest[]', 'carry': 'table?'},
   'LuaVideo': {
     'title': 'string',
     'duration': 'integer',
@@ -169,6 +384,7 @@ const luaFields = <String, Map<String, String>>{
   'LuaPlayer': luaPlayerFields,
   'LuaLoop': {'startMs': 'integer', 'endMs': 'integer'},
   'LuaCommand': {
+    'memory': 'table?',
     'speed': 'number?',
     'seek': 'number?',
     'play': 'boolean?',
@@ -176,11 +392,32 @@ const luaFields = <String, Map<String, String>>{
     'toast': 'string?',
     'state': 'table?',
   },
-  'LuaMenuResult': {'message': 'string?', 'state': 'table?'},
-  'LuaUpdate': {'state': 'table?'},
+  'LuaMenuResult': {
+    'message': 'string?',
+    'state': 'table?',
+    'memory': 'table?',
+  },
+  'LuaUpdate': {'state': 'table?', 'memory': 'table?'},
 };
 
 const luaInputs = <String, Map<String, String>>{
+  'event': {'event': 'string', 'payload': 'table'},
+  'result': {
+    'origin': 'string',
+    'input': 'table',
+    'responses': 'LuaResponse[]',
+    'round': 'integer',
+    'carry': 'table?',
+  },
+  'content': {
+    'version': 'integer',
+    'source': 'string',
+    'items': 'LuaContentItem[]',
+    'offset': 'integer',
+    'total': 'integer',
+    'canSort': 'boolean',
+    'canBadge': 'boolean',
+  },
   'card': {'videos': 'LuaVideo[]'},
   'filter': {'videos': 'LuaVideo[]'},
   'widget': {'library': 'LuaLibrary?'},
@@ -206,6 +443,9 @@ const luaInputs = <String, Map<String, String>>{
 };
 
 const luaOutputs = {
+  'event': 'LuaUpdate',
+  'result': 'any',
+  'content': '(boolean|LuaContentDecision)[]',
   'card': 'string[]',
   'filter': 'boolean[]',
   'player': 'LuaCommand',
@@ -237,9 +477,9 @@ String _text(Object? value, int max, String field, {bool identifier = false}) {
   return value.trim();
 }
 
-List _array(Object? value, String field) {
+List _array(Object? value, String field, [int max = 16]) {
   if (value == null || (value is Map && value.isEmpty)) return const [];
-  if (value is! List || value.length > 16) throw FormatException('无效的 $field');
+  if (value is! List || value.length > max) throw FormatException('无效的 $field');
   return value;
 }
 
@@ -306,6 +546,10 @@ LuaManifest validateLuaManifest(Map<String, Object?> metadata) =>
 
 class LuaManifest {
   LuaManifest._(Map<String, Object?> m) {
+    if (m['resident'] != null && m['resident'] is! bool) {
+      throw const FormatException('resident 需要布尔值');
+    }
+    resident = m['resident'] == true;
     if (m['api'] != 1) throw const FormatException('仅支持 API 1');
     id = _text(m['id'], 64, 'id', identifier: true);
     name = _text(m['name'], 48, 'name');
@@ -314,7 +558,7 @@ class LuaManifest {
         : _text(m['description'], 256, 'description');
     version = _text(m['version'] ?? '1.0', 24, 'version');
     List<String> names(String field, Set<String> allowed) {
-      final list = _array(m[field], field);
+      final list = _array(m[field], field, allowed.length);
       if (list.any((v) => !allowed.contains(v)) ||
           list.toSet().length != list.length) {
         throw FormatException('未知或重复的 $field');
@@ -324,6 +568,106 @@ class LuaManifest {
 
     hooks = names('hooks', luaHookPermissions.keys.toSet());
     permissions = names('permissions', luaPermissionLabels.keys.toSet());
+
+    if (permissions.any(luaExternalPermissionLabels.containsKey) &&
+        permissions.any(
+          (p) =>
+              luaContentPrivatePermissions.contains(p) ||
+              luaExternalExclusive.contains(p),
+        )) {
+      throw const FormatException('外部服务和脚本消息不可与私人内容或本地文件读取同时授权');
+    }
+    methods = names('methods', luaOperations.keys.toSet());
+    events = names('events', luaEvents.keys.toSet());
+    final slots = <String, String>{};
+    for (final row in _array(
+      m['services'],
+      'services',
+      luaExternalLimits['serviceSlots']!,
+    )) {
+      final item = _map(row);
+      final key = _text(item['key'], 48, 'services.key', identifier: true);
+      if (item.length != 2 || slots.containsKey(key)) {
+        throw const FormatException('服务仅允许唯一 key 与 purpose');
+      }
+      slots[key] = _text(item['purpose'], 64, 'services.purpose');
+    }
+    if (methods.any(luaBoundMethods.contains) != slots.isNotEmpty ||
+        slots.isNotEmpty && !methods.contains('service.bind')) {
+      throw const FormatException('临时服务需要 services 和 service.bind');
+    }
+    services = Map.unmodifiable(slots);
+    final topics = _array(
+      m['messageTopics'],
+      'messageTopics',
+      luaExternalLimits['topicCount']!,
+    ).map((v) => _text(v, 48, 'messageTopics', identifier: true)).toList();
+    final usesMessages =
+        methods.contains('message.share') ||
+        events.contains('message.received');
+    if (topics.toSet().length != topics.length ||
+        topics.isNotEmpty && !usesMessages) {
+      throw const FormatException('消息主题重复或未声明消息收发');
+    }
+    messageTopics = List.unmodifiable(
+      usesMessages && topics.isEmpty ? const ['default'] : topics,
+    );
+    if (events.isNotEmpty != hooks.contains('event')) {
+      throw const FormatException('事件订阅与 event 入口须同时声明');
+    }
+    if (methods.isNotEmpty != hooks.contains('result') ||
+        hooks.length == 1 && hooks.single == 'result') {
+      throw const FormatException('宿主调用需要 methods、result 和触发入口');
+    }
+    for (final entry in [
+      ...methods.map((k) => luaOperations[k]!),
+      ...events.map((k) => luaEvents[k]!),
+    ]) {
+      if (!entry.permissions.every(permissions.contains)) {
+        throw FormatException('权限不足：${entry.label}');
+      }
+    }
+    if (methods.contains('task.after') && !events.contains('task.due')) {
+      throw const FormatException('延迟任务需要 task.due 订阅');
+    }
+    contentSources = names('contentSources', luaContentSources.keys.toSet());
+    contentTypes = names(
+      'contentTypes',
+      contentSources.expand((s) => luaContentTypes[s]!).toSet(),
+    );
+    contentFields = names('contentFields', luaContentItemFields.keys.toSet());
+    if (hooks.contains('content')) {
+      if (contentSources.isEmpty) {
+        throw const FormatException('content 需要指定 contentSources');
+      }
+      for (final source in contentSources) {
+        final permission = luaContentSources[source]!;
+        if (!permissions.contains(permission)) {
+          throw FormatException('$source 缺少 $permission 权限');
+        }
+      }
+    } else if (permissions.contains('content.read') ||
+        const {
+          'contentSources',
+          'contentTypes',
+          'contentFields',
+        }.any(m.containsKey)) {
+      throw const FormatException('内容订阅需要 content 入口');
+    }
+    for (final permission in const [
+      'dynamics.read',
+      'watchLater.read',
+      'live.read',
+    ]) {
+      if (permissions.contains(permission) &&
+          !(permission == 'watchLater.read' &&
+              methods.any(const {'data.query', 'data.batch'}.contains)) &&
+          !contentSources.any(
+            (source) => luaContentSources[source] == permission,
+          )) {
+        throw FormatException('$permission 缺少对应的内容来源');
+      }
+    }
 
     final keys = <String, String>{};
     for (final entry in _array(m['shortcuts'], 'shortcuts')) {
@@ -349,8 +693,13 @@ class LuaManifest {
         }
       }
     }
-    if (permissions.any(luaLibraryPermissions.containsKey) &&
-        !hooks.any(const {'page', 'widget', 'action'}.contains)) {
+    if (permissions.any(
+          (p) =>
+              luaLibraryPermissions.containsKey(p) &&
+              !contentSources.any((s) => luaContentSources[s] == p),
+        ) &&
+        !hooks.any(const {'page', 'widget', 'action'}.contains) &&
+        !methods.any(const {'data.query', 'data.batch'}.contains)) {
       throw const FormatException('个人数据仅限页面、组件和操作使用');
     }
     final seconds = m['interval'];
@@ -378,8 +727,17 @@ class LuaManifest {
     }
   }
   late final String id, name, description, version;
-  late final List<String> permissions, hooks;
+  late final List<String> methods,
+      events,
+      permissions,
+      hooks,
+      contentSources,
+      contentTypes,
+      contentFields;
+  late final List<String> messageTopics;
+  late final Map<String, String> services;
   late final List<LuaOption> options;
   late final Map<String, String> shortcuts;
+  late final bool resident;
   late final int interval, storageKiB;
 }

@@ -1,3 +1,5 @@
+import 'package:yuri/pages/studio/studio_layout.dart';
+import 'package:yuri/pages/main/widgets/mobile_studio_navigation.dart';
 import 'package:yuri/pages/audio/mobile_mini_player.dart';
 import 'package:yuri/pages/audio/mobile_audio_session.dart';
 import 'package:yuri/common/widgets/visual_effects.dart';
@@ -115,9 +117,9 @@ class _MainAppState extends PopScopeState<MainApp>
         );
       }
     }
-    if (PlatformUtils.isDesktop) {
+    if (PlatformUtils.isDesktop || _mainController.useSideBar) {
       _mainController.useBottomNav = false;
-    } else if (!_mainController.useSideBar) {
+    } else {
       _mainController.useBottomNav = MediaQuery.isPortraitOf(context);
     }
   }
@@ -125,7 +127,7 @@ class _MainAppState extends PopScopeState<MainApp>
   @override
   void didPopNext() {
     addObserverMobile(this);
-    if (PlatformUtils.isDesktop) {
+    if (PlatformUtils.isDesktop || DesktopWatchHistory.instance.mobileListening) {
       unawaited(DesktopWatchHistory.instance.refresh());
     }
     _mainController
@@ -144,7 +146,7 @@ class _MainAppState extends PopScopeState<MainApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      if (PlatformUtils.isDesktop) {
+      if (PlatformUtils.isDesktop || DesktopWatchHistory.instance.mobileListening) {
         unawaited(DesktopWatchHistory.instance.refresh());
       }
       _mainController
@@ -186,9 +188,10 @@ class _MainAppState extends PopScopeState<MainApp>
     if (_mainController.directExitOnBack) {
       _onBack();
     } else {
-      if (_mainController.selectedIndex.value != 0) {
+      if (_mainController.selectedIndex.value !=
+          _mainController.visibleFirstPage) {
         _mainController
-          ..setIndex(0)
+          ..setIndex(_mainController.visibleFirstPage)
           ..barOffset?.value = 0.0
           ..showBottomBar?.value = true
           ..setSearchBar();
@@ -198,16 +201,27 @@ class _MainAppState extends PopScopeState<MainApp>
     }
   }
 
-  Widget get _bottomNav =>
-      Obx(() => _buildBottomNav() ?? const SizedBox.shrink());
+  Widget get _bottomNav => ValueListenableBuilder(
+    valueListenable: StudioLayout.listenable,
+    builder: (context, layout, _) {
+      return Obx(() => _buildBottomNav(layout) ?? const SizedBox.shrink());
+    },
+  );
 
-  Widget? _buildBottomNav() {
+  Widget? _buildBottomNav(StudioLayout layout) {
     final showSearch =
         _mainController.showHomeSearchButton.value &&
         !_mainController.usePhoneNavigation;
     Widget? bottomNav;
     if (_mainController.navigationBars.length + (showSearch ? 1 : 0) > 1) {
-      if (_mainController.usePhoneNavigation) {
+      if (StudioLayout.mobile && customNavigation(layout)) {
+        bottomNav = _mainController.usePhoneNavigation
+            ? MobileGlassNavigation(controller: _mainController, layout: layout)
+            : MobileStudioNavigation(
+                controller: _mainController,
+                layout: layout,
+              );
+      } else if (_mainController.usePhoneNavigation) {
         bottomNav = MobileGlassNavigation(controller: _mainController);
       } else if (_mainController.floatingNavBar) {
         bottomNav = Obx(
@@ -453,7 +467,20 @@ class _MainAppState extends PopScopeState<MainApp>
     } else {
       child = Row(
         children: [
-          _sideBar(),
+          if (PlatformUtils.isMobile)
+            ValueListenableBuilder(
+              valueListenable: StudioLayout.listenable,
+              builder: (_, layout, _) => customNavigation(layout)
+                  ? MobileStudioNavigation(
+                      controller: _mainController,
+                      layout: layout,
+                      vertical: true,
+                      leading: userAndSearchVertical(theme),
+                    )
+                  : _sideBar(),
+            )
+          else
+            _sideBar(),
           VerticalDivider(
             width: 1,
             endIndent: _padding.bottom,
@@ -569,6 +596,7 @@ class _MainAppState extends PopScopeState<MainApp>
   Widget userAndSearchVertical(ThemeData theme) {
     final l10n = context.l10n;
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         userAvatar(
           theme: theme,

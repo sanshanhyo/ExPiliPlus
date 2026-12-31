@@ -1,3 +1,4 @@
+import 'package:yuri/services/lua/lua_video_hooks.dart' show LuaContentOverlay;
 import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/widgets/media_library.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
@@ -78,6 +79,15 @@ class HistoryItem extends StatelessWidget {
           context.l10n.localizedEpisodeTitle(episode),
       ].join(' ');
       return LibraryItem(
+        video: business == 'archive' || business == 'pgc'
+            ? LibraryVideoFields(
+                author: item.authorName,
+                date: time,
+                extra: episode != null && episode.isNotEmpty
+                    ? Text(context.l10n.localizedEpisodeTitle(episode))
+                    : null,
+              )
+            : null,
         layout: layout,
         cover: _cover(theme),
         title: Text(item.title ?? ''),
@@ -177,6 +187,7 @@ class HistoryItem extends StatelessWidget {
           height: constraints.maxHeight,
         ),
         item.label,
+        LuaContentOverlay(item: item, trailing: 32),
         if (item.hasDuration) ...item.progressIndicator(theme.colorScheme),
         Positioned.fill(child: selectMask(theme.colorScheme, item.checked)),
       ],

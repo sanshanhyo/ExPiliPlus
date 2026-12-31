@@ -1,5 +1,6 @@
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/common/widgets/dialog/dialog.dart';
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/http/user.dart';
 import 'package:yuri/models/common/later_view_type.dart';
@@ -84,7 +85,7 @@ mixin BaseLaterController
 }
 
 class LaterController extends MultiSelectController<LaterData, LaterItemModel>
-    with BaseLaterController {
+    with BaseLaterController, LuaDiscoveryPaging {
   LaterController(this.laterViewType);
   final LaterViewType laterViewType;
 
@@ -101,10 +102,13 @@ class LaterController extends MultiSelectController<LaterData, LaterItemModel>
   RxInt get rxCount => baseCtr.checkedCount;
 
   @override
-  Future<LoadingState<LaterData>> customGetData() => UserHttp.seeYouLater(
-    page: page,
-    viewed: laterViewType.type,
-    asc: asc.value,
+  Future<LoadingState<LaterData>> customGetData() => LuaDiscovery.display(
+    UserHttp.seeYouLater(
+      page: page,
+      viewed: laterViewType.type,
+      asc: asc.value,
+    ),
+    'watchLater',
   );
 
   @override
@@ -116,12 +120,12 @@ class LaterController extends MultiSelectController<LaterData, LaterItemModel>
   @override
   List<LaterItemModel>? getDataList(response) {
     baseCtr.counts[laterViewType.index] = response.count ?? 0;
-    return response.list;
+    return discoveryRows(response, response.list);
   }
 
   @override
   void checkIsEnd(int length) {
-    if (length >= baseCtr.counts[laterViewType.index]) {
+    if (serverLength(length) >= baseCtr.counts[laterViewType.index]) {
       isEnd = true;
     }
   }

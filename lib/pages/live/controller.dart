@@ -2,6 +2,7 @@ import 'package:yuri/utils/platform_utils.dart';
 import 'package:yuri/models_new/live/live_area_list/area_item.dart';
 import 'package:yuri/common/widgets/pair.dart';
 import 'package:yuri/http/live.dart';
+import 'package:yuri/services/lua/lua_discovery.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/models_new/live/live_feed_index/card_data_list_item.dart';
 import 'package:yuri/models_new/live/live_feed_index/card_list.dart';
@@ -16,7 +17,7 @@ import 'package:flutter/widgets.dart' show ScrollController;
 import 'package:get/get.dart';
 
 class LiveController extends CommonListController
-    with AccountMixin, RefreshImplMixin {
+    with AccountMixin, RefreshImplMixin, LuaDiscoveryPaging {
   @override
   void onInit() {
     super.onInit();
@@ -29,6 +30,7 @@ class LiveController extends CommonListController
   final areaBusy = false.obs;
   int accountEpoch = 0;
   int _topEpoch = 0;
+  int _queryEpoch = 0;
   final _areaCache = <int, List<AreaItem>>{};
   final _pendingAreas = <int, Future<List<AreaItem>>>{};
   final _seenRooms = <int>{};
@@ -73,10 +75,9 @@ class LiveController extends CommonListController
 
   @override
   Future<void> queryData([bool isRefresh = true]) async {
-    final task = super.queryData(isRefresh);
-    final generation = requestGeneration;
-    await task;
-    if (!isClosed && generation == requestGeneration && isRefresh) {
+    final epoch = isRefresh ? ++_queryEpoch : _queryEpoch;
+    await super.queryData(isRefresh);
+    if (!isClosed && epoch == _queryEpoch && isRefresh) {
       areaBusy.value = false;
     }
   }
@@ -105,14 +106,17 @@ class LiveController extends CommonListController
 
   @override
   void checkIsEnd(int length) {
-    if (count != null && length >= count!) {
+    if (count != null && serverLength(length) >= count!) {
       isEnd = true;
     }
   }
 
   @override
   List? getDataList(response) {
-    if (!PlatformUtils.isDesktop) return response.cardList;
+    if (!PlatformUtils.isDesktop) {
+      if (response is LiveIndexData && response.hasMore == 0) isEnd = true;
+      return discoveryRows(response, response.cardList);
+    }
     if (page == 1) _seenRooms.clear();
     final rooms = <CardLiveItem>[];
     for (final item in (response.cardList as List?) ?? const []) {
@@ -128,7 +132,7 @@ class LiveController extends CommonListController
       if (response.hasMore == 0) isEnd = true;
       if (page == 1) featured.value = rooms.take(5).toList(growable: false);
     }
-    return rooms;
+    return discoveryRows(response, rooms);
   }
 
   @override
@@ -158,14 +162,19 @@ class LiveController extends CommonListController
   @override
   Future<LoadingState> customGetData() {
     if (areaIndex.value != 0) {
-      return LiveHttp.liveSecondList(
-        pn: page,
-        areaId: areaId,
-        parentAreaId: parentAreaId,
-        sortType: sortType,
+      return LuaDiscovery.display(
+        LiveHttp.liveSecondList(
+          pn: page,
+          areaId: areaId,
+          parentAreaId: parentAreaId,
+          sortType: sortType,
+        ),
+        'live',
       );
     }
-    return LiveHttp.liveFeedIndex(pn: page);
+    return LuaDiscovery.liveRail(
+      LuaDiscovery.display(LiveHttp.liveFeedIndex(pn: page), 'live'),
+    );
   }
 
   @override
@@ -191,7 +200,9 @@ class LiveController extends CommonListController
     final epoch = _topEpoch;
     final LoadingState<LiveIndexData> res;
     try {
-      res = await LiveHttp.liveFeedIndex(pn: 1, moduleSelect: true);
+      res = await LuaDiscovery.liveRail(
+        LiveHttp.liveFeedIndex(pn: 1, moduleSelect: true),
+      );
     } catch (_) {
       return;
     }

@@ -2,18 +2,24 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/services/lua/lua_ui_contract.dart';
 
 part 'lua_widgets.dart';
 part 'lua_graphics.dart';
+part 'lua_panels.dart';
 
 typedef LuaUiAction = void Function(String action, Map<String, Object> input);
 
-Future<void> openLuaPage(BuildContext context, String id) async {
+Future<void> openLuaPage(
+  BuildContext context,
+  String id, {
+  bool widgetOnly = false,
+}) async {
   final script = LuaService.instance
-      .active('page')
+      .active(widgetOnly ? 'widget' : 'page')
       .where((s) => s.id == id)
       .firstOrNull;
   if (script == null) return;
@@ -53,7 +59,7 @@ Future<void> openLuaPage(BuildContext context, String id) async {
             child: SingleChildScrollView(
               primary: false,
               padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
-              child: LuaSurface(id: id, page: true),
+              child: LuaSurface(id: id, page: !widgetOnly),
             ),
           ),
         ],
@@ -104,7 +110,18 @@ class _LuaSurfaceState extends State<LuaSurface> {
   }
 
   void _onChanged() {
-    if (_token != _host.surfaceToken(widget.id)) _refresh();
+    if (_token != _host.surfaceToken(widget.id)) {
+      if (_host.surfaceToken(widget.id) == null) {
+        ++_epoch;
+        _token = null;
+        setState(() {
+          _model = null;
+          _loading = false;
+        });
+      } else {
+        _refresh();
+      }
+    }
   }
 
   Future<void> _refresh() async {
@@ -120,13 +137,21 @@ class _LuaSurfaceState extends State<LuaSurface> {
 
   Future<void> _dispatch(String action, Map<String, Object> input) async {
     if (_busy) return;
-    if (action == 'open' && !widget.page) {
+    if (action == 'open' &&
+        !widget.page &&
+        _host.active('page').any((e) => e.id == widget.id)) {
       await openLuaPage(context, widget.id);
       return;
     }
     setState(() => _busy = true);
     try {
-      await _host.call(widget.id, 'action', {'action': action, ...input});
+      await _host.call(
+        widget.id,
+        'action',
+        {'action': action, ...input},
+        interactive: true,
+        stillCurrent: () => mounted,
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -185,6 +210,9 @@ class _LuaRenderer {
   final LuaUiAction? action;
   int _images = luaUiLimits['maxImages']!;
   int _draws = luaUiLimits['maxTotalGraphicsEntries']!;
+  int _labels = luaUiLimits['maxCanvasLabels']!;
+  int _points = luaUiLimits['maxTotalPathPoints']!;
+  int _cells = luaUiLimits['maxTotalCells']!;
   int _remaining = luaUiLimits['maxNodes']!;
   ColorScheme get colors => theme.colorScheme;
   Widget build(Object? raw, [int depth = 0]) {
@@ -199,7 +227,34 @@ class _LuaRenderer {
     final id = raw['action'];
     final type = raw['type'];
     final children = raw['children'];
+    final gap = _number(raw['gap'], 0, 48, 14);
+    if (const {'box', 'align', 'transform', 'dialog', 'sheet'}.contains(type)) {
+      return _wrapper(raw, text, build(raw['child'], depth + 1));
+    }
+    if (type == 'space') {
+      return SizedBox(
+        width: _number(raw['width'], 0, 96, 8),
+        height: _number(raw['height'], 0, 96, 8),
+      );
+    }
+    if (type == 'pixels') {
+      return _images-- > 0 ? _pixelGrid(raw) : const SizedBox.shrink();
+    }
+    if (type == 'table') return _table(raw);
+    if (const {
+      'tile',
+      'select',
+      'choices',
+      'checkbox',
+      'reorder',
+    }.contains(type)) {
+      return _field(raw, text);
+    }
     if (type == 'column' ||
+        type == 'scroll' ||
+        type == 'wrap' ||
+        type == 'tabs' ||
+        type == 'details' ||
         type == 'row' ||
         type == 'card' ||
         type == 'list' ||
@@ -219,20 +274,52 @@ class _LuaRenderer {
           children: items.isEmpty ? const [SizedBox.shrink()] : items,
         );
       }
-      if (type == 'row') {
+      if (type == 'tabs') {
+        final labels = _strings(raw['labels']);
+        final count = math.min(labels.length, items.length);
+        if (count == 0) return const SizedBox.shrink();
+        return _LuaTabs(
+          initial: _number(raw['index'], 1, count.toDouble(), 1).toInt() - 1,
+          labels: labels.take(count).toList(),
+          items: items,
+          gap: gap,
+          onChanged: action != null && _validAction(id)
+              ? (index) => action!(id as String, {
+                  'input': 'change',
+                  'value': index + 1,
+                })
+              : null,
+        );
+      }
+      if (type == 'row' || type == 'wrap') {
         return Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 12,
-          runSpacing: 8,
+          spacing: _number(raw['gap'], 0, 48, 12),
+          runSpacing: _number(raw['gap'], 0, 48, 8),
           children: items,
         );
       }
       final body = Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: 14,
+        spacing: gap,
         children: items,
       );
+      if (type == 'scroll') {
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: _number(raw['height'], 48, 600, 240),
+          ),
+          child: SingleChildScrollView(primary: false, child: body),
+        );
+      }
+      if (type == 'details') {
+        return _LuaDetails(
+          text: text,
+          initial: raw['expanded'] == true,
+          child: body,
+        );
+      }
       if (type == 'column' || type == 'list') return body;
       return Card(
         child: Padding(padding: const EdgeInsets.all(16), child: body),
@@ -318,9 +405,19 @@ class _LuaRenderer {
     };
     return Text(
       text,
-      style: style,
-      textAlign: TextAlign.center,
-      maxLines: 8,
+      style: type == 'text'
+          ? style?.copyWith(
+              color: _ink(raw['color'], colors.onSurface),
+              fontSize: _number(raw['size'], 10, 48, style.fontSize ?? 14),
+              fontWeight: raw['bold'] == true ? FontWeight.w700 : null,
+            )
+          : style,
+      textAlign: switch (raw['align']) {
+        'start' => TextAlign.start,
+        'end' => TextAlign.end,
+        _ => TextAlign.center,
+      },
+      maxLines: _number(raw['lines'], 1, 12, 8).toInt(),
       overflow: TextOverflow.ellipsis,
     );
   }

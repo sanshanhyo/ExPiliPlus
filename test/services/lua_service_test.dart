@@ -21,6 +21,41 @@ void main() {
     await host.init(temp.path);
   }
 
+  test('resident mode is transient and bound to script and account', () async {
+    await start(LuaRuntime.run);
+    addTearDown(host.dispose);
+    const id = 'warm';
+    const source = '''
+      local n=0
+      return {api=1,id='warm',name='warm',resident=true,hooks={'page'},
+              page=function() n=n+1; return n end}
+    ''';
+    Future<Object?> read() => host.call(id, 'page', {});
+    await host.save(source);
+    await host.setEnabled(id, true);
+    expect(await read(), 1);
+    expect(await read(), 2);
+    host
+      ..setBackgrounded(true)
+      ..setBackgrounded(false);
+    expect(await read(), 1);
+    expect(await read(), 2);
+    host.bindLibrary(scope: 'another', read: (_) async => {});
+    expect(await read(), 1);
+    await host.setEnabled(id, false);
+    expect(await read(), isNull);
+    await host.setEnabled(id, true);
+    expect(await read(), 1);
+    await host.save(source, replaceId: id);
+    expect(await read(), isNull);
+    await host.setEnabled(id, true);
+    expect(await read(), 1);
+    await host.clearState(id);
+    expect(await read(), 1);
+    await host.shutdown();
+    expect(await read(), isNull);
+  }, skip: !LuaRuntime.supported);
+
   test(
     'startup does not execute Lua; only offline widgets are on by default',
     () async {
@@ -67,6 +102,7 @@ void main() {
     final m = Map<String, Object>.of(luaExamples.first.manifest);
     await start((s, h, d) async => m);
     for (final edit in [
+      {'resident': 'true'},
       {
         'hooks': ['system'],
       },
