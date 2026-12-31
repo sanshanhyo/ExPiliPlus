@@ -41,7 +41,7 @@ class AppMaterialApp extends GetMaterialApp {
       return OnboardingRoute(settings: route.settings);
     }
     final target = Uri.tryParse(route.settings.name ?? '');
-    if (target?.path == '/prediction' &&
+    if (desktopPanelDestinations.contains(target?.path) &&
         target?.queryParameters['fullscreen'] != '1') {
       return desktopNamedSidePanel(route);
     }
@@ -49,6 +49,12 @@ class AppMaterialApp extends GetMaterialApp {
       return DesktopMemberRoute(
         route,
         fullscreen: target?.queryParameters['fullscreen'] == '1',
+      );
+    }
+    if (DesktopSettingsRoute.detailCategories.containsKey(target?.path)) {
+      return DesktopSettingsRoute(
+        settings: route.settings,
+        initialDetail: (_) => route.page!(),
       );
     }
     if (DesktopSettingsRoute.matches(route.settings.name)) {

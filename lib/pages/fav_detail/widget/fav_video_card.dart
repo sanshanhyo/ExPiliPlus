@@ -1,3 +1,4 @@
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/widgets/media_library.dart';
 import 'package:yuri/common/widgets/dialog/dialog.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
@@ -69,6 +70,7 @@ class FavVideoCardH extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final template = StudioVideoTemplate.of(context);
     final isOwner = !isSort && ctr!.isOwner;
     late final enableMultiSelect = ctr?.enableMultiSelect.value ?? false;
     final colorScheme = ColorScheme.of(context);
@@ -217,55 +219,57 @@ class FavVideoCardH extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AspectRatio(
-                aspectRatio: Style.aspectRatio,
-                child: LayoutBuilder(
-                  builder: (context, boxConstraints) {
-                    double maxWidth = boxConstraints.maxWidth;
-                    double maxHeight = boxConstraints.maxHeight;
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        NetworkImgLayer(
-                          src: item.cover,
-                          width: maxWidth,
-                          height: maxHeight,
-                        ),
-                        PBadge(
-                          text: DurationUtils.formatDuration(item.duration),
-                          right: 6.0,
-                          bottom: 6.0,
-                          type: PBadgeType.gray,
-                        ),
-                        if (item.type == 12)
+              ...template.pair(
+                AspectRatio(
+                  aspectRatio: Style.aspectRatio,
+                  child: LayoutBuilder(
+                    builder: (context, boxConstraints) {
+                      double maxWidth = boxConstraints.maxWidth;
+                      double maxHeight = boxConstraints.maxHeight;
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          NetworkImgLayer(
+                            src: item.cover,
+                            width: maxWidth,
+                            height: maxHeight,
+                          ),
                           PBadge(
-                            text: context.l10n.favoriteAudio,
-                            top: 6.0,
+                            text: DurationUtils.formatDuration(item.duration),
                             right: 6.0,
+                            bottom: 6.0,
                             type: PBadgeType.gray,
-                          )
-                        else
-                          PBadge(
-                            text: item.ogv?.typeName,
-                            top: 6.0,
-                            right: 6.0,
-                            bottom: null,
-                            left: null,
                           ),
-                        if (!isSort)
-                          Positioned.fill(
-                            child: selectMask(
-                              colorScheme,
-                              item.checked,
+                          if (item.type == 12)
+                            PBadge(
+                              text: context.l10n.favoriteAudio,
+                              top: 6.0,
+                              right: 6.0,
+                              type: PBadgeType.gray,
+                            )
+                          else
+                            PBadge(
+                              text: item.ogv?.typeName,
+                              top: 6.0,
+                              right: 6.0,
+                              bottom: null,
+                              left: null,
                             ),
-                          ),
-                      ],
-                    );
-                  },
+                          if (!isSort)
+                            Positioned.fill(
+                              child: selectMask(
+                                colorScheme,
+                                item.checked,
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
+                content(context, colorScheme, isOwner),
+                gap: const SizedBox(width: 10),
               ),
-              const SizedBox(width: 10),
-              content(context, colorScheme, isOwner),
             ],
           ),
         ),
@@ -274,60 +278,89 @@ class FavVideoCardH extends StatelessWidget {
   }
 
   Widget content(BuildContext context, ColorScheme colorScheme, bool isOwner) {
+    final template = StudioVideoTemplate.of(context);
     return Expanded(
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Column(
-            spacing: 3,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.title!,
-                textAlign: TextAlign.start,
-                style: const TextStyle(
-                  letterSpacing: 0.3,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (item.type == 24 && item.intro?.isNotEmpty == true)
+          if (template.reordered)
+            template.metadata(
+              context,
+              title: Text(item.title ?? ''),
+              author: item.upper?.name,
+              date: item.favTime == null
+                  ? null
+                  : DateFormatUtils.dateFormat(item.favTime),
+              stats: item.type == 24
+                  ? null
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 8,
+                      children: [
+                        StatWidget(type: .play, value: item.cntInfo?.play),
+                        StatWidget(
+                          type: .danmaku,
+                          value: item.cntInfo?.danmaku,
+                        ),
+                      ],
+                    ),
+              extra: item.type == 24 && item.intro?.isNotEmpty == true
+                  ? Text(item.intro!)
+                  : null,
+              right: isOwner ? 32 : 0,
+            )
+          else
+            Column(
+              spacing: 3,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  item.intro!,
+                  item.title!,
+                  textAlign: TextAlign.start,
+                  style: TextStyle(
+                    fontSize: template.titleSize,
+                    letterSpacing: 0.3,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
+                ),
+                if (item.type == 24 && item.intro?.isNotEmpty == true)
+                  Text(
+                    item.intro!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colorScheme.outline,
+                    ),
+                  ),
+                const Spacer(),
+                Text(
+                  '${DateFormatUtils.dateFormat(item.favTime)} ${item.upper?.name}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13,
+                    height: 1,
+                    fontSize: 12,
                     color: colorScheme.outline,
                   ),
                 ),
-              const Spacer(),
-              Text(
-                '${DateFormatUtils.dateFormat(item.favTime)} ${item.upper?.name}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  height: 1,
-                  fontSize: 12,
-                  color: colorScheme.outline,
-                ),
-              ),
-              if (item.type != 24)
-                Row(
-                  spacing: 8,
-                  children: [
-                    StatWidget(
-                      type: StatType.play,
-                      value: item.cntInfo?.play,
-                    ),
-                    StatWidget(
-                      type: StatType.danmaku,
-                      value: item.cntInfo?.danmaku,
-                    ),
-                  ],
-                ),
-            ],
-          ),
+                if (item.type != 24)
+                  Row(
+                    spacing: 8,
+                    children: [
+                      StatWidget(
+                        type: StatType.play,
+                        value: item.cntInfo?.play,
+                      ),
+                      StatWidget(
+                        type: StatType.danmaku,
+                        value: item.cntInfo?.danmaku,
+                      ),
+                    ],
+                  ),
+              ],
+            ),
           if (isOwner)
             Positioned(
               right: 0,

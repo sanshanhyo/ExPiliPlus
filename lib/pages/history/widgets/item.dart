@@ -1,3 +1,4 @@
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/widgets/media_library.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -39,6 +40,7 @@ class HistoryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final template = StudioVideoTemplate.of(context);
     final theme = Theme.of(context);
     final business = item.history.business;
     final enableMultiSelect = ctr.enableMultiSelect.value;
@@ -111,13 +113,15 @@ class HistoryItem extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                 child: Row(
                   children: [
-                    SizedBox(
-                      width: 88,
-                      height: 49.5,
-                      child: _cover(theme),
+                    ...template.pair(
+                      SizedBox(
+                        width: 88,
+                        height: 49.5,
+                        child: _cover(theme),
+                      ),
+                      content(context, theme),
+                      gap: const SizedBox(width: 10),
                     ),
-                    const SizedBox(width: 10),
-                    content(context, theme),
                     SizedBox(
                       width: 38,
                       height: 38,
@@ -137,12 +141,14 @@ class HistoryItem extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        AspectRatio(
-                          aspectRatio: Style.aspectRatio,
-                          child: _cover(theme),
+                        ...template.pair(
+                          AspectRatio(
+                            aspectRatio: Style.aspectRatio,
+                            child: _cover(theme),
+                          ),
+                          content(context, theme),
+                          gap: const SizedBox(width: 10),
                         ),
-                        const SizedBox(width: 10),
-                        content(context, theme),
                       ],
                     ),
                   ),
@@ -243,6 +249,25 @@ class HistoryItem extends StatelessWidget {
       );
 
   Widget content(BuildContext context, ThemeData theme) {
+    final template = StudioVideoTemplate.of(context);
+    if (template.reordered) {
+      return Expanded(
+        child: template.metadata(
+          context,
+          title: Text(item.title ?? ''),
+          author: item.authorName,
+          date: item.viewAt == null
+              ? null
+              : DateFormatUtils.chatFormat(item.viewAt!, isHistory: true),
+          extra:
+              item.history.business == 'pgc' &&
+                  item.showTitle?.isNotEmpty == true
+              ? Text(context.l10n.localizedEpisodeTitle(item.showTitle!))
+              : null,
+          right: compact ? 0 : 24,
+        ),
+      );
+    }
     return Expanded(
       child: Column(
         spacing: 2,
@@ -252,7 +277,8 @@ class HistoryItem extends StatelessWidget {
           Text(
             item.title!,
             style: TextStyle(
-              fontSize: theme.textTheme.bodyMedium!.fontSize,
+              fontSize:
+                  template.titleSize ?? theme.textTheme.bodyMedium!.fontSize,
               height: 1.42,
               letterSpacing: 0.3,
             ),

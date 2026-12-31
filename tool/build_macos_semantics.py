@@ -4,6 +4,7 @@
 Run after the normal macOS dependency setup. The app and the Flutter framework
 are staged separately so no SDK sources or project package mappings are edited.
 """
+import argparse
 import hashlib
 import json
 import os
@@ -25,6 +26,17 @@ def local_path(uri):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--dev', action='store_true',
+                        help='Build a separate local Yuri Dev with a one-time data snapshot.')
+    modes.add_argument('--update-dev', action='store_true',
+                       help='Update Dart UI only, retaining an existing Yuri Dev sandbox.')
+    options = parser.parse_args()
+    dev = options.dev or options.update_dev
+    if dev:
+        import dev_macos
+        dev_macos.preflight(update=options.update_dev)
     config = json.loads((ROOT / '.dart_tool/package_config.json').read_text())
     if config.get('flutterVersion') != '3.47.9':
         raise SystemExit('Revalidate the Flutter patch before changing SDK versions.')
@@ -37,7 +49,7 @@ def main():
     flutter = sdk / 'bin/flutter'
     env = dict(os.environ, PUB_CACHE=str(local_path(config['pubCache'])),
                FLUTTER_ROOT=str(sdk), PATH=f"{sdk}/bin:{os.environ['PATH']}")
-    output = ROOT / 'build/macos-semantics'
+    output = ROOT / ('build/macos-dev' if dev else 'build/macos-semantics')
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='stage-', dir=output) as tmp:
         stage = Path(tmp)
@@ -76,9 +88,15 @@ def main():
         def run(*args):
             subprocess.run(args, cwd=app, env=env, check=True)
 
+        if dev:
+            dev_macos.configure(app)
+        if options.update_dev:
+            dev_macos.assemble(app, flutter, env, framework)
+            return
         run(flutter, 'test', '--no-pub', '--reporter', 'expanded',
             'test/semantics/semantics_update_test.dart')
-        run(flutter, 'build', 'macos', '--release', '--no-pub')
+        defines = ['--dart-define=YURI_DEV=true'] if dev else []
+        run(flutter, 'build', 'macos', '--release', '--no-pub', *defines)
         settings = (app / 'macos/Flutter/ephemeral/Flutter-Generated.xcconfig').read_text()
         if (f'FLUTTER_APPLICATION_PATH={app}' not in settings.splitlines() or
                 f'PACKAGE_CONFIG={app}/.dart_tool/package_config.json' not in settings.splitlines()):
@@ -91,6 +109,9 @@ def main():
         bundle = app / 'build/macos/Build/Products/Release/Yuri.app'
         run('codesign', '--verify', '--deep', '--strict', bundle)
         run('lipo', '-archs', bundle / 'Contents/MacOS/Yuri')
+        if dev:
+            dev_macos.install(bundle)
+            return
         target = output / 'Yuri.app'
         if target.exists():
             target.rename(stage / 'previous.app')

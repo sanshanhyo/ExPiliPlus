@@ -1,3 +1,4 @@
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/router/mobile_page_route.dart';
 import 'package:yuri/utils/extension/num_ext.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
@@ -179,6 +180,7 @@ class SeasonInfoItem extends StatelessWidget {
         onLongPress: onLongPress,
       );
     }
+    final template = StudioVideoTemplate.of(context);
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -192,39 +194,48 @@ class SeasonInfoItem extends StatelessWidget {
           ),
           child: Row(
             spacing: 10,
-            children: [
+            children: template.pair(
               cover,
               Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        seasonInfo.title,
-                        textAlign: TextAlign.start,
-                        style: const TextStyle(
-                          height: 1.42,
-                          letterSpacing: 0.3,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                child: template.reordered
+                    ? template.metadata(
+                        context,
+                        title: Text(seasonInfo.title),
+                        author: seasonInfo.uname,
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              seasonInfo.title,
+                              textAlign: TextAlign.start,
+                              style: TextStyle(
+                                fontSize: template.titleSize,
+                                height: 1.42,
+                                letterSpacing: 0.3,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Text(
+                            seasonInfo.uname,
+                            maxLines: panel == null ? null : 1,
+                            overflow: panel == null
+                                ? null
+                                : TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.6,
+                              color: colorScheme.outline,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    Text(
-                      seasonInfo.uname,
-                      maxLines: panel == null ? null : 1,
-                      overflow: panel == null ? null : TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.6,
-                        color: colorScheme.outline,
-                      ),
-                    ),
-                  ],
-                ),
               ),
-            ],
+            ),
           ),
         ),
       ),

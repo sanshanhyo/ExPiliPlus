@@ -86,9 +86,7 @@ Map<String, SettingsModel> desktopSpecialSettingModels(
         Icons.view_sidebar_outlined,
         defaultValue: false,
       ),
-      'desktopRecommendCardWidth': placeholder(
-        l10n.desktopSettingsHomeCardDensity,
-      ),
+      SettingBoxKey.smallCardWidth: placeholder(l10n.settingsListWidthLimit),
       'desktopSearchCardDensity': placeholder(
         l10n.desktopSettingsSearchCardDensity,
       ),

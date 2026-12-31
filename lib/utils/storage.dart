@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:yuri/app/storage_lifecycle.dart';
 import 'package:yuri/models/model_owner.dart';
 import 'package:yuri/services/logger.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/models/user/danmaku_rule_adapter.dart';
 import 'package:yuri/models/user/info.dart';
 import 'package:yuri/utils/accounts.dart';
@@ -140,6 +141,7 @@ abstract final class GStorage {
   static Future<void> applySettingsImport(SettingsImportPlan plan) async {
     await _settingsImporter.apply(plan);
     // Never notify observers while another section can still fail.
+    if (plan.settings != null) StudioLayout.attach(setting);
     importRevision.value++;
     Pref.commentPlusOneSettingsRevision.value++;
   }

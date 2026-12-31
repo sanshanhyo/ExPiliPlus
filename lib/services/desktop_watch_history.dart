@@ -32,6 +32,7 @@ class _WatchEntry {
     this.cid,
     this.part,
     this.historyId,
+    this.video,
   });
 
   final int progress;
@@ -39,6 +40,7 @@ class _WatchEntry {
   final int? cid;
   final int? part;
   final String? historyId;
+  final HistoryItemModel? video;
 }
 
 /// A shared, bounded view of the signed-in history account's recent playback.
@@ -175,6 +177,7 @@ class DesktopWatchHistory extends ChangeNotifier {
               duration: item.duration ?? 0,
               cid: history.cid,
               part: history.page,
+              video: item,
               historyId: '${history.business}_${item.kid ?? history.oid}',
             ),
           );
@@ -262,6 +265,33 @@ class DesktopWatchHistory extends ChangeNotifier {
       _recentParts.removeWhere((key, entry) => wasDeleted(key.$1, entry));
     }
     notifyListeners();
+  }
+
+  /// Uses the same account, deletion events and page cache as the cover marks.
+  /// A local update may belong to another part, so only resume a matching CID.
+  Iterable<HistoryItemModel> get resumableVideos sync* {
+    if (_mid == null || _mid != _accountId()) return;
+    for (final row in _entries.entries) {
+      final item = row.value.video;
+      if (item == null ||
+          item.history.oid == null ||
+          item.title?.trim().isNotEmpty != true) {
+        continue;
+      }
+      final current = _local[row.key]?.entry ?? row.value;
+      if (current.cid != row.value.cid ||
+          current.progress <= 0 ||
+          (current.duration > 0 && current.progress >= current.duration)) {
+        continue;
+      }
+      yield HistoryItemModel(
+        history: item.history,
+        title: item.title,
+        cover: item.cover,
+        progress: current.progress,
+        duration: current.duration,
+      );
+    }
   }
 
   DesktopCoverProgress? progressFor(

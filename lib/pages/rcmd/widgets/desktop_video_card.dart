@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
+
+import 'package:yuri/common/skeleton/video_card_v.dart';
 import 'package:yuri/common/widgets/desktop_motion.dart';
 import 'package:yuri/common/widgets/image/image_save.dart';
 import 'package:yuri/common/widgets/image/network_img_layer.dart';
@@ -17,6 +20,7 @@ import 'package:yuri/models/model_rec_video_item.dart';
 import 'package:yuri/models/model_video.dart';
 import 'package:yuri/pages/dynamics/widgets/desktop_author_hover_card.dart';
 import 'package:yuri/pages/rcmd/widgets/desktop_video_preview.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/services/desktop_watch_history.dart';
 import 'package:yuri/services/desktop_watch_later_changes.dart';
 import 'package:yuri/utils/accounts.dart';
@@ -32,7 +36,7 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Desktop video card shared by recommendations and search results.
-/// Grid height is 16:9 plus 90 scaled pixels.
+/// The feed geometry reserves the space for the selected metadata rows.
 class DesktopVideoCard extends StatefulWidget {
   const DesktopVideoCard({
     super.key,
@@ -205,6 +209,13 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
     final video = widget.videoItem;
     final theme = Theme.of(context);
     final active = _hovered || _focused;
+    final layout = StudioLayout.current;
+    final items = layout.items(StudioArea.card);
+    final fontSize = layout.size(StudioArea.card);
+    final customized =
+        items != null && !listEquals(items, StudioArea.card.defaults);
+    final order = items ?? StudioArea.card.defaults;
+    final separateStats = order.contains('stats');
     final recommendation = _recommendation;
     final searchResult = _searchResult;
     final watchKey = _isVideo
@@ -253,6 +264,7 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
     ].join(' ');
 
     final titleStyle = theme.textTheme.bodyMedium?.copyWith(
+      fontSize: fontSize?.toDouble(),
       height: 1.35,
       fontWeight: FontWeight.w500,
       color: active ? theme.colorScheme.primary : null,
@@ -288,6 +300,12 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
         ? (video.desc ?? '').replaceAll(RegExp(r'\s+'), ' ').trim()
         : '';
 
+    final stats = _CoverStats(
+      video: video,
+      showVideoStats:
+          recommendation?.goto != 'picture' && searchResult?.isLive != true,
+      color: separateStats ? theme.colorScheme.onSurfaceVariant : Colors.white,
+    );
     final cover = AspectRatio(
       aspectRatio: DesktopVideoThumbnail.ratio,
       child: LayoutBuilder(
@@ -316,26 +334,27 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
                       fraction: fraction,
                     ),
                   ),
-                const Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: 48,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            Color(0xB3000000),
-                          ],
+                if (!separateStats)
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 48,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Color(0xB3000000),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
                 DesktopCoverWatchOverlay(
                   watchKey: watchKey,
                   cid: video.cid,
@@ -343,17 +362,8 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
                   hovered: active,
                   rightInset: active && _isVideo ? 76 : 8,
                 ),
-                Positioned(
-                  left: 9,
-                  right: 9,
-                  bottom: 7,
-                  child: _CoverStats(
-                    video: video,
-                    showVideoStats:
-                        recommendation?.goto != 'picture' &&
-                        searchResult?.isLive != true,
-                  ),
-                ),
+                if (!separateStats)
+                  Positioned(left: 9, right: 9, bottom: 7, child: stats),
                 if (_showsVideoMenu)
                   Positioned(
                     top: 7,
@@ -417,28 +427,89 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
         ),
       ),
     );
+    final face = avatar?.isNotEmpty == true
+        ? withUploaderCard(
+            InkResponse(
+              onTap: mid == null ? null : () => Get.toNamed('/member?mid=$mid'),
+              child: NetworkImgLayer(
+                src: avatar,
+                width: customized ? 22 : 30,
+                height: customized ? 22 : 30,
+                type: .avatar,
+              ),
+            ),
+          )
+        : null;
+    final author = ownerName.isNotEmpty || reason.isNotEmpty
+        ? Row(
+            children: [
+              if (ownerName.isNotEmpty)
+                Flexible(
+                  flex: 3,
+                  child: avatar?.isNotEmpty == true
+                      ? ownerLabel
+                      : withUploaderCard(ownerLabel),
+                ),
+              if (reason.isNotEmpty) ...[
+                if (ownerName.isNotEmpty) const SizedBox(width: 6),
+                Flexible(
+                  flex: 2,
+                  child: Tooltip(
+                    message: reason,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF46363B),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 2,
+                        ),
+                        child: Text(
+                          reason,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            height: 1.2,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFFFFE2E9),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          )
+        : null;
+    final dateLabel = Text(
+      date,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 11,
+        height: 1.2,
+        color: theme.colorScheme.outline,
+      ),
+    );
+    final descriptionLabel = Text(
+      description,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
     final details = Padding(
       padding: const EdgeInsets.fromLTRB(1, 9, 1, 0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (avatar?.isNotEmpty == true) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: withUploaderCard(
-                InkResponse(
-                  onTap: mid == null
-                      ? null
-                      : () => Get.toNamed('/member?mid=$mid'),
-                  child: NetworkImgLayer(
-                    src: avatar,
-                    width: 30,
-                    height: 30,
-                    type: .avatar,
-                  ),
-                ),
-              ),
-            ),
+          if (face != null) ...[
+            Padding(padding: const EdgeInsets.only(top: 1), child: face),
             const SizedBox(width: 9),
           ],
           Expanded(
@@ -447,75 +518,16 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
               children: [
                 title,
                 const SizedBox(height: 4),
-                if (ownerName.isNotEmpty || reason.isNotEmpty)
-                  Row(
-                    children: [
-                      if (ownerName.isNotEmpty)
-                        Flexible(
-                          flex: 3,
-                          child: avatar?.isNotEmpty == true
-                              ? ownerLabel
-                              : withUploaderCard(ownerLabel),
-                        ),
-                      if (reason.isNotEmpty) ...[
-                        if (ownerName.isNotEmpty) const SizedBox(width: 6),
-                        Flexible(
-                          flex: 2,
-                          child: Tooltip(
-                            message: reason,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF46363B),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                  vertical: 2,
-                                ),
-                                child: Text(
-                                  reason,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    height: 1.2,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFFFFE2E9),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                ?author,
                 if (date.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 3),
-                    child: Text(
-                      date,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        height: 1.2,
-                        color: theme.colorScheme.outline,
-                      ),
-                    ),
+                    child: dateLabel,
                   ),
                 if (description.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 7),
-                    child: Text(
-                      description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                    child: descriptionLabel,
                   ),
               ],
             ),
@@ -523,6 +535,73 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
         ],
       ),
     );
+
+    Widget customCard() {
+      final blocks = <String, Widget>{
+        'cover': cover,
+        'title': title,
+        if (face != null || author != null)
+          'author': Row(
+            spacing: 6,
+            children: [
+              ?face,
+              if (author != null) Expanded(child: author),
+            ],
+          ),
+        if (date.isNotEmpty) 'date': dateLabel,
+        if (separateStats) 'stats': stats,
+      };
+
+      Widget column(Iterable<String> keys) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          for (final id in keys)
+            if (blocks[id] case final block?)
+              KeyedSubtree(key: ValueKey('card-$id'), child: block),
+        ],
+      );
+
+      if (!widget.listLayout) return column(order);
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 300) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 7,
+              children: [
+                column(order),
+                if (description.isNotEmpty) descriptionLabel,
+              ],
+            );
+          }
+          final thumbnail = SizedBox(
+            width: (constraints.maxWidth * .36).clamp(96.0, 260.0),
+            child: cover,
+          );
+          final right = order.indexOf('cover') > 0;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 16,
+            children: [
+              if (!right) thumbnail,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 7,
+                  children: [
+                    column(order.where((id) => id != 'cover')),
+                    if (description.isNotEmpty) descriptionLabel,
+                  ],
+                ),
+              ),
+              if (right) thumbnail,
+            ],
+          );
+        },
+      );
+    }
 
     return Focus(
       canRequestFocus: false,
@@ -563,7 +642,9 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
                   _saveCover();
                 }
               },
-              child: widget.listLayout
+              child: customized
+                  ? customCard()
+                  : widget.listLayout
                   ? LayoutBuilder(
                       builder: (context, constraints) =>
                           constraints.maxWidth < 300
@@ -602,7 +683,12 @@ class _DesktopVideoCardState extends State<DesktopVideoCard> {
 }
 
 class _CoverStats extends StatelessWidget {
-  const _CoverStats({required this.video, required this.showVideoStats});
+  const _CoverStats({
+    required this.video,
+    required this.showVideoStats,
+    required this.color,
+  });
+  final Color color;
   final BaseVideoItemModel video;
   final bool showVideoStats;
 
@@ -619,7 +705,7 @@ class _CoverStats extends StatelessWidget {
             Icon(
               type.iconData,
               size: 13,
-              color: Colors.white,
+              color: color,
               semanticLabel: type.localizedLabel(context.l10n),
             ),
             Flexible(
@@ -633,7 +719,7 @@ class _CoverStats extends StatelessWidget {
         ),
       );
       return DefaultTextStyle(
-        style: const TextStyle(fontSize: 11, height: 1, color: Colors.white),
+        style: TextStyle(fontSize: 11, height: 1, color: color),
         child: Row(
           spacing: 8,
           children: [
@@ -680,4 +766,23 @@ class _CoverAction extends StatelessWidget {
       icon: Icon(icon, size: 18),
     ),
   );
+}
+
+class DesktopStudioCardSkeleton extends StatelessWidget {
+  const DesktopStudioCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final layout = StudioLayout.current;
+    if (layout.items(StudioArea.card) == null &&
+        layout.size(StudioArea.card) == null) {
+      return const VideoCardVSkeleton();
+    }
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: DesktopVideoThumbnail.radius,
+        color: ColorScheme.of(context).onInverseSurface,
+      ),
+    );
+  }
 }

@@ -38,8 +38,10 @@ class DesktopDynamicVideo extends StatefulWidget {
     super.key,
     required this.video,
     required this.item,
+    this.showStats = true,
   });
 
+  final bool showStats;
   final DynamicArchiveModel video;
   final DynamicItemModel item;
 
@@ -236,23 +238,24 @@ class _DesktopDynamicVideoState extends State<DesktopDynamicVideo> {
                         fraction: fraction,
                       ),
                     ),
-                  const Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: 48,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Colors.transparent, Color(0xB3000000)],
+                  if (widget.showStats)
+                    const Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 48,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.transparent, Color(0xB3000000)],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
                   DesktopCoverWatchOverlay(
                     watchKey: watchKey,
                     duration: _previewVideo.duration,
@@ -276,62 +279,64 @@ class _DesktopDynamicVideoState extends State<DesktopDynamicVideo> {
                       ),
                     ),
                   ),
-                  Positioned(
-                    left: 9,
-                    right: 9,
-                    bottom: 7,
-                    child: IgnorePointer(
-                      child: DefaultTextStyle(
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          height: 1.2,
-                        ),
-                        child: Row(
-                          spacing: 8,
-                          children: [
-                            Expanded(
-                              child: Row(
-                                spacing: 5,
-                                children: [
-                                  if (video.stat?.play case final play?) ...[
-                                    const Icon(
-                                      Icons.play_circle_outline,
-                                      color: Colors.white,
-                                      size: 14,
-                                    ),
-                                    Flexible(
-                                      child: Text(
-                                        play,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                  if (widget.showStats)
+                    Positioned(
+                      left: 9,
+                      right: 9,
+                      bottom: 7,
+                      child: IgnorePointer(
+                        child: DefaultTextStyle(
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            height: 1.2,
+                          ),
+                          child: Row(
+                            spacing: 8,
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  spacing: 5,
+                                  children: [
+                                    if (video.stat?.play case final play?) ...[
+                                      const Icon(
+                                        Icons.play_circle_outline,
+                                        color: Colors.white,
+                                        size: 14,
                                       ),
-                                    ),
-                                  ],
-                                  if (video.stat?.danmu case final danmu?) ...[
-                                    const Icon(
-                                      Icons.subtitles_outlined,
-                                      color: Colors.white,
-                                      size: 14,
-                                    ),
-                                    Flexible(
-                                      child: Text(
-                                        danmu,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                                      Flexible(
+                                        child: Text(
+                                          play,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                       ),
-                                    ),
+                                    ],
+                                    if (video.stat?.danmu
+                                        case final danmu?) ...[
+                                      const Icon(
+                                        Icons.subtitles_outlined,
+                                        color: Colors.white,
+                                        size: 14,
+                                      ),
+                                      Flexible(
+                                        child: Text(
+                                          danmu,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
                                   ],
-                                ],
+                                ),
                               ),
-                            ),
-                            if (video.durationText case final duration?)
-                              Text(duration),
-                          ],
+                              if (video.durationText case final duration?)
+                                Text(duration),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
                   if (_isVideo && _previewVideo.bvid != null)
                     Positioned(
                       top: 6,

@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:yuri/common/widgets/desktop_motion_surface.dart';
-import 'package:yuri/common/widgets/player_bar.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
+import 'package:yuri/pages/studio/studio_media_geometry.dart';
 import 'package:yuri/plugin/pl_player/controller.dart';
 import 'package:yuri/plugin/pl_player/widgets/desktop_playback_actions.dart';
 import 'package:yuri/utils/extension/l10n_ext.dart';
@@ -9,72 +10,47 @@ import 'package:flutter/gestures.dart' show PointerEnterEvent, PointerExitEvent;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DesktopPlaybackControls extends StatelessWidget {
-  const DesktopPlaybackControls({
+export 'package:yuri/pages/studio/studio_media_geometry.dart'
+    show DesktopPlaybackControls;
+
+/// Keep the standard control groups until the user edits the player.
+class DesktopStudioPlaybackControls extends StatelessWidget {
+  const DesktopStudioPlaybackControls({
     super.key,
     required this.playback,
     required this.options,
     required this.window,
+    required this.separateDanmakuBar,
     this.composer,
   });
 
-  final List<Widget> playback;
-  final List<Widget> options;
-  final List<Widget> window;
+  final Map<String, Widget> playback;
+  final Map<String, Widget> options;
+  final Map<String, Widget> window;
+  final bool separateDanmakuBar;
   final Widget? composer;
 
   @override
-  Widget build(BuildContext context) {
-    Widget group(List<Widget> children) =>
-        Row(mainAxisSize: MainAxisSize.min, children: children);
-
-    final input = composer;
-    final center = input == null
-        ? null
-        : LayoutBuilder(
-            builder: (context, space) {
-              if (space.maxWidth < 260) {
-                return FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: SizedBox(width: 260, child: input),
-                );
-              }
-              return Align(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 620),
-                  child: input,
-                ),
-              );
-            },
-          );
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth >= 676) {
-          return PlayerBar(
-            left: group(playback),
-            title: center,
-            right: group([...options, ...window]),
-          );
-        }
-
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PlayerBar(left: group(playback), right: group(window)),
-            if (center != null && constraints.maxWidth < 500) center,
-            PlayerBar(
-              left: const SizedBox.shrink(),
-              title: constraints.maxWidth >= 500 ? center : null,
-              right: group(options),
-            ),
-          ],
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: StudioLayout.listenable,
+    builder: (context, layout, _) {
+      final order = layout.items(StudioArea.player);
+      final size = layout.size(StudioArea.player);
+      final standard = StudioControlStrip.isStandard(order);
+      return StudioControlStrip(
+        order: order,
+        extent: (size ?? StudioArea.player.defaultSize).toDouble(),
+        controls: {
+          ...playback,
+          for (final entry in options.entries)
+            if (entry.key != 'danmaku' || !standard || !separateDanmakuBar)
+              entry.key: entry.value,
+          ...window,
+        },
+        composer: composer,
+      );
+    },
+  );
 }
 
 class DesktopPlaybackButton extends StatelessWidget {

@@ -5,7 +5,6 @@ import 'package:yuri/models/common/nav_bar_config.dart';
 import 'package:yuri/models/common/rcmd_source.dart';
 import 'package:yuri/models/common/theme/theme_type.dart';
 import 'package:yuri/pages/main/controller.dart';
-import 'package:yuri/pages/rcmd/widgets/desktop_feed_layout.dart';
 import 'package:yuri/pages/search_panel/video/desktop_preferences.dart';
 import 'package:yuri/pages/setting/desktop/desktop_setting_previews.dart';
 import 'package:yuri/pages/setting/models/recommend_settings.dart';
@@ -80,12 +79,6 @@ SettingPreferenceReset? desktopSettingReset(String id) => switch (id) {
     keys: const [SettingBoxKey.appLanguage],
     onRestored: (_) async => AppLocaleController.syncFromStorage(),
   ),
-  SettingBoxKey.desktopSidebarShortcuts => SettingPreferenceReset.preferences(
-    keys: const [
-      SettingBoxKey.desktopSidebarShortcuts,
-      SettingBoxKey.showDesktopWatchLaterShortcut,
-    ],
-  ),
   'navBarSort' ||
   'tabBarSort' ||
   'springDescription' ||
@@ -106,10 +99,9 @@ SettingPreferenceReset? desktopSettingReset(String id) => switch (id) {
     ],
     requiresRestart: true,
   ),
-  'desktopRecommendCardWidth' => SettingPreferenceReset(
-    isModified: () =>
-        GStorage.setting.containsKey(DesktopFeedLayout.preferenceKey),
-    restore: (_) => DesktopFeedLayout.instance.restoreDefault(),
+  SettingBoxKey.smallCardWidth => SettingPreferenceReset.preferences(
+    keys: const [SettingBoxKey.smallCardWidth],
+    requiresRestart: true,
   ),
   'desktopSearchCardDensity' => SettingPreferenceReset(
     isModified: () =>

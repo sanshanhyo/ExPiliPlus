@@ -1,3 +1,4 @@
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/router/mobile_page_route.dart';
 import 'package:yuri/common/widgets/glass_motion.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
@@ -370,6 +371,7 @@ class DetailItem extends StatelessWidget {
         onLongPress: onLongPress,
       );
     }
+    final template = StudioVideoTemplate.of(context);
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -383,67 +385,90 @@ class DetailItem extends StatelessWidget {
           ),
           child: Row(
             spacing: 10,
-            children: [
+            children: template.pair(
               cover,
               Expanded(
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    Column(
-                      spacing: 5,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          showTitle
-                              ? entry.title
-                              : context.l10n.localizedEpisodeTitle(
-                                  entry.showTitle,
-                                ),
-                          textAlign: TextAlign.start,
-                          style: TextStyle(
-                            fontSize: theme.textTheme.bodyMedium!.fontSize,
-                            height: 1.42,
-                            letterSpacing: 0.3,
+                    if (template.reordered)
+                      Positioned.fill(
+                        bottom: 24,
+                        child: template.metadata(
+                          context,
+                          title: Text(
+                            showTitle
+                                ? entry.title
+                                : context.l10n.localizedEpisodeTitle(
+                                    entry.showTitle,
+                                  ),
                           ),
-                          maxLines: showTitle
-                              ? entry.ep != null
-                                    ? 1
-                                    : 2
-                              : 2,
-                          overflow: TextOverflow.ellipsis,
+                          extra:
+                              showTitle &&
+                                  entry.pageData?.part != null &&
+                                  entry.pageData!.part != entry.title
+                              ? Text(entry.pageData!.part!)
+                              : null,
                         ),
-                        if (showTitle) ...[
-                          if (entry.pageData?.part case final part?)
-                            if (part != entry.title)
+                      )
+                    else
+                      Column(
+                        spacing: 5,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            showTitle
+                                ? entry.title
+                                : context.l10n.localizedEpisodeTitle(
+                                    entry.showTitle,
+                                  ),
+                            textAlign: TextAlign.start,
+                            style: TextStyle(
+                              fontSize:
+                                  template.titleSize ??
+                                  theme.textTheme.bodyMedium!.fontSize,
+                              height: 1.42,
+                              letterSpacing: 0.3,
+                            ),
+                            maxLines: showTitle
+                                ? entry.ep != null
+                                      ? 1
+                                      : 2
+                                : 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (showTitle) ...[
+                            if (entry.pageData?.part case final part?)
+                              if (part != entry.title)
+                                Text(
+                                  part,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                            if (entry.ep?.showTitle case final showTitle?)
                               Text(
-                                part,
-                                maxLines: 1,
+                                context.l10n.localizedEpisodeTitle(showTitle),
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
                               ),
-                          if (entry.ep?.showTitle case final showTitle?)
-                            Text(
-                              context.l10n.localizedEpisodeTitle(showTitle),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
+                          ],
                         ],
-                      ],
-                    ),
+                      ),
                     if (entry.isCompleted) ...[
                       Positioned(
                         left: 0,
                         right: panel == null ? null : 32,
                         bottom: 0,
                         child: Text(
-                          '${entry.totalBytes.formatSize}${entry.ownerName != null ? '  ${entry.ownerName}' : ''}',
+                          '${entry.totalBytes.formatSize}${template.shows('author') && entry.ownerName != null ? '  ${entry.ownerName}' : ''}',
                           maxLines: panel == null ? null : 1,
                           overflow: panel == null
                               ? null
@@ -505,7 +530,7 @@ class DetailItem extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

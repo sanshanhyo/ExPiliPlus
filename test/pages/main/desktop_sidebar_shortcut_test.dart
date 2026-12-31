@@ -21,7 +21,7 @@ void main() {
         0,
         3,
         -1,
-        6,
+        DesktopSidebarShortcut.values.length,
       ], showWatchLater: false),
       [
         DesktopSidebarShortcut.offline,

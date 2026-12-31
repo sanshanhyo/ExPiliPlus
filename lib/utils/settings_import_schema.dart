@@ -20,6 +20,7 @@ import 'package:yuri/plugin/pl_player/models/fullscreen_mode.dart';
 import 'package:yuri/plugin/pl_player/models/play_repeat.dart';
 import 'package:yuri/plugin/pl_player/models/video_fit_type.dart';
 import 'package:yuri/services/startup_configuration.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/utils/preference_policy.dart';
 import 'package:yuri/utils/storage_key.dart';
 
@@ -148,6 +149,13 @@ abstract final class SettingsImportSchema {
     Map<String, dynamic> output,
   ) {
     switch (key) {
+      case StudioLayout.storageKey:
+        if (value is! Map) _invalid(key);
+        output[key] = {
+          ...StudioProfiles.fromMap(value).toMap(),
+          if (value[StudioProfiles.independentDefaults] == true)
+            StudioProfiles.independentDefaults: true,
+        };
       case SettingBoxKey.mobileLibraryLayouts:
         if (value is! Map ||
             value.entries.any(

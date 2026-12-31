@@ -95,11 +95,6 @@ List<SettingsModel> styleSettings(BuildContext context) {
         setKey: SettingBoxKey.desktopShowHotBanner,
         defaultVal: false,
       ),
-      NormalModel(
-        desktopId: SettingBoxKey.desktopSidebarShortcuts,
-        title: l10n.desktopSettingsSidebarShortcuts,
-        leading: const Icon(Icons.view_sidebar_outlined),
-      ),
     ],
     if (Platform.isLinux) _useSSDModel(context),
     SwitchModel(

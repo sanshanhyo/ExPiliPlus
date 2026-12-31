@@ -8,6 +8,7 @@ import 'package:yuri/pages/dynamics/widgets/mobile_feed_header.dart';
 import 'dart:async' show unawaited;
 
 import 'package:yuri/common/widgets/desktop_motion.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
 import 'package:yuri/common/widgets/scroll_physics.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/models/common/dynamic/dynamics_type.dart';
@@ -37,7 +38,9 @@ import 'package:material_ui/material_ui.dart' hide DraggableScrollableSheet;
 import 'package:get/get.dart';
 
 class DynamicsPage extends StatefulWidget {
-  const DynamicsPage({super.key});
+  const DynamicsPage({super.key, this.standalone = false});
+
+  final bool standalone;
 
   @override
   State<DynamicsPage> createState() => _DynamicsPageState();
@@ -45,7 +48,15 @@ class DynamicsPage extends StatefulWidget {
 
 class _DynamicsPageState extends CommonPageState<DynamicsPage>
     with AutomaticKeepAliveClientMixin {
-  final _dynamicsController = Get.putOrFind(DynamicsController.new);
+  // A hidden navigation destination can still be opened from a home shelf.
+  // Keep its scrolling, author selection and refresh state local to that panel.
+  late final _panelTag = widget.standalone
+      ? 'dynamics-${identityHashCode(this)}'
+      : null;
+  late final _dynamicsController = Get.putOrFind(
+    DynamicsController.new,
+    tag: _panelTag,
+  );
   UpPanelPosition get upPanelPosition => _dynamicsController.upPanelPosition;
   late final MainController _mainController = Get.find<MainController>();
   DesktopDynamicsController? _desktopFeedController;
@@ -62,6 +73,7 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
           bannedMids: () => owner.bannedMids,
           clearUnread: () => Get.find<MainController>().setDynCount(),
         ),
+        tag: _panelTag,
       );
       _dynamicsController.desktopFeedController = _desktopFeedController;
     }
@@ -69,8 +81,9 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
 
   bool get _isDesktopVisible =>
       mounted &&
-      _mainController.navigationBars[_mainController.selectedIndex.value] ==
-          NavigationBarType.dynamics;
+      (widget.standalone ||
+          _mainController.navigationBars[_mainController.selectedIndex.value] ==
+              NavigationBarType.dynamics);
 
   Future<void> _refreshDesktopFeed() async {
     _dynamicsController.singleRefresh();
@@ -424,13 +437,22 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
           children: [
             Obx(() {
               final author = controller.desktopSelectedMid.value;
-              return DesktopDynamicsHeader(
+              final header = DesktopDynamicsHeader(
                 searchController: _searchController,
                 searchFocus: _searchFocus,
                 onCreate: () => CreateDynPanel.onCreateDyn(context),
                 onShowAll: !showRail && author != -1
                     ? () => _selectDesktopAuthor(-1)
                     : null,
+              );
+              if (!widget.standalone) return header;
+              final panel = DesktopSidePanelScope.maybeOf(context);
+              return Row(
+                children: [
+                  if (panel == null) const BackButton(),
+                  Expanded(child: header),
+                  if (panel != null) panel.leading(context),
+                ],
               );
             }),
             Expanded(

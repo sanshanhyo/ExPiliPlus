@@ -1,3 +1,4 @@
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/widgets/media_library.dart';
 import 'package:yuri/common/style.dart';
 import 'package:yuri/common/widgets/button/icon_button.dart';
@@ -32,6 +33,7 @@ class VideoCardHLater extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final template = StudioVideoTemplate.of(context);
     final theme = Theme.of(context);
     final enableMultiSelect = ctr.enableMultiSelect.value;
 
@@ -110,13 +112,15 @@ class VideoCardHLater extends StatelessWidget {
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              AspectRatio(
-                aspectRatio: Style.aspectRatio,
-                child: _cover(theme),
+            children: [
+              ...template.pair(
+                AspectRatio(
+                  aspectRatio: Style.aspectRatio,
+                  child: _cover(theme),
+                ),
+                content(context, theme),
+                gap: const SizedBox(width: 10),
               ),
-              const SizedBox(width: 10),
-              content(context, theme),
             ],
           ),
         ),
@@ -152,6 +156,7 @@ class VideoCardHLater extends StatelessWidget {
   );
 
   Widget content(BuildContext context, ThemeData theme) {
+    final template = StudioVideoTemplate.of(context);
     final isPgc = videoItem.isPgc == true && videoItem.bangumi != null;
     Widget stat = StatWidget(
       type: StatType.play,
@@ -161,70 +166,88 @@ class VideoCardHLater extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: isPgc
-                ? [
-                    Text(
-                      videoItem.bangumi!.season!.title!,
-                      style: TextStyle(
-                        fontSize: theme.textTheme.bodyMedium!.fontSize,
-                        height: 1.42,
-                        letterSpacing: 0.3,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      videoItem.subtitle!,
-                      textAlign: TextAlign.start,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: theme.colorScheme.outline,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const Spacer(),
-                    stat,
-                  ]
-                : [
-                    Expanded(
-                      child: Text(
-                        videoItem.title!,
+          if (template.reordered)
+            template.metadata(
+              context,
+              title: Text(
+                (isPgc ? videoItem.bangumi?.season?.title : null) ??
+                    videoItem.title ??
+                    '',
+              ),
+              author: videoItem.owner?.name,
+              extra: isPgc ? Text(videoItem.subtitle ?? '') : null,
+              stats: stat,
+              right: 32,
+            )
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: isPgc
+                  ? [
+                      Text(
+                        videoItem.bangumi!.season!.title!,
                         style: TextStyle(
-                          fontSize: theme.textTheme.bodyMedium!.fontSize,
+                          fontSize:
+                              template.titleSize ??
+                              theme.textTheme.bodyMedium!.fontSize,
                           height: 1.42,
                           letterSpacing: 0.3,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    Text(
-                      videoItem.owner!.name!,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1,
-                        color: theme.colorScheme.outline,
-                        overflow: TextOverflow.clip,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Row(
-                      spacing: 8,
-                      children: [
-                        stat,
-                        StatWidget(
-                          type: StatType.danmaku,
-                          value: videoItem.stat?.danmaku,
+                      const SizedBox(height: 3),
+                      Text(
+                        videoItem.subtitle!,
+                        textAlign: TextAlign.start,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: theme.colorScheme.outline,
                         ),
-                      ],
-                    ),
-                  ],
-          ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const Spacer(),
+                      stat,
+                    ]
+                  : [
+                      Expanded(
+                        child: Text(
+                          videoItem.title!,
+                          style: TextStyle(
+                            fontSize:
+                                template.titleSize ??
+                                theme.textTheme.bodyMedium!.fontSize,
+                            height: 1.42,
+                            letterSpacing: 0.3,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Text(
+                        videoItem.owner!.name!,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 12,
+                          height: 1,
+                          color: theme.colorScheme.outline,
+                          overflow: TextOverflow.clip,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Row(
+                        spacing: 8,
+                        children: [
+                          stat,
+                          StatWidget(
+                            type: StatType.danmaku,
+                            value: videoItem.stat?.danmaku,
+                          ),
+                        ],
+                      ),
+                    ],
+            ),
           Positioned(
             right: 0,
             bottom: -8,

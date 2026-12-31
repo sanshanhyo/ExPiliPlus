@@ -6,7 +6,7 @@ import 'package:yuri/l10n/generated/app_localizations.dart';
 import 'package:yuri/models/common/theme/theme_type.dart';
 import 'package:yuri/pages/onboarding/preferences.dart';
 import 'package:yuri/pages/rcmd/widgets/desktop_feed_layout.dart';
-import 'package:yuri/pages/setting/desktop/desktop_setting_previews.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/services/ai_comment_filter_settings.dart';
 import 'package:yuri/services/ojinjinnet_nano_model.dart';
 import 'package:yuri/utils/storage.dart';
@@ -260,7 +260,7 @@ void main() {
   });
 
   testWidgets(
-    'appearance reads imported choices and density uses the feed preference',
+    'desktop appearance delegates density to the active home layout',
     (tester) async {
       await GStorage.setting.putAll({
         SettingBoxKey.themeMode: ThemeType.dark.index,
@@ -268,6 +268,7 @@ void main() {
         SettingBoxKey.defaultTextScale: 1.35,
         DesktopFeedLayout.preferenceKey: DesktopFeedDensity.standard.cardWidth,
       });
+      StudioLayout.attach(GStorage.setting);
       DesktopFeedLayout.instance.reload();
       await show(tester, const OnboardingAppearance(), width: 260, scale: 1.6);
       expect(tester.takeException(), isNull);
@@ -280,22 +281,30 @@ void main() {
       );
       expect(find.text('135%'), findsOneWidget);
       expect(find.text('700'), findsOneWidget);
-      final item = find.text('Dense');
+      expect(find.text('Dense'), findsNothing);
+      final item = find.byKey(const ValueKey('onboarding-home-layout'));
       await tester.ensureVisible(item);
       await tester.pumpAndSettle();
       await tester.tap(item);
       await tester.pumpAndSettle();
-      expect(DesktopFeedLayout.instance.density, DesktopFeedDensity.dense);
-      expect(
-        tester
-            .widget<SettingsDensitySample>(find.byType(SettingsDensitySample))
-            .density,
-        DesktopFeedDensity.dense,
-      );
-      expect(
-        GStorage.setting.get(DesktopFeedLayout.preferenceKey),
-        DesktopFeedDensity.dense.cardWidth,
-      );
+      expect(find.byKey(const ValueKey('studio-canvas-home')), findsOneWidget);
+      final size = find.byKey(const ValueKey('studio-size'));
+      expect(tester.widget<Slider>(size).value, 270);
+      await tester.drag(size, const Offset(40, 0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('取消'));
+      await tester.pumpAndSettle();
+      expect(GStorage.setting.get(StudioLayout.storageKey), isNull);
+      expect(DesktopFeedLayout.instance.value, 270);
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+      await tester.drag(size, const Offset(40, 0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('保存'));
+      await tester.pumpAndSettle();
+      StudioLayout.attach(GStorage.setting);
+      expect(DesktopFeedLayout.instance.value, greaterThan(270));
+      expect(GStorage.setting.get(DesktopFeedLayout.preferenceKey), 270);
       expect(Pref.themeType, ThemeType.dark);
       expect(tester.takeException(), isNull);
     },

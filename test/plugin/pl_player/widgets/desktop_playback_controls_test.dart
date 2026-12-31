@@ -1,13 +1,23 @@
 import 'package:yuri/l10n/app_localization_delegates.dart';
 import 'package:yuri/l10n/generated/app_localizations.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/plugin/pl_player/controller.dart';
 import 'package:yuri/plugin/pl_player/widgets/desktop_playback_actions.dart';
 import 'package:yuri/plugin/pl_player/widgets/desktop_playback_controls.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart' show Player;
+
+class _StudioBox extends Fake implements Box<dynamic> {
+  @override
+  dynamic get(dynamic key, {dynamic defaultValue}) => defaultValue;
+
+  @override
+  Future<void> put(dynamic key, dynamic value) async {}
+}
 
 class _PlayerDouble extends Fake implements PlPlayerController {
   final nativePlayer = _NativePlayerDouble();
@@ -56,6 +66,144 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
+  testWidgets('player uses saved spacer, button order, visibility and size', (
+    tester,
+  ) async {
+    StudioLayout.attach(_StudioBox());
+    addTearDown(() => StudioLayout.attach(_StudioBox()));
+    var taps = 0;
+    await tester.pumpWidget(
+      _app(
+        SizedBox(
+          width: 600,
+          child: DesktopStudioPlaybackControls(
+            playback: {
+              'play': GestureDetector(
+                onTap: () => taps++,
+                child: const SizedBox.square(
+                  dimension: 30,
+                  child: Icon(Icons.play_arrow),
+                ),
+              ),
+              'time': const Text('03:52'),
+            },
+            options: const {
+              'speed': Icon(Icons.speed),
+              'danmaku': Icon(Icons.chat),
+            },
+            window: const {'fullscreen': Icon(Icons.fullscreen)},
+            separateDanmakuBar: true,
+          ),
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.chat), findsNothing);
+    expect(find.text('03:52'), findsOneWidget);
+    await const StudioLayout()
+        .withItems(StudioArea.player, [
+          'speed',
+          'play',
+          'space',
+          'danmaku',
+          'fullscreen',
+        ])
+        .withSize(StudioArea.player, 44)
+        .save();
+    await tester.pumpAndSettle();
+    expect(find.text('03:52'), findsNothing);
+    final play = tester.getCenter(find.byIcon(Icons.play_arrow));
+    expect(tester.getCenter(find.byIcon(Icons.speed)).dx, lessThan(play.dx));
+    expect(
+      tester.getCenter(find.byIcon(Icons.chat)).dx,
+      greaterThan(play.dx + 300),
+    );
+    expect(
+      tester.getSize(find.byType(DesktopStudioPlaybackControls)).height,
+      44,
+    );
+    await tester.tapAt(play);
+    expect(taps, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'resizing only keeps the composer centered and the duplicate DM toggle hidden',
+    (tester) async {
+      StudioLayout.attach(_StudioBox());
+      addTearDown(() => StudioLayout.attach(_StudioBox()));
+      await const StudioLayout().withSize(StudioArea.player, 38).save();
+      await tester.pumpWidget(
+        _app(
+          const SizedBox(
+            width: 800,
+            child: DesktopStudioPlaybackControls(
+              playback: {'play': Icon(Icons.play_arrow)},
+              options: {
+                'danmaku': Icon(Icons.chat),
+                'speed': Icon(Icons.speed),
+              },
+              window: {'fullscreen': Icon(Icons.fullscreen)},
+              separateDanmakuBar: true,
+              composer: SizedBox(
+                width: double.infinity,
+                height: 30,
+                child: Text('composer'),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.chat), findsNothing);
+      final player = tester.getCenter(find.byIcon(Icons.play_arrow));
+      final composer = tester.getCenter(find.text('composer'));
+      expect(composer.dy, player.dy);
+      expect(composer.dx, greaterThan(player.dx));
+      expect(
+        composer.dx,
+        lessThan(tester.getCenter(find.byIcon(Icons.speed)).dx),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('custom player wraps and preserves the full-screen composer', (
+    tester,
+  ) async {
+    StudioLayout.attach(_StudioBox());
+    addTearDown(() => StudioLayout.attach(_StudioBox()));
+    await const StudioLayout().withSize(StudioArea.player, 44).save();
+    await tester.pumpWidget(
+      _app(
+        SizedBox(
+          width: 280,
+          child: DesktopStudioPlaybackControls(
+            playback: {
+              for (final id in StudioArea.player.defaults)
+                if (id != 'space') id: SizedBox(width: 44, child: Text(id)),
+            },
+            options: const {},
+            window: const {},
+            separateDanmakuBar: true,
+            composer: const SizedBox(
+              height: 30,
+              width: double.infinity,
+              child: Text('composer'),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getCenter(find.text('composer')).dy,
+      greaterThan(tester.getCenter(find.text('play')).dy),
+    );
+    expect(
+      tester.getCenter(find.text('play')).dy,
+      lessThan(tester.getCenter(find.text('quality')).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   test('playback links preserve the current part, episode and time', () {
     expect(
       desktopPlaybackLink(

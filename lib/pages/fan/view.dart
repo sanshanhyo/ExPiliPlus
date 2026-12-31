@@ -105,7 +105,7 @@ class _FansPageState extends FollowTypePageState<FansPage> {
         automaticallyImplyLeading: false,
         title: DesktopPanelTitle(
           '/fan',
-          arguments: () => {'mid': widget.mid},
+          arguments: () => {'mid': controller.mid},
           child: controller.isOwner
               ? Text(l10n.mineFollowers)
               : Obx(

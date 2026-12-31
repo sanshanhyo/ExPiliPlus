@@ -132,7 +132,7 @@ class _FollowPageState extends State<FollowPage>
       arguments: () {
         final index = _followController.tabController?.index ?? 0;
         return {
-          'mid': widget.mid,
+          'mid': _followController.mid,
           if (index > 0) 'initialTagId': _followController.tabs[index].tagid,
         };
       },
@@ -163,7 +163,9 @@ class _FollowPageState extends State<FollowPage>
                 if (_followController.followState.value is! Success) {
                   return;
                 }
-                MobilePageRoute.open<void>(FollowTagSortPage(controller: _followController));
+                MobilePageRoute.open<void>(
+                  FollowTagSortPage(controller: _followController),
+                );
               },
               icon: const Icon(Icons.sort),
               tooltip: context.l10n.followSortGroups,

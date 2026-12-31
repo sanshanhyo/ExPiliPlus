@@ -1,10 +1,15 @@
 import 'package:yuri/common/style.dart';
+import 'package:yuri/common/widgets/video_card/video_card_h.dart';
+import 'package:yuri/models/model_hot_video_item.dart';
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/widgets/image/network_img_layer.dart';
 import 'package:yuri/l10n/app_localization_delegates.dart';
 import 'package:yuri/l10n/generated/app_localizations.dart';
 import 'package:yuri/models/model_rec_video_item.dart';
 import 'package:yuri/models_new/video/video_shot/data.dart';
+import 'package:yuri/pages/rcmd/widgets/desktop_feed_layout.dart';
 import 'package:yuri/pages/rcmd/widgets/desktop_video_card.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/pages/rcmd/widgets/desktop_video_preview.dart';
 import 'package:yuri/utils/accounts.dart';
 import 'package:yuri/utils/accounts/account.dart';
@@ -82,7 +87,12 @@ Future<void> _pumpCard(
             width: width,
             height: listLayout
                 ? null
-                : width / Style.aspectRatio16x9 + 90 * textScale,
+                : DesktopFeedGeometry(
+                    studio: StudioLayout.current,
+                    width: width,
+                    cardWidth: width,
+                    textScaler: TextScaler.linear(textScale),
+                  ).itemExtent,
             child: DesktopVideoCard(
               listLayout: listLayout,
               videoItem: video ?? _video(),
@@ -103,6 +113,213 @@ void main() {
   });
   setUp(() => Get.testMode = true);
   tearDown(Get.reset);
+
+  testWidgets(
+    'title size alone preserves the original uploader avatar and header',
+    (tester) async {
+      StudioLayout.attach(GStorage.setting);
+      addTearDown(() => StudioLayout.attach(GStorage.setting));
+      final video = _video(avatar: 'https://example.invalid/avatar.jpg');
+      for (final scale in [.85, 1.0, 1.6, 2.0]) {
+        await const StudioLayout().withSize(StudioArea.card, 18).save();
+        await _pumpCard(tester, width: 170, textScale: scale, video: video);
+        final image = find.byWidgetPredicate(
+          (w) =>
+              w is NetworkImgLayer &&
+              w.src == 'https://example.invalid/avatar.jpg',
+        );
+        expect(tester.getSize(image), const Size(30, 30));
+        expect(
+          tester.getTopLeft(image).dx,
+          lessThan(tester.getTopLeft(find.text(video.title)).dx),
+        );
+        expect(tester.widget<Text>(find.text(video.title)).style?.fontSize, 18);
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  testWidgets(
+    'live compact templates move the cover and metadata without removing actions',
+    (tester) async {
+      StudioLayout.attach(GStorage.setting);
+      addTearDown(() => StudioLayout.attach(GStorage.setting));
+      var taps = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StudioCardScope(
+            child: Builder(
+              builder: (context) {
+                final template = StudioVideoTemplate.of(context);
+                return Material(
+                  child: Center(
+                    child: SizedBox(
+                      width: 300,
+                      height: 68,
+                      child: Row(
+                        children: [
+                          ...template.pair(
+                            const SizedBox(width: 88, child: Text('cover')),
+                            Expanded(
+                              child: template.metadata(
+                                context,
+                                title: const Text('video'),
+                                author: 'owner',
+                                date: 'date',
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () => taps++,
+                            icon: const Icon(Icons.more_horiz),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getCenter(find.text('cover')).dx,
+        lessThan(tester.getCenter(find.text('video')).dx),
+      );
+      await const StudioLayout().withItems(StudioArea.card, [
+        'date',
+        'title',
+        'cover',
+      ]).save();
+      await tester.pumpAndSettle();
+      expect(find.text('owner'), findsNothing);
+      expect(
+        tester.getCenter(find.text('cover')).dx,
+        greaterThan(tester.getCenter(find.text('video')).dx),
+      );
+      expect(
+        tester.getCenter(find.text('date')).dy,
+        lessThan(tester.getCenter(find.text('video')).dy),
+      );
+      await tester.tap(find.byIcon(Icons.more_horiz));
+      expect(taps, 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'hot and ranked video templates reorder without breaking card taps',
+    (tester) async {
+      StudioLayout.attach(GStorage.setting);
+      addTearDown(() => StudioLayout.attach(GStorage.setting));
+      final item = HotVideoItemModel.fromJson({
+        'aid': 170001,
+        'bvid': 'BV17x411w7KC',
+        'cid': 279786,
+        'pic': '',
+        'title': '热门投稿',
+        'duration': 314,
+        'pubdate': 1700000000,
+        'owner': {'mid': 1001, 'name': '视频作者'},
+        'stat': {'view': 125000, 'danmaku': 324},
+      });
+      var taps = 0;
+      await const StudioLayout()
+          .withItems(.card, ['stats', 'title', 'cover'])
+          .withSize(.card, 18)
+          .save();
+      await tester.pumpWidget(
+        GetMaterialApp(
+          locale: const Locale('zh'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 360,
+                height: 100,
+                child: VideoCardH(videoItem: item, onTap: () => taps++),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('视频作者'), findsNothing);
+      expect(
+        tester.getCenter(find.byType(NetworkImgLayer)).dx,
+        greaterThan(tester.getCenter(find.text('热门投稿')).dx),
+      );
+      expect(
+        tester.getCenter(find.byKey(const ValueKey('studio-meta-stats'))).dy,
+        lessThan(tester.getCenter(find.text('热门投稿')).dy),
+      );
+      await tester.tap(find.text('热门投稿'));
+      expect(taps, 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('custom metadata follows the saved order and fits large text', (
+    tester,
+  ) async {
+    StudioLayout.attach(GStorage.setting);
+    addTearDown(() => StudioLayout.attach(GStorage.setting));
+    await const StudioLayout()
+        .withItems(StudioArea.card, [
+          'title',
+          'cover',
+          'stats',
+          'author',
+          'date',
+        ])
+        .withSize(StudioArea.card, 18)
+        .save();
+    for (final scale in [0.85, 1.0, 1.6, 2.0]) {
+      await _pumpCard(
+        tester,
+        width: 168,
+        textScale: scale,
+        video: _video(
+          duration: 247,
+          avatar: 'https://example.invalid/avatar.jpg',
+        ),
+      );
+      final ids = ['title', 'cover', 'stats', 'author', 'date'];
+      final rows = ids
+          .map((id) => tester.getRect(find.byKey(ValueKey('card-$id'))))
+          .toList();
+      for (var i = 1; i < rows.length; i++) {
+        expect(rows[i].top, greaterThan(rows[i - 1].bottom));
+      }
+      expect(
+        tester.widget<Text>(find.textContaining('这是一个桌面')).style?.fontSize,
+        18,
+      );
+      expect(find.text('04:07'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('cover-only card collapses metadata without losing the menu', (
+    tester,
+  ) async {
+    StudioLayout.attach(GStorage.setting);
+    addTearDown(() => StudioLayout.attach(GStorage.setting));
+    await const StudioLayout().withItems(StudioArea.card, ['cover']).save();
+    await _pumpCard(tester, width: 202, textScale: 1);
+    expect(find.textContaining('记录生活'), findsNothing);
+    expect(find.textContaining('这是一个桌面'), findsNothing);
+    expect(
+      tester.getSize(find.byType(DesktopVideoCard)).height,
+      closeTo(202 / Style.aspectRatio16x9, .01),
+    );
+    await tester.tapAt(const Offset(40, 50), buttons: kSecondaryMouseButton);
+    await tester.pumpAndSettle();
+    expect(find.text('复制链接'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   for (final (width, scale) in [(180.0, 1.0), (240.0, 1.3), (190.0, 2.0)]) {
     testWidgets('desktop card fits $width wide at $scale text scale', (

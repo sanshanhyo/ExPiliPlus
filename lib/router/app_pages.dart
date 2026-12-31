@@ -30,6 +30,9 @@ import 'package:yuri/pages/history_search/view.dart';
 import 'package:yuri/pages/home/view.dart';
 import 'package:yuri/pages/hot/view.dart';
 import 'package:yuri/pages/later/view.dart';
+import 'package:yuri/pages/later/widgets/desktop_watch_later_panel.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
+import 'package:material_ui/material_ui.dart' show Builder;
 import 'package:yuri/pages/later_search/view.dart';
 import 'package:yuri/pages/live_dm_block/view.dart';
 import 'package:yuri/pages/live_room/view.dart';
@@ -96,7 +99,10 @@ class Routes {
     // 首页(推荐)
     GetPage(name: '/home', page: () => const HomePage()),
     // 热门
-    GetPage(name: '/hot', page: () => const HotPage()),
+    GetPage(
+      name: '/hot',
+      page: () => HotPage(standalone: PlatformUtils.isDesktop),
+    ),
     GetPage(
       name: PgcDestination.path,
       page: () => MobilePgcDetailPage(
@@ -181,7 +187,17 @@ class Routes {
     //
     GetPage(name: '/favDetail', page: () => const FavDetailPage()),
     // 稍后再看
-    GetPage(name: '/later', page: () => const LaterPage()),
+    GetPage(
+      name: '/later',
+      page: () => PlatformUtils.isDesktop
+          ? Builder(
+              builder: (context) =>
+                  DesktopSidePanelScope.maybeOf(context) == null
+                  ? const LaterPage()
+                  : buildDesktopWatchLaterPanel(context),
+            )
+          : const LaterPage(),
+    ),
     // 历史记录
     GetPage(name: '/history', page: () => const HistoryPage()),
     // 搜索页面
@@ -199,7 +215,10 @@ class Routes {
     // 搜索结果
     GetPage(name: '/searchResult', page: () => const SearchResultPage()),
     // 动态
-    GetPage(name: '/dynamics', page: () => const DynamicsPage()),
+    GetPage(
+      name: '/dynamics',
+      page: () => DynamicsPage(standalone: PlatformUtils.isDesktop),
+    ),
     // 动态详情
     GetPage(name: '/dynamicDetail', page: () => const DynamicDetailPage()),
     // 关注

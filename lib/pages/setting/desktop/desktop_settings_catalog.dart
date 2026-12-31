@@ -2,7 +2,6 @@ import 'package:yuri/pages/setting/models/follow_wheel_setting.dart';
 import 'package:yuri/pages/setting/models/visual_effect_settings.dart';
 import 'package:yuri/utils/device_utils.dart';
 import 'package:yuri/l10n/generated/app_localizations.dart';
-import 'package:yuri/models/common/desktop_sidebar_shortcut.dart';
 import 'package:yuri/models/common/setting_type.dart';
 import 'package:yuri/pages/setting/desktop/desktop_settings_catalog_entries.dart';
 import 'package:yuri/pages/setting/desktop/desktop_settings_catalog_resets.dart';
@@ -213,7 +212,7 @@ class DesktopSettingsCatalog {
       entries: [
         for (final id in ids)
           if (remaining.remove(id) case final model?)
-            _createEntry(l10n, id, model, advanced: advanced),
+            _createEntry(l10n, id, model, advanced: advanced, mobile: mobile),
       ],
     );
 
@@ -340,10 +339,9 @@ class DesktopSettingsCatalog {
           ]),
           section('sidebar', l10n.desktopSettingsNavigation, [
             'navBarSort',
-            SettingBoxKey.desktopSidebarShortcuts,
             SettingBoxKey.desktopLivePreview,
             SettingBoxKey.desktopShowHotBanner,
-            'cardWidthLimits',
+            if (mobile) 'cardWidthLimits' else SettingBoxKey.smallCardWidth,
             'memberTab',
             SettingBoxKey.showMemberShop,
           ]),
@@ -446,7 +444,6 @@ class DesktopSettingsCatalog {
         sections: sections([
           section('recommendation', l10n.settingsRecommendationFeedTitle, [
             SettingBoxKey.rcmdSource,
-            'desktopRecommendCardWidth',
             SettingBoxKey.desktopHoverVideoPreview,
             SettingBoxKey.desktopCoverWatchProgress,
             SettingBoxKey.enableSaveLastData,
@@ -754,7 +751,7 @@ class DesktopSettingsCatalog {
           title: l10n.commonOther,
           entries: [
             for (final MapEntry(:key, :value) in remaining.entries)
-              _createEntry(l10n, key, value, advanced: true),
+              _createEntry(l10n, key, value, advanced: true, mobile: mobile),
           ],
         ),
       );
@@ -814,6 +811,7 @@ DesktopSettingsEntry _createEntry(
   String id,
   SettingsModel model, {
   required bool advanced,
+  required bool mobile,
 }) {
   final switchModel = switch (model) {
     SwitchModel() => model,
@@ -853,11 +851,7 @@ DesktopSettingsEntry _createEntry(
       ],
       'incognito' => l10n.desktopSettingsAliasIncognito.split('|'),
       'themeMode' || 'customColor' => l10n.desktopSettingsAliasTheme.split('|'),
-      'navBarSort' => l10n.desktopSettingsAliasSidebar.split('|'),
-      SettingBoxKey.desktopSidebarShortcuts => [
-        for (final item in DesktopSidebarShortcut.values)
-          item.localizedLabel(l10n),
-      ],
+      'navBarSort' when mobile => l10n.desktopSettingsAliasSidebar.split('|'),
       SettingBoxKey.followWheelAuthors => [
         l10n.followWheelGroups,
         l10n.followWheelCreators,
@@ -881,6 +875,8 @@ DesktopSettingsEntry _createEntry(
 /// Platform controls hidden from the desktop catalog. Existing mobile editors
 /// continue to read and write these original preferences.
 const _desktopHiddenIds = {
+  // Desktop exposes only secondary-list width. Studio owns the home feed.
+  'cardWidthLimits',
   SettingBoxKey.horizontalMemberPage,
   SettingBoxKey.horizontalScreen,
   SettingBoxKey.optTabletNav,
@@ -914,7 +910,6 @@ const _desktopOnly = {
   SettingBoxKey.minimizeOnExit,
   SettingBoxKey.showTrayIcon,
   'useServerSideDecoration',
-  SettingBoxKey.desktopSidebarShortcuts,
   SettingBoxKey.desktopLivePreview,
   SettingBoxKey.desktopShowHotBanner,
   SettingBoxKey.pauseOnMinimize,

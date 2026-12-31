@@ -1,3 +1,4 @@
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/widgets/glass_motion.dart';
 
 import 'dart:async';
@@ -21,94 +22,98 @@ import 'package:material_ui/material_ui.dart';
 
 const _pageSize = 20;
 
-Future<void> showDesktopWatchLaterPanel(BuildContext context) {
+Future<void> showDesktopWatchLaterPanel(BuildContext context) =>
+    showDesktopSidePanel(
+      context,
+      routeName: '/watchLaterPanel',
+      builder: buildDesktopWatchLaterPanel,
+    );
+
+Widget buildDesktopWatchLaterPanel(BuildContext context) {
   final account = Accounts.main;
   final title = context.l10n.mineWatchLater;
-
-  return showDesktopSidePanel(
-    context,
-    routeName: '/watchLaterPanel',
-    builder: (panelContext) {
-      final close = DesktopSidePanelScope.maybeOf(panelContext)!.close;
-      return DesktopWatchLaterPanel(
-        isLoggedIn: account.isLogin,
-        onClose: close,
-        onLogin: () => close(() => Get.toNamed('/loginPage')),
-        onOpenList: () => close(() => Get.toNamed('/later')),
-        loadPage: (page) async {
-          if (!identical(Accounts.main, account)) {
-            return const Error(null);
-          }
-          final result = await UserHttp.seeYouLater(
-            page: page,
-            ps: _pageSize,
-          );
-          return identical(Accounts.main, account) ? result : const Error(null);
-        },
-        removeItem: (item) async {
-          if (!identical(Accounts.main, account)) {
-            return const Error(null);
-          }
-          final aid = item.aid!;
-          final result = await UserHttp.toViewDel(aids: aid);
-          if (result.isSuccess) {
-            DesktopWatchLaterChanges.didRemove(
-              mid: account.mid,
-              aid: aid,
-              bvid: item.bvid,
-            );
-            if (identical(Accounts.main, account) &&
-                Get.isRegistered<MineController>()) {
-              final later = Get.find<MineController>().laterCtr;
-              if (later != null) {
-                later.onRefresh(isManual: false).ignore();
-              }
-            }
-          }
-          return result;
-        },
-        onPlay: (item) => close(() {
-          if (!identical(Accounts.main, account)) return;
-          unawaited(
-            onPushLater(
-              item,
-              onViewLater: (cid) {
-                if (!identical(Accounts.main, account)) return;
-                PageUtils.toVideoPage(
-                  aid: item.aid,
-                  bvid: _bvid(item),
-                  cid: cid,
-                  cover: item.pic,
-                  title: item.title,
-                  dimension: item.dimension,
-                  extraArguments: const {'viewLater': true},
-                );
-              },
-            ),
-          );
-        }),
-        onPlayAll: (item, count) => close(() {
-          if (!identical(Accounts.main, account)) return;
-          PageUtils.toVideoPage(
-            aid: item.aid,
-            bvid: _bvid(item),
-            cid: item.cid!,
-            cover: item.pic,
-            title: item.title,
-            dimension: item.dimension,
-            extraArguments: {
-              'oid': item.aid,
-              'sourceType': SourceType.watchLater,
-              'count': count,
-              'favTitle': title,
-              'mediaId': account.mid,
-              'desc': false,
-              'isContinuePlaying': true,
-            },
-          );
-        }),
+  final close = DesktopSidePanelScope.maybeOf(context)!.close;
+  return DesktopWatchLaterPanel(
+    key: ObjectKey(account),
+    isLoggedIn: account.isLogin,
+    onClose: close,
+    onLogin: () => close(() => Get.toNamed('/loginPage')),
+    onOpenList: () => close(() {
+      if (!identical(Accounts.main, account)) return;
+      Get.toNamed('/later', parameters: {'fullscreen': '1'});
+    }),
+    loadPage: (page) async {
+      if (!identical(Accounts.main, account)) {
+        return const Error(null);
+      }
+      final result = await UserHttp.seeYouLater(
+        page: page,
+        ps: _pageSize,
       );
+      return identical(Accounts.main, account) ? result : const Error(null);
     },
+    removeItem: (item) async {
+      if (!identical(Accounts.main, account)) {
+        return const Error(null);
+      }
+      final aid = item.aid!;
+      final result = await UserHttp.toViewDel(aids: aid);
+      if (result.isSuccess) {
+        DesktopWatchLaterChanges.didRemove(
+          mid: account.mid,
+          aid: aid,
+          bvid: item.bvid,
+        );
+        if (identical(Accounts.main, account) &&
+            Get.isRegistered<MineController>()) {
+          final later = Get.find<MineController>().laterCtr;
+          if (later != null) {
+            later.onRefresh(isManual: false).ignore();
+          }
+        }
+      }
+      return result;
+    },
+    onPlay: (item) => close(() {
+      if (!identical(Accounts.main, account)) return;
+      unawaited(
+        onPushLater(
+          item,
+          onViewLater: (cid) {
+            if (!identical(Accounts.main, account)) return;
+            PageUtils.toVideoPage(
+              aid: item.aid,
+              bvid: _bvid(item),
+              cid: cid,
+              cover: item.pic,
+              title: item.title,
+              dimension: item.dimension,
+              extraArguments: const {'viewLater': true},
+            );
+          },
+        ),
+      );
+    }),
+    onPlayAll: (item, count) => close(() {
+      if (!identical(Accounts.main, account)) return;
+      PageUtils.toVideoPage(
+        aid: item.aid,
+        bvid: _bvid(item),
+        cid: item.cid!,
+        cover: item.pic,
+        title: item.title,
+        dimension: item.dimension,
+        extraArguments: {
+          'oid': item.aid,
+          'sourceType': SourceType.watchLater,
+          'count': count,
+          'favTitle': title,
+          'mediaId': account.mid,
+          'desc': false,
+          'isContinuePlaying': true,
+        },
+      );
+    }),
   );
 }
 
@@ -373,12 +378,61 @@ class _DesktopWatchLaterPanelState extends State<DesktopWatchLaterPanel> {
         final isRemoving = _removing != null && _removing == item.aid;
         final removeFailed =
             _failedRemoval != null && _failedRemoval == item.aid;
+        final template = StudioVideoTemplate.of(context);
+        final remove = IconButton(
+          tooltip: l10n.commonRemove,
+          onPressed: item.aid != null && !_loading && _removing == null
+              ? () => _remove(item)
+              : null,
+          icon: isRemoving
+              ? const SizedBox.square(
+                  dimension: 16,
+                  child: GlassMotion.ring(),
+                )
+              : const Icon(Icons.remove_circle_outline, size: 20),
+        );
+        final thumb = NetworkImgLayer(src: item.pic, width: 88, height: 49.5);
+        if (template.reordered) {
+          return InkWell(
+            onTap: _canPlay(item) && !isRemoving
+                ? () => widget.onPlay(item)
+                : null,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+              child: Row(
+                children: [
+                  ...template.pair(
+                    thumb,
+                    Expanded(
+                      child: template.metadata(
+                        context,
+                        title: Text(item.title ?? ''),
+                        author: owner,
+                        extra: removeFailed
+                            ? Text(l10n.commonTapToRetry)
+                            : null,
+                        stats: item.stat?.view == null
+                            ? null
+                            : Text('▷ ${item.stat!.view}'),
+                      ),
+                    ),
+                    gap: const SizedBox(width: 10),
+                  ),
+                  remove,
+                ],
+              ),
+            ),
+          );
+        }
         return ListTile(
           contentPadding: const EdgeInsets.only(left: 16, right: 8),
           minLeadingWidth: 88,
-          leading: NetworkImgLayer(src: item.pic, width: 88, height: 49.5),
+          leading: thumb,
           title: Text(
             item.title ?? '',
+            style: template.titleSize == null
+                ? null
+                : TextStyle(fontSize: template.titleSize),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -387,18 +441,7 @@ class _DesktopWatchLaterPanelState extends State<DesktopWatchLaterPanel> {
               : owner != null
               ? Text(owner, maxLines: 1, overflow: TextOverflow.ellipsis)
               : null,
-          trailing: IconButton(
-            tooltip: l10n.commonRemove,
-            onPressed: item.aid != null && !_loading && _removing == null
-                ? () => _remove(item)
-                : null,
-            icon: isRemoving
-                ? const SizedBox.square(
-                    dimension: 16,
-                    child: GlassMotion.ring(),
-                  )
-                : const Icon(Icons.remove_circle_outline, size: 20),
-          ),
+          trailing: remove,
           onTap: _canPlay(item) && !isRemoving
               ? () => widget.onPlay(item)
               : null,

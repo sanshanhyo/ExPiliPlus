@@ -1,3 +1,4 @@
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/style.dart';
 import 'package:yuri/common/widgets/badge.dart';
 import 'package:yuri/common/widgets/image/image_save.dart';
@@ -37,6 +38,7 @@ class VideoCardHMemberVideo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final template = StudioVideoTemplate.of(context);
     final theme = Theme.of(context);
     final hasProgress =
         videoItem.history != null &&
@@ -95,125 +97,127 @@ class VideoCardHMemberVideo extends StatelessWidget {
                 direction: vertical ? Axis.vertical : Axis.horizontal,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _cover(
-                    context,
-                    child: LayoutBuilder(
-                      builder: (context, boxConstraints) {
-                        final double maxWidth = boxConstraints.maxWidth;
-                        final double maxHeight = boxConstraints.maxHeight;
-                        return Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            if (PlatformUtils.isDesktop)
-                              ClipRRect(
-                                borderRadius: DesktopVideoThumbnail.radius,
-                                child: DesktopVideoThumbnail.archive(
-                                  videoItem,
-                                  boxConstraints.biggest,
-                                  hasProgress: hasProgress,
-                                ),
-                              )
-                            else
-                              NetworkImgLayer(
-                                src: videoItem.cover,
-                                width: maxWidth,
-                                height: maxHeight,
-                              ),
-                            if (fromViewAid != null &&
-                                fromViewAid == videoItem.param)
-                              Positioned.fill(
-                                child: DecoratedBox(
-                                  decoration: const BoxDecoration(
-                                    borderRadius: Style.mdRadius,
-                                    color: Colors.black54,
+                  ...template.pair(
+                    _cover(
+                      context,
+                      child: LayoutBuilder(
+                        builder: (context, boxConstraints) {
+                          final double maxWidth = boxConstraints.maxWidth;
+                          final double maxHeight = boxConstraints.maxHeight;
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              if (PlatformUtils.isDesktop)
+                                ClipRRect(
+                                  borderRadius: DesktopVideoThumbnail.radius,
+                                  child: DesktopVideoThumbnail.archive(
+                                    videoItem,
+                                    boxConstraints.biggest,
+                                    hasProgress: hasProgress,
                                   ),
-                                  child: Center(
-                                    child: Text(
-                                      context.l10n.memberLastWatched,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 15,
-                                        letterSpacing: 5,
+                                )
+                              else
+                                NetworkImgLayer(
+                                  src: videoItem.cover,
+                                  width: maxWidth,
+                                  height: maxHeight,
+                                ),
+                              if (fromViewAid != null &&
+                                  fromViewAid == videoItem.param)
+                                Positioned.fill(
+                                  child: DecoratedBox(
+                                    decoration: const BoxDecoration(
+                                      borderRadius: Style.mdRadius,
+                                      color: Colors.black54,
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        context.l10n.memberLastWatched,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 15,
+                                          letterSpacing: 5,
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            if (videoItem.badges?.isNotEmpty == true)
-                              PBadge(
-                                text: videoItem.badges!
-                                    .map((item) => item.text)
-                                    .join('|'),
-                                right: 6.0,
-                                top: 6.0,
-                                type: videoItem.badges!.first.text == '充电专属'
-                                    ? PBadgeType.error
-                                    : PBadgeType.primary,
-                              ),
-                            if (hasProgress) ...[
-                              Builder(
-                                builder: (context) {
-                                  try {
-                                    return Positioned(
-                                      left: 0,
-                                      right: 0,
-                                      bottom: 0,
-                                      child: VideoProgressIndicator(
-                                        color: theme.colorScheme.primary,
-                                        backgroundColor: theme
-                                            .colorScheme
-                                            .secondaryContainer,
-                                        progress:
-                                            videoItem.history!.progress! /
-                                            videoItem.history!.duration!,
-                                      ),
-                                    );
-                                  } catch (_) {
-                                    return const SizedBox.shrink();
-                                  }
-                                },
-                              ),
-                              Builder(
-                                builder: (context) {
-                                  try {
-                                    return PBadge(
-                                      text:
-                                          videoItem.history!.progress ==
-                                              videoItem.history!.duration
-                                          ? context.l10n.videoStatusWatched
-                                          : '${DurationUtils.formatDuration(videoItem.history!.progress)}/${DurationUtils.formatDuration(videoItem.history!.duration)}',
-                                      right: 6.0,
-                                      bottom: 6.0,
-                                      type: PBadgeType.gray,
-                                    );
-                                  } catch (_) {
-                                    return PBadge(
-                                      text: DurationUtils.formatDuration(
-                                        videoItem.duration,
-                                      ),
-                                      right: 6.0,
-                                      bottom: 6.0,
-                                      type: PBadgeType.gray,
-                                    );
-                                  }
-                                },
-                              ),
-                            ] else if (videoItem.duration > 0)
-                              PBadge(
-                                text: DurationUtils.formatDuration(
-                                  videoItem.duration,
+                              if (videoItem.badges?.isNotEmpty == true)
+                                PBadge(
+                                  text: videoItem.badges!
+                                      .map((item) => item.text)
+                                      .join('|'),
+                                  right: 6.0,
+                                  top: 6.0,
+                                  type: videoItem.badges!.first.text == '充电专属'
+                                      ? PBadgeType.error
+                                      : PBadgeType.primary,
                                 ),
-                                right: 6.0,
-                                bottom: 6.0,
-                                type: PBadgeType.gray,
-                              ),
-                          ],
-                        );
-                      },
+                              if (hasProgress) ...[
+                                Builder(
+                                  builder: (context) {
+                                    try {
+                                      return Positioned(
+                                        left: 0,
+                                        right: 0,
+                                        bottom: 0,
+                                        child: VideoProgressIndicator(
+                                          color: theme.colorScheme.primary,
+                                          backgroundColor: theme
+                                              .colorScheme
+                                              .secondaryContainer,
+                                          progress:
+                                              videoItem.history!.progress! /
+                                              videoItem.history!.duration!,
+                                        ),
+                                      );
+                                    } catch (_) {
+                                      return const SizedBox.shrink();
+                                    }
+                                  },
+                                ),
+                                Builder(
+                                  builder: (context) {
+                                    try {
+                                      return PBadge(
+                                        text:
+                                            videoItem.history!.progress ==
+                                                videoItem.history!.duration
+                                            ? context.l10n.videoStatusWatched
+                                            : '${DurationUtils.formatDuration(videoItem.history!.progress)}/${DurationUtils.formatDuration(videoItem.history!.duration)}',
+                                        right: 6.0,
+                                        bottom: 6.0,
+                                        type: PBadgeType.gray,
+                                      );
+                                    } catch (_) {
+                                      return PBadge(
+                                        text: DurationUtils.formatDuration(
+                                          videoItem.duration,
+                                        ),
+                                        right: 6.0,
+                                        bottom: 6.0,
+                                        type: PBadgeType.gray,
+                                      );
+                                    }
+                                  },
+                                ),
+                              ] else if (videoItem.duration > 0)
+                                PBadge(
+                                  text: DurationUtils.formatDuration(
+                                    videoItem.duration,
+                                  ),
+                                  right: 6.0,
+                                  bottom: 6.0,
+                                  type: PBadgeType.gray,
+                                ),
+                            ],
+                          );
+                        },
+                      ),
                     ),
+                    content(context, theme),
+                    gap: const SizedBox(width: 10, height: 8),
                   ),
-                  const SizedBox(width: 10, height: 8),
-                  content(context, theme),
                 ],
               ),
             ),
@@ -251,6 +255,35 @@ class VideoCardHMemberVideo extends StatelessWidget {
     final isCurr =
         (fromViewAid != null && fromViewAid == videoItem.param) ||
         (videoItem.bvid != null && videoItem.bvid == bvid);
+    final template = StudioVideoTemplate.of(context);
+    if (template.reordered) {
+      return Expanded(
+        child: template.metadata(
+          context,
+          title: Text(
+            videoItem.title,
+            style: isCurr
+                ? TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.primary,
+                  )
+                : null,
+          ),
+          date: videoItem.season != null
+              ? DateFormatUtils.dateFormat(videoItem.season!.mtime)
+              : videoItem.publishTimeText,
+          stats: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              StatWidget(type: .play, value: videoItem.stat.view),
+              StatWidget(type: .danmaku, value: videoItem.stat.danmu),
+            ],
+          ),
+          right: 26,
+        ),
+      );
+    }
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -261,7 +294,8 @@ class VideoCardHMemberVideo extends StatelessWidget {
               textAlign: TextAlign.start,
               style: TextStyle(
                 fontWeight: isCurr ? FontWeight.bold : null,
-                fontSize: theme.textTheme.bodyMedium!.fontSize,
+                fontSize:
+                    template.titleSize ?? theme.textTheme.bodyMedium!.fontSize,
                 height: 1.42,
                 letterSpacing: 0.3,
                 color: isCurr ? theme.colorScheme.primary : null,

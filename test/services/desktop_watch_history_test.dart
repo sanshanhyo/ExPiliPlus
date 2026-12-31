@@ -27,6 +27,47 @@ HistoryItemModel _item(
 );
 
 void main() {
+  test(
+    'resume shelf follows local progress, deletion and account changes',
+    () async {
+      int? mid = 7;
+      final history = DesktopWatchHistory(
+        accountId: () => mid,
+        fetch: (_, _, _) async => [
+          _item(1, 22, cid: 11)..title = 'A',
+          _item(2, -1)..title = 'B',
+          _item(3, 0)..title = 'C',
+          _item(4, 37)..title = 'D',
+          _item(5, 48),
+        ],
+      );
+      addTearDown(history.dispose);
+      await history.refresh();
+      expect(history.resumableVideos.map((e) => e.title), ['A', 'D']);
+      history.updateFromPlayback(
+        mid: 7,
+        key: 'av:1',
+        cid: 11,
+        progress: 88,
+        duration: 120,
+      );
+      expect(history.resumableVideos.first.playbackProgress, 88000);
+      history.historyDeleted(7, ids: 'archive_4');
+      expect(history.resumableVideos.single.title, 'A');
+      mid = 12;
+      expect(history.resumableVideos, isEmpty);
+      mid = 7;
+      history.updateFromPlayback(
+        mid: 7,
+        key: 'av:1',
+        cid: 12,
+        progress: 65,
+        duration: 120,
+      );
+      expect(history.resumableVideos, isEmpty);
+    },
+  );
+
   test('archive keys agree across AV and BV, and episodes stay separate', () {
     expect(desktopWatchHistoryKey(aid: 170001), 'av:170001');
     expect(desktopWatchHistoryKey(bvid: 'BV17x411w7KC'), 'av:170001');

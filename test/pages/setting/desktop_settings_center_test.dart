@@ -97,6 +97,7 @@ Future<GlobalKey<NavigatorState>> _start(
   WidgetTester tester, {
   required String route,
   required ValueNotifier<bool> enabled,
+  WidgetBuilder? initialDetail,
 }) async {
   final root = GlobalKey<NavigatorState>();
   await tester.pumpWidget(
@@ -120,6 +121,7 @@ Future<GlobalKey<NavigatorState>> _start(
     DesktopSettingsRoute(
       settings: RouteSettings(name: route),
       catalogBuilder: (_) => _catalog(enabled),
+      initialDetail: initialDetail,
     ),
   );
   await tester.pumpAndSettle();
@@ -136,6 +138,51 @@ void main() {
   });
 
   tearDown(Get.reset);
+
+  testWidgets(
+    'theme shortcut opens its detail in Appearance and back stays in settings',
+    (tester) async {
+      final enabled = ValueNotifier(false);
+      addTearDown(enabled.dispose);
+      final root = await _start(
+        tester,
+        route: '/colorSetting',
+        enabled: enabled,
+        initialDetail: (_) => const Text('Theme details'),
+      );
+      expect(find.byKey(_windowKey), findsOneWidget);
+      expect(find.text('Theme details'), findsOneWidget);
+      expect(find.byKey(_appearanceKey), findsOneWidget);
+      await root.currentState!.maybePop();
+      await tester.pumpAndSettle();
+      expect(find.text('Theme details'), findsNothing);
+      expect(find.text('Window options'), findsOneWidget);
+      await root.currentState!.maybePop();
+      await tester.pumpAndSettle();
+      expect(find.byKey(_windowKey), findsNothing);
+    },
+  );
+
+  testWidgets('narrow settings shortcut keeps the category and back action', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(480, 660));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final enabled = ValueNotifier(false);
+    addTearDown(enabled.dispose);
+    final root = await _start(
+      tester,
+      route: '/colorSetting',
+      enabled: enabled,
+      initialDetail: (_) => const Text('Narrow theme'),
+    );
+    expect(find.text('Narrow theme'), findsOneWidget);
+    expect(find.byKey(_appearanceKey), findsNothing);
+    await root.currentState!.maybePop();
+    await tester.pumpAndSettle();
+    expect(find.text('Window options'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'search options edit live and reveal their category and advanced row',

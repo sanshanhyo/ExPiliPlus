@@ -1,4 +1,5 @@
 import 'package:yuri/router/mobile_page_route.dart';
+import 'package:yuri/common/widgets/desktop_side_panel.dart';
 import 'package:yuri/pages/hot/mobile_discovery.dart';
 import 'package:yuri/utils/platform_utils.dart';
 import 'package:yuri/common/widgets/flutter/refresh_indicator.dart';
@@ -18,7 +19,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 class HotPage extends StatefulWidget {
-  const HotPage({super.key});
+  const HotPage({super.key, this.standalone = false});
+
+  final bool standalone;
 
   @override
   State<HotPage> createState() => _HotPageState();
@@ -26,7 +29,10 @@ class HotPage extends StatefulWidget {
 
 class _HotPageState extends State<HotPage>
     with AutomaticKeepAliveClientMixin, GridMixin {
-  final HotController controller = Get.put(HotController());
+  late final HotController controller = Get.put(
+    HotController(),
+    tag: widget.standalone ? 'hot-${identityHashCode(this)}' : null,
+  );
 
   @override
   bool get wantKeepAlive => true;
@@ -59,7 +65,7 @@ class _HotPageState extends State<HotPage>
   }
 
   void _openRank() {
-    if (Get.isRegistered<HomeController>()) {
+    if (!widget.standalone && Get.isRegistered<HomeController>()) {
       final home = Get.find<HomeController>();
       final index = home.tabs.indexOf(HomeTabType.rank);
       if (index >= 0) {
@@ -73,6 +79,22 @@ class _HotPageState extends State<HotPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    if (!widget.standalone) return _feed();
+    final panel = DesktopSidePanelScope.maybeOf(context);
+    return Scaffold(
+      appBar: AppBar(
+        title: DesktopPanelTitle(
+          '/hot',
+          child: Text(context.l10n.navigationTrending),
+        ),
+        automaticallyImplyLeading: panel == null,
+        actions: [if (panel != null) panel.leading(context)],
+      ),
+      body: _feed(),
+    );
+  }
+
+  Widget _feed() {
     return refreshIndicator(
       key: controller.refreshKey,
       onRefresh: controller.onRefresh,

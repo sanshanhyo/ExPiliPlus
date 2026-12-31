@@ -1,3 +1,4 @@
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/widgets/media_library.dart';
 import 'package:yuri/common/style.dart';
 import 'package:yuri/common/widgets/badge.dart';
@@ -44,6 +45,7 @@ class VideoCardH extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final template = StudioVideoTemplate.of(context);
     final flight = CoverFlight.forCard(context, videoItem.cover);
     final theme = Theme.of(context);
     final cover = LayoutBuilder(
@@ -167,12 +169,14 @@ class VideoCardH extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: .start,
                 children: [
-                  AspectRatio(
-                    aspectRatio: Style.aspectRatio,
-                    child: cover,
+                  ...template.pair(
+                    AspectRatio(
+                      aspectRatio: Style.aspectRatio,
+                      child: cover,
+                    ),
+                    content(context, theme),
+                    gap: const SizedBox(width: 10),
                   ),
-                  const SizedBox(width: 10),
-                  content(theme),
                 ],
               ),
             ),
@@ -193,7 +197,31 @@ class VideoCardH extends StatelessWidget {
     );
   }
 
-  Widget content(ThemeData theme) {
+  Widget content(BuildContext context, ThemeData theme) {
+    final template = StudioVideoTemplate.of(context);
+    if (template.reordered) {
+      return Expanded(
+        child: template.metadata(
+          context,
+          title: Text(videoItem.title),
+          author: videoItem.owner.name,
+          date: videoItem.pubdate == null
+              ? null
+              : DateFormatUtils.dateFormat(videoItem.pubdate),
+          stats: videoItem.isLive == true
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
+                  children: [
+                    StatWidget(type: .play, value: videoItem.stat.view),
+                    StatWidget(type: .danmaku, value: videoItem.stat.danmu),
+                  ],
+                ),
+          right: 24,
+        ),
+      );
+    }
     String pubdate = DateFormatUtils.dateFormat(videoItem.pubdate!);
     if (pubdate != '') pubdate += '  ';
     return Expanded(
@@ -211,7 +239,9 @@ class VideoCardH extends StatelessWidget {
                         (e) => TextSpan(
                           text: e.text,
                           style: TextStyle(
-                            fontSize: theme.textTheme.bodyMedium!.fontSize,
+                            fontSize:
+                                template.titleSize ??
+                                theme.textTheme.bodyMedium!.fontSize,
                             height: 1.42,
                             letterSpacing: 0.3,
                             color: e.isEm
@@ -230,7 +260,9 @@ class VideoCardH extends StatelessWidget {
                 videoItem.title,
                 textAlign: .start,
                 style: TextStyle(
-                  fontSize: theme.textTheme.bodyMedium!.fontSize,
+                  fontSize:
+                      template.titleSize ??
+                      theme.textTheme.bodyMedium!.fontSize,
                   height: 1.42,
                   letterSpacing: 0.3,
                 ),

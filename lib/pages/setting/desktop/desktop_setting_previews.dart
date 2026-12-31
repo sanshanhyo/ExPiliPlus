@@ -1,9 +1,9 @@
 import 'package:yuri/common/widgets/glass_routes.dart';
+
 import 'dart:math' as math;
 
 import 'package:yuri/common/widgets/desktop_motion.dart';
 import 'package:yuri/common/widgets/scale_app.dart';
-import 'package:yuri/models/common/desktop_sidebar_shortcut.dart';
 import 'package:yuri/models/common/home_tab_type.dart';
 import 'package:yuri/models/common/nav_bar_config.dart';
 import 'package:yuri/models/common/rcmd_source.dart';
@@ -111,15 +111,22 @@ Widget? desktopSettingPreference({
     ),
     SettingBoxKey.pageTransition => const _TransitionChoices(),
     SettingBoxKey.rcmdSource => _RecommendationSource(onChanged: onChanged),
-    DesktopFeedLayout.preferenceKey => const _DensityChoices(search: false),
-    DesktopSearchPreferences.densityKey => const _DensityChoices(search: true),
-    SettingBoxKey.desktopSidebarShortcuts ||
-    SettingBoxKey.navBarSort ||
-    SettingBoxKey.tabBarSort => _NavigationEditor(
+    SettingBoxKey.smallCardWidth => DesktopSettingNumber(
+      label: title,
+      min: 150,
+      max: 500,
+      divisions: 35,
+      suffix: 'dp',
+      value: Pref.smallCardWidth,
+      onChanged: (value) async {
+        await GStorage.setting.put(SettingBoxKey.smallCardWidth, value);
+        onRestart();
+      },
+    ),
+    DesktopSearchPreferences.densityKey => const _SearchDensityChoices(),
+    SettingBoxKey.navBarSort || SettingBoxKey.tabBarSort => _NavigationEditor(
       storageKey: id,
-      onSaved: id == SettingBoxKey.desktopSidebarShortcuts
-          ? onChanged
-          : onRestart,
+      onSaved: onRestart,
     ),
     'playbackSpeed' || VideoBoxKey.playSpeedDefault => _DefaultSpeedChoices(
       onChanged: onChanged,
@@ -527,31 +534,21 @@ class _RecommendationSource extends StatelessWidget {
   );
 }
 
-class _DensityChoices extends StatelessWidget {
-  const _DensityChoices({required this.search});
-
-  final bool search;
+class _SearchDensityChoices extends StatelessWidget {
+  const _SearchDensityChoices();
 
   @override
   Widget build(BuildContext context) {
-    if (search) {
-      final preferences = DesktopSearchPreferences.instance;
-      return ValueListenableBuilder(
-        valueListenable: preferences,
-        builder: (context, value, _) => _buildChoices(
-          context,
-          value.density,
-          preferences.selectDensity,
-          isList: value.list,
-          onChangeLayout: preferences.selectLayout,
-        ),
-      );
-    }
-    final layout = DesktopFeedLayout.instance;
+    final preferences = DesktopSearchPreferences.instance;
     return ValueListenableBuilder(
-      valueListenable: layout,
-      builder: (context, _, _) =>
-          _buildChoices(context, layout.density, layout.select),
+      valueListenable: preferences,
+      builder: (context, value, _) => _buildChoices(
+        context,
+        value.density,
+        preferences.selectDensity,
+        isList: value.list,
+        onChangeLayout: preferences.selectLayout,
+      ),
     );
   }
 
@@ -559,31 +556,30 @@ class _DensityChoices extends StatelessWidget {
     BuildContext context,
     DesktopFeedDensity density,
     ValueChanged<DesktopFeedDensity> onChanged, {
-    bool isList = false,
-    ValueChanged<bool>? onChangeLayout,
+    required bool isList,
+    required ValueChanged<bool> onChangeLayout,
   }) {
     final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        if (onChangeLayout != null)
-          ToggleButtons(
-            isSelected: [!isList, isList],
-            onPressed: (index) => onChangeLayout(index == 1),
-            borderRadius: BorderRadius.circular(8),
-            constraints: const BoxConstraints(minHeight: 32, minWidth: 36),
-            children: [
-              Tooltip(
-                message: l10n.desktopSettingsGridLayout,
-                child: const Icon(Icons.grid_view, size: 17),
-              ),
-              Tooltip(
-                message: l10n.desktopSettingsListLayout,
-                child: const Icon(Icons.view_list, size: 18),
-              ),
-            ],
-          ),
+        ToggleButtons(
+          isSelected: [!isList, isList],
+          onPressed: (index) => onChangeLayout(index == 1),
+          borderRadius: BorderRadius.circular(8),
+          constraints: const BoxConstraints(minHeight: 32, minWidth: 36),
+          children: [
+            Tooltip(
+              message: l10n.desktopSettingsGridLayout,
+              child: const Icon(Icons.grid_view, size: 17),
+            ),
+            Tooltip(
+              message: l10n.desktopSettingsListLayout,
+              child: const Icon(Icons.view_list, size: 18),
+            ),
+          ],
+        ),
         SettingsDensitySample(density: density, isList: isList),
         DesktopSettingChoice<DesktopFeedDensity>(
           items: [
@@ -911,14 +907,9 @@ class _NavigationEditor extends StatefulWidget {
 class _NavigationEditorState extends State<_NavigationEditor> {
   late List<int> _saved;
   late List<int> _order;
-  bool get _isShortcut =>
-      widget.storageKey == SettingBoxKey.desktopSidebarShortcuts;
   bool get _isSidebar => widget.storageKey == SettingBoxKey.navBarSort;
-  Iterable<Enum> get _available => _isShortcut
-      ? DesktopSidebarShortcut.values
-      : _isSidebar
-      ? NavigationBarType.desktopValues
-      : HomeTabType.values;
+  Iterable<Enum> get _available =>
+      _isSidebar ? NavigationBarType.desktopValues : HomeTabType.values;
 
   @override
   void initState() {
@@ -927,9 +918,6 @@ class _NavigationEditorState extends State<_NavigationEditor> {
   }
 
   List<int> _current() {
-    if (_isShortcut) {
-      return Pref.desktopSidebarShortcuts.map((item) => item.index).toList();
-    }
     if (_isSidebar) {
       return Pref.navigationBars.map((item) => item.index).toList();
     }
@@ -963,9 +951,7 @@ class _NavigationEditorState extends State<_NavigationEditor> {
     final l10n = context.l10n;
     final colors = ColorScheme.of(context);
     final active = _saved.contains(id);
-    final title = _isShortcut
-        ? DesktopSidebarShortcut.values[id].localizedLabel(l10n)
-        : _isSidebar
+    final title = _isSidebar
         ? NavigationBarType.values[id].localizedLabel(l10n)
         : HomeTabType.values[id].localizedLabel(l10n);
     return ListTile(
@@ -987,7 +973,7 @@ class _NavigationEditorState extends State<_NavigationEditor> {
       title: Text(title, style: Theme.of(context).textTheme.bodySmall),
       trailing: Switch(
         value: active,
-        onChanged: !_isShortcut && _saved.length == 1 && active
+        onChanged: _saved.length == 1 && active
             ? null
             : (enabled) {
                 setState(() {

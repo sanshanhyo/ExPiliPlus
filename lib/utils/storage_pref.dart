@@ -1,7 +1,6 @@
 import 'package:yuri/models/common/live_preview_mode.dart';
 import 'dart:io';
 
-import 'package:yuri/models/common/desktop_sidebar_shortcut.dart';
 import 'package:crypto/crypto.dart' show Digest;
 import 'package:yuri/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart'
     show deviceTouchSlop;
@@ -1275,17 +1274,6 @@ abstract final class Pref {
 
   static bool get desktopShowHotBanner =>
       _setting.get(SettingBoxKey.desktopShowHotBanner, defaultValue: false);
-
-  static List<DesktopSidebarShortcut> get desktopSidebarShortcuts =>
-      DesktopSidebarShortcut.resolve(
-        _setting.get(SettingBoxKey.desktopSidebarShortcuts),
-        showWatchLater: showDesktopWatchLaterShortcut,
-      );
-
-  static bool get showDesktopWatchLaterShortcut => _setting.get(
-    SettingBoxKey.showDesktopWatchLaterShortcut,
-    defaultValue: true,
-  );
 
   static double get desktopVolume =>
       _setting.get(SettingBoxKey.desktopVolume, defaultValue: 1.0);

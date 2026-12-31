@@ -3,12 +3,12 @@ import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/common/widgets/desktop_motion.dart';
 import 'package:yuri/common/widgets/desktop_motion_surface.dart';
 import 'package:yuri/pages/rcmd/controller.dart';
-import 'package:yuri/pages/rcmd/widgets/desktop_feed_layout.dart';
+import 'package:yuri/pages/studio/studio_editor.dart';
 import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _FeedAction { previous, next, refresh, retry }
+enum _FeedAction { previous, next, refresh, retry, density }
 
 class DesktopFeedToolbar extends StatelessWidget {
   const DesktopFeedToolbar({
@@ -22,7 +22,7 @@ class DesktopFeedToolbar extends StatelessWidget {
 
   static const width = 128.0;
 
-  void _onSelected(Object action) {
+  void _onSelected(BuildContext context, _FeedAction action) {
     switch (action) {
       case _FeedAction.previous:
         controller.desktopPrevious();
@@ -32,22 +32,9 @@ class DesktopFeedToolbar extends StatelessWidget {
         controller.toTopAndRefresh();
       case _FeedAction.retry:
         controller.desktopRetry();
-      case DesktopFeedDensity density:
-        DesktopFeedLayout.instance.select(density);
+      case _FeedAction.density:
+        StudioButton.open(context);
     }
-  }
-
-  List<PopupMenuEntry<Object>> _densityItems(BuildContext context) {
-    final density = DesktopFeedLayout.instance.density;
-    return DesktopFeedDensity.values
-        .map(
-          (value) => CheckedPopupMenuItem<Object>(
-            value: value,
-            checked: density == value,
-            child: Text(value.label(context)),
-          ),
-        )
-        .toList();
   }
 
   Widget _button({
@@ -79,7 +66,7 @@ class DesktopFeedToolbar extends StatelessWidget {
         return SizedBox(
           width: 32,
           height: 36,
-          child: glassPopupButton<Object>(
+          child: glassPopupButton<_FeedAction>(
             popUpAnimationStyle: desktopPopupAnimationStyle(context),
             tooltip: context.l10n.desktopFeedControls,
             padding: EdgeInsets.zero,
@@ -87,7 +74,7 @@ class DesktopFeedToolbar extends StatelessWidget {
             icon: refreshing
                 ? const _DesktopRefreshIcon()
                 : const Icon(Icons.tune),
-            onSelected: _onSelected,
+            onSelected: (action) => _onSelected(context, action),
             itemBuilder: (context) => [
               PopupMenuItem(
                 value: _FeedAction.previous,
@@ -111,7 +98,10 @@ class DesktopFeedToolbar extends StatelessWidget {
                 ),
               ),
               const PopupMenuDivider(),
-              ..._densityItems(context),
+              PopupMenuItem(
+                value: _FeedAction.density,
+                child: Text(context.l10n.desktopFeedDensity),
+              ),
             ],
           ),
         );
@@ -140,17 +130,10 @@ class DesktopFeedToolbar extends StatelessWidget {
                 : controller.toTopAndRefresh,
             refreshing: refreshing,
           ),
-          SizedBox(
-            width: 32,
-            height: 36,
-            child: glassPopupButton<Object>(
-              tooltip: context.l10n.desktopFeedDensity,
-              popUpAnimationStyle: desktopPopupAnimationStyle(context),
-              padding: EdgeInsets.zero,
-              icon: const Icon(Icons.grid_view_outlined, size: 19),
-              onSelected: _onSelected,
-              itemBuilder: _densityItems,
-            ),
+          _button(
+            icon: Icons.grid_view_outlined,
+            tooltip: context.l10n.desktopFeedDensity,
+            onPressed: () => StudioButton.open(context),
           ),
         ],
       );

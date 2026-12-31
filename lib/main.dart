@@ -20,6 +20,8 @@ import 'package:yuri/l10n/generated/app_localizations.dart';
 import 'package:yuri/pages/home/widgets/desktop_search_bar.dart';
 import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
 import 'package:yuri/pages/onboarding/entry.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/pages/video/reply/widgets/desktop_reply_composer.dart';
 import 'package:yuri/pages/video/widgets/desktop_mini_player.dart';
 import 'package:yuri/plugin/pl_player/utils/desktop_system_pip.dart';
@@ -294,6 +296,7 @@ Future<void> _initializeStorage(StartupRecoveryController? startup) async {
   await OnboardingEntry.prepare();
   await startup?.settingsReady(GStorage.setting);
   if (PlatformUtils.isDesktop) {
+    StudioLayout.attach(GStorage.setting);
     DesktopShortcutBindings.attachToStore(GStorage.setting);
   }
 }
@@ -576,7 +579,7 @@ class MyApp extends StatelessWidget {
       );
       return BackDetector(
         onBack: _onBack,
-        child: DesktopMiniPlayerHost(child: child),
+        child: StudioCardScope(child: DesktopMiniPlayerHost(child: child)),
       );
     }
     return child;

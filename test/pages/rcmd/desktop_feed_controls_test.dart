@@ -5,6 +5,7 @@ import 'package:yuri/pages/rcmd/controller.dart';
 import 'package:yuri/pages/rcmd/widgets/desktop_feed_layout.dart';
 import 'package:yuri/pages/rcmd/widgets/desktop_feed_toolbar.dart';
 import 'package:yuri/utils/storage.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/utils/storage_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -15,6 +16,9 @@ class _MemoryBox implements Box<dynamic> {
 
   @override
   dynamic get(dynamic key, {dynamic defaultValue}) => data[key] ?? defaultValue;
+
+  @override
+  bool containsKey(dynamic key) => data.containsKey(key);
 
   @override
   Future<void> put(dynamic key, dynamic value) async {
@@ -83,7 +87,46 @@ void main() {
     settings.data
       ..clear()
       ..[SettingBoxKey.recommendCardWidth] = 240.0;
-    DesktopFeedLayout.instance.value = 240;
+    StudioLayout.attach(settings);
+    DesktopFeedLayout.instance.reload();
+  });
+
+  test('changing density in Studio leaves both legacy keys alone', () async {
+    settings.data[DesktopFeedLayout.preferenceKey] = 320.0;
+    StudioLayout.attach(settings);
+    final layout = DesktopFeedLayout.instance;
+    expect(layout.value, 320);
+    await StudioLayout.current.withSize(StudioArea.home, 230).save();
+    expect(layout.value, 230);
+    expect(settings.data[DesktopFeedLayout.preferenceKey], 320);
+    await StudioLayout.current.reset(StudioArea.home).save();
+    StudioLayout.attach(settings);
+    expect(layout.value, StudioArea.home.defaultSize);
+    expect(settings.data[SettingBoxKey.recommendCardWidth], 240);
+  });
+
+  testWidgets('density icon edits the active home layout only after save', (
+    tester,
+  ) async {
+    final controller = _Controller();
+    await _pumpToolbar(tester, controller);
+    await tester.tap(find.byTooltip('Display density'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('studio-canvas-home')), findsOneWidget);
+    await tester.drag(
+      find.byKey(const ValueKey('studio-size')),
+      const Offset(36, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(DesktopFeedLayout.instance.value, 240);
+    await tester.tap(find.text('保存'));
+    await tester.pumpAndSettle();
+    StudioLayout.attach(settings);
+    expect(DesktopFeedLayout.instance.value, greaterThan(240));
+    expect(settings.data[DesktopFeedLayout.preferenceKey], isNull);
+    expect(settings.data[SettingBoxKey.recommendCardWidth], 240);
+    await tester.pumpWidget(const SizedBox.shrink());
+    controller.scrollController.dispose();
   });
 
   testWidgets('history actions follow availability and loading state', (
@@ -173,17 +216,19 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.tune));
     await tester.pumpAndSettle();
-    final denseItem = find.byWidgetPredicate(
-      (widget) =>
-          widget is CheckedPopupMenuItem<Object> &&
-          widget.value == DesktopFeedDensity.dense,
+    await tester.tap(find.text('Display density'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('studio-canvas-home')), findsOneWidget);
+    await tester.drag(
+      find.byKey(const ValueKey('studio-size')),
+      const Offset(36, 0),
     );
-    await tester.ensureVisible(denseItem);
     await tester.pumpAndSettle();
-    await tester.tap(denseItem.hitTestable());
+    await tester.tap(find.text('取消'));
     await tester.pumpAndSettle();
-    expect(DesktopFeedLayout.instance.value, 190);
-    expect(settings.data['desktopRecommendCardWidth'], 190);
+    expect(DesktopFeedLayout.instance.value, 240);
+    expect(settings.data[StudioLayout.storageKey], isNull);
+    expect(settings.data[DesktopFeedLayout.preferenceKey], isNull);
     expect(settings.data[SettingBoxKey.recommendCardWidth], 240);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());

@@ -1,3 +1,4 @@
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/router/mobile_page_route.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/common/style.dart';
@@ -186,6 +187,7 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
         onLongPress: onLongPress,
       );
     }
+    final template = StudioVideoTemplate.of(context);
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -199,44 +201,59 @@ class PageInfoItem<T extends MultiSelectData> extends StatelessWidget {
           ),
           child: Row(
             spacing: 10,
-            children: [
+            children: template.pair(
               cover,
               Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        pageInfo.title,
-                        textAlign: TextAlign.start,
-                        style: const TextStyle(
-                          height: 1.42,
-                          letterSpacing: 0.3,
+                child: template.reordered
+                    ? template.metadata(
+                        context,
+                        title: Text(pageInfo.title),
+                        extra: _details(
+                          colorScheme,
+                          compact: true,
+                          showOwner: template.shows('author'),
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              pageInfo.title,
+                              textAlign: TextAlign.start,
+                              style: TextStyle(
+                                fontSize: template.titleSize,
+                                height: 1.42,
+                                letterSpacing: 0.3,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          _details(colorScheme, compact: panel != null),
+                        ],
                       ),
-                    ),
-                    _details(colorScheme, compact: panel != null),
-                  ],
-                ),
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _details(ColorScheme colors, {required bool compact}) {
+  Widget _details(
+    ColorScheme colors, {
+    required bool compact,
+    bool showOwner = true,
+  }) {
     final entry = pageInfo.entries.first;
     final size = pageInfo.entries.fold(
       0,
       (sum, entry) => sum + entry.totalBytes,
     );
     final detail = Text(
-      '${size.formatSize}  ${entry.ownerName ?? ""}',
+      '${size.formatSize}  ${showOwner ? entry.ownerName ?? "" : ""}',
       maxLines: compact ? 1 : null,
       overflow: compact ? TextOverflow.ellipsis : null,
       style: TextStyle(fontSize: 12, height: 1.6, color: colors.outline),

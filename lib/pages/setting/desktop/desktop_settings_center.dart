@@ -6,6 +6,9 @@ import 'dart:math' as math;
 
 import 'package:yuri/common/widgets/desktop_motion.dart';
 import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
+import 'package:yuri/models/common/desktop_sidebar_shortcut.dart';
+import 'package:yuri/pages/studio/studio_editor.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/pages/setting/desktop/desktop_setting_content.dart';
 import 'package:yuri/pages/setting/desktop/desktop_settings_catalog.dart';
 import 'package:yuri/pages/setting/desktop/desktop_settings_navigator.dart';
@@ -24,10 +27,25 @@ class DesktopSettingsRoute extends PopupRoute<dynamic>
   DesktopSettingsRoute({
     required RouteSettings settings,
     this.catalogBuilder,
+    this.initialDetail,
   }) : super(
          settings: settings,
          traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
        );
+
+  // Default categories for deep links that bypass the settings list.
+  static const detailCategories = <String, DesktopSettingsCategoryId>{
+    '/colorSetting': .appearance,
+    '/fontSizeSetting': .appearance,
+    '/barSetting': .appearance,
+    '/playSpeedSet': .playback,
+    '/blackListPage': .account,
+    '/syncPlay': .enhancements,
+    '/sponsorBlock': .enhancements,
+    '/smartSkip': .enhancements,
+  };
+
+  final WidgetBuilder? initialDetail;
 
   static bool matches(String? name) => switch (_uri(name)?.path) {
     '/setting' || '/settingsSearch' => true,
@@ -104,7 +122,9 @@ class DesktopSettingsRoute extends PopupRoute<dynamic>
     Animation<double> secondaryAnimation,
   ) {
     final target = _uri(settings.name);
-    final requestedCategory = target?.queryParameters['category'];
+    final requestedCategory =
+        detailCategories[target?.path]?.name ??
+        target?.queryParameters['category'];
     return SafeArea(
       minimum: const EdgeInsets.all(14),
       child: Center(
@@ -122,6 +142,7 @@ class DesktopSettingsRoute extends PopupRoute<dynamic>
                 key: _window,
                 catalogBuilder: catalogBuilder,
                 initialCategory: requestedCategory,
+                initialDetail: initialDetail,
                 autofocusSearch: target?.path == '/settingsSearch',
                 onClose: _dismiss,
               ),
@@ -139,12 +160,14 @@ class _DesktopSettingsWindow extends StatefulWidget {
     super.key,
     required this.catalogBuilder,
     required this.initialCategory,
+    required this.initialDetail,
     required this.autofocusSearch,
     required this.onClose,
   });
 
   final DesktopSettingsCatalog Function(BuildContext)? catalogBuilder;
   final String? initialCategory;
+  final WidgetBuilder? initialDetail;
   final bool autofocusSearch;
   final VoidCallback onClose;
 
@@ -540,12 +563,28 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
                           ),
                           for (final category in catalog.categories.where(
                             (item) => item.group == group,
-                          ))
+                          )) ...[
                             _categoryButton(
-                              category,
+                              anchor: _categoryKeys.putIfAbsent(
+                                category.id,
+                                GlobalKey.new,
+                              ),
+                              id: category.id.name,
+                              icon: category.icon,
+                              title: category.title,
+                              onTap: () => _select(category.id),
                               selected:
                                   _query.isEmpty && category.id == active.id,
                             ),
+                            if (category.id == .enhancements)
+                              _categoryButton(
+                                id: 'layout',
+                                icon: StudioButton.icon,
+                                title: StudioButton.title,
+                                onTap: _openLayout,
+                                selected: false,
+                              ),
+                          ],
                         ],
                     ],
                   ),
@@ -558,14 +597,23 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
     );
   }
 
-  Widget _categoryButton(
-    DesktopSettingsCategory category, {
+  void _openLayout([StudioArea area = StudioArea.home]) {
+    _searchFocus.unfocus();
+    unawaited(StudioButton.open(context, initialArea: area));
+  }
+
+  Widget _categoryButton({
+    GlobalKey? anchor,
+    required String id,
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
     required bool selected,
   }) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Padding(
-      key: _categoryKeys.putIfAbsent(category.id, GlobalKey.new),
+      key: anchor,
       padding: const EdgeInsets.only(bottom: 2),
       child: Semantics(
         selected: selected,
@@ -573,16 +621,16 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
           color: selected ? colors.primaryContainer : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
           child: InkWell(
-            key: ValueKey('settings-category-${category.id.name}'),
+            key: ValueKey('settings-category-$id'),
             borderRadius: BorderRadius.circular(9),
-            onTap: () => _select(category.id),
+            onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
               child: Row(
                 spacing: 9,
                 children: [
                   Icon(
-                    category.icon,
+                    icon,
                     size: 19,
                     color: selected
                         ? colors.onPrimaryContainer
@@ -590,7 +638,7 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
                   ),
                   Flexible(
                     child: Text(
-                      category.title,
+                      title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -627,7 +675,7 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
           icon: const Icon(Icons.menu),
           onSelected: _select,
           itemBuilder: (context) => [
-            for (final category in catalog.categories)
+            for (final category in catalog.categories) ...[
               PopupMenuItem(
                 value: category.id,
                 child: Row(
@@ -638,6 +686,19 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
                   ],
                 ),
               ),
+              if (category.id == .enhancements)
+                PopupMenuItem(
+                  key: const ValueKey('settings-category-layout'),
+                  onTap: _openLayout,
+                  child: const Row(
+                    spacing: 10,
+                    children: [
+                      Icon(StudioButton.icon, size: 18),
+                      Expanded(child: Text(StudioButton.title)),
+                    ],
+                  ),
+                ),
+            ],
           ],
         ),
         Expanded(child: _buildSearchField()),
@@ -696,6 +757,13 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
                 builder: _buildMainPane,
                 requestFocus: false,
               ),
+              if (widget.initialDetail case final detail?)
+                _SettingsDetailRoute<dynamic>(
+                  title: '',
+                  hasOwnTitle: true,
+                  reducedMotion: true,
+                  builder: detail,
+                ),
             ],
           ),
         ),
@@ -733,6 +801,47 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
     );
   }
 
+  // Former preference names stay searchable without exposing another writer
+  // or a category reset for the active layout.
+  ({String title, StudioArea area})? _layoutMatch(
+    BuildContext context,
+    String query,
+  ) {
+    final l10n = context.l10n;
+    final tokens = query.toLowerCase().split(RegExp(r'\s+'));
+    const common = '${StudioButton.title} layout';
+    if (tokens.every(common.contains)) {
+      return (title: StudioButton.title, area: .home);
+    }
+    final sidebar = [
+      common,
+      l10n.desktopSettingsSidebarShortcuts,
+      l10n.desktopSettingsAliasSidebar,
+      '侧栏 侧边栏快捷入口 侧边栏快捷项 侧栏宽度 侧边栏宽度 排序 sidebar shortcuts',
+    ].join(' ').toLowerCase();
+    // Destination names qualify a sidebar query, but must not hijack other
+    // results when searching for "history" or "downloads" on their own.
+    if (tokens.any(sidebar.contains)) {
+      final labels = DesktopSidebarShortcut.values
+          .map((item) => item.localizedLabel(l10n))
+          .join(' ')
+          .toLowerCase();
+      if (tokens.every('$sidebar $labels'.contains)) {
+        return (title: l10n.desktopSettingsSidebarShortcuts, area: .sidebar);
+      }
+    }
+    final home = [
+      common,
+      l10n.desktopSettingsHomeCardDensity,
+      l10n.settingsHomeRecommendationFeed,
+      '推荐卡片密度 首页密度 推荐密度 首页卡片宽度 推荐卡片宽度 主页推荐流 home card width feed density',
+    ].join(' ').toLowerCase();
+    if (tokens.every(home.contains)) {
+      return (title: l10n.desktopSettingsHomeCardDensity, area: .home);
+    }
+    return null;
+  }
+
   Widget _searchResults(
     BuildContext context,
     DesktopSettingsCatalog catalog,
@@ -740,7 +849,11 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
   ) {
     final matches = catalog.search(query);
     final theme = Theme.of(context);
-    if (matches.isEmpty) {
+    final layoutMatch =
+        catalog.categories.any((category) => category.id == .enhancements)
+        ? _layoutMatch(context, query)
+        : null;
+    if (matches.isEmpty && layoutMatch == null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(18),
@@ -756,9 +869,21 @@ class _DesktopSettingsWindowState extends State<_DesktopSettingsWindow> {
     return ListView.separated(
       key: ValueKey(query),
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
-      itemCount: matches.length,
+      itemCount: matches.length + (layoutMatch == null ? 0 : 1),
       itemBuilder: (context, index) {
-        final match = matches[index];
+        if (layoutMatch != null && index == 0) {
+          return ListTile(
+            key: const ValueKey('settings-search-layout'),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            tileColor: theme.colorScheme.surfaceContainerLow,
+            leading: const Icon(StudioButton.icon),
+            title: Text(layoutMatch.title),
+            onTap: () => _openLayout(layoutMatch.area),
+          );
+        }
+        final match = matches[index - (layoutMatch == null ? 0 : 1)];
         return Material(
           color: theme.colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(12),

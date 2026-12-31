@@ -14,6 +14,7 @@ import 'package:yuri/pages/setting/models/up_follower_filter_settings.dart';
 import 'package:yuri/pages/setting/pages/comment_plus_one_uploader_list.dart';
 import 'package:yuri/pages/setting/pages/ai_comment_filter.dart';
 import 'package:yuri/pages/setting/slide_color_picker.dart';
+import 'package:yuri/pages/sync_play/view.dart';
 import 'package:yuri/pages/setting/widgets/app_font_family_dialog.dart';
 import 'package:yuri/pages/setting/widgets/select_dialog.dart';
 import 'package:yuri/pages/setting/widgets/slider_dialog.dart';
@@ -49,7 +50,17 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       getSubtitle: () => l10n.syncPlaySettingsSubtitle,
       leading: const Icon(Icons.groups_2_outlined),
       getTrailing: (_) => const Icon(Icons.chevron_right),
-      onTap: (context, _) => Get.toNamed('/syncPlay'),
+      onTap: (context, _) {
+        final settings = DesktopSettingsNavigator.maybeOf(context);
+        if (settings == null) {
+          Get.toNamed('/syncPlay');
+        } else {
+          settings.push<void>(
+            l10n.syncPlayTitle,
+            (_) => const SyncPlayPage(embedded: true, showHeader: false),
+          );
+        }
+      },
     ),
     NormalModel(
       desktopId: 'prediction',
@@ -98,7 +109,9 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       onTap: (context, setState) {
         final settings = DesktopSettingsNavigator.maybeOf(context);
         final page = settings == null
-            ? MobilePageRoute.openBuilder<void>(() => const DynamicBannedUpListPage())
+            ? MobilePageRoute.openBuilder<void>(
+                () => const DynamicBannedUpListPage(),
+              )
             : settings.push<void>(
                 l10n.settingsDynamicBlockedUpList,
                 (_) => const DynamicBannedUpListPage(),
@@ -157,7 +170,9 @@ List<SettingsModel> exFeatureSettings(BuildContext context) {
       onTap: (context, setState) {
         final settings = DesktopSettingsNavigator.maybeOf(context);
         final page = settings == null
-            ? MobilePageRoute.openBuilder<void>(() => const CommentPlusOneUploaderListPage())
+            ? MobilePageRoute.openBuilder<void>(
+                () => const CommentPlusOneUploaderListPage(),
+              )
             : settings.push<void>(
                 l10n.settingsCommentPlusOneUploaderList,
                 (_) => const CommentPlusOneUploaderListPage(),

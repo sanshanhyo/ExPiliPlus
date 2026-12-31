@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:yuri/common/widgets/video_card/desktop_video_thumbnail.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/utils/extension/l10n_ext.dart';
-import 'package:yuri/utils/storage.dart';
-import 'package:yuri/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum DesktopFeedDensity {
@@ -26,38 +25,26 @@ enum DesktopFeedDensity {
 
 /// Desktop density is separate from the mobile card width preference.
 class DesktopFeedLayout extends ValueNotifier<double> {
-  DesktopFeedLayout._() : super(_readWidth());
-
-  static final instance = DesktopFeedLayout._();
-  static const preferenceKey = 'desktopRecommendCardWidth';
-  static const spacing = 16.0;
-
-  static double _readWidth() {
-    final saved = GStorage.setting.get(preferenceKey);
-    return saved is num && saved >= 150 && saved <= 500
-        ? saved.toDouble()
-        : Pref.recommendCardWidth;
+  DesktopFeedLayout._() : super(_effectiveWidth()) {
+    StudioLayout.listenable.addListener(reload);
   }
 
-  void reload() => value = _readWidth();
+  static final instance = DesktopFeedLayout._();
+  static const preferenceKey = StudioProfiles.legacyFeedWidthKey;
+  static const spacing = 16.0;
 
-  DesktopFeedDensity get density => nearestDensity(value);
+  static double _effectiveWidth() =>
+      (StudioLayout.current.size(StudioArea.home) ??
+              StudioArea.home.defaultSize)
+          .toDouble();
+
+  void reload() => value = _effectiveWidth();
 
   static DesktopFeedDensity nearestDensity(double value) =>
       DesktopFeedDensity.values.reduce(
         (a, b) =>
             (a.cardWidth - value).abs() <= (b.cardWidth - value).abs() ? a : b,
       );
-
-  void select(DesktopFeedDensity density) {
-    value = density.cardWidth;
-    GStorage.setting.put(preferenceKey, value);
-  }
-
-  Future<void> restoreDefault() async {
-    await GStorage.setting.delete(preferenceKey);
-    value = _readWidth();
-  }
 }
 
 @immutable
@@ -66,6 +53,7 @@ class DesktopFeedGeometry {
     required double width,
     required double cardWidth,
     required TextScaler textScaler,
+    StudioLayout? studio,
   }) : columns = math.max(
          1,
          math.min(
@@ -81,7 +69,17 @@ class DesktopFeedGeometry {
       0.0,
       (width - DesktopFeedLayout.spacing * (columns - 1)) / columns,
     );
-    itemExtent = tileWidth / DesktopVideoThumbnail.ratio + textScaler.scale(90);
+    final rows = studio?.items(StudioArea.card);
+    final size = studio?.size(StudioArea.card);
+    itemExtent =
+        tileWidth / DesktopVideoThumbnail.ratio +
+        (rows == null && size == null
+            ? textScaler.scale(90)
+            : studioCardDetailsExtent(
+                rows ?? StudioArea.card.defaults,
+                (size ?? StudioArea.card.defaultSize).toDouble(),
+                textScaler,
+              ));
   }
 
   final int columns;
@@ -101,4 +99,24 @@ class DesktopFeedGeometry {
     final rowFraction = (previousOffset % previousStride) / previousStride;
     return (index ~/ columns + rowFraction) * _rowStride;
   }
+}
+
+/// Space for every visible block, including the gap adjacent to the cover.
+/// Reserve two title lines even when a particular video uses just one.
+double studioCardDetailsExtent(
+  List<String> rows,
+  double titleSize,
+  TextScaler scaler,
+) {
+  var height = 0.0;
+  for (final id in rows) {
+    height += switch (id) {
+      'title' => 6 + (scaler.scale(titleSize) * 1.35).ceil() * 2.0,
+      'author' => 6 + math.max(22.0, (scaler.scale(12) * 1.25).ceil() + 4.0),
+      'date' => 6 + (scaler.scale(11) * 1.2).ceilToDouble(),
+      'stats' => 6 + math.max(14.0, scaler.scale(11).ceilToDouble()),
+      _ => 0.0,
+    };
+  }
+  return height;
 }

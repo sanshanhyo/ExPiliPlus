@@ -1,3 +1,4 @@
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/common/style.dart';
 import 'package:yuri/common/widgets/badge.dart';
 import 'package:yuri/common/widgets/image/image_save.dart';
@@ -78,6 +79,7 @@ class VideoCardVMemberHome extends StatelessWidget {
       aid: videoItem.param,
       bvid: videoItem.bvid,
     );
+    final template = StudioVideoTemplate.of(context);
     return Card(
       clipBehavior: Clip.hardEdge,
       child: InkWell(
@@ -87,75 +89,77 @@ class VideoCardVMemberHome extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AspectRatio(
-              aspectRatio: PlatformUtils.isDesktop
-                  ? DesktopVideoThumbnail.ratio
-                  : Style.aspectRatio,
-              child: LayoutBuilder(
-                builder: (context, boxConstraints) {
-                  double maxWidth = boxConstraints.maxWidth;
-                  double maxHeight = boxConstraints.maxHeight;
-                  return Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      if (PlatformUtils.isDesktop)
-                        ClipRRect(
-                          borderRadius: DesktopVideoThumbnail.radius,
-                          child: DesktopVideoThumbnail.archive(
-                            videoItem,
-                            boxConstraints.biggest,
+            ...template.pair(
+              AspectRatio(
+                aspectRatio: PlatformUtils.isDesktop
+                    ? DesktopVideoThumbnail.ratio
+                    : Style.aspectRatio,
+                child: LayoutBuilder(
+                  builder: (context, boxConstraints) {
+                    double maxWidth = boxConstraints.maxWidth;
+                    double maxHeight = boxConstraints.maxHeight;
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        if (PlatformUtils.isDesktop)
+                          ClipRRect(
+                            borderRadius: DesktopVideoThumbnail.radius,
+                            child: DesktopVideoThumbnail.archive(
+                              videoItem,
+                              boxConstraints.biggest,
+                            ),
+                          )
+                        else
+                          NetworkImgLayer(
+                            src: videoItem.cover,
+                            width: maxWidth,
+                            height: maxHeight,
+                            type: .emote,
                           ),
-                        )
-                      else
-                        NetworkImgLayer(
-                          src: videoItem.cover,
-                          width: maxWidth,
-                          height: maxHeight,
-                          type: .emote,
-                        ),
-                      if (videoItem.duration > 0)
-                        PBadge(
-                          bottom: 6,
-                          right: 7,
-                          size: PBadgeSize.small,
-                          type: PBadgeType.gray,
-                          text: DurationUtils.formatDuration(
-                            videoItem.duration,
+                        if (videoItem.duration > 0)
+                          PBadge(
+                            bottom: 6,
+                            right: 7,
+                            size: PBadgeSize.small,
+                            type: PBadgeType.gray,
+                            text: DurationUtils.formatDuration(
+                              videoItem.duration,
+                            ),
                           ),
-                        ),
-                      if (videoItem.badges?.isNotEmpty == true)
-                        PBadge(
-                          text: videoItem.badges!
-                              .map(
-                                (e) => e.text == '充电专属'
-                                    ? context.l10n.videoSupporterOnly
-                                    : e.text ?? '',
-                              )
-                              .join('|'),
-                          top: 6,
-                          right: 6,
-                          type: videoItem.badges!.first.text == '充电专属'
-                              ? PBadgeType.error
-                              : PBadgeType.primary,
-                        )
-                      else if (videoItem.isCooperation == true)
-                        PBadge(
-                          text: context.l10n.videoCooperation,
-                          top: 6,
-                          right: 6,
-                        )
-                      else if (videoItem.isSteins == true)
-                        PBadge(
-                          text: context.l10n.videoInteractive,
-                          top: 6,
-                          right: 6,
-                        ),
-                    ],
-                  );
-                },
+                        if (videoItem.badges?.isNotEmpty == true)
+                          PBadge(
+                            text: videoItem.badges!
+                                .map(
+                                  (e) => e.text == '充电专属'
+                                      ? context.l10n.videoSupporterOnly
+                                      : e.text ?? '',
+                                )
+                                .join('|'),
+                            top: 6,
+                            right: 6,
+                            type: videoItem.badges!.first.text == '充电专属'
+                                ? PBadgeType.error
+                                : PBadgeType.primary,
+                          )
+                        else if (videoItem.isCooperation == true)
+                          PBadge(
+                            text: context.l10n.videoCooperation,
+                            top: 6,
+                            right: 6,
+                          )
+                        else if (videoItem.isSteins == true)
+                          PBadge(
+                            text: context.l10n.videoInteractive,
+                            top: 6,
+                            right: 6,
+                          ),
+                      ],
+                    );
+                  },
+                ),
               ),
+              content(context),
             ),
-            content(context),
           ],
         ),
       ),
@@ -163,6 +167,8 @@ class VideoCardVMemberHome extends StatelessWidget {
   }
 
   Widget content(BuildContext context) {
+    final template = StudioVideoTemplate.of(context);
+    if (!template.shows('title')) return const Spacer();
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
@@ -170,7 +176,8 @@ class VideoCardVMemberHome extends StatelessWidget {
           '${videoItem.title}\n',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
+            fontSize: template.titleSize,
             height: 1.38,
           ),
         ),

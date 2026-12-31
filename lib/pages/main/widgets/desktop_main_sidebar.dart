@@ -1,6 +1,8 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:yuri/models/common/desktop_sidebar_shortcut.dart';
+import 'package:yuri/models/common/home_tab_type.dart';
+import 'package:yuri/pages/home/widgets/desktop_home_navigation.dart';
 import 'package:yuri/common/widgets/desktop_side_panel.dart';
 import 'package:yuri/models/common/nav_bar_config.dart';
 import 'package:yuri/pages/home/view.dart' show msgBadge, userAvatar;
@@ -8,15 +10,13 @@ import 'package:yuri/pages/main/widgets/desktop_account_menu_actions.dart';
 import 'package:yuri/pages/main/controller.dart';
 import 'package:yuri/pages/main/widgets/desktop_account_menu.dart';
 import 'package:yuri/pages/whisper/view.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/utils/desktop_chrome.dart';
 import 'package:yuri/utils/extension/l10n_ext.dart';
-import 'package:yuri/utils/storage.dart';
-import 'package:yuri/utils/storage_key.dart';
-import 'package:yuri/utils/storage_pref.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DesktopMainSidebar extends StatefulWidget {
+class DesktopMainSidebar extends StatelessWidget {
   const DesktopMainSidebar({
     super.key,
     required this.controller,
@@ -31,24 +31,22 @@ class DesktopMainSidebar extends StatefulWidget {
   final bool highlightCurrentDestination;
 
   @override
-  State<DesktopMainSidebar> createState() => _DesktopMainSidebarState();
-}
-
-class _DesktopMainSidebarState extends State<DesktopMainSidebar> {
-  late final _shortcutPreference = GStorage.setting.watch().where(
-    (event) =>
-        event.key == SettingBoxKey.desktopSidebarShortcuts ||
-        event.key == SettingBoxKey.showDesktopWatchLaterShortcut,
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: StudioLayout.listenable,
+    builder: (context, layout, _) => _sidebar(context, layout),
   );
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _sidebar(BuildContext context, StudioLayout layout) {
+    final width =
+        layout.size(StudioArea.sidebar)?.toDouble() ??
+        DesktopChrome.sideBarWidth;
+    final showLabels = width >= 88;
     final viewPadding = MediaQuery.viewPaddingOf(context);
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final controller = widget.controller;
+    final shortcuts = layout.resolvedItems(StudioArea.sidebar);
     return _SidebarGlass(
-      width: DesktopChrome.sideBarWidth + viewPadding.left,
+      width: width + viewPadding.left,
       child: Padding(
         padding: EdgeInsets.only(
           left: viewPadding.left,
@@ -84,16 +82,18 @@ class _DesktopMainSidebarState extends State<DesktopMainSidebar> {
                                     child: _desktopDestination(
                                       context,
                                       index,
+                                      showLabel: showLabels,
                                       selected:
-                                          widget.highlightCurrentDestination &&
+                                          highlightCurrentDestination &&
                                           selectedIndex == index,
                                     ),
                                   ),
-                                if (!controller.hasHome)
+                                if (!controller.hasHome &&
+                                    !shortcuts.contains('search'))
                                   IconButton(
                                     tooltip: l10n.commonSearch,
                                     onPressed:
-                                        widget.onSearch ??
+                                        onSearch ??
                                         () => Get.toNamed('/search'),
                                     icon: const Icon(Icons.search_outlined),
                                   ),
@@ -101,19 +101,36 @@ class _DesktopMainSidebarState extends State<DesktopMainSidebar> {
                             );
                           }),
                         ),
-                        StreamBuilder(
-                          stream: _shortcutPreference,
-                          builder: (context, _) => Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (final shortcut
-                                  in Pref.desktopSidebarShortcuts)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: _shortcut(context, shortcut),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final id in shortcuts)
+                              Padding(
+                                key: ValueKey(id),
+                                padding: EdgeInsets.only(
+                                  bottom:
+                                      layout
+                                          .gap(StudioArea.sidebar)
+                                          ?.toDouble() ??
+                                      8,
                                 ),
-                            ],
-                          ),
+                                child: switch (StudioLayout.kind(id)) {
+                                  'gap' => const SizedBox(height: 20),
+                                  'divider' => const Divider(
+                                    height: 8,
+                                    indent: 12,
+                                    endIndent: 12,
+                                  ),
+                                  final name => _shortcut(
+                                    context,
+                                    DesktopSidebarShortcut.values.byName(
+                                      name,
+                                    ),
+                                    showLabels,
+                                  ),
+                                },
+                              ),
+                          ],
                         ),
                       ],
                     ),
@@ -143,20 +160,60 @@ class _DesktopMainSidebarState extends State<DesktopMainSidebar> {
     );
   }
 
-  Widget _shortcut(BuildContext context, DesktopSidebarShortcut shortcut) {
-    Widget button(IconData icon, DesktopAccountMenuAction action) => IconButton(
-      tooltip: shortcut.localizedLabel(context.l10n),
-      onPressed: () => DesktopAccountMenuActions.invoke(context, action),
-      icon: Icon(icon),
+  Widget _shortcut(
+    BuildContext context,
+    DesktopSidebarShortcut shortcut,
+    bool showLabel,
+  ) {
+    final label = shortcut.localizedLabel(context.l10n);
+    Widget link(IconData icon, VoidCallback open) {
+      if (showLabel) {
+        return TextButton(
+          onPressed: open,
+          child: _labeled(context, Icon(icon), label),
+        );
+      }
+      return IconButton(tooltip: label, onPressed: open, icon: Icon(icon));
+    }
+
+    Widget button(IconData icon, DesktopAccountMenuAction action) =>
+        link(icon, () => DesktopAccountMenuActions.invoke(context, action));
+    Widget channel(IconData icon, HomeTabType tab) => link(
+      icon,
+      () => openDesktopHomeTab(
+        context,
+        tab,
+        onDestinationSelected: onDestinationSelected,
+      ),
     );
+
     return switch (shortcut) {
+      .search => link(
+        Icons.search_outlined,
+        onSearch ?? () => Get.toNamed('/search'),
+      ),
+      .subscription => button(Icons.subscriptions_outlined, .subscription),
+      .comments => button(Icons.chat_bubble_outline, .comments),
+      .prediction => button(Icons.insights_outlined, .prediction),
+      .following => link(
+        Icons.people_outline,
+        () => openDesktopFollowing(context),
+      ),
+      .settings => button(Icons.settings_outlined, .settings),
+      .hot => channel(Icons.local_fire_department_outlined, .hot),
+      .live => channel(Icons.live_tv_outlined, .live),
+      .ranking => channel(Icons.leaderboard_outlined, .rank),
+      .bangumi => channel(Icons.movie_outlined, .bangumi),
       .watchLater => button(Icons.watch_later_outlined, .watchLater),
       .history => button(Icons.history_rounded, .history),
       .favorites => button(Icons.star_border_rounded, .favorites),
       .offline => button(Icons.download_outlined, .offline),
       .messages => msgBadge(
-        widget.controller,
+        controller,
         context.l10n,
+        labeledIcon: showLabel
+            ? (icon) => _labeled(context, icon, label)
+            : null,
         onOpen: () => showDesktopSidePanel(
           context,
           routeName: '/whisperPanel',
@@ -166,36 +223,59 @@ class _DesktopMainSidebarState extends State<DesktopMainSidebar> {
     };
   }
 
+  Widget _labeled(BuildContext context, Widget icon, String label) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      icon,
+      const SizedBox(height: 3),
+      Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    ],
+  );
+
   Widget _desktopDestination(
     BuildContext context,
     int index, {
     required bool selected,
+    required bool showLabel,
   }) {
-    final controller = widget.controller;
     final destination = controller.navigationBars[index];
     final colorScheme = Theme.of(context).colorScheme;
+    final name = destination.localizedLabel(context.l10n);
+    void open() => (onDestinationSelected ?? controller.setIndex)(index);
+    final icon = mainDestinationIcon(
+      controller,
+      type: destination,
+      selected: selected,
+    );
+    final style = IconButton.styleFrom(
+      fixedSize: showLabel ? null : const Size(44, 44),
+      foregroundColor: selected
+          ? colorScheme.onSecondaryContainer
+          : colorScheme.onSurfaceVariant,
+      backgroundColor: selected ? colorScheme.secondaryContainer : null,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    );
     return Semantics(
       selected: selected,
-      child: IconButton(
-        tooltip: destination.localizedLabel(context.l10n),
-        onPressed: () =>
-            (widget.onDestinationSelected ?? controller.setIndex)(index),
-        style: IconButton.styleFrom(
-          fixedSize: const Size(44, 44),
-          foregroundColor: selected
-              ? colorScheme.onSecondaryContainer
-              : colorScheme.onSurfaceVariant,
-          backgroundColor: selected ? colorScheme.secondaryContainer : null,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(12)),
-          ),
-        ),
-        icon: mainDestinationIcon(
-          controller,
-          type: destination,
-          selected: selected,
-        ),
-      ),
+      child: showLabel
+          ? TextButton(
+              onPressed: open,
+              style: style,
+              child: _labeled(context, icon, name),
+            )
+          : IconButton(
+              tooltip: name,
+              onPressed: open,
+              style: style,
+              icon: icon,
+            ),
     );
   }
 }

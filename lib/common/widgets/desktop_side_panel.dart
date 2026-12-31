@@ -61,14 +61,34 @@ Future<void> showDesktopSidePanel(
 }
 
 /// Named destinations use the root navigator's theme, including at startup.
+const desktopPanelDestinations = {
+  '/prediction',
+  '/fav',
+  '/history',
+  '/download',
+  '/subscription',
+  '/myReply',
+  '/whisper',
+  '/later',
+  '/fan',
+  '/follow',
+  '/hot',
+  '/dynamics',
+};
+
 Route<dynamic> desktopNamedSidePanel(GetPageRoute<dynamic> route) {
+  final path = Uri.parse(route.settings.name!).path;
   late final page = route.page!();
-  return _DesktopSidePanelRoute(
+  final panel = _DesktopSidePanelRoute(
     settings: route.settings,
     builder: (_) => page,
-    halfWidth: true,
+    halfWidth: path == '/prediction' || path == '/hot' || path == '/dynamics',
     topInset: DesktopChrome.showWindowsCaption ? 32 : 0,
   );
+  // Named routes have no showDesktopSidePanel caller to dispatch the action.
+  // Let the closing page release GetX bindings before starting a new route.
+  unawaited(panel.completed.then((action) => action?.call()));
+  return panel;
 }
 
 bool isDesktopSidePanelRoute(Route<dynamic> route) =>
@@ -145,7 +165,13 @@ class DesktopPanelTitle extends StatelessWidget {
         panel.close(() async {
           await route.completed;
           if (navigator?.mounted == true) {
-            Get.toNamed(routeName, arguments: args);
+            Get.toNamed(
+              routeName,
+              arguments: args,
+              parameters: desktopPanelDestinations.contains(routeName)
+                  ? const {'fullscreen': '1'}
+                  : null,
+            );
           }
         });
       },

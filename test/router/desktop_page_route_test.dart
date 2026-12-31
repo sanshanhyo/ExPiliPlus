@@ -1,5 +1,8 @@
 import 'package:yuri/common/widgets/desktop_side_panel.dart';
 import 'package:yuri/router/desktop_page_route.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_center.dart';
+import 'package:yuri/l10n/app_localization_delegates.dart';
+import 'package:yuri/l10n/generated/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +24,89 @@ class _Alias extends GetMiddleware {
 
 void main() {
   tearDown(Get.reset);
+
+  testWidgets(
+    'named library panels preserve arguments, expand once and return',
+    (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        AppMaterialApp(
+          initialRoute: '/',
+          locale: const Locale('en'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          getPages: [
+            GetPage(name: '/', page: () => const Text('Home')),
+            for (final name in [
+              '/fav',
+              '/history',
+              '/download',
+              '/myReply',
+              '/subscription',
+              '/whisper',
+              '/later',
+              '/fan',
+              '/follow',
+              '/hot',
+              '/dynamics',
+            ])
+              GetPage(
+                name: name,
+                page: () => Scaffold(
+                  appBar: AppBar(
+                    title: DesktopPanelTitle(
+                      name,
+                      arguments: () => 4,
+                      child: Text('$name ${Get.arguments}'),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final name in desktopPanelDestinations.where(
+        (name) => name != '/prediction',
+      )) {
+        Get.toNamed<void>(name, arguments: 2);
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(DesktopSidePanelScope),
+          findsOneWidget,
+          reason: name,
+        );
+        expect(find.text('$name 2'), findsOneWidget, reason: name);
+        await tester.tap(find.byIcon(Icons.open_in_full_rounded));
+        await tester.pumpAndSettle();
+        expect(find.byType(DesktopSidePanelScope), findsNothing, reason: name);
+        expect(find.text('$name 4'), findsOneWidget, reason: name);
+        Get.back<void>();
+        await tester.pumpAndSettle();
+        expect(find.text('Home'), findsOneWidget, reason: name);
+      }
+    },
+  );
+
+  testWidgets('legacy settings detail links use the settings window', (
+    tester,
+  ) async {
+    final app = AppMaterialApp(
+      getPages: [
+        GetPage(name: '/', page: () => const Text('Home')),
+        for (final route in DesktopSettingsRoute.detailCategories.keys)
+          GetPage(name: route, page: () => const Text('Detail')),
+      ],
+    );
+    await tester.pumpWidget(app);
+    await tester.pumpAndSettle();
+    for (final path in DesktopSettingsRoute.detailCategories.keys) {
+      final route = app.generator(RouteSettings(name: path));
+      expect(route, isA<DesktopSettingsRoute>(), reason: path);
+      expect((route as DesktopSettingsRoute).initialDetail, isNotNull);
+    }
+  });
 
   testWidgets('prediction opens in a half-width panel unless expanded', (
     tester,

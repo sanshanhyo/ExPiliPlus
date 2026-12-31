@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:yuri/common/skeleton/video_card_h.dart';
-import 'package:yuri/common/skeleton/video_card_v.dart';
 import 'package:yuri/models/search/result.dart';
 import 'package:yuri/pages/rcmd/widgets/desktop_feed_layout.dart';
 import 'package:yuri/pages/rcmd/widgets/desktop_video_card.dart';
 import 'package:yuri/pages/search_panel/video/desktop_preferences.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DesktopSearchVideoResults extends StatelessWidget {
@@ -24,14 +24,18 @@ class DesktopSearchVideoResults extends StatelessWidget {
   Widget build(BuildContext context) {
     final list = items;
     final textScaler = MediaQuery.textScalerOf(context);
-    return ValueListenableBuilder(
-      valueListenable: DesktopSearchPreferences.instance,
-      builder: (context, display, _) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        DesktopSearchPreferences.instance,
+        StudioLayout.listenable,
+      ]),
+      builder: (context, _) {
+        final display = DesktopSearchPreferences.instance.value;
         Widget buildCard(int index) {
           if (list == null) {
             return display.list
                 ? const VideoCardHSkeleton()
-                : const VideoCardVSkeleton();
+                : const DesktopStudioCardSkeleton();
           }
           final item = list[index];
           if (index == list.length - 1) onLoadMore?.call();
@@ -66,6 +70,7 @@ class DesktopSearchVideoResults extends StatelessWidget {
               : SliverLayoutBuilder(
                   builder: (context, constraints) {
                     final geometry = DesktopFeedGeometry(
+                      studio: StudioLayout.current,
                       width: constraints.crossAxisExtent,
                       cardWidth: display.density.cardWidth,
                       textScaler: textScaler,

@@ -1198,7 +1198,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final isNotFileSource = !plPlayerController.isFileSource;
 
     if (desktop) {
-      return DesktopPlaybackControls(
+      return DesktopStudioPlaybackControls(
         composer: _showsDesktopFullscreenComposer
             ? Focus(
                 canRequestFocus: false,
@@ -1214,17 +1214,17 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                 ),
               )
             : null,
-        playback: [
-          if (!isNotFileSource || anySeason) progressWidget(.pre),
-          progressWidget(.playOrPause),
-          if (!isNotFileSource || anySeason) progressWidget(.next),
-          DesktopPlaybackVolume(player: plPlayerController),
-          progressWidget(.time),
-        ],
-        options: [
-          // The regular and fullscreen composer both own the danmaku toggle.
-          if (isNotFileSource && !Pref.showDesktopDanmakuBar)
-            Obx(() {
+        separateDanmakuBar: Pref.showDesktopDanmakuBar,
+        playback: {
+          if (!isNotFileSource || anySeason) 'prev': progressWidget(.pre),
+          'play': progressWidget(.playOrPause),
+          if (!isNotFileSource || anySeason) 'next': progressWidget(.next),
+          'volume': DesktopPlaybackVolume(player: plPlayerController),
+          'time': progressWidget(.time),
+        },
+        options: {
+          if (isNotFileSource)
+            'danmaku': Obx(() {
               final enabled = plPlayerController.enableShowDanmaku.value;
               return DesktopPlaybackButton(
                 icon: enabled ? CustomIcons.dm_on : CustomIcons.dm_off,
@@ -1243,17 +1243,17 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                 },
               );
             }),
-          progressWidget(.subtitle),
-          progressWidget(.speed),
-          if (isNotFileSource) progressWidget(.qa),
-          _buildDesktopSettings(
+          'subtitle': progressWidget(.subtitle),
+          'speed': progressWidget(.speed),
+          if (isNotFileSource) 'quality': progressWidget(.qa),
+          'settings': _buildDesktopSettings(
             onShowEpisodes: anySeason && isNotFileSource ? showEpisodes : null,
           ),
-        ],
-        window: [
+        },
+        window: {
           if (!isFullScreen &&
               videoDetailController.toggleDesktopWideMode != null)
-            Obx(() {
+            'wide': Obx(() {
               final wide = videoDetailController.desktopWideMode.value;
               return DesktopPlaybackButton(
                 icon: wide
@@ -1266,19 +1266,19 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               );
             }),
           if (!isFullScreen && widget.onMinimize != null)
-            DesktopPlaybackButton(
+            'mini': DesktopPlaybackButton(
               icon: Icons.picture_in_picture_alt_outlined,
               tooltip: l10n.desktopPlayerMini,
               onPressed: widget.onMinimize,
             ),
-          DesktopPlaybackButton(
+          'pip': DesktopPlaybackButton(
             icon: Icons.picture_in_picture_outlined,
             tooltip: l10n.playerPictureInPicture,
             onPressed: () =>
                 unawaited(toggleDesktopPlaybackPip(plPlayerController)),
           ),
-          progressWidget(.fullscreen),
-        ],
+          'fullscreen': progressWidget(.fullscreen),
+        },
       );
     }
 

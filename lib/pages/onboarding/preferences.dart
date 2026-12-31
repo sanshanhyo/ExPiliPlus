@@ -12,6 +12,7 @@ import 'package:yuri/pages/setting/slide_color_picker.dart';
 import 'package:yuri/pages/setting/widgets/app_font_family_dialog.dart';
 import 'package:yuri/pages/setting/widgets/switch_item.dart';
 import 'package:yuri/pages/sponsor_block/view.dart';
+import 'package:yuri/pages/studio/studio_editor.dart';
 import 'package:yuri/pages/sync_play/view.dart';
 import 'package:yuri/services/ai_comment_filter_settings.dart';
 import 'package:yuri/services/ojinjinnet_nano_model.dart';
@@ -45,19 +46,6 @@ class _OnboardingAppearanceState extends State<OnboardingAppearance> {
     Get.updateMyAppTheme();
   }
 
-  void _selectDensity(DesktopFeedDensity density) {
-    if (PlatformUtils.isDesktop) {
-      DesktopFeedLayout.instance.select(density);
-    } else {
-      unawaited(
-        GStorage.setting.put(
-          SettingBoxKey.recommendCardWidth,
-          density.cardWidth,
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) => StreamBuilder(
     stream: _changes,
@@ -66,9 +54,7 @@ class _OnboardingAppearanceState extends State<OnboardingAppearance> {
       final theme = Theme.of(context);
       final scale = Pref.defaultTextScale;
       final weight = Pref.appFontWeight;
-      final density = PlatformUtils.isDesktop
-          ? DesktopFeedLayout.instance.density
-          : DesktopFeedLayout.nearestDensity(Pref.recommendCardWidth);
+      final density = DesktopFeedLayout.nearestDensity(Pref.recommendCardWidth);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
@@ -180,49 +166,62 @@ class _OnboardingAppearanceState extends State<OnboardingAppearance> {
               ),
             ],
           ),
-          _Group(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 10,
-                  children: [
-                    Text(
-                      l10n.desktopSettingsHomeCardDensity,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 300),
-                        child: SettingsDensitySample(
-                          density: density,
-                          isList: false,
+          if (PlatformUtils.isDesktop)
+            _Feature(
+              key: const ValueKey('onboarding-home-layout'),
+              icon: Icons.grid_view_outlined,
+              title: l10n.desktopSettingsHomeCardDensity,
+              onTap: () => StudioButton.open(context),
+            )
+          else
+            _Group(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 10,
+                    children: [
+                      Text(
+                        l10n.desktopSettingsHomeCardDensity,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 300),
+                          child: SettingsDensitySample(
+                            density: density,
+                            isList: false,
+                          ),
                         ),
                       ),
-                    ),
-                    DesktopSettingChoice<DesktopFeedDensity>(
-                      items: [
-                        for (final value in DesktopFeedDensity.values)
-                          (value, value.label(context)),
-                      ],
-                      value: density,
-                      onSelected: _selectDensity,
-                    ),
-                  ],
+                      DesktopSettingChoice<DesktopFeedDensity>(
+                        items: [
+                          for (final value in DesktopFeedDensity.values)
+                            (value, value.label(context)),
+                        ],
+                        value: density,
+                        onSelected: (density) => unawaited(
+                          GStorage.setting.put(
+                            SettingBoxKey.recommendCardWidth,
+                            density.cardWidth,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              if (PlatformUtils.isMobile) ...[
-                const _Rule(),
-                SetSwitchItem(
-                  title: l10n.onboardingLargeScreenOptimization,
-                  subtitle: l10n.onboardingLargeScreenOptimizationDescription,
-                  setKey: SettingBoxKey.optTabletNav,
-                  defaultVal: true,
-                ),
+                if (PlatformUtils.isMobile) ...[
+                  const _Rule(),
+                  SetSwitchItem(
+                    title: l10n.onboardingLargeScreenOptimization,
+                    subtitle: l10n.onboardingLargeScreenOptimizationDescription,
+                    setKey: SettingBoxKey.optTabletNav,
+                    defaultVal: true,
+                  ),
+                ],
               ],
-            ],
-          ),
+            ),
         ],
       );
     },

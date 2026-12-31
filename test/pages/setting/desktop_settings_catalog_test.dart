@@ -5,6 +5,10 @@ import 'package:yuri/common/widgets/floating_notice.dart';
 import 'package:yuri/l10n/app_localization_delegates.dart';
 import 'package:yuri/l10n/generated/app_localizations.dart';
 import 'package:yuri/pages/setting/desktop/desktop_setting_content.dart';
+import 'package:yuri/pages/studio/studio_editor.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_center.dart';
+import 'package:yuri/pages/setting/desktop/desktop_settings_catalog_resets.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/pages/setting/desktop/desktop_setting_previews.dart';
 import 'package:yuri/pages/setting/desktop/desktop_settings_catalog.dart';
 import 'package:yuri/pages/setting/models/model.dart';
@@ -200,8 +204,9 @@ void main() {
       expect(
         ids,
         containsAll([
-          SettingBoxKey.desktopSidebarShortcuts,
-          'desktopRecommendCardWidth',
+          SettingBoxKey.smallCardWidth,
+          'navBarSort',
+          'tabBarSort',
           'desktopSearchCardDensity',
           'prediction',
           'webdav',
@@ -226,41 +231,97 @@ void main() {
     },
   );
 
-  testWidgets(
-    'sidebar shortcuts can all be hidden and saved without restarting',
-    (tester) async {
-      const key = SettingBoxKey.desktopSidebarShortcuts;
-      addTearDown(() => GStorage.setting.delete(key));
-      var changes = 0;
-      await tester.pumpWidget(
-        GetMaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: desktopSettingPreference(
-              id: key,
-              title: 'Sidebar shortcuts',
-              onChanged: () => changes++,
-              onRestart: () => fail('Shortcuts should update immediately'),
-            ),
-          ),
+  testWidgets('only Studio can edit or reset sidebar and home card width', (
+    tester,
+  ) async {
+    await openCatalog(tester);
+    final ids = catalog.categories
+        .expand((c) => c.sections)
+        .expand((s) => s.entries)
+        .map((item) => item.id);
+    expect(ids, isNot(contains('cardWidthLimits')));
+    for (final key in [
+      SettingBoxKey.desktopSidebarShortcuts,
+      'desktopRecommendCardWidth',
+    ]) {
+      expect(ids, isNot(contains(key)));
+      expect(desktopSettingReset(key), isNull);
+      expect(
+        desktopSettingPreference(
+          id: key,
+          title: key,
+          onChanged: () {},
+          onRestart: () {},
         ),
+        isNull,
       );
+    }
+    final protected = {
+      SettingBoxKey.desktopSidebarShortcuts: [4, 2],
+      SettingBoxKey.recommendCardWidth: 320.0,
+      'desktopRecommendCardWidth': 190.0,
+      StudioLayout.storageKey: {
+        'sidebar': {
+          'items': ['messages', 'gap', 'divider', 'gap#1'],
+        },
+      },
+    };
+    await GStorage.setting.putAll({
+      ...protected,
+      SettingBoxKey.smallCardWidth: 270.0,
+    });
+    addTearDown(
+      () => GStorage.setting.deleteAll([
+        ...protected.keys,
+        SettingBoxKey.smallCardWidth,
+      ]),
+    );
+    await entry(SettingBoxKey.smallCardWidth).reset!.restore(settingsContext);
+    expect(GStorage.setting.containsKey(SettingBoxKey.smallCardWidth), isFalse);
+    for (final MapEntry(:key, :value) in protected.entries) {
+      expect(GStorage.setting.get(key), value);
+    }
+    catalog = DesktopSettingsCatalog.mobile(settingsContext);
+    expect(entry('cardWidthLimits').canRestoreDefault, isTrue);
+  });
+
+  testWidgets('former desktop setting names deep link into the right canvas', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1150, 820));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await openCatalog(tester, locale: const Locale('zh'));
+    Navigator.of(settingsContext).push(
+      DesktopSettingsRoute(
+        settings: const RouteSettings(name: '/setting'),
+        catalogBuilder: (_) => catalog,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final search = find.byKey(const ValueKey('desktop-settings-search'));
+    final result = find.byKey(const ValueKey('settings-search-layout'));
+    for (final (query, area) in [
+      ('侧边栏快捷入口', StudioArea.sidebar),
+      ('侧栏 收藏', StudioArea.sidebar),
+      ('推荐卡片密度', StudioArea.home),
+      ('首页 卡片宽度', StudioArea.home),
+    ]) {
+      await tester.enterText(search, query);
       await tester.pumpAndSettle();
-      expect(find.byType(Switch), findsNWidgets(5));
-      for (final label in ['Watch later', 'Messages', 'Downloads']) {
-        final row = find.widgetWithText(ListTile, label);
-        await tester.tap(
-          find.descendant(of: row, matching: find.byType(Switch)),
-        );
-        await tester.pumpAndSettle();
-        if (label == 'Messages') expect(GStorage.setting.get(key), isEmpty);
-      }
-      expect(GStorage.setting.get(key), [4]);
-      expect(changes, 3);
-    },
-  );
+      await tester.tap(result);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<StudioEditor>(find.byType(StudioEditor)).initialArea,
+        area,
+      );
+      await tester.tap(find.text('取消'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(search).controller!.text, query);
+    }
+    await tester.enterText(search, '搜索卡片密度');
+    await tester.pumpAndSettle();
+    expect(result, findsNothing);
+  });
 
   testWidgets('trending carousel defaults off and can be reset', (
     tester,

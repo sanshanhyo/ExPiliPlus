@@ -7,7 +7,17 @@ enum DesktopSidebarShortcut implements EnumWithLabel {
   history('历史记录'),
   messages('信息通知'),
   favorites('收藏'),
-  offline('离线缓存');
+  offline('离线缓存'),
+  search('搜索'),
+  subscription('订阅'),
+  comments('评论历史'),
+  prediction('预测中心'),
+  following('我的关注'),
+  settings('设置'),
+  hot('热门'),
+  live('直播'),
+  ranking('排行榜'),
+  bangumi('番剧');
 
   const DesktopSidebarShortcut(this.label);
   @override
@@ -19,6 +29,16 @@ enum DesktopSidebarShortcut implements EnumWithLabel {
     messages => l10n.navigationMessages,
     favorites => l10n.memberTabFavorites,
     offline => l10n.mineDownloads,
+    search => l10n.commonSearch,
+    subscription => l10n.mineSubscriptions,
+    comments => l10n.mineCommentHistory,
+    prediction => l10n.predictionSquareTitle,
+    following => l10n.mineFollowing,
+    settings => l10n.settingsTitle,
+    hot => l10n.navigationTrending,
+    live => l10n.navigationLive,
+    ranking => l10n.homeRankings,
+    bangumi => l10n.navigationAnime,
   };
 
   static List<DesktopSidebarShortcut> resolve(

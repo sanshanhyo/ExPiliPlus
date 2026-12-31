@@ -16,6 +16,8 @@ import 'package:yuri/models/common/nav_bar_config.dart';
 import 'package:yuri/pages/common/common_page.dart';
 import 'package:yuri/pages/home/controller.dart';
 import 'package:yuri/pages/home/widgets/desktop_search_bar.dart';
+import 'package:yuri/pages/home/widgets/desktop_home_modules.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/pages/main/controller.dart';
 import 'package:yuri/pages/main/widgets/desktop_shortcut_help.dart';
 import 'package:yuri/pages/mine/controller.dart';
@@ -164,58 +166,55 @@ class _HomePageState extends CommonPageState<HomePage>
         MediaQuery.isPortraitOf(context)) {
       return _phoneHome(theme, tabBar);
     }
-    final child = Column(
-      children: [
-        if (!isDesktop &&
-            !_mainController.useSideBar &&
-            MediaQuery.isPortraitOf(context))
-          customAppBar(theme),
-        if (isDesktop) desktopHeader(tabBar) else tabBar,
-        Expanded(
-          child: isDesktop
-              ? AnimatedBuilder(
-                  animation: _homeController.tabController,
-                  builder: (context, child) => DesktopContentMotion(
-                    revision: _homeController.tabController.index,
-                    child: child!,
-                  ),
-                  child: tabBarView(
+    final feed = isDesktop
+        ? AnimatedBuilder(
+            animation: _homeController.tabController,
+            builder: (context, child) => DesktopContentMotion(
+              revision: _homeController.tabController.index,
+              child: child!,
+            ),
+            child: tabBarView(
+              controller: _homeController.tabController,
+              children: [
+                for (final (index, tab) in _homeController.tabs.indexed)
+                  if (tab == HomeTabType.rcmd || tab == HomeTabType.live)
+                    ListenableBuilder(
+                      listenable: _homeController.tabController,
+                      builder: (context, child) => TickerMode(
+                        enabled: _homeController.tabController.index == index,
+                        child: child!,
+                      ),
+                      child: tab.page,
+                    )
+                  else
+                    tab.page,
+              ],
+              switchImmediately: true,
+            ),
+          )
+        : onBuild(
+            tabBarView(
+              controller: _homeController.tabController,
+              children: [
+                for (final (index, tab) in _homeController.tabs.indexed)
+                  RetainedPageActivity.tab(
                     controller: _homeController.tabController,
-                    children: [
-                      for (final (index, tab) in _homeController.tabs.indexed)
-                        if (tab == HomeTabType.rcmd || tab == HomeTabType.live)
-                          ListenableBuilder(
-                            listenable: _homeController.tabController,
-                            builder: (context, child) => TickerMode(
-                              enabled:
-                                  _homeController.tabController.index == index,
-                              child: child!,
-                            ),
-                            child: tab.page,
-                          )
-                        else
-                          tab.page,
-                    ],
-                    switchImmediately: true,
+                    index: index,
+                    child: tab.page,
                   ),
-                )
-              : onBuild(
-                  tabBarView(
-                    controller: _homeController.tabController,
-                    children: [
-                      for (final (index, tab) in _homeController.tabs.indexed)
-                        RetainedPageActivity.tab(
-                          controller: _homeController.tabController,
-                          index: index,
-                          child: tab.page,
-                        ),
-                    ],
-                  ),
-                ),
-        ),
-      ],
-    );
-    if (!isDesktop) return child;
+              ],
+            ),
+          );
+    if (!isDesktop) {
+      return Column(
+        children: [
+          if (!_mainController.useSideBar && MediaQuery.isPortraitOf(context))
+            customAppBar(theme),
+          tabBar,
+          Expanded(child: feed),
+        ],
+      );
+    }
     final hasCategory = _homeController.tabs.isNotEmpty;
     return DesktopShortcutScope(
       page: .home,
@@ -225,7 +224,20 @@ class _HomePageState extends CommonPageState<HomePage>
           focusDesktopSearch(_desktopSearchFocus, _desktopSearchController),
       onRefresh: hasCategory ? _refreshDesktopCategory : null,
       onBackToTop: hasCategory ? _homeController.animateToTop : null,
-      child: child,
+      child: ValueListenableBuilder(
+        valueListenable: StudioLayout.listenable,
+        child: feed,
+        builder: (context, studio, content) {
+          final detached =
+              studio.items(StudioArea.home)?.contains('search') == true;
+          return DesktopHomeModules(
+            layout: studio,
+            header: desktopHeader(tabBar, showSearch: !detached),
+            search: detached ? _desktopSearch() : null,
+            feed: content!,
+          );
+        },
+      ),
     );
   }
 
@@ -367,7 +379,16 @@ class _HomePageState extends CommonPageState<HomePage>
     return layout(Style.topBarHeight);
   }
 
-  Widget desktopHeader(Widget tabBar) {
+  Widget _desktopSearch() => Obx(() {
+    final defaultSearch = _homeController.defaultSearch.value;
+    return DesktopSearchBar(
+      controller: _desktopSearchController,
+      focusNode: _desktopSearchFocus,
+      hintText: _homeController.enableSearchWord ? defaultSearch : null,
+    );
+  });
+
+  Widget desktopHeader(Widget tabBar, {required bool showSearch}) {
     return SizedBox(
       height: DesktopChrome.headerHeight,
       child: Padding(
@@ -392,20 +413,10 @@ class _HomePageState extends CommonPageState<HomePage>
                       compact: compact,
                     ),
                   ],
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    width: searchWidth,
-                    child: Obx(() {
-                      final defaultSearch = _homeController.defaultSearch.value;
-                      return DesktopSearchBar(
-                        controller: _desktopSearchController,
-                        focusNode: _desktopSearchFocus,
-                        hintText: _homeController.enableSearchWord
-                            ? defaultSearch
-                            : null,
-                      );
-                    }),
-                  ),
+                  if (showSearch) ...[
+                    const SizedBox(width: 12),
+                    SizedBox(width: searchWidth, child: _desktopSearch()),
+                  ],
                 ],
               );
             },
@@ -618,24 +629,30 @@ Widget msgBadge(
   MainController mainController,
   AppLocalizations l10n, {
   Future<void> Function()? onOpen,
+  Widget Function(Widget)? labeledIcon,
 }) {
   return Obx(
     () {
       if (mainController.accountService.isLogin.value) {
         final count = mainController.msgUnReadCount.value;
         final isNumBadge = mainController.msgBadgeMode == .number;
+        final badge = Badge(
+          isLabelVisible:
+              mainController.msgBadgeMode != .hidden && count != null,
+          alignment: isNumBadge
+              ? const Alignment(0.0, -0.85)
+              : const Alignment(1.0, -0.85),
+          label: isNumBadge && count != null ? Text(count) : null,
+          child: const Icon(Icons.notifications_none),
+        );
+        void open() => mainController.openMessages(open: onOpen);
+        if (labeledIcon != null) {
+          return TextButton(onPressed: open, child: labeledIcon(badge));
+        }
         return IconButton(
           tooltip: l10n.navigationMessages,
-          onPressed: () => mainController.openMessages(open: onOpen),
-          icon: Badge(
-            isLabelVisible:
-                mainController.msgBadgeMode != .hidden && count != null,
-            alignment: isNumBadge
-                ? const Alignment(0.0, -0.85)
-                : const Alignment(1.0, -0.85),
-            label: isNumBadge && count != null ? Text(count) : null,
-            child: const Icon(Icons.notifications_none),
-          ),
+          onPressed: open,
+          icon: badge,
         );
       }
       return const SizedBox.shrink();

@@ -1,3 +1,4 @@
+import 'package:yuri/common/widgets/video_card/studio_video_template.dart';
 import 'package:yuri/utils/platform_utils.dart';
 // 视频or合集
 import 'package:yuri/common/style.dart';
@@ -45,20 +46,46 @@ Widget videoSeasonWidget(
     padding = EdgeInsets.zero;
   }
   if (desktopFeed) {
+    final template = StudioVideoTemplate.of(context);
+    final data = [
+      if (video.stat?.play case final play?) '▷ $play',
+      ?video.stat?.danmu,
+      ?video.durationText,
+    ];
+    final separate =
+        template.order?.contains('stats') == true && data.isNotEmpty;
+    final slots = {
+      'cover': DesktopDynamicVideo(
+        video: video,
+        item: item,
+        showStats: !separate,
+      ),
+      if (video.title case final title?)
+        'title': Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.titleSmall?.copyWith(
+            height: 1.4,
+            fontSize: template.titleSize,
+          ),
+        ),
+      if (separate)
+        'stats': Text(
+          data.join('    '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall,
+        ),
+    };
     return Padding(
       padding: padding,
       child: Column(
         spacing: 8,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DesktopDynamicVideo(video: video, item: item),
-          if (video.title case final title?)
-            Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleSmall?.copyWith(height: 1.4),
-            ),
+          for (final id in template.order ?? const ['cover', 'title'])
+            ?slots[id],
         ],
       ),
     );

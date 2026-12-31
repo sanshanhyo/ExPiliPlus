@@ -46,7 +46,10 @@ class _FavPageState extends State<FavPage>
   @override
   void initState() {
     super.initState();
-    int initialIndex = Get.arguments is int ? Get.arguments as int : 0;
+    final tab = Get.arguments;
+    final initialIndex = tab is int && tab >= 0 && tab < FavTabType.values.length
+        ? tab
+        : 0;
     _showVideoFavMenu = (initialIndex == 0).obs;
     _tabController = AppTabController(
       length: FavTabType.values.length,

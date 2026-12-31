@@ -21,6 +21,7 @@ import 'package:yuri/utils/storage.dart';
 import 'package:yuri/utils/storage_key.dart';
 import 'package:yuri/pages/common/browsing_activity.dart';
 import 'package:yuri/pages/rcmd/controller.dart';
+import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/pages/rcmd/widgets/desktop_feed_layout.dart';
 import 'package:yuri/pages/rcmd/widgets/desktop_video_card.dart';
 import 'package:yuri/utils/extension/get_ext.dart';
@@ -206,7 +207,10 @@ class _RcmdPageState extends State<RcmdPage>
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) controller.setDesktopPrefetchEnabled(active);
           });
-          return _buildDesktop(context);
+          return ValueListenableBuilder(
+            valueListenable: StudioLayout.listenable,
+            builder: (context, studio, _) => _buildDesktop(context, studio),
+          );
         },
       );
     }
@@ -255,7 +259,7 @@ class _RcmdPageState extends State<RcmdPage>
     return child;
   }
 
-  Widget _buildDesktop(BuildContext context) {
+  Widget _buildDesktop(BuildContext context, StudioLayout studio) {
     return ValueListenableBuilder<double>(
       valueListenable: DesktopFeedLayout.instance,
       builder: (context, cardWidth, _) => LayoutBuilder(
@@ -263,6 +267,7 @@ class _RcmdPageState extends State<RcmdPage>
           const horizontalPadding = 20.0;
           final geometry = DesktopFeedGeometry(
             width: math.max(1, constraints.maxWidth - horizontalPadding * 2),
+            studio: studio,
             cardWidth: cardWidth,
             textScaler: MediaQuery.textScalerOf(context),
           );
@@ -415,7 +420,7 @@ class _RcmdPageState extends State<RcmdPage>
         gridDelegate: delegate,
         delegate: SliverSingleChildDelegate(
           count: skeletonCount,
-          child: const VideoCardVSkeleton(),
+          child: const DesktopStudioCardSkeleton(),
         ),
       ),
       Success(:final response) when response != null && response.isNotEmpty =>
@@ -463,7 +468,7 @@ class _RcmdPageState extends State<RcmdPage>
             count: delegate is SliverGridDelegateWithFixedCrossAxisCount
                 ? delegate.crossAxisCount
                 : 1,
-            child: const VideoCardVSkeleton(),
+            child: const DesktopStudioCardSkeleton(),
           ),
         ),
       );
