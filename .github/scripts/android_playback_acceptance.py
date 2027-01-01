@@ -164,7 +164,16 @@ class Acceptance:
             candidates = []
             for node in self.ui():
                 texts = node.get("text", "").splitlines() + node.get("content-desc", "").splitlines()
-                if label not in texts or node.get("clickable") != "true":
+                if label == "Me":
+                    # A page-level "Me\nSearch" label is not a tappable avatar.
+                    # Do not let it silently turn a missing profile into a
+                    # misleading "Missing Downloads" failure.
+                    profile = node.get("resource-id", "").split("/")[-1] == "yuri_home_profile"
+                    if not profile and [text for text in texts if text.strip()] != ["Me"]:
+                        continue
+                elif label not in texts:
+                    continue
+                if node.get("clickable") != "true":
                     continue
                 bounds = [int(value) for value in re.findall(r"\d+", node.get("bounds", ""))]
                 if len(bounds) == 4 and bounds[1] >= below and node.get("enabled") == "true":

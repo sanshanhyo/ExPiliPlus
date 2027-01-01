@@ -93,6 +93,8 @@ class NotifyWarning extends StatelessWidget {
   final String msg;
   @override
   Widget build(BuildContext context) => GlassSurface(
+    protectContrast: true,
+    level: GlassLevel.heavy,
     padding: const EdgeInsets.all(16),
     child: Row(
       mainAxisSize: MainAxisSize.min,

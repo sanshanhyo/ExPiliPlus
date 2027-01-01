@@ -1,0 +1,7 @@
+name: yuri_runtime_native
+description: Bounded Lua execution for embedded devices and macOS helper processes.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: '>=3.13.0 <4.0.0'

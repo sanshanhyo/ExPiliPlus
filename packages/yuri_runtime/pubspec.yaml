@@ -1,0 +1,16 @@
+name: yuri_runtime
+description: Standalone Dart extension host, permission kernel, sessions and document store.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+
+dependencies:
+  crypto: ^3.0.6
+  synchronized: ^3.3.0
+  yuri_runtime_native:
+    path: ../yuri_runtime_native
+
+dev_dependencies:
+  test: ^1.31.1

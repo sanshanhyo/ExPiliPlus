@@ -1,4 +1,4 @@
-name: Build Yuri for Windows x64
+name: Platform / Windows x64
 
 on:
   workflow_call:
@@ -8,27 +8,26 @@ on:
         required: false
         default: ""
         type: string
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release tag, e.g. v1.0.0 or v1.0.0-dev.1"
-        required: false
-        default: ""
-        type: string
-      artifact_only:
-        description: "Build release-mode Windows artifacts without publishing a release"
+      dev:
+        description: Build a side-by-side Yuri Dev only
         required: false
         default: false
         type: boolean
 
 jobs:
   build-windows-app:
-    name: Release Windows x64
+    name: ${{ inputs.dev && 'Yuri Dev Windows x64' || 'Release Windows x64' }}
+    env:
+      BUNDLE: ${{ inputs.dev && 'build/windows/x64/dev/runner/Release' || 'build/windows/x64/runner/Release' }}
     runs-on: windows-2022
     timeout-minutes: 360
     permissions:
-      contents: write
+      contents: read
     steps:
+      - name: Reject release tags in Dev
+        if: inputs.dev && inputs.tag != ''
+        run: throw 'A Dev build cannot have a release tag'
+
       - name: Checkout code
         uses: actions/checkout@v7
         with:
@@ -41,6 +40,7 @@ jobs:
           flutter-version-file: pubspec.yaml
 
       - name: ClearType engine cache key
+        if: inputs.dev != true
         id: engine-key
         shell: pwsh
         run: |
@@ -49,6 +49,7 @@ jobs:
           "key=$key" >> $env:GITHUB_OUTPUT
 
       - name: Cache ClearType release engine
+        if: inputs.dev != true
         id: engine-cache
         uses: actions/cache/restore@v5
         with:
@@ -56,7 +57,7 @@ jobs:
           key: ${{ steps.engine-key.outputs.key }}
 
       - name: Make room for a cold engine build
-        if: steps.engine-cache.outputs.cache-hit != 'true'
+        if: inputs.dev != true && steps.engine-cache.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           # This job needs the Windows C++ toolchain. Reclaim Android SDK space
@@ -67,10 +68,11 @@ jobs:
           Get-PSDrive -PSProvider FileSystem
 
       - name: Build and install ClearType release engine
+        if: inputs.dev != true
         run: python lib/scripts/windows_cleartype_engine.py prepare --work-dir C:\ep-engine
 
       - name: Save tested ClearType release engine
-        if: steps.engine-cache.outputs.cache-hit != 'true'
+        if: inputs.dev != true && steps.engine-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v5
         with:
           path: build/windows-engine-cache
@@ -78,41 +80,55 @@ jobs:
 
       - name: Add Inno Setup
         run: |
-          choco install innosetup
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
 
       - name: Add Chinese language file for Inno Setup
+        if: inputs.dev != true
         run: |
           Copy-Item "windows/packaging/exe/ChineseSimplified.isl" "C:\Program Files (x86)\Inno Setup 6\Languages\ChineseSimplified.isl"
         shell: pwsh
 
       - name: Set and Extract version
         shell: pwsh
-        run: lib/scripts/build.ps1 -Platform windows -Tag "${{ inputs.tag }}"
+        env:
+          BUILD_TAG: ${{ inputs.tag }}
+        run: lib/scripts/build.ps1 -Platform windows -Tag "$env:BUILD_TAG"
 
       - name: Apply Patch
         shell: pwsh
         run: lib/scripts/patch.ps1 windows -HostedRunner
 
       - name: Activate fastforge in isolated Pub cache
+        if: inputs.dev != true
         run: dart pub global activate fastforge
 
       - name: Test Nano native inference
         run: flutter test --no-pub test/services/ojinjinnet_nano_native_test.dart
 
       - name: Build Windows
+        if: inputs.dev != true
         run: |
           fastforge package --platform windows --targets exe --flutter-build-args="dart-define-from-file=pili_release.json,no-pub" --skip-clean
 
       - name: Verify packaged ClearType engine
+        if: inputs.dev != true
         run: python lib/scripts/windows_cleartype_engine.py verify --bundle build/windows/x64/runner/Release
 
+      # Dev uses the Flutter SDK release engine. The custom ClearType build
+      # remains mandatory in the distribution job.
+      - name: Build Windows Dev
+        if: inputs.dev
+        run: flutter build windows --release --no-pub --flavor dev --dart-define=YURI_DEV=true --dart-define-from-file=pili_release.json
+
       - name: Verify packaged Lua runtime
-        run: python -B lib/scripts/verify_lua_bundle.py --windows build/windows/x64/runner/Release
+        run: python -B lib/scripts/verify_lua_bundle.py --windows "$env:BUNDLE"
 
       - name: Verify Nano runtime bundle
         shell: pwsh
         run: |
-          $bundle = 'build/windows/x64/runner/Release'
+          $bundle = $env:BUNDLE
           $runtimeFiles = @(
             'onnxruntime.dll',
             'onnxruntime_providers_shared.dll',
@@ -127,7 +143,13 @@ jobs:
             }
           }
 
+      - name: Verify identity and package Windows Dev
+        if: inputs.dev
+        shell: pwsh
+        run: ./.github/scripts/package_windows_dev.ps1
+
       - name: Prepare Upload
+        if: inputs.dev != true
         run: |
           mkdir -p Release/Yuri-Win
           mkdir -p Yuri-Win-Setup
@@ -135,31 +157,20 @@ jobs:
           mv dist/**/*.exe Yuri-Win-Setup/Yuri_windows_${{ env.version }}_x64_setup.exe
 
       - name: Compress
+        if: inputs.dev != true
         run: |
           Compress-Archive -Path "Release/Yuri-Win" -DestinationPath "Yuri_windows_${{ env.version }}_x64_portable.zip"
         shell: pwsh
 
       - name: Verify release source
-        if: ${{ inputs.tag != '' && inputs.artifact_only != true }}
+        if: inputs.tag != ''
         shell: pwsh
         env:
             RELEASE_TAG: ${{ inputs.tag }}
         run: python .github/scripts/verify_release_tag.py
 
-      - name: Release
-        if: ${{ inputs.tag != '' && inputs.artifact_only != true }}
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ inputs.tag }}
-          target_commitish: ${{ github.sha }}
-          name: ${{ inputs.tag }}
-          prerelease: ${{ fromJSON(env.is_prerelease) }}
-          make_latest: ${{ env.is_prerelease == 'true' && 'false' || 'true' }}
-          files: |
-            Yuri_windows_*.zip
-            Yuri-Win-Setup/Yuri_windows_*.exe
-
       - name: Upload windows file release
+        if: inputs.dev != true
         uses: actions/upload-artifact@v7
         with:
           archive: false
@@ -167,8 +178,39 @@ jobs:
           path: Yuri_windows_*.zip
 
       - name: Upload windows setup release
+        if: inputs.dev != true
         uses: actions/upload-artifact@v7
         with:
           archive: false
           name: Yuri_Windows_setup_x64_release
           path: Yuri-Win-Setup/Yuri_windows_*.exe
+
+      - name: Upload Dev portable
+        if: inputs.dev
+        uses: actions/upload-artifact@v7
+        with:
+          name: Yuri-Dev-${{ env.native_version }}-Windows-x64.zip
+          path: build/dev-windows/Yuri-Dev-${{ env.native_version }}-Windows-x64.zip
+          archive: false
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload Dev setup
+        if: inputs.dev
+        uses: actions/upload-artifact@v7
+        with:
+          name: Yuri-Dev-${{ env.native_version }}-Windows-x64-Setup.exe
+          path: build/dev-windows/Yuri-Dev-${{ env.native_version }}-Windows-x64-Setup.exe
+          archive: false
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload Dev checksums
+        if: inputs.dev
+        uses: actions/upload-artifact@v7
+        with:
+          name: Yuri-Dev-${{ env.native_version }}-Windows-x64.json
+          path: build/dev-windows/Yuri-Dev-${{ env.native_version }}-Windows-x64.json
+          archive: false
+          retention-days: 14
+          if-no-files-found: error

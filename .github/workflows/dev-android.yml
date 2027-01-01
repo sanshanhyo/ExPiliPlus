@@ -1,0 +1,108 @@
+name: Android Dev APKs
+
+on:
+  workflow_call:
+    secrets:
+      YURI_DEV_KEYSTORE_BASE64:
+        required: true
+      YURI_DEV_KEYSTORE_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  dev-apks:
+    name: Artifact • Android Dev
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            android/*.gradle*
+            android/app/*.gradle*
+            android/**/gradle-wrapper.properties
+      - uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '14742923'
+          packages: 'platform-tools build-tools;36.0.0 cmake;3.22.1'
+          log-accepted-android-sdk-licenses: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+      - name: Apply pinned Android SDK patches
+        shell: pwsh
+        run: |
+          lib/scripts/patch.ps1 android -HostedRunner
+          lib/scripts/build.ps1 -Platform android
+
+      # Gradle uses its ephemeral debug key and never receives the release key.
+      - name: Build universal and ARM64 Dev applications
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter gen-l10n
+          flags=(--release --pub --android-project-arg=dev=1 --android-project-arg=force-version-code-ignoring-abi=true --dart-define-from-file=pili_release.json --dart-define=YURI_DEV=true)
+          flutter build apk "${flags[@]}" --target-platform android-arm,android-arm64,android-x64
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/universal.apk"
+          flutter build apk "${flags[@]}" --target-platform android-arm64 --split-per-abi
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "$RUNNER_TEMP/arm64.apk"
+
+      - name: Apply dedicated persistent test signature
+        shell: bash
+        env:
+          DEV_KEY: ${{ secrets.YURI_DEV_KEYSTORE_BASE64 }}
+          DEV_PASS: ${{ secrets.YURI_DEV_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${DEV_KEY:?Missing Dev signing certificate}" "${DEV_PASS:?Missing Dev signing password}"
+          umask 077
+          key="$(mktemp "$RUNNER_TEMP/yuri-dev.XXXXXX")"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$DEV_KEY" | base64 --decode > "$key"
+          unset DEV_KEY
+          mkdir -p build/dev
+          for arch in arm64 universal; do
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
+              --ks "$key" --ks-type PKCS12 --ks-key-alias yuri-dev --ks-pass env:DEV_PASS \
+              --v4-signing-enabled false \
+              --out "build/dev/Yuri-Dev-${native_version}-Android-$arch.apk" "$RUNNER_TEMP/$arch.apk"
+          done
+
+      - name: Verify APK identities, signer, ABI sets, Lua and media libraries
+        run: |
+          set -euo pipefail
+          python3 -B .github/scripts/verify_android_dev.py build/dev
+          files=(--apk "build/dev/Yuri-Dev-${native_version}-Android-arm64.apk" --apk "build/dev/Yuri-Dev-${native_version}-Android-universal.apk")
+          python3 -B lib/scripts/verify_lua_bundle.py "${files[@]}"
+          python3 -B lib/scripts/android_media_kit_native.py "${files[@]}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Yuri-Dev-Android-arm64
+          archive: false
+          path: build/dev/*-Android-arm64.apk
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Yuri-Dev-Android-universal
+          archive: false
+          path: build/dev/*-Android-universal.apk
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Yuri-Dev-Android-checksums
+          archive: false
+          path: build/dev/Yuri-Dev-Android-checksums.txt
+          if-no-files-found: error
+          retention-days: 14

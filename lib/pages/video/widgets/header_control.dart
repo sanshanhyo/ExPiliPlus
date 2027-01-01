@@ -40,6 +40,7 @@ import 'package:yuri/pages/video/widgets/header_mixin.dart';
 import 'package:yuri/pages/video/widgets/time_battery_mixin.dart';
 import 'package:yuri/pages/video/widgets/player_quick_action_editor_actions.dart';
 import 'package:yuri/pages/video/widgets/shutdown_timer_indicators.dart';
+import 'package:yuri/pages/video/widgets/sponsor_segment_button.dart';
 import 'package:yuri/features/sync_play/sync_play_protocol.dart';
 import 'package:yuri/features/sync_play/sync_play_player_binding.dart'
     show PlPlayerSyncPort;
@@ -2687,22 +2688,9 @@ class HeaderControlState extends State<HeaderControl>
                     ),
                   ),
                 ],
-                if (!PlatformUtils.isDesktop &&
-                    videoDetailCtr.isUgc &&
-                    plPlayerController.enableSponsorBlock)
-                  SizedBox(
-                    width: btnWidth,
-                    height: btnHeight,
-                    child: IconButton(
-                      tooltip: l10n.playerSubmitSegment,
-                      style: btnStyle,
-                      onPressed: () => videoDetailCtr.onBlock(context),
-                      icon: const Icon(
-                        CustomIcons.shield_play_arrow,
-                        size: 20,
-                        color: Colors.white,
-                      ),
-                    ),
+                if (videoDetailCtr.isUgc)
+                  SponsorSegmentButton(
+                    onPressed: () => videoDetailCtr.onBlock(context),
                   ),
                 Obx(
                   () => videoDetailCtr.segmentProgressList.isNotEmpty

@@ -16,6 +16,13 @@ add_executable(${BINARY_NAME} WIN32
   "runner.exe.manifest"
 )
 
+# Flutter exposes --flavor through generated_config.cmake. Give the test
+# channel a separate filename, version-resource identity and instance lock.
+if(FLUTTER_APP_FLAVOR STREQUAL "dev")
+  target_compile_definitions(${BINARY_NAME} PRIVATE YURI_DEV=1)
+  set_target_properties(${BINARY_NAME} PROPERTIES OUTPUT_NAME "yuri_dev")
+endif()
+
 # Apply the standard set of build settings. This can be removed for applications
 # that need different build settings.
 apply_standard_settings(${BINARY_NAME})

@@ -7,6 +7,12 @@ AppPublisherURL={{PUBLISHER_URL}}
 AppSupportURL={{PUBLISHER_URL}}
 AppUpdatesURL={{PUBLISHER_URL}}
 DefaultDirName={{INSTALL_DIR_NAME}}
+; The stable AppId reuses the directory chosen in ExPiliplus, including custom paths.
+UsePreviousAppDir=yes
+UsePreviousTasks=yes
+AppMutex=Local\io.github.sanshanhyo.expiliplus
+CloseApplications=yes
+RestartApplications=no
 DisableProgramGroupPage=yes
 OutputDir=.
 OutputBaseFilename={{OUTPUT_BASE_FILENAME}}
@@ -17,19 +23,6 @@ WizardStyle=modern
 PrivilegesRequired={{PRIVILEGES_REQUIRED}}
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
-
-[Code]
-procedure KillOldProcess;
-var ResultCode: Integer;
-begin
-  Exec('taskkill', '/F /IM {{EXECUTABLE_NAME}}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-end;
-
-function InitializeSetup(): Boolean;
-begin
-  KillOldProcess;
-  Result := True;
-end;
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

@@ -374,6 +374,7 @@ abstract final class SettingsImportSchema {
     SettingBoxKey.autoPiP,
     SettingBoxKey.enableBiliSmartSkip,
     SettingBoxKey.enableSponsorBlock,
+    SettingBoxKey.blockAutoServers,
     SettingBoxKey.enableLongShowControl,
     SettingBoxKey.enableAi,
     SettingBoxKey.enableOnlineTotal,

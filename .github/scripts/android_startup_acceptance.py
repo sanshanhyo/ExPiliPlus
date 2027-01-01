@@ -26,10 +26,10 @@ import zipfile
 
 
 BASELINE_URL = (
-    "https://github.com/sanshanhyo/ExPiliPlus/releases/download/v1.0.0/"
-    "ExPiliplus_android_1.0.0_arm64-v8a.apk"
+    "https://github.com/sanshanhyo/ExPiliPlus/releases/download/v1.0.3/"
+    "ExPiliplus_android_1.0.3_arm64-v8a.apk"
 )
-BASELINE_SHA256 = "2c113340d5f800b77fb08ff5d19c3b6b36312a9b6342c71b79bd62295809e364"
+BASELINE_SHA256 = "408ba5d01c16e16a43d077b2476793850262c0b107b8efd81507c628f80665f9"
 NEXT_LABELS = [
     ["Get started", "开始", "開始"],
     ["Start fresh", "全新开始", "全新開始"],
@@ -182,7 +182,8 @@ class Acceptance:
     def pull_hive(self, name):
         target = self.output / name
         target.mkdir()
-        for box in ["setting", "account", "historyword", "watchprogress", "localcache"]:
+        for box in ["setting", "account", "historyword", "watchprogress", "localcache",
+                    "userinfo", "video", "reply"]:
             self.adb("pull", f"{self.files}/hive/{box}.hive", str(target / f"{box}.hive"))
         return target
 
@@ -306,15 +307,15 @@ class Acceptance:
         return match[1]
 
     def upgrade(self):
-        old = self.output / "baseline-v1.0.0-arm64.apk"
+        old = self.output / "baseline-v1.0.3-arm64.apk"
         request = urllib.request.Request(BASELINE_URL, headers={"User-Agent": "ExPiliPlus-startup-acceptance"})
         with urllib.request.urlopen(request, timeout=60) as response, old.open("wb") as output:
             shutil.copyfileobj(response, output)
         if digest(old) != BASELINE_SHA256:
-            raise RuntimeError("Published v1.0.0 APK digest differs from the pinned baseline")
+            raise RuntimeError("Published v1.0.3 APK digest differs from the pinned baseline")
         same_signer = self.certificate(old) == self.certificate(self.apk)
         if self.args.require_upgrade and (not same_signer or self.package.endswith(".dev")):
-            raise RuntimeError("Tagged Android release requires a signed v1.0.0 upgrade test")
+            raise RuntimeError("Tagged Android release requires a signed v1.0.3 upgrade test")
         self.stop()
         if same_signer and not self.package.endswith(".dev"):
             self.adb("uninstall", self.package)
@@ -327,7 +328,7 @@ class Acceptance:
             baseline = self.pull_hive("old-version-hive")
             self.fixture("seed", baseline)
             self.push_hive(baseline)
-            self.upgrade_mode = "published-v1.0.0"
+            self.upgrade_mode = "published-v1.0.3"
         else:
             # Artifact builds may intentionally use the debug signing fallback.
             # They still exercise PackageManager's data-preserving -r install.
@@ -340,6 +341,8 @@ class Acceptance:
         self.install(self.apk)
         previous = self.start()
         self.wait_healthy(previous)
+        if self.upgrade_mode == "published-v1.0.3":
+            self.tap(["Hello, Yuri", "你好，Yuri"])
         self.tap(["Me", "我的"])
         self.capture("upgrade-home-interactive")
         self.preservation(baseline, "upgrade")

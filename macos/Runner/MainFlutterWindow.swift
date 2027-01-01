@@ -48,6 +48,25 @@ class MainFlutterWindow: NSWindow {
   }
 
   override func awakeFromNib() {
+    // ExPiliplus.app and Yuri.app share one data container. Do this before
+    // starting the Flutter engine. The Dev bundle has a different identifier.
+    if let identifier = Bundle.main.bundleIdentifier {
+      let current = NSRunningApplication.current
+      if let existing = NSRunningApplication.runningApplications(
+        withBundleIdentifier: identifier
+      ).first(where: { other in
+        guard other.processIdentifier != current.processIdentifier,
+              !other.isTerminated else { return false }
+        if other.isFinishedLaunching { return true }
+        if let previous = other.launchDate, let now = current.launchDate,
+           previous != now { return previous < now }
+        return other.processIdentifier < current.processIdentifier
+      }) {
+        existing.activate(options: [.activateAllWindows])
+        exit(EXIT_SUCCESS)
+      }
+    }
+
     NotificationCenter.default.addObserver(
       self, selector: #selector(alignSidebarControls),
       name: NSWindow.didUpdateNotification, object: self

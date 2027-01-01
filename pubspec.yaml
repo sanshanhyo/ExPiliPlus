@@ -17,7 +17,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
 # Yuri uses its own semantic version and native build number.
-version: 1.1.0+11025
+version: 2.0.0+20000
 
 environment:
   sdk: ">=3.13.0"
@@ -153,6 +153,12 @@ dependencies:
   webview_platform_interface: ^1.4.9
   win32: ^6.3.0
   window_manager: ^0.6.0
+  yuri_runtime:
+    path: packages/yuri_runtime
+  yuri_runtime_native:
+    path: packages/yuri_runtime_native
+  yuri_runtime_ui:
+    path: packages/yuri_runtime_ui
   zxing2: ^0.2.4
 
 dependency_overrides:
@@ -222,6 +228,7 @@ flutter:
       platforms: [linux, macos]
     - path: assets/images/live/
     - path: assets/images/paycoins/
+    - path: assets/images/releases/
     - path: assets/images/share_ticket/
     - path: assets/shaders/
     - path: assets/fonts/licenses/

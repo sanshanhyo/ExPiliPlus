@@ -14,8 +14,10 @@ class FloatingNotice extends StatelessWidget {
     this.iconColor,
     this.onTap,
     this.messageBuilder,
+    this.reserveCloseButton = false,
   });
 
+  final bool reserveCloseButton;
   final IconData icon;
   final String message;
   final String? title;
@@ -34,7 +36,12 @@ class FloatingNotice extends StatelessWidget {
 
     final radius = BorderRadius.circular(14);
     final content = Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, onTap == null ? 40 : 12, 16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        onTap == null || reserveCloseButton ? 40 : 12,
+        16,
+      ),
       child: Row(
         crossAxisAlignment: onTap == null
             ? CrossAxisAlignment.start
@@ -44,16 +51,29 @@ class FloatingNotice extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: title == null && actions.isEmpty
-                ? buildMessage(theme.textTheme.bodyMedium)
+                ? buildMessage(
+                    theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  )
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (title case final heading?) ...[
-                        Text(heading, style: theme.textTheme.titleSmall),
+                        Text(
+                          heading,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
                         const SizedBox(height: 4),
                       ],
-                      buildMessage(theme.textTheme.bodySmall),
+                      buildMessage(
+                        theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
                       if (actions.isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Wrap(spacing: 4, children: actions),
@@ -61,7 +81,7 @@ class FloatingNotice extends StatelessWidget {
                     ],
                   ),
           ),
-          if (onTap != null) ...[
+          if (onTap != null && !reserveCloseButton) ...[
             const SizedBox(width: 8),
             const Icon(Icons.chevron_right_rounded, size: 18),
           ],
@@ -74,6 +94,7 @@ class FloatingNotice extends StatelessWidget {
       child: GlassSurface(
         radius: 18,
         level: GlassLevel.heavy,
+        protectContrast: true,
         child: Material(
           type: MaterialType.transparency,
           child: onTap == null
@@ -89,6 +110,7 @@ class FloatingNotice extends StatelessWidget {
 /// pause, or be replaced without removing another feature's notification.
 class NoticeChannel {
   static final _hosts = Expando<_NoticeHost>();
+  static final _topHosts = Expando<_NoticeHost>();
   _NoticeHost? _host;
   void hide() {
     final host = _host;
@@ -101,10 +123,13 @@ class NoticeChannel {
     required FloatingNotice notice,
     Duration duration = const Duration(seconds: 6),
     String? closeLabel,
+    bool topRight = false,
   }) {
     hide();
     if (!overlay.mounted) return;
-    final host = _hosts[overlay] ??= _NoticeHost(overlay);
+    final upper = topRight && PlatformUtils.isDesktop;
+    final hosts = upper ? _topHosts : _hosts;
+    final host = hosts[overlay] ??= _NoticeHost(overlay, upper);
     _host = host;
     final key = UniqueKey();
     host.add(
@@ -124,7 +149,8 @@ class NoticeChannel {
 }
 
 class _NoticeHost {
-  _NoticeHost(this.overlay);
+  _NoticeHost(this.overlay, this.topRight);
+  final bool topRight;
   final OverlayState overlay;
   OverlayEntry? entry;
   final cards = <NoticeChannel, Widget>{};
@@ -156,11 +182,15 @@ class _NoticeHost {
       child: SafeArea(
         minimum: const EdgeInsets.all(16),
         child: Align(
-          alignment: desktop ? Alignment.bottomRight : Alignment.topCenter,
+          alignment: topRight
+              ? Alignment.topRight
+              : desktop
+              ? Alignment.bottomRight
+              : Alignment.topCenter,
           child: SizedBox(
             width: 380,
             child: SingleChildScrollView(
-              reverse: desktop,
+              reverse: desktop && !topRight,
               primary: false,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -232,6 +262,9 @@ class _CountdownCardState extends State<_CountdownCard>
     return Dismissible(
       key: ObjectKey(widget.notice),
       onDismissed: (_) => widget.onClose(),
+      direction: PlatformUtils.isMobile && widget.notice.reserveCloseButton
+          ? DismissDirection.up
+          : DismissDirection.horizontal,
       resizeDuration: null,
       child: MouseRegion(
         onEnter: (_) {
@@ -270,7 +303,7 @@ class _CountdownCardState extends State<_CountdownCard>
                     icon: Icon(
                       Icons.close_rounded,
                       size: 17,
-                      color: colors.outline,
+                      color: colors.onSurfaceVariant,
                     ),
                     onPressed: widget.onClose,
                     constraints: const BoxConstraints.tightFor(

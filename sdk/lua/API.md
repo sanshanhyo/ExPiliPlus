@@ -1,5 +1,7 @@
 # Yuri Lua API 1 参考
 
+SDK 1.0.0 · Runtime 1.0.0 · API 1 · 能力协议 1 · Native ABI 1 · Lua 5.5.1
+
 由宿主契约生成。完整语义和调试方法见 [开发指南](GUIDE.md)。问号表示可选。所有入口均为插件返回表上的同名函数，只接收一个 ctx 参数。
 
 ### 插件声明
@@ -1267,9 +1269,9 @@ search、popular、favorites、history、watchLater、downloads、subscriptions�
 - maxPages　50
 - batchQueries　3
 - networkPerMinute　20
+- fileBytes　65536
 - rows　256
 - criteria　8
-- fileBytes　65536
 - storageBytes　1048576
 - cacheBytes　262144
 - recordBytes　16384
@@ -1287,6 +1289,7 @@ search、popular、favorites、history、watchLater、downloads、subscriptions�
 - audioWindowMs　500
 - waveformBuckets　64
 - maxSpectrumBands　64
+- maxTextBytes　16384
 - minFrameIntervalMs　1000
 - minAudioIntervalMs　2000
 - maxImageBytes　4194304
@@ -1301,7 +1304,6 @@ search、popular、favorites、history、watchLater、downloads、subscriptions�
 - cdnTimeoutMs　320
 - maxResourceHandles　512
 - maxDescriptors　96
-- maxTextBytes　16384
 
 ### 媒体限额
 
@@ -1473,6 +1475,10 @@ content 协议版本 1。所有来源都需要 content.read，表中仅列附加
 - `api`  `integer`
 - `platform`  `string`
 - `version`  `integer`
+- `runtimeVersion`  `string`
+- `sdkVersion`  `string`
+- `nativeAbi`  `integer`
+- `luaVersion`  `string`
 
 ### LuaPage
 
@@ -2035,12 +2041,6 @@ content 协议版本 1。所有来源都需要 content.read，表中仅列附加
 
 - `residentVMs`  `3`
 - `residentIdleSeconds`  `45`
-- `contentPage`  `256`
-- `contentBatch`  `32`
-- `contentMediaBatch`  `96`
-- `contentBatchBytes`  `98304`
-- `contentBadgeRunes`  `24`
-- `contentMaxScore`  `1000000`
 - `sourceBytes`  `65536`
 - `maxScripts`  `48`
 - `maxOptions`  `16`
@@ -2055,6 +2055,12 @@ content 协议版本 1。所有来源都需要 content.read，表中仅列附加
 - `heapBytes`  `4194304`
 - `instructions`  `1000000`
 - `wallTimeMs`  `250`
+- `contentPage`  `256`
+- `contentBatch`  `32`
+- `contentMediaBatch`  `96`
+- `contentBatchBytes`  `98304`
+- `contentBadgeRunes`  `24`
+- `contentMaxScore`  `1000000`
 
 ### 界面
 

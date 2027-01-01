@@ -90,6 +90,15 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             // path_provider uses CompanyName and ProductName for existing data directories.
+#ifdef YURI_DEV
+            VALUE "CompanyName", "Yuri Dev" "\0"
+            VALUE "FileDescription", "Yuri Dev" "\0"
+            VALUE "FileVersion", VERSION_AS_STRING "\0"
+            VALUE "InternalName", "yuri_dev" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 ExPiliplus contributors." "\0"
+            VALUE "OriginalFilename", "yuri_dev.exe" "\0"
+            VALUE "ProductName", "Yuri Dev" "\0"
+#else
             VALUE "CompanyName", "ExPiliplus contributors" "\0"
             VALUE "FileDescription", "Yuri" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
@@ -97,6 +106,7 @@ BEGIN
             VALUE "LegalCopyright", "Copyright (C) 2026 ExPiliplus contributors." "\0"
             VALUE "OriginalFilename", "expiliplus.exe" "\0"
             VALUE "ProductName", "ExPiliplus" "\0"
+#endif
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

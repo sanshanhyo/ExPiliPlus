@@ -24,7 +24,12 @@ abstract final class CacheManager {
     cacheDirectoryProvider: () async {
       final root = temporaryDirectory ?? await getTemporaryDirectory();
       return PlatformUtils.isDesktop
-          ? Directory(path.join(root.path, Constants.legacyAppName))
+          ? Directory(
+              path.join(
+                root.path,
+                Constants.isDev ? Constants.appName : Constants.legacyAppName,
+              ),
+            )
           : root;
     },
   ).then((i) => manager = i);

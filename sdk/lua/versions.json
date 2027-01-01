@@ -1,0 +1,8 @@
+{
+  "api": 1,
+  "version": 1,
+  "runtimeVersion": "1.0.0",
+  "sdkVersion": "1.0.0",
+  "nativeAbi": 1,
+  "luaVersion": "5.5.1"
+}

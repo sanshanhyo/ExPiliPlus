@@ -119,6 +119,8 @@ require_command ditto
 require_command find
 require_command sed
 require_command open
+require_command swift
+require_command codesign
 
 if ! gh auth status >/dev/null 2>&1; then
   die "GitHub CLI 尚未登录，请先运行 gh auth login"
@@ -221,10 +223,9 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 printf '下载 macOS DMG 产物……\n'
-if ! gh run download "$run_id" \
-  --repo "$repo" \
-  --name "$ARTIFACT" \
-  --dir "$artifact_dir"; then
+# archive:false artifacts are named after their actual files.
+if ! gh run download "$run_id" --repo "$repo" --pattern 'Yuri_macos_*.dmg' --dir "$artifact_dir" &&
+   ! gh run download "$run_id" --repo "$repo" --name "$ARTIFACT" --dir "$artifact_dir"; then
   gh run download "$run_id" \
     --repo "$repo" \
     --name "$LEGACY_ARTIFACT" \
@@ -270,18 +271,34 @@ destination="$install_dir/$(basename "$app_source")"
 existing=""
 for candidate in "$install_dir/Yuri.app" "$install_dir/ExPiliplus.app"; do
   if [ -e "$candidate" ] || [ -L "$candidate" ]; then
+    [ ! -L "$candidate" ] || die "安装目标不可为符号链接：$candidate"
     [ "$(bundle_id "$candidate")" = "$APP_BUNDLE_ID" ] \
       || die "安装目录中存在其他应用：$candidate"
     [ -z "$existing" ] || die "发现多个已安装版本，请先整理：$install_dir"
     existing="$candidate"
   fi
 done
-install_tmp="$install_dir/.Yuri.app.install-$run_id-$$"
+install_tmp="$install_dir/.Yuri.install-$run_id-$$.app"
 ditto "$app_source" "$install_tmp" \
   || die "无法复制新的 App"
 
+codesign --verify --deep --strict "$install_tmp" || die "应用签名验证失败"
+# A timed-out shutdown must not race the old process while replacing its files.
+swift - "$APP_BUNDLE_ID" "$existing" <<'SWIFT' || die "无法安全退出旧实例，保留原有版本"
+import AppKit
+let id = CommandLine.arguments[1]
+let path = CommandLine.arguments[2]
+for app in NSRunningApplication.runningApplications(withBundleIdentifier: id) {
+  guard !path.isEmpty, app.bundleURL?.resolvingSymlinksInPath().path == path,
+        app.terminate() else { exit(1) }
+}
+for _ in 0..<150 {
+  if NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty { exit(0) }
+  RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+}
+exit(1)
+SWIFT
 if [ -n "$existing" ]; then
-  osascript -e "if application id \"$APP_BUNDLE_ID\" is running then tell application id \"$APP_BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
   backup_path="$existing.backup-$run_id"
   if [ -e "$backup_path" ] || [ -L "$backup_path" ]; then
     backup_path="$existing.backup-$run_id-$(date +%s)"

@@ -1,0 +1,6 @@
+series: "2.0"
+name: Gamemode ONE
+icon: icon.webp
+# Add icon.webp and a Markdown file per tag (2.0.0.md, 2.0.1.md, …).
+# Optional translations: 2.0.0.zh-TW.md, 2.0.0.en-US.md.
+# Optional theme keys: light and dark, both quoted "#RRGGBB" values.

@@ -6,6 +6,8 @@ import 'package:yuri/common/constants.dart';
 import 'package:yuri/http/init.dart';
 import 'package:yuri/http/loading_state.dart';
 import 'package:yuri/http/sponsor_block_api.dart';
+import 'package:yuri/http/sponsor_block_catalog.dart';
+import 'package:yuri/http/sponsor_block_directory.dart';
 import 'package:yuri/http/sponsor_block_servers.dart';
 import 'package:yuri/models/common/sponsor_block/post_segment_model.dart';
 import 'package:yuri/models/common/sponsor_block/action_type.dart';
@@ -13,7 +15,9 @@ import 'package:yuri/models/common/sponsor_block/segment_type.dart';
 import 'package:yuri/models_new/sponsor_block/segment_item.dart';
 import 'package:yuri/models_new/sponsor_block/user_info.dart';
 import 'package:yuri/utils/accounts/account.dart';
+import 'package:yuri/utils/storage.dart';
 import 'package:yuri/utils/storage_pref.dart';
+import 'package:hive_ce/hive.dart' show Hive;
 import 'package:yuri/utils/utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -22,8 +26,19 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 abstract final class SponsorBlock {
   static String get blockServer => Pref.blockServer;
   static (String, DateTime)? _availableOfficialServer;
+  // Discovery changes anonymous READS only. Writes continue to use the user's
+  // configured services; discovered peers never receive a SponsorBlock user ID.
+  static final directory = SponsorBlockDirectory(
+    read: (key) => GStorage.localCache.get(key),
+    write: (key, value) => GStorage.localCache.put(key, value),
+    enabled: () =>
+        Hive.isBoxOpen('localCache') &&
+        Pref.enableSponsorBlock &&
+        Pref.blockAutoServers,
+  );
+  static final _publicReads = Dio();
   static final options = Options(
-    followRedirects: true,
+    followRedirects: false,
     extra: {'account': const NoAccount()},
     // https://github.com/hanydd/BilibiliSponsorBlock/wiki/API#1-%E5%85%AC%E7%94%A8%E5%8F%82%E6%95%B0
     headers: kDebugMode
@@ -125,23 +140,72 @@ abstract final class SponsorBlock {
     String? server,
   }) async {
     if (bvid.isEmpty || cid <= 0) return const Success([]);
-    final servers = server == null ? Pref.blockServers : [server];
+    final configured = server == null ? Pref.blockServers : [server];
+    final managed = server == null && directory.enabled();
+    final servers = managed ? directory.candidates() : configured;
     final tokens = [for (final _ in servers) CancelToken()];
-    final result = await _firstSuccess([
-      for (var i = 0; i < servers.length; i++)
-        _getSkipSegments(
-          bvid: bvid,
-          cid: cid,
-          durationMs: durationMs,
-          client: client ?? Request.dio,
-          server: servers[i],
-          cancelToken: tokens[i],
-        ),
-    ], accept: (items) => items.isNotEmpty);
-    for (final token in tokens) {
-      if (!token.isCancelled) token.cancel('Another SponsorBlock server won');
+    final backup = Completer<void>();
+    final timer = managed
+        ? Timer(const Duration(milliseconds: 250), () {
+            if (!backup.isCompleted) backup.complete();
+          })
+        : null;
+
+    Future<LoadingState<List<SegmentItemModel>>> query(int index) async {
+      if (managed && index != 0) {
+        await backup.future;
+        if (tokens[index].isCancelled || !directory.enabled()) {
+          return const Error('SponsorBlock lookup cancelled');
+        }
+      }
+      final result = await _getSkipSegments(
+        bvid: bvid,
+        cid: cid,
+        durationMs: durationMs,
+        client: client ?? (managed ? _publicReads : Request.dio),
+        server: servers[index],
+        cancelToken: tokens[index],
+        managed: managed,
+      );
+      if (managed &&
+          index == 0 &&
+          !backup.isCompleted &&
+          (result.dataOrNull?.isEmpty ?? true)) {
+        backup.complete();
+      }
+      return result;
     }
-    return result;
+
+    try {
+      final result =
+          await _firstSuccess([
+            for (var i = 0; i < servers.length; i++) query(i),
+          ], accept: (items) => items.isNotEmpty).timeout(
+            const Duration(seconds: 6),
+            onTimeout: () => const Error('SponsorBlock lookup timed out'),
+          );
+      if (managed && !directory.enabled()) {
+        return const Error('Source disabled');
+      }
+      final winner = result.dataOrNull?.firstOrNull?.server;
+      if (managed && winner != null) {
+        unawaited(directory.remember(winner));
+        // A record from an auto-discovered mirror belongs to the primary.
+        // Keep votes/reports routed only to explicitly configured origins.
+        if (!SponsorBlockCatalog.primaries.contains(winner)) {
+          for (final item in result.data) {
+            item.server = SponsorBlockServers.primary;
+          }
+        }
+      }
+      return result;
+    } finally {
+      timer?.cancel();
+      for (final token in tokens) {
+        if (!token.isCancelled) token.cancel('SponsorBlock lookup completed');
+      }
+      if (!backup.isCompleted) backup.complete();
+    }
   }
 
   /// An empty mirror may lag behind its upstream, so it cannot win a lookup
@@ -194,6 +258,7 @@ abstract final class SponsorBlock {
     required Dio client,
     required String server,
     required CancelToken cancelToken,
+    required bool managed,
   }) async {
     try {
       final res = await client
@@ -201,6 +266,8 @@ abstract final class SponsorBlock {
             _api(SponsorBlockApi.skipSegments, server),
             queryParameters: {'videoID': bvid, 'cid': cid},
             options: options.copyWith(
+              responseType: managed ? ResponseType.stream : null,
+              connectTimeout: const Duration(seconds: 3),
               receiveTimeout: const Duration(seconds: 5),
               sendTimeout: const Duration(seconds: 5),
             ),
@@ -213,8 +280,36 @@ abstract final class SponsorBlock {
               throw TimeoutException('SponsorBlock lookup timed out');
             },
           );
+      if (managed) {
+        final stream = res.data as ResponseBody;
+        if (res.statusCode != 200) {
+          await stream.stream.listen(null, onError: (Object _) {}).cancel();
+        } else {
+          const limit = 1 << 20;
+          var length = 0;
+          res.data = await stream.stream
+              .map<List<int>>((chunk) {
+                length += chunk.length;
+                if (length > limit) {
+                  cancelToken.cancel('Oversize response');
+                  throw const FormatException('Oversize response');
+                }
+                return chunk;
+              })
+              .transform(utf8.decoder)
+              .transform(json.decoder)
+              .single
+              .timeout(
+                const Duration(seconds: 3),
+                onTimeout: () {
+                  cancelToken.cancel('SponsorBlock lookup timed out');
+                  throw TimeoutException('SponsorBlock lookup timed out');
+                },
+              );
+        }
+      }
       if (res.statusCode == 404) {
-        _recordAvailable(server);
+        if (!managed) _recordAvailable(server);
         return const Success([]);
       }
       if (res.statusCode == 200 && res.data is List) {
@@ -224,7 +319,10 @@ abstract final class SponsorBlock {
           durationMs: durationMs,
           server: server,
         );
-        if (items.isNotEmpty || (res.data as List).isEmpty) {
+        if (items.isEmpty && (res.data as List).isNotEmpty) {
+          return const Error('Invalid SponsorBlock server response');
+        }
+        if (!managed || SponsorBlockCatalog.primaries.contains(server)) {
           _recordAvailable(server);
         }
         return Success(items);
@@ -411,7 +509,13 @@ abstract final class SponsorBlock {
     Dio? client,
     String? server,
   }) {
-    final queryServers = server == null ? Pref.blockServers : [server];
+    final queryServers = server != null
+        ? [server]
+        : directory.enabled()
+        ? Pref.blockServers
+              .where(SponsorBlockCatalog.primaries.contains)
+              .toList()
+        : Pref.blockServers;
     final available = _availableOfficialServer;
     final servers = SponsorBlockServers.submissionServers([
       if (available != null &&

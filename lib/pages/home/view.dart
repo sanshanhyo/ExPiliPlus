@@ -607,6 +607,11 @@ Widget userAvatar({
 }) {
   final onTap = onPressed ?? mainController.toMinePage;
   return Semantics(
+    container: true,
+    button: true,
+    onTap: onTap,
+    excludeSemantics: true,
+    identifier: 'yuri_home_profile',
     label: l10n.navigationMe,
     child: Obx(
       () {

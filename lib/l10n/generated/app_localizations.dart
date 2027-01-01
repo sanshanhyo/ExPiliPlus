@@ -8040,7 +8040,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAppDescription.
   ///
   /// In zh, this message translates to:
-  /// **'哔哩哔哩第三方客户端'**
+  /// **'Here\'s Yuri ( ˘ ³˘)♥'**
   String get aboutAppDescription;
 
   /// No description provided for @aboutSourceCode.
@@ -11330,8 +11330,104 @@ abstract class AppLocalizations {
   /// No description provided for @updateNewVersion.
   ///
   /// In zh, this message translates to:
-  /// **'🎉 发现新版本'**
+  /// **'检测到新版本'**
   String get updateNewVersion;
+
+  /// No description provided for @updatePageTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'软件更新'**
+  String get updatePageTitle;
+
+  /// No description provided for @updateNotes.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新日志'**
+  String get updateNotes;
+
+  /// No description provided for @updateHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'版本历史'**
+  String get updateHistory;
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载更新'**
+  String get updateDownload;
+
+  /// No description provided for @updateWelcome.
+  ///
+  /// In zh, this message translates to:
+  /// **'你好，Yuri'**
+  String get updateWelcome;
+
+  /// No description provided for @updateLayoutPreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义布局'**
+  String get updateLayoutPreview;
+
+  /// No description provided for @updateLayoutPreviewBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'自由排列首页组件、视频卡片和播放控件。'**
+  String get updateLayoutPreviewBody;
+
+  /// No description provided for @updateLuaPreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'Lua 扩展'**
+  String get updateLuaPreview;
+
+  /// No description provided for @updateLuaPreviewBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'为 Yuri 添加新的组件、工具和交互。'**
+  String get updateLuaPreviewBody;
+
+  /// No description provided for @updatePreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'版本预览'**
+  String get updatePreview;
+
+  /// No description provided for @updateSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新包已保存'**
+  String get updateSaved;
+
+  /// No description provided for @updateOpenRelease.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看发布页'**
+  String get updateOpenRelease;
+
+  /// No description provided for @updateNoNotes.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无更新日志'**
+  String get updateNoNotes;
+
+  /// No description provided for @updateNoHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无历史版本'**
+  String get updateNoHistory;
+
+  /// No description provided for @updateUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法检查更新'**
+  String get updateUnavailable;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在检查更新'**
+  String get updateChecking;
 
   /// No description provided for @updateViewFullChanges.
   ///
@@ -16834,6 +16930,72 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'正文'**
   String get feedPostBody;
+
+  /// No description provided for @workshopUpload.
+  ///
+  /// In zh, this message translates to:
+  /// **'上传'**
+  String get workshopUpload;
+
+  /// No description provided for @workshopDisclaimer.
+  ///
+  /// In zh, this message translates to:
+  /// **'社区脚本由作者独立开发，请谨慎安装并授权。'**
+  String get workshopDisclaimer;
+
+  /// No description provided for @workshopSubmitTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'投稿至创意工坊'**
+  String get workshopSubmitTitle;
+
+  /// No description provided for @workshopSubmitConsent.
+  ///
+  /// In zh, this message translates to:
+  /// **'源码将复制到剪贴板。请在 GitHub 的 Lua 栏粘贴并提交。提交后源码会公开，请先移除隐私信息。'**
+  String get workshopSubmitConsent;
+
+  /// No description provided for @workshopSubmitAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制并打开 GitHub'**
+  String get workshopSubmitAction;
+
+  /// No description provided for @workshopSubmitInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请选择有效的 UTF-8 .lua 文件，不能包含独占一行的 Markdown 代码围栏。'**
+  String get workshopSubmitInvalid;
+
+  /// No description provided for @workshopSubmitSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'投稿文件不能超过 65,000 字节。'**
+  String get workshopSubmitSize;
+
+  /// No description provided for @workshopSubmitPickerError.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取文件，请重新选择。'**
+  String get workshopSubmitPickerError;
+
+  /// No description provided for @workshopSubmitClipboardError.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法复制源码，请重试。'**
+  String get workshopSubmitClipboardError;
+
+  /// No description provided for @workshopSubmitLaunchError.
+  ///
+  /// In zh, this message translates to:
+  /// **'源码已复制，未能打开 GitHub。'**
+  String get workshopSubmitLaunchError;
+
+  /// No description provided for @workshopDocsUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'Yuri Docs 尚未上线'**
+  String get workshopDocsUnavailable;
 }
 
 class _AppLocalizationsDelegate

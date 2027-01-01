@@ -45,7 +45,7 @@ class MainController extends GetxController
   void checkStartupUpdate() {
     if (_checkedUpdate || isClosed) return;
     _checkedUpdate = true;
-    if (Pref.autoUpdate) unawaited(Update.checkUpdate());
+    unawaited(Update.startup());
   }
 
   @override

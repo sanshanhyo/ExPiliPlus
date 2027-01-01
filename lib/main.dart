@@ -35,9 +35,9 @@ import 'package:yuri/services/app_theme.dart';
 import 'package:yuri/services/app_webview_environment.dart';
 import 'package:yuri/services/download/download_service.dart';
 import 'package:yuri/plugin/pl_player/controller.dart' show PlPlayerController;
-import 'package:yuri/services/lua/lua_app_bridge.dart';
-import 'package:yuri/services/lua/lua_input.dart';
-import 'package:yuri/services/lua/lua_library.dart';
+import 'package:yuri/extensions/bridge/lua_app_bridge.dart';
+import 'package:yuri/extensions/bridge/lua_input.dart';
+import 'package:yuri/extensions/bridge/lua_library.dart';
 import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/services/logger.dart';
 import 'package:yuri/services/service_locator.dart';
@@ -79,21 +79,10 @@ import 'package:window_manager/window_manager.dart';
 
 Future<void> _initDownPath() async {
   if (PlatformUtils.isDesktop) {
-    final customDownPath = Pref.downloadPath;
-    if (customDownPath != null && customDownPath.isNotEmpty) {
-      try {
-        await Directory(customDownPath).create(recursive: true);
-        downloadPath = customDownPath;
-      } catch (e) {
-        downloadPath = defDownloadPath;
-        await GStorage.setting.delete(SettingBoxKey.downloadPath);
-        if (kDebugMode) {
-          debugPrint('download path error: $e');
-        }
-      }
-    } else {
-      downloadPath = defDownloadPath;
-    }
+    downloadPath = await PathUtils.availableDownloadRoot(
+      Pref.downloadPath,
+      defDownloadPath,
+    );
   } else if (Platform.isAndroid) {
     final externalStorageDirPath = (await getExternalStorageDirectory())?.path;
     downloadPath = externalStorageDirPath != null
@@ -350,7 +339,9 @@ Future<void> _initializePlatform() async {
       appSupportDirPath,
       onButton: PlPlayerController.onLuaShortcutButton,
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) => LuaService.instance.ready());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => LuaService.instance.ready(),
+    );
   }
   RequestUtils.syncHistoryStatus();
 
@@ -603,7 +594,9 @@ class MyApp extends StatelessWidget {
     if (StudioLayout.landscape != landscape) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) {
-          StudioLayout.applyOrientation(MediaQuery.orientationOf(context) == Orientation.landscape);
+          StudioLayout.applyOrientation(
+            MediaQuery.orientationOf(context) == Orientation.landscape,
+          );
         }
       });
     }

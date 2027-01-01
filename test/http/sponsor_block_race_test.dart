@@ -317,15 +317,15 @@ void main() {
     () async {
       final query = lookup();
       await adapter.waitFor(4);
-      adapter.respond('https://bsb.yqu.moe', [_segment('available')]);
+      adapter.respond('https://mirror.yqu.moe', [_segment('available')]);
       await query;
       adapter = _Pending();
       dio.httpClientAdapter = adapter;
       final posted = submit();
       await adapter.waitFor(1);
-      expect(adapter.requests.single.uri.origin, 'https://bsb.yqu.moe');
-      adapter.respond('https://bsb.yqu.moe', [_segment('posted')]);
-      expect((await posted).data.single.server, 'https://bsb.yqu.moe');
+      expect(adapter.requests.single.uri.origin, 'https://mirror.yqu.moe');
+      adapter.respond('https://mirror.yqu.moe', [_segment('posted')]);
+      expect((await posted).data.single.server, 'https://mirror.yqu.moe');
     },
   );
 

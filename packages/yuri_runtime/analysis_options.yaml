@@ -1,0 +1,12 @@
+# This standalone package uses Dart SDK lints only.
+formatter:
+  trailing_commas: preserve
+
+linter:
+  rules:
+    - always_declare_return_types
+    - always_use_package_imports
+    - avoid_relative_lib_imports
+    - await_only_futures
+    - prefer_single_quotes
+    - unawaited_futures

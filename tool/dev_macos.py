@@ -33,7 +33,7 @@ def info(bundle):
     return plistlib.loads((bundle / 'Contents/Info.plist').read_bytes())
 
 
-def preflight(update=False):
+def preflight(update=False, rebuild=False):
     if update:
         if TARGET.is_symlink() or info(TARGET)['CFBundleIdentifier'] != DEV:
             raise SystemExit('Unexpected Dev installation.')
@@ -43,14 +43,12 @@ def preflight(update=False):
         # The helper is rebuilt separately on every update. Allow only its
         # reviewed Xcode build phase when the project file is locally modified.
         project = 'macos/Runner.xcodeproj/project.pbxproj'
-        reviewed = '47d8a3524be7d9d896b68db400f2fb31bdbca922a139bde1a6b9e817cbb61b63'
+        reviewed = '6daca2308c9c0b83c7d25fa6ca3408f0e1a4a03bac3a5bbce439b03aae6ab7b3'
         changes = run('git', 'status', '--porcelain', '--no-renames', '-uall',
                       '--', 'macos', 'pubspec.yaml', 'pubspec.lock', 'hook',
-                      'third_party', ':(exclude)macos/Lua/Runner.m',
-                      ':(exclude)macos/Lua/build.sh', ':(exclude)macos/Lua/YuriLua.entitlements',
-                      ':(exclude,glob)macos/Lua/vendor/*.[ch]', cwd=ROOT,
+                      'third_party', cwd=ROOT,
                       stdout=subprocess.PIPE).stdout.decode().splitlines()
-        if changes and (len(changes) != 1 or changes[0][3:] != project or
+        if not rebuild and changes and (len(changes) != 1 or changes[0][3:] != project or
                         hashlib.sha256((ROOT / project).read_bytes()).hexdigest() != reviewed):
             raise SystemExit('Native inputs changed; use a full build.')
     elif TARGET.exists() or TARGET.is_symlink():
@@ -74,8 +72,6 @@ def configure(app):
     edit_once(app / 'macos/Runner/Configs/AppInfo.xcconfig',
               'PRODUCT_BUNDLE_IDENTIFIER = ' + BASE + '\n',
               'PRODUCT_BUNDLE_IDENTIFIER = ' + DEV + '\n')
-    edit_once(app / 'lib/common/constants.dart',
-              "static const appName = 'Yuri';", "static const appName = 'Yuri Dev';")
     shutil.copy2(ROOT / 'tool/dev_bootstrap.dart', app / 'lib/dev_bootstrap.dart')
     main = app / 'lib/main.dart'
     edit_once(main, "import 'dart:io';",
@@ -107,7 +103,7 @@ def sign(bundle, update=False):
         if not update or framework.name == 'App.framework':
             resign(framework)
     helper = bundle / 'Contents/Helpers/YuriLua'
-    run('/bin/bash', ROOT / 'macos/Lua/build.sh', helper, identity)
+    run('/bin/bash', ROOT / 'packages/yuri_runtime_native/macos/build.sh', helper, identity)
     archs = run('lipo', '-archs', helper, stdout=subprocess.PIPE).stdout.split()
     if set(archs) != {b'arm64', b'x86_64'}:
         raise SystemExit('Expected a universal Lua helper.')
@@ -239,8 +235,22 @@ def update_dev(fresh):
         old.rename(Path(tmp) / 'prior-framework')
         run('/bin/cp', '-cR', fresh, old)
         sign(staged, update=True)
-        # Ask only this Dev bundle to terminate normally. Never terminate Yuri.
-        run('/usr/bin/swift', '-e', f'''
+        replace_staged_dev(staged, Path(tmp))
+
+
+def replace_dev(bundle):
+    preflight(update=True, rebuild=True)
+    sign(bundle)
+    with tempfile.TemporaryDirectory(dir=TARGET.parent, prefix='.yuri-') as tmp:
+        staged = Path(tmp) / TARGET.name
+        run('ditto', bundle, staged)
+        run('codesign', '--verify', '--deep', '--strict', staged)
+        replace_staged_dev(staged, Path(tmp))
+
+
+def replace_staged_dev(staged, tmp):
+    # Ask only this Dev bundle to terminate normally. Never terminate Yuri.
+    run('/usr/bin/swift', '-e', f'''
 import AppKit
 let apps = NSRunningApplication.runningApplications(withBundleIdentifier: "{DEV}")
 for app in apps {{
@@ -257,30 +267,30 @@ for _ in 0..<150 {{
 }}
 exit(1)
 ''', TARGET)
-        previous = TARGET.with_name('.previous-yuri-dev-' + Path(tmp).name)
-        TARGET.rename(previous)
-        try:
-            staged.rename(TARGET)
-            run('codesign', '--verify', '--deep', '--strict', TARGET)
-            run('open', TARGET)
-            for _ in range(100):
-                result = subprocess.run(['pgrep', '-x', 'Yuri Dev'], capture_output=True)
-                if result.returncode == 0:
-                    pid = result.stdout.splitlines()[0].decode()
-                    opened = subprocess.run(['lsof', '-Fn', '-p', pid], capture_output=True)
-                    if all(str(path).encode() in opened.stdout for path in (
-                        TARGET / 'Contents/MacOS/Yuri Dev',
-                        support(DEV) / 'hive/setting.hive',
-                        support(DEV) / 'hive/account.hive',
-                    )):
-                        break
-                time.sleep(0.2)
-            else:
-                raise RuntimeError('Dev failed to open its existing storage.')
-        except BaseException:
-            if TARGET.exists():
-                TARGET.rename(staged)
-            previous.rename(TARGET)
-            raise
-        previous.rename(Path(tmp) / 'previous.app')
+    previous = TARGET.with_name('.previous-yuri-dev-' + Path(tmp).name)
+    TARGET.rename(previous)
+    try:
+        staged.rename(TARGET)
+        run('codesign', '--verify', '--deep', '--strict', TARGET)
+        run('open', TARGET)
+        for _ in range(100):
+            result = subprocess.run(['pgrep', '-x', 'Yuri Dev'], capture_output=True)
+            if result.returncode == 0:
+                pid = result.stdout.splitlines()[0].decode()
+                opened = subprocess.run(['lsof', '-Fn', '-p', pid], capture_output=True)
+                if all(str(path).encode() in opened.stdout for path in (
+                    TARGET / 'Contents/MacOS/Yuri Dev',
+                    support(DEV) / 'hive/setting.hive',
+                    support(DEV) / 'hive/account.hive',
+                )):
+                    break
+            time.sleep(0.2)
+        else:
+            raise RuntimeError('Dev failed to open its existing storage.')
+    except BaseException:
+        if TARGET.exists():
+            TARGET.rename(staged)
+        previous.rename(TARGET)
+        raise
+    previous.rename(Path(tmp) / 'previous.app')
     print('Verified updated Yuri Dev:', TARGET)

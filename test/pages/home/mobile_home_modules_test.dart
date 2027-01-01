@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -171,6 +172,10 @@ void main() {
         final field = find.byType(HomeSearchTrigger);
         final cards = find.byType(VideoCardV);
         final original = tester.getTopLeft(avatar);
+        final me = tester.getSemantics(find.bySemanticsLabel('我的').first);
+        expect(me.rect.width, lessThanOrEqualTo(48));
+        expect(me.rect.height, lessThanOrEqualTo(48));
+        expect(me.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
         final scroll = Get.find<RcmdController>().scrollController;
         expect(original.dx, lessThan(48));
         expect(tester.getTopLeft(field).dx, greaterThan(original.dx));

@@ -1,0 +1,11 @@
+# The native package intentionally needs only the Dart SDK.
+formatter:
+  trailing_commas: preserve
+
+linter:
+  rules:
+    - always_use_package_imports
+    - always_declare_return_types
+    - avoid_relative_lib_imports
+    - await_only_futures
+    - prefer_single_quotes

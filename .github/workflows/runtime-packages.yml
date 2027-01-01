@@ -1,0 +1,50 @@
+name: 04 Yuri Runtime CI
+
+on:
+  pull_request:
+    paths:
+      - 'packages/**'
+      - '.github/workflows/runtime-packages.yml'
+      - 'pubspec.yaml'
+  push:
+    branches: [main]
+    paths:
+      - 'packages/**'
+      - '.github/workflows/runtime-packages.yml'
+      - 'pubspec.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runtime-packages:
+    name: Headless runtime, native VM and Flutter UI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
+      # Resolve each standalone package without fetching the client or its
+      # Flutter plugins. This catches accidentally relying on the app graph.
+      - name: Exercise native ABI
+        working-directory: packages/yuri_runtime_native
+        run: |
+          dart pub get
+          dart analyze
+          bash tool/check.sh
+      - name: Test standalone Dart host
+        working-directory: packages/yuri_runtime
+        run: |
+          dart pub get
+          dart analyze
+          dart test
+      - name: Test declarative UI package
+        working-directory: packages/yuri_runtime_ui
+        run: |
+          flutter pub get
+          flutter analyze --no-pub
+          flutter test --no-pub

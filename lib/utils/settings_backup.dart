@@ -23,6 +23,7 @@ abstract final class SettingsBackup {
     SettingBoxKey.smartSkipToast,
     SettingBoxKey.blockExtraServers,
     SettingBoxKey.blockServers,
+    SettingBoxKey.blockAutoServers,
     SettingBoxKey.customThemeColor,
     SettingBoxKey.showRandomVideoButton,
     SettingBoxKey.showHomeSearchButton,
@@ -69,6 +70,10 @@ abstract final class SettingsBackup {
         result.putIfAbsent(field.key, () => field.defaultValue);
       }
     }
+    result.putIfAbsent(
+      SettingBoxKey.blockAutoServers,
+      () => result[SettingBoxKey.blockServers] == null,
+    );
     result[SettingBoxKey.blockServers] = _blockServers(result);
     // Older versions need this flag to apply restored username terms.
     final usernameTerms = result[SettingBoxKey.replyUsernameFilterList];
@@ -126,6 +131,10 @@ abstract final class SettingsBackup {
       }
     }
     result.addAll(skipSourceUpgrade(result));
+    result.putIfAbsent(
+      SettingBoxKey.blockAutoServers,
+      () => result[SettingBoxKey.blockServers] == null,
+    );
     result[SettingBoxKey.blockServers] = _blockServers(result);
     result[SettingBoxKey.enableSponsorBlock] =
         result[SettingBoxKey.enableSponsorBlock] == true;
@@ -174,6 +183,7 @@ abstract final class SettingsBackup {
   static Map<String, dynamic> skipSourceUpgrade(
     Map<dynamic, dynamic> source, {
     bool hasLegacyDesktopSettings = false,
+    bool installedRelease = false,
   }) {
     final version = source[SettingBoxKey.skipSourceSettingsVersion];
     if (version is int && version >= _skipSourceSettingsVersion) {
@@ -203,7 +213,8 @@ abstract final class SettingsBackup {
     final legacyOptIn = source[SettingBoxKey.enableSponsorBlock];
     final sharedMeansLocal =
         localOptIn is! bool &&
-        (preview || legacyOptIn == true && !hasCommunitySettings);
+        (preview ||
+            !installedRelease && legacyOptIn == true && !hasCommunitySettings);
     if (sharedMeansLocal && legacyOptIn is bool) {
       result[SettingBoxKey.enableSponsorBlock] = false;
       result[SettingBoxKey.enableBiliSmartSkip] = legacyOptIn;

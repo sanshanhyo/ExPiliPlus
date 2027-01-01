@@ -1,4 +1,4 @@
-name: Build Android GIF libmpv
+name: 08 Dependencies / Android GIF libmpv
 
 on:
     workflow_dispatch:

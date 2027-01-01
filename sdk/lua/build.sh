@@ -9,17 +9,20 @@ parent="$(dirname "$target")"
 mkdir -p "$parent"
 tmp="$(mktemp -d "$parent/.yuri-sdk.XXXXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
+[[ -r .dart_tool/package_config.json ]] || { echo '请先在仓库根目录执行 flutter pub get' >&2; exit 1; }
 dart sdk/lua/generate.dart --check
 mkdir "$tmp/bin"
 dart compile exe sdk/lua/cli.dart -o "$tmp/bin/yuri-lua"
-macos/Lua/build.sh "$tmp/Helpers/YuriLua" --test
-cp -R sdk/lua/{api.json,types,API.md,GUIDE.md} "$tmp/"
+packages/yuri_runtime_native/macos/build.sh "$tmp/Helpers/YuriLua" --test
+cp -R sdk/lua/{versions.json,api.json,types,API.md,GUIDE.md} "$tmp/"
 dart_root="$(dart sdk/lua/verify.dart "$tmp")"
 cp "$dart_root/LICENSE" "$tmp/LICENSE-Dart.txt"
-sed -n '/^\* Copyright (C) /,/^\* SOFTWARE\./p' macos/Lua/vendor/lua.h | sed 's/^\* *//' > "$tmp/LICENSE-Lua.txt"
+cp packages/yuri_runtime_native/LICENSE-Lua.txt "$tmp/LICENSE-Lua.txt"
 grep -q PUC-Rio "$tmp/LICENSE-Lua.txt"
 "$tmp/bin/yuri-lua" api > "$tmp/api-check.json"
 cmp "$tmp/api-check.json" "$tmp/api.json"
+"$tmp/bin/yuri-lua" --version > "$tmp/api-check.json"
+cmp "$tmp/api-check.json" "$tmp/versions.json"
 rm "$tmp/api-check.json"
 [[ ! -e "$target" ]]
 mv "$tmp" "$target"

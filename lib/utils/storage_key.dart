@@ -260,6 +260,7 @@ abstract final class SettingBoxKey {
       blockServer = 'blockServer',
       blockExtraServers = 'blockExtraServers',
       blockServers = 'blockServers',
+      blockAutoServers = 'blockAutoServers',
       blockTrack = 'blockTrack';
 
   static const String enableShowDanmaku = 'enableShowDanmaku',

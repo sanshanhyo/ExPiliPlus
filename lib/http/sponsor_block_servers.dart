@@ -1,13 +1,14 @@
 import 'package:yuri/http/constants.dart';
+import 'package:yuri/http/sponsor_block_catalog.dart';
 
-/// Official directory snapshot, checked against server capabilities on 2026-12-12.
+/// Built-in fallback based on the 2026-12-27 official directory snapshot.
 /// https://github.com/BilibiliSponsorBlock/server_list/blob/main/data/servers.json
 abstract final class SponsorBlockServers {
   static const primary = 'https://bsb.prts.cc';
   static const builtIn = [
     HttpString.sponsorBlockBaseUrl,
     primary,
-    'https://bsb.yqu.moe',
+    'https://mirror.yqu.moe',
     'https://bsb.958008.xyz',
   ];
 
@@ -88,7 +89,8 @@ abstract final class SponsorBlockServers {
         !uri.hasQuery &&
         !uri.hasFragment &&
         (uri.path.isEmpty || uri.path == '/') &&
-        _officialHosts.contains(uri.host);
+        (_officialHosts.contains(uri.host) ||
+            SponsorBlockCatalog.approved.contains(uri.origin));
   }
 
   static List<String> queryServers(

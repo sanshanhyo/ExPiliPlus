@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:yuri/app/storage_lifecycle.dart';
 import 'package:yuri/models/model_owner.dart';
 import 'package:yuri/services/logger.dart';
+import 'package:yuri/services/release_upgrade.dart';
 import 'package:yuri/services/lua/lua_service.dart';
 import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/models/user/danmaku_rule_adapter.dart';
@@ -54,7 +55,13 @@ abstract final class GStorage {
   static Future<void> init() => _lifecycle.open();
   static Future<void> flush() => _lifecycle.flush();
 
-  static Future<void> _open() async {
+  static Future<void> _open() => ReleaseUpgrade.run(
+    appSupportDirPath,
+    open: _openBoxes,
+    close: Hive.close,
+  );
+
+  static Future<bool> _openBoxes(bool strict) async {
     Hive.init(path.join(appSupportDirPath, 'hive'));
     regAdapter();
 
@@ -62,6 +69,7 @@ abstract final class GStorage {
       // 登录用户信息
       Hive.openBox<UserInfoData>(
         'userInfo',
+        crashRecovery: !strict,
         compactionStrategy: (int entries, int deletedEntries) {
           return deletedEntries > 2;
         },
@@ -69,24 +77,30 @@ abstract final class GStorage {
       // 本地缓存
       Hive.openBox(
         'localCache',
+        crashRecovery: !strict,
         compactionStrategy: (int entries, int deletedEntries) {
           return deletedEntries > 4;
         },
       ).then((res) => localCache = res),
       // 设置
-      Hive.openBox('setting').then((res) => setting = res),
+      Hive.openBox(
+        'setting',
+        crashRecovery: !strict,
+      ).then((res) => setting = res),
       // 搜索历史
       Hive.openBox(
         'historyWord',
+        crashRecovery: !strict,
         compactionStrategy: (int entries, int deletedEntries) {
           return deletedEntries > 10;
         },
       ).then((res) => historyWord = res),
       // 视频设置
-      Hive.openBox('video').then((res) => video = res),
-      Accounts.init(),
+      Hive.openBox('video', crashRecovery: !strict).then((res) => video = res),
+      Accounts.init(crashRecovery: !strict),
       Hive.openBox<int>(
         'watchProgress',
+        crashRecovery: !strict,
         keyComparator: _intStrDescKeyComparator,
         compactionStrategy: (entries, deletedEntries) {
           return deletedEntries > 4;
@@ -94,22 +108,38 @@ abstract final class GStorage {
       ).then((res) => watchProgress = res),
     ]);
 
+    reply = Pref.saveReply ? await openReplyBox(crashRecovery: !strict) : null;
+    // v1.0.3 persisted two independent choices. Do not infer a local-only
+    // preview from the absence of a custom SponsorBlock server on that build.
+    final onboarded = Pref.onboardingVersion > 0;
+    final before = setting.toMap();
     final skipUpgrade = SettingsBackup.skipSourceUpgrade(
-      setting.toMap(),
+      before,
+      installedRelease: onboarded,
       hasLegacyDesktopSettings: localCache.containsKey(
         LocalCacheKey.desktopLastSettingsCategory,
       ),
     );
-    if (skipUpgrade.isNotEmpty) await setting.putAll(skipUpgrade);
-
-    reply = Pref.saveReply ? await openReplyBox() : null;
+    if (skipUpgrade.isNotEmpty) {
+      await setting.putAll(skipUpgrade);
+      await setting.flush();
+      if (strict &&
+          !{...before, ...skipUpgrade}.entries.every(
+            (e) => setting.containsKey(e.key) && setting.get(e.key) == e.value,
+          )) {
+        throw StateError('Upgrade settings verification failed');
+      }
+    }
+    return onboarded;
   }
 
-  static Future<Box<Uint8List>> openReplyBox() => Hive.openBox<Uint8List>(
-    'reply',
-    keyComparator: _intStrDescKeyComparator,
-    compactionStrategy: (entries, deletedEntries) => deletedEntries > 10,
-  );
+  static Future<Box<Uint8List>> openReplyBox({bool crashRecovery = true}) =>
+      Hive.openBox<Uint8List>(
+        'reply',
+        crashRecovery: crashRecovery,
+        keyComparator: _intStrDescKeyComparator,
+        compactionStrategy: (entries, deletedEntries) => deletedEntries > 10,
+      );
 
   static String exportAllSettings() {
     final settingData = setting.toMap();
@@ -193,6 +223,7 @@ abstract final class GStorage {
       _lifecycle.close(compact: compact);
 
   static Future<List<void>> clear() async {
+    await ReleaseUpgrade.acknowledgeWelcome();
     await LuaService.instance.clearAll();
     return Future.wait([
       userInfo.clear(),

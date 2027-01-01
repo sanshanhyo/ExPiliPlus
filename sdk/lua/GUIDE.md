@@ -1,11 +1,17 @@
 # Yuri Lua SDK 开发指南
 
-适用于 macOS 上支持本契约的 Yuri Dev，API 1，Lua 5.5.1。这个离线包包含本机架构的命令行工具和独立运行器。请保留目录结构。使用预编译包无需安装 Flutter、Dart 或系统 Lua。
+SDK 1.0.0 · Runtime 1.0.0 · API 1 · 能力协议 1 · Native ABI 1 · Lua 5.5.1
+
+适用于支持本契约的 Yuri 客户端。这个离线包包含本机架构的命令行工具和独立运行器。请保留目录结构。使用预编译包无需安装 Flutter、Dart 或系统 Lua。
+
+## 版本匹配
+
+在本机 macOS 离线包运行 `./bin/yuri-lua --version`。结果与 [versions.json](versions.json) 和 [api.json](api.json) 的 versions 一致。SDK、Runtime 和应用各自独立发版。线上通过 host.capabilities 的 runtimeVersion、sdkVersion、nativeAbi、luaVersion、api、version 比对运行环境。脚本顶层 api 是整数接口级别。顶层 version 是作者的脚本版本字符串，与 host.capabilities.version 表示的能力协议版本无关。nativeAbi 描述宿主和原生 Lua 后端的接口，不表示所有设备都提供相同媒体能力。应用支持的方法、事件和权限应以目标宿主返回值为准。
 
 ## 从写作到验收
 
 1. 查 [API 参考](API.md) 的入口表，确定所需权限。交给 AI 时同时提供本指南和 [api.json](api.json)。只使用清单中实际列出的字段和节点。
-2. 在「设置 → 脚本管理」新建或复制内置脚本。也可以在外部编辑 UTF-8 的单个 .lua 文件。使用 LuaLS 时，把本包的 types 文件夹加入工作区的 Lua.workspace.library。对插件表使用 `---@type YuriPlugin`，对单个回调使用对应的 `---@param ctx YuriPageContext` 等注解。[类型库](types/yuri.lua) 仅用于编辑器提示，无需导入、执行或打包。
+2. 在「设置 → 脚本管理」新建脚本。也可以在外部编辑 UTF-8 的单个 .lua 文件。使用 LuaLS 时，把本包的 types 文件夹加入工作区的 Lua.workspace.library。对插件表使用 `---@type YuriPlugin`，对单个回调使用对应的 `---@param ctx YuriPageContext` 等注解。[类型库](types/yuri.lua) 仅用于编辑器提示，无需导入、执行或打包。
 3. 在终端进入本 SDK 文件夹。把下面的文件路径换成自己的实际路径。先校验声明，再试跑全部入口，最后用自己的 JSON 测试关键分支。
 4. 从脚本管理导入源码，检查权限后启用。布局型入口需在「自定义布局」把对应积木拖入画布并保存。页面或播放器按钮可以录制快捷键。启用脚本后仍需在真实界面验证交互、深色模式、窄窗口和播放状态。
 
@@ -32,7 +38,7 @@
 插件文件顶层返回一张表。必填 api 为整数 1，另有稳定唯一的 id、显示名称 name、入口名称数组 hooks。每个入口必须在同一张表上提供同名函数，接收一个 ctx 参数，返回一份可转换成 JSON 的值。声明检查单独执行，默认每次回调使用新的 Lua 环境。顶层声明必须稳定，不能靠随机数生成 id、权限或入口。
 
 - id、选项 key、快捷操作 id 必须以英文字母开头，后续允许英文字母、数字、下划线、点和短横线，总长不超过 64。名称最多 48，description 最多 256，version 为最多 24 字符的字符串，省略时为 1.0。
-- permissions 是去重的权限名数组。逐项查看 [入口最低权限](API.md#入口)，只声明需要的权限。保存修改后脚本停用，用户重新启用时授权。编辑已有脚本不能修改 id，内置脚本需先复制。分发时只分享源码。
+- permissions 是去重的权限名数组。逐项查看 [入口最低权限](API.md#入口)，只声明需要的权限。保存修改后脚本停用，用户重新启用时授权。编辑已有脚本不能修改 id，工坊脚本需另存为新 ID。分发时只分享源码。
 - options 最多 16 项，必须有唯一 key、label、type、默认 value。type 取 text、bool、number。文本无控制字符，最长 160。数字默认 min 为 0、max 为 100、step 为 1，需 min 小于 max、步长为正且不超过范围，总段数不超过 10000。读取 ctx.options 对应字段时使用真实值类型。
 - 只有 action 入口时需要声明快捷操作。否则 action 至少搭配一个 page 或 widget。shortcuts 最多 16 个，每项包含唯一 id 和 label，必须声明 action。具体按键由用户录制，源码更新后需要检查绑定。不能替换系统或应用已有快捷键。
 - interval 只随 timer 入口声明，单位秒，范围 1 至 86400，需 timer.run。最多同时启用 8 个定时脚本。计时器由宿主调度，不保证解释器常驻。忙时或休眠时可能漏掉 tick，倒计时应根据 ctx.time 计算。
@@ -44,7 +50,7 @@ ctx.time 是 Unix 时间戳，单位秒。ctx.state 和 ctx.options 总是表。
 
 状态由 action、event、timer、player、progress、button、playerMenu、videoMenu、commentMenu 返回的 state 字段更新。该字段是**完整替换**，必须是字符串键对象。需要保留旧字段时基于 ctx.state 修改再返回。省略 state 则保持不变。page、widget 和批量处理入口不能用来写状态。状态变化会刷新对应插件的显示。并发写入时旧快照可能被丢弃，避免用并发回调做精确记账。
 
-storageKiB 接受 8 至 64 的整数，默认 8，按 JSON 编码后的 UTF-8 字节计算。timer 和 progress 的状态合并延迟写盘。状态和授权不随普通设置备份导出。插件总数上限 48，含内置脚本。
+storageKiB 接受 8 至 64 的整数，默认 8，按 JSON 编码后的 UTF-8 字节计算。timer 和 progress 的状态合并延迟写盘。状态和授权不随普通设置备份导出。插件总数上限 48，包括从创意工坊安装的脚本。
 
 表转 JSON 时数组必须从 1 开始连续，不能同时混入字符串键。空表按空对象处理。不要返回循环引用、非有限数、函数或二进制文本。函数只作为插件顶层入口存在。输入 JSON 中的 null 对应 nil，数组中避免 null。
 
@@ -94,7 +100,7 @@ page 与 widget 返回一个带 type 的根节点。节点和绘图字段见 [AP
 
 ## 维护 SDK
 
-仓库根目录执行 `dart sdk/lua/generate.dart` 重新生成 API、类型提示和 JSON。执行 `dart sdk/lua/generate.dart --check` 检查漂移。Mac 开发机已配置本仓依赖时，用 `sdk/lua/build.sh "/absolute/new/directory"` 编译离线包。构建会复用宿主声明校验器、运行器源码与现有插件做验证，拒绝覆盖已有目录。命令行运行器使用与应用相同的受限 Lua 环境，独立命令行没有应用父进程的沙盒继承。
+仓库根目录先运行 `flutter pub get`，让 .dart_tool/package_config.json 解析本地 Runtime 包。SDK 的唯一契约入口是 lib/extensions/yuri_contract.dart，依赖 packages/yuri_runtime 的通用契约与宿主桥接描述，命令行执行器来自 packages/yuri_runtime_native。执行 `dart sdk/lua/generate.dart` 重新生成 API、类型提示和 JSON。执行 `dart sdk/lua/generate.dart --check` 检查漂移。Mac 开发机已配置本仓依赖时，用 `sdk/lua/build.sh "/absolute/new/directory"` 编译离线包。构建会复用宿主声明校验器、运行器源码与现有插件做验证，拒绝覆盖已有目录。命令行运行器使用与应用相同的受限 Lua 环境，独立命令行没有应用父进程的沙盒继承。
 
 ## 内容订阅和离线验收
 

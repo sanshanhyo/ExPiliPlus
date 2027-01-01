@@ -1,15 +1,18 @@
-name: Test Yuri
+name: 03 Yuri CI
 
 on:
   push:
     branches:
       - main
-      - feat/bili-syncplay
-      - feat/desktop-1.1.0-refactor
   pull_request:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      desktop_performance:
+        description: "运行 macOS / Windows 性能测试"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -19,7 +22,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Select platform checks
+    runs-on: ubuntu-latest
+    outputs:
+      android: ${{ steps.diff.outputs.android }}
+      native: ${{ steps.diff.outputs.native }}
+      performance: ${{ steps.diff.outputs.performance }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          # Manual dispatches and unavailable comparisons run all checks.
+          check() {
+            local name=$1
+            shift
+            if [[ -n "$BEFORE" ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git diff --quiet "$BEFORE" HEAD -- "$@"; then
+              echo "$name=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "$name=true" >> "$GITHUB_OUTPUT"
+            fi
+          }
+          common=(pubspec.yaml pubspec.lock .github/workflows/test.yml lib/scripts)
+          check native "${common[@]}" packages/yuri_runtime_native windows
+          check android "${common[@]}" android lib packages third_party assets .github/actions/android-playback-self-test .github/scripts
+          check performance "${common[@]}" lib packages integration_test third_party linux windows macos assets
+
   windows-lua:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
     name: Windows Lua native bridge
     runs-on: windows-2022
     timeout-minutes: 10
@@ -28,7 +65,7 @@ jobs:
       - name: Compile and load the MSVC release DLL
         shell: pwsh
         run: |
-          cmake -S native/lua -B build/lua-windows -A x64
+          cmake -S packages/yuri_runtime_native/native -B build/lua-windows -A x64
           if ($LASTEXITCODE -ne 0) { throw "Lua configure failed" }
           cmake --build build/lua-windows --config Release --parallel 2
           if ($LASTEXITCODE -ne 0) { throw "Lua build failed" }
@@ -41,6 +78,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+
+      - name: Install release catalog parser
+        run: python3 -m pip install PyYAML==6.0.3
 
       - name: Check build script contracts
         shell: pwsh
@@ -65,6 +105,14 @@ jobs:
         shell: pwsh
         run: lib/scripts/patch.ps1 Linux -HostedRunner
 
+      # The app lockfile omits path dependencies' dev_dependencies. Root
+      # analysis also visits their tests, so resolve each package in this job.
+      - name: Resolve standalone runtime package test dependencies
+        run: |
+          (cd packages/yuri_runtime_native && dart pub get)
+          (cd packages/yuri_runtime && dart pub get)
+          (cd packages/yuri_runtime_ui && flutter pub get)
+
       - name: Generate localizations
         run: flutter gen-l10n
 
@@ -73,6 +121,11 @@ jobs:
 
       - name: Check generated localizations
         run: git diff --exit-code -- lib/l10n/generated
+
+      - name: Verify offline Lua SDK against the runtime contract
+        run: |
+          dart sdk/lua/generate.dart --check
+          dart sdk/lua/verify.dart --contracts-only
 
       - name: Check diff whitespace
         run: git diff --check
@@ -92,9 +145,9 @@ jobs:
             libmpv-dev xvfb xauth ffmpeg
           flutter config --enable-linux-desktop
 
-      - name: Exercise the embedded Lua bridge with Flutter and bundled scripts
+      - name: Exercise the embedded Lua bridge with Flutter
         run: |
-          cmake -S native/lua -B build/lua-native -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake -S packages/yuri_runtime_native/native -B build/lua-native -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build/lua-native --parallel 2
           flutter test --no-pub --concurrency=1 \
             --dart-define="YURI_LUA_TEST_LIBRARY=$PWD/build/lua-native/libyuri_lua.so" \
@@ -221,6 +274,8 @@ jobs:
           retention-days: 14
 
   performance:
+    needs: changes
+    if: needs.changes.outputs.performance == 'true'
     name: Linux profile performance
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -348,7 +403,8 @@ jobs:
 
   desktop-performance:
     name: Profile performance on ${{ matrix.device }}
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    needs: changes
+    if: inputs.desktop_performance || (github.event_name == 'pull_request' && needs.changes.outputs.performance == 'true')
     strategy:
       fail-fast: false
       matrix:
@@ -386,6 +442,8 @@ jobs:
           retention-days: 14
 
   android-playback:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     name: Android packaged playback
     runs-on: ubuntu-24.04
     timeout-minutes: 60

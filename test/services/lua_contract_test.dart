@@ -41,6 +41,9 @@ void main() {
   });
 
   test('legacy pins transfer only after layout persistence succeeds', () async {
+    manifest['hooks'] = ['page', 'widget'];
+    await host.save('fixture');
+    await host.setEnabled('local.tests', true);
     final id = host.active('widget').first.id;
     await host.flush();
     host.dispose();

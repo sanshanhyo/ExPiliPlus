@@ -1,4 +1,4 @@
-name: Build Yuri for Linux x64
+name: Platform / Linux x64
 
 on:
   workflow_call:
@@ -8,20 +8,13 @@ on:
         required: false
         default: ""
         type: string
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release tag, e.g. v1.0.0 or v1.0.0-dev.1"
-        required: false
-        default: ""
-        type: string
 
 jobs:
   build-linux-app:
     name: Release Linux x64
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -42,7 +35,9 @@ jobs:
 
       - name: Set and Extract version
         shell: pwsh
-        run: lib/scripts/build.ps1 -Platform linux -Tag "${{ inputs.tag }}"
+        env:
+          BUILD_TAG: ${{ inputs.tag }}
+        run: lib/scripts/build.ps1 -Platform linux -Tag "$env:BUILD_TAG"
 
       - name: Apply Patch
         shell: pwsh
@@ -268,21 +263,6 @@ jobs:
         env:
             RELEASE_TAG: ${{ inputs.tag }}
         run: python3 .github/scripts/verify_release_tag.py
-
-      - name: Release
-        if: ${{ inputs.tag != '' }}
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ inputs.tag }}
-          target_commitish: ${{ github.sha }}
-          name: ${{ inputs.tag }}
-          prerelease: ${{ fromJSON(env.is_prerelease) }}
-          make_latest: ${{ env.is_prerelease == 'true' && 'false' || 'true' }}
-          files: |
-            Yuri_linux_*.tar.gz
-            Yuri_linux_*.deb
-            Yuri_linux_*.rpm
-            Yuri_linux_*.AppImage
 
       - name: Upload linux targz package
         uses: actions/upload-artifact@v7

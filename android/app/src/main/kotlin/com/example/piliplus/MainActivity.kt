@@ -17,6 +17,8 @@ import com.ryanheise.audioservice.AudioServiceActivity
 import java.util.UUID
 
 class MainActivity : AudioServiceActivity() {
+    private var exportUpdate: MethodChannel? = null
+    private var pendingUpdate: Pair<java.io.File, MethodChannel.Result>? = null
     private var composeClipboard: MethodChannel? = null
     private var networkChannel: MethodChannel? = null
     private var startupChannel: MethodChannel? = null
@@ -35,6 +37,33 @@ class MainActivity : AudioServiceActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        exportUpdate = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "yuri/release")
+        exportUpdate?.setMethodCallHandler { call, result ->
+            if (call.method != "save") {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            if (pendingUpdate != null) {
+                result.error("busy", "Update export pending", null)
+                return@setMethodCallHandler
+            }
+            try {
+                val name = requireNotNull(call.argument<String>("name"))
+                val source = java.io.File(requireNotNull(call.argument<String>("path"))).canonicalFile
+                val dir = requireNotNull(source.parentFile)
+                require(name == source.name && name.endsWith(".apk") && source.isFile &&
+                    dir.name.startsWith("yuri-update-") && dir.parentFile == cacheDir.canonicalFile)
+                pendingUpdate = source to result
+                startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "application/vnd.android.package-archive"
+                    putExtra(Intent.EXTRA_TITLE, name)
+                }, SAVE_UPDATE)
+            } catch (_: Exception) {
+                pendingUpdate = null
+                result.error("export_failed", "Cannot open document picker", null)
+            }
+        }
         composeClipboard = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "io.github.sanshanhyo.expiliplus/compose_clipboard",
@@ -234,7 +263,38 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
+    // The APK has already passed the release hash check. Stream it to a
+    // user-chosen document without installing or requesting storage access.
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != SAVE_UPDATE) {
+            super.onActivityResult(requestCode, resultCode, data)
+            return
+        }
+        val (source, result) = pendingUpdate ?: return
+        pendingUpdate = null
+        val destination = data?.data
+        if (resultCode != RESULT_OK || destination == null) {
+            result.success(false)
+            return
+        }
+        kotlin.concurrent.thread {
+            try {
+                require(destination.scheme == "content")
+                requireNotNull(contentResolver.openOutputStream(destination, "wt")).use { sink ->
+                    source.inputStream().use { it.copyTo(sink) }
+                }
+                runOnUiThread { result.success(true) }
+            } catch (_: Exception) {
+                runOnUiThread { result.error("export_failed", "Unable to save update", null) }
+            }
+        }
+    }
+
     override fun onDestroy() {
+        exportUpdate?.setMethodCallHandler(null)
+        exportUpdate = null
+        pendingUpdate?.second?.success(false)
+        pendingUpdate = null
         startupHandler.removeCallbacks(checkStartup)
         AndroidHelper.stopCellularNetworkListener()
         composeClipboard?.setMethodCallHandler(null)
@@ -282,6 +342,7 @@ class MainActivity : AudioServiceActivity() {
     }
 
     companion object {
+        private const val SAVE_UPDATE = 0x79A1
         private const val STARTUP_TAG = "StartupWatchdog"
     }
 }

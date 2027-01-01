@@ -32,11 +32,16 @@ def main():
                         help='Build a separate local Yuri Dev with a one-time data snapshot.')
     modes.add_argument('--update-dev', action='store_true',
                        help='Update Dart UI only, retaining an existing Yuri Dev sandbox.')
+    modes.add_argument('--rebuild-dev', action='store_true',
+                        help='Rebuild the whole existing Dev app, preserving its sandbox.')
+    modes.add_argument('--release-config', type=Path,
+                        help='Apply release metadata from the CI build.ps1 step.')
     options = parser.parse_args()
-    dev = options.dev or options.update_dev
+    dev = options.dev or options.update_dev or options.rebuild_dev
     if dev:
         import dev_macos
-        dev_macos.preflight(update=options.update_dev)
+        dev_macos.preflight(update=options.update_dev or options.rebuild_dev,
+                            rebuild=options.rebuild_dev)
     config = json.loads((ROOT / '.dart_tool/package_config.json').read_text())
     if config.get('flutterVersion') != '3.47.9':
         raise SystemExit('Revalidate the Flutter patch before changing SDK versions.')
@@ -69,16 +74,25 @@ def main():
         for name in ('pubspec.yaml', 'pubspec.lock', 'l10n.yaml', '.metadata',
                      '.flutter-plugins-dependencies', '.dart_tool/package_graph.json'):
             shutil.copy2(ROOT / name, app / name)
-        for name in ('lib', 'hook', 'macos'):
+        for name in ('lib', 'hook', 'macos', 'packages'):
             shutil.copytree(ROOT / name, app / name, symlinks=True,
-                            ignore=shutil.ignore_patterns('README*', 'Pods', 'xcuserdata'))
+                            ignore=shutil.ignore_patterns('README*', 'Pods', 'xcuserdata', '.dart_tool', 'build'))
         for name in ('third_party', 'assets'):
             (app / name).symlink_to(ROOT / name, target_is_directory=True)
         # Preserve the existing checksum-verified native runtime download cache.
         archives = Path('.dart_tool/hooks_runner/shared/yuri/build/onnxruntime/archives')
         if (ROOT / archives).is_dir():
             shutil.copytree(ROOT / archives, app / archives)
-        package = next(p for p in config['packages'] if p['name'] == 'flutter')
+        # Local pub dependencies can use relative or absolute URIs. Pin the
+        # staged app to its own source tree in both cases, just like Xcode.
+        packages = {entry['name']: entry for entry in config['packages']}
+        for name in ('yuri_runtime', 'yuri_runtime_native', 'yuri_runtime_ui'):
+            directory = app / 'packages' / name
+            if name not in packages or not (directory / 'pubspec.yaml').is_file():
+                raise SystemExit(f'Missing runtime package {name}. Run flutter pub get first.')
+            packages[name]['rootUri'] = directory.as_uri()
+        packages['yuri']['rootUri'] = app.as_uri()
+        package = packages['flutter']
         if local_path(package['rootUri']) != original.resolve():
             raise SystemExit('Unexpected Flutter package location.')
         package['rootUri'] = framework.as_uri()
@@ -96,6 +110,13 @@ def main():
         run(flutter, 'test', '--no-pub', '--reporter', 'expanded',
             'test/semantics/semantics_update_test.dart')
         defines = ['--dart-define=YURI_DEV=true'] if dev else []
+        if options.release_config:
+            metadata = json.loads(options.release_config.read_text(encoding='utf-8-sig'))
+            defines.extend([
+                '--dart-define-from-file=' + str(options.release_config.resolve()),
+                '--build-name=' + metadata['pili.name'].split('+')[0].split('-')[0],
+                '--build-number=' + str(metadata['pili.code']),
+            ])
         run(flutter, 'build', 'macos', '--release', '--no-pub', *defines)
         settings = (app / 'macos/Flutter/ephemeral/Flutter-Generated.xcconfig').read_text()
         if (f'FLUTTER_APPLICATION_PATH={app}' not in settings.splitlines() or
@@ -109,6 +130,9 @@ def main():
         bundle = app / 'build/macos/Build/Products/Release/Yuri.app'
         run('codesign', '--verify', '--deep', '--strict', bundle)
         run('lipo', '-archs', bundle / 'Contents/MacOS/Yuri')
+        if options.rebuild_dev:
+            dev_macos.replace_dev(bundle)
+            return
         if dev:
             dev_macos.install(bundle)
             return

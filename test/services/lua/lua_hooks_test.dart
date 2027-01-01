@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -18,7 +19,7 @@ void main() {
       'sidebar': {
         'items': [
           'history',
-          'lua:yuri.dice',
+          'lua:fixture.widget',
           'lua:bad/id',
           'lua:abc#1',
           'lua:',
@@ -29,15 +30,15 @@ void main() {
         'items': ['play', 'lua:abc', 'fullscreen'],
       },
     });
-    expect(layout.items(.sidebar), ['history', 'lua:yuri.dice']);
+    expect(layout.items(.sidebar), ['history', 'lua:fixture.widget']);
     expect(StudioLayout.fromMap(layout.toMap()).toMap(), layout.toMap());
     final live = layout.projectScripts(
-      (area) => area == .sidebar ? {'lua:yuri.dice'} : {},
+      (area) => area == .sidebar ? {'lua:fixture.widget'} : {},
     );
-    expect(live.items(.sidebar), ['history', 'lua:yuri.dice']);
+    expect(live.items(.sidebar), ['history', 'lua:fixture.widget']);
     expect(live.items(.player), ['play', 'fullscreen']);
     expect(layout.items(.player), ['play', 'lua:abc', 'fullscreen']);
-    expect(StudioLayout.repeatable(.home, 'lua:yuri.dice'), isFalse);
+    expect(StudioLayout.repeatable(.home, 'lua:fixture.widget'), isFalse);
   });
 
   test(
@@ -49,7 +50,7 @@ void main() {
           'header',
           StudioGroup(
             horizontal: true,
-            children: const ['lua:yuri.dice', 'recent'],
+            children: const ['lua:fixture.widget', 'recent'],
           ),
           'feed',
         ],
@@ -59,7 +60,10 @@ void main() {
       expect(live.tree(.home).children, ['header', 'recent', 'feed']);
       expect(layout.tree(.home).depth, 2);
       expect(
-        layout.projectScripts((_) => {'lua:yuri.dice'}).tree(.home).toMap(),
+        layout
+            .projectScripts((_) => {'lua:fixture.widget'})
+            .tree(.home)
+            .toMap(),
         tree.toMap(),
       );
     },
@@ -165,7 +169,7 @@ void main() {
   });
 
   testWidgets(
-    'a built-in extension can be added, hidden and re-enabled without losing its slot',
+    'a saved local extension can be added, hidden and re-enabled without losing its slot',
     (tester) async {
       final service = LuaService.instance;
       final dir = await tester.runAsync(
@@ -177,9 +181,27 @@ void main() {
         bytes: Uint8List(0),
       );
       addTearDown(store.close);
-      await tester.runAsync(() => service.init(dir!.path));
+      await tester.runAsync(() async {
+        final file = File('${dir!.path}/lua/v1.json');
+        await file.parent.create(recursive: true);
+        await file.writeAsString(
+          jsonEncode({
+            'fixture.widget': {
+              'source': 'fixture',
+              'manifest': {
+                'api': 1,
+                'id': 'fixture.widget',
+                'name': 'Fixture',
+                'hooks': ['widget'],
+              },
+            },
+          }),
+        );
+        await service.init(dir.path);
+        await service.setEnabled('fixture.widget', true);
+      });
       StudioLayout.attach(store);
-      expect(StudioArea.home.scriptBlocks.keys, contains('lua:yuri.dice'));
+      expect(StudioArea.home.scriptBlocks.keys, contains('lua:fixture.widget'));
       await tester.binding.setSurfaceSize(const Size(1400, 920));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
@@ -199,7 +221,9 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      final toggle = find.byKey(const ValueKey('studio-toggle-lua:yuri.dice'));
+      final toggle = find.byKey(
+        const ValueKey('studio-toggle-lua:fixture.widget'),
+      );
       final list = tester.state<ScrollableState>(
         find
             .descendant(
@@ -216,23 +240,23 @@ void main() {
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const ValueKey('studio-piece-lua:yuri.dice')),
+        find.byKey(const ValueKey('studio-piece-lua:fixture.widget')),
         findsOneWidget,
       );
       await tester.tap(find.text('保存'));
       await tester.pumpAndSettle();
-      expect(StudioLayout.current.items(.home), contains('lua:yuri.dice'));
-      await tester.runAsync(() => service.setEnabled('yuri.dice', false));
+      expect(StudioLayout.current.items(.home), contains('lua:fixture.widget'));
+      await tester.runAsync(() => service.setEnabled('fixture.widget', false));
       expect(
         StudioLayout.current.items(.home),
-        isNot(contains('lua:yuri.dice')),
+        isNot(contains('lua:fixture.widget')),
       );
       expect(
         StudioLayout.profiles.active.items(.home),
-        contains('lua:yuri.dice'),
+        contains('lua:fixture.widget'),
       );
-      await tester.runAsync(() => service.setEnabled('yuri.dice', true));
-      expect(StudioLayout.current.items(.home), contains('lua:yuri.dice'));
+      await tester.runAsync(() => service.setEnabled('fixture.widget', true));
+      expect(StudioLayout.current.items(.home), contains('lua:fixture.widget'));
     },
   );
 }

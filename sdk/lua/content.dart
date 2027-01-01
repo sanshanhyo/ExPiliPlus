@@ -1,4 +1,4 @@
-import 'package:yuri/services/lua/lua_contract.dart';
+import 'package:yuri/extensions/yuri_contract.dart';
 
 const _video =
     'id bvid cid title author owner cover author.avatar publishedAt duration stats.views stats.likes stats.danmaku';

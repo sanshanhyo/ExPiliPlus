@@ -14,6 +14,7 @@ import 'package:yuri/utils/storage_key.dart';
 import 'package:yuri/utils/storage_pref.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 
 class SponsorBlockServerListPage extends StatefulWidget {
   const SponsorBlockServerListPage({super.key});
@@ -81,11 +82,15 @@ class _SponsorBlockServerListPageState
     super.dispose();
   }
 
-  Future<void> _save(List<String> servers) async {
+  Future<void> _save(List<String> servers, {bool automatic = false}) async {
     if (_saving) return;
     setState(() => _saving = true);
     try {
       await GStorage.setting.put(SettingBoxKey.blockServers, servers);
+      await GStorage.setting.put(SettingBoxKey.blockAutoServers, automatic);
+      if (automatic && SponsorBlock.directory.enabled()) {
+        unawaited(SponsorBlock.directory.refresh());
+      }
       if (!mounted) return;
       setState(() => _servers = servers);
       unawaited(_measure());
@@ -140,6 +145,14 @@ class _SponsorBlockServerListPageState
           bottom: 16 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
+          if (listEquals(_servers, SponsorBlockServers.builtIn))
+            SwitchListTile(
+              title: Text(l10n.settingsAutoSync),
+              value: Pref.blockAutoServers,
+              onChanged: _saving
+                  ? null
+                  : (enabled) => _save(_servers, automatic: enabled),
+            ),
           if (_servers.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
@@ -158,7 +171,10 @@ class _SponsorBlockServerListPageState
                   TextButton(
                     onPressed: _saving
                         ? null
-                        : () => _save(SponsorBlockServers.builtIn.toList()),
+                        : () => _save(
+                            SponsorBlockServers.builtIn.toList(),
+                            automatic: true,
+                          ),
                     child: Text(l10n.sponsorBlockRestoreServers),
                   ),
                 ],
@@ -213,7 +229,10 @@ class _SponsorBlockServerListPageState
                 child: TextButton.icon(
                   onPressed: _saving
                       ? null
-                      : () => _save(SponsorBlockServers.builtIn.toList()),
+                      : () => _save(
+                          SponsorBlockServers.builtIn.toList(),
+                          automatic: true,
+                        ),
                   icon: const Icon(Icons.restore),
                   label: Text(l10n.sponsorBlockRestoreServers),
                 ),

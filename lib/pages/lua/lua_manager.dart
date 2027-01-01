@@ -5,10 +5,12 @@ import 'dart:typed_data' show BytesBuilder;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:yuri/pages/studio/studio_editor.dart';
 import 'package:yuri/pages/studio/studio_layout.dart';
 import 'package:yuri/services/lua/lua_contract.dart';
-import 'package:yuri/services/lua/lua_examples.dart';
+import 'package:yuri/services/lua/workshop_catalog.dart';
 import 'package:yuri/services/lua/lua_external.dart';
 import 'package:yuri/services/lua/lua_data_store.dart';
 import 'package:yuri/services/lua/lua_input.dart';
@@ -18,6 +20,8 @@ import 'package:yuri/services/lua/lua_surface.dart';
 
 part 'lua_editor.dart';
 part 'lua_options.dart';
+part 'lua_workshop.dart';
+part 'lua_submission.dart';
 
 const _permissions = luaPermissionLabels;
 const _hookIcons = {
@@ -63,7 +67,7 @@ Future<bool> _confirm(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             style: destructive
@@ -89,7 +93,9 @@ String _errorText(Object error) {
 }
 
 class LuaManager extends StatefulWidget {
-  const LuaManager({super.key, this.mobile = false});
+  const LuaManager({super.key, this.mobile = false, this.catalog});
+
+  final WorkshopCatalog? catalog;
 
   final bool mobile;
 
@@ -102,6 +108,9 @@ class LuaManager extends StatefulWidget {
 
 class _LuaManagerState extends State<LuaManager> {
   final _service = LuaService.instance;
+  late final WorkshopCatalog _catalog =
+      widget.catalog ?? WorkshopCatalog.instance;
+  bool _workshop = false;
   bool _busy = false;
   String? _error;
 
@@ -139,27 +148,36 @@ class _LuaManagerState extends State<LuaManager> {
   Future<void> _editor({
     LuaScript? script,
     String? source,
-    bool copy = false,
   }) => showDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (_) => _LuaEditor(
-      script: copy ? null : script,
-      initial: copy
-          ? copyLuaExample(script!.source)
-          : source ??
-                script?.source ??
-                luaTemplate.replaceFirst('my_widget', _uniqueId()),
+      script: script,
+      initial: source ?? script?.source ?? '',
     ),
   );
 
-  Future<void> _import() async {
+  Future<void> _details(WorkshopEntry plugin) async {
+    final installed = await showDialog<bool>(
+      context: context,
+      builder: (_) => _WorkshopDetails(entry: plugin, catalog: _catalog),
+    );
+    if (mounted && installed == true) {
+      setState(() => _workshop = false);
+    }
+  }
+
+  Future<PlatformFile?> _pickLuaFile() {
     // iOS and Android may not associate .lua with a registered UTI/MIME type.
     // Check the chosen name and cap the stream before decoding instead.
-    final file = await FilePicker.pickFile(
+    return FilePicker.pickFile(
       type: widget.mobile ? FileType.any : FileType.custom,
       allowedExtensions: widget.mobile ? null : const ['lua'],
     );
+  }
+
+  Future<void> _import() async {
+    final file = await _pickLuaFile();
     if (file == null || !mounted) return;
     if (file.extension?.toLowerCase() != 'lua') {
       throw const FormatException('仅支持 .lua 文件');
@@ -178,6 +196,60 @@ class _LuaManagerState extends State<LuaManager> {
     if (mounted) await _editor(source: text);
   }
 
+  Future<void> _submit() async {
+    final l10n = context.l10n;
+    final PlatformFile? file;
+    final String source;
+    try {
+      file = await _pickLuaFile();
+      if (file == null || !mounted) return;
+      source = await _submissionSource(context, file);
+    } on FormatException {
+      rethrow;
+    } catch (_) {
+      throw StateError(l10n.workshopSubmitPickerError);
+    }
+    if (!mounted) return;
+    final accept = await _confirm(
+      context,
+      title: l10n.workshopSubmitTitle,
+      action: l10n.workshopSubmitAction,
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 12,
+        children: [
+          Text(
+            file.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          Text(l10n.workshopSubmitConsent),
+        ],
+      ),
+    );
+    if (!accept || !mounted) return;
+    // Never place source, paths or private data in the URL or logs.
+    try {
+      await Clipboard.setData(ClipboardData(text: source));
+    } catch (_) {
+      throw StateError(l10n.workshopSubmitClipboardError);
+    }
+    if (!mounted) return;
+    try {
+      if (await launchUrl(
+        _submissionUri,
+        mode: LaunchMode.externalApplication,
+      )) {
+        return;
+      }
+    } catch (_) {
+      // Leave a selectable manual link when no browser is available.
+    }
+    throw StateError('${l10n.workshopSubmitLaunchError}\n$_submissionUri');
+  }
+
   Future<void> _export(LuaScript script) async {
     await FilePicker.saveFile(
       fileName: '${script.id}.lua',
@@ -189,8 +261,15 @@ class _LuaManagerState extends State<LuaManager> {
     switch (action) {
       case 'edit':
         await _editor(script: script);
-      case 'copy':
-        await _editor(script: script, copy: true);
+      case 'rollback':
+        final ok = await _confirm(
+          context,
+          title: '回退「${script.name}」至 v${script.rollbackVersion}？',
+          action: '回退并停用',
+        );
+        if (ok && mounted && _service.scripts.contains(script)) {
+          await _service.rollbackWorkshop(script.id);
+        }
       case 'exportData':
         final directory = _service.dataDirectory(script.id);
         if (directory == null) return;
@@ -221,10 +300,11 @@ class _LuaManagerState extends State<LuaManager> {
           builder: (_) => _LuaOptions(script: script, mobile: widget.mobile),
         );
       case 'delete':
+        final verb = script.workshopDigest == null ? '删除' : '卸载';
         final ok = await _confirm(
           context,
-          title: '删除「${script.name}」？',
-          action: '删除',
+          title: '$verb「${script.name}」？',
+          action: verb,
           destructive: true,
         );
         if (mounted && ok) await _service.remove(script.id);
@@ -276,96 +356,124 @@ class _LuaManagerState extends State<LuaManager> {
   );
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _service,
-    builder: (context, _) {
-      final scripts = _service.scripts;
-      final enabled = scripts.where((s) => s.enabled).length;
-      final theme = Theme.of(context);
-      return ListView(
-        key: const PageStorageKey('lua-scripts'),
-        padding: EdgeInsets.fromLTRB(
-          16,
-          12,
-          16,
-          24 + MediaQuery.viewPaddingOf(context).bottom,
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: _WorkshopTabs(
+          workshop: _workshop,
+          onUpload: _busy ? null : () => _guard(_submit),
+          onSelect: _busy
+              ? null
+              : (tab) {
+                  if (_workshop == tab) return;
+                  setState(() {
+                    _workshop = tab;
+                    _error = null;
+                  });
+                  if (tab &&
+                      !_catalog.loading &&
+                      (!_catalog.loaded ||
+                          (widget.catalog == null && _catalog.offline))) {
+                    _catalog.refresh();
+                  }
+                },
         ),
-        children: [
-          LayoutBuilder(
-            builder: (context, box) => Row(
-              spacing: 6,
-              children: [
-                Expanded(
-                  child: Text(
-                    '已启用 $enabled / ${scripts.length}',
-                    style: theme.textTheme.labelLarge,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                IconButton(
-                  tooltip: '运行日志',
-                  onPressed: _logs,
-                  icon: const Icon(Icons.receipt_long_outlined, size: 19),
-                ),
-                if (box.maxWidth < 355)
-                  IconButton(
-                    tooltip: '导入脚本',
-                    onPressed: _busy ? null : () => _guard(_import),
-                    icon: const Icon(Icons.file_open_outlined, size: 20),
-                  )
-                else
-                  OutlinedButton.icon(
-                    onPressed: _busy ? null : () => _guard(_import),
-                    icon: const Icon(Icons.file_open_outlined, size: 17),
-                    label: const Text('导入'),
-                  ),
-                FilledButton.icon(
-                  key: const ValueKey('lua-new'),
-                  onPressed: _busy ? null : () => _guard(_editor),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('新建'),
-                ),
-              ],
-            ),
+      ),
+      if (_workshop && _error != null)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: _ErrorRow(
+            message: _error!,
+            clear: () => setState(() => _error = null),
           ),
-          if (_error case final error?)
-            _ErrorRow(
-              message: error,
-              clear: () => setState(() => _error = null),
-            ),
-          for (final builtIn in [false, true])
-            if (scripts.any((s) => s.builtIn == builtIn)) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 18, 0, 9),
+        ),
+      Expanded(
+        child: ListenableBuilder(
+          listenable: Listenable.merge([_service, _catalog]),
+          builder: (context, _) => _workshop
+              ? _WorkshopList(catalog: _catalog, open: _details)
+              : _installed(context),
+        ),
+      ),
+    ],
+  );
+
+  Widget _installed(BuildContext context) {
+    final scripts = _service.scripts;
+    final enabled = scripts.where((s) => s.enabled).length;
+    final theme = Theme.of(context);
+    return ListView(
+      key: const PageStorageKey('lua-scripts'),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        12,
+        16,
+        24 + MediaQuery.viewPaddingOf(context).bottom,
+      ),
+      children: [
+        LayoutBuilder(
+          builder: (context, box) => Row(
+            spacing: 6,
+            children: [
+              Expanded(
                 child: Text(
-                  builtIn ? '内置脚本' : '我的脚本',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  '已启用 $enabled / ${scripts.length}',
+                  style: theme.textTheme.labelLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Material(
-                color: theme.colorScheme.surfaceContainerLow,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(color: theme.colorScheme.outlineVariant),
+              IconButton(
+                tooltip: '运行日志',
+                onPressed: _logs,
+                icon: const Icon(Icons.receipt_long_outlined, size: 19),
+              ),
+              if (box.maxWidth < 355)
+                IconButton(
+                  tooltip: '导入脚本',
+                  onPressed: _busy ? null : () => _guard(_import),
+                  icon: const Icon(Icons.file_open_outlined, size: 20),
+                )
+              else
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : () => _guard(_import),
+                  icon: const Icon(Icons.file_open_outlined, size: 17),
+                  label: const Text('导入'),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    for (final script in scripts.where(
-                      (s) => s.builtIn == builtIn,
-                    ))
-                      _row(script),
-                  ],
-                ),
+              FilledButton.icon(
+                key: const ValueKey('lua-new'),
+                onPressed: _busy ? null : () => _guard(_editor),
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('新建'),
               ),
             ],
-        ],
-      );
-    },
-  );
+          ),
+        ),
+        if (_error case final error?)
+          _ErrorRow(
+            message: error,
+            clear: () => setState(() => _error = null),
+          ),
+        const SizedBox(height: 14),
+        if (scripts.isEmpty)
+          const _WorkshopEmpty(icon: Icons.extension_outlined, label: '暂无已安装脚本')
+        else
+          Material(
+            color: theme.colorScheme.surfaceContainerLow,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [for (final script in scripts) _row(script)],
+            ),
+          ),
+      ],
+    );
+  }
 
   Widget _row(LuaScript script) => LayoutBuilder(
     key: ValueKey('lua-row-${script.id}'),
@@ -374,6 +482,16 @@ class _LuaManagerState extends State<LuaManager> {
       final colors = theme.colorScheme;
       final first = _hookIcons[script.hooks.firstOrNull];
       final compact = box.maxWidth < 480;
+      final update = script.workshopDigest == null
+          ? null
+          : _catalog.plugins
+                .where(
+                  (e) =>
+                      e.id == script.id &&
+                      e.compatible &&
+                      e.newerThan(script.version),
+                )
+                .firstOrNull;
       final hasPage = script.hooks.contains('page');
       final canOpen =
           script.enabled &&
@@ -461,11 +579,15 @@ class _LuaManagerState extends State<LuaManager> {
                     _item('options', '设置与权限', Icons.tune_rounded),
                     _item(
                       'edit',
-                      script.builtIn ? '查看源码' : '编辑源码',
+                      script.workshopDigest != null ? '查看源码' : '编辑源码',
                       Icons.code_rounded,
                     ),
-                    if (script.builtIn)
-                      _item('copy', '创建副本', Icons.copy_rounded),
+                    if (script.canRollback)
+                      _item(
+                        'rollback',
+                        '回退至 v${script.rollbackVersion}',
+                        Icons.history,
+                      ),
                     _item('export', '导出脚本', Icons.file_download_outlined),
                     if (_service.dataDirectory(script.id) != null)
                       _item('exportData', '导出数据库', Icons.table_rows_outlined),
@@ -481,19 +603,33 @@ class _LuaManagerState extends State<LuaManager> {
                           ),
                     const PopupMenuDivider(),
                     _item('clear', '清空运行数据', Icons.cleaning_services_outlined),
-                    if (!script.builtIn)
-                      _item('delete', '删除脚本', Icons.delete_outline_rounded),
+                    _item(
+                      'delete',
+                      script.workshopDigest == null ? '删除脚本' : '卸载',
+                      Icons.delete_outline_rounded,
+                    ),
                   ],
                 ),
                 Switch(
                   key: ValueKey('lua-toggle-${script.id}'),
                   value: script.enabled,
-                  onChanged: _busy
+                  onChanged: _busy || script.revoked
                       ? null
                       : (value) => _guard(() => _enable(script, value)),
                 ),
               ],
             ),
+            if (script.revoked)
+              Text('此版本已撤销', style: TextStyle(color: colors.error)),
+            if (update != null)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.system_update_alt, size: 18),
+                  label: Text('更新至 v${update.version}'),
+                  onPressed: _busy ? null : () => _details(update),
+                ),
+              ),
             if (script.error case final error?) _ErrorRow(message: error),
           ],
         ),

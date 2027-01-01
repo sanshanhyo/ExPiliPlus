@@ -55,7 +55,7 @@ import 'package:yuri/utils/storage_key.dart';
 import 'package:yuri/utils/utils.dart';
 import 'package:flex_seed_scheme/flex_seed_scheme.dart' show FlexSchemeVariant;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, listEquals;
 import 'package:get/get.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -546,6 +546,13 @@ abstract final class Pref {
       legacyAdditional: blockExtraServers,
     );
   }
+
+  // Saved custom selections, including the intentionally empty selection,
+  // remain authoritative. Restoring presets explicitly re-enables discovery.
+  static bool get blockAutoServers =>
+      (_setting.get(SettingBoxKey.blockAutoServers) ??
+          (_setting.get(SettingBoxKey.blockServers) == null)) == true &&
+      listEquals(blockServers, SponsorBlockServers.builtIn);
 
   static String get blockServer => blockServers.firstOrNull ?? '';
 

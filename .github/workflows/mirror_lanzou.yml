@@ -1,4 +1,4 @@
-name: Mirror Release to Lanzou
+name: 07 Services / Lanzou
 
 on:
   release:

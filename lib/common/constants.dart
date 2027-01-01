@@ -1,5 +1,6 @@
 abstract final class Constants {
-  static const appName = 'Yuri';
+  static const isDev = bool.fromEnvironment('YURI_DEV');
+  static const appName = isDev ? 'Yuri Dev' : 'Yuri';
   // Keep the original name for paths used by existing installations.
   static const legacyAppName = 'ExPiliplus';
   static const sourceCodeUrl = 'https://github.com/sanshanhyo/ExPiliPlus';

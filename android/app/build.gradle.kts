@@ -29,6 +29,7 @@ android {
 
     defaultConfig {
         applicationId = "io.github.sanshanhyo.expiliplus"
+        manifestPlaceholders["yuriAppName"] = "@string/app_name"
         minSdk = flutter.minSdkVersion
         targetSdk = 37
         versionCode = flutter.versionCode
@@ -37,7 +38,7 @@ android {
 
     externalNativeBuild {
         cmake {
-            path = file("../../native/lua/CMakeLists.txt")
+            path = file("../../packages/yuri_runtime_native/native/CMakeLists.txt")
             version = "3.22.1"
         }
     }
@@ -46,7 +47,7 @@ android {
 
     val keyProperties = Properties().also {
         val properties = rootProject.file("key.properties")
-        if (properties.exists())
+        if (!project.hasProperty("dev") && properties.exists())
             it.load(properties.inputStream())
     }
 
@@ -61,12 +62,6 @@ android {
         }
     }
 
-    buildFeatures {
-        if (project.hasProperty("dev")) {
-            resValues = true
-        }
-    }
-
     buildTypes {
         all {
             signingConfig = config ?: signingConfigs["debug"]
@@ -74,11 +69,7 @@ android {
         release {
             if (project.hasProperty("dev")) {
                 applicationIdSuffix = ".dev"
-                resValue(
-                    type = "string",
-                    name = "app_name",
-                    value = "Yuri dev",
-                )
+                manifestPlaceholders["yuriAppName"] = "@string/yuri_dev_name"
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

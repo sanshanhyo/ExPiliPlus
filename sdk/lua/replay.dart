@@ -52,19 +52,22 @@ Future<Object?> replay(
         error = 'readonly';
       } else if (method == 'host.capabilities') {
         value = {
-          'api': 1,
-          'version': luaCapabilityVersion,
+          ...versions,
           'platform': 'macos',
           'methods': luaOperations.keys.toList(),
           'events': luaEvents.keys.toList(),
-          'hooks': luaInputs.keys.toList(),
+          'hooks': yuriLuaPolicy.hookPermissions.keys.toList(),
           'objects': luaObjectTypes,
           'nodes': luaUiNodes.keys.toList(),
           'canvas': luaCanvasOps.keys.toList(),
           'permissions': m.permissions,
           'declaredMethods': m.methods,
           'subscriptions': m.events,
-          'limits': {...luaLimits, ...luaKernelLimits},
+          'limits': {
+            ...luaRuntimeLimits,
+            ...yuriLuaPolicy.additionalLimits,
+            ...luaKernelLimits,
+          },
         };
       } else if (method == 'object.types') {
         final name = req.args['name'];

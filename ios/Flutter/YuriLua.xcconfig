@@ -1,3 +1,3 @@
 // Keep the restricted interpreter private. Dart FFI resolves only these entry points.
-YURI_LUA_CFLAGS = -std=gnu11 -Oz -fvisibility=hidden -I"$(SRCROOT)/../macos/Lua/vendor" -include "$(SRCROOT)/../native/lua/yuri_config.h"
+YURI_LUA_CFLAGS = -std=gnu11 -Oz -fvisibility=hidden -I"$(SRCROOT)/../packages/yuri_runtime_native/vendor" -include "$(SRCROOT)/../packages/yuri_runtime_native/native/yuri_config.h"
 OTHER_LDFLAGS = $(inherited) -Wl,-u,_yuri_lua_run -Wl,-u,_yuri_lua_alloc -Wl,-u,_yuri_lua_free -Wl,-u,_yuri_lua_abi -Wl,-u,_yuri_lua_session_create -Wl,-u,_yuri_lua_session_run -Wl,-u,_yuri_lua_session_destroy

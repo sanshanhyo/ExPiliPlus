@@ -66,9 +66,10 @@ abstract final class Accounts {
   }
   // static set main(Account account) => set(AccountType.main, account);
 
-  static Future<void> init() async {
+  static Future<void> init({bool crashRecovery = true}) async {
     account = await Hive.openBox(
       'account',
+      crashRecovery: crashRecovery,
       compactionStrategy: (int entries, int deletedEntries) {
         return deletedEntries > 2;
       },

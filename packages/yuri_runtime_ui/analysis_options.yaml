@@ -1,0 +1,9 @@
+# Resolve the UI package's own lints when the application is not checked out.
+include: package:flutter_lints/flutter.yaml
+
+formatter:
+  trailing_commas: preserve
+
+analyzer:
+  exclude:
+    - build/**

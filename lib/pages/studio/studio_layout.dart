@@ -595,8 +595,32 @@ final class StudioLayout {
         if (tree != null) result = result.withTree(tree, mobile: handheld);
       }
     }
+    // A V1 layout may outlive its bundled source, even when the script
+    // never saved state. Keep all other unavailable slots for reactivation.
+    if (result._items.values.any((list) => list.any(_retiredSlots.contains))) {
+      final installed = LuaService.instance.scripts
+          .map((s) => 'lua:${s.id}')
+          .toSet();
+      result = result.projectScripts(
+        (area) => result
+            .resolvedItems(area)
+            .where(
+              (id) => !_retiredSlots.contains(id) || installed.contains(id),
+            )
+            .toSet(),
+      );
+    }
     return result;
   }
+
+  static const _retiredSlots = {
+    'lua:yuri.dice',
+    'lua:yuri.cinema',
+    'lua:yuri.longread',
+    'lua:yuri.replay',
+    'lua:yuri.study',
+    'lua:yuri.time',
+  };
 
   Map<String, dynamic> toMap() => {
     for (final area in StudioArea.values)

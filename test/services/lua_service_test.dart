@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yuri/services/lua/lua_examples.dart';
 import 'package:yuri/services/lua/lua_runtime.dart';
 import 'package:yuri/services/lua/lua_service.dart';
 
@@ -56,29 +55,47 @@ void main() {
     expect(await read(), isNull);
   }, skip: !LuaRuntime.supported);
 
-  test(
-    'startup does not execute Lua; only offline widgets are on by default',
-    () async {
-      await start((s, h, d) async => fail('startup executed a script'));
-      expect(host.active('page').map((s) => s.id), [
-        'yuri.dice',
-        'yuri.cinema',
-      ]);
-      for (final s in host.scripts) {
-        expect(s.enabled, s.permissions.isEmpty);
-      }
-      expect(await host.call('yuri.replay', 'button', {}), isNull);
-      await expectLater(host.setEnabled('yuri.replay', true), throwsStateError);
-      await expectLater(host.remove('yuri.dice'), throwsStateError);
-    },
-  );
+  const base = <String, Object>{
+    'api': 1,
+    'id': 'local',
+    'name': 'Fixture',
+    'hooks': ['page', 'action'],
+  };
+
+  test('new installations contain no scripts and never invoke Lua', () async {
+    await start((s, h, d) async => fail('unexpected execution'));
+    expect(host.scripts, isEmpty);
+    await host.clearAll();
+    expect(host.scripts, isEmpty);
+    expect(await host.call('missing', 'button', {}), isNull);
+  });
+
+  Future<void> fixture(LuaRunner run) async {
+    await start(
+      (s, h, d) async => h.isEmpty ? {...base, 'id': s} : await run(s, h, d),
+    );
+    for (final id in ['first', 'other']) {
+      await host.save(id);
+      await host.setEnabled(id, true);
+    }
+  }
 
   test(
     'allowed inputs are explicitly projected for the declared hook',
     () async {
-      await start((s, h, d) async => d);
-      await host.setEnabled('yuri.time', true, approved: true);
-      final response = await host.call('yuri.time', 'card', {
+      await start(
+        (s, h, d) async => h.isEmpty
+            ? {
+                ...base,
+                'id': 'card',
+                'hooks': ['card'],
+                'permissions': ['video.read'],
+              }
+            : d,
+      );
+      await host.save('fixture');
+      await host.setEnabled('card', true, approved: true);
+      final response = await host.call('card', 'card', {
         'account': 'ignored',
         'videos': [
           {
@@ -93,13 +110,13 @@ void main() {
         {'title': 'test', 'views': 1},
       ]);
       expect(response.containsKey('account'), false);
-      expect(await host.call('yuri.time', 'player', {}), isNull);
-      expect(await host.call('yuri.replay', 'player', {}), isNull);
+      expect(await host.call('card', 'player', {}), isNull);
+      expect(await host.call('missing', 'player', {}), isNull);
     },
   );
 
   test('unknown hooks, extra privileges, invalid ranges and mismatched grants fail validation', () async {
-    final m = Map<String, Object>.of(luaExamples.first.manifest);
+    final m = Map<String, Object>.of(base);
     await start((s, h, d) async => m);
     for (final edit in [
       {'resident': 'true'},
@@ -124,7 +141,7 @@ void main() {
     ]) {
       m
         ..clear()
-        ..addAll(luaExamples.first.manifest)
+        ..addAll(base)
         ..addAll(edit);
       await expectLater(host.inspect('metadata'), throwsFormatException);
     }
@@ -133,7 +150,20 @@ void main() {
 
   test('imports start disabled, revisions revoke approval, persisted values survive restart', () async {
     Future<Object?> run(String s, String h, Map<String, Object?> d) async => {
-      ...luaExamples.last.manifest,
+      ...base,
+      'hooks': ['player'],
+      'permissions': ['video.read', 'player.control'],
+      'options': [
+        {
+          'key': 'speed',
+          'label': 'Speed',
+          'min': 1,
+          'max': 4,
+          'step': 0.25,
+          'type': 'number',
+          'value': 1.5,
+        },
+      ],
       'id': 'local',
     };
     await start(run);
@@ -153,90 +183,48 @@ void main() {
 
   test('disabled plugin cannot commit stale in-flight state', () async {
     final pending = Completer<Object?>();
-    await start((s, h, d) => pending.future);
-    final result = host.call('yuri.dice', 'action', {'action': 'roll'});
-    await host.setEnabled('yuri.dice', false);
+    await fixture((s, h, d) => pending.future);
+    final result = host.call('first', 'action', {'action': 'roll'});
+    await host.setEnabled('first', false);
     pending.complete({
       'state': {'score': 1},
     });
     expect(await result, isNull);
     await start((s, h, d) async => d['state']);
-    await host.setEnabled('yuri.dice', true);
-    expect(await host.call('yuri.dice', 'page', {}), isEmpty);
+    await host.setEnabled('first', true);
+    expect(await host.call('first', 'page', {}), isEmpty);
   });
 
   test('script state persists separately and can be cleared; invalid output stops only its owner', () async {
-    await start(
+    await fixture(
       (s, h, d) async => {
         'state': {'count': 1},
       },
     );
-    await host.call('yuri.dice', 'action', {'action': 'roll'});
+    await host.call('first', 'action', {'action': 'roll'});
     await start((s, h, d) async => d['state']);
-    expect(await host.call('yuri.dice', 'page', {}), {'count': 1});
-    expect(await host.call('yuri.cinema', 'page', {}), isEmpty);
-    await host.clearState('yuri.dice');
-    expect(await host.call('yuri.dice', 'page', {}), isEmpty);
+    expect(await host.call('first', 'page', {}), {'count': 1});
+    expect(await host.call('other', 'page', {}), isEmpty);
+    await host.clearState('first');
+    expect(await host.call('first', 'page', {}), isEmpty);
     await start(
       (s, h, d) async => {
         'state': {'v': 'x' * 8200},
       },
     );
-    expect(await host.call('yuri.dice', 'action', {'action': 'roll'}), isNull);
-    expect(host.active('page').single.id, 'yuri.cinema');
+    expect(await host.call('first', 'action', {'action': 'roll'}), isNull);
+    expect(host.active('page').single.id, 'other');
     expect(host.logs.first, contains('8 KiB'));
   });
 
-  test(
-    'real Lua sources accept their manifests and run every bundled hook',
-    () async {
-      await start(LuaRuntime.run);
-      for (final script in host.scripts) {
-        final meta = await host.inspect(script.source);
-        expect(meta.id, script.id);
-        expect(meta.hooks, script.hooks);
-        expect(meta.permissions, script.permissions);
-        expect(meta.values, script.values);
-        await host.setEnabled(script.id, true, approved: true);
-        for (final hook in script.hooks) {
-          final result = await host.call(script.id, hook, {
-            'videos': [
-              {'duration': 360},
-              {'duration': 3600},
-            ],
-            'position': 40,
-            'title': '滑雪教程',
-            'action': 'roll',
-            'event': 'open',
-          });
-          expect(
-            result,
-            isNotNull,
-            reason: '${script.id} $hook ${script.error}',
-          );
-          switch (hook) {
-            case 'filter':
-              expect(result, [false, true]);
-            case 'card':
-              expect(result, ['1.5× 约4分钟', '1.5× 约40分钟']);
-            case 'player':
-              expect((result as Map)['speed'], 1.5);
-            case 'button':
-              expect((result as Map)['seek'], 25);
-            case 'action':
-              expect((result as Map)['state'], isNotEmpty);
-          }
-        }
-      }
-      await host.save(luaTemplate);
-      await host.setEnabled('my_widget', true);
-      await host.call('my_widget', 'action', {'action': 'add'});
-      expect(
-        (await host.call('my_widget', 'page', {})
-            as Map)['children'][1]['text'],
-        '1',
-      );
-    },
-    skip: LuaRuntime.supported ? false : 'macOS Lua helper is required',
-  );
+  test('real runtime starts empty and accepts metadata probes', () async {
+    await start(LuaRuntime.run);
+    expect(host.scripts, isEmpty);
+    final metadata = await host.inspect(
+      'return {api=1,id="fixture",name="fixture",hooks={"page"},page=type}',
+    );
+    expect(metadata.id, 'fixture');
+    expect(metadata.enabled, isFalse);
+    expect(host.scripts, isEmpty);
+  }, skip: !LuaRuntime.supported);
 }

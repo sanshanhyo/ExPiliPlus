@@ -1,5 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:yuri/models/user/info.dart';
 
 import 'package:hive_ce/hive.dart';
 
@@ -74,8 +77,26 @@ class AccountAdapter extends TypeAdapter<AccountData> {
 Future<Map<String, Object?>> inspect(String directory) async {
   Hive.init(directory);
   final values = <String, Object?>{};
-  for (final name in ['setting', 'account', 'historyword', 'watchprogress']) {
+  for (final name in [
+    'setting',
+    'account',
+    'historyword',
+    'watchprogress',
+    'reply',
+    'userinfo',
+    'localcache',
+    'video',
+  ]) {
     final box = await Hive.openBox<dynamic>(name);
+    if (name == 'userinfo') {
+      final info = box.get('__profile') as UserInfoData?;
+      values[name] = [info?.mid, info?.uname];
+      continue;
+    }
+    if (name == 'localcache' || name == 'video') {
+      values[name] = box.get('__startup_sentinel');
+      continue;
+    }
     values[name] = {
       for (final key in box.keys)
         '$key': box.get(key) is AccountData
@@ -96,6 +117,8 @@ Future<void> main(List<String> args) async {
     );
   }
   Hive
+    ..registerAdapter(UserInfoDataAdapter())
+    ..registerAdapter(LevelInfoAdapter())
     ..registerAdapter(CookieAdapter())
     ..registerAdapter(AccountAdapter());
   final command = args[0];
@@ -106,6 +129,10 @@ Future<void> main(List<String> args) async {
       'account',
       'historyword',
       'watchprogress',
+      'reply',
+      'userinfo',
+      'localcache',
+      'video',
     ].every((key) => jsonEncode(before[key]) == jsonEncode(after[key]));
     final setting = after['setting'] as Map;
     final okay =
@@ -135,6 +162,16 @@ Future<void> main(List<String> args) async {
     });
     final localCache = await Hive.openBox<dynamic>('localcache');
     await localCache.put('onboardingVersion', 1);
+    await localCache.put('__startup_sentinel', 'retained-cache');
+    final profiles = await Hive.openBox<dynamic>('userinfo');
+    await profiles.put(
+      '__profile',
+      UserInfoData(mid: 999999999, uname: 'Fixture'),
+    );
+    final replies = await Hive.openBox<dynamic>('reply');
+    await replies.put('1234567890123', Uint8List.fromList([0, 1, 42, 255]));
+    final video = await Hive.openBox<dynamic>('video');
+    await video.put('__startup_sentinel', 'retained-player-settings');
     final account = await Hive.openBox<dynamic>('account');
     await account.put(
       '999999999',

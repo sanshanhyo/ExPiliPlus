@@ -53,7 +53,7 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
-add_subdirectory("../native/lua" "yuri_lua")
+add_subdirectory("../packages/yuri_runtime_native/native" "yuri_lua")
 add_dependencies(${BINARY_NAME} yuri_lua)
 
 

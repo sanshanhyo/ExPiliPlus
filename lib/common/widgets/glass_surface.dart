@@ -17,6 +17,7 @@ class GlassSurface extends StatelessWidget {
     this.level = GlassLevel.medium,
     this.padding = EdgeInsets.zero,
     this.color,
+    this.protectContrast = false,
   });
 
   final Widget child;
@@ -24,6 +25,7 @@ class GlassSurface extends StatelessWidget {
   final GlassLevel level;
   final EdgeInsetsGeometry padding;
   final Color? color;
+  final bool protectContrast;
 
   @override
   Widget build(BuildContext context) {
@@ -43,18 +45,23 @@ class GlassSurface extends StatelessWidget {
           scheme.surfaceContainer,
         );
     final corners = BorderRadius.circular(radius);
+    final tint = base.withValues(
+      alpha: highContrast ? 1 : effects.opacity(alpha),
+    );
+    // BoxDecoration's gradient replaces its colour. Composite the tint into
+    // the stops on notices so bright content never bleeds through dark text.
+    Color highlight(Color color) =>
+        protectContrast ? Color.alphaBlend(color, tint) : color;
     final pane = DecoratedBox(
       decoration: BoxDecoration(
-        color: base.withValues(
-          alpha: highContrast ? 1 : effects.opacity(alpha),
-        ),
+        color: protectContrast ? null : tint,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Colors.white.withValues(alpha: dark ? .065 : .34),
-            Colors.white.withValues(alpha: 0),
-            scheme.primary.withValues(alpha: .025),
+            highlight(Colors.white.withValues(alpha: dark ? .065 : .34)),
+            highlight(Colors.white.withValues(alpha: 0)),
+            highlight(scheme.primary.withValues(alpha: .025)),
           ],
         ),
         borderRadius: corners,

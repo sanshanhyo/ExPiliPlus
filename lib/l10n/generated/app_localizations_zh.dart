@@ -4442,7 +4442,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get aboutAppDescription => '哔哩哔哩第三方客户端';
+  String get aboutAppDescription => 'Here\'s Yuri ( ˘ ³˘)♥';
 
   @override
   String get aboutSourceCode => '源代码';
@@ -6263,7 +6263,55 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateAlreadyLatest => '已是最新版本';
 
   @override
-  String get updateNewVersion => '🎉 发现新版本';
+  String get updateNewVersion => '检测到新版本';
+
+  @override
+  String get updatePageTitle => '软件更新';
+
+  @override
+  String get updateNotes => '更新日志';
+
+  @override
+  String get updateHistory => '版本历史';
+
+  @override
+  String get updateDownload => '下载更新';
+
+  @override
+  String get updateWelcome => '你好，Yuri';
+
+  @override
+  String get updateLayoutPreview => '自定义布局';
+
+  @override
+  String get updateLayoutPreviewBody => '自由排列首页组件、视频卡片和播放控件。';
+
+  @override
+  String get updateLuaPreview => 'Lua 扩展';
+
+  @override
+  String get updateLuaPreviewBody => '为 Yuri 添加新的组件、工具和交互。';
+
+  @override
+  String get updatePreview => '版本预览';
+
+  @override
+  String get updateSaved => '更新包已保存';
+
+  @override
+  String get updateOpenRelease => '查看发布页';
+
+  @override
+  String get updateNoNotes => '暂无更新日志';
+
+  @override
+  String get updateNoHistory => '暂无历史版本';
+
+  @override
+  String get updateUnavailable => '暂时无法检查更新';
+
+  @override
+  String get updateChecking => '正在检查更新';
 
   @override
   String get updateViewFullChanges => '查看完整提交记录';
@@ -9234,6 +9282,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get feedPostBody => '正文';
+
+  @override
+  String get workshopUpload => '上传';
+
+  @override
+  String get workshopDisclaimer => '社区脚本由作者独立开发，请谨慎安装并授权。';
+
+  @override
+  String get workshopSubmitTitle => '投稿至创意工坊';
+
+  @override
+  String get workshopSubmitConsent =>
+      '源码将复制到剪贴板。请在 GitHub 的 Lua 栏粘贴并提交。提交后源码会公开，请先移除隐私信息。';
+
+  @override
+  String get workshopSubmitAction => '复制并打开 GitHub';
+
+  @override
+  String get workshopSubmitInvalid =>
+      '请选择有效的 UTF-8 .lua 文件，不能包含独占一行的 Markdown 代码围栏。';
+
+  @override
+  String get workshopSubmitSize => '投稿文件不能超过 65,000 字节。';
+
+  @override
+  String get workshopSubmitPickerError => '无法读取文件，请重新选择。';
+
+  @override
+  String get workshopSubmitClipboardError => '无法复制源码，请重试。';
+
+  @override
+  String get workshopSubmitLaunchError => '源码已复制，未能打开 GitHub。';
+
+  @override
+  String get workshopDocsUnavailable => 'Yuri Docs 尚未上线';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -13674,7 +13757,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get aboutAppDescription => '嗶哩嗶哩第三方用戶端';
+  String get aboutAppDescription => 'Here\'s Yuri ( ˘ ³˘)♥';
 
   @override
   String get aboutSourceCode => '原始碼';
@@ -15495,7 +15578,55 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get updateAlreadyLatest => '已是最新版本';
 
   @override
-  String get updateNewVersion => '🎉 發現新版本';
+  String get updateNewVersion => '偵測到新版本';
+
+  @override
+  String get updatePageTitle => '軟體更新';
+
+  @override
+  String get updateNotes => '更新日誌';
+
+  @override
+  String get updateHistory => '版本歷史';
+
+  @override
+  String get updateDownload => '下載更新';
+
+  @override
+  String get updateWelcome => '你好，Yuri';
+
+  @override
+  String get updateLayoutPreview => '自訂佈局';
+
+  @override
+  String get updateLayoutPreviewBody => '自由排列首頁元件、影片卡片和播放控制項。';
+
+  @override
+  String get updateLuaPreview => 'Lua 擴充功能';
+
+  @override
+  String get updateLuaPreviewBody => '為 Yuri 加入新的元件、工具和互動。';
+
+  @override
+  String get updatePreview => '版本預覽';
+
+  @override
+  String get updateSaved => '更新檔已儲存';
+
+  @override
+  String get updateOpenRelease => '查看發行頁';
+
+  @override
+  String get updateNoNotes => '暫無更新日誌';
+
+  @override
+  String get updateNoHistory => '暫無歷史版本';
+
+  @override
+  String get updateUnavailable => '暫時無法檢查更新';
+
+  @override
+  String get updateChecking => '正在檢查更新';
 
   @override
   String get updateViewFullChanges => '查看完整提交記錄';
@@ -18467,4 +18598,39 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get feedPostBody => '正文';
+
+  @override
+  String get workshopUpload => '上傳';
+
+  @override
+  String get workshopDisclaimer => '社群腳本由作者獨立開發，請謹慎安裝並授權。';
+
+  @override
+  String get workshopSubmitTitle => '投稿至創意工坊';
+
+  @override
+  String get workshopSubmitConsent =>
+      '原始碼將複製到剪貼簿。請在 GitHub 的 Lua 欄貼上並提交。提交後原始碼會公開，請先移除隱私資訊。';
+
+  @override
+  String get workshopSubmitAction => '複製並開啟 GitHub';
+
+  @override
+  String get workshopSubmitInvalid =>
+      '請選擇有效的 UTF-8 .lua 檔案，不能包含獨佔一行的 Markdown 程式碼圍欄。';
+
+  @override
+  String get workshopSubmitSize => '投稿檔案不能超過 65,000 位元組。';
+
+  @override
+  String get workshopSubmitPickerError => '無法讀取檔案，請重新選擇。';
+
+  @override
+  String get workshopSubmitClipboardError => '無法複製原始碼，請重試。';
+
+  @override
+  String get workshopSubmitLaunchError => '原始碼已複製，未能開啟 GitHub。';
+
+  @override
+  String get workshopDocsUnavailable => 'Yuri Docs 尚未上線';
 }

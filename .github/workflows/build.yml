@@ -1,14 +1,6 @@
-name: Build Yuri
+name: 02 Yuri Release
 
 on:
-    # pull_request:
-    #     types:
-    #         - opened
-    #         - synchronize
-    #         - reopened
-    #         - ready_for_review
-    #     paths-ignore:
-    #         - "**.md"
     workflow_dispatch:
         inputs:
             build_android:
@@ -42,19 +34,61 @@ on:
                 type: boolean
 
             tag:
-                description: "Release tag, e.g. v1.0.0 or v1.0.0-dev.1"
+                description: "正式身份构建。留空只上传产物；填写 v2.0.0 等真实标签并确认后才发布"
                 required: false
                 default: ""
                 type: string
 
+            confirm_release:
+                description: "确认在 main 创建 GitHub Release（须同时填写标签）"
+                default: false
+                type: boolean
+            mirror:
+                description: "发布后同步蓝奏云"
+                default: true
+                type: boolean
+
+permissions:
+    contents: read
+
 jobs:
+    preflight:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        steps:
+            - name: Check release intent and platform selection
+              env:
+                  TAG: ${{ inputs.tag }}
+                  CONFIRM: ${{ inputs.confirm_release }}
+                  ANY: ${{ inputs.build_android || inputs.build_ios || inputs.build_mac || inputs.build_win_x64 || inputs.build_linux_x64 }}
+              run: |
+                  test "$ANY" = true || { echo "::error::Select at least one platform"; exit 1; }
+                  if [[ "$CONFIRM" == true || -n "$TAG" ]]; then
+                    if [[ "$GITHUB_REF" != refs/heads/main || "$CONFIRM" != true || -z "$TAG" ]]; then
+                      echo "::error::Publishing requires main, a release tag and explicit confirmation"
+                      exit 1
+                    fi
+                  fi
+            - uses: actions/checkout@v7
+            - name: Require complete branded release inputs before publishing
+              if: inputs.tag != ''
+              env:
+                  TAG: ${{ inputs.tag }}
+                  COMPLETE: ${{ inputs.build_android && inputs.build_ios && inputs.build_mac && inputs.build_win_x64 }}
+              run: |
+                  test "$COMPLETE" = true || { echo "::error::Tagged upgrades require Android, iOS, macOS and Windows. For isolated builds use Yuri Dev Build."; exit 1; }
+                  python3 -m pip install PyYAML==6.0.3
+                  python3 -B .github/scripts/release_catalog.py --tag "$TAG"
+
     android:
-        if: ${{ github.event_name == 'pull_request' || github.event.inputs.build_android == 'true' }}
+        needs: preflight
+        if: inputs.build_android
         name: Release Android
         runs-on: ubuntu-latest
         timeout-minutes: 75
         permissions:
-            contents: write
+            contents: read
 
         steps:
             - name: 代码迁出
@@ -104,27 +138,19 @@ jobs:
               run: lib/scripts/patch.ps1 android -HostedRunner
 
             - name: Configure Android signing
-              if: ${{ github.event_name == 'workflow_dispatch' }}
               env:
                   SIGN_KEYSTORE_BASE64: ${{ secrets.SIGN_KEYSTORE_BASE64 }}
                   KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
                   KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
                   KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
               run: |
-                  if [ -z "$SIGN_KEYSTORE_BASE64" ] &&
-                    [ -z "$KEYSTORE_PASSWORD" ] &&
-                    [ -z "$KEY_ALIAS" ] &&
-                    [ -z "$KEY_PASSWORD" ]; then
-                    echo "::notice::Android release keystore is not configured; using the debug signing fallback"
-                    exit 0
-                  fi
                   if {
                     [ -z "$SIGN_KEYSTORE_BASE64" ] ||
                     [ -z "$KEYSTORE_PASSWORD" ] ||
                     [ -z "$KEY_ALIAS" ] ||
                     [ -z "$KEY_PASSWORD" ]
                   }; then
-                    echo "::error::Android signing secrets must either all be configured or all be empty"
+                    echo "::error::Official Android builds require the release signing identity. Use Yuri Dev Build for testing."
                     exit 1
                   fi
                   echo "$SIGN_KEYSTORE_BASE64" | base64 --decode > android/app/key.jks
@@ -135,16 +161,12 @@ jobs:
 
             - name: Set and Extract version
               shell: pwsh
-              run: lib/scripts/build.ps1 -Platform android -Tag "${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || '' }}"
+              env:
+                  BUILD_TAG: ${{ inputs.tag }}
+              run: lib/scripts/build.ps1 -Platform android -Tag "$env:BUILD_TAG"
 
             - name: Flutter Build Release Apk
-              if: ${{ github.event_name == 'workflow_dispatch' }}
               run: flutter build apk --release --split-per-abi --dart-define-from-file=pili_release.json --pub
-
-            - name: Flutter Build Dev Apk
-              if: ${{ github.event_name == 'pull_request' }}
-              run: |
-                  flutter build apk --release --split-per-abi --android-project-arg dev=1 --dart-define-from-file=pili_release.json --pub
 
             - name: Verify Lua in all Android APKs
               run: >-
@@ -204,22 +226,11 @@ jobs:
                     --verify-report build/playback-acceptance/acceptance.json
 
             - name: Verify release source
-              if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '' }}
+              if: inputs.tag != ''
               shell: bash
               env:
                   RELEASE_TAG: ${{ github.event.inputs.tag }}
               run: python3 .github/scripts/verify_release_tag.py
-
-            - name: Release
-              if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '' }}
-              uses: softprops/action-gh-release@v3
-              with:
-                  tag_name: ${{ github.event.inputs.tag }}
-                  target_commitish: ${{ github.sha }}
-                  name: ${{ github.event.inputs.tag }}
-                  prerelease: ${{ fromJSON(env.is_prerelease) }}
-                  make_latest: ${{ env.is_prerelease == 'true' && 'false' || 'true' }}
-                  files: Yuri_android_*.apk
 
             - name: 上传
               uses: actions/upload-artifact@v7
@@ -243,56 +254,94 @@ jobs:
                   path: Yuri_android_*_x86_64.apk
 
     ios:
-        if: ${{ github.event_name == 'pull_request' || github.event.inputs.build_ios == 'true' }}
+        needs: preflight
+        if: inputs.build_ios
         uses: ./.github/workflows/ios.yml
         permissions:
-            contents: write
+            contents: read
         with:
-            tag: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || '' }}
+            tag: ${{ inputs.tag }}
 
     mac:
-        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_mac == 'true' }}
+        needs: preflight
+        if: inputs.build_mac
         uses: ./.github/workflows/mac.yml
         permissions:
-            contents: write
+            contents: read
         with:
-            tag: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || '' }}
+            tag: ${{ inputs.tag }}
 
     win_x64:
-        if: ${{ github.event_name == 'pull_request' || github.event.inputs.build_win_x64 == 'true' }}
+        needs: preflight
+        if: inputs.build_win_x64
         uses: ./.github/workflows/win_x64.yml
         permissions:
-            contents: write
+            contents: read
         with:
-            tag: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || '' }}
+            tag: ${{ inputs.tag }}
 
     linux_x64:
-        if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.build_linux_x64 == 'true' }}
+        needs: preflight
+        if: inputs.build_linux_x64
         uses: ./.github/workflows/linux_x64.yml
         permissions:
-            contents: write
+            contents: read
         with:
-            tag: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || '' }}
+            tag: ${{ inputs.tag }}
+
+    publish:
+        name: Publish a single complete update
+        needs: [android, ios, mac, win_x64, linux_x64]
+        if: >-
+            ${{ !cancelled() && inputs.tag != '' && inputs.confirm_release && github.ref == 'refs/heads/main' &&
+                needs.android.result == 'success' && needs.ios.result == 'success' &&
+                needs.mac.result == 'success' && needs.win_x64.result == 'success' &&
+                (!inputs.build_linux_x64 || needs.linux_x64.result == 'success') }}
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        concurrency: publish-${{ inputs.tag }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - name: Gather the per-platform files without unpacking APKs, IPAs or portable ZIPs
+              uses: actions/download-artifact@v8
+              with:
+                  pattern: Yuri_*
+                  path: build/packages
+                  merge-multiple: true
+                  skip-decompress: true
+            - name: Prepare platform checksums and the v2 update catalog
+              env:
+                  TAG: ${{ inputs.tag }}
+                  INCLUDE_LINUX: ${{ inputs.build_linux_x64 }}
+              run: |
+                  python3 -m pip install PyYAML==6.0.3
+                  flags=()
+                  if [ "$INCLUDE_LINUX" = true ]; then flags+=(--linux); fi
+                  python3 -B .github/scripts/release_catalog.py --tag "$TAG" \
+                    --packages build/packages --output build/catalog "${flags[@]}"
+            - name: Publish binaries, v1-compatible body and v2 metadata together
+              env:
+                  RELEASE_TAG: ${{ inputs.tag }}
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  title="$(jq -r '"Yuri " + .version + " — " + .codename' build/catalog/update.json)"
+                  mode=(--latest)
+                  if [[ "$RELEASE_TAG" == *-* ]]; then mode=(--prerelease --latest=false); fi
+                  gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --title "$title" \
+                    --notes-file build/catalog/changelog.md "${mode[@]}" build/packages/* build/catalog/*
 
     mirror_lanzou:
         name: Mirror Release to Lanzou
-        needs:
-            - android
-            - ios
-            - mac
-            - win_x64
-            - linux_x64
-        if: >-
-            ${{
-                always() &&
-                github.event_name == 'workflow_dispatch' &&
-                github.event.inputs.tag != '' &&
-                !contains(needs.*.result, 'failure') &&
-                !contains(needs.*.result, 'cancelled')
-            }}
+        needs: publish
+        if: ${{ !cancelled() && inputs.mirror && needs.publish.result == 'success' }}
         uses: ./.github/workflows/mirror_lanzou.yml
         permissions:
             contents: write
         with:
-            tag: ${{ github.event.inputs.tag }}
-        secrets: inherit
+            tag: ${{ inputs.tag }}
+        secrets:
+            LANZOU_COOKIE: ${{ secrets.LANZOU_COOKIE }}
+            LANZOU_FOLDER_PASSWORD: ${{ secrets.LANZOU_FOLDER_PASSWORD }}

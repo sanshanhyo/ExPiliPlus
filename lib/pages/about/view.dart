@@ -10,6 +10,7 @@ import 'package:yuri/common/widgets/dialog/export_import.dart';
 import 'package:yuri/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:yuri/common/widgets/glass_routes.dart';
 import 'package:yuri/pages/about/about_version.dart';
+import 'package:yuri/pages/about/update_page.dart';
 import 'package:yuri/pages/setting/desktop/desktop_setting_surfaces.dart';
 import 'package:yuri/services/app_locale_controller.dart';
 import 'package:yuri/services/logger.dart';
@@ -24,7 +25,7 @@ import 'package:yuri/utils/extension/l10n_ext.dart';
 import 'package:yuri/utils/page_utils.dart';
 import 'package:yuri/utils/platform_utils.dart';
 import 'package:yuri/utils/storage.dart';
-import 'package:yuri/utils/update.dart';
+import 'package:yuri/utils/release_service.dart';
 import 'package:yuri/utils/update_policy.dart';
 import 'package:yuri/utils/utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,11 +52,43 @@ class _AboutPageState extends State<AboutPage> {
   final _version = AboutVersion.load();
   final cacheSize = ''.obs;
   int _pressCount = 0;
+  bool _checking = true;
+  bool _offline = false;
+
+  Future<void> _check({bool manual = false}) async {
+    if (manual) {
+      if (_checking) return;
+      setState(() => _checking = true);
+    }
+    try {
+      final newer = await ReleaseService.check(force: manual);
+      _offline = false;
+      if (manual && mounted) {
+        final details =
+            newer ?? await ReleaseService.details(ReleaseService.current);
+        if (mounted) await openUpdatePage(details);
+      }
+    } on Exception {
+      _offline = true;
+      if (manual && mounted) {
+        SmartDialog.showToast(context.l10n.updateUnavailable);
+      }
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
+  }
+
+  Future<void> _current() async {
+    await ReleaseService.identify();
+    final details = await ReleaseService.details(ReleaseService.current);
+    if (mounted) await openUpdatePage(details);
+  }
 
   @override
   void initState() {
     super.initState();
     if (widget.showDesktopSettingsData) getCacheSize();
+    _check();
   }
 
   @override
@@ -201,7 +234,14 @@ class _AboutPageState extends State<AboutPage> {
           initialData: AboutVersion.configured,
           builder: (context, snapshot) {
             final version = snapshot.data;
-            final buildType = !BuildConfig.releaseBuild
+            final current = ReleaseService.current;
+            final code =
+                version != null && version.split('+').first == current.version
+                ? current.codename
+                : '';
+            final buildType = current.isPreview
+                ? l10n.aboutDevelopmentBuild
+                : !BuildConfig.releaseBuild
                 ? l10n.aboutSelfCompiledBuild
                 : UpdatePolicy.isDevelopment(BuildConfig.versionName)
                 ? l10n.aboutDevelopmentBuild
@@ -214,11 +254,11 @@ class _AboutPageState extends State<AboutPage> {
               children: [
                 if (version != null)
                   Tooltip(
-                    message: l10n.settingsCheckForUpdates,
+                    message: l10n.updateNotes,
                     triggerMode: TooltipTriggerMode.manual,
                     child: InkWell(
                       borderRadius: BorderRadius.circular(8),
-                      onTap: () => Update.checkUpdate(false),
+                      onTap: _current,
                       onLongPress: () => Utils.copyText(version),
                       onSecondaryTap: PlatformUtils.isDesktop
                           ? () => Utils.copyText(version)
@@ -229,7 +269,7 @@ class _AboutPageState extends State<AboutPage> {
                           horizontal: 6,
                         ),
                         child: Text(
-                          version,
+                          code.isEmpty ? version : '${current.version} $code',
                           key: const ValueKey('about-version'),
                           semanticsLabel:
                               '${l10n.aboutCurrentVersion} $version',
@@ -259,6 +299,54 @@ class _AboutPageState extends State<AboutPage> {
                     ),
                   ),
                 ),
+              ],
+            );
+          },
+        ),
+        ValueListenableBuilder(
+          valueListenable: ReleaseService.latest,
+          builder: (context, release, _) {
+            final current = ReleaseService.current;
+            final label = _checking
+                ? l10n.updateChecking
+                : current.isPreview
+                ? l10n.updatePreview
+                : _offline
+                ? l10n.commonTapToRetry
+                : release != null
+                ? '${l10n.updateNewVersion} ${release.version}'
+                : current.channel == 'stable'
+                ? l10n.updateAlreadyLatest
+                : l10n.updateNotes;
+            return Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                TextButton(
+                  key: const ValueKey('about-open-update'),
+                  onPressed: _checking
+                      ? null
+                      : () => release == null
+                            ? (_offline ? _check(manual: true) : _current())
+                            : openUpdatePage(release),
+                  child: Text(label, textAlign: TextAlign.center),
+                ),
+                if (current.channel == 'stable')
+                  IconButton(
+                    tooltip: l10n.settingsCheckForUpdates,
+                    onPressed: _checking ? null : () => _check(manual: true),
+                    icon: const Icon(Icons.refresh_rounded, size: 19),
+                  ),
+                if (current.isPreview)
+                  IconButton(
+                    key: const ValueKey('about-preview-notice'),
+                    tooltip: l10n.updatePreview,
+                    onPressed: () => showUpdateNotice(current),
+                    icon: const Icon(
+                      Icons.notifications_none_rounded,
+                      size: 20,
+                    ),
+                  ),
               ],
             );
           },

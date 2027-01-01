@@ -4617,7 +4617,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aboutAppDescription => 'A third-party Bilibili client';
+  String get aboutAppDescription => 'Here\'s Yuri ( ˘ ³˘)♥';
 
   @override
   String get aboutSourceCode => 'Source code';
@@ -6500,7 +6500,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateAlreadyLatest => 'You\'re using the latest version';
 
   @override
-  String get updateNewVersion => '🎉 New version available';
+  String get updateNewVersion => 'New version available';
+
+  @override
+  String get updatePageTitle => 'Software update';
+
+  @override
+  String get updateNotes => 'What’s new';
+
+  @override
+  String get updateHistory => 'Version history';
+
+  @override
+  String get updateDownload => 'Download update';
+
+  @override
+  String get updateWelcome => 'Hello, Yuri';
+
+  @override
+  String get updateLayoutPreview => 'Custom layouts';
+
+  @override
+  String get updateLayoutPreviewBody =>
+      'Arrange your home screen, video cards and player controls.';
+
+  @override
+  String get updateLuaPreview => 'Lua extensions';
+
+  @override
+  String get updateLuaPreviewBody =>
+      'Add widgets, tools and interactions to Yuri.';
+
+  @override
+  String get updatePreview => 'Version preview';
+
+  @override
+  String get updateSaved => 'Update saved';
+
+  @override
+  String get updateOpenRelease => 'View release';
+
+  @override
+  String get updateNoNotes => 'No release notes yet';
+
+  @override
+  String get updateNoHistory => 'No previous versions';
+
+  @override
+  String get updateUnavailable => 'Unable to check for updates';
+
+  @override
+  String get updateChecking => 'Checking for updates';
 
   @override
   String get updateViewFullChanges => 'View the full commit history';
@@ -9583,4 +9633,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedPostBody => 'Post';
+
+  @override
+  String get workshopUpload => 'Upload';
+
+  @override
+  String get workshopDisclaimer =>
+      'Community scripts are independently developed. Review permissions before installing.';
+
+  @override
+  String get workshopSubmitTitle => 'Submit to Workshop';
+
+  @override
+  String get workshopSubmitConsent =>
+      'The source will be copied to your clipboard. Paste it into the Lua field on GitHub and submit. Your source will be public, so remove private information first.';
+
+  @override
+  String get workshopSubmitAction => 'Copy and open GitHub';
+
+  @override
+  String get workshopSubmitInvalid =>
+      'Choose a UTF-8 .lua file without standalone Markdown code fences.';
+
+  @override
+  String get workshopSubmitSize => 'Submissions cannot exceed 65,000 bytes.';
+
+  @override
+  String get workshopSubmitPickerError =>
+      'Could not read the file. Choose another file.';
+
+  @override
+  String get workshopSubmitClipboardError =>
+      'Could not copy the source. Try again.';
+
+  @override
+  String get workshopSubmitLaunchError =>
+      'Source copied. Could not open GitHub.';
+
+  @override
+  String get workshopDocsUnavailable => 'Yuri Docs is not available yet';
 }

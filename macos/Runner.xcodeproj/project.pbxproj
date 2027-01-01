@@ -276,12 +276,12 @@
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = ();
-			inputPaths = ("$(SRCROOT)/Lua",);
+			inputPaths = ("$(SRCROOT)/../packages/yuri_runtime_native",);
 			name = "Build Yuri Lua helper";
 			outputPaths = ("$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Helpers/YuriLua",);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/bash;
-			shellScript = "\"$SRCROOT/Lua/build.sh\" \"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Helpers/YuriLua\" \"${EXPANDED_CODE_SIGN_IDENTITY:--}\"\n";
+			shellScript = "\"$SRCROOT/../packages/yuri_runtime_native/macos/build.sh\" \"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Helpers/YuriLua\" \"${EXPANDED_CODE_SIGN_IDENTITY:--}\"\n";
 		};
 		02C468425C99B15D8DFFA40D /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;

@@ -1,5 +1,13 @@
 {
   "api": 1,
+  "versions": {
+    "api": 1,
+    "version": 1,
+    "runtimeVersion": "1.0.0",
+    "sdkVersion": "1.0.0",
+    "nativeAbi": 1,
+    "luaVersion": "5.5.1"
+  },
   "kernel": {
     "version": 1,
     "objects": [
@@ -1266,9 +1274,9 @@
       "maxPages": 50,
       "batchQueries": 3,
       "networkPerMinute": 20,
+      "fileBytes": 65536,
       "rows": 256,
       "criteria": 8,
-      "fileBytes": 65536,
       "storageBytes": 1048576,
       "cacheBytes": 262144,
       "recordBytes": 16384,
@@ -1285,6 +1293,7 @@
       "audioWindowMs": 500,
       "waveformBuckets": 64,
       "maxSpectrumBands": 64,
+      "maxTextBytes": 16384,
       "minFrameIntervalMs": 1000,
       "minAudioIntervalMs": 2000,
       "maxImageBytes": 4194304,
@@ -1298,8 +1307,7 @@
       "cdnPerBatch": 8,
       "cdnTimeoutMs": 320,
       "maxResourceHandles": 512,
-      "maxDescriptors": 96,
-      "maxTextBytes": 16384
+      "maxDescriptors": 96
     },
     "externalLimits": {
       "jsonBytes": 32768,
@@ -1472,7 +1480,11 @@
     "LuaApplication": {
       "api": "integer",
       "platform": "string",
-      "version": "integer"
+      "version": "integer",
+      "runtimeVersion": "string",
+      "sdkVersion": "string",
+      "nativeAbi": "integer",
+      "luaVersion": "string"
     },
     "LuaPage": {
       "page": "string"
@@ -1677,7 +1689,11 @@
       "fields": {
         "api": "integer",
         "platform": "string",
-        "version": "integer"
+        "version": "integer",
+        "runtimeVersion": "string",
+        "sdkVersion": "string",
+        "nativeAbi": "integer",
+        "luaVersion": "string"
       },
       "relations": {},
       "methods": [
@@ -3154,7 +3170,11 @@
       "fields": {
         "api": "integer",
         "platform": "string",
-        "version": "integer"
+        "version": "integer",
+        "runtimeVersion": "string",
+        "sdkVersion": "string",
+        "nativeAbi": "integer",
+        "luaVersion": "string"
       },
       "relations": {},
       "methods": [],
@@ -4640,12 +4660,6 @@
   "limits": {
     "residentVMs": 3,
     "residentIdleSeconds": 45,
-    "contentPage": 256,
-    "contentBatch": 32,
-    "contentMediaBatch": 96,
-    "contentBatchBytes": 98304,
-    "contentBadgeRunes": 24,
-    "contentMaxScore": 1000000,
     "sourceBytes": 65536,
     "maxScripts": 48,
     "maxOptions": 16,
@@ -4659,7 +4673,13 @@
     "outputBytes": 131072,
     "heapBytes": 4194304,
     "instructions": 1000000,
-    "wallTimeMs": 250
+    "wallTimeMs": 250,
+    "contentPage": 256,
+    "contentBatch": 32,
+    "contentMediaBatch": 96,
+    "contentBatchBytes": 98304,
+    "contentBadgeRunes": 24,
+    "contentMaxScore": 1000000
   },
   "ui": {
     "notes": {

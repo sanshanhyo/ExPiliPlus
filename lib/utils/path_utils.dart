@@ -1,4 +1,4 @@
-import 'dart:io' show Platform, Process;
+import 'dart:io' show Directory, FileSystemException, Platform, Process;
 
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:path/path.dart' as path;
@@ -23,6 +23,21 @@ abstract final class PathUtils {
   static const downloadDir = 'download';
   static const subtitleDir = 'subtitles';
   static const subtitleExt = '.subtitle';
+
+  /// A disconnected external drive must not reset the saved preference or
+  /// cause us to create a local directory in place of a missing mount point.
+  static Future<String> availableDownloadRoot(
+    String? preferred,
+    String fallback,
+  ) async {
+    if (preferred == null || preferred.isEmpty) return fallback;
+    try {
+      await Directory(preferred).list(followLinks: false).isEmpty;
+      return preferred;
+    } on FileSystemException {
+      return fallback;
+    }
+  }
 
   static String buildShadersAbsolutePath(
     String baseDirectory,

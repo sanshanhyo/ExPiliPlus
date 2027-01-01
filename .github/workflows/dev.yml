@@ -1,0 +1,39 @@
+name: 01 Yuri Dev Build
+run-name: Yuri Dev / ${{ github.ref_name }} / ${{ github.run_number }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      windows:
+        description: Windows x64 portable ZIP and installer
+        type: boolean
+        default: true
+      android:
+        description: Android arm64 and universal APKs
+        type: boolean
+        default: true
+  # Contributors' branches and PRs never start signed builds. This opt-in
+  # branch prefix also lets us test the workflow before merging it into main.
+  push:
+    branches: ['dev-build/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    if: github.repository_id == '1296049321' && (github.event_name == 'push' || inputs.windows)
+    uses: ./.github/workflows/win_x64.yml
+    with:
+      dev: true
+
+  android:
+    if: github.repository_id == '1296049321' && (github.event_name == 'push' || inputs.android)
+    uses: ./.github/workflows/dev-android.yml
+    secrets:
+      YURI_DEV_KEYSTORE_BASE64: ${{ secrets.YURI_DEV_KEYSTORE_BASE64 }}
+      YURI_DEV_KEYSTORE_PASSWORD: ${{ secrets.YURI_DEV_KEYSTORE_PASSWORD }}

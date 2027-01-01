@@ -637,7 +637,7 @@ void _showDownPathDialog(BuildContext context, VoidCallback setState) {
           onPressed: () {
             Get.back();
             final defPath = defDownloadPath;
-            if (downloadPath == defPath) return;
+            if (downloadPath == defPath && Pref.downloadPath == null) return;
             downloadPath = defPath;
             setState();
             Get.find<DownloadService>().initDownloadList();
@@ -656,7 +656,10 @@ void _showDownPathDialog(BuildContext context, VoidCallback setState) {
                   ? downloadPath
                   : null,
             );
-            if (path == null || path == downloadPath) return;
+            if (path == null ||
+                path == Pref.downloadPath && path == downloadPath) {
+              return;
+            }
             downloadPath = path;
             setState();
             Get.find<DownloadService>().initDownloadList();

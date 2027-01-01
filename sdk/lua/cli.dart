@@ -1,16 +1,15 @@
+import 'package:yuri_runtime_native/yuri_runtime_native.dart'
+    show LuaRuntime, LuaResident;
+import 'package:yuri/extensions/yuri_contract.dart';
+
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:yuri/services/lua/lua_contract.dart';
-import 'package:yuri/services/lua/lua_runtime.dart';
-import 'package:yuri/services/lua/lua_ui_contract.dart';
-
-import 'package:yuri/services/lua/lua_media_contract.dart';
-
-import 'generate.dart' show contract;
+import 'generate.dart' show contract, versions;
 part 'replay.dart';
 
-const usage = '''Yuri Lua SDK · API 1
+const usage =
+    '''Yuri Lua SDK $yuriSdkVersion · Runtime $yuriRuntimeVersion · API $luaApiVersion
   yuri-lua check   FILE.lua                 解析脚本并校验声明和入口
   yuri-lua inspect FILE.lua                 输出 JSON 声明
   yuri-lua run     FILE.lua HOOK [CTX.json] 校验参数并执行一次，- 读取标准输入
@@ -385,6 +384,10 @@ Future<void> main(List<String> args) async {
       return;
     }
     final cmd = args.first;
+    if (cmd == '--version' || cmd == 'version') {
+      emit(versions);
+      return;
+    }
     if (cmd == 'api' && args.length <= 2) {
       final api = contract();
       emit(

@@ -158,3 +158,10 @@ docs/
 docs/engineering/
 Agents.md
 Agent.md
+
+# Runtime packages ship their tests. Only the application pins dependencies.
+!/packages/*/test/
+!/packages/*/test/**
+/packages/*/build/
+/packages/*/pubspec.lock
+/packages/*/.dart_tool/

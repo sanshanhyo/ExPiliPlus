@@ -1,11 +1,6 @@
-import 'dart:convert';
+import 'package:yuri/extensions/yuri_contract.dart';
 
-import 'package:yuri/services/lua/lua_command_contract.dart';
-import 'package:yuri/services/lua/lua_contract.dart';
-import 'package:yuri/services/lua/lua_data_contract.dart';
-import 'package:yuri/services/lua/lua_media_contract.dart';
-import 'package:yuri/services/lua/lua_ui_contract.dart';
-import 'package:yuri/services/lua/lua_external_contract.dart';
+import 'dart:convert';
 
 Map<String, Object> kernelContract() => {
   'version': luaCapabilityVersion,

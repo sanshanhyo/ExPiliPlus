@@ -1,13 +1,11 @@
-// Integration checks use only pre-existing, bundled scripts. No user data.
+import 'package:yuri/extensions/yuri_contract.dart';
+
+// Contract checks use synthetic metadata only. No application or user data.
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:yuri/services/lua/lua_contract.dart';
-import 'package:yuri/services/lua/lua_examples.dart';
-import 'package:yuri/services/lua/lua_ui_contract.dart';
-
 import 'cli.dart' show Validator, synthetic, replay;
-import 'generate.dart' show annotations, cap, contract, reference;
+import 'generate.dart' show annotations, cap, contract, reference, versions;
 
 void expect(bool ok, String message) {
   if (!ok) throw StateError(message);
@@ -75,10 +73,16 @@ Future<void> main(List<String> args) async {
       expect(luaEvents.containsKey(k), k);
     }
   }
-  final sample = validateLuaManifest(luaExamples.first.manifest);
+  const metadata = <String, Object?>{
+    'api': 1,
+    'id': 'sdk.fixture',
+    'name': 'fixture',
+    'hooks': ['widget', 'page', 'action'],
+  };
+  final sample = validateLuaManifest(metadata);
   for (final hook in luaHookPermissions.keys) {
     final m = validateLuaManifest({
-      ...luaExamples.first.manifest,
+      ...metadata,
       'hooks': {'page', hook}.toList(),
       'permissions': hook == 'content'
           ? ['content.read', 'video.read']
@@ -122,7 +126,7 @@ Future<void> main(List<String> args) async {
       );
     }
     final m = validateLuaManifest({
-      ...luaExamples.first.manifest,
+      ...metadata,
       'hooks': ['content'],
       'permissions': ['content.read', luaContentSources[source]],
       'contentSources': [source],
@@ -157,7 +161,7 @@ Future<void> main(List<String> args) async {
     reject(() => v.input({...synthetic(m, 'content'), 'offset': -1}));
   }
   final sampleMethods = validateLuaManifest({
-    ...luaExamples.first.manifest,
+    ...metadata,
     'hooks': ['page', 'result'],
     'methods': ['host.capabilities'],
   });
@@ -174,7 +178,10 @@ Future<void> main(List<String> args) async {
           expect(c['origin'] == 'page' && c['round'] == passes, 'origin');
           final response = (c['responses'] as List).first as Map;
           expect(
-            response['ok'] == true && response['value']['api'] == 1,
+            response['ok'] == true &&
+                versions.entries.every(
+                  (e) => response['value'][e.key] == e.value,
+                ),
             'capabilities',
           );
         }
@@ -201,7 +208,7 @@ Future<void> main(List<String> args) async {
   final progress =
       Validator(
           validateLuaManifest({
-            ...luaExamples.first.manifest,
+            ...metadata,
             'hooks': ['progress', 'event'],
             'events': ['app.ready'],
             'permissions': ['video.read'],
@@ -214,6 +221,9 @@ Future<void> main(List<String> args) async {
         ..output({'state': {}, 'memory': {}}, {});
   reject(() => progress.output({'memory': {}, 'play': true}, {}));
   reject(() => progress.output({'speed': 1.5}, {}));
+  if (args.length == 1 && args.single == '--contracts-only') {
+    return;
+  }
   final bin = '${args.single}/bin/yuri-lua';
   // Metadata-only assertion for the callback limit of the compiled helper.
   final names = luaHookPermissions.keys;
@@ -233,25 +243,8 @@ Future<void> main(List<String> args) async {
     (jsonDecode(await output)['hooks'] as List).length == names.length,
     'all hooks mismatch',
   );
-  for (final script in luaExamples) {
-    for (final command in ['check', 'inspect', 'verify']) {
-      final p = await Process.start(bin, [command, '-']);
-      final out = p.stdout.transform(utf8.decoder).join();
-      final err = p.stderr.transform(utf8.decoder).join();
-      p.stdin.write(script.source);
-      await p.stdin.close();
-      expect(await p.exitCode == 0, '${script.id} $command ${await err}');
-      final result = jsonDecode(await out) as Map;
-      expect(
-        command == 'verify'
-            ? script.hooks.every(result.containsKey)
-            : result['id'] == script.id,
-        command,
-      );
-    }
-  }
   stderr.writeln(
-    'SDK checks passed · ${luaHookPermissions.length} hooks, ${luaUiNodes.length} nodes, ${luaExamples.length} bundled plugins',
+    'SDK checks passed · ${luaHookPermissions.length} hooks, ${luaUiNodes.length} nodes',
   );
   stdout.write(File(Platform.resolvedExecutable).parent.parent.path);
 }
